@@ -325,6 +325,189 @@ extension SIMDInt64ConstantTests {
     }
 
     @inline(__always)
+    private func checkSlide1UpFillingWithConstantFill(_ fill: Lane) {
+        let mismatches = Mismatches("slide1UpFillingWith with fill \(fill)")
+        let aInputs = Inputs.vectors(H.self, seed: 0x9467_8AEB_FAA4_E63A)
+        for a in aInputs {
+            mismatches.check(
+                H.slide1Up(a, fillingWith: fill),
+                H(raw: HighwayReference.slide1UpFillingWithI64(fill, a.raw)),
+                "a: \(describe(a))"
+            )
+        }
+        mismatches.record()
+    }
+
+    @Test func slide1UpFillingWithConstantFill0() {
+        checkSlide1UpFillingWithConstantFill(0)
+    }
+
+    @Test func slide1UpFillingWithConstantFill1() {
+        checkSlide1UpFillingWithConstantFill(1)
+    }
+
+    @Test func slide1UpFillingWithConstantFill15() {
+        checkSlide1UpFillingWithConstantFill(15)
+    }
+
+    @Test func slide1UpFillingWithConstantFill16() {
+        checkSlide1UpFillingWithConstantFill(16)
+    }
+
+    @Test func slide1UpFillingWithConstantFill26() {
+        checkSlide1UpFillingWithConstantFill(26)
+    }
+
+    @Test func slide1UpFillingWithConstantFill127() {
+        checkSlide1UpFillingWithConstantFill(127)
+    }
+
+    @Test func slide1UpFillingWithConstantFill128() {
+        checkSlide1UpFillingWithConstantFill(128)
+    }
+
+    @Test func slide1UpFillingWithConstantFill255() {
+        checkSlide1UpFillingWithConstantFill(255)
+    }
+
+    @Test func slide1UpFillingWithConstantFill256() {
+        checkSlide1UpFillingWithConstantFill(256)
+    }
+
+    @Test func slide1UpFillingWithConstantFill257() {
+        checkSlide1UpFillingWithConstantFill(257)
+    }
+
+    @Test func slide1UpFillingWithConstantFill65280() {
+        checkSlide1UpFillingWithConstantFill(65280)
+    }
+
+    @Test func slide1UpFillingWithConstantFill65281() {
+        checkSlide1UpFillingWithConstantFill(65281)
+    }
+
+    @Test func slide1UpFillingWithConstantFillMinus1() {
+        checkSlide1UpFillingWithConstantFill(-1)
+    }
+
+    @Test func slide1UpFillingWithConstantFillMinus16() {
+        checkSlide1UpFillingWithConstantFill(-16)
+    }
+
+    @Test func slide1UpFillingWithConstantFillMinus17() {
+        checkSlide1UpFillingWithConstantFill(-17)
+    }
+
+    @Test func slide1UpFillingWithConstantFillMinus128() {
+        checkSlide1UpFillingWithConstantFill(-128)
+    }
+
+    @Test func slide1UpFillingWithConstantFillMinus129() {
+        checkSlide1UpFillingWithConstantFill(-129)
+    }
+
+    @Test func slide1UpFillingWithConstantFillMax() {
+        checkSlide1UpFillingWithConstantFill(Lane.max)
+    }
+
+    @Test func slide1UpFillingWithConstantFillMin() {
+        checkSlide1UpFillingWithConstantFill(Lane.min)
+    }
+
+    @inline(__always)
+    private func checkSlide1UpFillingWithConstantFillA(_ fill: Lane, _ aValue: Lane) {
+        let mismatches = Mismatches(
+            "slide1UpFillingWith with fill \(fill), a repeating \(hex(aValue))"
+        )
+        mismatches.check(
+            H.repeating(aValue),
+            H(raw: HighwayReference.repeatingI64(aValue)),
+            "repeating"
+        )
+        mismatches.check(
+            H.slide1Up(H.repeating(aValue), fillingWith: fill),
+            H(raw: HighwayReference.slide1UpFillingWithI64(fill, H.repeating(aValue).raw)),
+            ""
+        )
+        mismatches.record()
+    }
+
+    @Test func slide1UpFillingWithConstantFill1A1() {
+        checkSlide1UpFillingWithConstantFillA(1, 1)
+    }
+
+    @Test func slide1UpFillingWithConstantFill1A26() {
+        checkSlide1UpFillingWithConstantFillA(1, 26)
+    }
+
+    @Test func slide1UpFillingWithConstantFill1A127() {
+        checkSlide1UpFillingWithConstantFillA(1, 127)
+    }
+
+    @Test func slide1UpFillingWithConstantFill26A1() {
+        checkSlide1UpFillingWithConstantFillA(26, 1)
+    }
+
+    @Test func slide1UpFillingWithConstantFill26A26() {
+        checkSlide1UpFillingWithConstantFillA(26, 26)
+    }
+
+    @Test func slide1UpFillingWithConstantFill26A127() {
+        checkSlide1UpFillingWithConstantFillA(26, 127)
+    }
+
+    @Test func slide1UpFillingWithConstantFill127A1() {
+        checkSlide1UpFillingWithConstantFillA(127, 1)
+    }
+
+    @Test func slide1UpFillingWithConstantFill127A26() {
+        checkSlide1UpFillingWithConstantFillA(127, 26)
+    }
+
+    @Test func slide1UpFillingWithConstantFill127A127() {
+        checkSlide1UpFillingWithConstantFillA(127, 127)
+    }
+
+    @inline(__always)
+    private func checkSlide1UpFillingWithConstantFillAAlternating(
+        _ fill: Lane,
+        _ aEven: Lane,
+        _ aOdd: Lane
+    ) {
+        let mismatches = Mismatches(
+            "slide1UpFillingWith with fill \(fill), a alternating \(hex(aEven)), \(hex(aOdd))"
+        )
+        mismatches.check(
+            H.repeatingBlock(aEven, aOdd),
+            H(raw: HighwayReference.repeatingBlockI64(aEven, aOdd)),
+            "repeatingBlock"
+        )
+        mismatches.check(
+            H.slide1Up(H.repeatingBlock(aEven, aOdd), fillingWith: fill),
+            H(
+                raw: HighwayReference.slide1UpFillingWithI64(
+                    fill,
+                    H.repeatingBlock(aEven, aOdd).raw
+                )
+            ),
+            ""
+        )
+        mismatches.record()
+    }
+
+    @Test func slide1UpFillingWithConstantFill1A1And26() {
+        checkSlide1UpFillingWithConstantFillAAlternating(1, 1, 26)
+    }
+
+    @Test func slide1UpFillingWithConstantFill26A1And26() {
+        checkSlide1UpFillingWithConstantFillAAlternating(26, 1, 26)
+    }
+
+    @Test func slide1UpFillingWithConstantFill127A1And26() {
+        checkSlide1UpFillingWithConstantFillAAlternating(127, 1, 26)
+    }
+
+    @inline(__always)
     private func checkSlide1UpFillingWithConstantA(_ value: Lane) {
         let mismatches = Mismatches("slide1UpFillingWith with a repeating \(hex(value))")
         let fillInputs = Inputs.lanes(Lane.self, seed: 0xDDA9_E2A0_A8AD_C419)
@@ -575,6 +758,189 @@ extension SIMDInt64ConstantTests {
 
     @Test func slide1DownConstantAAlternating127And1() {
         checkSlide1DownConstantAAlternating(127, 1)
+    }
+
+    @inline(__always)
+    private func checkSlide1DownFillingWithConstantFill(_ fill: Lane) {
+        let mismatches = Mismatches("slide1DownFillingWith with fill \(fill)")
+        let aInputs = Inputs.vectors(H.self, seed: 0x9C23_1D3D_EBDC_10A5)
+        for a in aInputs {
+            mismatches.check(
+                H.slide1Down(a, fillingWith: fill),
+                H(raw: HighwayReference.slide1DownFillingWithI64(fill, a.raw)),
+                "a: \(describe(a))"
+            )
+        }
+        mismatches.record()
+    }
+
+    @Test func slide1DownFillingWithConstantFill0() {
+        checkSlide1DownFillingWithConstantFill(0)
+    }
+
+    @Test func slide1DownFillingWithConstantFill1() {
+        checkSlide1DownFillingWithConstantFill(1)
+    }
+
+    @Test func slide1DownFillingWithConstantFill15() {
+        checkSlide1DownFillingWithConstantFill(15)
+    }
+
+    @Test func slide1DownFillingWithConstantFill16() {
+        checkSlide1DownFillingWithConstantFill(16)
+    }
+
+    @Test func slide1DownFillingWithConstantFill26() {
+        checkSlide1DownFillingWithConstantFill(26)
+    }
+
+    @Test func slide1DownFillingWithConstantFill127() {
+        checkSlide1DownFillingWithConstantFill(127)
+    }
+
+    @Test func slide1DownFillingWithConstantFill128() {
+        checkSlide1DownFillingWithConstantFill(128)
+    }
+
+    @Test func slide1DownFillingWithConstantFill255() {
+        checkSlide1DownFillingWithConstantFill(255)
+    }
+
+    @Test func slide1DownFillingWithConstantFill256() {
+        checkSlide1DownFillingWithConstantFill(256)
+    }
+
+    @Test func slide1DownFillingWithConstantFill257() {
+        checkSlide1DownFillingWithConstantFill(257)
+    }
+
+    @Test func slide1DownFillingWithConstantFill65280() {
+        checkSlide1DownFillingWithConstantFill(65280)
+    }
+
+    @Test func slide1DownFillingWithConstantFill65281() {
+        checkSlide1DownFillingWithConstantFill(65281)
+    }
+
+    @Test func slide1DownFillingWithConstantFillMinus1() {
+        checkSlide1DownFillingWithConstantFill(-1)
+    }
+
+    @Test func slide1DownFillingWithConstantFillMinus16() {
+        checkSlide1DownFillingWithConstantFill(-16)
+    }
+
+    @Test func slide1DownFillingWithConstantFillMinus17() {
+        checkSlide1DownFillingWithConstantFill(-17)
+    }
+
+    @Test func slide1DownFillingWithConstantFillMinus128() {
+        checkSlide1DownFillingWithConstantFill(-128)
+    }
+
+    @Test func slide1DownFillingWithConstantFillMinus129() {
+        checkSlide1DownFillingWithConstantFill(-129)
+    }
+
+    @Test func slide1DownFillingWithConstantFillMax() {
+        checkSlide1DownFillingWithConstantFill(Lane.max)
+    }
+
+    @Test func slide1DownFillingWithConstantFillMin() {
+        checkSlide1DownFillingWithConstantFill(Lane.min)
+    }
+
+    @inline(__always)
+    private func checkSlide1DownFillingWithConstantFillA(_ fill: Lane, _ aValue: Lane) {
+        let mismatches = Mismatches(
+            "slide1DownFillingWith with fill \(fill), a repeating \(hex(aValue))"
+        )
+        mismatches.check(
+            H.repeating(aValue),
+            H(raw: HighwayReference.repeatingI64(aValue)),
+            "repeating"
+        )
+        mismatches.check(
+            H.slide1Down(H.repeating(aValue), fillingWith: fill),
+            H(raw: HighwayReference.slide1DownFillingWithI64(fill, H.repeating(aValue).raw)),
+            ""
+        )
+        mismatches.record()
+    }
+
+    @Test func slide1DownFillingWithConstantFill1A1() {
+        checkSlide1DownFillingWithConstantFillA(1, 1)
+    }
+
+    @Test func slide1DownFillingWithConstantFill1A26() {
+        checkSlide1DownFillingWithConstantFillA(1, 26)
+    }
+
+    @Test func slide1DownFillingWithConstantFill1A127() {
+        checkSlide1DownFillingWithConstantFillA(1, 127)
+    }
+
+    @Test func slide1DownFillingWithConstantFill26A1() {
+        checkSlide1DownFillingWithConstantFillA(26, 1)
+    }
+
+    @Test func slide1DownFillingWithConstantFill26A26() {
+        checkSlide1DownFillingWithConstantFillA(26, 26)
+    }
+
+    @Test func slide1DownFillingWithConstantFill26A127() {
+        checkSlide1DownFillingWithConstantFillA(26, 127)
+    }
+
+    @Test func slide1DownFillingWithConstantFill127A1() {
+        checkSlide1DownFillingWithConstantFillA(127, 1)
+    }
+
+    @Test func slide1DownFillingWithConstantFill127A26() {
+        checkSlide1DownFillingWithConstantFillA(127, 26)
+    }
+
+    @Test func slide1DownFillingWithConstantFill127A127() {
+        checkSlide1DownFillingWithConstantFillA(127, 127)
+    }
+
+    @inline(__always)
+    private func checkSlide1DownFillingWithConstantFillAAlternating(
+        _ fill: Lane,
+        _ aEven: Lane,
+        _ aOdd: Lane
+    ) {
+        let mismatches = Mismatches(
+            "slide1DownFillingWith with fill \(fill), a alternating \(hex(aEven)), \(hex(aOdd))"
+        )
+        mismatches.check(
+            H.repeatingBlock(aEven, aOdd),
+            H(raw: HighwayReference.repeatingBlockI64(aEven, aOdd)),
+            "repeatingBlock"
+        )
+        mismatches.check(
+            H.slide1Down(H.repeatingBlock(aEven, aOdd), fillingWith: fill),
+            H(
+                raw: HighwayReference.slide1DownFillingWithI64(
+                    fill,
+                    H.repeatingBlock(aEven, aOdd).raw
+                )
+            ),
+            ""
+        )
+        mismatches.record()
+    }
+
+    @Test func slide1DownFillingWithConstantFill1A1And26() {
+        checkSlide1DownFillingWithConstantFillAAlternating(1, 1, 26)
+    }
+
+    @Test func slide1DownFillingWithConstantFill26A1And26() {
+        checkSlide1DownFillingWithConstantFillAAlternating(26, 1, 26)
+    }
+
+    @Test func slide1DownFillingWithConstantFill127A1And26() {
+        checkSlide1DownFillingWithConstantFillAAlternating(127, 1, 26)
     }
 
     @inline(__always)
@@ -838,250 +1204,5 @@ extension SIMDInt64ConstantTests {
 
     @Test(.enabled(if: 3 <= H.laneCount / 2 - 1)) func slideDownBlocksUncheckedConstantBlocks3() {
         checkSlideDownBlocksUncheckedConstantBlocks(3)
-    }
-
-    @inline(__always)
-    private func checkCombinedSlideDownLanesConstantLanes(_ lanes: Int) {
-        let mismatches = Mismatches("combinedSlideDownLanes with lanes \(lanes)")
-        let aInputs = Inputs.vectors(H.self, seed: 0xBAAF_B89D_90E4_DA02)
-        let bInputs = Inputs.vectors(H.self, seed: 0xBAAF_B99D_90E4_DBB5)
-        for (a, b) in everyPair(aInputs, bInputs) {
-            mismatches.check(
-                H.combinedSlideDownLanes(a, b, by: lanes),
-                H(
-                    raw: HighwayReference.combinedSlideDownLanesI64(
-                        a.raw,
-                        b.raw,
-                        Int32(truncatingIfNeeded: lanes)
-                    )
-                ),
-                "a: \(describe(a)), b: \(describe(b))"
-            )
-        }
-        mismatches.record()
-    }
-
-    @Test(.enabled(if: 1 <= H.laneCount - 1)) func combinedSlideDownLanesConstantLanes1() {
-        checkCombinedSlideDownLanesConstantLanes(1)
-    }
-
-    @Test(.enabled(if: 2 <= H.laneCount - 1)) func combinedSlideDownLanesConstantLanes2() {
-        checkCombinedSlideDownLanesConstantLanes(2)
-    }
-
-    @Test(.enabled(if: 3 <= H.laneCount - 1)) func combinedSlideDownLanesConstantLanes3() {
-        checkCombinedSlideDownLanesConstantLanes(3)
-    }
-
-    @Test(.enabled(if: 4 <= H.laneCount - 1)) func combinedSlideDownLanesConstantLanes4() {
-        checkCombinedSlideDownLanesConstantLanes(4)
-    }
-
-    @Test(.enabled(if: 5 <= H.laneCount - 1)) func combinedSlideDownLanesConstantLanes5() {
-        checkCombinedSlideDownLanesConstantLanes(5)
-    }
-
-    @Test(.enabled(if: 6 <= H.laneCount - 1)) func combinedSlideDownLanesConstantLanes6() {
-        checkCombinedSlideDownLanesConstantLanes(6)
-    }
-
-    @Test(.enabled(if: 7 <= H.laneCount - 1)) func combinedSlideDownLanesConstantLanes7() {
-        checkCombinedSlideDownLanesConstantLanes(7)
-    }
-
-    @inline(__always)
-    private func checkCombinedSlideDownLanesUncheckedConstantLanes(_ lanes: Int) {
-        let mismatches = Mismatches("combinedSlideDownLanes unchecked with lanes \(lanes)")
-        let aInputs = Inputs.vectors(H.self, seed: 0xDC8F_FC16_E87E_6CC2)
-        let bInputs = Inputs.vectors(H.self, seed: 0xDC8F_FD16_E87E_6E75)
-        for (a, b) in everyPair(aInputs, bInputs) {
-            mismatches.check(
-                unsafe H.combinedSlideDownLanes(a, b, byUnchecked: lanes),
-                H(
-                    raw: HighwayReference.combinedSlideDownLanesI64(
-                        a.raw,
-                        b.raw,
-                        Int32(truncatingIfNeeded: lanes)
-                    )
-                ),
-                "a: \(describe(a)), b: \(describe(b))"
-            )
-        }
-        mismatches.record()
-    }
-
-    @Test(.enabled(if: 1 <= H.laneCount - 1)) func combinedSlideDownLanesUncheckedConstantLanes1() {
-        checkCombinedSlideDownLanesUncheckedConstantLanes(1)
-    }
-
-    @Test(.enabled(if: 2 <= H.laneCount - 1)) func combinedSlideDownLanesUncheckedConstantLanes2() {
-        checkCombinedSlideDownLanesUncheckedConstantLanes(2)
-    }
-
-    @Test(.enabled(if: 3 <= H.laneCount - 1)) func combinedSlideDownLanesUncheckedConstantLanes3() {
-        checkCombinedSlideDownLanesUncheckedConstantLanes(3)
-    }
-
-    @Test(.enabled(if: 4 <= H.laneCount - 1)) func combinedSlideDownLanesUncheckedConstantLanes4() {
-        checkCombinedSlideDownLanesUncheckedConstantLanes(4)
-    }
-
-    @Test(.enabled(if: 5 <= H.laneCount - 1)) func combinedSlideDownLanesUncheckedConstantLanes5() {
-        checkCombinedSlideDownLanesUncheckedConstantLanes(5)
-    }
-
-    @Test(.enabled(if: 6 <= H.laneCount - 1)) func combinedSlideDownLanesUncheckedConstantLanes6() {
-        checkCombinedSlideDownLanesUncheckedConstantLanes(6)
-    }
-
-    @Test(.enabled(if: 7 <= H.laneCount - 1)) func combinedSlideDownLanesUncheckedConstantLanes7() {
-        checkCombinedSlideDownLanesUncheckedConstantLanes(7)
-    }
-
-    @inline(__always)
-    private func checkCombinedSlideDownLanesConstantA(_ value: Lane) {
-        let mismatches = Mismatches("combinedSlideDownLanes with a repeating \(hex(value))")
-        let bInputs = Inputs.vectors(H.self, seed: 0xE4F9_AC5A_176B_C315)
-        let lanesInputs = Array(1...H.laneCount - 1)
-        mismatches.check(
-            H.repeating(value),
-            H(raw: HighwayReference.repeatingI64(value)),
-            "repeating"
-        )
-        for (b, lanes) in everyPair(bInputs, lanesInputs) {
-            mismatches.check(
-                H.combinedSlideDownLanes(H.repeating(value), b, by: lanes),
-                H(
-                    raw: HighwayReference.combinedSlideDownLanesI64(
-                        H.repeating(value).raw,
-                        b.raw,
-                        Int32(truncatingIfNeeded: lanes)
-                    )
-                ),
-                "b: \(describe(b)), lanes: \(lanes)"
-            )
-        }
-        mismatches.record()
-    }
-
-    @inline(__always)
-    private func checkCombinedSlideDownLanesConstantB(_ value: Lane) {
-        let mismatches = Mismatches("combinedSlideDownLanes with b repeating \(hex(value))")
-        let aInputs = Inputs.vectors(H.self, seed: 0xCC14_265A_09A0_F543)
-        let lanesInputs = Array(1...H.laneCount - 1)
-        mismatches.check(
-            H.repeating(value),
-            H(raw: HighwayReference.repeatingI64(value)),
-            "repeating"
-        )
-        for (a, lanes) in everyPair(aInputs, lanesInputs) {
-            mismatches.check(
-                H.combinedSlideDownLanes(a, H.repeating(value), by: lanes),
-                H(
-                    raw: HighwayReference.combinedSlideDownLanesI64(
-                        a.raw,
-                        H.repeating(value).raw,
-                        Int32(truncatingIfNeeded: lanes)
-                    )
-                ),
-                "a: \(describe(a)), lanes: \(lanes)"
-            )
-        }
-        mismatches.record()
-    }
-
-    @Test func combinedSlideDownLanesConstantSplat0() {
-        checkCombinedSlideDownLanesConstantA(0)
-        checkCombinedSlideDownLanesConstantB(0)
-    }
-
-    @Test func combinedSlideDownLanesConstantSplat1() {
-        checkCombinedSlideDownLanesConstantA(1)
-        checkCombinedSlideDownLanesConstantB(1)
-    }
-
-    @Test func combinedSlideDownLanesConstantSplat15() {
-        checkCombinedSlideDownLanesConstantA(15)
-        checkCombinedSlideDownLanesConstantB(15)
-    }
-
-    @Test func combinedSlideDownLanesConstantSplat16() {
-        checkCombinedSlideDownLanesConstantA(16)
-        checkCombinedSlideDownLanesConstantB(16)
-    }
-
-    @Test func combinedSlideDownLanesConstantSplat26() {
-        checkCombinedSlideDownLanesConstantA(26)
-        checkCombinedSlideDownLanesConstantB(26)
-    }
-
-    @Test func combinedSlideDownLanesConstantSplat127() {
-        checkCombinedSlideDownLanesConstantA(127)
-        checkCombinedSlideDownLanesConstantB(127)
-    }
-
-    @Test func combinedSlideDownLanesConstantSplat128() {
-        checkCombinedSlideDownLanesConstantA(128)
-        checkCombinedSlideDownLanesConstantB(128)
-    }
-
-    @Test func combinedSlideDownLanesConstantSplat255() {
-        checkCombinedSlideDownLanesConstantA(255)
-        checkCombinedSlideDownLanesConstantB(255)
-    }
-
-    @Test func combinedSlideDownLanesConstantSplat256() {
-        checkCombinedSlideDownLanesConstantA(256)
-        checkCombinedSlideDownLanesConstantB(256)
-    }
-
-    @Test func combinedSlideDownLanesConstantSplat257() {
-        checkCombinedSlideDownLanesConstantA(257)
-        checkCombinedSlideDownLanesConstantB(257)
-    }
-
-    @Test func combinedSlideDownLanesConstantSplat65280() {
-        checkCombinedSlideDownLanesConstantA(65280)
-        checkCombinedSlideDownLanesConstantB(65280)
-    }
-
-    @Test func combinedSlideDownLanesConstantSplat65281() {
-        checkCombinedSlideDownLanesConstantA(65281)
-        checkCombinedSlideDownLanesConstantB(65281)
-    }
-
-    @Test func combinedSlideDownLanesConstantSplatMinus1() {
-        checkCombinedSlideDownLanesConstantA(-1)
-        checkCombinedSlideDownLanesConstantB(-1)
-    }
-
-    @Test func combinedSlideDownLanesConstantSplatMinus16() {
-        checkCombinedSlideDownLanesConstantA(-16)
-        checkCombinedSlideDownLanesConstantB(-16)
-    }
-
-    @Test func combinedSlideDownLanesConstantSplatMinus17() {
-        checkCombinedSlideDownLanesConstantA(-17)
-        checkCombinedSlideDownLanesConstantB(-17)
-    }
-
-    @Test func combinedSlideDownLanesConstantSplatMinus128() {
-        checkCombinedSlideDownLanesConstantA(-128)
-        checkCombinedSlideDownLanesConstantB(-128)
-    }
-
-    @Test func combinedSlideDownLanesConstantSplatMinus129() {
-        checkCombinedSlideDownLanesConstantA(-129)
-        checkCombinedSlideDownLanesConstantB(-129)
-    }
-
-    @Test func combinedSlideDownLanesConstantSplatMax() {
-        checkCombinedSlideDownLanesConstantA(Lane.max)
-        checkCombinedSlideDownLanesConstantB(Lane.max)
-    }
-
-    @Test func combinedSlideDownLanesConstantSplatMin() {
-        checkCombinedSlideDownLanesConstantA(Lane.min)
-        checkCombinedSlideDownLanesConstantB(Lane.min)
     }
 }

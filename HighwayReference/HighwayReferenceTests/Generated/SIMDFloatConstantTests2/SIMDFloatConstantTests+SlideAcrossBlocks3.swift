@@ -7,6 +7,309 @@ import Vectorization
 
 extension SIMDFloatConstantTests {
     @inline(__always)
+    private func checkSlide1DownConstantA(_ value: Lane) {
+        let mismatches = Mismatches("slide1Down with a repeating \(hex(value))")
+        mismatches.check(
+            H.repeating(value),
+            H(raw: HighwayReference.repeatingF32(value)),
+            "repeating"
+        )
+        mismatches.check(
+            H.slide1Down(H.repeating(value)),
+            H(raw: HighwayReference.slide1DownF32(H.repeating(value).raw)),
+            ""
+        )
+        mismatches.record()
+    }
+
+    @Test func slide1DownConstantSplatZero() {
+        checkSlide1DownConstantA(0.0)
+    }
+
+    @Test func slide1DownConstantSplatNegativeZero() {
+        checkSlide1DownConstantA(-0.0)
+    }
+
+    @Test func slide1DownConstantSplatOne() {
+        checkSlide1DownConstantA(1.0)
+    }
+
+    @Test func slide1DownConstantSplatMinusOne() {
+        checkSlide1DownConstantA(-1.0)
+    }
+
+    @Test func slide1DownConstantSplatTwo() {
+        checkSlide1DownConstantA(2.0)
+    }
+
+    @Test func slide1DownConstantSplatHalf() {
+        checkSlide1DownConstantA(0.5)
+    }
+
+    @Test func slide1DownConstantSplatFour() {
+        checkSlide1DownConstantA(4.0)
+    }
+
+    @Test func slide1DownConstantSplatQuarter() {
+        checkSlide1DownConstantA(0.25)
+    }
+
+    @Test func slide1DownConstantSplatOnePointFive() {
+        checkSlide1DownConstantA(1.5)
+    }
+
+    @Test func slide1DownConstantSplatMinusTwoPointFive() {
+        checkSlide1DownConstantA(-2.5)
+    }
+
+    @Test func slide1DownConstantSplatInfinity() {
+        checkSlide1DownConstantA(.infinity)
+    }
+
+    @Test func slide1DownConstantSplatMinusInfinity() {
+        checkSlide1DownConstantA(-.infinity)
+    }
+
+    @Test func slide1DownConstantSplatNaN() {
+        checkSlide1DownConstantA(.nan)
+    }
+
+    @Test func slide1DownConstantSplatMinusNaN() {
+        checkSlide1DownConstantA(-.nan)
+    }
+
+    @Test func slide1DownConstantSplatPayloadNaN() {
+        checkSlide1DownConstantA(Lane(nan: 1, signaling: false))
+    }
+
+    @Test func slide1DownConstantSplatSignalingNaN() {
+        checkSlide1DownConstantA(.signalingNaN)
+    }
+
+    @Test func slide1DownConstantSplatMinusSignalingNaN() {
+        checkSlide1DownConstantA(-.signalingNaN)
+    }
+
+    @Test func slide1DownConstantSplatLeastNonzero() {
+        checkSlide1DownConstantA(.leastNonzeroMagnitude)
+    }
+
+    @Test func slide1DownConstantSplatGreatest() {
+        checkSlide1DownConstantA(.greatestFiniteMagnitude)
+    }
+
+    @inline(__always)
+    private func checkSlide1DownConstantAAlternating(_ even: Lane, _ odd: Lane) {
+        let mismatches = Mismatches("slide1Down with a alternating \(hex(even)), \(hex(odd))")
+        mismatches.check(
+            H.repeatingBlock(even, odd, even, odd),
+            H(raw: HighwayReference.repeatingBlockF32(even, odd, even, odd)),
+            "repeatingBlock"
+        )
+        mismatches.check(
+            H.slide1Down(H.repeatingBlock(even, odd, even, odd)),
+            H(raw: HighwayReference.slide1DownF32(H.repeatingBlock(even, odd, even, odd).raw)),
+            ""
+        )
+        mismatches.record()
+    }
+
+    @Test func slide1DownConstantAAlternatingOneAndMinusTwoPointFive() {
+        checkSlide1DownConstantAAlternating(1.0, -2.5)
+    }
+
+    @Test func slide1DownConstantAAlternatingMinusTwoPointFiveAndHalf() {
+        checkSlide1DownConstantAAlternating(-2.5, 0.5)
+    }
+
+    @Test func slide1DownConstantAAlternatingHalfAndOne() {
+        checkSlide1DownConstantAAlternating(0.5, 1.0)
+    }
+
+    @inline(__always)
+    private func checkSlide1DownFillingWithConstantFill(_ fill: Lane) {
+        let mismatches = Mismatches("slide1DownFillingWith with fill \(fill)")
+        let aInputs = Inputs.vectors(H.self, seed: 0x91F2_735E_CBAA_31D3)
+        for a in aInputs {
+            mismatches.check(
+                H.slide1Down(a, fillingWith: fill),
+                H(raw: HighwayReference.slide1DownFillingWithF32(fill, a.raw)),
+                "a: \(describe(a))"
+            )
+        }
+        mismatches.record()
+    }
+
+    @Test func slide1DownFillingWithConstantFillZero() {
+        checkSlide1DownFillingWithConstantFill(0.0)
+    }
+
+    @Test func slide1DownFillingWithConstantFillNegativeZero() {
+        checkSlide1DownFillingWithConstantFill(-0.0)
+    }
+
+    @Test func slide1DownFillingWithConstantFillOne() {
+        checkSlide1DownFillingWithConstantFill(1.0)
+    }
+
+    @Test func slide1DownFillingWithConstantFillMinusOne() {
+        checkSlide1DownFillingWithConstantFill(-1.0)
+    }
+
+    @Test func slide1DownFillingWithConstantFillTwo() {
+        checkSlide1DownFillingWithConstantFill(2.0)
+    }
+
+    @Test func slide1DownFillingWithConstantFillHalf() {
+        checkSlide1DownFillingWithConstantFill(0.5)
+    }
+
+    @Test func slide1DownFillingWithConstantFillFour() {
+        checkSlide1DownFillingWithConstantFill(4.0)
+    }
+
+    @Test func slide1DownFillingWithConstantFillQuarter() {
+        checkSlide1DownFillingWithConstantFill(0.25)
+    }
+
+    @Test func slide1DownFillingWithConstantFillOnePointFive() {
+        checkSlide1DownFillingWithConstantFill(1.5)
+    }
+
+    @Test func slide1DownFillingWithConstantFillMinusTwoPointFive() {
+        checkSlide1DownFillingWithConstantFill(-2.5)
+    }
+
+    @Test func slide1DownFillingWithConstantFillInfinity() {
+        checkSlide1DownFillingWithConstantFill(.infinity)
+    }
+
+    @Test func slide1DownFillingWithConstantFillMinusInfinity() {
+        checkSlide1DownFillingWithConstantFill(-.infinity)
+    }
+
+    @Test func slide1DownFillingWithConstantFillNaN() {
+        checkSlide1DownFillingWithConstantFill(.nan)
+    }
+
+    @Test func slide1DownFillingWithConstantFillMinusNaN() {
+        checkSlide1DownFillingWithConstantFill(-.nan)
+    }
+
+    @Test func slide1DownFillingWithConstantFillPayloadNaN() {
+        checkSlide1DownFillingWithConstantFill(Lane(nan: 1, signaling: false))
+    }
+
+    @Test func slide1DownFillingWithConstantFillSignalingNaN() {
+        checkSlide1DownFillingWithConstantFill(.signalingNaN)
+    }
+
+    @Test func slide1DownFillingWithConstantFillMinusSignalingNaN() {
+        checkSlide1DownFillingWithConstantFill(-.signalingNaN)
+    }
+
+    @Test func slide1DownFillingWithConstantFillLeastNonzero() {
+        checkSlide1DownFillingWithConstantFill(.leastNonzeroMagnitude)
+    }
+
+    @Test func slide1DownFillingWithConstantFillGreatest() {
+        checkSlide1DownFillingWithConstantFill(.greatestFiniteMagnitude)
+    }
+
+    @inline(__always)
+    private func checkSlide1DownFillingWithConstantFillA(_ fill: Lane, _ aValue: Lane) {
+        let mismatches = Mismatches(
+            "slide1DownFillingWith with fill \(fill), a repeating \(hex(aValue))"
+        )
+        mismatches.check(
+            H.repeating(aValue),
+            H(raw: HighwayReference.repeatingF32(aValue)),
+            "repeating"
+        )
+        mismatches.check(
+            H.slide1Down(H.repeating(aValue), fillingWith: fill),
+            H(raw: HighwayReference.slide1DownFillingWithF32(fill, H.repeating(aValue).raw)),
+            ""
+        )
+        mismatches.record()
+    }
+
+    @Test func slide1DownFillingWithConstantFillOneAOne() {
+        checkSlide1DownFillingWithConstantFillA(1.0, 1.0)
+    }
+
+    @Test func slide1DownFillingWithConstantFillOneAMinusTwoPointFive() {
+        checkSlide1DownFillingWithConstantFillA(1.0, -2.5)
+    }
+
+    @Test func slide1DownFillingWithConstantFillOneAHalf() {
+        checkSlide1DownFillingWithConstantFillA(1.0, 0.5)
+    }
+
+    @Test func slide1DownFillingWithConstantFillMinusTwoPointFiveAOne() {
+        checkSlide1DownFillingWithConstantFillA(-2.5, 1.0)
+    }
+
+    @Test func slide1DownFillingWithConstantFillMinusTwoPointFiveAMinusTwoPointFive() {
+        checkSlide1DownFillingWithConstantFillA(-2.5, -2.5)
+    }
+
+    @Test func slide1DownFillingWithConstantFillMinusTwoPointFiveAHalf() {
+        checkSlide1DownFillingWithConstantFillA(-2.5, 0.5)
+    }
+
+    @Test func slide1DownFillingWithConstantFillHalfAOne() {
+        checkSlide1DownFillingWithConstantFillA(0.5, 1.0)
+    }
+
+    @Test func slide1DownFillingWithConstantFillHalfAMinusTwoPointFive() {
+        checkSlide1DownFillingWithConstantFillA(0.5, -2.5)
+    }
+
+    @Test func slide1DownFillingWithConstantFillHalfAHalf() {
+        checkSlide1DownFillingWithConstantFillA(0.5, 0.5)
+    }
+
+    @inline(__always)
+    private func checkSlide1DownFillingWithConstantFillAAlternating(
+        _ fill: Lane,
+        _ aEven: Lane,
+        _ aOdd: Lane
+    ) {
+        let mismatches = Mismatches(
+            "slide1DownFillingWith with fill \(fill), a alternating \(hex(aEven)), \(hex(aOdd))"
+        )
+        mismatches.check(
+            H.repeatingBlock(aEven, aOdd, aEven, aOdd),
+            H(raw: HighwayReference.repeatingBlockF32(aEven, aOdd, aEven, aOdd)),
+            "repeatingBlock"
+        )
+        mismatches.check(
+            H.slide1Down(H.repeatingBlock(aEven, aOdd, aEven, aOdd), fillingWith: fill),
+            H(
+                raw: HighwayReference.slide1DownFillingWithF32(
+                    fill,
+                    H.repeatingBlock(aEven, aOdd, aEven, aOdd).raw
+                )
+            ),
+            ""
+        )
+        mismatches.record()
+    }
+
+    @Test func slide1DownFillingWithConstantFillOneAOneAndMinusTwoPointFive() {
+        checkSlide1DownFillingWithConstantFillAAlternating(1.0, 1.0, -2.5)
+    }
+
+    @Test func slide1DownFillingWithConstantFillMinusTwoPointFiveAOneAndMinusTwoPointFive() {
+        checkSlide1DownFillingWithConstantFillAAlternating(-2.5, 1.0, -2.5)
+    }
+
+    @Test func slide1DownFillingWithConstantFillHalfAOneAndMinusTwoPointFive() {
+        checkSlide1DownFillingWithConstantFillAAlternating(0.5, 1.0, -2.5)
+    }
+
+    @inline(__always)
     private func checkSlide1DownFillingWithConstantA(_ value: Lane) {
         let mismatches = Mismatches("slide1DownFillingWith with a repeating \(hex(value))")
         let fillInputs = Inputs.lanes(Lane.self, seed: 0x2462_7515_0FF6_8656)

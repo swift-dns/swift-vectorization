@@ -3309,16 +3309,26 @@ func sveSlideMaskLanes(_ direction: SlideDirection, for element: Element) -> Str
     )
 }
 
-func sveSlide1(_ direction: SlideDirection, _ fill: SlideFill, for element: Element) -> String? {
+func sveSlide1(_ direction: SlideDirection, for element: Element) -> String? {
     guard !slidesByConstantAmountPortably(direction, for: element) else { return nil }
-    let portable =
-        fill == .zeros
-        ? portableSlide1(direction, for: element) : slide1Filling(direction, for: element)
     return sveFoldingConstants(
         of: ["a"],
-        portable,
-        otherwise: sveSlide(direction, fill, by: "1", for: element),
+        portableSlide1(direction, for: element),
+        otherwise: sveSlide(direction, .zeros, by: "1", for: element),
         for: element
+    )
+}
+
+func sveSlide1Filling(_ direction: SlideDirection, for element: Element) -> String {
+    let operand = sveOperand("a", for: element, splat: true)
+    let slid =
+        direction == .up
+        ? sveBuiltin("insr_n", [operand, "fill"], for: element)
+        : sveBuiltin("ext", [operand, sveSlideFill(.lane, for: element), "1"], for: element)
+    return sveFolding(
+        when: "\(sveConstantCondition("a", for: element)) && __builtin_constant_p(fill)",
+        slide1Filling(direction, for: element),
+        otherwise: vectorResult(sveResult(slid, for: element), for: element)
     )
 }
 
@@ -7610,7 +7620,7 @@ func slide1Targets(_ direction: SlideDirection) -> TargetBodies<Element> {
     }
     return TargetBodies(
         neon: { element in shuffledSlide1(direction, for: element) },
-        sve: { element in sveSlide1(direction, .zeros, for: element) },
+        sve: { element in sveSlide1(direction, for: element) },
         avx3dl: avx3(.avx3dl),
         avx3: avx3(.avx3),
         avx2: { element in x86WideSlideBytes(direction, by: element.bits / 8, for: element) },
@@ -7791,7 +7801,7 @@ func x86WideSlide1Filling(_ direction: SlideDirection, for element: Element) -> 
 
 func slide1FillingTargets(_ direction: SlideDirection) -> TargetBodies<Element> {
     TargetBodies(
-        sve: { element in sveSlide1(direction, .lane, for: element) },
+        sve: { element in sveSlide1Filling(direction, for: element) },
         avx3: { element in x86Avx3Slide1(direction, filling: true, for: element) },
         avx2: { element in x86WideSlide1Filling(direction, for: element) },
         sse4: { element in x86Slide1Filling(direction, level: .sse4, for: element) },
@@ -54066,7 +54076,7 @@ func constantType(
     case .roundConstant: return "UInt8"
     case _ where parameter.isPointerIndices: return signedElement(of: element).swiftType
     case _ where isConstantVector(parameter) || isConstantIndices(parameter): return lane
-    case .lane: return lane
+    case .lane, .fillLane: return lane
     default: return "Int"
     }
 }
@@ -54413,6 +54423,7 @@ func jointConstantTests(
         case .narrowVector(.block):
             dimension = jointConstantBlocks(for: element).map { [index: $0] }
         case .laneAmount: dimension = jointConstantAmounts.map { [index: $0] }
+        case .fillLane: dimension = jointConstantVectors(for: element).map { [index: $0] }
         case .immediate:
             let widest = element.at(width: X86Level.avx3.width)
             dimension = integerConstants(Array(immediate(at: index).values(for: widest))).map {
@@ -54696,7 +54707,7 @@ func constantTests(of op: Op, for element: Element) -> [String] {
             values = constantMasks
         case .narrowVector(.block):
             values = constantBlocks(for: element)
-        case .lane:
+        case .lane, .fillLane:
             values = constantSplats(for: element)
         default:
             fatalError("\(op.identifier) branches on \(binding.swiftName), which nothing covers")

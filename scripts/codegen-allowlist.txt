@@ -34679,36 +34679,78 @@ SVE_256 Slide1DownF64 the port has 7 instructions against highway's 10; the port
 SVE_256 Slide1DownF64ConstantA the port has 4 instructions against highway's 9; the port has add, adrp, ldp that highway lacks, and highway has ext, fmov, index, mov, movi, ptrue, sel, tbl that the port lacks
 SVE_256 Slide1DownF64ConstantAInVectorCode the port has 5 instructions against highway's 8; the port has add, adrp, ldr that highway lacks, and highway has fmov, index, movi, ptrue, sel, tbl that the port lacks
 SVE_256 Slide1DownF64InVectorCode the port has 5 instructions against highway's 8; the port has nothing that highway lacks, and highway has movi, ptrue, sel that the port lacks
-SVE_256 Slide1DownFillingWithBF16 the port has 11 instructions against highway's 12; the port has nothing that highway lacks, and highway has fmov that the port lacks
-SVE_256 Slide1DownFillingWithBF16ConstantA the port has 5 instructions against highway's 13; the port has adrp, ldr, movi that highway lacks, and highway has ext, fmov x2, index, mov x4, sel, tbl, whilelo that the port lacks
-SVE_256 Slide1DownFillingWithBF16ConstantAInVectorCode the port has 27 instructions against highway's 12; the port has and, ldp, ldr, stp, strh x16, sub that highway lacks, and highway has fmov x2, index, sel, tbl, whilelo that the port lacks
-SVE_256 Slide1DownFillingWithBF16ConstantFill the port has 11 instructions against highway's 13; the port has nothing that highway lacks, and highway has fmov, mov that the port lacks
-SVE_256 Slide1DownFillingWithBF16ConstantFillInVectorCode the port has 9 instructions against highway's 11; the port has nothing that highway lacks, and highway has fmov, mov that the port lacks
-SVE_256 Slide1DownFillingWithBF16InVectorCode the port has 9 instructions against highway's 10; the port has nothing that highway lacks, and highway has fmov that the port lacks
-SVE_256 Slide1DownFillingWithF16ConstantA the port has 5 instructions against highway's 11; the port has fmov, movi x2 that highway lacks, and highway has ext, index, mov x5, tbl, whilelo that the port lacks
-SVE_256 Slide1DownFillingWithF16ConstantAInVectorCode the port has 28 instructions against highway's 10; the port has and, fmov, ldp, ldr, stp, strh x16, sub that highway lacks, and highway has index, mov, tbl, whilelo that the port lacks
-SVE_256 Slide1DownFillingWithF16ConstantFill the port has 11 instructions against highway's 12; the port has nothing that highway lacks, and highway has mov that the port lacks
-SVE_256 Slide1DownFillingWithF16ConstantFillInVectorCode the port has 9 instructions against highway's 10; the port has nothing that highway lacks, and highway has mov that the port lacks
-SVE_256 Slide1DownFillingWithF32ConstantA the port has 5 instructions against highway's 9; the port has adrp, ldr that highway lacks, and highway has ext, index, mov x2, ptrue, tbl that the port lacks
-SVE_256 Slide1DownFillingWithF32ConstantAInVectorCode the port has 16 instructions against highway's 8; the port has and, ldp, ldr, mov x2, stp x4, str x2, sub that highway lacks, and highway has fmov, index, ptrue, tbl that the port lacks
-SVE_256 Slide1DownFillingWithF64ConstantA the port has 5 instructions against highway's 9; the port has adrp, ldr that highway lacks, and highway has ext, index, mov x2, ptrue, tbl that the port lacks
-SVE_256 Slide1DownFillingWithF64ConstantAInVectorCode the port has 14 instructions against highway's 8; the port has and, ldp, ldr, mov x2, stp x2, str x2, sub that highway lacks, and highway has fmov, index, ptrue, tbl that the port lacks
-SVE_256 Slide1DownFillingWithI16ConstantA the port has 5 instructions against highway's 10; the port has adrp, ldr, movi that highway lacks, and highway has ext, index, mov x3, sel, tbl, whilelo that the port lacks
-SVE_256 Slide1DownFillingWithI16ConstantAInVectorCode the port has 27 instructions against highway's 9; the port has and, ldp, ldr, mov, stp, strh x16, sub that highway lacks, and highway has index, sel, tbl, whilelo that the port lacks
-SVE_256 Slide1DownFillingWithI32ConstantA the port has 5 instructions against highway's 9; the port has adrp, ldr, movi that highway lacks, and highway has ext, index, mov x2, ptrue, sel, tbl that the port lacks
-SVE_256 Slide1DownFillingWithI32ConstantAInVectorCode the port has 15 instructions against highway's 8; the port has and, ldp, ldr, mov x2, stp x5, sub that highway lacks, and highway has index, ptrue, sel, tbl that the port lacks
-SVE_256 Slide1DownFillingWithI64ConstantA the port has 6 instructions against highway's 9; the port has adrp, dup, ldr that highway lacks, and highway has ext, index, mov, ptrue, sel, tbl that the port lacks
-SVE_256 Slide1DownFillingWithI64ConstantAInVectorCode the port has 13 instructions against highway's 8; the port has and, ldp, ldr, mov x2, stp x3, sub that highway lacks, and highway has index, ptrue, sel, tbl that the port lacks
-SVE_256 Slide1DownFillingWithI8ConstantA the port has 5 instructions against highway's 10; the port has adrp, ldr, movi that highway lacks, and highway has ext, index, mov x3, sel, tbl, whilelo that the port lacks
-SVE_256 Slide1DownFillingWithI8ConstantAInVectorCode the port has 43 instructions against highway's 9; the port has and, ldp, ldr, mov, stp, strb x32, sub that highway lacks, and highway has index, sel, tbl, whilelo that the port lacks
-SVE_256 Slide1DownFillingWithU16ConstantA the port has 5 instructions against highway's 10; the port has adrp, ldr, movi that highway lacks, and highway has ext, index, mov x3, sel, tbl, whilelo that the port lacks
-SVE_256 Slide1DownFillingWithU16ConstantAInVectorCode the port has 27 instructions against highway's 9; the port has and, ldp, ldr, mov, stp, strh x16, sub that highway lacks, and highway has index, sel, tbl, whilelo that the port lacks
-SVE_256 Slide1DownFillingWithU32ConstantA the port has 5 instructions against highway's 9; the port has adrp, ldr, movi that highway lacks, and highway has ext, index, mov x2, ptrue, sel, tbl that the port lacks
-SVE_256 Slide1DownFillingWithU32ConstantAInVectorCode the port has 15 instructions against highway's 8; the port has and, ldp, ldr, mov x2, stp x5, sub that highway lacks, and highway has index, ptrue, sel, tbl that the port lacks
-SVE_256 Slide1DownFillingWithU64ConstantA the port has 6 instructions against highway's 9; the port has adrp, dup, ldr that highway lacks, and highway has ext, index, mov, ptrue, sel, tbl that the port lacks
-SVE_256 Slide1DownFillingWithU64ConstantAInVectorCode the port has 13 instructions against highway's 8; the port has and, ldp, ldr, mov x2, stp x3, sub that highway lacks, and highway has index, ptrue, sel, tbl that the port lacks
-SVE_256 Slide1DownFillingWithU8ConstantA the port has 5 instructions against highway's 10; the port has adrp, ldr, movi that highway lacks, and highway has ext, index, mov x3, sel, tbl, whilelo that the port lacks
-SVE_256 Slide1DownFillingWithU8ConstantAInVectorCode the port has 43 instructions against highway's 9; the port has and, ldp, ldr, mov, stp, strb x32, sub that highway lacks, and highway has index, sel, tbl, whilelo that the port lacks
+SVE_256 Slide1DownFillingWithBF16 the port has 7 instructions against highway's 12; the port has ext that highway lacks, and highway has fmov, index, mov, sel, tbl, whilelo that the port lacks
+SVE_256 Slide1DownFillingWithBF16ConstantA the port has 6 instructions against highway's 13; the port has ext that highway lacks, and highway has fmov x2, index, mov x2, sel, tbl, whilelo that the port lacks
+SVE_256 Slide1DownFillingWithBF16ConstantAInVectorCode the port has 5 instructions against highway's 12; the port has ext that highway lacks, and highway has fmov x2, index, mov x2, sel, tbl, whilelo that the port lacks
+SVE_256 Slide1DownFillingWithBF16ConstantFill the port has 7 instructions against highway's 13; the port has ext that highway lacks, and highway has fmov, index, mov x2, sel, tbl, whilelo that the port lacks
+SVE_256 Slide1DownFillingWithBF16ConstantFillInVectorCode the port has 5 instructions against highway's 11; the port has ext that highway lacks, and highway has fmov, index, mov x2, sel, tbl, whilelo that the port lacks
+SVE_256 Slide1DownFillingWithBF16InVectorCode the port has 5 instructions against highway's 10; the port has ext that highway lacks, and highway has fmov, index, mov, sel, tbl, whilelo that the port lacks
+SVE_256 Slide1DownFillingWithF16 the port has 7 instructions against highway's 11; the port has ext that highway lacks, and highway has index, mov, sel, tbl, whilelo that the port lacks
+SVE_256 Slide1DownFillingWithF16ConstantA the port has 7 instructions against highway's 11; the port has ext that highway lacks, and highway has index, mov x2, tbl, whilelo that the port lacks
+SVE_256 Slide1DownFillingWithF16ConstantAInVectorCode the port has 5 instructions against highway's 10; the port has ext that highway lacks, and highway has index, mov x3, tbl, whilelo that the port lacks
+SVE_256 Slide1DownFillingWithF16ConstantFill the port has 7 instructions against highway's 12; the port has ext that highway lacks, and highway has index, mov x2, sel, tbl, whilelo that the port lacks
+SVE_256 Slide1DownFillingWithF16ConstantFillInVectorCode the port has 5 instructions against highway's 10; the port has ext that highway lacks, and highway has index, mov x2, sel, tbl, whilelo that the port lacks
+SVE_256 Slide1DownFillingWithF16InVectorCode the port has 5 instructions against highway's 9; the port has ext that highway lacks, and highway has index, mov x2, tbl, whilelo that the port lacks
+SVE_256 Slide1DownFillingWithF32 the port has 7 instructions against highway's 10; the port has ext that highway lacks, and highway has index, ptrue, sel, tbl that the port lacks
+SVE_256 Slide1DownFillingWithF32ConstantA the port has 7 instructions against highway's 9; the port has ext that highway lacks, and highway has index, ptrue, tbl that the port lacks
+SVE_256 Slide1DownFillingWithF32ConstantAInVectorCode the port has 5 instructions against highway's 8; the port has ext that highway lacks, and highway has index, mov, ptrue, tbl that the port lacks
+SVE_256 Slide1DownFillingWithF32ConstantFill the port has 7 instructions against highway's 10; the port has ext that highway lacks, and highway has index, ptrue, sel, tbl that the port lacks
+SVE_256 Slide1DownFillingWithF32ConstantFillInVectorCode the port has 5 instructions against highway's 8; the port has ext that highway lacks, and highway has index, ptrue, sel, tbl that the port lacks
+SVE_256 Slide1DownFillingWithF32InVectorCode the port has 5 instructions against highway's 8; the port has ext that highway lacks, and highway has index, mov, ptrue, tbl that the port lacks
+SVE_256 Slide1DownFillingWithF64 the port has 7 instructions against highway's 10; the port has ext that highway lacks, and highway has index, ptrue, sel, tbl that the port lacks
+SVE_256 Slide1DownFillingWithF64ConstantA the port has 7 instructions against highway's 9; the port has ext that highway lacks, and highway has index, ptrue, tbl that the port lacks
+SVE_256 Slide1DownFillingWithF64ConstantAInVectorCode the port has 5 instructions against highway's 8; the port has ext that highway lacks, and highway has index, mov, ptrue, tbl that the port lacks
+SVE_256 Slide1DownFillingWithF64ConstantFill the port has 7 instructions against highway's 10; the port has ext that highway lacks, and highway has index, ptrue, sel, tbl that the port lacks
+SVE_256 Slide1DownFillingWithF64ConstantFillInVectorCode the port has 5 instructions against highway's 8; the port has ext that highway lacks, and highway has index, ptrue, sel, tbl that the port lacks
+SVE_256 Slide1DownFillingWithF64InVectorCode the port has 5 instructions against highway's 8; the port has ext that highway lacks, and highway has index, mov, ptrue, tbl that the port lacks
+SVE_256 Slide1DownFillingWithI16 the port has 7 instructions against highway's 11; the port has ext that highway lacks, and highway has index, mov, sel, tbl, whilelo that the port lacks
+SVE_256 Slide1DownFillingWithI16ConstantA the port has 6 instructions against highway's 10; the port has ext that highway lacks, and highway has index, mov, sel, tbl, whilelo that the port lacks
+SVE_256 Slide1DownFillingWithI16ConstantAInVectorCode the port has 5 instructions against highway's 9; the port has ext that highway lacks, and highway has index, mov, sel, tbl, whilelo that the port lacks
+SVE_256 Slide1DownFillingWithI16ConstantFill the port has 7 instructions against highway's 11; the port has ext that highway lacks, and highway has index, mov, sel, tbl, whilelo that the port lacks
+SVE_256 Slide1DownFillingWithI16ConstantFillInVectorCode the port has 5 instructions against highway's 9; the port has ext that highway lacks, and highway has index, mov, sel, tbl, whilelo that the port lacks
+SVE_256 Slide1DownFillingWithI16InVectorCode the port has 5 instructions against highway's 9; the port has ext that highway lacks, and highway has index, mov, sel, tbl, whilelo that the port lacks
+SVE_256 Slide1DownFillingWithI32 the port has 7 instructions against highway's 10; the port has ext that highway lacks, and highway has index, ptrue, sel, tbl that the port lacks
+SVE_256 Slide1DownFillingWithI32ConstantA the port has 6 instructions against highway's 9; the port has ext that highway lacks, and highway has index, ptrue, sel, tbl that the port lacks
+SVE_256 Slide1DownFillingWithI32ConstantAInVectorCode the port has 5 instructions against highway's 8; the port has ext that highway lacks, and highway has index, ptrue, sel, tbl that the port lacks
+SVE_256 Slide1DownFillingWithI32ConstantFill the port has 7 instructions against highway's 10; the port has ext that highway lacks, and highway has index, ptrue, sel, tbl that the port lacks
+SVE_256 Slide1DownFillingWithI32ConstantFillInVectorCode the port has 5 instructions against highway's 8; the port has ext that highway lacks, and highway has index, ptrue, sel, tbl that the port lacks
+SVE_256 Slide1DownFillingWithI32InVectorCode the port has 5 instructions against highway's 8; the port has ext that highway lacks, and highway has index, ptrue, sel, tbl that the port lacks
+SVE_256 Slide1DownFillingWithI64 the port has 7 instructions against highway's 10; the port has ext that highway lacks, and highway has index, ptrue, sel, tbl that the port lacks
+SVE_256 Slide1DownFillingWithI64ConstantA the port has 6 instructions against highway's 9; the port has ext that highway lacks, and highway has index, ptrue, sel, tbl that the port lacks
+SVE_256 Slide1DownFillingWithI64ConstantAInVectorCode the port has 5 instructions against highway's 8; the port has ext that highway lacks, and highway has index, ptrue, sel, tbl that the port lacks
+SVE_256 Slide1DownFillingWithI64ConstantFill the port has 7 instructions against highway's 10; the port has ext that highway lacks, and highway has index, ptrue, sel, tbl that the port lacks
+SVE_256 Slide1DownFillingWithI64ConstantFillInVectorCode the port has 5 instructions against highway's 8; the port has ext that highway lacks, and highway has index, ptrue, sel, tbl that the port lacks
+SVE_256 Slide1DownFillingWithI64InVectorCode the port has 5 instructions against highway's 8; the port has ext that highway lacks, and highway has index, ptrue, sel, tbl that the port lacks
+SVE_256 Slide1DownFillingWithI8 the port has 7 instructions against highway's 11; the port has ext that highway lacks, and highway has index, mov, sel, tbl, whilelo that the port lacks
+SVE_256 Slide1DownFillingWithI8ConstantA the port has 6 instructions against highway's 10; the port has ext that highway lacks, and highway has index, mov, sel, tbl, whilelo that the port lacks
+SVE_256 Slide1DownFillingWithI8ConstantAInVectorCode the port has 5 instructions against highway's 9; the port has ext that highway lacks, and highway has index, mov, sel, tbl, whilelo that the port lacks
+SVE_256 Slide1DownFillingWithI8ConstantFill the port has 7 instructions against highway's 11; the port has ext that highway lacks, and highway has index, mov, sel, tbl, whilelo that the port lacks
+SVE_256 Slide1DownFillingWithI8ConstantFillInVectorCode the port has 5 instructions against highway's 9; the port has ext that highway lacks, and highway has index, mov, sel, tbl, whilelo that the port lacks
+SVE_256 Slide1DownFillingWithI8InVectorCode the port has 5 instructions against highway's 9; the port has ext that highway lacks, and highway has index, mov, sel, tbl, whilelo that the port lacks
+SVE_256 Slide1DownFillingWithU16 the port has 7 instructions against highway's 11; the port has ext that highway lacks, and highway has index, mov, sel, tbl, whilelo that the port lacks
+SVE_256 Slide1DownFillingWithU16ConstantA the port has 6 instructions against highway's 10; the port has ext that highway lacks, and highway has index, mov, sel, tbl, whilelo that the port lacks
+SVE_256 Slide1DownFillingWithU16ConstantAInVectorCode the port has 5 instructions against highway's 9; the port has ext that highway lacks, and highway has index, mov, sel, tbl, whilelo that the port lacks
+SVE_256 Slide1DownFillingWithU16ConstantFill the port has 7 instructions against highway's 11; the port has ext that highway lacks, and highway has index, mov, sel, tbl, whilelo that the port lacks
+SVE_256 Slide1DownFillingWithU16ConstantFillInVectorCode the port has 5 instructions against highway's 9; the port has ext that highway lacks, and highway has index, mov, sel, tbl, whilelo that the port lacks
+SVE_256 Slide1DownFillingWithU16InVectorCode the port has 5 instructions against highway's 9; the port has ext that highway lacks, and highway has index, mov, sel, tbl, whilelo that the port lacks
+SVE_256 Slide1DownFillingWithU32 the port has 7 instructions against highway's 10; the port has ext that highway lacks, and highway has index, ptrue, sel, tbl that the port lacks
+SVE_256 Slide1DownFillingWithU32ConstantA the port has 6 instructions against highway's 9; the port has ext that highway lacks, and highway has index, ptrue, sel, tbl that the port lacks
+SVE_256 Slide1DownFillingWithU32ConstantAInVectorCode the port has 5 instructions against highway's 8; the port has ext that highway lacks, and highway has index, ptrue, sel, tbl that the port lacks
+SVE_256 Slide1DownFillingWithU32ConstantFill the port has 7 instructions against highway's 10; the port has ext that highway lacks, and highway has index, ptrue, sel, tbl that the port lacks
+SVE_256 Slide1DownFillingWithU32ConstantFillInVectorCode the port has 5 instructions against highway's 8; the port has ext that highway lacks, and highway has index, ptrue, sel, tbl that the port lacks
+SVE_256 Slide1DownFillingWithU32InVectorCode the port has 5 instructions against highway's 8; the port has ext that highway lacks, and highway has index, ptrue, sel, tbl that the port lacks
+SVE_256 Slide1DownFillingWithU64 the port has 7 instructions against highway's 10; the port has ext that highway lacks, and highway has index, ptrue, sel, tbl that the port lacks
+SVE_256 Slide1DownFillingWithU64ConstantA the port has 6 instructions against highway's 9; the port has ext that highway lacks, and highway has index, ptrue, sel, tbl that the port lacks
+SVE_256 Slide1DownFillingWithU64ConstantAInVectorCode the port has 5 instructions against highway's 8; the port has ext that highway lacks, and highway has index, ptrue, sel, tbl that the port lacks
+SVE_256 Slide1DownFillingWithU64ConstantFill the port has 7 instructions against highway's 10; the port has ext that highway lacks, and highway has index, ptrue, sel, tbl that the port lacks
+SVE_256 Slide1DownFillingWithU64ConstantFillInVectorCode the port has 5 instructions against highway's 8; the port has ext that highway lacks, and highway has index, ptrue, sel, tbl that the port lacks
+SVE_256 Slide1DownFillingWithU64InVectorCode the port has 5 instructions against highway's 8; the port has ext that highway lacks, and highway has index, ptrue, sel, tbl that the port lacks
+SVE_256 Slide1DownFillingWithU8 the port has 7 instructions against highway's 11; the port has ext that highway lacks, and highway has index, mov, sel, tbl, whilelo that the port lacks
+SVE_256 Slide1DownFillingWithU8ConstantA the port has 6 instructions against highway's 10; the port has ext that highway lacks, and highway has index, mov, sel, tbl, whilelo that the port lacks
+SVE_256 Slide1DownFillingWithU8ConstantAInVectorCode the port has 5 instructions against highway's 9; the port has ext that highway lacks, and highway has index, mov, sel, tbl, whilelo that the port lacks
+SVE_256 Slide1DownFillingWithU8ConstantFill the port has 7 instructions against highway's 11; the port has ext that highway lacks, and highway has index, mov, sel, tbl, whilelo that the port lacks
+SVE_256 Slide1DownFillingWithU8ConstantFillInVectorCode the port has 5 instructions against highway's 9; the port has ext that highway lacks, and highway has index, mov, sel, tbl, whilelo that the port lacks
+SVE_256 Slide1DownFillingWithU8InVectorCode the port has 5 instructions against highway's 9; the port has ext that highway lacks, and highway has index, mov, sel, tbl, whilelo that the port lacks
 SVE_256 Slide1DownI16 the port has 7 instructions against highway's 11; the port has nothing that highway lacks, and highway has mov, movi, sel, whilelo that the port lacks
 SVE_256 Slide1DownI16ConstantA the port has 4 instructions against highway's 10; the port has add, adrp, ldp that highway lacks, and highway has ext, index, mov x3, movi, sel, tbl, whilelo that the port lacks
 SVE_256 Slide1DownI16ConstantAInVectorCode the port has 5 instructions against highway's 9; the port has add, adrp, ldr that highway lacks, and highway has index, mov x2, movi, sel, tbl, whilelo that the port lacks
@@ -34757,78 +34799,78 @@ SVE_256 Slide1UpF64 the port has 6 instructions against highway's 9; the port ha
 SVE_256 Slide1UpF64ConstantA the port has 4 instructions against highway's 7; the port has add, adrp, ldp that highway lacks, and highway has ext, fmov, mov, movi, ptrue, splice that the port lacks
 SVE_256 Slide1UpF64ConstantAInVectorCode the port has 5 instructions against highway's 6; the port has add, adrp, ldr that highway lacks, and highway has fmov, movi, ptrue, splice that the port lacks
 SVE_256 Slide1UpF64InVectorCode the port has 7 instructions against highway's 6; the port has insr, sel that highway lacks, and highway has splice that the port lacks
-SVE_256 Slide1UpFillingWithBF16 the port has 6 instructions against highway's 10; the port has ext that highway lacks, and highway has fmov, mov, ptrue, splice x2 that the port lacks
-SVE_256 Slide1UpFillingWithBF16ConstantA the port has 4 instructions against highway's 10; the port has movi x2 that highway lacks, and highway has ext, fmov x2, mov x3, ptrue, splice that the port lacks
-SVE_256 Slide1UpFillingWithBF16ConstantAInVectorCode the port has 27 instructions against highway's 9; the port has and, ldp, ldr, mov, stp, strh x16, sub that highway lacks, and highway has fmov x2, ptrue, splice that the port lacks
-SVE_256 Slide1UpFillingWithBF16ConstantFill the port has 7 instructions against highway's 11; the port has ext that highway lacks, and highway has fmov, mov, ptrue, splice x2 that the port lacks
-SVE_256 Slide1UpFillingWithBF16ConstantFillInVectorCode the port has 7 instructions against highway's 8; the port has insr that highway lacks, and highway has fmov, splice that the port lacks
-SVE_256 Slide1UpFillingWithBF16InVectorCode the port has 6 instructions against highway's 7; the port has insr that highway lacks, and highway has fmov, splice that the port lacks
-SVE_256 Slide1UpFillingWithF16 the port and highway have 9 instructions each; the port has fmov, insr that highway lacks, and highway has mov, splice that the port lacks
-SVE_256 Slide1UpFillingWithF16ConstantA the port has 6 instructions against highway's 8; the port has fmov, movi x2 that highway lacks, and highway has ext, mov x2, ptrue, splice that the port lacks
-SVE_256 Slide1UpFillingWithF16ConstantAInVectorCode the port has 28 instructions against highway's 7; the port has and, fmov, ldp, ldr, mov, stp, strh x16, sub that highway lacks, and highway has ptrue, splice that the port lacks
-SVE_256 Slide1UpFillingWithF16ConstantFill the port has 9 instructions against highway's 10; the port has insr that highway lacks, and highway has mov, splice that the port lacks
-SVE_256 Slide1UpFillingWithF16ConstantFillInVectorCode the port and highway have 7 instructions each; the port has insr that highway lacks, and highway has splice that the port lacks
-SVE_256 Slide1UpFillingWithF16InVectorCode the port has 7 instructions against highway's 6; the port has fmov, insr that highway lacks, and highway has splice that the port lacks
-SVE_256 Slide1UpFillingWithF32 the port has 5 instructions against highway's 9; the port has ext, sel that highway lacks, and highway has mov x3, ptrue, splice x2 that the port lacks
-SVE_256 Slide1UpFillingWithF32ConstantA the port has 5 instructions against highway's 7; the port has mov that highway lacks, and highway has ext, ptrue, splice that the port lacks
-SVE_256 Slide1UpFillingWithF32ConstantAInVectorCode the port has 16 instructions against highway's 6; the port has and, ldp, ldr, mov x3, stp x4, str x2, sub that highway lacks, and highway has fmov, ptrue, splice that the port lacks
-SVE_256 Slide1UpFillingWithF32ConstantFill the port has 6 instructions against highway's 9; the port has ext, sel that highway lacks, and highway has mov x2, ptrue, splice x2 that the port lacks
-SVE_256 Slide1UpFillingWithF32ConstantFillInVectorCode the port has 7 instructions against highway's 6; the port has insr, mov that highway lacks, and highway has splice that the port lacks
-SVE_256 Slide1UpFillingWithF32InVectorCode the port and highway have 6 instructions each; the port has insr, sel that highway lacks, and highway has mov, splice that the port lacks
-SVE_256 Slide1UpFillingWithF64 the port has 5 instructions against highway's 9; the port has dup, sel that highway lacks, and highway has mov x3, ptrue, splice x2 that the port lacks
-SVE_256 Slide1UpFillingWithF64ConstantA the port has 5 instructions against highway's 7; the port has mov that highway lacks, and highway has ext, ptrue, splice that the port lacks
-SVE_256 Slide1UpFillingWithF64ConstantAInVectorCode the port has 14 instructions against highway's 6; the port has and, ldp, ldr, mov x3, stp x2, str x2, sub that highway lacks, and highway has fmov, ptrue, splice that the port lacks
-SVE_256 Slide1UpFillingWithF64ConstantFill the port has 6 instructions against highway's 9; the port has dup, sel that highway lacks, and highway has mov x2, ptrue, splice x2 that the port lacks
-SVE_256 Slide1UpFillingWithF64ConstantFillInVectorCode the port has 7 instructions against highway's 6; the port has insr, mov that highway lacks, and highway has splice that the port lacks
-SVE_256 Slide1UpFillingWithF64InVectorCode the port and highway have 6 instructions each; the port has insr, sel that highway lacks, and highway has mov, splice that the port lacks
-SVE_256 Slide1UpFillingWithI16 the port has 6 instructions against highway's 9; the port has ext that highway lacks, and highway has mov, ptrue, splice x2 that the port lacks
-SVE_256 Slide1UpFillingWithI16ConstantA the port has 4 instructions against highway's 7; the port has movi x2 that highway lacks, and highway has ext, mov x2, ptrue, splice that the port lacks
-SVE_256 Slide1UpFillingWithI16ConstantAInVectorCode the port has 27 instructions against highway's 6; the port has and, ldp, ldr, mov x2, stp, strh x16, sub that highway lacks, and highway has ptrue, splice that the port lacks
-SVE_256 Slide1UpFillingWithI16ConstantFill the port has 7 instructions against highway's 9; the port has ext that highway lacks, and highway has ptrue, splice x2 that the port lacks
-SVE_256 Slide1UpFillingWithI16ConstantFillInVectorCode the port has 7 instructions against highway's 6; the port has insr, mov that highway lacks, and highway has splice that the port lacks
-SVE_256 Slide1UpFillingWithI16InVectorCode the port and highway have 6 instructions each; the port has insr that highway lacks, and highway has splice that the port lacks
-SVE_256 Slide1UpFillingWithI32 the port has 6 instructions against highway's 9; the port has ext that highway lacks, and highway has mov, ptrue, splice x2 that the port lacks
-SVE_256 Slide1UpFillingWithI32ConstantA the port has 4 instructions against highway's 7; the port has movi x2 that highway lacks, and highway has ext, mov x2, ptrue, splice that the port lacks
-SVE_256 Slide1UpFillingWithI32ConstantAInVectorCode the port has 15 instructions against highway's 6; the port has and, ldp, ldr, mov x2, stp x5, sub that highway lacks, and highway has ptrue, splice that the port lacks
-SVE_256 Slide1UpFillingWithI32ConstantFill the port has 7 instructions against highway's 9; the port has ext that highway lacks, and highway has ptrue, splice x2 that the port lacks
-SVE_256 Slide1UpFillingWithI32ConstantFillInVectorCode the port has 7 instructions against highway's 6; the port has insr, mov that highway lacks, and highway has splice that the port lacks
-SVE_256 Slide1UpFillingWithI32InVectorCode the port and highway have 6 instructions each; the port has insr that highway lacks, and highway has splice that the port lacks
-SVE_256 Slide1UpFillingWithI64 the port has 6 instructions against highway's 9; the port has dup that highway lacks, and highway has mov, ptrue, splice x2 that the port lacks
-SVE_256 Slide1UpFillingWithI64ConstantA the port has 5 instructions against highway's 7; the port has dup that highway lacks, and highway has ext, ptrue, splice that the port lacks
-SVE_256 Slide1UpFillingWithI64ConstantAInVectorCode the port has 13 instructions against highway's 6; the port has and, ldp, ldr, mov x2, stp x3, sub that highway lacks, and highway has ptrue, splice that the port lacks
-SVE_256 Slide1UpFillingWithI64ConstantFill the port has 7 instructions against highway's 9; the port has dup that highway lacks, and highway has ptrue, splice x2 that the port lacks
-SVE_256 Slide1UpFillingWithI64ConstantFillInVectorCode the port has 7 instructions against highway's 6; the port has insr, mov that highway lacks, and highway has splice that the port lacks
-SVE_256 Slide1UpFillingWithI64InVectorCode the port and highway have 6 instructions each; the port has insr that highway lacks, and highway has splice that the port lacks
-SVE_256 Slide1UpFillingWithI8 the port has 6 instructions against highway's 9; the port has ext that highway lacks, and highway has mov, ptrue, splice x2 that the port lacks
-SVE_256 Slide1UpFillingWithI8ConstantA the port has 4 instructions against highway's 7; the port has movi x2 that highway lacks, and highway has ext, mov x2, ptrue, splice that the port lacks
-SVE_256 Slide1UpFillingWithI8ConstantAInVectorCode the port has 43 instructions against highway's 6; the port has and, ldp, ldr, mov x2, stp, strb x32, sub that highway lacks, and highway has ptrue, splice that the port lacks
-SVE_256 Slide1UpFillingWithI8ConstantFill the port has 7 instructions against highway's 9; the port has ext that highway lacks, and highway has ptrue, splice x2 that the port lacks
-SVE_256 Slide1UpFillingWithI8ConstantFillInVectorCode the port has 7 instructions against highway's 6; the port has insr, mov that highway lacks, and highway has splice that the port lacks
-SVE_256 Slide1UpFillingWithI8InVectorCode the port and highway have 6 instructions each; the port has insr that highway lacks, and highway has splice that the port lacks
-SVE_256 Slide1UpFillingWithU16 the port has 6 instructions against highway's 9; the port has ext that highway lacks, and highway has mov, ptrue, splice x2 that the port lacks
-SVE_256 Slide1UpFillingWithU16ConstantA the port has 4 instructions against highway's 7; the port has movi x2 that highway lacks, and highway has ext, mov x2, ptrue, splice that the port lacks
-SVE_256 Slide1UpFillingWithU16ConstantAInVectorCode the port has 27 instructions against highway's 6; the port has and, ldp, ldr, mov x2, stp, strh x16, sub that highway lacks, and highway has ptrue, splice that the port lacks
-SVE_256 Slide1UpFillingWithU16ConstantFill the port has 7 instructions against highway's 9; the port has ext that highway lacks, and highway has ptrue, splice x2 that the port lacks
-SVE_256 Slide1UpFillingWithU16ConstantFillInVectorCode the port has 7 instructions against highway's 6; the port has insr, mov that highway lacks, and highway has splice that the port lacks
-SVE_256 Slide1UpFillingWithU16InVectorCode the port and highway have 6 instructions each; the port has insr that highway lacks, and highway has splice that the port lacks
-SVE_256 Slide1UpFillingWithU32 the port has 6 instructions against highway's 9; the port has ext that highway lacks, and highway has mov, ptrue, splice x2 that the port lacks
-SVE_256 Slide1UpFillingWithU32ConstantA the port has 4 instructions against highway's 7; the port has movi x2 that highway lacks, and highway has ext, mov x2, ptrue, splice that the port lacks
-SVE_256 Slide1UpFillingWithU32ConstantAInVectorCode the port has 15 instructions against highway's 6; the port has and, ldp, ldr, mov x2, stp x5, sub that highway lacks, and highway has ptrue, splice that the port lacks
-SVE_256 Slide1UpFillingWithU32ConstantFill the port has 7 instructions against highway's 9; the port has ext that highway lacks, and highway has ptrue, splice x2 that the port lacks
-SVE_256 Slide1UpFillingWithU32ConstantFillInVectorCode the port has 7 instructions against highway's 6; the port has insr, mov that highway lacks, and highway has splice that the port lacks
-SVE_256 Slide1UpFillingWithU32InVectorCode the port and highway have 6 instructions each; the port has insr that highway lacks, and highway has splice that the port lacks
-SVE_256 Slide1UpFillingWithU64 the port has 6 instructions against highway's 9; the port has dup that highway lacks, and highway has mov, ptrue, splice x2 that the port lacks
-SVE_256 Slide1UpFillingWithU64ConstantA the port has 5 instructions against highway's 7; the port has dup that highway lacks, and highway has ext, ptrue, splice that the port lacks
-SVE_256 Slide1UpFillingWithU64ConstantAInVectorCode the port has 13 instructions against highway's 6; the port has and, ldp, ldr, mov x2, stp x3, sub that highway lacks, and highway has ptrue, splice that the port lacks
-SVE_256 Slide1UpFillingWithU64ConstantFill the port has 7 instructions against highway's 9; the port has dup that highway lacks, and highway has ptrue, splice x2 that the port lacks
-SVE_256 Slide1UpFillingWithU64ConstantFillInVectorCode the port has 7 instructions against highway's 6; the port has insr, mov that highway lacks, and highway has splice that the port lacks
-SVE_256 Slide1UpFillingWithU64InVectorCode the port and highway have 6 instructions each; the port has insr that highway lacks, and highway has splice that the port lacks
-SVE_256 Slide1UpFillingWithU8 the port has 6 instructions against highway's 9; the port has ext that highway lacks, and highway has mov, ptrue, splice x2 that the port lacks
-SVE_256 Slide1UpFillingWithU8ConstantA the port has 4 instructions against highway's 7; the port has movi x2 that highway lacks, and highway has ext, mov x2, ptrue, splice that the port lacks
-SVE_256 Slide1UpFillingWithU8ConstantAInVectorCode the port has 43 instructions against highway's 6; the port has and, ldp, ldr, mov x2, stp, strb x32, sub that highway lacks, and highway has ptrue, splice that the port lacks
-SVE_256 Slide1UpFillingWithU8ConstantFill the port has 7 instructions against highway's 9; the port has ext that highway lacks, and highway has ptrue, splice x2 that the port lacks
-SVE_256 Slide1UpFillingWithU8ConstantFillInVectorCode the port has 7 instructions against highway's 6; the port has insr, mov that highway lacks, and highway has splice that the port lacks
-SVE_256 Slide1UpFillingWithU8InVectorCode the port and highway have 6 instructions each; the port has insr that highway lacks, and highway has splice that the port lacks
+SVE_256 Slide1UpFillingWithBF16 the port has 6 instructions against highway's 10; the port has insr that highway lacks, and highway has fmov, mov x2, ptrue, splice that the port lacks
+SVE_256 Slide1UpFillingWithBF16ConstantA the port has 5 instructions against highway's 10; the port has insr that highway lacks, and highway has fmov x2, mov x2, ptrue, splice that the port lacks
+SVE_256 Slide1UpFillingWithBF16ConstantAInVectorCode the port has 4 instructions against highway's 9; the port has insr that highway lacks, and highway has fmov x2, mov x2, ptrue, splice that the port lacks
+SVE_256 Slide1UpFillingWithBF16ConstantFill the port has 7 instructions against highway's 11; the port has insr that highway lacks, and highway has fmov, mov x2, ptrue, splice that the port lacks
+SVE_256 Slide1UpFillingWithBF16ConstantFillInVectorCode the port has 5 instructions against highway's 8; the port has insr that highway lacks, and highway has fmov, mov, ptrue, splice that the port lacks
+SVE_256 Slide1UpFillingWithBF16InVectorCode the port has 4 instructions against highway's 7; the port has insr that highway lacks, and highway has fmov, mov, ptrue, splice that the port lacks
+SVE_256 Slide1UpFillingWithF16 the port has 7 instructions against highway's 9; the port has fmov, insr that highway lacks, and highway has mov x2, ptrue, splice that the port lacks
+SVE_256 Slide1UpFillingWithF16ConstantA the port has 7 instructions against highway's 8; the port has fmov, insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE_256 Slide1UpFillingWithF16ConstantAInVectorCode the port has 5 instructions against highway's 7; the port has fmov, insr that highway lacks, and highway has mov x2, ptrue, splice that the port lacks
+SVE_256 Slide1UpFillingWithF16ConstantFill the port has 7 instructions against highway's 10; the port has insr that highway lacks, and highway has mov x2, ptrue, splice that the port lacks
+SVE_256 Slide1UpFillingWithF16ConstantFillInVectorCode the port has 5 instructions against highway's 7; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE_256 Slide1UpFillingWithF16InVectorCode the port has 5 instructions against highway's 6; the port has fmov, insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE_256 Slide1UpFillingWithF32 the port has 6 instructions against highway's 9; the port has insr that highway lacks, and highway has mov x2, ptrue, splice that the port lacks
+SVE_256 Slide1UpFillingWithF32ConstantA the port has 6 instructions against highway's 7; the port has insr that highway lacks, and highway has ptrue, splice that the port lacks
+SVE_256 Slide1UpFillingWithF32ConstantAInVectorCode the port has 4 instructions against highway's 6; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE_256 Slide1UpFillingWithF32ConstantFill the port has 7 instructions against highway's 9; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE_256 Slide1UpFillingWithF32ConstantFillInVectorCode the port has 5 instructions against highway's 6; the port has insr that highway lacks, and highway has ptrue, splice that the port lacks
+SVE_256 Slide1UpFillingWithF32InVectorCode the port has 4 instructions against highway's 6; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE_256 Slide1UpFillingWithF64 the port has 6 instructions against highway's 9; the port has insr that highway lacks, and highway has mov x2, ptrue, splice that the port lacks
+SVE_256 Slide1UpFillingWithF64ConstantA the port has 6 instructions against highway's 7; the port has insr that highway lacks, and highway has ptrue, splice that the port lacks
+SVE_256 Slide1UpFillingWithF64ConstantAInVectorCode the port has 4 instructions against highway's 6; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE_256 Slide1UpFillingWithF64ConstantFill the port has 7 instructions against highway's 9; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE_256 Slide1UpFillingWithF64ConstantFillInVectorCode the port has 5 instructions against highway's 6; the port has insr that highway lacks, and highway has ptrue, splice that the port lacks
+SVE_256 Slide1UpFillingWithF64InVectorCode the port has 4 instructions against highway's 6; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE_256 Slide1UpFillingWithI16 the port has 6 instructions against highway's 9; the port has insr that highway lacks, and highway has mov x2, ptrue, splice that the port lacks
+SVE_256 Slide1UpFillingWithI16ConstantA the port has 5 instructions against highway's 7; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE_256 Slide1UpFillingWithI16ConstantAInVectorCode the port has 4 instructions against highway's 6; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE_256 Slide1UpFillingWithI16ConstantFill the port has 7 instructions against highway's 9; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE_256 Slide1UpFillingWithI16ConstantFillInVectorCode the port has 5 instructions against highway's 6; the port has insr that highway lacks, and highway has ptrue, splice that the port lacks
+SVE_256 Slide1UpFillingWithI16InVectorCode the port has 4 instructions against highway's 6; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE_256 Slide1UpFillingWithI32 the port has 6 instructions against highway's 9; the port has insr that highway lacks, and highway has mov x2, ptrue, splice that the port lacks
+SVE_256 Slide1UpFillingWithI32ConstantA the port has 5 instructions against highway's 7; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE_256 Slide1UpFillingWithI32ConstantAInVectorCode the port has 4 instructions against highway's 6; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE_256 Slide1UpFillingWithI32ConstantFill the port has 7 instructions against highway's 9; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE_256 Slide1UpFillingWithI32ConstantFillInVectorCode the port has 5 instructions against highway's 6; the port has insr that highway lacks, and highway has ptrue, splice that the port lacks
+SVE_256 Slide1UpFillingWithI32InVectorCode the port has 4 instructions against highway's 6; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE_256 Slide1UpFillingWithI64 the port has 6 instructions against highway's 9; the port has insr that highway lacks, and highway has mov x2, ptrue, splice that the port lacks
+SVE_256 Slide1UpFillingWithI64ConstantA the port has 5 instructions against highway's 7; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE_256 Slide1UpFillingWithI64ConstantAInVectorCode the port has 4 instructions against highway's 6; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE_256 Slide1UpFillingWithI64ConstantFill the port has 7 instructions against highway's 9; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE_256 Slide1UpFillingWithI64ConstantFillInVectorCode the port has 5 instructions against highway's 6; the port has insr that highway lacks, and highway has ptrue, splice that the port lacks
+SVE_256 Slide1UpFillingWithI64InVectorCode the port has 4 instructions against highway's 6; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE_256 Slide1UpFillingWithI8 the port has 6 instructions against highway's 9; the port has insr that highway lacks, and highway has mov x2, ptrue, splice that the port lacks
+SVE_256 Slide1UpFillingWithI8ConstantA the port has 5 instructions against highway's 7; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE_256 Slide1UpFillingWithI8ConstantAInVectorCode the port has 4 instructions against highway's 6; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE_256 Slide1UpFillingWithI8ConstantFill the port has 7 instructions against highway's 9; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE_256 Slide1UpFillingWithI8ConstantFillInVectorCode the port has 5 instructions against highway's 6; the port has insr that highway lacks, and highway has ptrue, splice that the port lacks
+SVE_256 Slide1UpFillingWithI8InVectorCode the port has 4 instructions against highway's 6; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE_256 Slide1UpFillingWithU16 the port has 6 instructions against highway's 9; the port has insr that highway lacks, and highway has mov x2, ptrue, splice that the port lacks
+SVE_256 Slide1UpFillingWithU16ConstantA the port has 5 instructions against highway's 7; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE_256 Slide1UpFillingWithU16ConstantAInVectorCode the port has 4 instructions against highway's 6; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE_256 Slide1UpFillingWithU16ConstantFill the port has 7 instructions against highway's 9; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE_256 Slide1UpFillingWithU16ConstantFillInVectorCode the port has 5 instructions against highway's 6; the port has insr that highway lacks, and highway has ptrue, splice that the port lacks
+SVE_256 Slide1UpFillingWithU16InVectorCode the port has 4 instructions against highway's 6; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE_256 Slide1UpFillingWithU32 the port has 6 instructions against highway's 9; the port has insr that highway lacks, and highway has mov x2, ptrue, splice that the port lacks
+SVE_256 Slide1UpFillingWithU32ConstantA the port has 5 instructions against highway's 7; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE_256 Slide1UpFillingWithU32ConstantAInVectorCode the port has 4 instructions against highway's 6; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE_256 Slide1UpFillingWithU32ConstantFill the port has 7 instructions against highway's 9; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE_256 Slide1UpFillingWithU32ConstantFillInVectorCode the port has 5 instructions against highway's 6; the port has insr that highway lacks, and highway has ptrue, splice that the port lacks
+SVE_256 Slide1UpFillingWithU32InVectorCode the port has 4 instructions against highway's 6; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE_256 Slide1UpFillingWithU64 the port has 6 instructions against highway's 9; the port has insr that highway lacks, and highway has mov x2, ptrue, splice that the port lacks
+SVE_256 Slide1UpFillingWithU64ConstantA the port has 5 instructions against highway's 7; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE_256 Slide1UpFillingWithU64ConstantAInVectorCode the port has 4 instructions against highway's 6; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE_256 Slide1UpFillingWithU64ConstantFill the port has 7 instructions against highway's 9; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE_256 Slide1UpFillingWithU64ConstantFillInVectorCode the port has 5 instructions against highway's 6; the port has insr that highway lacks, and highway has ptrue, splice that the port lacks
+SVE_256 Slide1UpFillingWithU64InVectorCode the port has 4 instructions against highway's 6; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE_256 Slide1UpFillingWithU8 the port has 6 instructions against highway's 9; the port has insr that highway lacks, and highway has mov x2, ptrue, splice that the port lacks
+SVE_256 Slide1UpFillingWithU8ConstantA the port has 5 instructions against highway's 7; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE_256 Slide1UpFillingWithU8ConstantAInVectorCode the port has 4 instructions against highway's 6; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE_256 Slide1UpFillingWithU8ConstantFill the port has 7 instructions against highway's 9; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE_256 Slide1UpFillingWithU8ConstantFillInVectorCode the port has 5 instructions against highway's 6; the port has insr that highway lacks, and highway has ptrue, splice that the port lacks
+SVE_256 Slide1UpFillingWithU8InVectorCode the port has 4 instructions against highway's 6; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
 SVE_256 Slide1UpI16 the port has 7 instructions against highway's 9; the port has ext, mov that highway lacks, and highway has movi, ptrue, splice x2 that the port lacks
 SVE_256 Slide1UpI16ConstantA the port has 4 instructions against highway's 7; the port has add, adrp, ldp that highway lacks, and highway has ext, mov x2, movi, ptrue, splice that the port lacks
 SVE_256 Slide1UpI16ConstantAInVectorCode the port has 5 instructions against highway's 6; the port has add, adrp, ldr that highway lacks, and highway has mov, movi, ptrue, splice that the port lacks
@@ -48149,44 +48191,78 @@ SVE Slide1DownF64 the port has 14 instructions against highway's 17; the port ha
 SVE Slide1DownF64ConstantA the port has 5 instructions against highway's 13; the port has add, adrp, ldp x2 that highway lacks, and highway has ext x3, fmov, index, mov x3, movi, ptrue, sel, tbl that the port lacks
 SVE Slide1DownF64ConstantAInVectorCode the port has 5 instructions against highway's 8; the port has add, adrp, ldr that highway lacks, and highway has fmov, index, movi, ptrue, sel, tbl that the port lacks
 SVE Slide1DownF64InVectorCode the port has 14 instructions against highway's 8; the port has add, adrp, cmpeq, ldr, mov x3 that highway lacks, and highway has sel that the port lacks
-SVE Slide1DownFillingWithBF16ConstantA the port has 7 instructions against highway's 14; the port has add, adrp, ldp, ldr, movi that highway lacks, and highway has ext x3, index, mov x5, sel, tbl, whilelo that the port lacks
-SVE Slide1DownFillingWithBF16ConstantAInVectorCode the port has 43 instructions against highway's 9; the port has and, ldp, ldr, mov, stp, strh x32, sub that highway lacks, and highway has index, sel, tbl, whilelo that the port lacks
-SVE Slide1DownFillingWithF16ConstantA the port has 7 instructions against highway's 15; the port has fmov, movi x4 that highway lacks, and highway has ext x3, index, mov x7, tbl, whilelo that the port lacks
-SVE Slide1DownFillingWithF16ConstantAInVectorCode the port has 44 instructions against highway's 10; the port has and, fmov, ldp, ldr, stp, strh x32, sub that highway lacks, and highway has index, mov, tbl, whilelo that the port lacks
-SVE Slide1DownFillingWithF16ConstantFill the port has 18 instructions against highway's 19; the port has nothing that highway lacks, and highway has mov that the port lacks
-SVE Slide1DownFillingWithF16ConstantFillInVectorCode the port has 9 instructions against highway's 10; the port has nothing that highway lacks, and highway has mov that the port lacks
-SVE Slide1DownFillingWithF32ConstantA the port has 7 instructions against highway's 14; the port has add, adrp, ldp, ldr that highway lacks, and highway has ext x3, index, mov x5, tbl, whilelo that the port lacks
-SVE Slide1DownFillingWithF32ConstantAInVectorCode the port has 20 instructions against highway's 9; the port has and, ldp, ldr, mov, stp x8, str x2, sub that highway lacks, and highway has fmov, index, tbl, whilelo that the port lacks
-SVE Slide1DownFillingWithF64 the port has 13 instructions against highway's 17; the port has cmpeq, ext, mov that highway lacks, and highway has ptrue x2, sel, splice x3, tbl that the port lacks
-SVE Slide1DownFillingWithF64ConstantA the port has 7 instructions against highway's 13; the port has add, adrp, ldp, ldr that highway lacks, and highway has ext x3, index, mov x4, ptrue, tbl that the port lacks
-SVE Slide1DownFillingWithF64ConstantAInVectorCode the port has 16 instructions against highway's 8; the port has and, ldp, ldr, mov x2, stp x4, str x2, sub that highway lacks, and highway has fmov, index, ptrue, tbl that the port lacks
-SVE Slide1DownFillingWithF64ConstantFill the port has 14 instructions against highway's 17; the port has cmpeq, ext, mov x2 that highway lacks, and highway has ptrue x2, sel, splice x3, tbl that the port lacks
-SVE Slide1DownFillingWithF64ConstantFillInVectorCode the port has 14 instructions against highway's 8; the port has add, adrp, cmpeq, ldr, mov x3 that highway lacks, and highway has sel that the port lacks
-SVE Slide1DownFillingWithF64InVectorCode the port has 13 instructions against highway's 8; the port has add, adrp, cmpeq, ldr, mov that highway lacks, and highway has nothing that the port lacks
-SVE Slide1DownFillingWithI16ConstantA the port has 7 instructions against highway's 14; the port has add, adrp, ldp, ldr, movi that highway lacks, and highway has ext x3, index, mov x5, sel, tbl, whilelo that the port lacks
-SVE Slide1DownFillingWithI16ConstantAInVectorCode the port has 43 instructions against highway's 9; the port has and, ldp, ldr, mov, stp, strh x32, sub that highway lacks, and highway has index, sel, tbl, whilelo that the port lacks
-SVE Slide1DownFillingWithI32ConstantA the port has 7 instructions against highway's 14; the port has add, adrp, ldp, ldr, movi that highway lacks, and highway has ext x3, index, mov x5, sel, tbl, whilelo that the port lacks
-SVE Slide1DownFillingWithI32ConstantAInVectorCode the port has 19 instructions against highway's 9; the port has and, ldp, ldr, mov, stp x9, sub that highway lacks, and highway has index, sel, tbl, whilelo that the port lacks
-SVE Slide1DownFillingWithI64 the port has 13 instructions against highway's 17; the port has cmpeq, ext, mov that highway lacks, and highway has ptrue x2, sel, splice x3, tbl that the port lacks
-SVE Slide1DownFillingWithI64ConstantA the port has 8 instructions against highway's 13; the port has add, adrp, dup, ldp, ldr that highway lacks, and highway has ext x3, index, mov x3, ptrue, sel, tbl that the port lacks
-SVE Slide1DownFillingWithI64ConstantAInVectorCode the port has 15 instructions against highway's 8; the port has and, ldp, ldr, mov x2, stp x5, sub that highway lacks, and highway has index, ptrue, sel, tbl that the port lacks
-SVE Slide1DownFillingWithI64ConstantFill the port has 14 instructions against highway's 17; the port has cmpeq, ext, mov x2 that highway lacks, and highway has ptrue x2, sel, splice x3, tbl that the port lacks
-SVE Slide1DownFillingWithI64ConstantFillInVectorCode the port has 14 instructions against highway's 8; the port has add, adrp, cmpeq, ldr, mov x3 that highway lacks, and highway has sel that the port lacks
-SVE Slide1DownFillingWithI64InVectorCode the port has 13 instructions against highway's 8; the port has add, adrp, cmpeq, ldr, mov x2 that highway lacks, and highway has sel that the port lacks
-SVE Slide1DownFillingWithI8ConstantA the port has 7 instructions against highway's 14; the port has add, adrp, ldp, ldr, movi that highway lacks, and highway has ext x3, index, mov x5, sel, tbl, whilelo that the port lacks
-SVE Slide1DownFillingWithI8ConstantAInVectorCode the port has 75 instructions against highway's 9; the port has and, ldp, ldr, mov, stp, strb x64, sub that highway lacks, and highway has index, sel, tbl, whilelo that the port lacks
-SVE Slide1DownFillingWithU16ConstantA the port has 7 instructions against highway's 14; the port has add, adrp, ldp, ldr, movi that highway lacks, and highway has ext x3, index, mov x5, sel, tbl, whilelo that the port lacks
-SVE Slide1DownFillingWithU16ConstantAInVectorCode the port has 43 instructions against highway's 9; the port has and, ldp, ldr, mov, stp, strh x32, sub that highway lacks, and highway has index, sel, tbl, whilelo that the port lacks
-SVE Slide1DownFillingWithU32ConstantA the port has 7 instructions against highway's 14; the port has add, adrp, ldp, ldr, movi that highway lacks, and highway has ext x3, index, mov x5, sel, tbl, whilelo that the port lacks
-SVE Slide1DownFillingWithU32ConstantAInVectorCode the port has 19 instructions against highway's 9; the port has and, ldp, ldr, mov, stp x9, sub that highway lacks, and highway has index, sel, tbl, whilelo that the port lacks
-SVE Slide1DownFillingWithU64 the port has 13 instructions against highway's 17; the port has cmpeq, ext, mov that highway lacks, and highway has ptrue x2, sel, splice x3, tbl that the port lacks
-SVE Slide1DownFillingWithU64ConstantA the port has 8 instructions against highway's 13; the port has add, adrp, dup, ldp, ldr that highway lacks, and highway has ext x3, index, mov x3, ptrue, sel, tbl that the port lacks
-SVE Slide1DownFillingWithU64ConstantAInVectorCode the port has 15 instructions against highway's 8; the port has and, ldp, ldr, mov x2, stp x5, sub that highway lacks, and highway has index, ptrue, sel, tbl that the port lacks
-SVE Slide1DownFillingWithU64ConstantFill the port has 14 instructions against highway's 17; the port has cmpeq, ext, mov x2 that highway lacks, and highway has ptrue x2, sel, splice x3, tbl that the port lacks
-SVE Slide1DownFillingWithU64ConstantFillInVectorCode the port has 14 instructions against highway's 8; the port has add, adrp, cmpeq, ldr, mov x3 that highway lacks, and highway has sel that the port lacks
-SVE Slide1DownFillingWithU64InVectorCode the port has 13 instructions against highway's 8; the port has add, adrp, cmpeq, ldr, mov x2 that highway lacks, and highway has sel that the port lacks
-SVE Slide1DownFillingWithU8ConstantA the port has 7 instructions against highway's 14; the port has add, adrp, ldp, ldr, movi that highway lacks, and highway has ext x3, index, mov x5, sel, tbl, whilelo that the port lacks
-SVE Slide1DownFillingWithU8ConstantAInVectorCode the port has 75 instructions against highway's 9; the port has and, ldp, ldr, mov, stp, strb x64, sub that highway lacks, and highway has index, sel, tbl, whilelo that the port lacks
+SVE Slide1DownFillingWithBF16 the port has 14 instructions against highway's 18; the port has ext that highway lacks, and highway has index, mov, sel, tbl, whilelo that the port lacks
+SVE Slide1DownFillingWithBF16ConstantA the port has 10 instructions against highway's 14; the port has ext that highway lacks, and highway has index, mov, sel, tbl, whilelo that the port lacks
+SVE Slide1DownFillingWithBF16ConstantAInVectorCode the port has 5 instructions against highway's 9; the port has ext that highway lacks, and highway has index, mov, sel, tbl, whilelo that the port lacks
+SVE Slide1DownFillingWithBF16ConstantFill the port has 14 instructions against highway's 18; the port has ext that highway lacks, and highway has index, mov, sel, tbl, whilelo that the port lacks
+SVE Slide1DownFillingWithBF16ConstantFillInVectorCode the port has 5 instructions against highway's 9; the port has ext that highway lacks, and highway has index, mov, sel, tbl, whilelo that the port lacks
+SVE Slide1DownFillingWithBF16InVectorCode the port has 5 instructions against highway's 9; the port has ext that highway lacks, and highway has index, mov, sel, tbl, whilelo that the port lacks
+SVE Slide1DownFillingWithF16 the port has 14 instructions against highway's 18; the port has ext that highway lacks, and highway has index, mov, sel, tbl, whilelo that the port lacks
+SVE Slide1DownFillingWithF16ConstantA the port has 11 instructions against highway's 15; the port has ext that highway lacks, and highway has index, mov x2, tbl, whilelo that the port lacks
+SVE Slide1DownFillingWithF16ConstantAInVectorCode the port has 5 instructions against highway's 10; the port has ext that highway lacks, and highway has index, mov x3, tbl, whilelo that the port lacks
+SVE Slide1DownFillingWithF16ConstantFill the port has 14 instructions against highway's 19; the port has ext that highway lacks, and highway has index, mov x2, sel, tbl, whilelo that the port lacks
+SVE Slide1DownFillingWithF16ConstantFillInVectorCode the port has 5 instructions against highway's 10; the port has ext that highway lacks, and highway has index, mov x2, sel, tbl, whilelo that the port lacks
+SVE Slide1DownFillingWithF16InVectorCode the port has 5 instructions against highway's 9; the port has ext that highway lacks, and highway has index, mov x2, tbl, whilelo that the port lacks
+SVE Slide1DownFillingWithF32 the port has 14 instructions against highway's 18; the port has ext that highway lacks, and highway has index, mov, sel, tbl, whilelo that the port lacks
+SVE Slide1DownFillingWithF32ConstantA the port has 11 instructions against highway's 14; the port has ext that highway lacks, and highway has index, mov, tbl, whilelo that the port lacks
+SVE Slide1DownFillingWithF32ConstantAInVectorCode the port has 5 instructions against highway's 9; the port has ext that highway lacks, and highway has index, mov x2, tbl, whilelo that the port lacks
+SVE Slide1DownFillingWithF32ConstantFill the port has 14 instructions against highway's 18; the port has ext that highway lacks, and highway has index, mov, sel, tbl, whilelo that the port lacks
+SVE Slide1DownFillingWithF32ConstantFillInVectorCode the port has 5 instructions against highway's 9; the port has ext that highway lacks, and highway has index, mov, sel, tbl, whilelo that the port lacks
+SVE Slide1DownFillingWithF32InVectorCode the port has 5 instructions against highway's 9; the port has ext that highway lacks, and highway has index, mov x2, tbl, whilelo that the port lacks
+SVE Slide1DownFillingWithF64 the port has 14 instructions against highway's 17; the port has ext that highway lacks, and highway has index, ptrue, sel, tbl that the port lacks
+SVE Slide1DownFillingWithF64ConstantA the port has 11 instructions against highway's 13; the port has ext that highway lacks, and highway has index, ptrue, tbl that the port lacks
+SVE Slide1DownFillingWithF64ConstantAInVectorCode the port has 5 instructions against highway's 8; the port has ext that highway lacks, and highway has index, mov, ptrue, tbl that the port lacks
+SVE Slide1DownFillingWithF64ConstantFill the port has 14 instructions against highway's 17; the port has ext that highway lacks, and highway has index, ptrue, sel, tbl that the port lacks
+SVE Slide1DownFillingWithF64ConstantFillInVectorCode the port has 5 instructions against highway's 8; the port has ext that highway lacks, and highway has index, ptrue, sel, tbl that the port lacks
+SVE Slide1DownFillingWithF64InVectorCode the port has 5 instructions against highway's 8; the port has ext that highway lacks, and highway has index, mov, ptrue, tbl that the port lacks
+SVE Slide1DownFillingWithI16 the port has 14 instructions against highway's 18; the port has ext that highway lacks, and highway has index, mov, sel, tbl, whilelo that the port lacks
+SVE Slide1DownFillingWithI16ConstantA the port has 10 instructions against highway's 14; the port has ext that highway lacks, and highway has index, mov, sel, tbl, whilelo that the port lacks
+SVE Slide1DownFillingWithI16ConstantAInVectorCode the port has 5 instructions against highway's 9; the port has ext that highway lacks, and highway has index, mov, sel, tbl, whilelo that the port lacks
+SVE Slide1DownFillingWithI16ConstantFill the port has 14 instructions against highway's 18; the port has ext that highway lacks, and highway has index, mov, sel, tbl, whilelo that the port lacks
+SVE Slide1DownFillingWithI16ConstantFillInVectorCode the port has 5 instructions against highway's 9; the port has ext that highway lacks, and highway has index, mov, sel, tbl, whilelo that the port lacks
+SVE Slide1DownFillingWithI16InVectorCode the port has 5 instructions against highway's 9; the port has ext that highway lacks, and highway has index, mov, sel, tbl, whilelo that the port lacks
+SVE Slide1DownFillingWithI32 the port has 14 instructions against highway's 18; the port has ext that highway lacks, and highway has index, mov, sel, tbl, whilelo that the port lacks
+SVE Slide1DownFillingWithI32ConstantA the port has 10 instructions against highway's 14; the port has ext that highway lacks, and highway has index, mov, sel, tbl, whilelo that the port lacks
+SVE Slide1DownFillingWithI32ConstantAInVectorCode the port has 5 instructions against highway's 9; the port has ext that highway lacks, and highway has index, mov, sel, tbl, whilelo that the port lacks
+SVE Slide1DownFillingWithI32ConstantFill the port has 14 instructions against highway's 18; the port has ext that highway lacks, and highway has index, mov, sel, tbl, whilelo that the port lacks
+SVE Slide1DownFillingWithI32ConstantFillInVectorCode the port has 5 instructions against highway's 9; the port has ext that highway lacks, and highway has index, mov, sel, tbl, whilelo that the port lacks
+SVE Slide1DownFillingWithI32InVectorCode the port has 5 instructions against highway's 9; the port has ext that highway lacks, and highway has index, mov, sel, tbl, whilelo that the port lacks
+SVE Slide1DownFillingWithI64 the port has 14 instructions against highway's 17; the port has ext that highway lacks, and highway has index, ptrue, sel, tbl that the port lacks
+SVE Slide1DownFillingWithI64ConstantA the port has 10 instructions against highway's 13; the port has ext that highway lacks, and highway has index, ptrue, sel, tbl that the port lacks
+SVE Slide1DownFillingWithI64ConstantAInVectorCode the port has 5 instructions against highway's 8; the port has ext that highway lacks, and highway has index, ptrue, sel, tbl that the port lacks
+SVE Slide1DownFillingWithI64ConstantFill the port has 14 instructions against highway's 17; the port has ext that highway lacks, and highway has index, ptrue, sel, tbl that the port lacks
+SVE Slide1DownFillingWithI64ConstantFillInVectorCode the port has 5 instructions against highway's 8; the port has ext that highway lacks, and highway has index, ptrue, sel, tbl that the port lacks
+SVE Slide1DownFillingWithI64InVectorCode the port has 5 instructions against highway's 8; the port has ext that highway lacks, and highway has index, ptrue, sel, tbl that the port lacks
+SVE Slide1DownFillingWithI8 the port has 14 instructions against highway's 18; the port has ext that highway lacks, and highway has index, mov, sel, tbl, whilelo that the port lacks
+SVE Slide1DownFillingWithI8ConstantA the port has 10 instructions against highway's 14; the port has ext that highway lacks, and highway has index, mov, sel, tbl, whilelo that the port lacks
+SVE Slide1DownFillingWithI8ConstantAInVectorCode the port has 5 instructions against highway's 9; the port has ext that highway lacks, and highway has index, mov, sel, tbl, whilelo that the port lacks
+SVE Slide1DownFillingWithI8ConstantFill the port has 14 instructions against highway's 18; the port has ext that highway lacks, and highway has index, mov, sel, tbl, whilelo that the port lacks
+SVE Slide1DownFillingWithI8ConstantFillInVectorCode the port has 5 instructions against highway's 9; the port has ext that highway lacks, and highway has index, mov, sel, tbl, whilelo that the port lacks
+SVE Slide1DownFillingWithI8InVectorCode the port has 5 instructions against highway's 9; the port has ext that highway lacks, and highway has index, mov, sel, tbl, whilelo that the port lacks
+SVE Slide1DownFillingWithU16 the port has 14 instructions against highway's 18; the port has ext that highway lacks, and highway has index, mov, sel, tbl, whilelo that the port lacks
+SVE Slide1DownFillingWithU16ConstantA the port has 10 instructions against highway's 14; the port has ext that highway lacks, and highway has index, mov, sel, tbl, whilelo that the port lacks
+SVE Slide1DownFillingWithU16ConstantAInVectorCode the port has 5 instructions against highway's 9; the port has ext that highway lacks, and highway has index, mov, sel, tbl, whilelo that the port lacks
+SVE Slide1DownFillingWithU16ConstantFill the port has 14 instructions against highway's 18; the port has ext that highway lacks, and highway has index, mov, sel, tbl, whilelo that the port lacks
+SVE Slide1DownFillingWithU16ConstantFillInVectorCode the port has 5 instructions against highway's 9; the port has ext that highway lacks, and highway has index, mov, sel, tbl, whilelo that the port lacks
+SVE Slide1DownFillingWithU16InVectorCode the port has 5 instructions against highway's 9; the port has ext that highway lacks, and highway has index, mov, sel, tbl, whilelo that the port lacks
+SVE Slide1DownFillingWithU32 the port has 14 instructions against highway's 18; the port has ext that highway lacks, and highway has index, mov, sel, tbl, whilelo that the port lacks
+SVE Slide1DownFillingWithU32ConstantA the port has 10 instructions against highway's 14; the port has ext that highway lacks, and highway has index, mov, sel, tbl, whilelo that the port lacks
+SVE Slide1DownFillingWithU32ConstantAInVectorCode the port has 5 instructions against highway's 9; the port has ext that highway lacks, and highway has index, mov, sel, tbl, whilelo that the port lacks
+SVE Slide1DownFillingWithU32ConstantFill the port has 14 instructions against highway's 18; the port has ext that highway lacks, and highway has index, mov, sel, tbl, whilelo that the port lacks
+SVE Slide1DownFillingWithU32ConstantFillInVectorCode the port has 5 instructions against highway's 9; the port has ext that highway lacks, and highway has index, mov, sel, tbl, whilelo that the port lacks
+SVE Slide1DownFillingWithU32InVectorCode the port has 5 instructions against highway's 9; the port has ext that highway lacks, and highway has index, mov, sel, tbl, whilelo that the port lacks
+SVE Slide1DownFillingWithU64 the port has 14 instructions against highway's 17; the port has ext that highway lacks, and highway has index, ptrue, sel, tbl that the port lacks
+SVE Slide1DownFillingWithU64ConstantA the port has 10 instructions against highway's 13; the port has ext that highway lacks, and highway has index, ptrue, sel, tbl that the port lacks
+SVE Slide1DownFillingWithU64ConstantAInVectorCode the port has 5 instructions against highway's 8; the port has ext that highway lacks, and highway has index, ptrue, sel, tbl that the port lacks
+SVE Slide1DownFillingWithU64ConstantFill the port has 14 instructions against highway's 17; the port has ext that highway lacks, and highway has index, ptrue, sel, tbl that the port lacks
+SVE Slide1DownFillingWithU64ConstantFillInVectorCode the port has 5 instructions against highway's 8; the port has ext that highway lacks, and highway has index, ptrue, sel, tbl that the port lacks
+SVE Slide1DownFillingWithU64InVectorCode the port has 5 instructions against highway's 8; the port has ext that highway lacks, and highway has index, ptrue, sel, tbl that the port lacks
+SVE Slide1DownFillingWithU8 the port has 14 instructions against highway's 18; the port has ext that highway lacks, and highway has index, mov, sel, tbl, whilelo that the port lacks
+SVE Slide1DownFillingWithU8ConstantA the port has 10 instructions against highway's 14; the port has ext that highway lacks, and highway has index, mov, sel, tbl, whilelo that the port lacks
+SVE Slide1DownFillingWithU8ConstantAInVectorCode the port has 5 instructions against highway's 9; the port has ext that highway lacks, and highway has index, mov, sel, tbl, whilelo that the port lacks
+SVE Slide1DownFillingWithU8ConstantFill the port has 14 instructions against highway's 18; the port has ext that highway lacks, and highway has index, mov, sel, tbl, whilelo that the port lacks
+SVE Slide1DownFillingWithU8ConstantFillInVectorCode the port has 5 instructions against highway's 9; the port has ext that highway lacks, and highway has index, mov, sel, tbl, whilelo that the port lacks
+SVE Slide1DownFillingWithU8InVectorCode the port has 5 instructions against highway's 9; the port has ext that highway lacks, and highway has index, mov, sel, tbl, whilelo that the port lacks
 SVE Slide1DownI16 the port has 14 instructions against highway's 18; the port has nothing that highway lacks, and highway has mov, movi, sel, whilelo that the port lacks
 SVE Slide1DownI16ConstantA the port has 5 instructions against highway's 14; the port has add, adrp, ldp x2 that highway lacks, and highway has ext x3, index, mov x5, movi, sel, tbl, whilelo that the port lacks
 SVE Slide1DownI16ConstantAInVectorCode the port has 5 instructions against highway's 9; the port has add, adrp, ldr that highway lacks, and highway has index, mov x2, movi, sel, tbl, whilelo that the port lacks
@@ -48227,39 +48303,78 @@ SVE Slide1UpF32ConstantA the port has 5 instructions against highway's 11; the p
 SVE Slide1UpF32ConstantAInVectorCode the port has 5 instructions against highway's 6; the port has add, adrp, ldr that highway lacks, and highway has fmov, movi, ptrue, splice that the port lacks
 SVE Slide1UpF64ConstantA the port has 5 instructions against highway's 11; the port has add, adrp, ldp x2 that highway lacks, and highway has ext x3, fmov, mov x3, movi, ptrue, splice that the port lacks
 SVE Slide1UpF64ConstantAInVectorCode the port has 5 instructions against highway's 6; the port has add, adrp, ldr that highway lacks, and highway has fmov, movi, ptrue, splice that the port lacks
-SVE Slide1UpFillingWithBF16ConstantA the port has 6 instructions against highway's 11; the port has movi x4 that highway lacks, and highway has ext x3, mov x4, ptrue, splice that the port lacks
-SVE Slide1UpFillingWithBF16ConstantAInVectorCode the port has 43 instructions against highway's 6; the port has and, ldp, ldr, mov x2, stp, strh x32, sub that highway lacks, and highway has ptrue, splice that the port lacks
-SVE Slide1UpFillingWithBF16InVectorCode the port and highway have 6 instructions each, the same instructions with other registers, operands or constants
-SVE Slide1UpFillingWithF16ConstantA the port has 8 instructions against highway's 12; the port has fmov, movi x4 that highway lacks, and highway has ext x3, mov x4, ptrue, splice that the port lacks
-SVE Slide1UpFillingWithF16ConstantAInVectorCode the port has 44 instructions against highway's 7; the port has and, fmov, ldp, ldr, mov, stp, strh x32, sub that highway lacks, and highway has ptrue, splice that the port lacks
-SVE Slide1UpFillingWithF16ConstantFill the port has 16 instructions against highway's 17; the port has nothing that highway lacks, and highway has mov that the port lacks
-SVE Slide1UpFillingWithF16ConstantFillInVectorCode the port has 6 instructions against highway's 7; the port has nothing that highway lacks, and highway has mov that the port lacks
-SVE Slide1UpFillingWithF32ConstantA the port has 7 instructions against highway's 11; the port has mov that highway lacks, and highway has ext x3, ptrue, splice that the port lacks
-SVE Slide1UpFillingWithF32ConstantAInVectorCode the port has 20 instructions against highway's 6; the port has and, ldp, ldr, mov x3, stp x8, str x2, sub that highway lacks, and highway has fmov, ptrue, splice that the port lacks
-SVE Slide1UpFillingWithF64ConstantA the port has 7 instructions against highway's 11; the port has mov that highway lacks, and highway has ext x3, ptrue, splice that the port lacks
-SVE Slide1UpFillingWithF64ConstantAInVectorCode the port has 16 instructions against highway's 6; the port has and, ldp, ldr, mov x3, stp x4, str x2, sub that highway lacks, and highway has fmov, ptrue, splice that the port lacks
-SVE Slide1UpFillingWithI16ConstantA the port has 6 instructions against highway's 11; the port has movi x4 that highway lacks, and highway has ext x3, mov x4, ptrue, splice that the port lacks
-SVE Slide1UpFillingWithI16ConstantAInVectorCode the port has 43 instructions against highway's 6; the port has and, ldp, ldr, mov x2, stp, strh x32, sub that highway lacks, and highway has ptrue, splice that the port lacks
-SVE Slide1UpFillingWithI16InVectorCode the port and highway have 6 instructions each, the same instructions with other registers, operands or constants
-SVE Slide1UpFillingWithI32ConstantA the port has 6 instructions against highway's 11; the port has movi x4 that highway lacks, and highway has ext x3, mov x4, ptrue, splice that the port lacks
-SVE Slide1UpFillingWithI32ConstantAInVectorCode the port has 19 instructions against highway's 6; the port has and, ldp, ldr, mov x2, stp x9, sub that highway lacks, and highway has ptrue, splice that the port lacks
-SVE Slide1UpFillingWithI32InVectorCode the port and highway have 6 instructions each, the same instructions with other registers, operands or constants
-SVE Slide1UpFillingWithI64ConstantA the port has 7 instructions against highway's 11; the port has dup that highway lacks, and highway has ext x3, ptrue, splice that the port lacks
-SVE Slide1UpFillingWithI64ConstantAInVectorCode the port has 15 instructions against highway's 6; the port has and, ldp, ldr, mov x2, stp x5, sub that highway lacks, and highway has ptrue, splice that the port lacks
-SVE Slide1UpFillingWithI8ConstantA the port has 6 instructions against highway's 11; the port has movi x4 that highway lacks, and highway has ext x3, mov x4, ptrue, splice that the port lacks
-SVE Slide1UpFillingWithI8ConstantAInVectorCode the port has 75 instructions against highway's 6; the port has and, ldp, ldr, mov x2, stp, strb x64, sub that highway lacks, and highway has ptrue, splice that the port lacks
-SVE Slide1UpFillingWithI8InVectorCode the port and highway have 6 instructions each, the same instructions with other registers, operands or constants
-SVE Slide1UpFillingWithU16ConstantA the port has 6 instructions against highway's 11; the port has movi x4 that highway lacks, and highway has ext x3, mov x4, ptrue, splice that the port lacks
-SVE Slide1UpFillingWithU16ConstantAInVectorCode the port has 43 instructions against highway's 6; the port has and, ldp, ldr, mov x2, stp, strh x32, sub that highway lacks, and highway has ptrue, splice that the port lacks
-SVE Slide1UpFillingWithU16InVectorCode the port and highway have 6 instructions each, the same instructions with other registers, operands or constants
-SVE Slide1UpFillingWithU32ConstantA the port has 6 instructions against highway's 11; the port has movi x4 that highway lacks, and highway has ext x3, mov x4, ptrue, splice that the port lacks
-SVE Slide1UpFillingWithU32ConstantAInVectorCode the port has 19 instructions against highway's 6; the port has and, ldp, ldr, mov x2, stp x9, sub that highway lacks, and highway has ptrue, splice that the port lacks
-SVE Slide1UpFillingWithU32InVectorCode the port and highway have 6 instructions each, the same instructions with other registers, operands or constants
-SVE Slide1UpFillingWithU64ConstantA the port has 7 instructions against highway's 11; the port has dup that highway lacks, and highway has ext x3, ptrue, splice that the port lacks
-SVE Slide1UpFillingWithU64ConstantAInVectorCode the port has 15 instructions against highway's 6; the port has and, ldp, ldr, mov x2, stp x5, sub that highway lacks, and highway has ptrue, splice that the port lacks
-SVE Slide1UpFillingWithU8ConstantA the port has 6 instructions against highway's 11; the port has movi x4 that highway lacks, and highway has ext x3, mov x4, ptrue, splice that the port lacks
-SVE Slide1UpFillingWithU8ConstantAInVectorCode the port has 75 instructions against highway's 6; the port has and, ldp, ldr, mov x2, stp, strb x64, sub that highway lacks, and highway has ptrue, splice that the port lacks
-SVE Slide1UpFillingWithU8InVectorCode the port and highway have 6 instructions each, the same instructions with other registers, operands or constants
+SVE Slide1UpFillingWithBF16 the port has 13 instructions against highway's 16; the port has insr that highway lacks, and highway has mov x2, ptrue, splice that the port lacks
+SVE Slide1UpFillingWithBF16ConstantA the port has 9 instructions against highway's 11; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE Slide1UpFillingWithBF16ConstantAInVectorCode the port has 4 instructions against highway's 6; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE Slide1UpFillingWithBF16ConstantFill the port has 14 instructions against highway's 16; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE Slide1UpFillingWithBF16ConstantFillInVectorCode the port has 5 instructions against highway's 6; the port has insr that highway lacks, and highway has ptrue, splice that the port lacks
+SVE Slide1UpFillingWithBF16InVectorCode the port has 4 instructions against highway's 6; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE Slide1UpFillingWithF16 the port has 14 instructions against highway's 16; the port has fmov, insr that highway lacks, and highway has mov x2, ptrue, splice that the port lacks
+SVE Slide1UpFillingWithF16ConstantA the port has 11 instructions against highway's 12; the port has fmov, insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE Slide1UpFillingWithF16ConstantAInVectorCode the port has 5 instructions against highway's 7; the port has fmov, insr that highway lacks, and highway has mov x2, ptrue, splice that the port lacks
+SVE Slide1UpFillingWithF16ConstantFill the port has 14 instructions against highway's 17; the port has insr that highway lacks, and highway has mov x2, ptrue, splice that the port lacks
+SVE Slide1UpFillingWithF16ConstantFillInVectorCode the port has 5 instructions against highway's 7; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE Slide1UpFillingWithF16InVectorCode the port has 5 instructions against highway's 6; the port has fmov, insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE Slide1UpFillingWithF32 the port has 13 instructions against highway's 16; the port has insr that highway lacks, and highway has mov x2, ptrue, splice that the port lacks
+SVE Slide1UpFillingWithF32ConstantA the port has 10 instructions against highway's 11; the port has insr that highway lacks, and highway has ptrue, splice that the port lacks
+SVE Slide1UpFillingWithF32ConstantAInVectorCode the port has 4 instructions against highway's 6; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE Slide1UpFillingWithF32ConstantFill the port has 14 instructions against highway's 16; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE Slide1UpFillingWithF32ConstantFillInVectorCode the port has 5 instructions against highway's 6; the port has insr that highway lacks, and highway has ptrue, splice that the port lacks
+SVE Slide1UpFillingWithF32InVectorCode the port has 4 instructions against highway's 6; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE Slide1UpFillingWithF64 the port has 13 instructions against highway's 16; the port has insr that highway lacks, and highway has mov x2, ptrue, splice that the port lacks
+SVE Slide1UpFillingWithF64ConstantA the port has 10 instructions against highway's 11; the port has insr that highway lacks, and highway has ptrue, splice that the port lacks
+SVE Slide1UpFillingWithF64ConstantAInVectorCode the port has 4 instructions against highway's 6; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE Slide1UpFillingWithF64ConstantFill the port has 14 instructions against highway's 16; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE Slide1UpFillingWithF64ConstantFillInVectorCode the port has 5 instructions against highway's 6; the port has insr that highway lacks, and highway has ptrue, splice that the port lacks
+SVE Slide1UpFillingWithF64InVectorCode the port has 4 instructions against highway's 6; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE Slide1UpFillingWithI16 the port has 13 instructions against highway's 16; the port has insr that highway lacks, and highway has mov x2, ptrue, splice that the port lacks
+SVE Slide1UpFillingWithI16ConstantA the port has 9 instructions against highway's 11; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE Slide1UpFillingWithI16ConstantAInVectorCode the port has 4 instructions against highway's 6; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE Slide1UpFillingWithI16ConstantFill the port has 14 instructions against highway's 16; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE Slide1UpFillingWithI16ConstantFillInVectorCode the port has 5 instructions against highway's 6; the port has insr that highway lacks, and highway has ptrue, splice that the port lacks
+SVE Slide1UpFillingWithI16InVectorCode the port has 4 instructions against highway's 6; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE Slide1UpFillingWithI32 the port has 13 instructions against highway's 16; the port has insr that highway lacks, and highway has mov x2, ptrue, splice that the port lacks
+SVE Slide1UpFillingWithI32ConstantA the port has 9 instructions against highway's 11; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE Slide1UpFillingWithI32ConstantAInVectorCode the port has 4 instructions against highway's 6; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE Slide1UpFillingWithI32ConstantFill the port has 14 instructions against highway's 16; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE Slide1UpFillingWithI32ConstantFillInVectorCode the port has 5 instructions against highway's 6; the port has insr that highway lacks, and highway has ptrue, splice that the port lacks
+SVE Slide1UpFillingWithI32InVectorCode the port has 4 instructions against highway's 6; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE Slide1UpFillingWithI64 the port has 13 instructions against highway's 16; the port has insr that highway lacks, and highway has mov x2, ptrue, splice that the port lacks
+SVE Slide1UpFillingWithI64ConstantA the port has 9 instructions against highway's 11; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE Slide1UpFillingWithI64ConstantAInVectorCode the port has 4 instructions against highway's 6; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE Slide1UpFillingWithI64ConstantFill the port has 14 instructions against highway's 16; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE Slide1UpFillingWithI64ConstantFillInVectorCode the port has 5 instructions against highway's 6; the port has insr that highway lacks, and highway has ptrue, splice that the port lacks
+SVE Slide1UpFillingWithI64InVectorCode the port has 4 instructions against highway's 6; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE Slide1UpFillingWithI8 the port has 13 instructions against highway's 16; the port has insr that highway lacks, and highway has mov x2, ptrue, splice that the port lacks
+SVE Slide1UpFillingWithI8ConstantA the port has 9 instructions against highway's 11; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE Slide1UpFillingWithI8ConstantAInVectorCode the port has 4 instructions against highway's 6; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE Slide1UpFillingWithI8ConstantFill the port has 14 instructions against highway's 16; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE Slide1UpFillingWithI8ConstantFillInVectorCode the port has 5 instructions against highway's 6; the port has insr that highway lacks, and highway has ptrue, splice that the port lacks
+SVE Slide1UpFillingWithI8InVectorCode the port has 4 instructions against highway's 6; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE Slide1UpFillingWithU16 the port has 13 instructions against highway's 16; the port has insr that highway lacks, and highway has mov x2, ptrue, splice that the port lacks
+SVE Slide1UpFillingWithU16ConstantA the port has 9 instructions against highway's 11; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE Slide1UpFillingWithU16ConstantAInVectorCode the port has 4 instructions against highway's 6; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE Slide1UpFillingWithU16ConstantFill the port has 14 instructions against highway's 16; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE Slide1UpFillingWithU16ConstantFillInVectorCode the port has 5 instructions against highway's 6; the port has insr that highway lacks, and highway has ptrue, splice that the port lacks
+SVE Slide1UpFillingWithU16InVectorCode the port has 4 instructions against highway's 6; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE Slide1UpFillingWithU32 the port has 13 instructions against highway's 16; the port has insr that highway lacks, and highway has mov x2, ptrue, splice that the port lacks
+SVE Slide1UpFillingWithU32ConstantA the port has 9 instructions against highway's 11; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE Slide1UpFillingWithU32ConstantAInVectorCode the port has 4 instructions against highway's 6; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE Slide1UpFillingWithU32ConstantFill the port has 14 instructions against highway's 16; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE Slide1UpFillingWithU32ConstantFillInVectorCode the port has 5 instructions against highway's 6; the port has insr that highway lacks, and highway has ptrue, splice that the port lacks
+SVE Slide1UpFillingWithU32InVectorCode the port has 4 instructions against highway's 6; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE Slide1UpFillingWithU64 the port has 13 instructions against highway's 16; the port has insr that highway lacks, and highway has mov x2, ptrue, splice that the port lacks
+SVE Slide1UpFillingWithU64ConstantA the port has 9 instructions against highway's 11; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE Slide1UpFillingWithU64ConstantAInVectorCode the port has 4 instructions against highway's 6; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE Slide1UpFillingWithU64ConstantFill the port has 14 instructions against highway's 16; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE Slide1UpFillingWithU64ConstantFillInVectorCode the port has 5 instructions against highway's 6; the port has insr that highway lacks, and highway has ptrue, splice that the port lacks
+SVE Slide1UpFillingWithU64InVectorCode the port has 4 instructions against highway's 6; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE Slide1UpFillingWithU8 the port has 13 instructions against highway's 16; the port has insr that highway lacks, and highway has mov x2, ptrue, splice that the port lacks
+SVE Slide1UpFillingWithU8ConstantA the port has 9 instructions against highway's 11; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE Slide1UpFillingWithU8ConstantAInVectorCode the port has 4 instructions against highway's 6; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE Slide1UpFillingWithU8ConstantFill the port has 14 instructions against highway's 16; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE Slide1UpFillingWithU8ConstantFillInVectorCode the port has 5 instructions against highway's 6; the port has insr that highway lacks, and highway has ptrue, splice that the port lacks
+SVE Slide1UpFillingWithU8InVectorCode the port has 4 instructions against highway's 6; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
 SVE Slide1UpI16ConstantA the port has 5 instructions against highway's 11; the port has add, adrp, ldp x2 that highway lacks, and highway has ext x3, mov x4, movi, ptrue, splice that the port lacks
 SVE Slide1UpI16ConstantAInVectorCode the port has 5 instructions against highway's 6; the port has add, adrp, ldr that highway lacks, and highway has mov, movi, ptrue, splice that the port lacks
 SVE Slide1UpI32ConstantA the port has 5 instructions against highway's 11; the port has add, adrp, ldp x2 that highway lacks, and highway has ext x3, mov x4, movi, ptrue, splice that the port lacks
@@ -61949,48 +62064,78 @@ SVE2 Slide1DownF64 the port has 14 instructions against highway's 17; the port h
 SVE2 Slide1DownF64ConstantA the port has 5 instructions against highway's 13; the port has add, adrp, ldp x2 that highway lacks, and highway has ext x3, fmov, index, mov x3, movi, ptrue, sel, tbl that the port lacks
 SVE2 Slide1DownF64ConstantAInVectorCode the port has 5 instructions against highway's 8; the port has add, adrp, ldr that highway lacks, and highway has fmov, index, movi, ptrue, sel, tbl that the port lacks
 SVE2 Slide1DownF64InVectorCode the port has 14 instructions against highway's 8; the port has add, adrp, cmpeq, ldr, mov x3 that highway lacks, and highway has sel that the port lacks
-SVE2 Slide1DownFillingWithBF16 the port has 18 instructions against highway's 19; the port has nothing that highway lacks, and highway has fmov that the port lacks
-SVE2 Slide1DownFillingWithBF16ConstantA the port has 7 instructions against highway's 17; the port has add, adrp, ldp, ldr, movi that highway lacks, and highway has ext x3, fmov x2, index, mov x6, sel, tbl, whilelo that the port lacks
-SVE2 Slide1DownFillingWithBF16ConstantAInVectorCode the port has 43 instructions against highway's 12; the port has and, ldp, ldr, stp, strh x32, sub that highway lacks, and highway has fmov x2, index, sel, tbl, whilelo that the port lacks
-SVE2 Slide1DownFillingWithBF16ConstantFill the port has 18 instructions against highway's 20; the port has nothing that highway lacks, and highway has fmov, mov that the port lacks
-SVE2 Slide1DownFillingWithBF16ConstantFillInVectorCode the port has 9 instructions against highway's 11; the port has nothing that highway lacks, and highway has fmov, mov that the port lacks
-SVE2 Slide1DownFillingWithBF16InVectorCode the port has 9 instructions against highway's 10; the port has nothing that highway lacks, and highway has fmov that the port lacks
-SVE2 Slide1DownFillingWithF16ConstantA the port has 7 instructions against highway's 15; the port has fmov, movi x4 that highway lacks, and highway has ext x3, index, mov x7, tbl, whilelo that the port lacks
-SVE2 Slide1DownFillingWithF16ConstantAInVectorCode the port has 44 instructions against highway's 10; the port has and, fmov, ldp, ldr, stp, strh x32, sub that highway lacks, and highway has index, mov, tbl, whilelo that the port lacks
-SVE2 Slide1DownFillingWithF16ConstantFill the port has 18 instructions against highway's 19; the port has nothing that highway lacks, and highway has mov that the port lacks
-SVE2 Slide1DownFillingWithF16ConstantFillInVectorCode the port has 9 instructions against highway's 10; the port has nothing that highway lacks, and highway has mov that the port lacks
-SVE2 Slide1DownFillingWithF32ConstantA the port has 7 instructions against highway's 14; the port has add, adrp, ldp, ldr that highway lacks, and highway has ext x3, index, mov x5, tbl, whilelo that the port lacks
-SVE2 Slide1DownFillingWithF32ConstantAInVectorCode the port has 20 instructions against highway's 9; the port has and, ldp, ldr, mov, stp x8, str x2, sub that highway lacks, and highway has fmov, index, tbl, whilelo that the port lacks
-SVE2 Slide1DownFillingWithF64 the port has 13 instructions against highway's 17; the port has cmpeq, ext, mov that highway lacks, and highway has ptrue x2, sel, splice x3, tbl that the port lacks
-SVE2 Slide1DownFillingWithF64ConstantA the port has 7 instructions against highway's 13; the port has add, adrp, ldp, ldr that highway lacks, and highway has ext x3, index, mov x4, ptrue, tbl that the port lacks
-SVE2 Slide1DownFillingWithF64ConstantAInVectorCode the port has 16 instructions against highway's 8; the port has and, ldp, ldr, mov x2, stp x4, str x2, sub that highway lacks, and highway has fmov, index, ptrue, tbl that the port lacks
-SVE2 Slide1DownFillingWithF64ConstantFill the port has 14 instructions against highway's 17; the port has cmpeq, ext, mov x2 that highway lacks, and highway has ptrue x2, sel, splice x3, tbl that the port lacks
-SVE2 Slide1DownFillingWithF64ConstantFillInVectorCode the port has 14 instructions against highway's 8; the port has add, adrp, cmpeq, ldr, mov x3 that highway lacks, and highway has sel that the port lacks
-SVE2 Slide1DownFillingWithF64InVectorCode the port has 13 instructions against highway's 8; the port has add, adrp, cmpeq, ldr, mov that highway lacks, and highway has nothing that the port lacks
-SVE2 Slide1DownFillingWithI16ConstantA the port has 7 instructions against highway's 14; the port has add, adrp, ldp, ldr, movi that highway lacks, and highway has ext x3, index, mov x5, sel, tbl, whilelo that the port lacks
-SVE2 Slide1DownFillingWithI16ConstantAInVectorCode the port has 43 instructions against highway's 9; the port has and, ldp, ldr, mov, stp, strh x32, sub that highway lacks, and highway has index, sel, tbl, whilelo that the port lacks
-SVE2 Slide1DownFillingWithI32ConstantA the port has 7 instructions against highway's 14; the port has add, adrp, ldp, ldr, movi that highway lacks, and highway has ext x3, index, mov x5, sel, tbl, whilelo that the port lacks
-SVE2 Slide1DownFillingWithI32ConstantAInVectorCode the port has 19 instructions against highway's 9; the port has and, ldp, ldr, mov, stp x9, sub that highway lacks, and highway has index, sel, tbl, whilelo that the port lacks
-SVE2 Slide1DownFillingWithI64 the port has 13 instructions against highway's 17; the port has cmpeq, ext, mov that highway lacks, and highway has ptrue x2, sel, splice x3, tbl that the port lacks
-SVE2 Slide1DownFillingWithI64ConstantA the port has 8 instructions against highway's 13; the port has add, adrp, dup, ldp, ldr that highway lacks, and highway has ext x3, index, mov x3, ptrue, sel, tbl that the port lacks
-SVE2 Slide1DownFillingWithI64ConstantAInVectorCode the port has 15 instructions against highway's 8; the port has and, ldp, ldr, mov x2, stp x5, sub that highway lacks, and highway has index, ptrue, sel, tbl that the port lacks
-SVE2 Slide1DownFillingWithI64ConstantFill the port has 14 instructions against highway's 17; the port has cmpeq, ext, mov x2 that highway lacks, and highway has ptrue x2, sel, splice x3, tbl that the port lacks
-SVE2 Slide1DownFillingWithI64ConstantFillInVectorCode the port has 14 instructions against highway's 8; the port has add, adrp, cmpeq, ldr, mov x3 that highway lacks, and highway has sel that the port lacks
-SVE2 Slide1DownFillingWithI64InVectorCode the port has 13 instructions against highway's 8; the port has add, adrp, cmpeq, ldr, mov x2 that highway lacks, and highway has sel that the port lacks
-SVE2 Slide1DownFillingWithI8ConstantA the port has 7 instructions against highway's 14; the port has add, adrp, ldp, ldr, movi that highway lacks, and highway has ext x3, index, mov x5, sel, tbl, whilelo that the port lacks
-SVE2 Slide1DownFillingWithI8ConstantAInVectorCode the port has 75 instructions against highway's 9; the port has and, ldp, ldr, mov, stp, strb x64, sub that highway lacks, and highway has index, sel, tbl, whilelo that the port lacks
-SVE2 Slide1DownFillingWithU16ConstantA the port has 7 instructions against highway's 14; the port has add, adrp, ldp, ldr, movi that highway lacks, and highway has ext x3, index, mov x5, sel, tbl, whilelo that the port lacks
-SVE2 Slide1DownFillingWithU16ConstantAInVectorCode the port has 43 instructions against highway's 9; the port has and, ldp, ldr, mov, stp, strh x32, sub that highway lacks, and highway has index, sel, tbl, whilelo that the port lacks
-SVE2 Slide1DownFillingWithU32ConstantA the port has 7 instructions against highway's 14; the port has add, adrp, ldp, ldr, movi that highway lacks, and highway has ext x3, index, mov x5, sel, tbl, whilelo that the port lacks
-SVE2 Slide1DownFillingWithU32ConstantAInVectorCode the port has 19 instructions against highway's 9; the port has and, ldp, ldr, mov, stp x9, sub that highway lacks, and highway has index, sel, tbl, whilelo that the port lacks
-SVE2 Slide1DownFillingWithU64 the port has 13 instructions against highway's 17; the port has cmpeq, ext, mov that highway lacks, and highway has ptrue x2, sel, splice x3, tbl that the port lacks
-SVE2 Slide1DownFillingWithU64ConstantA the port has 8 instructions against highway's 13; the port has add, adrp, dup, ldp, ldr that highway lacks, and highway has ext x3, index, mov x3, ptrue, sel, tbl that the port lacks
-SVE2 Slide1DownFillingWithU64ConstantAInVectorCode the port has 15 instructions against highway's 8; the port has and, ldp, ldr, mov x2, stp x5, sub that highway lacks, and highway has index, ptrue, sel, tbl that the port lacks
-SVE2 Slide1DownFillingWithU64ConstantFill the port has 14 instructions against highway's 17; the port has cmpeq, ext, mov x2 that highway lacks, and highway has ptrue x2, sel, splice x3, tbl that the port lacks
-SVE2 Slide1DownFillingWithU64ConstantFillInVectorCode the port has 14 instructions against highway's 8; the port has add, adrp, cmpeq, ldr, mov x3 that highway lacks, and highway has sel that the port lacks
-SVE2 Slide1DownFillingWithU64InVectorCode the port has 13 instructions against highway's 8; the port has add, adrp, cmpeq, ldr, mov x2 that highway lacks, and highway has sel that the port lacks
-SVE2 Slide1DownFillingWithU8ConstantA the port has 7 instructions against highway's 14; the port has add, adrp, ldp, ldr, movi that highway lacks, and highway has ext x3, index, mov x5, sel, tbl, whilelo that the port lacks
-SVE2 Slide1DownFillingWithU8ConstantAInVectorCode the port has 75 instructions against highway's 9; the port has and, ldp, ldr, mov, stp, strb x64, sub that highway lacks, and highway has index, sel, tbl, whilelo that the port lacks
+SVE2 Slide1DownFillingWithBF16 the port has 14 instructions against highway's 19; the port has ext that highway lacks, and highway has fmov, index, mov, sel, tbl, whilelo that the port lacks
+SVE2 Slide1DownFillingWithBF16ConstantA the port has 10 instructions against highway's 17; the port has ext that highway lacks, and highway has fmov x2, index, mov x2, sel, tbl, whilelo that the port lacks
+SVE2 Slide1DownFillingWithBF16ConstantAInVectorCode the port has 5 instructions against highway's 12; the port has ext that highway lacks, and highway has fmov x2, index, mov x2, sel, tbl, whilelo that the port lacks
+SVE2 Slide1DownFillingWithBF16ConstantFill the port has 14 instructions against highway's 20; the port has ext that highway lacks, and highway has fmov, index, mov x2, sel, tbl, whilelo that the port lacks
+SVE2 Slide1DownFillingWithBF16ConstantFillInVectorCode the port has 5 instructions against highway's 11; the port has ext that highway lacks, and highway has fmov, index, mov x2, sel, tbl, whilelo that the port lacks
+SVE2 Slide1DownFillingWithBF16InVectorCode the port has 5 instructions against highway's 10; the port has ext that highway lacks, and highway has fmov, index, mov, sel, tbl, whilelo that the port lacks
+SVE2 Slide1DownFillingWithF16 the port has 14 instructions against highway's 18; the port has ext that highway lacks, and highway has index, mov, sel, tbl, whilelo that the port lacks
+SVE2 Slide1DownFillingWithF16ConstantA the port has 10 instructions against highway's 15; the port has ext that highway lacks, and highway has index, mov x3, tbl, whilelo that the port lacks
+SVE2 Slide1DownFillingWithF16ConstantAInVectorCode the port has 5 instructions against highway's 10; the port has ext that highway lacks, and highway has index, mov x3, tbl, whilelo that the port lacks
+SVE2 Slide1DownFillingWithF16ConstantFill the port has 14 instructions against highway's 19; the port has ext that highway lacks, and highway has index, mov x2, sel, tbl, whilelo that the port lacks
+SVE2 Slide1DownFillingWithF16ConstantFillInVectorCode the port has 5 instructions against highway's 10; the port has ext that highway lacks, and highway has index, mov x2, sel, tbl, whilelo that the port lacks
+SVE2 Slide1DownFillingWithF16InVectorCode the port has 5 instructions against highway's 9; the port has ext that highway lacks, and highway has index, mov x2, tbl, whilelo that the port lacks
+SVE2 Slide1DownFillingWithF32 the port has 14 instructions against highway's 18; the port has ext that highway lacks, and highway has index, mov, sel, tbl, whilelo that the port lacks
+SVE2 Slide1DownFillingWithF32ConstantA the port has 10 instructions against highway's 14; the port has ext that highway lacks, and highway has index, mov x2, tbl, whilelo that the port lacks
+SVE2 Slide1DownFillingWithF32ConstantAInVectorCode the port has 5 instructions against highway's 9; the port has ext that highway lacks, and highway has index, mov x2, tbl, whilelo that the port lacks
+SVE2 Slide1DownFillingWithF32ConstantFill the port has 14 instructions against highway's 18; the port has ext that highway lacks, and highway has index, mov, sel, tbl, whilelo that the port lacks
+SVE2 Slide1DownFillingWithF32ConstantFillInVectorCode the port has 5 instructions against highway's 9; the port has ext that highway lacks, and highway has index, mov, sel, tbl, whilelo that the port lacks
+SVE2 Slide1DownFillingWithF32InVectorCode the port has 5 instructions against highway's 9; the port has ext that highway lacks, and highway has index, mov x2, tbl, whilelo that the port lacks
+SVE2 Slide1DownFillingWithF64 the port has 14 instructions against highway's 17; the port has ext that highway lacks, and highway has index, ptrue, sel, tbl that the port lacks
+SVE2 Slide1DownFillingWithF64ConstantA the port has 10 instructions against highway's 13; the port has ext that highway lacks, and highway has index, mov, ptrue, tbl that the port lacks
+SVE2 Slide1DownFillingWithF64ConstantAInVectorCode the port has 5 instructions against highway's 8; the port has ext that highway lacks, and highway has index, mov, ptrue, tbl that the port lacks
+SVE2 Slide1DownFillingWithF64ConstantFill the port has 14 instructions against highway's 17; the port has ext that highway lacks, and highway has index, ptrue, sel, tbl that the port lacks
+SVE2 Slide1DownFillingWithF64ConstantFillInVectorCode the port has 5 instructions against highway's 8; the port has ext that highway lacks, and highway has index, ptrue, sel, tbl that the port lacks
+SVE2 Slide1DownFillingWithF64InVectorCode the port has 5 instructions against highway's 8; the port has ext that highway lacks, and highway has index, mov, ptrue, tbl that the port lacks
+SVE2 Slide1DownFillingWithI16 the port has 14 instructions against highway's 18; the port has ext that highway lacks, and highway has index, mov, sel, tbl, whilelo that the port lacks
+SVE2 Slide1DownFillingWithI16ConstantA the port has 10 instructions against highway's 14; the port has ext that highway lacks, and highway has index, mov, sel, tbl, whilelo that the port lacks
+SVE2 Slide1DownFillingWithI16ConstantAInVectorCode the port has 5 instructions against highway's 9; the port has ext that highway lacks, and highway has index, mov, sel, tbl, whilelo that the port lacks
+SVE2 Slide1DownFillingWithI16ConstantFill the port has 14 instructions against highway's 18; the port has ext that highway lacks, and highway has index, mov, sel, tbl, whilelo that the port lacks
+SVE2 Slide1DownFillingWithI16ConstantFillInVectorCode the port has 5 instructions against highway's 9; the port has ext that highway lacks, and highway has index, mov, sel, tbl, whilelo that the port lacks
+SVE2 Slide1DownFillingWithI16InVectorCode the port has 5 instructions against highway's 9; the port has ext that highway lacks, and highway has index, mov, sel, tbl, whilelo that the port lacks
+SVE2 Slide1DownFillingWithI32 the port has 14 instructions against highway's 18; the port has ext that highway lacks, and highway has index, mov, sel, tbl, whilelo that the port lacks
+SVE2 Slide1DownFillingWithI32ConstantA the port has 10 instructions against highway's 14; the port has ext that highway lacks, and highway has index, mov, sel, tbl, whilelo that the port lacks
+SVE2 Slide1DownFillingWithI32ConstantAInVectorCode the port has 5 instructions against highway's 9; the port has ext that highway lacks, and highway has index, mov, sel, tbl, whilelo that the port lacks
+SVE2 Slide1DownFillingWithI32ConstantFill the port has 14 instructions against highway's 18; the port has ext that highway lacks, and highway has index, mov, sel, tbl, whilelo that the port lacks
+SVE2 Slide1DownFillingWithI32ConstantFillInVectorCode the port has 5 instructions against highway's 9; the port has ext that highway lacks, and highway has index, mov, sel, tbl, whilelo that the port lacks
+SVE2 Slide1DownFillingWithI32InVectorCode the port has 5 instructions against highway's 9; the port has ext that highway lacks, and highway has index, mov, sel, tbl, whilelo that the port lacks
+SVE2 Slide1DownFillingWithI64 the port has 14 instructions against highway's 17; the port has ext that highway lacks, and highway has index, ptrue, sel, tbl that the port lacks
+SVE2 Slide1DownFillingWithI64ConstantA the port has 10 instructions against highway's 13; the port has ext that highway lacks, and highway has index, ptrue, sel, tbl that the port lacks
+SVE2 Slide1DownFillingWithI64ConstantAInVectorCode the port has 5 instructions against highway's 8; the port has ext that highway lacks, and highway has index, ptrue, sel, tbl that the port lacks
+SVE2 Slide1DownFillingWithI64ConstantFill the port has 14 instructions against highway's 17; the port has ext that highway lacks, and highway has index, ptrue, sel, tbl that the port lacks
+SVE2 Slide1DownFillingWithI64ConstantFillInVectorCode the port has 5 instructions against highway's 8; the port has ext that highway lacks, and highway has index, ptrue, sel, tbl that the port lacks
+SVE2 Slide1DownFillingWithI64InVectorCode the port has 5 instructions against highway's 8; the port has ext that highway lacks, and highway has index, ptrue, sel, tbl that the port lacks
+SVE2 Slide1DownFillingWithI8 the port has 14 instructions against highway's 18; the port has ext that highway lacks, and highway has index, mov, sel, tbl, whilelo that the port lacks
+SVE2 Slide1DownFillingWithI8ConstantA the port has 10 instructions against highway's 14; the port has ext that highway lacks, and highway has index, mov, sel, tbl, whilelo that the port lacks
+SVE2 Slide1DownFillingWithI8ConstantAInVectorCode the port has 5 instructions against highway's 9; the port has ext that highway lacks, and highway has index, mov, sel, tbl, whilelo that the port lacks
+SVE2 Slide1DownFillingWithI8ConstantFill the port has 14 instructions against highway's 18; the port has ext that highway lacks, and highway has index, mov, sel, tbl, whilelo that the port lacks
+SVE2 Slide1DownFillingWithI8ConstantFillInVectorCode the port has 5 instructions against highway's 9; the port has ext that highway lacks, and highway has index, mov, sel, tbl, whilelo that the port lacks
+SVE2 Slide1DownFillingWithI8InVectorCode the port has 5 instructions against highway's 9; the port has ext that highway lacks, and highway has index, mov, sel, tbl, whilelo that the port lacks
+SVE2 Slide1DownFillingWithU16 the port has 14 instructions against highway's 18; the port has ext that highway lacks, and highway has index, mov, sel, tbl, whilelo that the port lacks
+SVE2 Slide1DownFillingWithU16ConstantA the port has 10 instructions against highway's 14; the port has ext that highway lacks, and highway has index, mov, sel, tbl, whilelo that the port lacks
+SVE2 Slide1DownFillingWithU16ConstantAInVectorCode the port has 5 instructions against highway's 9; the port has ext that highway lacks, and highway has index, mov, sel, tbl, whilelo that the port lacks
+SVE2 Slide1DownFillingWithU16ConstantFill the port has 14 instructions against highway's 18; the port has ext that highway lacks, and highway has index, mov, sel, tbl, whilelo that the port lacks
+SVE2 Slide1DownFillingWithU16ConstantFillInVectorCode the port has 5 instructions against highway's 9; the port has ext that highway lacks, and highway has index, mov, sel, tbl, whilelo that the port lacks
+SVE2 Slide1DownFillingWithU16InVectorCode the port has 5 instructions against highway's 9; the port has ext that highway lacks, and highway has index, mov, sel, tbl, whilelo that the port lacks
+SVE2 Slide1DownFillingWithU32 the port has 14 instructions against highway's 18; the port has ext that highway lacks, and highway has index, mov, sel, tbl, whilelo that the port lacks
+SVE2 Slide1DownFillingWithU32ConstantA the port has 10 instructions against highway's 14; the port has ext that highway lacks, and highway has index, mov, sel, tbl, whilelo that the port lacks
+SVE2 Slide1DownFillingWithU32ConstantAInVectorCode the port has 5 instructions against highway's 9; the port has ext that highway lacks, and highway has index, mov, sel, tbl, whilelo that the port lacks
+SVE2 Slide1DownFillingWithU32ConstantFill the port has 14 instructions against highway's 18; the port has ext that highway lacks, and highway has index, mov, sel, tbl, whilelo that the port lacks
+SVE2 Slide1DownFillingWithU32ConstantFillInVectorCode the port has 5 instructions against highway's 9; the port has ext that highway lacks, and highway has index, mov, sel, tbl, whilelo that the port lacks
+SVE2 Slide1DownFillingWithU32InVectorCode the port has 5 instructions against highway's 9; the port has ext that highway lacks, and highway has index, mov, sel, tbl, whilelo that the port lacks
+SVE2 Slide1DownFillingWithU64 the port has 14 instructions against highway's 17; the port has ext that highway lacks, and highway has index, ptrue, sel, tbl that the port lacks
+SVE2 Slide1DownFillingWithU64ConstantA the port has 10 instructions against highway's 13; the port has ext that highway lacks, and highway has index, ptrue, sel, tbl that the port lacks
+SVE2 Slide1DownFillingWithU64ConstantAInVectorCode the port has 5 instructions against highway's 8; the port has ext that highway lacks, and highway has index, ptrue, sel, tbl that the port lacks
+SVE2 Slide1DownFillingWithU64ConstantFill the port has 14 instructions against highway's 17; the port has ext that highway lacks, and highway has index, ptrue, sel, tbl that the port lacks
+SVE2 Slide1DownFillingWithU64ConstantFillInVectorCode the port has 5 instructions against highway's 8; the port has ext that highway lacks, and highway has index, ptrue, sel, tbl that the port lacks
+SVE2 Slide1DownFillingWithU64InVectorCode the port has 5 instructions against highway's 8; the port has ext that highway lacks, and highway has index, ptrue, sel, tbl that the port lacks
+SVE2 Slide1DownFillingWithU8 the port has 14 instructions against highway's 18; the port has ext that highway lacks, and highway has index, mov, sel, tbl, whilelo that the port lacks
+SVE2 Slide1DownFillingWithU8ConstantA the port has 10 instructions against highway's 14; the port has ext that highway lacks, and highway has index, mov, sel, tbl, whilelo that the port lacks
+SVE2 Slide1DownFillingWithU8ConstantAInVectorCode the port has 5 instructions against highway's 9; the port has ext that highway lacks, and highway has index, mov, sel, tbl, whilelo that the port lacks
+SVE2 Slide1DownFillingWithU8ConstantFill the port has 14 instructions against highway's 18; the port has ext that highway lacks, and highway has index, mov, sel, tbl, whilelo that the port lacks
+SVE2 Slide1DownFillingWithU8ConstantFillInVectorCode the port has 5 instructions against highway's 9; the port has ext that highway lacks, and highway has index, mov, sel, tbl, whilelo that the port lacks
+SVE2 Slide1DownFillingWithU8InVectorCode the port has 5 instructions against highway's 9; the port has ext that highway lacks, and highway has index, mov, sel, tbl, whilelo that the port lacks
 SVE2 Slide1DownI16 the port has 14 instructions against highway's 18; the port has nothing that highway lacks, and highway has mov, movi, sel, whilelo that the port lacks
 SVE2 Slide1DownI16ConstantA the port has 5 instructions against highway's 14; the port has add, adrp, ldp x2 that highway lacks, and highway has ext x3, index, mov x5, movi, sel, tbl, whilelo that the port lacks
 SVE2 Slide1DownI16ConstantAInVectorCode the port has 5 instructions against highway's 9; the port has add, adrp, ldr that highway lacks, and highway has index, mov x2, movi, sel, tbl, whilelo that the port lacks
@@ -62031,39 +62176,78 @@ SVE2 Slide1UpF32ConstantA the port has 5 instructions against highway's 11; the 
 SVE2 Slide1UpF32ConstantAInVectorCode the port has 5 instructions against highway's 6; the port has add, adrp, ldr that highway lacks, and highway has fmov, movi, ptrue, splice that the port lacks
 SVE2 Slide1UpF64ConstantA the port has 5 instructions against highway's 11; the port has add, adrp, ldp x2 that highway lacks, and highway has ext x3, fmov, mov x3, movi, ptrue, splice that the port lacks
 SVE2 Slide1UpF64ConstantAInVectorCode the port has 5 instructions against highway's 6; the port has add, adrp, ldr that highway lacks, and highway has fmov, movi, ptrue, splice that the port lacks
-SVE2 Slide1UpFillingWithBF16 the port has 15 instructions against highway's 16; the port has nothing that highway lacks, and highway has fmov that the port lacks
-SVE2 Slide1UpFillingWithBF16ConstantA the port has 6 instructions against highway's 14; the port has movi x4 that highway lacks, and highway has ext x3, fmov x2, mov x5, ptrue, splice that the port lacks
-SVE2 Slide1UpFillingWithBF16ConstantAInVectorCode the port has 43 instructions against highway's 9; the port has and, ldp, ldr, mov, stp, strh x32, sub that highway lacks, and highway has fmov x2, ptrue, splice that the port lacks
-SVE2 Slide1UpFillingWithBF16ConstantFill the port has 15 instructions against highway's 17; the port has nothing that highway lacks, and highway has fmov, mov that the port lacks
-SVE2 Slide1UpFillingWithBF16ConstantFillInVectorCode the port has 6 instructions against highway's 8; the port has nothing that highway lacks, and highway has fmov, mov that the port lacks
-SVE2 Slide1UpFillingWithBF16InVectorCode the port has 6 instructions against highway's 7; the port has nothing that highway lacks, and highway has fmov that the port lacks
-SVE2 Slide1UpFillingWithF16ConstantA the port has 8 instructions against highway's 12; the port has fmov, movi x4 that highway lacks, and highway has ext x3, mov x4, ptrue, splice that the port lacks
-SVE2 Slide1UpFillingWithF16ConstantAInVectorCode the port has 44 instructions against highway's 7; the port has and, fmov, ldp, ldr, mov, stp, strh x32, sub that highway lacks, and highway has ptrue, splice that the port lacks
-SVE2 Slide1UpFillingWithF16ConstantFill the port has 15 instructions against highway's 16; the port has nothing that highway lacks, and highway has mov that the port lacks
-SVE2 Slide1UpFillingWithF16ConstantFillInVectorCode the port has 6 instructions against highway's 7; the port has nothing that highway lacks, and highway has mov that the port lacks
-SVE2 Slide1UpFillingWithF16InVectorCode the port and highway have 6 instructions each, the same instructions with other registers, operands or constants
-SVE2 Slide1UpFillingWithF32ConstantA the port has 7 instructions against highway's 11; the port has mov that highway lacks, and highway has ext x3, ptrue, splice that the port lacks
-SVE2 Slide1UpFillingWithF32ConstantAInVectorCode the port has 20 instructions against highway's 6; the port has and, ldp, ldr, mov x3, stp x8, str x2, sub that highway lacks, and highway has fmov, ptrue, splice that the port lacks
-SVE2 Slide1UpFillingWithF32InVectorCode the port and highway have 6 instructions each, the same instructions with other registers, operands or constants
-SVE2 Slide1UpFillingWithF64ConstantA the port has 7 instructions against highway's 11; the port has mov that highway lacks, and highway has ext x3, ptrue, splice that the port lacks
-SVE2 Slide1UpFillingWithF64ConstantAInVectorCode the port has 16 instructions against highway's 6; the port has and, ldp, ldr, mov x3, stp x4, str x2, sub that highway lacks, and highway has fmov, ptrue, splice that the port lacks
-SVE2 Slide1UpFillingWithF64InVectorCode the port and highway have 6 instructions each, the same instructions with other registers, operands or constants
-SVE2 Slide1UpFillingWithI16ConstantA the port has 6 instructions against highway's 11; the port has movi x4 that highway lacks, and highway has ext x3, mov x4, ptrue, splice that the port lacks
-SVE2 Slide1UpFillingWithI16ConstantAInVectorCode the port has 43 instructions against highway's 6; the port has and, ldp, ldr, mov x2, stp, strh x32, sub that highway lacks, and highway has ptrue, splice that the port lacks
-SVE2 Slide1UpFillingWithI32ConstantA the port has 6 instructions against highway's 11; the port has movi x4 that highway lacks, and highway has ext x3, mov x4, ptrue, splice that the port lacks
-SVE2 Slide1UpFillingWithI32ConstantAInVectorCode the port has 19 instructions against highway's 6; the port has and, ldp, ldr, mov x2, stp x9, sub that highway lacks, and highway has ptrue, splice that the port lacks
-SVE2 Slide1UpFillingWithI64ConstantA the port has 7 instructions against highway's 11; the port has dup that highway lacks, and highway has ext x3, ptrue, splice that the port lacks
-SVE2 Slide1UpFillingWithI64ConstantAInVectorCode the port has 15 instructions against highway's 6; the port has and, ldp, ldr, mov x2, stp x5, sub that highway lacks, and highway has ptrue, splice that the port lacks
-SVE2 Slide1UpFillingWithI8ConstantA the port has 6 instructions against highway's 11; the port has movi x4 that highway lacks, and highway has ext x3, mov x4, ptrue, splice that the port lacks
-SVE2 Slide1UpFillingWithI8ConstantAInVectorCode the port has 75 instructions against highway's 6; the port has and, ldp, ldr, mov x2, stp, strb x64, sub that highway lacks, and highway has ptrue, splice that the port lacks
-SVE2 Slide1UpFillingWithU16ConstantA the port has 6 instructions against highway's 11; the port has movi x4 that highway lacks, and highway has ext x3, mov x4, ptrue, splice that the port lacks
-SVE2 Slide1UpFillingWithU16ConstantAInVectorCode the port has 43 instructions against highway's 6; the port has and, ldp, ldr, mov x2, stp, strh x32, sub that highway lacks, and highway has ptrue, splice that the port lacks
-SVE2 Slide1UpFillingWithU32ConstantA the port has 6 instructions against highway's 11; the port has movi x4 that highway lacks, and highway has ext x3, mov x4, ptrue, splice that the port lacks
-SVE2 Slide1UpFillingWithU32ConstantAInVectorCode the port has 19 instructions against highway's 6; the port has and, ldp, ldr, mov x2, stp x9, sub that highway lacks, and highway has ptrue, splice that the port lacks
-SVE2 Slide1UpFillingWithU64ConstantA the port has 7 instructions against highway's 11; the port has dup that highway lacks, and highway has ext x3, ptrue, splice that the port lacks
-SVE2 Slide1UpFillingWithU64ConstantAInVectorCode the port has 15 instructions against highway's 6; the port has and, ldp, ldr, mov x2, stp x5, sub that highway lacks, and highway has ptrue, splice that the port lacks
-SVE2 Slide1UpFillingWithU8ConstantA the port has 6 instructions against highway's 11; the port has movi x4 that highway lacks, and highway has ext x3, mov x4, ptrue, splice that the port lacks
-SVE2 Slide1UpFillingWithU8ConstantAInVectorCode the port has 75 instructions against highway's 6; the port has and, ldp, ldr, mov x2, stp, strb x64, sub that highway lacks, and highway has ptrue, splice that the port lacks
+SVE2 Slide1UpFillingWithBF16 the port has 13 instructions against highway's 16; the port has insr that highway lacks, and highway has fmov, mov, ptrue, splice that the port lacks
+SVE2 Slide1UpFillingWithBF16ConstantA the port has 9 instructions against highway's 14; the port has insr that highway lacks, and highway has fmov x2, mov x2, ptrue, splice that the port lacks
+SVE2 Slide1UpFillingWithBF16ConstantAInVectorCode the port has 4 instructions against highway's 9; the port has insr that highway lacks, and highway has fmov x2, mov x2, ptrue, splice that the port lacks
+SVE2 Slide1UpFillingWithBF16ConstantFill the port has 14 instructions against highway's 17; the port has insr that highway lacks, and highway has fmov, mov, ptrue, splice that the port lacks
+SVE2 Slide1UpFillingWithBF16ConstantFillInVectorCode the port has 5 instructions against highway's 8; the port has insr that highway lacks, and highway has fmov, mov, ptrue, splice that the port lacks
+SVE2 Slide1UpFillingWithBF16InVectorCode the port has 4 instructions against highway's 7; the port has insr that highway lacks, and highway has fmov, mov, ptrue, splice that the port lacks
+SVE2 Slide1UpFillingWithF16 the port has 14 instructions against highway's 15; the port has fmov, insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE2 Slide1UpFillingWithF16ConstantA the port has 11 instructions against highway's 12; the port has fmov, insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE2 Slide1UpFillingWithF16ConstantAInVectorCode the port has 5 instructions against highway's 7; the port has fmov, insr that highway lacks, and highway has mov x2, ptrue, splice that the port lacks
+SVE2 Slide1UpFillingWithF16ConstantFill the port has 14 instructions against highway's 16; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE2 Slide1UpFillingWithF16ConstantFillInVectorCode the port has 5 instructions against highway's 7; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE2 Slide1UpFillingWithF16InVectorCode the port has 5 instructions against highway's 6; the port has fmov, insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE2 Slide1UpFillingWithF32 the port has 13 instructions against highway's 15; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE2 Slide1UpFillingWithF32ConstantA the port has 10 instructions against highway's 11; the port has insr that highway lacks, and highway has ptrue, splice that the port lacks
+SVE2 Slide1UpFillingWithF32ConstantAInVectorCode the port has 4 instructions against highway's 6; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE2 Slide1UpFillingWithF32ConstantFill the port has 14 instructions against highway's 15; the port has insr that highway lacks, and highway has ptrue, splice that the port lacks
+SVE2 Slide1UpFillingWithF32ConstantFillInVectorCode the port has 5 instructions against highway's 6; the port has insr that highway lacks, and highway has ptrue, splice that the port lacks
+SVE2 Slide1UpFillingWithF32InVectorCode the port has 4 instructions against highway's 6; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE2 Slide1UpFillingWithF64 the port has 13 instructions against highway's 15; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE2 Slide1UpFillingWithF64ConstantA the port has 10 instructions against highway's 11; the port has insr that highway lacks, and highway has ptrue, splice that the port lacks
+SVE2 Slide1UpFillingWithF64ConstantAInVectorCode the port has 4 instructions against highway's 6; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE2 Slide1UpFillingWithF64ConstantFill the port has 14 instructions against highway's 15; the port has insr that highway lacks, and highway has ptrue, splice that the port lacks
+SVE2 Slide1UpFillingWithF64ConstantFillInVectorCode the port has 5 instructions against highway's 6; the port has insr that highway lacks, and highway has ptrue, splice that the port lacks
+SVE2 Slide1UpFillingWithF64InVectorCode the port has 4 instructions against highway's 6; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE2 Slide1UpFillingWithI16 the port has 13 instructions against highway's 15; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE2 Slide1UpFillingWithI16ConstantA the port has 9 instructions against highway's 11; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE2 Slide1UpFillingWithI16ConstantAInVectorCode the port has 4 instructions against highway's 6; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE2 Slide1UpFillingWithI16ConstantFill the port has 14 instructions against highway's 15; the port has insr that highway lacks, and highway has ptrue, splice that the port lacks
+SVE2 Slide1UpFillingWithI16ConstantFillInVectorCode the port has 5 instructions against highway's 6; the port has insr that highway lacks, and highway has ptrue, splice that the port lacks
+SVE2 Slide1UpFillingWithI16InVectorCode the port has 4 instructions against highway's 6; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE2 Slide1UpFillingWithI32 the port has 13 instructions against highway's 15; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE2 Slide1UpFillingWithI32ConstantA the port has 9 instructions against highway's 11; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE2 Slide1UpFillingWithI32ConstantAInVectorCode the port has 4 instructions against highway's 6; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE2 Slide1UpFillingWithI32ConstantFill the port has 14 instructions against highway's 15; the port has insr that highway lacks, and highway has ptrue, splice that the port lacks
+SVE2 Slide1UpFillingWithI32ConstantFillInVectorCode the port has 5 instructions against highway's 6; the port has insr that highway lacks, and highway has ptrue, splice that the port lacks
+SVE2 Slide1UpFillingWithI32InVectorCode the port has 4 instructions against highway's 6; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE2 Slide1UpFillingWithI64 the port has 13 instructions against highway's 15; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE2 Slide1UpFillingWithI64ConstantA the port has 9 instructions against highway's 11; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE2 Slide1UpFillingWithI64ConstantAInVectorCode the port has 4 instructions against highway's 6; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE2 Slide1UpFillingWithI64ConstantFill the port has 14 instructions against highway's 15; the port has insr that highway lacks, and highway has ptrue, splice that the port lacks
+SVE2 Slide1UpFillingWithI64ConstantFillInVectorCode the port has 5 instructions against highway's 6; the port has insr that highway lacks, and highway has ptrue, splice that the port lacks
+SVE2 Slide1UpFillingWithI64InVectorCode the port has 4 instructions against highway's 6; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE2 Slide1UpFillingWithI8 the port has 13 instructions against highway's 15; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE2 Slide1UpFillingWithI8ConstantA the port has 9 instructions against highway's 11; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE2 Slide1UpFillingWithI8ConstantAInVectorCode the port has 4 instructions against highway's 6; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE2 Slide1UpFillingWithI8ConstantFill the port has 14 instructions against highway's 15; the port has insr that highway lacks, and highway has ptrue, splice that the port lacks
+SVE2 Slide1UpFillingWithI8ConstantFillInVectorCode the port has 5 instructions against highway's 6; the port has insr that highway lacks, and highway has ptrue, splice that the port lacks
+SVE2 Slide1UpFillingWithI8InVectorCode the port has 4 instructions against highway's 6; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE2 Slide1UpFillingWithU16 the port has 13 instructions against highway's 15; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE2 Slide1UpFillingWithU16ConstantA the port has 9 instructions against highway's 11; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE2 Slide1UpFillingWithU16ConstantAInVectorCode the port has 4 instructions against highway's 6; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE2 Slide1UpFillingWithU16ConstantFill the port has 14 instructions against highway's 15; the port has insr that highway lacks, and highway has ptrue, splice that the port lacks
+SVE2 Slide1UpFillingWithU16ConstantFillInVectorCode the port has 5 instructions against highway's 6; the port has insr that highway lacks, and highway has ptrue, splice that the port lacks
+SVE2 Slide1UpFillingWithU16InVectorCode the port has 4 instructions against highway's 6; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE2 Slide1UpFillingWithU32 the port has 13 instructions against highway's 15; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE2 Slide1UpFillingWithU32ConstantA the port has 9 instructions against highway's 11; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE2 Slide1UpFillingWithU32ConstantAInVectorCode the port has 4 instructions against highway's 6; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE2 Slide1UpFillingWithU32ConstantFill the port has 14 instructions against highway's 15; the port has insr that highway lacks, and highway has ptrue, splice that the port lacks
+SVE2 Slide1UpFillingWithU32ConstantFillInVectorCode the port has 5 instructions against highway's 6; the port has insr that highway lacks, and highway has ptrue, splice that the port lacks
+SVE2 Slide1UpFillingWithU32InVectorCode the port has 4 instructions against highway's 6; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE2 Slide1UpFillingWithU64 the port has 13 instructions against highway's 15; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE2 Slide1UpFillingWithU64ConstantA the port has 9 instructions against highway's 11; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE2 Slide1UpFillingWithU64ConstantAInVectorCode the port has 4 instructions against highway's 6; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE2 Slide1UpFillingWithU64ConstantFill the port has 14 instructions against highway's 15; the port has insr that highway lacks, and highway has ptrue, splice that the port lacks
+SVE2 Slide1UpFillingWithU64ConstantFillInVectorCode the port has 5 instructions against highway's 6; the port has insr that highway lacks, and highway has ptrue, splice that the port lacks
+SVE2 Slide1UpFillingWithU64InVectorCode the port has 4 instructions against highway's 6; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE2 Slide1UpFillingWithU8 the port has 13 instructions against highway's 15; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE2 Slide1UpFillingWithU8ConstantA the port has 9 instructions against highway's 11; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE2 Slide1UpFillingWithU8ConstantAInVectorCode the port has 4 instructions against highway's 6; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
+SVE2 Slide1UpFillingWithU8ConstantFill the port has 14 instructions against highway's 15; the port has insr that highway lacks, and highway has ptrue, splice that the port lacks
+SVE2 Slide1UpFillingWithU8ConstantFillInVectorCode the port has 5 instructions against highway's 6; the port has insr that highway lacks, and highway has ptrue, splice that the port lacks
+SVE2 Slide1UpFillingWithU8InVectorCode the port has 4 instructions against highway's 6; the port has insr that highway lacks, and highway has mov, ptrue, splice that the port lacks
 SVE2 Slide1UpI16ConstantA the port has 5 instructions against highway's 11; the port has add, adrp, ldp x2 that highway lacks, and highway has ext x3, mov x4, movi, ptrue, splice that the port lacks
 SVE2 Slide1UpI16ConstantAInVectorCode the port has 5 instructions against highway's 6; the port has add, adrp, ldr that highway lacks, and highway has mov, movi, ptrue, splice that the port lacks
 SVE2 Slide1UpI32ConstantA the port has 5 instructions against highway's 11; the port has add, adrp, ldp x2 that highway lacks, and highway has ext x3, mov x4, movi, ptrue, splice that the port lacks

@@ -7,6 +7,336 @@ import Vectorization
 
 extension SIMDDoubleConstantTests {
     @inline(__always)
+    private func checkSlideUpBlocksConstantBlocks(_ blocks: Int) {
+        let mismatches = Mismatches("slideUpBlocks with blocks \(blocks)")
+        let aInputs = Inputs.vectors(H.self, seed: 0xF2CA_F41E_8A13_1EDB)
+        for a in aInputs {
+            mismatches.check(
+                H.slideUpBlocks(a, by: blocks),
+                H(raw: HighwayReference.slideUpBlocksF64(a.raw, Int32(truncatingIfNeeded: blocks))),
+                "a: \(describe(a))"
+            )
+        }
+        mismatches.record()
+    }
+
+    @Test(.enabled(if: 0 <= H.laneCount / 2 - 1)) func slideUpBlocksConstantBlocks0() {
+        checkSlideUpBlocksConstantBlocks(0)
+    }
+
+    @Test(.enabled(if: 1 <= H.laneCount / 2 - 1)) func slideUpBlocksConstantBlocks1() {
+        checkSlideUpBlocksConstantBlocks(1)
+    }
+
+    @Test(.enabled(if: 2 <= H.laneCount / 2 - 1)) func slideUpBlocksConstantBlocks2() {
+        checkSlideUpBlocksConstantBlocks(2)
+    }
+
+    @Test(.enabled(if: 3 <= H.laneCount / 2 - 1)) func slideUpBlocksConstantBlocks3() {
+        checkSlideUpBlocksConstantBlocks(3)
+    }
+
+    @inline(__always)
+    private func checkSlideUpBlocksUncheckedConstantBlocks(_ blocks: Int) {
+        let mismatches = Mismatches("slideUpBlocks unchecked with blocks \(blocks)")
+        let aInputs = Inputs.vectors(H.self, seed: 0x43E1_345A_AB21_D93B)
+        for a in aInputs {
+            mismatches.check(
+                unsafe H.slideUpBlocks(a, byUnchecked: blocks),
+                H(raw: HighwayReference.slideUpBlocksF64(a.raw, Int32(truncatingIfNeeded: blocks))),
+                "a: \(describe(a))"
+            )
+        }
+        mismatches.record()
+    }
+
+    @Test(.enabled(if: 0 <= H.laneCount / 2 - 1)) func slideUpBlocksUncheckedConstantBlocks0() {
+        checkSlideUpBlocksUncheckedConstantBlocks(0)
+    }
+
+    @Test(.enabled(if: 1 <= H.laneCount / 2 - 1)) func slideUpBlocksUncheckedConstantBlocks1() {
+        checkSlideUpBlocksUncheckedConstantBlocks(1)
+    }
+
+    @Test(.enabled(if: 2 <= H.laneCount / 2 - 1)) func slideUpBlocksUncheckedConstantBlocks2() {
+        checkSlideUpBlocksUncheckedConstantBlocks(2)
+    }
+
+    @Test(.enabled(if: 3 <= H.laneCount / 2 - 1)) func slideUpBlocksUncheckedConstantBlocks3() {
+        checkSlideUpBlocksUncheckedConstantBlocks(3)
+    }
+
+    @inline(__always)
+    private func checkSlideUpBlocksConstantA(_ value: Lane) {
+        let mismatches = Mismatches("slideUpBlocks with a repeating \(hex(value))")
+        let blocksInputs = Array(0...H.laneCount / 2 - 1)
+        mismatches.check(
+            H.repeating(value),
+            H(raw: HighwayReference.repeatingF64(value)),
+            "repeating"
+        )
+        for blocks in blocksInputs {
+            mismatches.check(
+                H.slideUpBlocks(H.repeating(value), by: blocks),
+                H(
+                    raw: HighwayReference.slideUpBlocksF64(
+                        H.repeating(value).raw,
+                        Int32(truncatingIfNeeded: blocks)
+                    )
+                ),
+                "blocks: \(blocks)"
+            )
+        }
+        mismatches.record()
+    }
+
+    @Test func slideUpBlocksConstantSplatZero() {
+        checkSlideUpBlocksConstantA(0.0)
+    }
+
+    @Test func slideUpBlocksConstantSplatNegativeZero() {
+        checkSlideUpBlocksConstantA(-0.0)
+    }
+
+    @Test func slideUpBlocksConstantSplatOne() {
+        checkSlideUpBlocksConstantA(1.0)
+    }
+
+    @Test func slideUpBlocksConstantSplatMinusOne() {
+        checkSlideUpBlocksConstantA(-1.0)
+    }
+
+    @Test func slideUpBlocksConstantSplatTwo() {
+        checkSlideUpBlocksConstantA(2.0)
+    }
+
+    @Test func slideUpBlocksConstantSplatHalf() {
+        checkSlideUpBlocksConstantA(0.5)
+    }
+
+    @Test func slideUpBlocksConstantSplatFour() {
+        checkSlideUpBlocksConstantA(4.0)
+    }
+
+    @Test func slideUpBlocksConstantSplatQuarter() {
+        checkSlideUpBlocksConstantA(0.25)
+    }
+
+    @Test func slideUpBlocksConstantSplatOnePointFive() {
+        checkSlideUpBlocksConstantA(1.5)
+    }
+
+    @Test func slideUpBlocksConstantSplatMinusTwoPointFive() {
+        checkSlideUpBlocksConstantA(-2.5)
+    }
+
+    @Test func slideUpBlocksConstantSplatInfinity() {
+        checkSlideUpBlocksConstantA(.infinity)
+    }
+
+    @Test func slideUpBlocksConstantSplatMinusInfinity() {
+        checkSlideUpBlocksConstantA(-.infinity)
+    }
+
+    @Test func slideUpBlocksConstantSplatNaN() {
+        checkSlideUpBlocksConstantA(.nan)
+    }
+
+    @Test func slideUpBlocksConstantSplatMinusNaN() {
+        checkSlideUpBlocksConstantA(-.nan)
+    }
+
+    @Test func slideUpBlocksConstantSplatPayloadNaN() {
+        checkSlideUpBlocksConstantA(Lane(nan: 1, signaling: false))
+    }
+
+    @Test func slideUpBlocksConstantSplatSignalingNaN() {
+        checkSlideUpBlocksConstantA(.signalingNaN)
+    }
+
+    @Test func slideUpBlocksConstantSplatMinusSignalingNaN() {
+        checkSlideUpBlocksConstantA(-.signalingNaN)
+    }
+
+    @Test func slideUpBlocksConstantSplatLeastNonzero() {
+        checkSlideUpBlocksConstantA(.leastNonzeroMagnitude)
+    }
+
+    @Test func slideUpBlocksConstantSplatGreatest() {
+        checkSlideUpBlocksConstantA(.greatestFiniteMagnitude)
+    }
+
+    @inline(__always)
+    private func checkSlideDownBlocksConstantBlocks(_ blocks: Int) {
+        let mismatches = Mismatches("slideDownBlocks with blocks \(blocks)")
+        let aInputs = Inputs.vectors(H.self, seed: 0x9B88_BA89_8F64_F592)
+        for a in aInputs {
+            mismatches.check(
+                H.slideDownBlocks(a, by: blocks),
+                H(
+                    raw: HighwayReference.slideDownBlocksF64(
+                        a.raw,
+                        Int32(truncatingIfNeeded: blocks)
+                    )
+                ),
+                "a: \(describe(a))"
+            )
+        }
+        mismatches.record()
+    }
+
+    @Test(.enabled(if: 0 <= H.laneCount / 2 - 1)) func slideDownBlocksConstantBlocks0() {
+        checkSlideDownBlocksConstantBlocks(0)
+    }
+
+    @Test(.enabled(if: 1 <= H.laneCount / 2 - 1)) func slideDownBlocksConstantBlocks1() {
+        checkSlideDownBlocksConstantBlocks(1)
+    }
+
+    @Test(.enabled(if: 2 <= H.laneCount / 2 - 1)) func slideDownBlocksConstantBlocks2() {
+        checkSlideDownBlocksConstantBlocks(2)
+    }
+
+    @Test(.enabled(if: 3 <= H.laneCount / 2 - 1)) func slideDownBlocksConstantBlocks3() {
+        checkSlideDownBlocksConstantBlocks(3)
+    }
+
+    @inline(__always)
+    private func checkSlideDownBlocksUncheckedConstantBlocks(_ blocks: Int) {
+        let mismatches = Mismatches("slideDownBlocks unchecked with blocks \(blocks)")
+        let aInputs = Inputs.vectors(H.self, seed: 0x450C_9A5C_CFF3_DD08)
+        for a in aInputs {
+            mismatches.check(
+                unsafe H.slideDownBlocks(a, byUnchecked: blocks),
+                H(
+                    raw: HighwayReference.slideDownBlocksF64(
+                        a.raw,
+                        Int32(truncatingIfNeeded: blocks)
+                    )
+                ),
+                "a: \(describe(a))"
+            )
+        }
+        mismatches.record()
+    }
+
+    @Test(.enabled(if: 0 <= H.laneCount / 2 - 1)) func slideDownBlocksUncheckedConstantBlocks0() {
+        checkSlideDownBlocksUncheckedConstantBlocks(0)
+    }
+
+    @Test(.enabled(if: 1 <= H.laneCount / 2 - 1)) func slideDownBlocksUncheckedConstantBlocks1() {
+        checkSlideDownBlocksUncheckedConstantBlocks(1)
+    }
+
+    @Test(.enabled(if: 2 <= H.laneCount / 2 - 1)) func slideDownBlocksUncheckedConstantBlocks2() {
+        checkSlideDownBlocksUncheckedConstantBlocks(2)
+    }
+
+    @Test(.enabled(if: 3 <= H.laneCount / 2 - 1)) func slideDownBlocksUncheckedConstantBlocks3() {
+        checkSlideDownBlocksUncheckedConstantBlocks(3)
+    }
+
+    @inline(__always)
+    private func checkSlideDownBlocksConstantA(_ value: Lane) {
+        let mismatches = Mismatches("slideDownBlocks with a repeating \(hex(value))")
+        let blocksInputs = Array(0...H.laneCount / 2 - 1)
+        mismatches.check(
+            H.repeating(value),
+            H(raw: HighwayReference.repeatingF64(value)),
+            "repeating"
+        )
+        for blocks in blocksInputs {
+            mismatches.check(
+                H.slideDownBlocks(H.repeating(value), by: blocks),
+                H(
+                    raw: HighwayReference.slideDownBlocksF64(
+                        H.repeating(value).raw,
+                        Int32(truncatingIfNeeded: blocks)
+                    )
+                ),
+                "blocks: \(blocks)"
+            )
+        }
+        mismatches.record()
+    }
+
+    @Test func slideDownBlocksConstantSplatZero() {
+        checkSlideDownBlocksConstantA(0.0)
+    }
+
+    @Test func slideDownBlocksConstantSplatNegativeZero() {
+        checkSlideDownBlocksConstantA(-0.0)
+    }
+
+    @Test func slideDownBlocksConstantSplatOne() {
+        checkSlideDownBlocksConstantA(1.0)
+    }
+
+    @Test func slideDownBlocksConstantSplatMinusOne() {
+        checkSlideDownBlocksConstantA(-1.0)
+    }
+
+    @Test func slideDownBlocksConstantSplatTwo() {
+        checkSlideDownBlocksConstantA(2.0)
+    }
+
+    @Test func slideDownBlocksConstantSplatHalf() {
+        checkSlideDownBlocksConstantA(0.5)
+    }
+
+    @Test func slideDownBlocksConstantSplatFour() {
+        checkSlideDownBlocksConstantA(4.0)
+    }
+
+    @Test func slideDownBlocksConstantSplatQuarter() {
+        checkSlideDownBlocksConstantA(0.25)
+    }
+
+    @Test func slideDownBlocksConstantSplatOnePointFive() {
+        checkSlideDownBlocksConstantA(1.5)
+    }
+
+    @Test func slideDownBlocksConstantSplatMinusTwoPointFive() {
+        checkSlideDownBlocksConstantA(-2.5)
+    }
+
+    @Test func slideDownBlocksConstantSplatInfinity() {
+        checkSlideDownBlocksConstantA(.infinity)
+    }
+
+    @Test func slideDownBlocksConstantSplatMinusInfinity() {
+        checkSlideDownBlocksConstantA(-.infinity)
+    }
+
+    @Test func slideDownBlocksConstantSplatNaN() {
+        checkSlideDownBlocksConstantA(.nan)
+    }
+
+    @Test func slideDownBlocksConstantSplatMinusNaN() {
+        checkSlideDownBlocksConstantA(-.nan)
+    }
+
+    @Test func slideDownBlocksConstantSplatPayloadNaN() {
+        checkSlideDownBlocksConstantA(Lane(nan: 1, signaling: false))
+    }
+
+    @Test func slideDownBlocksConstantSplatSignalingNaN() {
+        checkSlideDownBlocksConstantA(.signalingNaN)
+    }
+
+    @Test func slideDownBlocksConstantSplatMinusSignalingNaN() {
+        checkSlideDownBlocksConstantA(-.signalingNaN)
+    }
+
+    @Test func slideDownBlocksConstantSplatLeastNonzero() {
+        checkSlideDownBlocksConstantA(.leastNonzeroMagnitude)
+    }
+
+    @Test func slideDownBlocksConstantSplatGreatest() {
+        checkSlideDownBlocksConstantA(.greatestFiniteMagnitude)
+    }
+
+    @inline(__always)
     private func checkCombinedSlideDownLanesConstantLanes(_ lanes: Int) {
         let mismatches = Mismatches("combinedSlideDownLanes with lanes \(lanes)")
         let aInputs = Inputs.vectors(H.self, seed: 0x78D4_0A37_62E2_9CDD)
