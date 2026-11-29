@@ -22387,6 +22387,7 @@ struct FixedPermutation {
     var targets = TargetBodies<Element>()
     var helpers = TargetBodies<Element>()
     var sveShuffle: ((Element) -> String?)?
+    var sveShuffleOnSve2 = false
     var sse2Only: ((Element) -> String?)?
     var lowerFirst = false
     var laneCapability: LaneCapability?
@@ -22979,6 +22980,19 @@ func sveSwappedBlocks(for element: Element) -> String? {
     return vectorResult(sveResult(swapped, for: element), for: element)
 }
 
+func sveSwappedBlocksByLookup(for element: Element) -> String {
+    let lanes = unsignedElement(of: element)
+    let counter = sveBuiltin("index", ["0", "1"], for: lanes)
+    let indices = sveBuiltin(
+        "eor_n",
+        [sveAllLanes(of: lanes), counter, "\(element.blockLaneCount)"],
+        for: lanes,
+        predication: "x"
+    )
+    let swapped = sveBuiltin("tbl", [sveOperand("a", for: lanes), indices], for: lanes)
+    return sveViewedResult(swapped, viewing: lanes, for: element)
+}
+
 func sveSplatMember(_ name: String, for element: Element) -> String {
     let duplicated = sveResult(sveBuiltin("dup_n", ["\(name)[0]"], for: element), for: element)
     let condition = sveSplatCondition(name, nil, for: element)
@@ -23467,7 +23481,9 @@ func fixedPermutationOp(_ permutation: FixedPermutation) -> Op {
                 )
             }
         }
-        targets.sve2 = portable
+        if !permutation.sveShuffleOnSve2 {
+            targets.sve2 = portable
+        }
     }
     if let sse2 = permutation.sse2Only {
         targets.sse2 = sse2
@@ -24095,6 +24111,7 @@ let fixedPermutations: [FixedPermutation] = [
             sse2: { element in x86ConcatenatedUpperLower(level: .sse2, for: element) }
         ),
         sveShuffle: { element in sveSelectedLower(for: element) },
+        sveShuffleOnSve2: true,
         lowerFirst: true,
         indices: { element in
             concatenatedLanes(lowFromUpper: false, highFromUpper: true, for: element)
@@ -24268,7 +24285,10 @@ let fixedPermutations: [FixedPermutation] = [
         parameters: [.vector],
         applies: .all,
         section: .otherFixedPatternAcrossBlocks,
-        sveShuffle: { element in sveSwappedBlocks(for: element) },
+        sveShuffle: { element in
+            sveSwappedBlocks(for: element) ?? sveSwappedBlocksByLookup(for: element)
+        },
+        sveShuffleOnSve2: true,
         referenceCall: bfloat16ViaIntegers(
             "SwapAdjacentBlocks",
             when: "HWY_TARGET == HWY_SVE_256"
@@ -24306,6 +24326,7 @@ let fixedPermutations: [FixedPermutation] = [
         applies: .all,
         section: .otherFixedPatternAcrossBlocks,
         sveShuffle: { element in sveInterleavedBlocks(upper: false, for: element) },
+        sveShuffleOnSve2: true,
         indices: interleavedBlocks { pair, _ in pair }
     ),
     FixedPermutation(
@@ -24315,6 +24336,7 @@ let fixedPermutations: [FixedPermutation] = [
         applies: .all,
         section: .otherFixedPatternAcrossBlocks,
         sveShuffle: { element in sveInterleavedBlocks(upper: true, for: element) },
+        sveShuffleOnSve2: true,
         indices: interleavedBlocks { pair, blocks in blocks / 2 + pair }
     ),
 ]
