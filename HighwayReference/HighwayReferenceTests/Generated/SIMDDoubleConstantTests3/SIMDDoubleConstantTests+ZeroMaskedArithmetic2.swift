@@ -293,6 +293,71 @@ extension SIMDDoubleConstantTests {
     }
 
     @inline(__always)
+    private func checkMultiplyAddingWhereConstantMask(_ mask: H.Mask) {
+        let mismatches = Mismatches("multiplyAddingWhere with mask \(describe(mask))")
+        let aInputs = Inputs.vectors(H.self, seed: 0x48A5_3E94_32D4_37AC)
+        let bInputs = Inputs.vectors(H.self, seed: 0x48A5_4194_32D4_3CC5)
+        let cInputs = Inputs.vectors(H.self, seed: 0x48A5_4094_32D4_3B12)
+        for (a, b, c) in mixedTriples(aInputs, bInputs, cInputs, seed: 0x01A7_8F2F_3E76_40F9)
+        where !hasUnorderedNaNs(multiplying: a.simd, b.simd, adding: c.simd) {
+            mismatches.check(
+                H.multiplyAdding(a, b, c, where: mask),
+                H(raw: HighwayReference.multiplyAddingWhereF64(mask.raw, a.raw, b.raw, c.raw)),
+                "a: \(describe(a)), b: \(describe(b)), c: \(describe(c))"
+            )
+        }
+        mismatches.record()
+    }
+
+    @Test func multiplyAddingWhereConstantMaskAllFalse() {
+        checkMultiplyAddingWhereConstantMask(H.Mask(H.Mask.SIMDType(repeating: false)))
+    }
+
+    @Test func multiplyAddingWhereConstantMaskAllTrue() {
+        checkMultiplyAddingWhereConstantMask(H.Mask(H.Mask.SIMDType(repeating: true)))
+    }
+
+    @Test func multiplyAddingWhereConstantMaskOnlyFirst() {
+        checkMultiplyAddingWhereConstantMask(
+            {
+                var simd = H.Mask.SIMDType(repeating: false)
+                simd[0] = true
+                return H.Mask(simd)
+            }()
+        )
+    }
+
+    @Test func multiplyAddingWhereConstantMaskOnlyLast() {
+        checkMultiplyAddingWhereConstantMask(
+            {
+                var simd = H.Mask.SIMDType(repeating: false)
+                simd[H.laneCount - 1] = true
+                return H.Mask(simd)
+            }()
+        )
+    }
+
+    @Test func multiplyAddingWhereConstantMaskAllButFirst() {
+        checkMultiplyAddingWhereConstantMask(
+            {
+                var simd = H.Mask.SIMDType(repeating: true)
+                simd[0] = false
+                return H.Mask(simd)
+            }()
+        )
+    }
+
+    @Test func multiplyAddingWhereConstantMaskAllButLast() {
+        checkMultiplyAddingWhereConstantMask(
+            {
+                var simd = H.Mask.SIMDType(repeating: true)
+                simd[H.laneCount - 1] = false
+                return H.Mask(simd)
+            }()
+        )
+    }
+
+    @inline(__always)
     private func checkMultiplyAddingWhereConstantA(_ value: Lane) {
         let mismatches = Mismatches("multiplyAddingWhere with a repeating \(hex(value))")
         let maskInputs = Inputs.masks(H.Mask.self, seed: 0xAA25_6DE5_59F2_8CAC)
@@ -491,6 +556,219 @@ extension SIMDDoubleConstantTests {
         checkMultiplyAddingWhereConstantA(.greatestFiniteMagnitude)
         checkMultiplyAddingWhereConstantB(.greatestFiniteMagnitude)
         checkMultiplyAddingWhereConstantC(.greatestFiniteMagnitude)
+    }
+
+    @inline(__always)
+    private func checkMultiplyAddingWhereConstantAAlternating(_ even: Lane, _ odd: Lane) {
+        let mismatches = Mismatches(
+            "multiplyAddingWhere with a alternating \(hex(even)), \(hex(odd))"
+        )
+        let maskInputs = Inputs.masks(H.Mask.self, seed: 0xECCA_F03D_27F6_BF47)
+        let bInputs = Inputs.vectors(H.self, seed: 0xECCA_F23D_27F6_C2AD)
+        let cInputs = Inputs.vectors(H.self, seed: 0xECCA_F13D_27F6_C0FA)
+        mismatches.check(
+            H.repeatingBlock(even, odd),
+            H(raw: HighwayReference.repeatingBlockF64(even, odd)),
+            "repeatingBlock"
+        )
+        for (mask, b, c) in mixedTriples(maskInputs, bInputs, cInputs, seed: 0x9CFB_1B15_B7D6_9EC1)
+        where !hasUnorderedNaNs(
+            multiplying: H.repeatingBlock(even, odd).simd,
+            b.simd,
+            adding: c.simd
+        ) {
+            mismatches.check(
+                H.multiplyAdding(H.repeatingBlock(even, odd), b, c, where: mask),
+                H(
+                    raw: HighwayReference.multiplyAddingWhereF64(
+                        mask.raw,
+                        H.repeatingBlock(even, odd).raw,
+                        b.raw,
+                        c.raw
+                    )
+                ),
+                "mask: \(describe(mask)), b: \(describe(b)), c: \(describe(c))"
+            )
+        }
+        mismatches.record()
+    }
+
+    @Test func multiplyAddingWhereConstantAAlternatingOneAndMinusTwoPointFive() {
+        checkMultiplyAddingWhereConstantAAlternating(1.0, -2.5)
+    }
+
+    @Test func multiplyAddingWhereConstantAAlternatingMinusTwoPointFiveAndHalf() {
+        checkMultiplyAddingWhereConstantAAlternating(-2.5, 0.5)
+    }
+
+    @Test func multiplyAddingWhereConstantAAlternatingHalfAndOne() {
+        checkMultiplyAddingWhereConstantAAlternating(0.5, 1.0)
+    }
+
+    @inline(__always)
+    private func checkMultiplyAddingWhereConstantCAlternating(_ even: Lane, _ odd: Lane) {
+        let mismatches = Mismatches(
+            "multiplyAddingWhere with c alternating \(hex(even)), \(hex(odd))"
+        )
+        let maskInputs = Inputs.masks(H.Mask.self, seed: 0xDDA8_5E7E_CA58_546D)
+        let aInputs = Inputs.vectors(H.self, seed: 0xDDA8_5D7E_CA58_52BA)
+        let bInputs = Inputs.vectors(H.self, seed: 0xDDA8_5C7E_CA58_5107)
+        mismatches.check(
+            H.repeatingBlock(even, odd),
+            H(raw: HighwayReference.repeatingBlockF64(even, odd)),
+            "repeatingBlock"
+        )
+        for (mask, a, b) in mixedTriples(maskInputs, aInputs, bInputs, seed: 0x557C_691D_D301_ADBF)
+        where !hasUnorderedNaNs(
+            multiplying: a.simd,
+            b.simd,
+            adding: H.repeatingBlock(even, odd).simd
+        ) {
+            mismatches.check(
+                H.multiplyAdding(a, b, H.repeatingBlock(even, odd), where: mask),
+                H(
+                    raw: HighwayReference.multiplyAddingWhereF64(
+                        mask.raw,
+                        a.raw,
+                        b.raw,
+                        H.repeatingBlock(even, odd).raw
+                    )
+                ),
+                "mask: \(describe(mask)), a: \(describe(a)), b: \(describe(b))"
+            )
+        }
+        mismatches.record()
+    }
+
+    @Test func multiplyAddingWhereConstantCAlternatingOneAndMinusTwoPointFive() {
+        checkMultiplyAddingWhereConstantCAlternating(1.0, -2.5)
+    }
+
+    @Test func multiplyAddingWhereConstantCAlternatingMinusTwoPointFiveAndHalf() {
+        checkMultiplyAddingWhereConstantCAlternating(-2.5, 0.5)
+    }
+
+    @Test func multiplyAddingWhereConstantCAlternatingHalfAndOne() {
+        checkMultiplyAddingWhereConstantCAlternating(0.5, 1.0)
+    }
+
+    @inline(__always)
+    private func checkMultiplySubtractingWhereConstantMask(_ mask: H.Mask) {
+        let mismatches = Mismatches("multiplySubtractingWhere with mask \(describe(mask))")
+        let aInputs = Inputs.vectors(H.self, seed: 0x9C44_6B58_0841_515F)
+        let bInputs = Inputs.vectors(H.self, seed: 0x9C44_6C58_0841_5312)
+        let cInputs = Inputs.vectors(H.self, seed: 0x9C44_6D58_0841_54C5)
+        for (a, b, c) in mixedTriples(aInputs, bInputs, cInputs, seed: 0x381A_ECEE_E3F7_8B00)
+        where !hasUnorderedNaNs(multiplying: a.simd, b.simd, adding: c.simd) {
+            mismatches.check(
+                H.multiplySubtracting(a, b, c, where: mask),
+                H(raw: HighwayReference.multiplySubtractingWhereF64(mask.raw, a.raw, b.raw, c.raw)),
+                "a: \(describe(a)), b: \(describe(b)), c: \(describe(c))"
+            )
+        }
+        mismatches.record()
+    }
+
+    @Test func multiplySubtractingWhereConstantMaskAllFalse() {
+        withKnownIssue(
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+            isIntermittent: true
+        ) {
+            checkMultiplySubtractingWhereConstantMask(H.Mask(H.Mask.SIMDType(repeating: false)))
+        } when: {
+            isAmd64 && !isDarwin
+                && (SIMDTarget.targetName == "AVX2" || SIMDTarget.targetName.hasPrefix("AVX3"))
+                && assertionsAreEnabled
+        }
+    }
+
+    @Test func multiplySubtractingWhereConstantMaskAllTrue() {
+        withKnownIssue(
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+            isIntermittent: true
+        ) {
+            checkMultiplySubtractingWhereConstantMask(H.Mask(H.Mask.SIMDType(repeating: true)))
+        } when: {
+            isAmd64 && !isDarwin
+                && (SIMDTarget.targetName == "AVX2" || SIMDTarget.targetName.hasPrefix("AVX3"))
+                && assertionsAreEnabled
+        }
+    }
+
+    @Test func multiplySubtractingWhereConstantMaskOnlyFirst() {
+        withKnownIssue(
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+            isIntermittent: true
+        ) {
+            checkMultiplySubtractingWhereConstantMask(
+                {
+                    var simd = H.Mask.SIMDType(repeating: false)
+                    simd[0] = true
+                    return H.Mask(simd)
+                }()
+            )
+        } when: {
+            isAmd64 && !isDarwin
+                && (SIMDTarget.targetName == "AVX2" || SIMDTarget.targetName.hasPrefix("AVX3"))
+                && assertionsAreEnabled
+        }
+    }
+
+    @Test func multiplySubtractingWhereConstantMaskOnlyLast() {
+        withKnownIssue(
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+            isIntermittent: true
+        ) {
+            checkMultiplySubtractingWhereConstantMask(
+                {
+                    var simd = H.Mask.SIMDType(repeating: false)
+                    simd[H.laneCount - 1] = true
+                    return H.Mask(simd)
+                }()
+            )
+        } when: {
+            isAmd64 && !isDarwin
+                && (SIMDTarget.targetName == "AVX2" || SIMDTarget.targetName.hasPrefix("AVX3"))
+                && assertionsAreEnabled
+        }
+    }
+
+    @Test func multiplySubtractingWhereConstantMaskAllButFirst() {
+        withKnownIssue(
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+            isIntermittent: true
+        ) {
+            checkMultiplySubtractingWhereConstantMask(
+                {
+                    var simd = H.Mask.SIMDType(repeating: true)
+                    simd[0] = false
+                    return H.Mask(simd)
+                }()
+            )
+        } when: {
+            isAmd64 && !isDarwin
+                && (SIMDTarget.targetName == "AVX2" || SIMDTarget.targetName.hasPrefix("AVX3"))
+                && assertionsAreEnabled
+        }
+    }
+
+    @Test func multiplySubtractingWhereConstantMaskAllButLast() {
+        withKnownIssue(
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+            isIntermittent: true
+        ) {
+            checkMultiplySubtractingWhereConstantMask(
+                {
+                    var simd = H.Mask.SIMDType(repeating: true)
+                    simd[H.laneCount - 1] = false
+                    return H.Mask(simd)
+                }()
+            )
+        } when: {
+            isAmd64 && !isDarwin
+                && (SIMDTarget.targetName == "AVX2" || SIMDTarget.targetName.hasPrefix("AVX3"))
+                && assertionsAreEnabled
+        }
     }
 
     @inline(__always)
@@ -866,24 +1144,30 @@ extension SIMDDoubleConstantTests {
     }
 
     @inline(__always)
-    private func checkNegatedMultiplyAddingWhereConstantA(_ value: Lane) {
-        let mismatches = Mismatches("negatedMultiplyAddingWhere with a repeating \(hex(value))")
-        let maskInputs = Inputs.masks(H.Mask.self, seed: 0x6F1A_850C_FAED_6C6E)
-        let bInputs = Inputs.vectors(H.self, seed: 0x6F1A_830C_FAED_6908)
-        let cInputs = Inputs.vectors(H.self, seed: 0x6F1A_840C_FAED_6ABB)
-        mismatches.check(
-            H.repeating(value),
-            H(raw: HighwayReference.repeatingF64(value)),
-            "repeating"
+    private func checkMultiplySubtractingWhereConstantAAlternating(_ even: Lane, _ odd: Lane) {
+        let mismatches = Mismatches(
+            "multiplySubtractingWhere with a alternating \(hex(even)), \(hex(odd))"
         )
-        for (mask, b, c) in mixedTriples(maskInputs, bInputs, cInputs, seed: 0x8587_2077_1906_F84A)
-        where !hasUnorderedNaNs(negating: H.repeating(value).simd, b.simd, adding: c.simd) {
+        let maskInputs = Inputs.masks(H.Mask.self, seed: 0x6DBF_AA30_60A9_8648)
+        let bInputs = Inputs.vectors(H.self, seed: 0x6DBF_AC30_60A9_89AE)
+        let cInputs = Inputs.vectors(H.self, seed: 0x6DBF_AD30_60A9_8B61)
+        mismatches.check(
+            H.repeatingBlock(even, odd),
+            H(raw: HighwayReference.repeatingBlockF64(even, odd)),
+            "repeatingBlock"
+        )
+        for (mask, b, c) in mixedTriples(maskInputs, bInputs, cInputs, seed: 0xEDAE_D4A6_2FCE_CF44)
+        where !hasUnorderedNaNs(
+            multiplying: H.repeatingBlock(even, odd).simd,
+            b.simd,
+            adding: c.simd
+        ) {
             mismatches.check(
-                H.negatedMultiplyAdding(H.repeating(value), b, c, where: mask),
+                H.multiplySubtracting(H.repeatingBlock(even, odd), b, c, where: mask),
                 H(
-                    raw: HighwayReference.negatedMultiplyAddingWhereF64(
+                    raw: HighwayReference.multiplySubtractingWhereF64(
                         mask.raw,
-                        H.repeating(value).raw,
+                        H.repeatingBlock(even, odd).raw,
                         b.raw,
                         c.raw
                     )
@@ -894,56 +1178,72 @@ extension SIMDDoubleConstantTests {
         mismatches.record()
     }
 
-    @inline(__always)
-    private func checkNegatedMultiplyAddingWhereConstantB(_ value: Lane) {
-        let mismatches = Mismatches("negatedMultiplyAddingWhere with b repeating \(hex(value))")
-        let maskInputs = Inputs.masks(H.Mask.self, seed: 0x5415_000C_EB54_39EF)
-        let aInputs = Inputs.vectors(H.self, seed: 0x5414_FF0C_EB54_383C)
-        let cInputs = Inputs.vectors(H.self, seed: 0x5415_010C_EB54_3BA2)
-        mismatches.check(
-            H.repeating(value),
-            H(raw: HighwayReference.repeatingF64(value)),
-            "repeating"
-        )
-        for (mask, a, c) in mixedTriples(maskInputs, aInputs, cInputs, seed: 0xA4BE_6175_6B51_DF49)
-        where !hasUnorderedNaNs(negating: a.simd, H.repeating(value).simd, adding: c.simd) {
-            mismatches.check(
-                H.negatedMultiplyAdding(a, H.repeating(value), c, where: mask),
-                H(
-                    raw: HighwayReference.negatedMultiplyAddingWhereF64(
-                        mask.raw,
-                        a.raw,
-                        H.repeating(value).raw,
-                        c.raw
-                    )
-                ),
-                "mask: \(describe(mask)), a: \(describe(a)), c: \(describe(c))"
-            )
+    @Test func multiplySubtractingWhereConstantAAlternatingOneAndMinusTwoPointFive() {
+        withKnownIssue(
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+            isIntermittent: true
+        ) {
+            checkMultiplySubtractingWhereConstantAAlternating(1.0, -2.5)
+        } when: {
+            isAmd64 && !isDarwin
+                && (SIMDTarget.targetName == "AVX2" || SIMDTarget.targetName.hasPrefix("AVX3"))
+                && assertionsAreEnabled
         }
-        mismatches.record()
+    }
+
+    @Test func multiplySubtractingWhereConstantAAlternatingMinusTwoPointFiveAndHalf() {
+        withKnownIssue(
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+            isIntermittent: true
+        ) {
+            checkMultiplySubtractingWhereConstantAAlternating(-2.5, 0.5)
+        } when: {
+            isAmd64 && !isDarwin
+                && (SIMDTarget.targetName == "AVX2" || SIMDTarget.targetName.hasPrefix("AVX3"))
+                && assertionsAreEnabled
+        }
+    }
+
+    @Test func multiplySubtractingWhereConstantAAlternatingHalfAndOne() {
+        withKnownIssue(
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+            isIntermittent: true
+        ) {
+            checkMultiplySubtractingWhereConstantAAlternating(0.5, 1.0)
+        } when: {
+            isAmd64 && !isDarwin
+                && (SIMDTarget.targetName == "AVX2" || SIMDTarget.targetName.hasPrefix("AVX3"))
+                && assertionsAreEnabled
+        }
     }
 
     @inline(__always)
-    private func checkNegatedMultiplyAddingWhereConstantC(_ value: Lane) {
-        let mismatches = Mismatches("negatedMultiplyAddingWhere with c repeating \(hex(value))")
-        let maskInputs = Inputs.masks(H.Mask.self, seed: 0x5D83_B70C_F0E3_E644)
-        let aInputs = Inputs.vectors(H.self, seed: 0x5D83_B80C_F0E3_E7F7)
-        let bInputs = Inputs.vectors(H.self, seed: 0x5D83_B90C_F0E3_E9AA)
-        mismatches.check(
-            H.repeating(value),
-            H(raw: HighwayReference.repeatingF64(value)),
-            "repeating"
+    private func checkMultiplySubtractingWhereConstantCAlternating(_ even: Lane, _ odd: Lane) {
+        let mismatches = Mismatches(
+            "multiplySubtractingWhere with c alternating \(hex(even)), \(hex(odd))"
         )
-        for (mask, a, b) in mixedTriples(maskInputs, aInputs, bInputs, seed: 0xC043_5445_4AC2_0178)
-        where !hasUnorderedNaNs(negating: a.simd, b.simd, adding: H.repeating(value).simd) {
+        let maskInputs = Inputs.masks(H.Mask.self, seed: 0x5B73_3F47_F4EB_5562)
+        let aInputs = Inputs.vectors(H.self, seed: 0x5B73_4047_F4EB_5715)
+        let bInputs = Inputs.vectors(H.self, seed: 0x5B73_3D47_F4EB_51FC)
+        mismatches.check(
+            H.repeatingBlock(even, odd),
+            H(raw: HighwayReference.repeatingBlockF64(even, odd)),
+            "repeatingBlock"
+        )
+        for (mask, a, b) in mixedTriples(maskInputs, aInputs, bInputs, seed: 0x614C_505A_2C12_F326)
+        where !hasUnorderedNaNs(
+            multiplying: a.simd,
+            b.simd,
+            adding: H.repeatingBlock(even, odd).simd
+        ) {
             mismatches.check(
-                H.negatedMultiplyAdding(a, b, H.repeating(value), where: mask),
+                H.multiplySubtracting(a, b, H.repeatingBlock(even, odd), where: mask),
                 H(
-                    raw: HighwayReference.negatedMultiplyAddingWhereF64(
+                    raw: HighwayReference.multiplySubtractingWhereF64(
                         mask.raw,
                         a.raw,
                         b.raw,
-                        H.repeating(value).raw
+                        H.repeatingBlock(even, odd).raw
                     )
                 ),
                 "mask: \(describe(mask)), a: \(describe(a)), b: \(describe(b))"
@@ -952,14 +1252,12 @@ extension SIMDDoubleConstantTests {
         mismatches.record()
     }
 
-    @Test func negatedMultiplyAddingWhereConstantSplatZero() {
+    @Test func multiplySubtractingWhereConstantCAlternatingOneAndMinusTwoPointFive() {
         withKnownIssue(
             "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
             isIntermittent: true
         ) {
-            checkNegatedMultiplyAddingWhereConstantA(0.0)
-            checkNegatedMultiplyAddingWhereConstantB(0.0)
-            checkNegatedMultiplyAddingWhereConstantC(0.0)
+            checkMultiplySubtractingWhereConstantCAlternating(1.0, -2.5)
         } when: {
             isAmd64 && !isDarwin
                 && (SIMDTarget.targetName == "AVX2" || SIMDTarget.targetName.hasPrefix("AVX3"))
@@ -967,14 +1265,12 @@ extension SIMDDoubleConstantTests {
         }
     }
 
-    @Test func negatedMultiplyAddingWhereConstantSplatNegativeZero() {
+    @Test func multiplySubtractingWhereConstantCAlternatingMinusTwoPointFiveAndHalf() {
         withKnownIssue(
             "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
             isIntermittent: true
         ) {
-            checkNegatedMultiplyAddingWhereConstantA(-0.0)
-            checkNegatedMultiplyAddingWhereConstantB(-0.0)
-            checkNegatedMultiplyAddingWhereConstantC(-0.0)
+            checkMultiplySubtractingWhereConstantCAlternating(-2.5, 0.5)
         } when: {
             isAmd64 && !isDarwin
                 && (SIMDTarget.targetName == "AVX2" || SIMDTarget.targetName.hasPrefix("AVX3"))
@@ -982,254 +1278,12 @@ extension SIMDDoubleConstantTests {
         }
     }
 
-    @Test func negatedMultiplyAddingWhereConstantSplatOne() {
+    @Test func multiplySubtractingWhereConstantCAlternatingHalfAndOne() {
         withKnownIssue(
             "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
             isIntermittent: true
         ) {
-            checkNegatedMultiplyAddingWhereConstantA(1.0)
-            checkNegatedMultiplyAddingWhereConstantB(1.0)
-            checkNegatedMultiplyAddingWhereConstantC(1.0)
-        } when: {
-            isAmd64 && !isDarwin
-                && (SIMDTarget.targetName == "AVX2" || SIMDTarget.targetName.hasPrefix("AVX3"))
-                && assertionsAreEnabled
-        }
-    }
-
-    @Test func negatedMultiplyAddingWhereConstantSplatMinusOne() {
-        withKnownIssue(
-            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
-            isIntermittent: true
-        ) {
-            checkNegatedMultiplyAddingWhereConstantA(-1.0)
-            checkNegatedMultiplyAddingWhereConstantB(-1.0)
-            checkNegatedMultiplyAddingWhereConstantC(-1.0)
-        } when: {
-            isAmd64 && !isDarwin
-                && (SIMDTarget.targetName == "AVX2" || SIMDTarget.targetName.hasPrefix("AVX3"))
-                && assertionsAreEnabled
-        }
-    }
-
-    @Test func negatedMultiplyAddingWhereConstantSplatTwo() {
-        withKnownIssue(
-            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
-            isIntermittent: true
-        ) {
-            checkNegatedMultiplyAddingWhereConstantA(2.0)
-            checkNegatedMultiplyAddingWhereConstantB(2.0)
-            checkNegatedMultiplyAddingWhereConstantC(2.0)
-        } when: {
-            isAmd64 && !isDarwin
-                && (SIMDTarget.targetName == "AVX2" || SIMDTarget.targetName.hasPrefix("AVX3"))
-                && assertionsAreEnabled
-        }
-    }
-
-    @Test func negatedMultiplyAddingWhereConstantSplatHalf() {
-        withKnownIssue(
-            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
-            isIntermittent: true
-        ) {
-            checkNegatedMultiplyAddingWhereConstantA(0.5)
-            checkNegatedMultiplyAddingWhereConstantB(0.5)
-            checkNegatedMultiplyAddingWhereConstantC(0.5)
-        } when: {
-            isAmd64 && !isDarwin
-                && (SIMDTarget.targetName == "AVX2" || SIMDTarget.targetName.hasPrefix("AVX3"))
-                && assertionsAreEnabled
-        }
-    }
-
-    @Test func negatedMultiplyAddingWhereConstantSplatFour() {
-        withKnownIssue(
-            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
-            isIntermittent: true
-        ) {
-            checkNegatedMultiplyAddingWhereConstantA(4.0)
-            checkNegatedMultiplyAddingWhereConstantB(4.0)
-            checkNegatedMultiplyAddingWhereConstantC(4.0)
-        } when: {
-            isAmd64 && !isDarwin
-                && (SIMDTarget.targetName == "AVX2" || SIMDTarget.targetName.hasPrefix("AVX3"))
-                && assertionsAreEnabled
-        }
-    }
-
-    @Test func negatedMultiplyAddingWhereConstantSplatQuarter() {
-        withKnownIssue(
-            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
-            isIntermittent: true
-        ) {
-            checkNegatedMultiplyAddingWhereConstantA(0.25)
-            checkNegatedMultiplyAddingWhereConstantB(0.25)
-            checkNegatedMultiplyAddingWhereConstantC(0.25)
-        } when: {
-            isAmd64 && !isDarwin
-                && (SIMDTarget.targetName == "AVX2" || SIMDTarget.targetName.hasPrefix("AVX3"))
-                && assertionsAreEnabled
-        }
-    }
-
-    @Test func negatedMultiplyAddingWhereConstantSplatOnePointFive() {
-        withKnownIssue(
-            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
-            isIntermittent: true
-        ) {
-            checkNegatedMultiplyAddingWhereConstantA(1.5)
-            checkNegatedMultiplyAddingWhereConstantB(1.5)
-            checkNegatedMultiplyAddingWhereConstantC(1.5)
-        } when: {
-            isAmd64 && !isDarwin
-                && (SIMDTarget.targetName == "AVX2" || SIMDTarget.targetName.hasPrefix("AVX3"))
-                && assertionsAreEnabled
-        }
-    }
-
-    @Test func negatedMultiplyAddingWhereConstantSplatMinusTwoPointFive() {
-        withKnownIssue(
-            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
-            isIntermittent: true
-        ) {
-            checkNegatedMultiplyAddingWhereConstantA(-2.5)
-            checkNegatedMultiplyAddingWhereConstantB(-2.5)
-            checkNegatedMultiplyAddingWhereConstantC(-2.5)
-        } when: {
-            isAmd64 && !isDarwin
-                && (SIMDTarget.targetName == "AVX2" || SIMDTarget.targetName.hasPrefix("AVX3"))
-                && assertionsAreEnabled
-        }
-    }
-
-    @Test func negatedMultiplyAddingWhereConstantSplatInfinity() {
-        withKnownIssue(
-            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
-            isIntermittent: true
-        ) {
-            checkNegatedMultiplyAddingWhereConstantA(.infinity)
-            checkNegatedMultiplyAddingWhereConstantB(.infinity)
-            checkNegatedMultiplyAddingWhereConstantC(.infinity)
-        } when: {
-            isAmd64 && !isDarwin
-                && (SIMDTarget.targetName == "AVX2" || SIMDTarget.targetName.hasPrefix("AVX3"))
-                && assertionsAreEnabled
-        }
-    }
-
-    @Test func negatedMultiplyAddingWhereConstantSplatMinusInfinity() {
-        withKnownIssue(
-            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
-            isIntermittent: true
-        ) {
-            checkNegatedMultiplyAddingWhereConstantA(-.infinity)
-            checkNegatedMultiplyAddingWhereConstantB(-.infinity)
-            checkNegatedMultiplyAddingWhereConstantC(-.infinity)
-        } when: {
-            isAmd64 && !isDarwin
-                && (SIMDTarget.targetName == "AVX2" || SIMDTarget.targetName.hasPrefix("AVX3"))
-                && assertionsAreEnabled
-        }
-    }
-
-    @Test func negatedMultiplyAddingWhereConstantSplatNaN() {
-        withKnownIssue(
-            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
-            isIntermittent: true
-        ) {
-            checkNegatedMultiplyAddingWhereConstantA(.nan)
-            checkNegatedMultiplyAddingWhereConstantB(.nan)
-            checkNegatedMultiplyAddingWhereConstantC(.nan)
-        } when: {
-            isAmd64 && !isDarwin
-                && (SIMDTarget.targetName == "AVX2" || SIMDTarget.targetName.hasPrefix("AVX3"))
-                && assertionsAreEnabled
-        }
-    }
-
-    @Test func negatedMultiplyAddingWhereConstantSplatMinusNaN() {
-        withKnownIssue(
-            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
-            isIntermittent: true
-        ) {
-            checkNegatedMultiplyAddingWhereConstantA(-.nan)
-            checkNegatedMultiplyAddingWhereConstantB(-.nan)
-            checkNegatedMultiplyAddingWhereConstantC(-.nan)
-        } when: {
-            isAmd64 && !isDarwin
-                && (SIMDTarget.targetName == "AVX2" || SIMDTarget.targetName.hasPrefix("AVX3"))
-                && assertionsAreEnabled
-        }
-    }
-
-    @Test func negatedMultiplyAddingWhereConstantSplatPayloadNaN() {
-        withKnownIssue(
-            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
-            isIntermittent: true
-        ) {
-            checkNegatedMultiplyAddingWhereConstantA(Lane(nan: 1, signaling: false))
-            checkNegatedMultiplyAddingWhereConstantB(Lane(nan: 1, signaling: false))
-            checkNegatedMultiplyAddingWhereConstantC(Lane(nan: 1, signaling: false))
-        } when: {
-            isAmd64 && !isDarwin
-                && (SIMDTarget.targetName == "AVX2" || SIMDTarget.targetName.hasPrefix("AVX3"))
-                && assertionsAreEnabled
-        }
-    }
-
-    @Test func negatedMultiplyAddingWhereConstantSplatSignalingNaN() {
-        withKnownIssue(
-            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
-            isIntermittent: true
-        ) {
-            checkNegatedMultiplyAddingWhereConstantA(.signalingNaN)
-            checkNegatedMultiplyAddingWhereConstantB(.signalingNaN)
-            checkNegatedMultiplyAddingWhereConstantC(.signalingNaN)
-        } when: {
-            isAmd64 && !isDarwin
-                && (SIMDTarget.targetName == "AVX2" || SIMDTarget.targetName.hasPrefix("AVX3"))
-                && assertionsAreEnabled
-        }
-    }
-
-    @Test func negatedMultiplyAddingWhereConstantSplatMinusSignalingNaN() {
-        withKnownIssue(
-            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
-            isIntermittent: true
-        ) {
-            checkNegatedMultiplyAddingWhereConstantA(-.signalingNaN)
-            checkNegatedMultiplyAddingWhereConstantB(-.signalingNaN)
-            checkNegatedMultiplyAddingWhereConstantC(-.signalingNaN)
-        } when: {
-            isAmd64 && !isDarwin
-                && (SIMDTarget.targetName == "AVX2" || SIMDTarget.targetName.hasPrefix("AVX3"))
-                && assertionsAreEnabled
-        }
-    }
-
-    @Test func negatedMultiplyAddingWhereConstantSplatLeastNonzero() {
-        withKnownIssue(
-            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
-            isIntermittent: true
-        ) {
-            checkNegatedMultiplyAddingWhereConstantA(.leastNonzeroMagnitude)
-            checkNegatedMultiplyAddingWhereConstantB(.leastNonzeroMagnitude)
-            checkNegatedMultiplyAddingWhereConstantC(.leastNonzeroMagnitude)
-        } when: {
-            isAmd64 && !isDarwin
-                && (SIMDTarget.targetName == "AVX2" || SIMDTarget.targetName.hasPrefix("AVX3"))
-                && assertionsAreEnabled
-        }
-    }
-
-    @Test func negatedMultiplyAddingWhereConstantSplatGreatest() {
-        withKnownIssue(
-            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
-            isIntermittent: true
-        ) {
-            checkNegatedMultiplyAddingWhereConstantA(.greatestFiniteMagnitude)
-            checkNegatedMultiplyAddingWhereConstantB(.greatestFiniteMagnitude)
-            checkNegatedMultiplyAddingWhereConstantC(.greatestFiniteMagnitude)
+            checkMultiplySubtractingWhereConstantCAlternating(0.5, 1.0)
         } when: {
             isAmd64 && !isDarwin
                 && (SIMDTarget.targetName == "AVX2" || SIMDTarget.targetName.hasPrefix("AVX3"))

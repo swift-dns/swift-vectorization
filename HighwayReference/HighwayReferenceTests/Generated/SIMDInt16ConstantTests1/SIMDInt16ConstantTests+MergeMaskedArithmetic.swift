@@ -375,6 +375,207 @@ extension SIMDInt16ConstantTests {
     }
 
     @inline(__always)
+    private func checkMagnitudeWhereOtherwiseConstantMask(_ mask: H.Mask) {
+        let mismatches = Mismatches("magnitudeWhereOtherwise with mask \(describe(mask))")
+        let otherwiseInputs = Inputs.vectors(H.self, seed: 0xF505_BF68_4BA1_8DCA)
+        let aInputs = Inputs.vectors(H.self, seed: 0xF505_BD68_4BA1_8A64)
+        for (otherwise, a) in everyPair(otherwiseInputs, aInputs) {
+            mismatches.check(
+                H.magnitude(a, where: mask, otherwise: otherwise),
+                H(raw: HighwayReference.magnitudeWhereOtherwiseI16(otherwise.raw, mask.raw, a.raw)),
+                "otherwise: \(describe(otherwise)), a: \(describe(a))"
+            )
+        }
+        mismatches.record()
+    }
+
+    @Test func magnitudeWhereOtherwiseConstantMaskAllFalse() {
+        checkMagnitudeWhereOtherwiseConstantMask(H.Mask(H.Mask.SIMDType(repeating: false)))
+    }
+
+    @Test func magnitudeWhereOtherwiseConstantMaskAllTrue() {
+        checkMagnitudeWhereOtherwiseConstantMask(H.Mask(H.Mask.SIMDType(repeating: true)))
+    }
+
+    @Test func magnitudeWhereOtherwiseConstantMaskOnlyFirst() {
+        checkMagnitudeWhereOtherwiseConstantMask(
+            {
+                var simd = H.Mask.SIMDType(repeating: false)
+                simd[0] = true
+                return H.Mask(simd)
+            }()
+        )
+    }
+
+    @Test func magnitudeWhereOtherwiseConstantMaskOnlyLast() {
+        checkMagnitudeWhereOtherwiseConstantMask(
+            {
+                var simd = H.Mask.SIMDType(repeating: false)
+                simd[H.laneCount - 1] = true
+                return H.Mask(simd)
+            }()
+        )
+    }
+
+    @Test func magnitudeWhereOtherwiseConstantMaskAllButFirst() {
+        checkMagnitudeWhereOtherwiseConstantMask(
+            {
+                var simd = H.Mask.SIMDType(repeating: true)
+                simd[0] = false
+                return H.Mask(simd)
+            }()
+        )
+    }
+
+    @Test func magnitudeWhereOtherwiseConstantMaskAllButLast() {
+        checkMagnitudeWhereOtherwiseConstantMask(
+            {
+                var simd = H.Mask.SIMDType(repeating: true)
+                simd[H.laneCount - 1] = false
+                return H.Mask(simd)
+            }()
+        )
+    }
+
+    @inline(__always)
+    private func checkMagnitudeWhereOtherwiseConstantA(_ value: Lane) {
+        let mismatches = Mismatches("magnitudeWhereOtherwise with a repeating \(hex(value))")
+        let otherwiseInputs = Inputs.vectors(H.self, seed: 0x8CD6_C5C2_9F82_315F)
+        let maskInputs = Inputs.masks(H.Mask.self, seed: 0x8CD6_C4C2_9F82_2FAC)
+        mismatches.check(
+            H.repeating(value),
+            H(raw: HighwayReference.repeatingI16(value)),
+            "repeating"
+        )
+        for (otherwise, mask) in everyPair(otherwiseInputs, maskInputs) {
+            mismatches.check(
+                H.magnitude(H.repeating(value), where: mask, otherwise: otherwise),
+                H(
+                    raw: HighwayReference.magnitudeWhereOtherwiseI16(
+                        otherwise.raw,
+                        mask.raw,
+                        H.repeating(value).raw
+                    )
+                ),
+                "otherwise: \(describe(otherwise)), mask: \(describe(mask))"
+            )
+        }
+        mismatches.record()
+    }
+
+    @Test func magnitudeWhereOtherwiseConstantSplat0() {
+        checkMagnitudeWhereOtherwiseConstantA(0)
+    }
+
+    @Test func magnitudeWhereOtherwiseConstantSplat1() {
+        checkMagnitudeWhereOtherwiseConstantA(1)
+    }
+
+    @Test func magnitudeWhereOtherwiseConstantSplat15() {
+        checkMagnitudeWhereOtherwiseConstantA(15)
+    }
+
+    @Test func magnitudeWhereOtherwiseConstantSplat16() {
+        checkMagnitudeWhereOtherwiseConstantA(16)
+    }
+
+    @Test func magnitudeWhereOtherwiseConstantSplat26() {
+        checkMagnitudeWhereOtherwiseConstantA(26)
+    }
+
+    @Test func magnitudeWhereOtherwiseConstantSplat127() {
+        checkMagnitudeWhereOtherwiseConstantA(127)
+    }
+
+    @Test func magnitudeWhereOtherwiseConstantSplat128() {
+        checkMagnitudeWhereOtherwiseConstantA(128)
+    }
+
+    @Test func magnitudeWhereOtherwiseConstantSplat255() {
+        checkMagnitudeWhereOtherwiseConstantA(255)
+    }
+
+    @Test func magnitudeWhereOtherwiseConstantSplat256() {
+        checkMagnitudeWhereOtherwiseConstantA(256)
+    }
+
+    @Test func magnitudeWhereOtherwiseConstantSplat257() {
+        checkMagnitudeWhereOtherwiseConstantA(257)
+    }
+
+    @Test func magnitudeWhereOtherwiseConstantSplatMinus1() {
+        checkMagnitudeWhereOtherwiseConstantA(-1)
+    }
+
+    @Test func magnitudeWhereOtherwiseConstantSplatMinus16() {
+        checkMagnitudeWhereOtherwiseConstantA(-16)
+    }
+
+    @Test func magnitudeWhereOtherwiseConstantSplatMinus17() {
+        checkMagnitudeWhereOtherwiseConstantA(-17)
+    }
+
+    @Test func magnitudeWhereOtherwiseConstantSplatMinus128() {
+        checkMagnitudeWhereOtherwiseConstantA(-128)
+    }
+
+    @Test func magnitudeWhereOtherwiseConstantSplatMinus129() {
+        checkMagnitudeWhereOtherwiseConstantA(-129)
+    }
+
+    @Test func magnitudeWhereOtherwiseConstantSplatMax() {
+        checkMagnitudeWhereOtherwiseConstantA(Lane.max)
+    }
+
+    @Test func magnitudeWhereOtherwiseConstantSplatMin() {
+        checkMagnitudeWhereOtherwiseConstantA(Lane.min)
+    }
+
+    @inline(__always)
+    private func checkMagnitudeWhereOtherwiseConstantAAlternating(_ even: Lane, _ odd: Lane) {
+        let mismatches = Mismatches(
+            "magnitudeWhereOtherwise with a alternating \(hex(even)), \(hex(odd))"
+        )
+        let otherwiseInputs = Inputs.vectors(H.self, seed: 0x1097_85C8_2F6C_92E6)
+        let maskInputs = Inputs.masks(H.Mask.self, seed: 0x1097_86C8_2F6C_9499)
+        mismatches.check(
+            H.repeatingBlock(even, odd, even, odd, even, odd, even, odd),
+            H(raw: HighwayReference.repeatingBlockI16(even, odd, even, odd, even, odd, even, odd)),
+            "repeatingBlock"
+        )
+        for (otherwise, mask) in everyPair(otherwiseInputs, maskInputs) {
+            mismatches.check(
+                H.magnitude(
+                    H.repeatingBlock(even, odd, even, odd, even, odd, even, odd),
+                    where: mask,
+                    otherwise: otherwise
+                ),
+                H(
+                    raw: HighwayReference.magnitudeWhereOtherwiseI16(
+                        otherwise.raw,
+                        mask.raw,
+                        H.repeatingBlock(even, odd, even, odd, even, odd, even, odd).raw
+                    )
+                ),
+                "otherwise: \(describe(otherwise)), mask: \(describe(mask))"
+            )
+        }
+        mismatches.record()
+    }
+
+    @Test func magnitudeWhereOtherwiseConstantAAlternating1And26() {
+        checkMagnitudeWhereOtherwiseConstantAAlternating(1, 26)
+    }
+
+    @Test func magnitudeWhereOtherwiseConstantAAlternating26And127() {
+        checkMagnitudeWhereOtherwiseConstantAAlternating(26, 127)
+    }
+
+    @Test func magnitudeWhereOtherwiseConstantAAlternating127And1() {
+        checkMagnitudeWhereOtherwiseConstantAAlternating(127, 1)
+    }
+
+    @inline(__always)
     private func checkNegatedMultiplySubtractingWhereOtherwiseConstantOtherwise(_ value: Lane) {
         let mismatches = Mismatches(
             "negatedMultiplySubtractingWhereOtherwise with otherwise repeating \(hex(value))"

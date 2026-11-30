@@ -888,5 +888,129 @@ extension SIMDFloat16ConstantTests {
     @Test func quarterVectorZeroExtendingResizingFromBFloat16ConstantSplatGreatest() {
         checkQuarterVectorZeroExtendingResizingFromBFloat16ConstantA(BFloat16(bitPattern: 0x7F7F))
     }
+
+    @inline(__always)
+    private func checkVectorConvertingWhereFromUInt16ConstantMask(_ mask: H.Mask) {
+        let mismatches = Mismatches("vectorConvertingWhereFromUInt16 with mask \(describe(mask))")
+        let aInputs = Inputs.conversions(SIMD<UInt16>.self, seed: 0xE49B_EB80_AF31_EE41)
+        for a in aInputs {
+            mismatches.check(
+                H.vector(converting: a, where: mask),
+                H(raw: HighwayReference.vectorConvertingWhereU16ToF16(mask.raw, a.raw)),
+                "a: \(describe(a))"
+            )
+        }
+        mismatches.record()
+    }
+
+    @Test func vectorConvertingWhereFromUInt16ConstantMaskAllFalse() {
+        checkVectorConvertingWhereFromUInt16ConstantMask(H.Mask(H.Mask.SIMDType(repeating: false)))
+    }
+
+    @Test func vectorConvertingWhereFromUInt16ConstantMaskAllTrue() {
+        checkVectorConvertingWhereFromUInt16ConstantMask(H.Mask(H.Mask.SIMDType(repeating: true)))
+    }
+
+    @Test func vectorConvertingWhereFromUInt16ConstantMaskOnlyFirst() {
+        checkVectorConvertingWhereFromUInt16ConstantMask(
+            {
+                var simd = H.Mask.SIMDType(repeating: false)
+                simd[0] = true
+                return H.Mask(simd)
+            }()
+        )
+    }
+
+    @Test func vectorConvertingWhereFromUInt16ConstantMaskOnlyLast() {
+        checkVectorConvertingWhereFromUInt16ConstantMask(
+            {
+                var simd = H.Mask.SIMDType(repeating: false)
+                simd[H.laneCount - 1] = true
+                return H.Mask(simd)
+            }()
+        )
+    }
+
+    @Test func vectorConvertingWhereFromUInt16ConstantMaskAllButFirst() {
+        checkVectorConvertingWhereFromUInt16ConstantMask(
+            {
+                var simd = H.Mask.SIMDType(repeating: true)
+                simd[0] = false
+                return H.Mask(simd)
+            }()
+        )
+    }
+
+    @Test func vectorConvertingWhereFromUInt16ConstantMaskAllButLast() {
+        checkVectorConvertingWhereFromUInt16ConstantMask(
+            {
+                var simd = H.Mask.SIMDType(repeating: true)
+                simd[H.laneCount - 1] = false
+                return H.Mask(simd)
+            }()
+        )
+    }
+
+    @inline(__always)
+    private func checkVectorConvertingWhereFromInt16ConstantMask(_ mask: H.Mask) {
+        let mismatches = Mismatches("vectorConvertingWhereFromInt16 with mask \(describe(mask))")
+        let aInputs = Inputs.conversions(SIMD<Int16>.self, seed: 0xD0BE_0779_AE2A_AAAC)
+        for a in aInputs {
+            mismatches.check(
+                H.vector(converting: a, where: mask),
+                H(raw: HighwayReference.vectorConvertingWhereI16ToF16(mask.raw, a.raw)),
+                "a: \(describe(a))"
+            )
+        }
+        mismatches.record()
+    }
+
+    @Test func vectorConvertingWhereFromInt16ConstantMaskAllFalse() {
+        checkVectorConvertingWhereFromInt16ConstantMask(H.Mask(H.Mask.SIMDType(repeating: false)))
+    }
+
+    @Test func vectorConvertingWhereFromInt16ConstantMaskAllTrue() {
+        checkVectorConvertingWhereFromInt16ConstantMask(H.Mask(H.Mask.SIMDType(repeating: true)))
+    }
+
+    @Test func vectorConvertingWhereFromInt16ConstantMaskOnlyFirst() {
+        checkVectorConvertingWhereFromInt16ConstantMask(
+            {
+                var simd = H.Mask.SIMDType(repeating: false)
+                simd[0] = true
+                return H.Mask(simd)
+            }()
+        )
+    }
+
+    @Test func vectorConvertingWhereFromInt16ConstantMaskOnlyLast() {
+        checkVectorConvertingWhereFromInt16ConstantMask(
+            {
+                var simd = H.Mask.SIMDType(repeating: false)
+                simd[H.laneCount - 1] = true
+                return H.Mask(simd)
+            }()
+        )
+    }
+
+    @Test func vectorConvertingWhereFromInt16ConstantMaskAllButFirst() {
+        checkVectorConvertingWhereFromInt16ConstantMask(
+            {
+                var simd = H.Mask.SIMDType(repeating: true)
+                simd[0] = false
+                return H.Mask(simd)
+            }()
+        )
+    }
+
+    @Test func vectorConvertingWhereFromInt16ConstantMaskAllButLast() {
+        checkVectorConvertingWhereFromInt16ConstantMask(
+            {
+                var simd = H.Mask.SIMDType(repeating: true)
+                simd[H.laneCount - 1] = false
+                return H.Mask(simd)
+            }()
+        )
+    }
 }
 #endif

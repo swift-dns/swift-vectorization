@@ -7,6 +7,238 @@ import Vectorization
 
 extension SIMDFloatConstantTests {
     @inline(__always)
+    private func checkSelectingIfNegativeConstantA(_ value: Lane) {
+        let mismatches = Mismatches("selectingIfNegative with a repeating \(hex(value))")
+        let bInputs = Inputs.vectors(H.self, seed: 0x0A9D_EE00_9FBF_C3A4)
+        let cInputs = Inputs.vectors(H.self, seed: 0x0A9D_F100_9FBF_C8BD)
+        mismatches.check(
+            H.repeating(value),
+            H(raw: HighwayReference.repeatingF32(value)),
+            "repeating"
+        )
+        for (b, c) in everyPair(bInputs, cInputs) {
+            mismatches.check(
+                H.selectingIfNegative(H.repeating(value), b, c),
+                H(
+                    raw: HighwayReference.selectingIfNegativeF32(
+                        H.repeating(value).raw,
+                        b.raw,
+                        c.raw
+                    )
+                ),
+                "b: \(describe(b)), c: \(describe(c))"
+            )
+        }
+        mismatches.record()
+    }
+
+    @inline(__always)
+    private func checkSelectingIfNegativeConstantB(_ value: Lane) {
+        let mismatches = Mismatches("selectingIfNegative with b repeating \(hex(value))")
+        let aInputs = Inputs.vectors(H.self, seed: 0x245D_5400_AE43_FED6)
+        let cInputs = Inputs.vectors(H.self, seed: 0x245D_5200_AE43_FB70)
+        mismatches.check(
+            H.repeating(value),
+            H(raw: HighwayReference.repeatingF32(value)),
+            "repeating"
+        )
+        for (a, c) in everyPair(aInputs, cInputs) {
+            mismatches.check(
+                H.selectingIfNegative(a, H.repeating(value), c),
+                H(
+                    raw: HighwayReference.selectingIfNegativeF32(
+                        a.raw,
+                        H.repeating(value).raw,
+                        c.raw
+                    )
+                ),
+                "a: \(describe(a)), c: \(describe(c))"
+            )
+        }
+        mismatches.record()
+    }
+
+    @inline(__always)
+    private func checkSelectingIfNegativeConstantC(_ value: Lane) {
+        let mismatches = Mismatches("selectingIfNegative with c repeating \(hex(value))")
+        let aInputs = Inputs.vectors(H.self, seed: 0x1CA1_BD00_AA26_1D61)
+        let bInputs = Inputs.vectors(H.self, seed: 0x1CA1_BC00_AA26_1BAE)
+        mismatches.check(
+            H.repeating(value),
+            H(raw: HighwayReference.repeatingF32(value)),
+            "repeating"
+        )
+        for (a, b) in everyPair(aInputs, bInputs) {
+            mismatches.check(
+                H.selectingIfNegative(a, b, H.repeating(value)),
+                H(
+                    raw: HighwayReference.selectingIfNegativeF32(
+                        a.raw,
+                        b.raw,
+                        H.repeating(value).raw
+                    )
+                ),
+                "a: \(describe(a)), b: \(describe(b))"
+            )
+        }
+        mismatches.record()
+    }
+
+    @Test func selectingIfNegativeConstantSplatZero() {
+        checkSelectingIfNegativeConstantA(0.0)
+        checkSelectingIfNegativeConstantB(0.0)
+        checkSelectingIfNegativeConstantC(0.0)
+    }
+
+    @Test func selectingIfNegativeConstantSplatNegativeZero() {
+        checkSelectingIfNegativeConstantA(-0.0)
+        checkSelectingIfNegativeConstantB(-0.0)
+        checkSelectingIfNegativeConstantC(-0.0)
+    }
+
+    @Test func selectingIfNegativeConstantSplatOne() {
+        checkSelectingIfNegativeConstantA(1.0)
+        checkSelectingIfNegativeConstantB(1.0)
+        checkSelectingIfNegativeConstantC(1.0)
+    }
+
+    @Test func selectingIfNegativeConstantSplatMinusOne() {
+        checkSelectingIfNegativeConstantA(-1.0)
+        checkSelectingIfNegativeConstantB(-1.0)
+        checkSelectingIfNegativeConstantC(-1.0)
+    }
+
+    @Test func selectingIfNegativeConstantSplatTwo() {
+        checkSelectingIfNegativeConstantA(2.0)
+        checkSelectingIfNegativeConstantB(2.0)
+        checkSelectingIfNegativeConstantC(2.0)
+    }
+
+    @Test func selectingIfNegativeConstantSplatHalf() {
+        checkSelectingIfNegativeConstantA(0.5)
+        checkSelectingIfNegativeConstantB(0.5)
+        checkSelectingIfNegativeConstantC(0.5)
+    }
+
+    @Test func selectingIfNegativeConstantSplatFour() {
+        checkSelectingIfNegativeConstantA(4.0)
+        checkSelectingIfNegativeConstantB(4.0)
+        checkSelectingIfNegativeConstantC(4.0)
+    }
+
+    @Test func selectingIfNegativeConstantSplatQuarter() {
+        checkSelectingIfNegativeConstantA(0.25)
+        checkSelectingIfNegativeConstantB(0.25)
+        checkSelectingIfNegativeConstantC(0.25)
+    }
+
+    @Test func selectingIfNegativeConstantSplatOnePointFive() {
+        checkSelectingIfNegativeConstantA(1.5)
+        checkSelectingIfNegativeConstantB(1.5)
+        checkSelectingIfNegativeConstantC(1.5)
+    }
+
+    @Test func selectingIfNegativeConstantSplatMinusTwoPointFive() {
+        checkSelectingIfNegativeConstantA(-2.5)
+        checkSelectingIfNegativeConstantB(-2.5)
+        checkSelectingIfNegativeConstantC(-2.5)
+    }
+
+    @Test func selectingIfNegativeConstantSplatInfinity() {
+        checkSelectingIfNegativeConstantA(.infinity)
+        checkSelectingIfNegativeConstantB(.infinity)
+        checkSelectingIfNegativeConstantC(.infinity)
+    }
+
+    @Test func selectingIfNegativeConstantSplatMinusInfinity() {
+        checkSelectingIfNegativeConstantA(-.infinity)
+        checkSelectingIfNegativeConstantB(-.infinity)
+        checkSelectingIfNegativeConstantC(-.infinity)
+    }
+
+    @Test func selectingIfNegativeConstantSplatNaN() {
+        checkSelectingIfNegativeConstantA(.nan)
+        checkSelectingIfNegativeConstantB(.nan)
+        checkSelectingIfNegativeConstantC(.nan)
+    }
+
+    @Test func selectingIfNegativeConstantSplatMinusNaN() {
+        checkSelectingIfNegativeConstantA(-.nan)
+        checkSelectingIfNegativeConstantB(-.nan)
+        checkSelectingIfNegativeConstantC(-.nan)
+    }
+
+    @Test func selectingIfNegativeConstantSplatPayloadNaN() {
+        checkSelectingIfNegativeConstantA(Lane(nan: 1, signaling: false))
+        checkSelectingIfNegativeConstantB(Lane(nan: 1, signaling: false))
+        checkSelectingIfNegativeConstantC(Lane(nan: 1, signaling: false))
+    }
+
+    @Test func selectingIfNegativeConstantSplatSignalingNaN() {
+        checkSelectingIfNegativeConstantA(.signalingNaN)
+        checkSelectingIfNegativeConstantB(.signalingNaN)
+        checkSelectingIfNegativeConstantC(.signalingNaN)
+    }
+
+    @Test func selectingIfNegativeConstantSplatMinusSignalingNaN() {
+        checkSelectingIfNegativeConstantA(-.signalingNaN)
+        checkSelectingIfNegativeConstantB(-.signalingNaN)
+        checkSelectingIfNegativeConstantC(-.signalingNaN)
+    }
+
+    @Test func selectingIfNegativeConstantSplatLeastNonzero() {
+        checkSelectingIfNegativeConstantA(.leastNonzeroMagnitude)
+        checkSelectingIfNegativeConstantB(.leastNonzeroMagnitude)
+        checkSelectingIfNegativeConstantC(.leastNonzeroMagnitude)
+    }
+
+    @Test func selectingIfNegativeConstantSplatGreatest() {
+        checkSelectingIfNegativeConstantA(.greatestFiniteMagnitude)
+        checkSelectingIfNegativeConstantB(.greatestFiniteMagnitude)
+        checkSelectingIfNegativeConstantC(.greatestFiniteMagnitude)
+    }
+
+    @inline(__always)
+    private func checkSelectingIfNegativeConstantAAlternating(_ even: Lane, _ odd: Lane) {
+        let mismatches = Mismatches(
+            "selectingIfNegative with a alternating \(hex(even)), \(hex(odd))"
+        )
+        let bInputs = Inputs.vectors(H.self, seed: 0x75B4_81B1_83B1_01C1)
+        let cInputs = Inputs.vectors(H.self, seed: 0x75B4_7EB1_83B0_FCA8)
+        mismatches.check(
+            H.repeatingBlock(even, odd, even, odd),
+            H(raw: HighwayReference.repeatingBlockF32(even, odd, even, odd)),
+            "repeatingBlock"
+        )
+        for (b, c) in everyPair(bInputs, cInputs) {
+            mismatches.check(
+                H.selectingIfNegative(H.repeatingBlock(even, odd, even, odd), b, c),
+                H(
+                    raw: HighwayReference.selectingIfNegativeF32(
+                        H.repeatingBlock(even, odd, even, odd).raw,
+                        b.raw,
+                        c.raw
+                    )
+                ),
+                "b: \(describe(b)), c: \(describe(c))"
+            )
+        }
+        mismatches.record()
+    }
+
+    @Test func selectingIfNegativeConstantAAlternatingOneAndMinusTwoPointFive() {
+        checkSelectingIfNegativeConstantAAlternating(1.0, -2.5)
+    }
+
+    @Test func selectingIfNegativeConstantAAlternatingMinusTwoPointFiveAndHalf() {
+        checkSelectingIfNegativeConstantAAlternating(-2.5, 0.5)
+    }
+
+    @Test func selectingIfNegativeConstantAAlternatingHalfAndOne() {
+        checkSelectingIfNegativeConstantAAlternating(0.5, 1.0)
+    }
+
+    @inline(__always)
     private func checkSelectingIfNegativeOrZeroConstantA(_ value: Lane) {
         let mismatches = Mismatches("selectingIfNegativeOrZero with a repeating \(hex(value))")
         let bInputs = Inputs.vectors(H.self, seed: 0xC2C8_06FA_3857_13D9)

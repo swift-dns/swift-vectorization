@@ -572,6 +572,82 @@ extension SIMDUInt16ConstantTests {
 
     #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @inline(__always)
+    private func checkVectorConvertingWhereFromFloat16ConstantMask(_ mask: H.Mask) {
+        let mismatches = Mismatches("vectorConvertingWhereFromFloat16 with mask \(describe(mask))")
+        let aInputs = Inputs.conversions(SIMD<Float16>.self, seed: 0x1298_5193_B069_4D6E)
+        for a in aInputs {
+            mismatches.check(
+                H.vector(converting: a, where: mask),
+                H(raw: HighwayReference.vectorConvertingWhereF16ToU16(mask.raw, a.raw)),
+                "a: \(describe(a))"
+            )
+        }
+        mismatches.record()
+    }
+    #endif
+
+    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
+    @Test func vectorConvertingWhereFromFloat16ConstantMaskAllFalse() {
+        checkVectorConvertingWhereFromFloat16ConstantMask(H.Mask(H.Mask.SIMDType(repeating: false)))
+    }
+    #endif
+
+    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
+    @Test func vectorConvertingWhereFromFloat16ConstantMaskAllTrue() {
+        checkVectorConvertingWhereFromFloat16ConstantMask(H.Mask(H.Mask.SIMDType(repeating: true)))
+    }
+    #endif
+
+    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
+    @Test func vectorConvertingWhereFromFloat16ConstantMaskOnlyFirst() {
+        checkVectorConvertingWhereFromFloat16ConstantMask(
+            {
+                var simd = H.Mask.SIMDType(repeating: false)
+                simd[0] = true
+                return H.Mask(simd)
+            }()
+        )
+    }
+    #endif
+
+    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
+    @Test func vectorConvertingWhereFromFloat16ConstantMaskOnlyLast() {
+        checkVectorConvertingWhereFromFloat16ConstantMask(
+            {
+                var simd = H.Mask.SIMDType(repeating: false)
+                simd[H.laneCount - 1] = true
+                return H.Mask(simd)
+            }()
+        )
+    }
+    #endif
+
+    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
+    @Test func vectorConvertingWhereFromFloat16ConstantMaskAllButFirst() {
+        checkVectorConvertingWhereFromFloat16ConstantMask(
+            {
+                var simd = H.Mask.SIMDType(repeating: true)
+                simd[0] = false
+                return H.Mask(simd)
+            }()
+        )
+    }
+    #endif
+
+    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
+    @Test func vectorConvertingWhereFromFloat16ConstantMaskAllButLast() {
+        checkVectorConvertingWhereFromFloat16ConstantMask(
+            {
+                var simd = H.Mask.SIMDType(repeating: true)
+                simd[H.laneCount - 1] = false
+                return H.Mask(simd)
+            }()
+        )
+    }
+    #endif
+
+    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
+    @inline(__always)
     private func checkVectorConvertingWhereFromFloat16ConstantA(_ value: Float16) {
         let mismatches = Mismatches(
             "vectorConvertingWhereFromFloat16 with a repeating \(hex(value))"

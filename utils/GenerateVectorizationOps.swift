@@ -8317,9 +8317,10 @@ func maskedBitwiseTargets(
 func sveWideMaskedZeroed(
     _ zeroed: SveZeroed,
     portable: String,
+    applying applies: Applies? = nil,
     for element: Element
 ) -> String? {
-    guard zeroed.applies.matches(element) else { return nil }
+    guard (applies ?? zeroed.applies).matches(element) else { return nil }
     let canonical = sveCanonicalMaskCondition(rawName("mask"), for: element)
     func constant(_ operand: String) -> String { sveConstantCondition(operand, for: element) }
     func zeroing(splatting splat: String?) -> String {
@@ -17558,6 +17559,7 @@ struct SveZeroed {
     let builtin: String
     let operands: [String]
     var applies = Applies.integer
+    var sve2Applies: Applies?
     var splatting: [String] = []
     var returnsUnsigned = false
     var signedBuiltin: String?
@@ -17586,12 +17588,18 @@ struct MaskedFamily {
     var comparison: (integer: Int, float: Int)?
     var sveComparison: (name: String, swapped: Bool)?
     var svePredicatedUnary: String?
+    var sveWidePredicatedUnary: String?
+    var sveWideZeroed: ((String, Element) -> String?)?
+    var sve2Zeroed: ((String, Element) -> String?)?
     var followsHighwayOrderOnSSE2 = false
     var sveArithmetic: SveMaskedArithmetic?
     var sveZeroedBuiltin: (neon: String, sve: String)?
     var sveZeroedInteger: SveZeroed?
+    var sve2ZeroedInteger: SveZeroed?
     var sveZeroedFloat: SveZeroed?
+    var sveZeroedFloat64: SveZeroed?
     var selectsByPredicateOnSVE: Applies?
+    var sveWidePredicatedMerging: String?
     var selectsByPredicateFoldingConstantMaskOnSVE: Applies?
     var selectsByBytesOnNEON = false
 }
@@ -17650,6 +17658,20 @@ func sveMaskedComparison(of family: MaskedFamily, for element: Element) -> Strin
 
 func maskedMaskResult(of family: MaskedFamily, for element: Element) -> String {
     maskResult("mask & \(maskedExpression(of: family, for: element))", for: element)
+}
+
+func sveFoldingFloatComparison(of family: MaskedFamily, for element: Element) -> String? {
+    guard element.category == .float, let comparison = sveMaskedComparison(of: family, for: element)
+    else { return nil }
+    let constants = ["a", "b"].map { sveConstantCondition($0, for: element) }
+    return sveFolding(
+        when: [
+            sveCanonicalMaskCondition(rawName("mask"), for: element),
+            "(\(constants.joined(separator: " && ")))",
+        ].joined(separator: " || "),
+        maskedMaskResult(of: family, for: element),
+        otherwise: comparison
+    )
 }
 
 func sveMaskedConstantMaskComparison(of family: MaskedFamily, for element: Element) -> String? {
@@ -17952,7 +17974,10 @@ func maskedFamilyTargets(_ family: MaskedFamily, merging: Bool) -> TargetBodies<
     if let comparison = family.comparison {
         return TargetBodies(
             sve2_128: { element in sveMaskedComparison(of: family, for: element) },
-            sve: { element in sveMaskedConstantMaskComparison(of: family, for: element) },
+            sve: { element in
+                sveMaskedConstantMaskComparison(of: family, for: element)
+                    ?? sveFoldingFloatComparison(of: family, for: element)
+            },
             avx3: { element in x86Avx3MaskedComparison(comparison, for: element) }
         )
     }
@@ -17975,6 +18000,11 @@ func maskedFamilyTargets(_ family: MaskedFamily, merging: Bool) -> TargetBodies<
                 portableMasked(family, merging: merging, for: element),
                 otherwise: sveMaskedUnary(name, merging: merging, for: element)
             )
+        }
+    }
+    if let name = family.sveWidePredicatedUnary {
+        targets.sve = { element in
+            sveFoldingMergedUnary(name, of: family, merging: merging, for: element)
         }
     }
     if family.selectsByBytesOnNEON && !merging {
@@ -18011,13 +18041,52 @@ func maskedFamilyTargets(_ family: MaskedFamily, merging: Bool) -> TargetBodies<
         targets.sve = { element in
             let body = inherited?(element)
             let zeroed =
-                element.category == .float ? family.sveZeroedFloat : family.sveZeroedInteger
+                element.category == .float
+                ? (element.bits == 64 ? family.sveZeroedFloat64 : nil) ?? family.sveZeroedFloat
+                : family.sveZeroedInteger
             guard let zeroed else { return body }
             return sveWideMaskedZeroed(
                 zeroed,
                 portable: body ?? portableMasked(family, merging: false, for: element),
                 for: element
             ) ?? body
+        }
+        targets.sve2 = { element in
+            let zeroed =
+                element.category == .float ? family.sveZeroedFloat : family.sveZeroedInteger
+            guard let zeroed, let applies = zeroed.sve2Applies else { return nil }
+            return sveWideMaskedZeroed(
+                zeroed,
+                portable: inherited?(element)
+                    ?? portableMasked(family, merging: false, for: element),
+                applying: applies,
+                for: element
+            )
+        }
+    }
+    if !merging, let body = family.sveWideZeroed {
+        let inherited = targets.sve
+        targets.sve = { element in
+            body(portableMasked(family, merging: false, for: element), element)
+                ?? inherited?(element)
+        }
+        targets.sve2 = { element in
+            let portable = portableMasked(family, merging: false, for: element)
+            return body(portable, element) == nil ? nil : portable
+        }
+    }
+    if !merging, let body = family.sve2Zeroed {
+        targets.sve2 = { element in
+            body(portableMasked(family, merging: false, for: element), element)
+        }
+    }
+    if !merging, let zeroed = family.sve2ZeroedInteger {
+        targets.sve2 = { element in
+            sveWideMaskedZeroed(
+                zeroed,
+                portable: portableMasked(family, merging: false, for: element),
+                for: element
+            )
         }
     }
     guard merging else { return targets }
@@ -18032,6 +18101,25 @@ func maskedFamilyTargets(_ family: MaskedFamily, merging: Bool) -> TargetBodies<
         }
         targets.sve2_128 = selecting(targets.sve2_128)
         targets.sve = selecting(targets.sve)
+    }
+    if let name = family.sveWidePredicatedMerging, let selected = family.selectsByPredicateOnSVE {
+        let inherited = targets.sve
+        targets.sve = { element in
+            guard selected.matches(element), let body = inherited?(element) else {
+                return inherited?(element)
+            }
+            let operation = sveBuiltin(
+                name,
+                ["active", sveOperand("a", for: element), sveOperand("b", for: element)],
+                for: element,
+                predication: "x"
+            )
+            return sveFolding(
+                when: sveSplatCondition("a", nil, for: element),
+                body,
+                otherwise: sveMergingSelecting(operation, for: element)
+            )
+        }
     }
     if let selected = family.selectsByPredicateFoldingConstantMaskOnSVE {
         let inherited = targets.sve
@@ -18193,6 +18281,121 @@ func maskedRepeatingOp(merging: Bool) -> Op {
     }
 }
 
+func sveFoldingMergedUnary(
+    _ name: String,
+    of family: MaskedFamily,
+    merging: Bool,
+    for element: Element
+) -> String {
+    let active = svePredicate(of: "mask", for: element)
+    let selected =
+        merging
+        ? sveBuiltin(
+            name,
+            [sveOperand("otherwise", for: element), "active", sveOperand("a", for: element)],
+            for: element,
+            predication: "m"
+        )
+        : sveBuiltin(
+            name,
+            ["active", sveOperand("a", for: element)],
+            for: element,
+            predication: "z"
+        )
+    return sveFolding(
+        when: [
+            sveConstantCondition("a", for: element),
+            sveCanonicalMaskCondition(rawName("mask"), for: element),
+        ].joined(separator: " || "),
+        portableMasked(family, merging: merging, for: element),
+        otherwise: """
+            const __SVBool_t active = \(active);
+            \(vectorResult(sveResult(selected, for: element), for: element))
+            """
+    )
+}
+
+func sveMaskedComplexConjugate(adding: Bool, portable: String, for element: Element) -> String? {
+    guard element.category != .float else { return nil }
+    let all = sveAllLanes(of: element)
+    let type = sveType(of: element)
+    func combined(_ name: String, _ arguments: [String]) -> String {
+        sveBuiltin(name, [all] + arguments, for: element, predication: "x")
+    }
+    func permuted(_ name: String, _ operand: String) -> String {
+        sveBuiltin(name, [operand, operand], for: element)
+    }
+    let (first, second) = (sveOperand("a", for: element), sveOperand("b", for: element))
+    let odd = combined("sub", [combined("mul", ["v", "x"]), combined("mul", ["u", "y"])])
+    let even = combined("mla", [combined("mul", ["v", "y"]), "u", "x"])
+    let alternating = sveBuiltin("eortb_n", [even, odd, "0"], for: element)
+    let sum = adding ? combined("add", [alternating, sveOperand("c", for: element)]) : alternating
+    let selected = sveBuiltin(
+        "sel",
+        [svePredicate(of: "mask", for: element), sum, sveZeros(for: element)],
+        for: element
+    )
+    let folded = (element.bits == 64 ? ["a"] : []) + ["b"]
+    var conditions =
+        [sveCanonicalMaskCondition(rawName("mask"), for: element)]
+        + folded.map { sveConstantCondition($0, for: element) }
+    if adding { conditions.append("!\(sveConstantCondition("c", for: element))") }
+    return sveFolding(
+        when: conditions.joined(separator: " || "),
+        portable,
+        otherwise: """
+            const \(type) u = \(permuted("trn1", first));
+            const \(type) v = \(permuted("trn2", first));
+            const \(type) x = \(permuted("trn1", second));
+            const \(type) y = \(permuted("trn2", second));
+            \(vectorResult(sveResult(selected, for: element), for: element))
+            """
+    )
+}
+
+func sveMaskedFixedPoint15(portable: String, for element: Element) -> String? {
+    guard element.category == .signedInteger, element.bits == 16 else { return nil }
+    let all = sveAllLanes(of: element)
+    let unsigned = unsignedElement(of: element).at(width: element.width)
+    let operands = [sveSplatOperand("a", for: element), sveSplatOperand("b", for: element)]
+    func combined(_ name: String, _ arguments: [String], for lanes: Element) -> String {
+        sveBuiltin(name, [all] + arguments, for: lanes, predication: "x")
+    }
+    let low = sveReinterpreted(combined("mul", operands, for: element), from: element, to: unsigned)
+    let high = "high"
+    let top = combined("lsr_n", [low, "14"], for: unsigned)
+    let rounding = combined(
+        "lsr_n",
+        [combined("add_n", [top, "1"], for: unsigned), "1"],
+        for: unsigned
+    )
+    let sum = combined(
+        "add",
+        [
+            combined("add", [high, high], for: element),
+            sveReinterpreted(rounding, from: unsigned, to: element),
+        ],
+        for: element
+    )
+    let selected = sveBuiltin(
+        "sel",
+        [svePredicate(of: "mask", for: element), sum, sveZeros(for: element)],
+        for: element
+    )
+    let constants = ["a", "b"].map { sveConstantCondition($0, for: element) }
+    return sveFolding(
+        when: [
+            sveCanonicalMaskCondition(rawName("mask"), for: element),
+            "(\(constants.joined(separator: " && ")))",
+        ].joined(separator: " || "),
+        portable,
+        otherwise: """
+            const \(sveType(of: element)) high = \(combined("mulh", operands, for: element));
+            \(vectorResult(sveResult(selected, for: element), for: element))
+            """
+    )
+}
+
 func sveMaskedUnary(_ name: String, merging: Bool, for element: Element) -> String {
     let zeroed = sveBuiltin(
         name,
@@ -18329,7 +18532,8 @@ let maskedFamilies: [MaskedFamily] = [
         unorderedNaNs: .perLane,
         filtersUnorderedNaNs: true,
         outOfLineOnSVE: .float,
-        selectsByPredicateOnSVE: .integer(bits: [64])
+        selectsByPredicateOnSVE: .integer(bits: [64]),
+        sveWidePredicatedMerging: "min"
     ),
     MaskedFamily(
         swiftName: "maximum",
@@ -18343,7 +18547,8 @@ let maskedFamilies: [MaskedFamily] = [
         outOfLineOnSVE: .float,
         sveZeroedBuiltin: (neon: "vmaxq_v", sve: "max"),
         sveZeroedInteger: SveZeroed(builtin: "max", operands: ["a", "b"], splatting: ["a"]),
-        selectsByPredicateOnSVE: .integer(bits: [64])
+        selectsByPredicateOnSVE: .integer(bits: [64]),
+        sveWidePredicatedMerging: "max"
     ),
     MaskedFamily(
         swiftName: "adding",
@@ -18459,7 +18664,8 @@ let maskedFamilies: [MaskedFamily] = [
         operands: [.vector, .vector],
         applies: .integer(bits: [8, 16]),
         zeroed: "MaskedSaturatedAdd",
-        merged: "MaskedSatAddOr"
+        merged: "MaskedSatAddOr",
+        sve2ZeroedInteger: SveZeroed(builtin: "qadd", operands: ["a", "b"], splatting: ["a"])
     ),
     MaskedFamily(
         swiftName: "saturatingSubtracting",
@@ -18467,7 +18673,8 @@ let maskedFamilies: [MaskedFamily] = [
         operands: [.vector, .vector],
         applies: .integer(bits: [8, 16]),
         zeroed: "MaskedSaturatedSub",
-        merged: "MaskedSatSubOr"
+        merged: "MaskedSatSubOr",
+        sve2ZeroedInteger: SveZeroed(builtin: "qsub", operands: ["a", "b"], splatting: ["a"])
     ),
     MaskedFamily(
         swiftName: "magnitude",
@@ -18475,14 +18682,16 @@ let maskedFamilies: [MaskedFamily] = [
         operands: [.vector],
         applies: .signed,
         zeroed: "MaskedAbs",
-        merged: "MaskedAbsOr"
+        merged: "MaskedAbsOr",
+        sveWidePredicatedUnary: "abs"
     ),
     MaskedFamily(
         swiftName: "multiplyingFixedPoint15",
         operation: "multiplyingFixedPoint15",
         operands: [.vector, .vector],
         applies: .signed(bits: [16]),
-        zeroed: "MaskedMulFixedPoint15"
+        zeroed: "MaskedMulFixedPoint15",
+        sveWideZeroed: { sveMaskedFixedPoint15(portable: $0, for: $1) }
     ),
     MaskedFamily(
         swiftName: "multiplyAdding",
@@ -18498,7 +18707,14 @@ let maskedFamilies: [MaskedFamily] = [
             builtin: "mad",
             operands: ["b", "a", "c"],
             applies: .all(bits: [32]),
+            sve2Applies: .all(bits: [32, 64]),
             foldingOperands: ["c"]
+        ),
+        sveZeroedFloat64: SveZeroed(
+            builtin: "mad",
+            operands: ["b", "a", "c"],
+            applies: .all(bits: [64]),
+            splatting: ["b"]
         )
     ),
     MaskedFamily(
@@ -18514,7 +18730,14 @@ let maskedFamilies: [MaskedFamily] = [
             builtin: "nmsb",
             operands: ["b", "a", "c"],
             applies: .all(bits: [32]),
+            sve2Applies: .all(bits: [32, 64]),
             foldingOperands: ["c"]
+        ),
+        sveZeroedFloat64: SveZeroed(
+            builtin: "nmsb",
+            operands: ["b", "a", "c"],
+            applies: .all(bits: [64]),
+            splatting: ["b"]
         ),
         selectsByPredicateOnSVE: .integer(bits: [64])
     ),
@@ -18532,7 +18755,14 @@ let maskedFamilies: [MaskedFamily] = [
             builtin: "msb",
             operands: ["b", "a", "c"],
             applies: .all(bits: [32]),
+            sve2Applies: .all(bits: [32, 64]),
             foldingOperands: ["c"]
+        ),
+        sveZeroedFloat64: SveZeroed(
+            builtin: "msb",
+            operands: ["b", "a", "c"],
+            applies: .all(bits: [64]),
+            splatting: ["b"]
         )
     ),
     MaskedFamily(
@@ -18553,7 +18783,14 @@ let maskedFamilies: [MaskedFamily] = [
             builtin: "nmad",
             operands: ["b", "a", "c"],
             applies: .all(bits: [32]),
+            sve2Applies: .all(bits: [32, 64]),
             foldingOperands: ["c"]
+        ),
+        sveZeroedFloat64: SveZeroed(
+            builtin: "nmad",
+            operands: ["b", "a", "c"],
+            applies: .all(bits: [64]),
+            splatting: ["b"]
         ),
         selectsByPredicateOnSVE: .integer
     ),
@@ -18591,7 +18828,8 @@ let maskedFamilies: [MaskedFamily] = [
         zeroed: "MaskedMulComplexConj",
         zeroedSection: .complexNumberOperations,
         unorderedNaNs: .complexLanes,
-        filtersUnorderedNaNs: true
+        filtersUnorderedNaNs: true,
+        sve2Zeroed: { sveMaskedComplexConjugate(adding: false, portable: $0, for: $1) }
     ),
     MaskedFamily(
         swiftName: "multiplyAddingComplexConjugate",
@@ -18601,7 +18839,8 @@ let maskedFamilies: [MaskedFamily] = [
         zeroed: "MaskedMulComplexConjAdd",
         zeroedSection: .complexNumberOperations,
         unorderedNaNs: .complexLanes,
-        filtersUnorderedNaNs: true
+        filtersUnorderedNaNs: true,
+        sve2Zeroed: { sveMaskedComplexConjugate(adding: true, portable: $0, for: $1) }
     ),
     MaskedFamily(
         swiftName: "shiftedLeft",
@@ -18820,6 +19059,32 @@ func sveNegatingIfNegative(for element: Element) -> String? {
         otherwise: vectorResult(sveResult(negated, for: element), for: element),
         for: element
     )
+}
+
+func sveSelectingNegativeSplat(for element: Element) -> String? {
+    guard element.category == .float else { return nil }
+    let signed = signedElement(of: element).at(width: element.width)
+    let negative = sveBuiltin(
+        "cmplt_n",
+        [sveAllLanes(of: signed), sveOperand("a", for: signed), "0"],
+        for: signed
+    )
+    let selected = sveBuiltin(
+        "sel",
+        [
+            negative, sveBuiltin("dup_n", [sveFirstLane("b", for: element)], for: element),
+            sveOperand("c", for: element),
+        ],
+        for: element
+    )
+    let conditions = [
+        sveSplatCondition("b", nil, for: element), "!\(sveConstantCondition("a", for: element))",
+    ]
+    return """
+        if (\(conditions.joined(separator: " && "))) {
+          \(vectorResult(sveResult(selected, for: element), for: element))
+        }
+        """
 }
 
 func sveSelectingNegativeOrZeroSplat(for element: Element) -> String? {
@@ -19411,11 +19676,12 @@ func x86Extremum128(minimum: Bool, upper: Bool, level: X86Level, for element: El
 func negativeSelectTargets(
     _ yes: String?,
     _ no: String?,
-    sveSplat: ((Element) -> String?)? = nil
+    sveSplat: ((Element) -> String?)? = nil,
+    sveWideSplat: ((Element) -> String?)? = nil
 ) -> TargetBodies<Element> {
     TargetBodies(
         sve2_128Splat: sveSplat,
-        sveSplat: sveSplat,
+        sveSplat: sveSplat ?? sveWideSplat,
         avx3: { element in x86NegativeSelect(yes, no, level: .avx3, for: element) },
         avx2: { element in x86NegativeSelect(yes, no, level: .avx2, for: element) },
         sse4: { element in x86NegativeSelect(yes, no, level: .sse4, for: element) },
@@ -19525,7 +19791,7 @@ let signAndComparisonOps: [Op] = [
         .vector,
         .signedOrFloat,
         section: .logical,
-        targets: negativeSelectTargets("b", "c"),
+        targets: negativeSelectTargets("b", "c", sveWideSplat: sveSelectingNegativeSplat),
         referenceCall: bfloat16ViaIntegers(
             "IfNegativeThenElse",
             signed: true,
@@ -30002,7 +30268,8 @@ let intToFloatConvertOps = sourcedOps(accepting: intToFloatConvertible) { source
 }
 
 func sveMaskedConverted(from source: Element, to result: Element) -> String? {
-    guard source.bits == result.bits, result.category == .float else { return nil }
+    guard source.bits == result.bits, result.category == .float || result.category == .float16
+    else { return nil }
     let converted =
         "__builtin_sve_svcvt_\(sveSuffix(of: result))_\(sveSuffix(of: source))_z(active, \(sveOperand("a", for: source, splat: true)))"
     return """
@@ -39723,10 +39990,16 @@ func float16ToIntegerOps(
                     """
                 },
                 sve: sourced(source) { source, result in
-                    """
-                    \(float16ToIntegerSve(conversion, from: source, to: result))
-                    \(float16ConversionReturning(masked: masked, for: result))
-                    """
+                    let converted = """
+                        \(float16ToIntegerSve(conversion, from: source, to: result))
+                        \(float16ConversionReturning(masked: masked, for: result))
+                        """
+                    guard masked else { return converted }
+                    return sveFolding(
+                        when: sveCanonicalMaskCondition(rawName("mask"), for: result),
+                        converted,
+                        otherwise: floatToIntSve(conversion, masked: true, from: source, to: result)
+                    )
                 },
                 avx3: roundsOnX86 ? rounded : nil,
                 avx2: roundsOnX86 ? rounded : nil,
@@ -39773,10 +40046,17 @@ func float16FromIntegerOps(masked: Bool) -> [Op] {
                         for: source,
                         predication: "x"
                     )
-                    return """
+                    let body = """
                         const \(result.cVector) converted = \(sveResult(converted, for: result));
                         \(float16ConversionReturning(masked: masked, for: result))
                         """
+                    guard masked, let predicated = sveMaskedConverted(from: source, to: result)
+                    else { return body }
+                    return sveFolding(
+                        when: sveCanonicalMaskCondition(rawName("mask"), for: result),
+                        body,
+                        otherwise: predicated
+                    )
                 }
             ),
             referenceCall: { result, arguments in
@@ -41748,6 +42028,15 @@ func float16SveMaskedArithmetic(of op: Op) -> ((Element) -> String?)? {
     return { sveMaskedArithmetic(arithmetic, merging: merging, for: $0) }
 }
 
+func float16SveMaskedUnary(of op: Op) -> ((Element) -> String?)? {
+    let merging = op.parameters.contains(.otherwiseVector)
+    guard let base = float16BaseIdentifier(ofMasked: op.identifier),
+        let family = maskedFamilies.first(where: { $0.swiftName == base }),
+        let name = family.svePredicatedUnary
+    else { return nil }
+    return { sveFoldingMergedUnary(name, of: family, merging: merging, for: $0) }
+}
+
 func float16SvePredicated(_ name: String, _ operands: [String], for element: Element) -> String {
     let call = sveBuiltin(
         name,
@@ -41812,7 +42101,7 @@ func float16WideSveBody(of op: Op) -> ((Element) -> String?)? {
     }
     guard
         let body = float16WideSveBodies[op.identifier] ?? float16SveBodies[op.identifier]
-            ?? float16SveMaskedArithmetic(of: op) ?? native
+            ?? float16SveMaskedArithmetic(of: op) ?? float16SveMaskedUnary(of: op) ?? native
     else { return nil }
     return { element in
         body(element).map { text in
@@ -46102,10 +46391,83 @@ func float16MaskTargets(
             return (prologue(element) + [body]).joined(separator: "\n")
         },
         sve: { element in
-            guard case .narrowMask = op.returns else { return delegation }
+            guard case .narrowMask = op.returns else {
+                return [float16SveMaskedArms(of: op, for: element), delegation]
+                    .compactMap { $0 }.joined(separator: "\n")
+            }
             return (prologue(element) + [op.portable(element)]).joined(separator: "\n")
         }
     )
+}
+
+func float16SveMaskedArms(of op: Op, for element: Element) -> String? {
+    let words = unsignedElement(of: element).at(width: element.width)
+    let predicate = svePredicate(of: "mask", for: element)
+    let notCanonical = "!\(sveCanonicalMaskCondition(rawName("mask"), for: element))"
+    func returning(_ call: String) -> String {
+        "return (\(element.cRawVector))(\(element.cVector))(\(sveVector(words.cSuffix)))\(call);"
+    }
+    func arm(_ conditions: [String], _ call: String) -> String {
+        """
+        if (\(conditions.joined(separator: " && "))) {
+          \(returning(call))
+        }
+        """
+    }
+    func duplicated(_ name: String) -> String {
+        sveBuiltin("dup_n", ["((\(words.cVector))\(name))[0]"], for: words)
+    }
+    switch op.identifier {
+    case "zeroingSelected":
+        let zeros = sveZeros(for: words)
+        return [
+            arm(
+                [sveSplatCondition(rawName("a"), nil, for: element), notCanonical],
+                sveBuiltin("sel", [predicate, zeros, duplicated(rawName("a"))], for: words)
+            ),
+            arm(
+                [notCanonical],
+                sveBuiltin(
+                    "sel",
+                    [predicate, zeros, sveOperand(rawName("a"), for: words)],
+                    for: words
+                )
+            ),
+        ].joined(separator: "\n")
+    case "repeatingWhere", "repeatingWhereOtherwise":
+        let lane = "__builtin_bit_cast(_Float16, value)"
+        let merging = op.identifier == "repeatingWhereOtherwise"
+        let repeated = sveBuiltin(
+            "dup_n",
+            (merging ? [sveOperand(rawName("otherwise"), for: element)] : []) + [predicate, lane],
+            for: element,
+            predication: merging ? "m" : "z"
+        )
+        return """
+            if (\(notCanonical) && !__builtin_constant_p(value)) {
+              \(vectorResult(sveResult(repeated, for: element), for: element))
+            }
+            """
+    case "bitwiseAndWhere", "bitwiseOrWhere", "bitwiseXorWhere":
+        let builtin =
+            ["bitwiseAndWhere": "and", "bitwiseOrWhere": "orr", "bitwiseXorWhere": "eor"][
+                op.identifier
+            ]!
+        return arm(
+            [
+                sveSplatCondition(rawName("a"), nil, for: element),
+                "!\(sveConstantCondition(rawName("b"), for: element))", notCanonical,
+            ],
+            sveBuiltin(
+                builtin,
+                [predicate, duplicated(rawName("a")), sveOperand(rawName("b"), for: words)],
+                for: words,
+                predication: "z"
+            )
+        )
+    default:
+        return nil
+    }
 }
 
 func halfPrecisionDelegating(

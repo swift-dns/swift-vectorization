@@ -8,6 +8,68 @@ import Vectorization
 
 extension SIMDFloat16ConstantTests {
     @inline(__always)
+    private func checkSquareRootWhereConstantMask(_ mask: H.Mask) {
+        let mismatches = Mismatches("squareRootWhere with mask \(describe(mask))")
+        let aInputs = Inputs.vectors(H.self, seed: 0x3931_C85B_9BDC_CDE1)
+        for a in aInputs {
+            mismatches.check(
+                H.squareRoot(a, where: mask),
+                H(raw: HighwayReference.squareRootWhereF16(mask.raw, a.raw)),
+                "a: \(describe(a))"
+            )
+        }
+        mismatches.record()
+    }
+
+    @Test func squareRootWhereConstantMaskAllFalse() {
+        checkSquareRootWhereConstantMask(H.Mask(H.Mask.SIMDType(repeating: false)))
+    }
+
+    @Test func squareRootWhereConstantMaskAllTrue() {
+        checkSquareRootWhereConstantMask(H.Mask(H.Mask.SIMDType(repeating: true)))
+    }
+
+    @Test func squareRootWhereConstantMaskOnlyFirst() {
+        checkSquareRootWhereConstantMask(
+            {
+                var simd = H.Mask.SIMDType(repeating: false)
+                simd[0] = true
+                return H.Mask(simd)
+            }()
+        )
+    }
+
+    @Test func squareRootWhereConstantMaskOnlyLast() {
+        checkSquareRootWhereConstantMask(
+            {
+                var simd = H.Mask.SIMDType(repeating: false)
+                simd[H.laneCount - 1] = true
+                return H.Mask(simd)
+            }()
+        )
+    }
+
+    @Test func squareRootWhereConstantMaskAllButFirst() {
+        checkSquareRootWhereConstantMask(
+            {
+                var simd = H.Mask.SIMDType(repeating: true)
+                simd[0] = false
+                return H.Mask(simd)
+            }()
+        )
+    }
+
+    @Test func squareRootWhereConstantMaskAllButLast() {
+        checkSquareRootWhereConstantMask(
+            {
+                var simd = H.Mask.SIMDType(repeating: true)
+                simd[H.laneCount - 1] = false
+                return H.Mask(simd)
+            }()
+        )
+    }
+
+    @inline(__always)
     private func checkSquareRootWhereConstantA(_ value: Lane) {
         let mismatches = Mismatches("squareRootWhere with a repeating \(hex(value))")
         let maskInputs = Inputs.masks(H.Mask.self, seed: 0xA338_3CAB_8DF8_1F23)
@@ -100,6 +162,56 @@ extension SIMDFloat16ConstantTests {
 
     @Test func squareRootWhereConstantSplatGreatest() {
         checkSquareRootWhereConstantA(.greatestFiniteMagnitude)
+    }
+
+    @inline(__always)
+    private func checkSquareRootWhereConstantAAlternating(_ even: Lane, _ odd: Lane) {
+        let mismatches = Mismatches("squareRootWhere with a alternating \(hex(even)), \(hex(odd))")
+        let maskInputs = Inputs.masks(H.Mask.self, seed: 0xF86D_A371_0C3D_6F3A)
+        mismatches.check(
+            H.repeatingBlock(even, odd, even, odd, even, odd, even, odd),
+            H(
+                raw: HighwayReference.repeatingBlockF16(
+                    even.bitPattern,
+                    odd.bitPattern,
+                    even.bitPattern,
+                    odd.bitPattern,
+                    even.bitPattern,
+                    odd.bitPattern,
+                    even.bitPattern,
+                    odd.bitPattern
+                )
+            ),
+            "repeatingBlock"
+        )
+        for mask in maskInputs {
+            mismatches.check(
+                H.squareRoot(
+                    H.repeatingBlock(even, odd, even, odd, even, odd, even, odd),
+                    where: mask
+                ),
+                H(
+                    raw: HighwayReference.squareRootWhereF16(
+                        mask.raw,
+                        H.repeatingBlock(even, odd, even, odd, even, odd, even, odd).raw
+                    )
+                ),
+                "mask: \(describe(mask))"
+            )
+        }
+        mismatches.record()
+    }
+
+    @Test func squareRootWhereConstantAAlternatingOneAndMinusTwoPointFive() {
+        checkSquareRootWhereConstantAAlternating(1.0, -2.5)
+    }
+
+    @Test func squareRootWhereConstantAAlternatingMinusTwoPointFiveAndHalf() {
+        checkSquareRootWhereConstantAAlternating(-2.5, 0.5)
+    }
+
+    @Test func squareRootWhereConstantAAlternatingHalfAndOne() {
+        checkSquareRootWhereConstantAAlternating(0.5, 1.0)
     }
 
     @inline(__always)

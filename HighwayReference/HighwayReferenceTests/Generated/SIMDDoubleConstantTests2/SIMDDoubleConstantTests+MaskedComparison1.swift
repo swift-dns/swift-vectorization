@@ -7,6 +7,69 @@ import Vectorization
 
 extension SIMDDoubleConstantTests {
     @inline(__always)
+    private func checkEqualToWhereConstantMask(_ mask: H.Mask) {
+        let mismatches = Mismatches("equalToWhere with mask \(describe(mask))")
+        let aInputs = Inputs.vectors(H.self, seed: 0x6EE8_39E3_934E_3188)
+        let bInputs = Inputs.vectors(H.self, seed: 0x6EE8_3CE3_934E_36A1)
+        for (a, b) in everyPair(aInputs, bInputs) {
+            mismatches.check(
+                H.equalTo(a, b, where: mask),
+                H.Mask(raw: HighwayReference.equalToWhereF64(mask.raw, a.raw, b.raw)),
+                "a: \(describe(a)), b: \(describe(b))"
+            )
+        }
+        mismatches.record()
+    }
+
+    @Test func equalToWhereConstantMaskAllFalse() {
+        checkEqualToWhereConstantMask(H.Mask(H.Mask.SIMDType(repeating: false)))
+    }
+
+    @Test func equalToWhereConstantMaskAllTrue() {
+        checkEqualToWhereConstantMask(H.Mask(H.Mask.SIMDType(repeating: true)))
+    }
+
+    @Test func equalToWhereConstantMaskOnlyFirst() {
+        checkEqualToWhereConstantMask(
+            {
+                var simd = H.Mask.SIMDType(repeating: false)
+                simd[0] = true
+                return H.Mask(simd)
+            }()
+        )
+    }
+
+    @Test func equalToWhereConstantMaskOnlyLast() {
+        checkEqualToWhereConstantMask(
+            {
+                var simd = H.Mask.SIMDType(repeating: false)
+                simd[H.laneCount - 1] = true
+                return H.Mask(simd)
+            }()
+        )
+    }
+
+    @Test func equalToWhereConstantMaskAllButFirst() {
+        checkEqualToWhereConstantMask(
+            {
+                var simd = H.Mask.SIMDType(repeating: true)
+                simd[0] = false
+                return H.Mask(simd)
+            }()
+        )
+    }
+
+    @Test func equalToWhereConstantMaskAllButLast() {
+        checkEqualToWhereConstantMask(
+            {
+                var simd = H.Mask.SIMDType(repeating: true)
+                simd[H.laneCount - 1] = false
+                return H.Mask(simd)
+            }()
+        )
+    }
+
+    @inline(__always)
     private func checkEqualToWhereConstantA(_ value: Lane) {
         let mismatches = Mismatches("equalToWhere with a repeating \(hex(value))")
         let maskInputs = Inputs.masks(H.Mask.self, seed: 0xF183_5114_60AE_6FC8)
@@ -143,6 +206,145 @@ extension SIMDDoubleConstantTests {
     @Test func equalToWhereConstantSplatGreatest() {
         checkEqualToWhereConstantA(.greatestFiniteMagnitude)
         checkEqualToWhereConstantB(.greatestFiniteMagnitude)
+    }
+
+    @inline(__always)
+    private func checkEqualToWhereConstantAAlternating(_ even: Lane, _ odd: Lane) {
+        let mismatches = Mismatches("equalToWhere with a alternating \(hex(even)), \(hex(odd))")
+        let maskInputs = Inputs.masks(H.Mask.self, seed: 0x99CA_070C_D7B7_0D73)
+        let bInputs = Inputs.vectors(H.self, seed: 0x99CA_090C_D7B7_10D9)
+        mismatches.check(
+            H.repeatingBlock(even, odd),
+            H(raw: HighwayReference.repeatingBlockF64(even, odd)),
+            "repeatingBlock"
+        )
+        for (mask, b) in everyPair(maskInputs, bInputs) {
+            mismatches.check(
+                H.equalTo(H.repeatingBlock(even, odd), b, where: mask),
+                H.Mask(
+                    raw: HighwayReference.equalToWhereF64(
+                        mask.raw,
+                        H.repeatingBlock(even, odd).raw,
+                        b.raw
+                    )
+                ),
+                "mask: \(describe(mask)), b: \(describe(b))"
+            )
+        }
+        mismatches.record()
+    }
+
+    @Test func equalToWhereConstantAAlternatingOneAndMinusTwoPointFive() {
+        checkEqualToWhereConstantAAlternating(1.0, -2.5)
+    }
+
+    @Test func equalToWhereConstantAAlternatingMinusTwoPointFiveAndHalf() {
+        checkEqualToWhereConstantAAlternating(-2.5, 0.5)
+    }
+
+    @Test func equalToWhereConstantAAlternatingHalfAndOne() {
+        checkEqualToWhereConstantAAlternating(0.5, 1.0)
+    }
+
+    @inline(__always)
+    private func checkEqualToWhereConstantBAlternating(_ even: Lane, _ odd: Lane) {
+        let mismatches = Mismatches("equalToWhere with b alternating \(hex(even)), \(hex(odd))")
+        let maskInputs = Inputs.masks(H.Mask.self, seed: 0x8084_5917_0FF5_EEF0)
+        let aInputs = Inputs.vectors(H.self, seed: 0x8084_5A17_0FF5_F0A3)
+        mismatches.check(
+            H.repeatingBlock(even, odd),
+            H(raw: HighwayReference.repeatingBlockF64(even, odd)),
+            "repeatingBlock"
+        )
+        for (mask, a) in everyPair(maskInputs, aInputs) {
+            mismatches.check(
+                H.equalTo(a, H.repeatingBlock(even, odd), where: mask),
+                H.Mask(
+                    raw: HighwayReference.equalToWhereF64(
+                        mask.raw,
+                        a.raw,
+                        H.repeatingBlock(even, odd).raw
+                    )
+                ),
+                "mask: \(describe(mask)), a: \(describe(a))"
+            )
+        }
+        mismatches.record()
+    }
+
+    @Test func equalToWhereConstantBAlternatingOneAndMinusTwoPointFive() {
+        checkEqualToWhereConstantBAlternating(1.0, -2.5)
+    }
+
+    @Test func equalToWhereConstantBAlternatingMinusTwoPointFiveAndHalf() {
+        checkEqualToWhereConstantBAlternating(-2.5, 0.5)
+    }
+
+    @Test func equalToWhereConstantBAlternatingHalfAndOne() {
+        checkEqualToWhereConstantBAlternating(0.5, 1.0)
+    }
+
+    @inline(__always)
+    private func checkNotEqualToWhereConstantMask(_ mask: H.Mask) {
+        let mismatches = Mismatches("notEqualToWhere with mask \(describe(mask))")
+        let aInputs = Inputs.vectors(H.self, seed: 0xFD3D_9B9E_282C_43AD)
+        let bInputs = Inputs.vectors(H.self, seed: 0xFD3D_989E_282C_3E94)
+        for (a, b) in everyPair(aInputs, bInputs) {
+            mismatches.check(
+                H.notEqualTo(a, b, where: mask),
+                H.Mask(raw: HighwayReference.notEqualToWhereF64(mask.raw, a.raw, b.raw)),
+                "a: \(describe(a)), b: \(describe(b))"
+            )
+        }
+        mismatches.record()
+    }
+
+    @Test func notEqualToWhereConstantMaskAllFalse() {
+        checkNotEqualToWhereConstantMask(H.Mask(H.Mask.SIMDType(repeating: false)))
+    }
+
+    @Test func notEqualToWhereConstantMaskAllTrue() {
+        checkNotEqualToWhereConstantMask(H.Mask(H.Mask.SIMDType(repeating: true)))
+    }
+
+    @Test func notEqualToWhereConstantMaskOnlyFirst() {
+        checkNotEqualToWhereConstantMask(
+            {
+                var simd = H.Mask.SIMDType(repeating: false)
+                simd[0] = true
+                return H.Mask(simd)
+            }()
+        )
+    }
+
+    @Test func notEqualToWhereConstantMaskOnlyLast() {
+        checkNotEqualToWhereConstantMask(
+            {
+                var simd = H.Mask.SIMDType(repeating: false)
+                simd[H.laneCount - 1] = true
+                return H.Mask(simd)
+            }()
+        )
+    }
+
+    @Test func notEqualToWhereConstantMaskAllButFirst() {
+        checkNotEqualToWhereConstantMask(
+            {
+                var simd = H.Mask.SIMDType(repeating: true)
+                simd[0] = false
+                return H.Mask(simd)
+            }()
+        )
+    }
+
+    @Test func notEqualToWhereConstantMaskAllButLast() {
+        checkNotEqualToWhereConstantMask(
+            {
+                var simd = H.Mask.SIMDType(repeating: true)
+                simd[H.laneCount - 1] = false
+                return H.Mask(simd)
+            }()
+        )
     }
 
     @inline(__always)
@@ -293,6 +495,145 @@ extension SIMDDoubleConstantTests {
     }
 
     @inline(__always)
+    private func checkNotEqualToWhereConstantAAlternating(_ even: Lane, _ odd: Lane) {
+        let mismatches = Mismatches("notEqualToWhere with a alternating \(hex(even)), \(hex(odd))")
+        let maskInputs = Inputs.masks(H.Mask.self, seed: 0x5D73_C550_1A20_A256)
+        let bInputs = Inputs.vectors(H.self, seed: 0x5D73_C350_1A20_9EF0)
+        mismatches.check(
+            H.repeatingBlock(even, odd),
+            H(raw: HighwayReference.repeatingBlockF64(even, odd)),
+            "repeatingBlock"
+        )
+        for (mask, b) in everyPair(maskInputs, bInputs) {
+            mismatches.check(
+                H.notEqualTo(H.repeatingBlock(even, odd), b, where: mask),
+                H.Mask(
+                    raw: HighwayReference.notEqualToWhereF64(
+                        mask.raw,
+                        H.repeatingBlock(even, odd).raw,
+                        b.raw
+                    )
+                ),
+                "mask: \(describe(mask)), b: \(describe(b))"
+            )
+        }
+        mismatches.record()
+    }
+
+    @Test func notEqualToWhereConstantAAlternatingOneAndMinusTwoPointFive() {
+        checkNotEqualToWhereConstantAAlternating(1.0, -2.5)
+    }
+
+    @Test func notEqualToWhereConstantAAlternatingMinusTwoPointFiveAndHalf() {
+        checkNotEqualToWhereConstantAAlternating(-2.5, 0.5)
+    }
+
+    @Test func notEqualToWhereConstantAAlternatingHalfAndOne() {
+        checkNotEqualToWhereConstantAAlternating(0.5, 1.0)
+    }
+
+    @inline(__always)
+    private func checkNotEqualToWhereConstantBAlternating(_ even: Lane, _ odd: Lane) {
+        let mismatches = Mismatches("notEqualToWhere with b alternating \(hex(even)), \(hex(odd))")
+        let maskInputs = Inputs.masks(H.Mask.self, seed: 0xF312_666C_7607_ECD5)
+        let aInputs = Inputs.vectors(H.self, seed: 0xF312_656C_7607_EB22)
+        mismatches.check(
+            H.repeatingBlock(even, odd),
+            H(raw: HighwayReference.repeatingBlockF64(even, odd)),
+            "repeatingBlock"
+        )
+        for (mask, a) in everyPair(maskInputs, aInputs) {
+            mismatches.check(
+                H.notEqualTo(a, H.repeatingBlock(even, odd), where: mask),
+                H.Mask(
+                    raw: HighwayReference.notEqualToWhereF64(
+                        mask.raw,
+                        a.raw,
+                        H.repeatingBlock(even, odd).raw
+                    )
+                ),
+                "mask: \(describe(mask)), a: \(describe(a))"
+            )
+        }
+        mismatches.record()
+    }
+
+    @Test func notEqualToWhereConstantBAlternatingOneAndMinusTwoPointFive() {
+        checkNotEqualToWhereConstantBAlternating(1.0, -2.5)
+    }
+
+    @Test func notEqualToWhereConstantBAlternatingMinusTwoPointFiveAndHalf() {
+        checkNotEqualToWhereConstantBAlternating(-2.5, 0.5)
+    }
+
+    @Test func notEqualToWhereConstantBAlternatingHalfAndOne() {
+        checkNotEqualToWhereConstantBAlternating(0.5, 1.0)
+    }
+
+    @inline(__always)
+    private func checkLessThanWhereConstantMask(_ mask: H.Mask) {
+        let mismatches = Mismatches("lessThanWhere with mask \(describe(mask))")
+        let aInputs = Inputs.vectors(H.self, seed: 0x7E60_B645_033C_3F25)
+        let bInputs = Inputs.vectors(H.self, seed: 0x7E60_B345_033C_3A0C)
+        for (a, b) in everyPair(aInputs, bInputs) {
+            mismatches.check(
+                H.lessThan(a, b, where: mask),
+                H.Mask(raw: HighwayReference.lessThanWhereF64(mask.raw, a.raw, b.raw)),
+                "a: \(describe(a)), b: \(describe(b))"
+            )
+        }
+        mismatches.record()
+    }
+
+    @Test func lessThanWhereConstantMaskAllFalse() {
+        checkLessThanWhereConstantMask(H.Mask(H.Mask.SIMDType(repeating: false)))
+    }
+
+    @Test func lessThanWhereConstantMaskAllTrue() {
+        checkLessThanWhereConstantMask(H.Mask(H.Mask.SIMDType(repeating: true)))
+    }
+
+    @Test func lessThanWhereConstantMaskOnlyFirst() {
+        checkLessThanWhereConstantMask(
+            {
+                var simd = H.Mask.SIMDType(repeating: false)
+                simd[0] = true
+                return H.Mask(simd)
+            }()
+        )
+    }
+
+    @Test func lessThanWhereConstantMaskOnlyLast() {
+        checkLessThanWhereConstantMask(
+            {
+                var simd = H.Mask.SIMDType(repeating: false)
+                simd[H.laneCount - 1] = true
+                return H.Mask(simd)
+            }()
+        )
+    }
+
+    @Test func lessThanWhereConstantMaskAllButFirst() {
+        checkLessThanWhereConstantMask(
+            {
+                var simd = H.Mask.SIMDType(repeating: true)
+                simd[0] = false
+                return H.Mask(simd)
+            }()
+        )
+    }
+
+    @Test func lessThanWhereConstantMaskAllButLast() {
+        checkLessThanWhereConstantMask(
+            {
+                var simd = H.Mask.SIMDType(repeating: true)
+                simd[H.laneCount - 1] = false
+                return H.Mask(simd)
+            }()
+        )
+    }
+
+    @inline(__always)
     private func checkLessThanWhereConstantA(_ value: Lane) {
         let mismatches = Mismatches("lessThanWhere with a repeating \(hex(value))")
         let maskInputs = Inputs.masks(H.Mask.self, seed: 0xC24F_D953_5515_94D7)
@@ -429,6 +770,145 @@ extension SIMDDoubleConstantTests {
     @Test func lessThanWhereConstantSplatGreatest() {
         checkLessThanWhereConstantA(.greatestFiniteMagnitude)
         checkLessThanWhereConstantB(.greatestFiniteMagnitude)
+    }
+
+    @inline(__always)
+    private func checkLessThanWhereConstantAAlternating(_ even: Lane, _ odd: Lane) {
+        let mismatches = Mismatches("lessThanWhere with a alternating \(hex(even)), \(hex(odd))")
+        let maskInputs = Inputs.masks(H.Mask.self, seed: 0x75F5_38D2_F8DF_EA8E)
+        let bInputs = Inputs.vectors(H.self, seed: 0x75F5_36D2_F8DF_E728)
+        mismatches.check(
+            H.repeatingBlock(even, odd),
+            H(raw: HighwayReference.repeatingBlockF64(even, odd)),
+            "repeatingBlock"
+        )
+        for (mask, b) in everyPair(maskInputs, bInputs) {
+            mismatches.check(
+                H.lessThan(H.repeatingBlock(even, odd), b, where: mask),
+                H.Mask(
+                    raw: HighwayReference.lessThanWhereF64(
+                        mask.raw,
+                        H.repeatingBlock(even, odd).raw,
+                        b.raw
+                    )
+                ),
+                "mask: \(describe(mask)), b: \(describe(b))"
+            )
+        }
+        mismatches.record()
+    }
+
+    @Test func lessThanWhereConstantAAlternatingOneAndMinusTwoPointFive() {
+        checkLessThanWhereConstantAAlternating(1.0, -2.5)
+    }
+
+    @Test func lessThanWhereConstantAAlternatingMinusTwoPointFiveAndHalf() {
+        checkLessThanWhereConstantAAlternating(-2.5, 0.5)
+    }
+
+    @Test func lessThanWhereConstantAAlternatingHalfAndOne() {
+        checkLessThanWhereConstantAAlternating(0.5, 1.0)
+    }
+
+    @inline(__always)
+    private func checkLessThanWhereConstantBAlternating(_ even: Lane, _ odd: Lane) {
+        let mismatches = Mismatches("lessThanWhere with b alternating \(hex(even)), \(hex(odd))")
+        let maskInputs = Inputs.masks(H.Mask.self, seed: 0x3D93_BF4A_E53E_194D)
+        let aInputs = Inputs.vectors(H.self, seed: 0x3D93_BE4A_E53E_179A)
+        mismatches.check(
+            H.repeatingBlock(even, odd),
+            H(raw: HighwayReference.repeatingBlockF64(even, odd)),
+            "repeatingBlock"
+        )
+        for (mask, a) in everyPair(maskInputs, aInputs) {
+            mismatches.check(
+                H.lessThan(a, H.repeatingBlock(even, odd), where: mask),
+                H.Mask(
+                    raw: HighwayReference.lessThanWhereF64(
+                        mask.raw,
+                        a.raw,
+                        H.repeatingBlock(even, odd).raw
+                    )
+                ),
+                "mask: \(describe(mask)), a: \(describe(a))"
+            )
+        }
+        mismatches.record()
+    }
+
+    @Test func lessThanWhereConstantBAlternatingOneAndMinusTwoPointFive() {
+        checkLessThanWhereConstantBAlternating(1.0, -2.5)
+    }
+
+    @Test func lessThanWhereConstantBAlternatingMinusTwoPointFiveAndHalf() {
+        checkLessThanWhereConstantBAlternating(-2.5, 0.5)
+    }
+
+    @Test func lessThanWhereConstantBAlternatingHalfAndOne() {
+        checkLessThanWhereConstantBAlternating(0.5, 1.0)
+    }
+
+    @inline(__always)
+    private func checkGreaterThanWhereConstantMask(_ mask: H.Mask) {
+        let mismatches = Mismatches("greaterThanWhere with mask \(describe(mask))")
+        let aInputs = Inputs.vectors(H.self, seed: 0x9F28_D20A_5221_95F4)
+        let bInputs = Inputs.vectors(H.self, seed: 0x9F28_D50A_5221_9B0D)
+        for (a, b) in everyPair(aInputs, bInputs) {
+            mismatches.check(
+                H.greaterThan(a, b, where: mask),
+                H.Mask(raw: HighwayReference.greaterThanWhereF64(mask.raw, a.raw, b.raw)),
+                "a: \(describe(a)), b: \(describe(b))"
+            )
+        }
+        mismatches.record()
+    }
+
+    @Test func greaterThanWhereConstantMaskAllFalse() {
+        checkGreaterThanWhereConstantMask(H.Mask(H.Mask.SIMDType(repeating: false)))
+    }
+
+    @Test func greaterThanWhereConstantMaskAllTrue() {
+        checkGreaterThanWhereConstantMask(H.Mask(H.Mask.SIMDType(repeating: true)))
+    }
+
+    @Test func greaterThanWhereConstantMaskOnlyFirst() {
+        checkGreaterThanWhereConstantMask(
+            {
+                var simd = H.Mask.SIMDType(repeating: false)
+                simd[0] = true
+                return H.Mask(simd)
+            }()
+        )
+    }
+
+    @Test func greaterThanWhereConstantMaskOnlyLast() {
+        checkGreaterThanWhereConstantMask(
+            {
+                var simd = H.Mask.SIMDType(repeating: false)
+                simd[H.laneCount - 1] = true
+                return H.Mask(simd)
+            }()
+        )
+    }
+
+    @Test func greaterThanWhereConstantMaskAllButFirst() {
+        checkGreaterThanWhereConstantMask(
+            {
+                var simd = H.Mask.SIMDType(repeating: true)
+                simd[0] = false
+                return H.Mask(simd)
+            }()
+        )
+    }
+
+    @Test func greaterThanWhereConstantMaskAllButLast() {
+        checkGreaterThanWhereConstantMask(
+            {
+                var simd = H.Mask.SIMDType(repeating: true)
+                simd[H.laneCount - 1] = false
+                return H.Mask(simd)
+            }()
+        )
     }
 
     @inline(__always)
@@ -579,22 +1059,22 @@ extension SIMDDoubleConstantTests {
     }
 
     @inline(__always)
-    private func checkLessThanOrEqualToWhereConstantA(_ value: Lane) {
-        let mismatches = Mismatches("lessThanOrEqualToWhere with a repeating \(hex(value))")
-        let maskInputs = Inputs.masks(H.Mask.self, seed: 0x20A7_571E_01B6_2429)
-        let bInputs = Inputs.vectors(H.self, seed: 0x20A7_551E_01B6_20C3)
+    private func checkGreaterThanWhereConstantAAlternating(_ even: Lane, _ odd: Lane) {
+        let mismatches = Mismatches("greaterThanWhere with a alternating \(hex(even)), \(hex(odd))")
+        let maskInputs = Inputs.masks(H.Mask.self, seed: 0x9027_A92E_028E_5F0F)
+        let bInputs = Inputs.vectors(H.self, seed: 0x9027_AB2E_028E_6275)
         mismatches.check(
-            H.repeating(value),
-            H(raw: HighwayReference.repeatingF64(value)),
-            "repeating"
+            H.repeatingBlock(even, odd),
+            H(raw: HighwayReference.repeatingBlockF64(even, odd)),
+            "repeatingBlock"
         )
         for (mask, b) in everyPair(maskInputs, bInputs) {
             mismatches.check(
-                H.lessThanOrEqualTo(H.repeating(value), b, where: mask),
+                H.greaterThan(H.repeatingBlock(even, odd), b, where: mask),
                 H.Mask(
-                    raw: HighwayReference.lessThanOrEqualToWhereF64(
+                    raw: HighwayReference.greaterThanWhereF64(
                         mask.raw,
-                        H.repeating(value).raw,
+                        H.repeatingBlock(even, odd).raw,
                         b.raw
                     )
                 ),
@@ -604,24 +1084,36 @@ extension SIMDDoubleConstantTests {
         mismatches.record()
     }
 
+    @Test func greaterThanWhereConstantAAlternatingOneAndMinusTwoPointFive() {
+        checkGreaterThanWhereConstantAAlternating(1.0, -2.5)
+    }
+
+    @Test func greaterThanWhereConstantAAlternatingMinusTwoPointFiveAndHalf() {
+        checkGreaterThanWhereConstantAAlternating(-2.5, 0.5)
+    }
+
+    @Test func greaterThanWhereConstantAAlternatingHalfAndOne() {
+        checkGreaterThanWhereConstantAAlternating(0.5, 1.0)
+    }
+
     @inline(__always)
-    private func checkLessThanOrEqualToWhereConstantB(_ value: Lane) {
-        let mismatches = Mismatches("lessThanOrEqualToWhere with b repeating \(hex(value))")
-        let maskInputs = Inputs.masks(H.Mask.self, seed: 0x1738_C01D_FC26_AE34)
-        let aInputs = Inputs.vectors(H.self, seed: 0x1738_C11D_FC26_AFE7)
+    private func checkGreaterThanWhereConstantBAlternating(_ even: Lane, _ odd: Lane) {
+        let mismatches = Mismatches("greaterThanWhere with b alternating \(hex(even)), \(hex(odd))")
+        let maskInputs = Inputs.masks(H.Mask.self, seed: 0xAE19_A42F_63BA_DC7C)
+        let aInputs = Inputs.vectors(H.self, seed: 0xAE19_A52F_63BA_DE2F)
         mismatches.check(
-            H.repeating(value),
-            H(raw: HighwayReference.repeatingF64(value)),
-            "repeating"
+            H.repeatingBlock(even, odd),
+            H(raw: HighwayReference.repeatingBlockF64(even, odd)),
+            "repeatingBlock"
         )
         for (mask, a) in everyPair(maskInputs, aInputs) {
             mismatches.check(
-                H.lessThanOrEqualTo(a, H.repeating(value), where: mask),
+                H.greaterThan(a, H.repeatingBlock(even, odd), where: mask),
                 H.Mask(
-                    raw: HighwayReference.lessThanOrEqualToWhereF64(
+                    raw: HighwayReference.greaterThanWhereF64(
                         mask.raw,
                         a.raw,
-                        H.repeating(value).raw
+                        H.repeatingBlock(even, odd).raw
                     )
                 ),
                 "mask: \(describe(mask)), a: \(describe(a))"
@@ -630,245 +1122,15 @@ extension SIMDDoubleConstantTests {
         mismatches.record()
     }
 
-    @Test func lessThanOrEqualToWhereConstantSplatZero() {
-        checkLessThanOrEqualToWhereConstantA(0.0)
-        checkLessThanOrEqualToWhereConstantB(0.0)
+    @Test func greaterThanWhereConstantBAlternatingOneAndMinusTwoPointFive() {
+        checkGreaterThanWhereConstantBAlternating(1.0, -2.5)
     }
 
-    @Test func lessThanOrEqualToWhereConstantSplatNegativeZero() {
-        checkLessThanOrEqualToWhereConstantA(-0.0)
-        checkLessThanOrEqualToWhereConstantB(-0.0)
+    @Test func greaterThanWhereConstantBAlternatingMinusTwoPointFiveAndHalf() {
+        checkGreaterThanWhereConstantBAlternating(-2.5, 0.5)
     }
 
-    @Test func lessThanOrEqualToWhereConstantSplatOne() {
-        checkLessThanOrEqualToWhereConstantA(1.0)
-        checkLessThanOrEqualToWhereConstantB(1.0)
-    }
-
-    @Test func lessThanOrEqualToWhereConstantSplatMinusOne() {
-        checkLessThanOrEqualToWhereConstantA(-1.0)
-        checkLessThanOrEqualToWhereConstantB(-1.0)
-    }
-
-    @Test func lessThanOrEqualToWhereConstantSplatTwo() {
-        checkLessThanOrEqualToWhereConstantA(2.0)
-        checkLessThanOrEqualToWhereConstantB(2.0)
-    }
-
-    @Test func lessThanOrEqualToWhereConstantSplatHalf() {
-        checkLessThanOrEqualToWhereConstantA(0.5)
-        checkLessThanOrEqualToWhereConstantB(0.5)
-    }
-
-    @Test func lessThanOrEqualToWhereConstantSplatFour() {
-        checkLessThanOrEqualToWhereConstantA(4.0)
-        checkLessThanOrEqualToWhereConstantB(4.0)
-    }
-
-    @Test func lessThanOrEqualToWhereConstantSplatQuarter() {
-        checkLessThanOrEqualToWhereConstantA(0.25)
-        checkLessThanOrEqualToWhereConstantB(0.25)
-    }
-
-    @Test func lessThanOrEqualToWhereConstantSplatOnePointFive() {
-        checkLessThanOrEqualToWhereConstantA(1.5)
-        checkLessThanOrEqualToWhereConstantB(1.5)
-    }
-
-    @Test func lessThanOrEqualToWhereConstantSplatMinusTwoPointFive() {
-        checkLessThanOrEqualToWhereConstantA(-2.5)
-        checkLessThanOrEqualToWhereConstantB(-2.5)
-    }
-
-    @Test func lessThanOrEqualToWhereConstantSplatInfinity() {
-        checkLessThanOrEqualToWhereConstantA(.infinity)
-        checkLessThanOrEqualToWhereConstantB(.infinity)
-    }
-
-    @Test func lessThanOrEqualToWhereConstantSplatMinusInfinity() {
-        checkLessThanOrEqualToWhereConstantA(-.infinity)
-        checkLessThanOrEqualToWhereConstantB(-.infinity)
-    }
-
-    @Test func lessThanOrEqualToWhereConstantSplatNaN() {
-        checkLessThanOrEqualToWhereConstantA(.nan)
-        checkLessThanOrEqualToWhereConstantB(.nan)
-    }
-
-    @Test func lessThanOrEqualToWhereConstantSplatMinusNaN() {
-        checkLessThanOrEqualToWhereConstantA(-.nan)
-        checkLessThanOrEqualToWhereConstantB(-.nan)
-    }
-
-    @Test func lessThanOrEqualToWhereConstantSplatPayloadNaN() {
-        checkLessThanOrEqualToWhereConstantA(Lane(nan: 1, signaling: false))
-        checkLessThanOrEqualToWhereConstantB(Lane(nan: 1, signaling: false))
-    }
-
-    @Test func lessThanOrEqualToWhereConstantSplatSignalingNaN() {
-        checkLessThanOrEqualToWhereConstantA(.signalingNaN)
-        checkLessThanOrEqualToWhereConstantB(.signalingNaN)
-    }
-
-    @Test func lessThanOrEqualToWhereConstantSplatMinusSignalingNaN() {
-        checkLessThanOrEqualToWhereConstantA(-.signalingNaN)
-        checkLessThanOrEqualToWhereConstantB(-.signalingNaN)
-    }
-
-    @Test func lessThanOrEqualToWhereConstantSplatLeastNonzero() {
-        checkLessThanOrEqualToWhereConstantA(.leastNonzeroMagnitude)
-        checkLessThanOrEqualToWhereConstantB(.leastNonzeroMagnitude)
-    }
-
-    @Test func lessThanOrEqualToWhereConstantSplatGreatest() {
-        checkLessThanOrEqualToWhereConstantA(.greatestFiniteMagnitude)
-        checkLessThanOrEqualToWhereConstantB(.greatestFiniteMagnitude)
-    }
-
-    @inline(__always)
-    private func checkGreaterThanOrEqualToWhereConstantA(_ value: Lane) {
-        let mismatches = Mismatches("greaterThanOrEqualToWhere with a repeating \(hex(value))")
-        let maskInputs = Inputs.masks(H.Mask.self, seed: 0x0DD9_A505_0A51_041C)
-        let bInputs = Inputs.vectors(H.self, seed: 0x0DD9_A705_0A51_0782)
-        mismatches.check(
-            H.repeating(value),
-            H(raw: HighwayReference.repeatingF64(value)),
-            "repeating"
-        )
-        for (mask, b) in everyPair(maskInputs, bInputs) {
-            mismatches.check(
-                H.greaterThanOrEqualTo(H.repeating(value), b, where: mask),
-                H.Mask(
-                    raw: HighwayReference.greaterThanOrEqualToWhereF64(
-                        mask.raw,
-                        H.repeating(value).raw,
-                        b.raw
-                    )
-                ),
-                "mask: \(describe(mask)), b: \(describe(b))"
-            )
-        }
-        mismatches.record()
-    }
-
-    @inline(__always)
-    private func checkGreaterThanOrEqualToWhereConstantB(_ value: Lane) {
-        let mismatches = Mismatches("greaterThanOrEqualToWhere with b repeating \(hex(value))")
-        let maskInputs = Inputs.masks(H.Mask.self, seed: 0x1594_DC05_0E6E_4271)
-        let aInputs = Inputs.vectors(H.self, seed: 0x1594_DB05_0E6E_40BE)
-        mismatches.check(
-            H.repeating(value),
-            H(raw: HighwayReference.repeatingF64(value)),
-            "repeating"
-        )
-        for (mask, a) in everyPair(maskInputs, aInputs) {
-            mismatches.check(
-                H.greaterThanOrEqualTo(a, H.repeating(value), where: mask),
-                H.Mask(
-                    raw: HighwayReference.greaterThanOrEqualToWhereF64(
-                        mask.raw,
-                        a.raw,
-                        H.repeating(value).raw
-                    )
-                ),
-                "mask: \(describe(mask)), a: \(describe(a))"
-            )
-        }
-        mismatches.record()
-    }
-
-    @Test func greaterThanOrEqualToWhereConstantSplatZero() {
-        checkGreaterThanOrEqualToWhereConstantA(0.0)
-        checkGreaterThanOrEqualToWhereConstantB(0.0)
-    }
-
-    @Test func greaterThanOrEqualToWhereConstantSplatNegativeZero() {
-        checkGreaterThanOrEqualToWhereConstantA(-0.0)
-        checkGreaterThanOrEqualToWhereConstantB(-0.0)
-    }
-
-    @Test func greaterThanOrEqualToWhereConstantSplatOne() {
-        checkGreaterThanOrEqualToWhereConstantA(1.0)
-        checkGreaterThanOrEqualToWhereConstantB(1.0)
-    }
-
-    @Test func greaterThanOrEqualToWhereConstantSplatMinusOne() {
-        checkGreaterThanOrEqualToWhereConstantA(-1.0)
-        checkGreaterThanOrEqualToWhereConstantB(-1.0)
-    }
-
-    @Test func greaterThanOrEqualToWhereConstantSplatTwo() {
-        checkGreaterThanOrEqualToWhereConstantA(2.0)
-        checkGreaterThanOrEqualToWhereConstantB(2.0)
-    }
-
-    @Test func greaterThanOrEqualToWhereConstantSplatHalf() {
-        checkGreaterThanOrEqualToWhereConstantA(0.5)
-        checkGreaterThanOrEqualToWhereConstantB(0.5)
-    }
-
-    @Test func greaterThanOrEqualToWhereConstantSplatFour() {
-        checkGreaterThanOrEqualToWhereConstantA(4.0)
-        checkGreaterThanOrEqualToWhereConstantB(4.0)
-    }
-
-    @Test func greaterThanOrEqualToWhereConstantSplatQuarter() {
-        checkGreaterThanOrEqualToWhereConstantA(0.25)
-        checkGreaterThanOrEqualToWhereConstantB(0.25)
-    }
-
-    @Test func greaterThanOrEqualToWhereConstantSplatOnePointFive() {
-        checkGreaterThanOrEqualToWhereConstantA(1.5)
-        checkGreaterThanOrEqualToWhereConstantB(1.5)
-    }
-
-    @Test func greaterThanOrEqualToWhereConstantSplatMinusTwoPointFive() {
-        checkGreaterThanOrEqualToWhereConstantA(-2.5)
-        checkGreaterThanOrEqualToWhereConstantB(-2.5)
-    }
-
-    @Test func greaterThanOrEqualToWhereConstantSplatInfinity() {
-        checkGreaterThanOrEqualToWhereConstantA(.infinity)
-        checkGreaterThanOrEqualToWhereConstantB(.infinity)
-    }
-
-    @Test func greaterThanOrEqualToWhereConstantSplatMinusInfinity() {
-        checkGreaterThanOrEqualToWhereConstantA(-.infinity)
-        checkGreaterThanOrEqualToWhereConstantB(-.infinity)
-    }
-
-    @Test func greaterThanOrEqualToWhereConstantSplatNaN() {
-        checkGreaterThanOrEqualToWhereConstantA(.nan)
-        checkGreaterThanOrEqualToWhereConstantB(.nan)
-    }
-
-    @Test func greaterThanOrEqualToWhereConstantSplatMinusNaN() {
-        checkGreaterThanOrEqualToWhereConstantA(-.nan)
-        checkGreaterThanOrEqualToWhereConstantB(-.nan)
-    }
-
-    @Test func greaterThanOrEqualToWhereConstantSplatPayloadNaN() {
-        checkGreaterThanOrEqualToWhereConstantA(Lane(nan: 1, signaling: false))
-        checkGreaterThanOrEqualToWhereConstantB(Lane(nan: 1, signaling: false))
-    }
-
-    @Test func greaterThanOrEqualToWhereConstantSplatSignalingNaN() {
-        checkGreaterThanOrEqualToWhereConstantA(.signalingNaN)
-        checkGreaterThanOrEqualToWhereConstantB(.signalingNaN)
-    }
-
-    @Test func greaterThanOrEqualToWhereConstantSplatMinusSignalingNaN() {
-        checkGreaterThanOrEqualToWhereConstantA(-.signalingNaN)
-        checkGreaterThanOrEqualToWhereConstantB(-.signalingNaN)
-    }
-
-    @Test func greaterThanOrEqualToWhereConstantSplatLeastNonzero() {
-        checkGreaterThanOrEqualToWhereConstantA(.leastNonzeroMagnitude)
-        checkGreaterThanOrEqualToWhereConstantB(.leastNonzeroMagnitude)
-    }
-
-    @Test func greaterThanOrEqualToWhereConstantSplatGreatest() {
-        checkGreaterThanOrEqualToWhereConstantA(.greatestFiniteMagnitude)
-        checkGreaterThanOrEqualToWhereConstantB(.greatestFiniteMagnitude)
+    @Test func greaterThanWhereConstantBAlternatingHalfAndOne() {
+        checkGreaterThanWhereConstantBAlternating(0.5, 1.0)
     }
 }

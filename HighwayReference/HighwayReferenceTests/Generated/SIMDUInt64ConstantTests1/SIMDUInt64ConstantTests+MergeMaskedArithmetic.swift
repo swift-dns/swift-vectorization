@@ -35,56 +35,102 @@ extension SIMDUInt64ConstantTests {
         mismatches.record()
     }
 
+    @inline(__always)
+    private func checkMinimumWhereOtherwiseConstantA(_ value: Lane) {
+        let mismatches = Mismatches("minimumWhereOtherwise with a repeating \(hex(value))")
+        let otherwiseInputs = Inputs.vectors(H.self, seed: 0x9D2F_3760_6D73_A910)
+        let maskInputs = Inputs.masks(H.Mask.self, seed: 0x9D2F_3860_6D73_AAC3)
+        let bInputs = Inputs.vectors(H.self, seed: 0x9D2F_3A60_6D73_AE29)
+        mismatches.check(
+            H.repeating(value),
+            H(raw: HighwayReference.repeatingU64(value)),
+            "repeating"
+        )
+        for (otherwise, mask, b) in mixedTriples(
+            otherwiseInputs,
+            maskInputs,
+            bInputs,
+            seed: 0xD5AB_FD06_310F_184C
+        ) {
+            mismatches.check(
+                H.minimum(H.repeating(value), b, where: mask, otherwise: otherwise),
+                H(
+                    raw: HighwayReference.minimumWhereOtherwiseU64(
+                        otherwise.raw,
+                        mask.raw,
+                        H.repeating(value).raw,
+                        b.raw
+                    )
+                ),
+                "otherwise: \(describe(otherwise)), mask: \(describe(mask)), b: \(describe(b))"
+            )
+        }
+        mismatches.record()
+    }
+
     @Test func minimumWhereOtherwiseConstantSplat0() {
         checkMinimumWhereOtherwiseConstantOtherwise(0)
+        checkMinimumWhereOtherwiseConstantA(0)
     }
 
     @Test func minimumWhereOtherwiseConstantSplat1() {
         checkMinimumWhereOtherwiseConstantOtherwise(1)
+        checkMinimumWhereOtherwiseConstantA(1)
     }
 
     @Test func minimumWhereOtherwiseConstantSplat15() {
         checkMinimumWhereOtherwiseConstantOtherwise(15)
+        checkMinimumWhereOtherwiseConstantA(15)
     }
 
     @Test func minimumWhereOtherwiseConstantSplat16() {
         checkMinimumWhereOtherwiseConstantOtherwise(16)
+        checkMinimumWhereOtherwiseConstantA(16)
     }
 
     @Test func minimumWhereOtherwiseConstantSplat26() {
         checkMinimumWhereOtherwiseConstantOtherwise(26)
+        checkMinimumWhereOtherwiseConstantA(26)
     }
 
     @Test func minimumWhereOtherwiseConstantSplat127() {
         checkMinimumWhereOtherwiseConstantOtherwise(127)
+        checkMinimumWhereOtherwiseConstantA(127)
     }
 
     @Test func minimumWhereOtherwiseConstantSplat128() {
         checkMinimumWhereOtherwiseConstantOtherwise(128)
+        checkMinimumWhereOtherwiseConstantA(128)
     }
 
     @Test func minimumWhereOtherwiseConstantSplat255() {
         checkMinimumWhereOtherwiseConstantOtherwise(255)
+        checkMinimumWhereOtherwiseConstantA(255)
     }
 
     @Test func minimumWhereOtherwiseConstantSplat256() {
         checkMinimumWhereOtherwiseConstantOtherwise(256)
+        checkMinimumWhereOtherwiseConstantA(256)
     }
 
     @Test func minimumWhereOtherwiseConstantSplat257() {
         checkMinimumWhereOtherwiseConstantOtherwise(257)
+        checkMinimumWhereOtherwiseConstantA(257)
     }
 
     @Test func minimumWhereOtherwiseConstantSplat65280() {
         checkMinimumWhereOtherwiseConstantOtherwise(65280)
+        checkMinimumWhereOtherwiseConstantA(65280)
     }
 
     @Test func minimumWhereOtherwiseConstantSplat65281() {
         checkMinimumWhereOtherwiseConstantOtherwise(65281)
+        checkMinimumWhereOtherwiseConstantA(65281)
     }
 
     @Test func minimumWhereOtherwiseConstantSplatMax() {
         checkMinimumWhereOtherwiseConstantOtherwise(Lane.max)
+        checkMinimumWhereOtherwiseConstantA(Lane.max)
     }
 
     @inline(__always)
@@ -116,56 +162,102 @@ extension SIMDUInt64ConstantTests {
         mismatches.record()
     }
 
+    @inline(__always)
+    private func checkMaximumWhereOtherwiseConstantA(_ value: Lane) {
+        let mismatches = Mismatches("maximumWhereOtherwise with a repeating \(hex(value))")
+        let otherwiseInputs = Inputs.vectors(H.self, seed: 0x6445_C3CF_EEED_46F6)
+        let maskInputs = Inputs.masks(H.Mask.self, seed: 0x6445_C4CF_EEED_48A9)
+        let bInputs = Inputs.vectors(H.self, seed: 0x6445_C2CF_EEED_4543)
+        mismatches.check(
+            H.repeating(value),
+            H(raw: HighwayReference.repeatingU64(value)),
+            "repeating"
+        )
+        for (otherwise, mask, b) in mixedTriples(
+            otherwiseInputs,
+            maskInputs,
+            bInputs,
+            seed: 0xA6E3_122B_DFC6_7A72
+        ) {
+            mismatches.check(
+                H.maximum(H.repeating(value), b, where: mask, otherwise: otherwise),
+                H(
+                    raw: HighwayReference.maximumWhereOtherwiseU64(
+                        otherwise.raw,
+                        mask.raw,
+                        H.repeating(value).raw,
+                        b.raw
+                    )
+                ),
+                "otherwise: \(describe(otherwise)), mask: \(describe(mask)), b: \(describe(b))"
+            )
+        }
+        mismatches.record()
+    }
+
     @Test func maximumWhereOtherwiseConstantSplat0() {
         checkMaximumWhereOtherwiseConstantOtherwise(0)
+        checkMaximumWhereOtherwiseConstantA(0)
     }
 
     @Test func maximumWhereOtherwiseConstantSplat1() {
         checkMaximumWhereOtherwiseConstantOtherwise(1)
+        checkMaximumWhereOtherwiseConstantA(1)
     }
 
     @Test func maximumWhereOtherwiseConstantSplat15() {
         checkMaximumWhereOtherwiseConstantOtherwise(15)
+        checkMaximumWhereOtherwiseConstantA(15)
     }
 
     @Test func maximumWhereOtherwiseConstantSplat16() {
         checkMaximumWhereOtherwiseConstantOtherwise(16)
+        checkMaximumWhereOtherwiseConstantA(16)
     }
 
     @Test func maximumWhereOtherwiseConstantSplat26() {
         checkMaximumWhereOtherwiseConstantOtherwise(26)
+        checkMaximumWhereOtherwiseConstantA(26)
     }
 
     @Test func maximumWhereOtherwiseConstantSplat127() {
         checkMaximumWhereOtherwiseConstantOtherwise(127)
+        checkMaximumWhereOtherwiseConstantA(127)
     }
 
     @Test func maximumWhereOtherwiseConstantSplat128() {
         checkMaximumWhereOtherwiseConstantOtherwise(128)
+        checkMaximumWhereOtherwiseConstantA(128)
     }
 
     @Test func maximumWhereOtherwiseConstantSplat255() {
         checkMaximumWhereOtherwiseConstantOtherwise(255)
+        checkMaximumWhereOtherwiseConstantA(255)
     }
 
     @Test func maximumWhereOtherwiseConstantSplat256() {
         checkMaximumWhereOtherwiseConstantOtherwise(256)
+        checkMaximumWhereOtherwiseConstantA(256)
     }
 
     @Test func maximumWhereOtherwiseConstantSplat257() {
         checkMaximumWhereOtherwiseConstantOtherwise(257)
+        checkMaximumWhereOtherwiseConstantA(257)
     }
 
     @Test func maximumWhereOtherwiseConstantSplat65280() {
         checkMaximumWhereOtherwiseConstantOtherwise(65280)
+        checkMaximumWhereOtherwiseConstantA(65280)
     }
 
     @Test func maximumWhereOtherwiseConstantSplat65281() {
         checkMaximumWhereOtherwiseConstantOtherwise(65281)
+        checkMaximumWhereOtherwiseConstantA(65281)
     }
 
     @Test func maximumWhereOtherwiseConstantSplatMax() {
         checkMaximumWhereOtherwiseConstantOtherwise(Lane.max)
+        checkMaximumWhereOtherwiseConstantA(Lane.max)
     }
 
     @inline(__always)

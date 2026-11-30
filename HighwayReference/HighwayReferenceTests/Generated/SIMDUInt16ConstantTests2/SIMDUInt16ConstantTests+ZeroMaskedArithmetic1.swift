@@ -5,16 +5,16 @@ import HighwayReferenceTestSupport
 import Testing
 import Vectorization
 
-extension SIMDInt16ConstantTests {
+extension SIMDUInt16ConstantTests {
     @inline(__always)
     private func checkMaximumWhereConstantMask(_ mask: H.Mask) {
         let mismatches = Mismatches("maximumWhere with mask \(describe(mask))")
-        let aInputs = Inputs.vectors(H.self, seed: 0x3841_0CA9_1F41_328D)
-        let bInputs = Inputs.vectors(H.self, seed: 0x3841_09A9_1F41_2D74)
+        let aInputs = Inputs.vectors(H.self, seed: 0xE8D8_2027_EA1F_FF01)
+        let bInputs = Inputs.vectors(H.self, seed: 0xE8D8_1D27_EA1F_F9E8)
         for (a, b) in everyPair(aInputs, bInputs) {
             mismatches.check(
                 H.maximum(a, b, where: mask),
-                H(raw: HighwayReference.maximumWhereI16(mask.raw, a.raw, b.raw)),
+                H(raw: HighwayReference.maximumWhereU16(mask.raw, a.raw, b.raw)),
                 "a: \(describe(a)), b: \(describe(b))"
             )
         }
@@ -72,17 +72,17 @@ extension SIMDInt16ConstantTests {
     @inline(__always)
     private func checkMaximumWhereConstantA(_ value: Lane) {
         let mismatches = Mismatches("maximumWhere with a repeating \(hex(value))")
-        let maskInputs = Inputs.masks(H.Mask.self, seed: 0x4E5D_0987_4E0F_8D2F)
-        let bInputs = Inputs.vectors(H.self, seed: 0x4E5D_0B87_4E0F_9095)
+        let maskInputs = Inputs.masks(H.Mask.self, seed: 0x5AD4_37CD_3C0C_B943)
+        let bInputs = Inputs.vectors(H.self, seed: 0x5AD4_39CD_3C0C_BCA9)
         mismatches.check(
             H.repeating(value),
-            H(raw: HighwayReference.repeatingI16(value)),
+            H(raw: HighwayReference.repeatingU16(value)),
             "repeating"
         )
         for (mask, b) in everyPair(maskInputs, bInputs) {
             mismatches.check(
                 H.maximum(H.repeating(value), b, where: mask),
-                H(raw: HighwayReference.maximumWhereI16(mask.raw, H.repeating(value).raw, b.raw)),
+                H(raw: HighwayReference.maximumWhereU16(mask.raw, H.repeating(value).raw, b.raw)),
                 "mask: \(describe(mask)), b: \(describe(b))"
             )
         }
@@ -92,17 +92,17 @@ extension SIMDInt16ConstantTests {
     @inline(__always)
     private func checkMaximumWhereConstantB(_ value: Lane) {
         let mismatches = Mismatches("maximumWhere with b repeating \(hex(value))")
-        let maskInputs = Inputs.masks(H.Mask.self, seed: 0x6962_8E87_5DA8_BFAE)
-        let aInputs = Inputs.vectors(H.self, seed: 0x6962_8F87_5DA8_C161)
+        let maskInputs = Inputs.masks(H.Mask.self, seed: 0x73B9_BCCD_49D7_8562)
+        let aInputs = Inputs.vectors(H.self, seed: 0x73B9_BDCD_49D7_8715)
         mismatches.check(
             H.repeating(value),
-            H(raw: HighwayReference.repeatingI16(value)),
+            H(raw: HighwayReference.repeatingU16(value)),
             "repeating"
         )
         for (mask, a) in everyPair(maskInputs, aInputs) {
             mismatches.check(
                 H.maximum(a, H.repeating(value), where: mask),
-                H(raw: HighwayReference.maximumWhereI16(mask.raw, a.raw, H.repeating(value).raw)),
+                H(raw: HighwayReference.maximumWhereU16(mask.raw, a.raw, H.repeating(value).raw)),
                 "mask: \(describe(mask)), a: \(describe(a))"
             )
         }
@@ -159,29 +159,14 @@ extension SIMDInt16ConstantTests {
         checkMaximumWhereConstantB(257)
     }
 
-    @Test func maximumWhereConstantSplatMinus1() {
-        checkMaximumWhereConstantA(-1)
-        checkMaximumWhereConstantB(-1)
+    @Test func maximumWhereConstantSplat65280() {
+        checkMaximumWhereConstantA(65280)
+        checkMaximumWhereConstantB(65280)
     }
 
-    @Test func maximumWhereConstantSplatMinus16() {
-        checkMaximumWhereConstantA(-16)
-        checkMaximumWhereConstantB(-16)
-    }
-
-    @Test func maximumWhereConstantSplatMinus17() {
-        checkMaximumWhereConstantA(-17)
-        checkMaximumWhereConstantB(-17)
-    }
-
-    @Test func maximumWhereConstantSplatMinus128() {
-        checkMaximumWhereConstantA(-128)
-        checkMaximumWhereConstantB(-128)
-    }
-
-    @Test func maximumWhereConstantSplatMinus129() {
-        checkMaximumWhereConstantA(-129)
-        checkMaximumWhereConstantB(-129)
+    @Test func maximumWhereConstantSplat65281() {
+        checkMaximumWhereConstantA(65281)
+        checkMaximumWhereConstantB(65281)
     }
 
     @Test func maximumWhereConstantSplatMax() {
@@ -189,19 +174,14 @@ extension SIMDInt16ConstantTests {
         checkMaximumWhereConstantB(Lane.max)
     }
 
-    @Test func maximumWhereConstantSplatMin() {
-        checkMaximumWhereConstantA(Lane.min)
-        checkMaximumWhereConstantB(Lane.min)
-    }
-
     @inline(__always)
     private func checkMaximumWhereConstantBAlternating(_ even: Lane, _ odd: Lane) {
         let mismatches = Mismatches("maximumWhere with b alternating \(hex(even)), \(hex(odd))")
-        let maskInputs = Inputs.masks(H.Mask.self, seed: 0xA900_9218_A7EE_A475)
-        let aInputs = Inputs.vectors(H.self, seed: 0xA900_9118_A7EE_A2C2)
+        let maskInputs = Inputs.masks(H.Mask.self, seed: 0x550E_4ED6_A5CD_AE79)
+        let aInputs = Inputs.vectors(H.self, seed: 0x550E_4DD6_A5CD_ACC6)
         mismatches.check(
             H.repeatingBlock(even, odd, even, odd, even, odd, even, odd),
-            H(raw: HighwayReference.repeatingBlockI16(even, odd, even, odd, even, odd, even, odd)),
+            H(raw: HighwayReference.repeatingBlockU16(even, odd, even, odd, even, odd, even, odd)),
             "repeatingBlock"
         )
         for (mask, a) in everyPair(maskInputs, aInputs) {
@@ -212,7 +192,7 @@ extension SIMDInt16ConstantTests {
                     where: mask
                 ),
                 H(
-                    raw: HighwayReference.maximumWhereI16(
+                    raw: HighwayReference.maximumWhereU16(
                         mask.raw,
                         a.raw,
                         H.repeatingBlock(even, odd, even, odd, even, odd, even, odd).raw
@@ -239,12 +219,12 @@ extension SIMDInt16ConstantTests {
     @inline(__always)
     private func checkAddingWhereConstantMask(_ mask: H.Mask) {
         let mismatches = Mismatches("addingWhere with mask \(describe(mask))")
-        let aInputs = Inputs.vectors(H.self, seed: 0x6813_DCC2_6799_84C4)
-        let bInputs = Inputs.vectors(H.self, seed: 0x6813_DFC2_6799_89DD)
+        let aInputs = Inputs.vectors(H.self, seed: 0x2F48_2295_1474_9550)
+        let bInputs = Inputs.vectors(H.self, seed: 0x2F48_2595_1474_9A69)
         for (a, b) in everyPair(aInputs, bInputs) {
             mismatches.check(
                 H.adding(a, b, where: mask),
-                H(raw: HighwayReference.addingWhereI16(mask.raw, a.raw, b.raw)),
+                H(raw: HighwayReference.addingWhereU16(mask.raw, a.raw, b.raw)),
                 "a: \(describe(a)), b: \(describe(b))"
             )
         }
@@ -302,17 +282,17 @@ extension SIMDInt16ConstantTests {
     @inline(__always)
     private func checkAddingWhereConstantA(_ value: Lane) {
         let mismatches = Mismatches("addingWhere with a repeating \(hex(value))")
-        let maskInputs = Inputs.masks(H.Mask.self, seed: 0x432E_BAE0_D355_70B4)
-        let bInputs = Inputs.vectors(H.self, seed: 0x432E_BCE0_D355_741A)
+        let maskInputs = Inputs.masks(H.Mask.self, seed: 0xEBF5_ADF1_B5DD_09C0)
+        let bInputs = Inputs.vectors(H.self, seed: 0xEBF5_AFF1_B5DD_0D26)
         mismatches.check(
             H.repeating(value),
-            H(raw: HighwayReference.repeatingI16(value)),
+            H(raw: HighwayReference.repeatingU16(value)),
             "repeating"
         )
         for (mask, b) in everyPair(maskInputs, bInputs) {
             mismatches.check(
                 H.adding(H.repeating(value), b, where: mask),
-                H(raw: HighwayReference.addingWhereI16(mask.raw, H.repeating(value).raw, b.raw)),
+                H(raw: HighwayReference.addingWhereU16(mask.raw, H.repeating(value).raw, b.raw)),
                 "mask: \(describe(mask)), b: \(describe(b))"
             )
         }
@@ -322,17 +302,17 @@ extension SIMDInt16ConstantTests {
     @inline(__always)
     private func checkAddingWhereConstantB(_ value: Lane) {
         let mismatches = Mismatches("addingWhere with b repeating \(hex(value))")
-        let maskInputs = Inputs.masks(H.Mask.self, seed: 0x4C9D_51E0_D8E4_E6A9)
-        let aInputs = Inputs.vectors(H.self, seed: 0x4C9D_50E0_D8E4_E4F6)
+        let maskInputs = Inputs.masks(H.Mask.self, seed: 0xF4F7_E4F1_BB10_BDB5)
+        let aInputs = Inputs.vectors(H.self, seed: 0xF4F7_E3F1_BB10_BC02)
         mismatches.check(
             H.repeating(value),
-            H(raw: HighwayReference.repeatingI16(value)),
+            H(raw: HighwayReference.repeatingU16(value)),
             "repeating"
         )
         for (mask, a) in everyPair(maskInputs, aInputs) {
             mismatches.check(
                 H.adding(a, H.repeating(value), where: mask),
-                H(raw: HighwayReference.addingWhereI16(mask.raw, a.raw, H.repeating(value).raw)),
+                H(raw: HighwayReference.addingWhereU16(mask.raw, a.raw, H.repeating(value).raw)),
                 "mask: \(describe(mask)), a: \(describe(a))"
             )
         }
@@ -389,29 +369,14 @@ extension SIMDInt16ConstantTests {
         checkAddingWhereConstantB(257)
     }
 
-    @Test func addingWhereConstantSplatMinus1() {
-        checkAddingWhereConstantA(-1)
-        checkAddingWhereConstantB(-1)
+    @Test func addingWhereConstantSplat65280() {
+        checkAddingWhereConstantA(65280)
+        checkAddingWhereConstantB(65280)
     }
 
-    @Test func addingWhereConstantSplatMinus16() {
-        checkAddingWhereConstantA(-16)
-        checkAddingWhereConstantB(-16)
-    }
-
-    @Test func addingWhereConstantSplatMinus17() {
-        checkAddingWhereConstantA(-17)
-        checkAddingWhereConstantB(-17)
-    }
-
-    @Test func addingWhereConstantSplatMinus128() {
-        checkAddingWhereConstantA(-128)
-        checkAddingWhereConstantB(-128)
-    }
-
-    @Test func addingWhereConstantSplatMinus129() {
-        checkAddingWhereConstantA(-129)
-        checkAddingWhereConstantB(-129)
+    @Test func addingWhereConstantSplat65281() {
+        checkAddingWhereConstantA(65281)
+        checkAddingWhereConstantB(65281)
     }
 
     @Test func addingWhereConstantSplatMax() {
@@ -419,19 +384,14 @@ extension SIMDInt16ConstantTests {
         checkAddingWhereConstantB(Lane.max)
     }
 
-    @Test func addingWhereConstantSplatMin() {
-        checkAddingWhereConstantA(Lane.min)
-        checkAddingWhereConstantB(Lane.min)
-    }
-
     @inline(__always)
     private func checkAddingWhereConstantBAlternating(_ even: Lane, _ odd: Lane) {
         let mismatches = Mismatches("addingWhere with b alternating \(hex(even)), \(hex(odd))")
-        let maskInputs = Inputs.masks(H.Mask.self, seed: 0x48EA_EA98_B65B_B54C)
-        let aInputs = Inputs.vectors(H.self, seed: 0x48EA_EB98_B65B_B6FF)
+        let maskInputs = Inputs.masks(H.Mask.self, seed: 0xDFF0_3F46_56D5_D898)
+        let aInputs = Inputs.vectors(H.self, seed: 0xDFF0_4046_56D5_DA4B)
         mismatches.check(
             H.repeatingBlock(even, odd, even, odd, even, odd, even, odd),
-            H(raw: HighwayReference.repeatingBlockI16(even, odd, even, odd, even, odd, even, odd)),
+            H(raw: HighwayReference.repeatingBlockU16(even, odd, even, odd, even, odd, even, odd)),
             "repeatingBlock"
         )
         for (mask, a) in everyPair(maskInputs, aInputs) {
@@ -442,7 +402,7 @@ extension SIMDInt16ConstantTests {
                     where: mask
                 ),
                 H(
-                    raw: HighwayReference.addingWhereI16(
+                    raw: HighwayReference.addingWhereU16(
                         mask.raw,
                         a.raw,
                         H.repeatingBlock(even, odd, even, odd, even, odd, even, odd).raw
@@ -469,12 +429,12 @@ extension SIMDInt16ConstantTests {
     @inline(__always)
     private func checkSubtractingWhereConstantMask(_ mask: H.Mask) {
         let mismatches = Mismatches("subtractingWhere with mask \(describe(mask))")
-        let aInputs = Inputs.vectors(H.self, seed: 0xDC07_2B5C_A8BD_0B07)
-        let bInputs = Inputs.vectors(H.self, seed: 0xDC07_2C5C_A8BD_0CBA)
+        let aInputs = Inputs.vectors(H.self, seed: 0x6B38_B300_0EC2_0BD3)
+        let bInputs = Inputs.vectors(H.self, seed: 0x6B38_B400_0EC2_0D86)
         for (a, b) in everyPair(aInputs, bInputs) {
             mismatches.check(
                 H.subtracting(a, b, where: mask),
-                H(raw: HighwayReference.subtractingWhereI16(mask.raw, a.raw, b.raw)),
+                H(raw: HighwayReference.subtractingWhereU16(mask.raw, a.raw, b.raw)),
                 "a: \(describe(a)), b: \(describe(b))"
             )
         }
@@ -532,18 +492,18 @@ extension SIMDInt16ConstantTests {
     @inline(__always)
     private func checkSubtractingWhereConstantA(_ value: Lane) {
         let mismatches = Mismatches("subtractingWhere with a repeating \(hex(value))")
-        let maskInputs = Inputs.masks(H.Mask.self, seed: 0x79D5_DE4F_5939_D7DD)
-        let bInputs = Inputs.vectors(H.self, seed: 0x79D5_DC4F_5939_D477)
+        let maskInputs = Inputs.masks(H.Mask.self, seed: 0x7311_F364_DE57_08C9)
+        let bInputs = Inputs.vectors(H.self, seed: 0x7311_F164_DE57_0563)
         mismatches.check(
             H.repeating(value),
-            H(raw: HighwayReference.repeatingI16(value)),
+            H(raw: HighwayReference.repeatingU16(value)),
             "repeating"
         )
         for (mask, b) in everyPair(maskInputs, bInputs) {
             mismatches.check(
                 H.subtracting(H.repeating(value), b, where: mask),
                 H(
-                    raw: HighwayReference.subtractingWhereI16(
+                    raw: HighwayReference.subtractingWhereU16(
                         mask.raw,
                         H.repeating(value).raw,
                         b.raw
@@ -558,18 +518,18 @@ extension SIMDInt16ConstantTests {
     @inline(__always)
     private func checkSubtractingWhereConstantB(_ value: Lane) {
         let mismatches = Mismatches("subtractingWhere with b repeating \(hex(value))")
-        let maskInputs = Inputs.masks(H.Mask.self, seed: 0x7140_A74F_5462_F5C8)
-        let aInputs = Inputs.vectors(H.self, seed: 0x7140_A84F_5462_F77B)
+        let maskInputs = Inputs.masks(H.Mask.self, seed: 0x6B56_5C64_DA39_2754)
+        let aInputs = Inputs.vectors(H.self, seed: 0x6B56_5D64_DA39_2907)
         mismatches.check(
             H.repeating(value),
-            H(raw: HighwayReference.repeatingI16(value)),
+            H(raw: HighwayReference.repeatingU16(value)),
             "repeating"
         )
         for (mask, a) in everyPair(maskInputs, aInputs) {
             mismatches.check(
                 H.subtracting(a, H.repeating(value), where: mask),
                 H(
-                    raw: HighwayReference.subtractingWhereI16(
+                    raw: HighwayReference.subtractingWhereU16(
                         mask.raw,
                         a.raw,
                         H.repeating(value).raw
@@ -631,29 +591,14 @@ extension SIMDInt16ConstantTests {
         checkSubtractingWhereConstantB(257)
     }
 
-    @Test func subtractingWhereConstantSplatMinus1() {
-        checkSubtractingWhereConstantA(-1)
-        checkSubtractingWhereConstantB(-1)
+    @Test func subtractingWhereConstantSplat65280() {
+        checkSubtractingWhereConstantA(65280)
+        checkSubtractingWhereConstantB(65280)
     }
 
-    @Test func subtractingWhereConstantSplatMinus16() {
-        checkSubtractingWhereConstantA(-16)
-        checkSubtractingWhereConstantB(-16)
-    }
-
-    @Test func subtractingWhereConstantSplatMinus17() {
-        checkSubtractingWhereConstantA(-17)
-        checkSubtractingWhereConstantB(-17)
-    }
-
-    @Test func subtractingWhereConstantSplatMinus128() {
-        checkSubtractingWhereConstantA(-128)
-        checkSubtractingWhereConstantB(-128)
-    }
-
-    @Test func subtractingWhereConstantSplatMinus129() {
-        checkSubtractingWhereConstantA(-129)
-        checkSubtractingWhereConstantB(-129)
+    @Test func subtractingWhereConstantSplat65281() {
+        checkSubtractingWhereConstantA(65281)
+        checkSubtractingWhereConstantB(65281)
     }
 
     @Test func subtractingWhereConstantSplatMax() {
@@ -661,19 +606,14 @@ extension SIMDInt16ConstantTests {
         checkSubtractingWhereConstantB(Lane.max)
     }
 
-    @Test func subtractingWhereConstantSplatMin() {
-        checkSubtractingWhereConstantA(Lane.min)
-        checkSubtractingWhereConstantB(Lane.min)
-    }
-
     @inline(__always)
     private func checkSubtractingWhereConstantBAlternating(_ even: Lane, _ odd: Lane) {
         let mismatches = Mismatches("subtractingWhere with b alternating \(hex(even)), \(hex(odd))")
-        let maskInputs = Inputs.masks(H.Mask.self, seed: 0xF9E5_FF4D_D704_CF73)
-        let aInputs = Inputs.vectors(H.self, seed: 0xF9E5_FE4D_D704_CDC0)
+        let maskInputs = Inputs.masks(H.Mask.self, seed: 0xFBB9_E528_BD99_2AFF)
+        let aInputs = Inputs.vectors(H.self, seed: 0xFBB9_E428_BD99_294C)
         mismatches.check(
             H.repeatingBlock(even, odd, even, odd, even, odd, even, odd),
-            H(raw: HighwayReference.repeatingBlockI16(even, odd, even, odd, even, odd, even, odd)),
+            H(raw: HighwayReference.repeatingBlockU16(even, odd, even, odd, even, odd, even, odd)),
             "repeatingBlock"
         )
         for (mask, a) in everyPair(maskInputs, aInputs) {
@@ -684,7 +624,7 @@ extension SIMDInt16ConstantTests {
                     where: mask
                 ),
                 H(
-                    raw: HighwayReference.subtractingWhereI16(
+                    raw: HighwayReference.subtractingWhereU16(
                         mask.raw,
                         a.raw,
                         H.repeatingBlock(even, odd, even, odd, even, odd, even, odd).raw
@@ -711,12 +651,12 @@ extension SIMDInt16ConstantTests {
     @inline(__always)
     private func checkMultiplyingWhereConstantMask(_ mask: H.Mask) {
         let mismatches = Mismatches("multiplyingWhere with mask \(describe(mask))")
-        let aInputs = Inputs.vectors(H.self, seed: 0x5D65_A8BA_6B54_188B)
-        let bInputs = Inputs.vectors(H.self, seed: 0x5D65_A9BA_6B54_1A3E)
+        let aInputs = Inputs.vectors(H.self, seed: 0x29D0_E9B2_BAEC_DA67)
+        let bInputs = Inputs.vectors(H.self, seed: 0x29D0_EAB2_BAEC_DC1A)
         for (a, b) in everyPair(aInputs, bInputs) {
             mismatches.check(
                 H.multiplying(a, b, where: mask),
-                H(raw: HighwayReference.multiplyingWhereI16(mask.raw, a.raw, b.raw)),
+                H(raw: HighwayReference.multiplyingWhereU16(mask.raw, a.raw, b.raw)),
                 "a: \(describe(a)), b: \(describe(b))"
             )
         }
@@ -774,18 +714,18 @@ extension SIMDInt16ConstantTests {
     @inline(__always)
     private func checkMultiplyingWhereConstantA(_ value: Lane) {
         let mismatches = Mismatches("multiplyingWhere with a repeating \(hex(value))")
-        let maskInputs = Inputs.masks(H.Mask.self, seed: 0x72A3_0766_AF0C_0471)
-        let bInputs = Inputs.vectors(H.self, seed: 0x72A3_0566_AF0C_010B)
+        let maskInputs = Inputs.masks(H.Mask.self, seed: 0xF687_DF4F_599A_703D)
+        let bInputs = Inputs.vectors(H.self, seed: 0xF687_DD4F_599A_6CD7)
         mismatches.check(
             H.repeating(value),
-            H(raw: HighwayReference.repeatingI16(value)),
+            H(raw: HighwayReference.repeatingU16(value)),
             "repeating"
         )
         for (mask, b) in everyPair(maskInputs, bInputs) {
             mismatches.check(
                 H.multiplying(H.repeating(value), b, where: mask),
                 H(
-                    raw: HighwayReference.multiplyingWhereI16(
+                    raw: HighwayReference.multiplyingWhereU16(
                         mask.raw,
                         H.repeating(value).raw,
                         b.raw
@@ -800,18 +740,18 @@ extension SIMDInt16ConstantTests {
     @inline(__always)
     private func checkMultiplyingWhereConstantB(_ value: Lane) {
         let mismatches = Mismatches("multiplyingWhere with b repeating \(hex(value))")
-        let maskInputs = Inputs.masks(H.Mask.self, seed: 0x6AE7_D066_AAEE_C61C)
-        let aInputs = Inputs.vectors(H.self, seed: 0x6AE7_D166_AAEE_C7CF)
+        let maskInputs = Inputs.masks(H.Mask.self, seed: 0xEDF3_284F_54C4_67A8)
+        let aInputs = Inputs.vectors(H.self, seed: 0xEDF3_294F_54C4_695B)
         mismatches.check(
             H.repeating(value),
-            H(raw: HighwayReference.repeatingI16(value)),
+            H(raw: HighwayReference.repeatingU16(value)),
             "repeating"
         )
         for (mask, a) in everyPair(maskInputs, aInputs) {
             mismatches.check(
                 H.multiplying(a, H.repeating(value), where: mask),
                 H(
-                    raw: HighwayReference.multiplyingWhereI16(
+                    raw: HighwayReference.multiplyingWhereU16(
                         mask.raw,
                         a.raw,
                         H.repeating(value).raw
@@ -873,29 +813,14 @@ extension SIMDInt16ConstantTests {
         checkMultiplyingWhereConstantB(257)
     }
 
-    @Test func multiplyingWhereConstantSplatMinus1() {
-        checkMultiplyingWhereConstantA(-1)
-        checkMultiplyingWhereConstantB(-1)
+    @Test func multiplyingWhereConstantSplat65280() {
+        checkMultiplyingWhereConstantA(65280)
+        checkMultiplyingWhereConstantB(65280)
     }
 
-    @Test func multiplyingWhereConstantSplatMinus16() {
-        checkMultiplyingWhereConstantA(-16)
-        checkMultiplyingWhereConstantB(-16)
-    }
-
-    @Test func multiplyingWhereConstantSplatMinus17() {
-        checkMultiplyingWhereConstantA(-17)
-        checkMultiplyingWhereConstantB(-17)
-    }
-
-    @Test func multiplyingWhereConstantSplatMinus128() {
-        checkMultiplyingWhereConstantA(-128)
-        checkMultiplyingWhereConstantB(-128)
-    }
-
-    @Test func multiplyingWhereConstantSplatMinus129() {
-        checkMultiplyingWhereConstantA(-129)
-        checkMultiplyingWhereConstantB(-129)
+    @Test func multiplyingWhereConstantSplat65281() {
+        checkMultiplyingWhereConstantA(65281)
+        checkMultiplyingWhereConstantB(65281)
     }
 
     @Test func multiplyingWhereConstantSplatMax() {
@@ -903,19 +828,14 @@ extension SIMDInt16ConstantTests {
         checkMultiplyingWhereConstantB(Lane.max)
     }
 
-    @Test func multiplyingWhereConstantSplatMin() {
-        checkMultiplyingWhereConstantA(Lane.min)
-        checkMultiplyingWhereConstantB(Lane.min)
-    }
-
     @inline(__always)
     private func checkMultiplyingWhereConstantAAlternating(_ even: Lane, _ odd: Lane) {
         let mismatches = Mismatches("multiplyingWhere with a alternating \(hex(even)), \(hex(odd))")
-        let maskInputs = Inputs.masks(H.Mask.self, seed: 0x599F_593E_0C0E_74A4)
-        let bInputs = Inputs.vectors(H.self, seed: 0x599F_5B3E_0C0E_780A)
+        let maskInputs = Inputs.masks(H.Mask.self, seed: 0x86AA_4B73_3B9C_F410)
+        let bInputs = Inputs.vectors(H.self, seed: 0x86AA_4D73_3B9C_F776)
         mismatches.check(
             H.repeatingBlock(even, odd, even, odd, even, odd, even, odd),
-            H(raw: HighwayReference.repeatingBlockI16(even, odd, even, odd, even, odd, even, odd)),
+            H(raw: HighwayReference.repeatingBlockU16(even, odd, even, odd, even, odd, even, odd)),
             "repeatingBlock"
         )
         for (mask, b) in everyPair(maskInputs, bInputs) {
@@ -926,7 +846,7 @@ extension SIMDInt16ConstantTests {
                     where: mask
                 ),
                 H(
-                    raw: HighwayReference.multiplyingWhereI16(
+                    raw: HighwayReference.multiplyingWhereU16(
                         mask.raw,
                         H.repeatingBlock(even, odd, even, odd, even, odd, even, odd).raw,
                         b.raw
@@ -953,11 +873,11 @@ extension SIMDInt16ConstantTests {
     @inline(__always)
     private func checkMultiplyingWhereConstantBAlternating(_ even: Lane, _ odd: Lane) {
         let mismatches = Mismatches("multiplyingWhere with b alternating \(hex(even)), \(hex(odd))")
-        let maskInputs = Inputs.masks(H.Mask.self, seed: 0x0CD9_5C86_B834_0AB7)
-        let aInputs = Inputs.vectors(H.self, seed: 0x0CD9_5B86_B834_0904)
+        let maskInputs = Inputs.masks(H.Mask.self, seed: 0x66A6_57BE_E27D_FE13)
+        let aInputs = Inputs.vectors(H.self, seed: 0x66A6_56BE_E27D_FC60)
         mismatches.check(
             H.repeatingBlock(even, odd, even, odd, even, odd, even, odd),
-            H(raw: HighwayReference.repeatingBlockI16(even, odd, even, odd, even, odd, even, odd)),
+            H(raw: HighwayReference.repeatingBlockU16(even, odd, even, odd, even, odd, even, odd)),
             "repeatingBlock"
         )
         for (mask, a) in everyPair(maskInputs, aInputs) {
@@ -968,7 +888,7 @@ extension SIMDInt16ConstantTests {
                     where: mask
                 ),
                 H(
-                    raw: HighwayReference.multiplyingWhereI16(
+                    raw: HighwayReference.multiplyingWhereU16(
                         mask.raw,
                         a.raw,
                         H.repeatingBlock(even, odd, even, odd, even, odd, even, odd).raw
@@ -993,15 +913,463 @@ extension SIMDInt16ConstantTests {
     }
 
     @inline(__always)
+    private func checkSaturatingAddingWhereConstantMask(_ mask: H.Mask) {
+        let mismatches = Mismatches("saturatingAddingWhere with mask \(describe(mask))")
+        let aInputs = Inputs.vectors(H.self, seed: 0x2721_0A5F_E901_C10E)
+        let bInputs = Inputs.vectors(H.self, seed: 0x2721_095F_E901_BF5B)
+        for (a, b) in everyPair(aInputs, bInputs) {
+            mismatches.check(
+                H.saturatingAdding(a, b, where: mask),
+                H(raw: HighwayReference.saturatingAddingWhereU16(mask.raw, a.raw, b.raw)),
+                "a: \(describe(a)), b: \(describe(b))"
+            )
+        }
+        mismatches.record()
+    }
+
+    @Test func saturatingAddingWhereConstantMaskAllFalse() {
+        checkSaturatingAddingWhereConstantMask(H.Mask(H.Mask.SIMDType(repeating: false)))
+    }
+
+    @Test func saturatingAddingWhereConstantMaskAllTrue() {
+        checkSaturatingAddingWhereConstantMask(H.Mask(H.Mask.SIMDType(repeating: true)))
+    }
+
+    @Test func saturatingAddingWhereConstantMaskOnlyFirst() {
+        checkSaturatingAddingWhereConstantMask(
+            {
+                var simd = H.Mask.SIMDType(repeating: false)
+                simd[0] = true
+                return H.Mask(simd)
+            }()
+        )
+    }
+
+    @Test func saturatingAddingWhereConstantMaskOnlyLast() {
+        checkSaturatingAddingWhereConstantMask(
+            {
+                var simd = H.Mask.SIMDType(repeating: false)
+                simd[H.laneCount - 1] = true
+                return H.Mask(simd)
+            }()
+        )
+    }
+
+    @Test func saturatingAddingWhereConstantMaskAllButFirst() {
+        checkSaturatingAddingWhereConstantMask(
+            {
+                var simd = H.Mask.SIMDType(repeating: true)
+                simd[0] = false
+                return H.Mask(simd)
+            }()
+        )
+    }
+
+    @Test func saturatingAddingWhereConstantMaskAllButLast() {
+        checkSaturatingAddingWhereConstantMask(
+            {
+                var simd = H.Mask.SIMDType(repeating: true)
+                simd[H.laneCount - 1] = false
+                return H.Mask(simd)
+            }()
+        )
+    }
+
+    @inline(__always)
+    private func checkSaturatingAddingWhereConstantA(_ value: Lane) {
+        let mismatches = Mismatches("saturatingAddingWhere with a repeating \(hex(value))")
+        let maskInputs = Inputs.masks(H.Mask.self, seed: 0x125C_9DD9_46AC_09DA)
+        let bInputs = Inputs.vectors(H.self, seed: 0x125C_9BD9_46AC_0674)
+        mismatches.check(
+            H.repeating(value),
+            H(raw: HighwayReference.repeatingU16(value)),
+            "repeating"
+        )
+        for (mask, b) in everyPair(maskInputs, bInputs) {
+            mismatches.check(
+                H.saturatingAdding(H.repeating(value), b, where: mask),
+                H(
+                    raw: HighwayReference.saturatingAddingWhereU16(
+                        mask.raw,
+                        H.repeating(value).raw,
+                        b.raw
+                    )
+                ),
+                "mask: \(describe(mask)), b: \(describe(b))"
+            )
+        }
+        mismatches.record()
+    }
+
+    @inline(__always)
+    private func checkSaturatingAddingWhereConstantB(_ value: Lane) {
+        let mismatches = Mismatches("saturatingAddingWhere with b repeating \(hex(value))")
+        let maskInputs = Inputs.masks(H.Mask.self, seed: 0xF757_18D9_3712_D75B)
+        let aInputs = Inputs.vectors(H.self, seed: 0xF757_17D9_3712_D5A8)
+        mismatches.check(
+            H.repeating(value),
+            H(raw: HighwayReference.repeatingU16(value)),
+            "repeating"
+        )
+        for (mask, a) in everyPair(maskInputs, aInputs) {
+            mismatches.check(
+                H.saturatingAdding(a, H.repeating(value), where: mask),
+                H(
+                    raw: HighwayReference.saturatingAddingWhereU16(
+                        mask.raw,
+                        a.raw,
+                        H.repeating(value).raw
+                    )
+                ),
+                "mask: \(describe(mask)), a: \(describe(a))"
+            )
+        }
+        mismatches.record()
+    }
+
+    @Test func saturatingAddingWhereConstantSplat0() {
+        checkSaturatingAddingWhereConstantA(0)
+        checkSaturatingAddingWhereConstantB(0)
+    }
+
+    @Test func saturatingAddingWhereConstantSplat1() {
+        checkSaturatingAddingWhereConstantA(1)
+        checkSaturatingAddingWhereConstantB(1)
+    }
+
+    @Test func saturatingAddingWhereConstantSplat15() {
+        checkSaturatingAddingWhereConstantA(15)
+        checkSaturatingAddingWhereConstantB(15)
+    }
+
+    @Test func saturatingAddingWhereConstantSplat16() {
+        checkSaturatingAddingWhereConstantA(16)
+        checkSaturatingAddingWhereConstantB(16)
+    }
+
+    @Test func saturatingAddingWhereConstantSplat26() {
+        checkSaturatingAddingWhereConstantA(26)
+        checkSaturatingAddingWhereConstantB(26)
+    }
+
+    @Test func saturatingAddingWhereConstantSplat127() {
+        checkSaturatingAddingWhereConstantA(127)
+        checkSaturatingAddingWhereConstantB(127)
+    }
+
+    @Test func saturatingAddingWhereConstantSplat128() {
+        checkSaturatingAddingWhereConstantA(128)
+        checkSaturatingAddingWhereConstantB(128)
+    }
+
+    @Test func saturatingAddingWhereConstantSplat255() {
+        checkSaturatingAddingWhereConstantA(255)
+        checkSaturatingAddingWhereConstantB(255)
+    }
+
+    @Test func saturatingAddingWhereConstantSplat256() {
+        checkSaturatingAddingWhereConstantA(256)
+        checkSaturatingAddingWhereConstantB(256)
+    }
+
+    @Test func saturatingAddingWhereConstantSplat257() {
+        checkSaturatingAddingWhereConstantA(257)
+        checkSaturatingAddingWhereConstantB(257)
+    }
+
+    @Test func saturatingAddingWhereConstantSplat65280() {
+        checkSaturatingAddingWhereConstantA(65280)
+        checkSaturatingAddingWhereConstantB(65280)
+    }
+
+    @Test func saturatingAddingWhereConstantSplat65281() {
+        checkSaturatingAddingWhereConstantA(65281)
+        checkSaturatingAddingWhereConstantB(65281)
+    }
+
+    @Test func saturatingAddingWhereConstantSplatMax() {
+        checkSaturatingAddingWhereConstantA(Lane.max)
+        checkSaturatingAddingWhereConstantB(Lane.max)
+    }
+
+    @inline(__always)
+    private func checkSaturatingAddingWhereConstantBAlternating(_ even: Lane, _ odd: Lane) {
+        let mismatches = Mismatches(
+            "saturatingAddingWhere with b alternating \(hex(even)), \(hex(odd))"
+        )
+        let maskInputs = Inputs.masks(H.Mask.self, seed: 0x5577_B864_D2DE_5B42)
+        let aInputs = Inputs.vectors(H.self, seed: 0x5577_B964_D2DE_5CF5)
+        mismatches.check(
+            H.repeatingBlock(even, odd, even, odd, even, odd, even, odd),
+            H(raw: HighwayReference.repeatingBlockU16(even, odd, even, odd, even, odd, even, odd)),
+            "repeatingBlock"
+        )
+        for (mask, a) in everyPair(maskInputs, aInputs) {
+            mismatches.check(
+                H.saturatingAdding(
+                    a,
+                    H.repeatingBlock(even, odd, even, odd, even, odd, even, odd),
+                    where: mask
+                ),
+                H(
+                    raw: HighwayReference.saturatingAddingWhereU16(
+                        mask.raw,
+                        a.raw,
+                        H.repeatingBlock(even, odd, even, odd, even, odd, even, odd).raw
+                    )
+                ),
+                "mask: \(describe(mask)), a: \(describe(a))"
+            )
+        }
+        mismatches.record()
+    }
+
+    @Test func saturatingAddingWhereConstantBAlternating1And26() {
+        checkSaturatingAddingWhereConstantBAlternating(1, 26)
+    }
+
+    @Test func saturatingAddingWhereConstantBAlternating26And127() {
+        checkSaturatingAddingWhereConstantBAlternating(26, 127)
+    }
+
+    @Test func saturatingAddingWhereConstantBAlternating127And1() {
+        checkSaturatingAddingWhereConstantBAlternating(127, 1)
+    }
+
+    @inline(__always)
+    private func checkSaturatingSubtractingWhereConstantMask(_ mask: H.Mask) {
+        let mismatches = Mismatches("saturatingSubtractingWhere with mask \(describe(mask))")
+        let aInputs = Inputs.vectors(H.self, seed: 0xE070_ABF7_C41A_841D)
+        let bInputs = Inputs.vectors(H.self, seed: 0xE070_A8F7_C41A_7F04)
+        for (a, b) in everyPair(aInputs, bInputs) {
+            mismatches.check(
+                H.saturatingSubtracting(a, b, where: mask),
+                H(raw: HighwayReference.saturatingSubtractingWhereU16(mask.raw, a.raw, b.raw)),
+                "a: \(describe(a)), b: \(describe(b))"
+            )
+        }
+        mismatches.record()
+    }
+
+    @Test func saturatingSubtractingWhereConstantMaskAllFalse() {
+        checkSaturatingSubtractingWhereConstantMask(H.Mask(H.Mask.SIMDType(repeating: false)))
+    }
+
+    @Test func saturatingSubtractingWhereConstantMaskAllTrue() {
+        checkSaturatingSubtractingWhereConstantMask(H.Mask(H.Mask.SIMDType(repeating: true)))
+    }
+
+    @Test func saturatingSubtractingWhereConstantMaskOnlyFirst() {
+        checkSaturatingSubtractingWhereConstantMask(
+            {
+                var simd = H.Mask.SIMDType(repeating: false)
+                simd[0] = true
+                return H.Mask(simd)
+            }()
+        )
+    }
+
+    @Test func saturatingSubtractingWhereConstantMaskOnlyLast() {
+        checkSaturatingSubtractingWhereConstantMask(
+            {
+                var simd = H.Mask.SIMDType(repeating: false)
+                simd[H.laneCount - 1] = true
+                return H.Mask(simd)
+            }()
+        )
+    }
+
+    @Test func saturatingSubtractingWhereConstantMaskAllButFirst() {
+        checkSaturatingSubtractingWhereConstantMask(
+            {
+                var simd = H.Mask.SIMDType(repeating: true)
+                simd[0] = false
+                return H.Mask(simd)
+            }()
+        )
+    }
+
+    @Test func saturatingSubtractingWhereConstantMaskAllButLast() {
+        checkSaturatingSubtractingWhereConstantMask(
+            {
+                var simd = H.Mask.SIMDType(repeating: true)
+                simd[H.laneCount - 1] = false
+                return H.Mask(simd)
+            }()
+        )
+    }
+
+    @inline(__always)
+    private func checkSaturatingSubtractingWhereConstantA(_ value: Lane) {
+        let mismatches = Mismatches("saturatingSubtractingWhere with a repeating \(hex(value))")
+        let maskInputs = Inputs.masks(H.Mask.self, seed: 0xC6C9_B8A4_6F33_54FF)
+        let bInputs = Inputs.vectors(H.self, seed: 0xC6C9_BAA4_6F33_5865)
+        mismatches.check(
+            H.repeating(value),
+            H(raw: HighwayReference.repeatingU16(value)),
+            "repeating"
+        )
+        for (mask, b) in everyPair(maskInputs, bInputs) {
+            mismatches.check(
+                H.saturatingSubtracting(H.repeating(value), b, where: mask),
+                H(
+                    raw: HighwayReference.saturatingSubtractingWhereU16(
+                        mask.raw,
+                        H.repeating(value).raw,
+                        b.raw
+                    )
+                ),
+                "mask: \(describe(mask)), b: \(describe(b))"
+            )
+        }
+        mismatches.record()
+    }
+
+    @inline(__always)
+    private func checkSaturatingSubtractingWhereConstantB(_ value: Lane) {
+        let mismatches = Mismatches("saturatingSubtractingWhere with b repeating \(hex(value))")
+        let maskInputs = Inputs.masks(H.Mask.self, seed: 0xE01C_3DA4_7D5A_F2FE)
+        let aInputs = Inputs.vectors(H.self, seed: 0xE01C_3EA4_7D5A_F4B1)
+        mismatches.check(
+            H.repeating(value),
+            H(raw: HighwayReference.repeatingU16(value)),
+            "repeating"
+        )
+        for (mask, a) in everyPair(maskInputs, aInputs) {
+            mismatches.check(
+                H.saturatingSubtracting(a, H.repeating(value), where: mask),
+                H(
+                    raw: HighwayReference.saturatingSubtractingWhereU16(
+                        mask.raw,
+                        a.raw,
+                        H.repeating(value).raw
+                    )
+                ),
+                "mask: \(describe(mask)), a: \(describe(a))"
+            )
+        }
+        mismatches.record()
+    }
+
+    @Test func saturatingSubtractingWhereConstantSplat0() {
+        checkSaturatingSubtractingWhereConstantA(0)
+        checkSaturatingSubtractingWhereConstantB(0)
+    }
+
+    @Test func saturatingSubtractingWhereConstantSplat1() {
+        checkSaturatingSubtractingWhereConstantA(1)
+        checkSaturatingSubtractingWhereConstantB(1)
+    }
+
+    @Test func saturatingSubtractingWhereConstantSplat15() {
+        checkSaturatingSubtractingWhereConstantA(15)
+        checkSaturatingSubtractingWhereConstantB(15)
+    }
+
+    @Test func saturatingSubtractingWhereConstantSplat16() {
+        checkSaturatingSubtractingWhereConstantA(16)
+        checkSaturatingSubtractingWhereConstantB(16)
+    }
+
+    @Test func saturatingSubtractingWhereConstantSplat26() {
+        checkSaturatingSubtractingWhereConstantA(26)
+        checkSaturatingSubtractingWhereConstantB(26)
+    }
+
+    @Test func saturatingSubtractingWhereConstantSplat127() {
+        checkSaturatingSubtractingWhereConstantA(127)
+        checkSaturatingSubtractingWhereConstantB(127)
+    }
+
+    @Test func saturatingSubtractingWhereConstantSplat128() {
+        checkSaturatingSubtractingWhereConstantA(128)
+        checkSaturatingSubtractingWhereConstantB(128)
+    }
+
+    @Test func saturatingSubtractingWhereConstantSplat255() {
+        checkSaturatingSubtractingWhereConstantA(255)
+        checkSaturatingSubtractingWhereConstantB(255)
+    }
+
+    @Test func saturatingSubtractingWhereConstantSplat256() {
+        checkSaturatingSubtractingWhereConstantA(256)
+        checkSaturatingSubtractingWhereConstantB(256)
+    }
+
+    @Test func saturatingSubtractingWhereConstantSplat257() {
+        checkSaturatingSubtractingWhereConstantA(257)
+        checkSaturatingSubtractingWhereConstantB(257)
+    }
+
+    @Test func saturatingSubtractingWhereConstantSplat65280() {
+        checkSaturatingSubtractingWhereConstantA(65280)
+        checkSaturatingSubtractingWhereConstantB(65280)
+    }
+
+    @Test func saturatingSubtractingWhereConstantSplat65281() {
+        checkSaturatingSubtractingWhereConstantA(65281)
+        checkSaturatingSubtractingWhereConstantB(65281)
+    }
+
+    @Test func saturatingSubtractingWhereConstantSplatMax() {
+        checkSaturatingSubtractingWhereConstantA(Lane.max)
+        checkSaturatingSubtractingWhereConstantB(Lane.max)
+    }
+
+    @inline(__always)
+    private func checkSaturatingSubtractingWhereConstantBAlternating(_ even: Lane, _ odd: Lane) {
+        let mismatches = Mismatches(
+            "saturatingSubtractingWhere with b alternating \(hex(even)), \(hex(odd))"
+        )
+        let maskInputs = Inputs.masks(H.Mask.self, seed: 0x8380_4C6A_95ED_CC45)
+        let aInputs = Inputs.vectors(H.self, seed: 0x8380_4B6A_95ED_CA92)
+        mismatches.check(
+            H.repeatingBlock(even, odd, even, odd, even, odd, even, odd),
+            H(raw: HighwayReference.repeatingBlockU16(even, odd, even, odd, even, odd, even, odd)),
+            "repeatingBlock"
+        )
+        for (mask, a) in everyPair(maskInputs, aInputs) {
+            mismatches.check(
+                H.saturatingSubtracting(
+                    a,
+                    H.repeatingBlock(even, odd, even, odd, even, odd, even, odd),
+                    where: mask
+                ),
+                H(
+                    raw: HighwayReference.saturatingSubtractingWhereU16(
+                        mask.raw,
+                        a.raw,
+                        H.repeatingBlock(even, odd, even, odd, even, odd, even, odd).raw
+                    )
+                ),
+                "mask: \(describe(mask)), a: \(describe(a))"
+            )
+        }
+        mismatches.record()
+    }
+
+    @Test func saturatingSubtractingWhereConstantBAlternating1And26() {
+        checkSaturatingSubtractingWhereConstantBAlternating(1, 26)
+    }
+
+    @Test func saturatingSubtractingWhereConstantBAlternating26And127() {
+        checkSaturatingSubtractingWhereConstantBAlternating(26, 127)
+    }
+
+    @Test func saturatingSubtractingWhereConstantBAlternating127And1() {
+        checkSaturatingSubtractingWhereConstantBAlternating(127, 1)
+    }
+
+    @inline(__always)
     private func checkMultiplyAddingWhereConstantMask(_ mask: H.Mask) {
         let mismatches = Mismatches("multiplyAddingWhere with mask \(describe(mask))")
-        let aInputs = Inputs.vectors(H.self, seed: 0x0A3D_F751_A9B5_F67C)
-        let bInputs = Inputs.vectors(H.self, seed: 0x0A3D_FA51_A9B5_FB95)
-        let cInputs = Inputs.vectors(H.self, seed: 0x0A3D_F951_A9B5_F9E2)
-        for (a, b, c) in mixedTriples(aInputs, bInputs, cInputs, seed: 0xF7FF_35CF_06DB_E209) {
+        let aInputs = Inputs.vectors(H.self, seed: 0x3CA5_9AA0_0792_5210)
+        let bInputs = Inputs.vectors(H.self, seed: 0x3CA5_9DA0_0792_5729)
+        let cInputs = Inputs.vectors(H.self, seed: 0x3CA5_9CA0_0792_5576)
+        for (a, b, c) in mixedTriples(aInputs, bInputs, cInputs, seed: 0x4156_24E5_1836_9EC5) {
             mismatches.check(
                 H.multiplyAdding(a, b, c, where: mask),
-                H(raw: HighwayReference.multiplyAddingWhereI16(mask.raw, a.raw, b.raw, c.raw)),
+                H(raw: HighwayReference.multiplyAddingWhereU16(mask.raw, a.raw, b.raw, c.raw)),
                 "a: \(describe(a)), b: \(describe(b)), c: \(describe(c))"
             )
         }
@@ -1059,14 +1427,14 @@ extension SIMDInt16ConstantTests {
     @inline(__always)
     private func checkNegatedMultiplyAddingWhereConstantMask(_ mask: H.Mask) {
         let mismatches = Mismatches("negatedMultiplyAddingWhere with mask \(describe(mask))")
-        let aInputs = Inputs.vectors(H.self, seed: 0x526D_826C_ECA6_3022)
-        let bInputs = Inputs.vectors(H.self, seed: 0x526D_816C_ECA6_2E6F)
-        let cInputs = Inputs.vectors(H.self, seed: 0x526D_806C_ECA6_2CBC)
-        for (a, b, c) in mixedTriples(aInputs, bInputs, cInputs, seed: 0x498B_F1DF_A5B0_3F07) {
+        let aInputs = Inputs.vectors(H.self, seed: 0x1BE6_3BA1_E110_398E)
+        let bInputs = Inputs.vectors(H.self, seed: 0x1BE6_3AA1_E110_37DB)
+        let cInputs = Inputs.vectors(H.self, seed: 0x1BE6_39A1_E110_3628)
+        for (a, b, c) in mixedTriples(aInputs, bInputs, cInputs, seed: 0x59F1_7BD1_5134_22BB) {
             mismatches.check(
                 H.negatedMultiplyAdding(a, b, c, where: mask),
                 H(
-                    raw: HighwayReference.negatedMultiplyAddingWhereI16(
+                    raw: HighwayReference.negatedMultiplyAddingWhereU16(
                         mask.raw,
                         a.raw,
                         b.raw,
@@ -1119,77 +1487,6 @@ extension SIMDInt16ConstantTests {
 
     @Test func negatedMultiplyAddingWhereConstantMaskAllButLast() {
         checkNegatedMultiplyAddingWhereConstantMask(
-            {
-                var simd = H.Mask.SIMDType(repeating: true)
-                simd[H.laneCount - 1] = false
-                return H.Mask(simd)
-            }()
-        )
-    }
-
-    @inline(__always)
-    private func checkNegatedMultiplySubtractingWhereConstantMask(_ mask: H.Mask) {
-        let mismatches = Mismatches("negatedMultiplySubtractingWhere with mask \(describe(mask))")
-        let aInputs = Inputs.vectors(H.self, seed: 0x45E2_AF9B_05F7_EA11)
-        let bInputs = Inputs.vectors(H.self, seed: 0x45E2_AC9B_05F7_E4F8)
-        let cInputs = Inputs.vectors(H.self, seed: 0x45E2_AD9B_05F7_E6AB)
-        for (a, b, c) in mixedTriples(aInputs, bInputs, cInputs, seed: 0xE953_C752_6724_957A) {
-            mismatches.check(
-                H.negatedMultiplySubtracting(a, b, c, where: mask),
-                H(
-                    raw: HighwayReference.negatedMultiplySubtractingWhereI16(
-                        mask.raw,
-                        a.raw,
-                        b.raw,
-                        c.raw
-                    )
-                ),
-                "a: \(describe(a)), b: \(describe(b)), c: \(describe(c))"
-            )
-        }
-        mismatches.record()
-    }
-
-    @Test func negatedMultiplySubtractingWhereConstantMaskAllFalse() {
-        checkNegatedMultiplySubtractingWhereConstantMask(H.Mask(H.Mask.SIMDType(repeating: false)))
-    }
-
-    @Test func negatedMultiplySubtractingWhereConstantMaskAllTrue() {
-        checkNegatedMultiplySubtractingWhereConstantMask(H.Mask(H.Mask.SIMDType(repeating: true)))
-    }
-
-    @Test func negatedMultiplySubtractingWhereConstantMaskOnlyFirst() {
-        checkNegatedMultiplySubtractingWhereConstantMask(
-            {
-                var simd = H.Mask.SIMDType(repeating: false)
-                simd[0] = true
-                return H.Mask(simd)
-            }()
-        )
-    }
-
-    @Test func negatedMultiplySubtractingWhereConstantMaskOnlyLast() {
-        checkNegatedMultiplySubtractingWhereConstantMask(
-            {
-                var simd = H.Mask.SIMDType(repeating: false)
-                simd[H.laneCount - 1] = true
-                return H.Mask(simd)
-            }()
-        )
-    }
-
-    @Test func negatedMultiplySubtractingWhereConstantMaskAllButFirst() {
-        checkNegatedMultiplySubtractingWhereConstantMask(
-            {
-                var simd = H.Mask.SIMDType(repeating: true)
-                simd[0] = false
-                return H.Mask(simd)
-            }()
-        )
-    }
-
-    @Test func negatedMultiplySubtractingWhereConstantMaskAllButLast() {
-        checkNegatedMultiplySubtractingWhereConstantMask(
             {
                 var simd = H.Mask.SIMDType(repeating: true)
                 simd[H.laneCount - 1] = false

@@ -7,24 +7,148 @@ import Vectorization
 
 extension SIMDDoubleConstantTests {
     @inline(__always)
-    private func checkNegatedMultiplySubtractingWhereConstantA(_ value: Lane) {
-        let mismatches = Mismatches(
-            "negatedMultiplySubtractingWhere with a repeating \(hex(value))"
-        )
-        let maskInputs = Inputs.masks(H.Mask.self, seed: 0x3E75_895F_9995_13C3)
-        let bInputs = Inputs.vectors(H.self, seed: 0x3E75_8B5F_9995_1729)
-        let cInputs = Inputs.vectors(H.self, seed: 0x3E75_8A5F_9995_1576)
+    private func checkNegatedMultiplyAddingWhereConstantMask(_ mask: H.Mask) {
+        let mismatches = Mismatches("negatedMultiplyAddingWhere with mask \(describe(mask))")
+        let aInputs = Inputs.vectors(H.self, seed: 0xCB2E_DF2B_3880_F552)
+        let bInputs = Inputs.vectors(H.self, seed: 0xCB2E_DE2B_3880_F39F)
+        let cInputs = Inputs.vectors(H.self, seed: 0xCB2E_DD2B_3880_F1EC)
+        for (a, b, c) in mixedTriples(aInputs, bInputs, cInputs, seed: 0xBA58_5DD0_F125_6EF7)
+        where !hasUnorderedNaNs(negating: a.simd, b.simd, adding: c.simd) {
+            mismatches.check(
+                H.negatedMultiplyAdding(a, b, c, where: mask),
+                H(
+                    raw: HighwayReference.negatedMultiplyAddingWhereF64(
+                        mask.raw,
+                        a.raw,
+                        b.raw,
+                        c.raw
+                    )
+                ),
+                "a: \(describe(a)), b: \(describe(b)), c: \(describe(c))"
+            )
+        }
+        mismatches.record()
+    }
+
+    @Test func negatedMultiplyAddingWhereConstantMaskAllFalse() {
+        withKnownIssue(
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+            isIntermittent: true
+        ) {
+            checkNegatedMultiplyAddingWhereConstantMask(H.Mask(H.Mask.SIMDType(repeating: false)))
+        } when: {
+            isAmd64 && !isDarwin
+                && (SIMDTarget.targetName == "AVX2" || SIMDTarget.targetName.hasPrefix("AVX3"))
+                && assertionsAreEnabled
+        }
+    }
+
+    @Test func negatedMultiplyAddingWhereConstantMaskAllTrue() {
+        withKnownIssue(
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+            isIntermittent: true
+        ) {
+            checkNegatedMultiplyAddingWhereConstantMask(H.Mask(H.Mask.SIMDType(repeating: true)))
+        } when: {
+            isAmd64 && !isDarwin
+                && (SIMDTarget.targetName == "AVX2" || SIMDTarget.targetName.hasPrefix("AVX3"))
+                && assertionsAreEnabled
+        }
+    }
+
+    @Test func negatedMultiplyAddingWhereConstantMaskOnlyFirst() {
+        withKnownIssue(
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+            isIntermittent: true
+        ) {
+            checkNegatedMultiplyAddingWhereConstantMask(
+                {
+                    var simd = H.Mask.SIMDType(repeating: false)
+                    simd[0] = true
+                    return H.Mask(simd)
+                }()
+            )
+        } when: {
+            isAmd64 && !isDarwin
+                && (SIMDTarget.targetName == "AVX2" || SIMDTarget.targetName.hasPrefix("AVX3"))
+                && assertionsAreEnabled
+        }
+    }
+
+    @Test func negatedMultiplyAddingWhereConstantMaskOnlyLast() {
+        withKnownIssue(
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+            isIntermittent: true
+        ) {
+            checkNegatedMultiplyAddingWhereConstantMask(
+                {
+                    var simd = H.Mask.SIMDType(repeating: false)
+                    simd[H.laneCount - 1] = true
+                    return H.Mask(simd)
+                }()
+            )
+        } when: {
+            isAmd64 && !isDarwin
+                && (SIMDTarget.targetName == "AVX2" || SIMDTarget.targetName.hasPrefix("AVX3"))
+                && assertionsAreEnabled
+        }
+    }
+
+    @Test func negatedMultiplyAddingWhereConstantMaskAllButFirst() {
+        withKnownIssue(
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+            isIntermittent: true
+        ) {
+            checkNegatedMultiplyAddingWhereConstantMask(
+                {
+                    var simd = H.Mask.SIMDType(repeating: true)
+                    simd[0] = false
+                    return H.Mask(simd)
+                }()
+            )
+        } when: {
+            isAmd64 && !isDarwin
+                && (SIMDTarget.targetName == "AVX2" || SIMDTarget.targetName.hasPrefix("AVX3"))
+                && assertionsAreEnabled
+        }
+    }
+
+    @Test func negatedMultiplyAddingWhereConstantMaskAllButLast() {
+        withKnownIssue(
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+            isIntermittent: true
+        ) {
+            checkNegatedMultiplyAddingWhereConstantMask(
+                {
+                    var simd = H.Mask.SIMDType(repeating: true)
+                    simd[H.laneCount - 1] = false
+                    return H.Mask(simd)
+                }()
+            )
+        } when: {
+            isAmd64 && !isDarwin
+                && (SIMDTarget.targetName == "AVX2" || SIMDTarget.targetName.hasPrefix("AVX3"))
+                && assertionsAreEnabled
+        }
+    }
+
+    @inline(__always)
+    private func checkNegatedMultiplyAddingWhereConstantA(_ value: Lane) {
+        let mismatches = Mismatches("negatedMultiplyAddingWhere with a repeating \(hex(value))")
+        let maskInputs = Inputs.masks(H.Mask.self, seed: 0x6F1A_850C_FAED_6C6E)
+        let bInputs = Inputs.vectors(H.self, seed: 0x6F1A_830C_FAED_6908)
+        let cInputs = Inputs.vectors(H.self, seed: 0x6F1A_840C_FAED_6ABB)
         mismatches.check(
             H.repeating(value),
             H(raw: HighwayReference.repeatingF64(value)),
             "repeating"
         )
-        for (mask, b, c) in mixedTriples(maskInputs, bInputs, cInputs, seed: 0xE13B_0EF8_93D4_DEC5)
+        for (mask, b, c) in mixedTriples(maskInputs, bInputs, cInputs, seed: 0x8587_2077_1906_F84A)
         where !hasUnorderedNaNs(negating: H.repeating(value).simd, b.simd, adding: c.simd) {
             mismatches.check(
-                H.negatedMultiplySubtracting(H.repeating(value), b, c, where: mask),
+                H.negatedMultiplyAdding(H.repeating(value), b, c, where: mask),
                 H(
-                    raw: HighwayReference.negatedMultiplySubtractingWhereF64(
+                    raw: HighwayReference.negatedMultiplyAddingWhereF64(
                         mask.raw,
                         H.repeating(value).raw,
                         b.raw,
@@ -38,24 +162,22 @@ extension SIMDDoubleConstantTests {
     }
 
     @inline(__always)
-    private func checkNegatedMultiplySubtractingWhereConstantB(_ value: Lane) {
-        let mismatches = Mismatches(
-            "negatedMultiplySubtractingWhere with b repeating \(hex(value))"
-        )
-        let maskInputs = Inputs.masks(H.Mask.self, seed: 0x575B_0E5F_A75F_DFE2)
-        let aInputs = Inputs.vectors(H.self, seed: 0x575B_0F5F_A75F_E195)
-        let cInputs = Inputs.vectors(H.self, seed: 0x575B_0D5F_A75F_DE2F)
+    private func checkNegatedMultiplyAddingWhereConstantB(_ value: Lane) {
+        let mismatches = Mismatches("negatedMultiplyAddingWhere with b repeating \(hex(value))")
+        let maskInputs = Inputs.masks(H.Mask.self, seed: 0x5415_000C_EB54_39EF)
+        let aInputs = Inputs.vectors(H.self, seed: 0x5414_FF0C_EB54_383C)
+        let cInputs = Inputs.vectors(H.self, seed: 0x5415_010C_EB54_3BA2)
         mismatches.check(
             H.repeating(value),
             H(raw: HighwayReference.repeatingF64(value)),
             "repeating"
         )
-        for (mask, a, c) in mixedTriples(maskInputs, aInputs, cInputs, seed: 0x1F6B_4B5A_1BC9_E6A6)
+        for (mask, a, c) in mixedTriples(maskInputs, aInputs, cInputs, seed: 0xA4BE_6175_6B51_DF49)
         where !hasUnorderedNaNs(negating: a.simd, H.repeating(value).simd, adding: c.simd) {
             mismatches.check(
-                H.negatedMultiplySubtracting(a, H.repeating(value), c, where: mask),
+                H.negatedMultiplyAdding(a, H.repeating(value), c, where: mask),
                 H(
-                    raw: HighwayReference.negatedMultiplySubtractingWhereF64(
+                    raw: HighwayReference.negatedMultiplyAddingWhereF64(
                         mask.raw,
                         a.raw,
                         H.repeating(value).raw,
@@ -69,24 +191,22 @@ extension SIMDDoubleConstantTests {
     }
 
     @inline(__always)
-    private func checkNegatedMultiplySubtractingWhereConstantC(_ value: Lane) {
-        let mismatches = Mismatches(
-            "negatedMultiplySubtractingWhere with c repeating \(hex(value))"
-        )
-        let maskInputs = Inputs.masks(H.Mask.self, seed: 0x4EC5_F75F_A289_342D)
-        let aInputs = Inputs.vectors(H.self, seed: 0x4EC5_F65F_A289_327A)
-        let bInputs = Inputs.vectors(H.self, seed: 0x4EC5_F55F_A289_30C7)
+    private func checkNegatedMultiplyAddingWhereConstantC(_ value: Lane) {
+        let mismatches = Mismatches("negatedMultiplyAddingWhere with c repeating \(hex(value))")
+        let maskInputs = Inputs.masks(H.Mask.self, seed: 0x5D83_B70C_F0E3_E644)
+        let aInputs = Inputs.vectors(H.self, seed: 0x5D83_B80C_F0E3_E7F7)
+        let bInputs = Inputs.vectors(H.self, seed: 0x5D83_B90C_F0E3_E9AA)
         mismatches.check(
             H.repeating(value),
             H(raw: HighwayReference.repeatingF64(value)),
             "repeating"
         )
-        for (mask, a, b) in mixedTriples(maskInputs, aInputs, bInputs, seed: 0x0DDD_9C8B_6BF5_F2FF)
+        for (mask, a, b) in mixedTriples(maskInputs, aInputs, bInputs, seed: 0xC043_5445_4AC2_0178)
         where !hasUnorderedNaNs(negating: a.simd, b.simd, adding: H.repeating(value).simd) {
             mismatches.check(
-                H.negatedMultiplySubtracting(a, b, H.repeating(value), where: mask),
+                H.negatedMultiplyAdding(a, b, H.repeating(value), where: mask),
                 H(
-                    raw: HighwayReference.negatedMultiplySubtractingWhereF64(
+                    raw: HighwayReference.negatedMultiplyAddingWhereF64(
                         mask.raw,
                         a.raw,
                         b.raw,
@@ -99,623 +219,430 @@ extension SIMDDoubleConstantTests {
         mismatches.record()
     }
 
-    @Test func negatedMultiplySubtractingWhereConstantSplatZero() {
+    @Test func negatedMultiplyAddingWhereConstantSplatZero() {
         withKnownIssue(
-            "Under Linux on the AVX-512 targets in Intel SDE Highway's zero-masked negated multiply-subtract sometimes gives -0.0 in the masked-off lanes where the port gives the +0.0 that the instruction set specifies, which is not confirmed on hardware",
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
             isIntermittent: true
         ) {
-            withKnownIssue(
-                "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
-                isIntermittent: true
-            ) {
-                checkNegatedMultiplySubtractingWhereConstantA(0.0)
-                checkNegatedMultiplySubtractingWhereConstantB(0.0)
-                checkNegatedMultiplySubtractingWhereConstantC(0.0)
-            } when: {
-                isAmd64 && !isDarwin
-                    && (SIMDTarget.targetName == "AVX2" || SIMDTarget.targetName.hasPrefix("AVX3"))
-                    && assertionsAreEnabled
-            }
+            checkNegatedMultiplyAddingWhereConstantA(0.0)
+            checkNegatedMultiplyAddingWhereConstantB(0.0)
+            checkNegatedMultiplyAddingWhereConstantC(0.0)
         } when: {
-            isAmd64 && !isDarwin && SIMDTarget.targetName.hasPrefix("AVX3")
+            isAmd64 && !isDarwin
+                && (SIMDTarget.targetName == "AVX2" || SIMDTarget.targetName.hasPrefix("AVX3"))
+                && assertionsAreEnabled
         }
     }
 
-    @Test func negatedMultiplySubtractingWhereConstantSplatNegativeZero() {
+    @Test func negatedMultiplyAddingWhereConstantSplatNegativeZero() {
         withKnownIssue(
-            "Under Linux on the AVX-512 targets in Intel SDE Highway's zero-masked negated multiply-subtract sometimes gives -0.0 in the masked-off lanes where the port gives the +0.0 that the instruction set specifies, which is not confirmed on hardware",
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
             isIntermittent: true
         ) {
-            withKnownIssue(
-                "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
-                isIntermittent: true
-            ) {
-                checkNegatedMultiplySubtractingWhereConstantA(-0.0)
-                checkNegatedMultiplySubtractingWhereConstantB(-0.0)
-                checkNegatedMultiplySubtractingWhereConstantC(-0.0)
-            } when: {
-                isAmd64 && !isDarwin
-                    && (SIMDTarget.targetName == "AVX2" || SIMDTarget.targetName.hasPrefix("AVX3"))
-                    && assertionsAreEnabled
-            }
+            checkNegatedMultiplyAddingWhereConstantA(-0.0)
+            checkNegatedMultiplyAddingWhereConstantB(-0.0)
+            checkNegatedMultiplyAddingWhereConstantC(-0.0)
         } when: {
-            isAmd64 && !isDarwin && SIMDTarget.targetName.hasPrefix("AVX3")
+            isAmd64 && !isDarwin
+                && (SIMDTarget.targetName == "AVX2" || SIMDTarget.targetName.hasPrefix("AVX3"))
+                && assertionsAreEnabled
         }
     }
 
-    @Test func negatedMultiplySubtractingWhereConstantSplatOne() {
+    @Test func negatedMultiplyAddingWhereConstantSplatOne() {
         withKnownIssue(
-            "Under Linux on the AVX-512 targets in Intel SDE Highway's zero-masked negated multiply-subtract sometimes gives -0.0 in the masked-off lanes where the port gives the +0.0 that the instruction set specifies, which is not confirmed on hardware",
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
             isIntermittent: true
         ) {
-            withKnownIssue(
-                "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
-                isIntermittent: true
-            ) {
-                checkNegatedMultiplySubtractingWhereConstantA(1.0)
-                checkNegatedMultiplySubtractingWhereConstantB(1.0)
-                checkNegatedMultiplySubtractingWhereConstantC(1.0)
-            } when: {
-                isAmd64 && !isDarwin
-                    && (SIMDTarget.targetName == "AVX2" || SIMDTarget.targetName.hasPrefix("AVX3"))
-                    && assertionsAreEnabled
-            }
+            checkNegatedMultiplyAddingWhereConstantA(1.0)
+            checkNegatedMultiplyAddingWhereConstantB(1.0)
+            checkNegatedMultiplyAddingWhereConstantC(1.0)
         } when: {
-            isAmd64 && !isDarwin && SIMDTarget.targetName.hasPrefix("AVX3")
+            isAmd64 && !isDarwin
+                && (SIMDTarget.targetName == "AVX2" || SIMDTarget.targetName.hasPrefix("AVX3"))
+                && assertionsAreEnabled
         }
     }
 
-    @Test func negatedMultiplySubtractingWhereConstantSplatMinusOne() {
+    @Test func negatedMultiplyAddingWhereConstantSplatMinusOne() {
         withKnownIssue(
-            "Under Linux on the AVX-512 targets in Intel SDE Highway's zero-masked negated multiply-subtract sometimes gives -0.0 in the masked-off lanes where the port gives the +0.0 that the instruction set specifies, which is not confirmed on hardware",
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
             isIntermittent: true
         ) {
-            withKnownIssue(
-                "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
-                isIntermittent: true
-            ) {
-                checkNegatedMultiplySubtractingWhereConstantA(-1.0)
-                checkNegatedMultiplySubtractingWhereConstantB(-1.0)
-                checkNegatedMultiplySubtractingWhereConstantC(-1.0)
-            } when: {
-                isAmd64 && !isDarwin
-                    && (SIMDTarget.targetName == "AVX2" || SIMDTarget.targetName.hasPrefix("AVX3"))
-                    && assertionsAreEnabled
-            }
+            checkNegatedMultiplyAddingWhereConstantA(-1.0)
+            checkNegatedMultiplyAddingWhereConstantB(-1.0)
+            checkNegatedMultiplyAddingWhereConstantC(-1.0)
         } when: {
-            isAmd64 && !isDarwin && SIMDTarget.targetName.hasPrefix("AVX3")
+            isAmd64 && !isDarwin
+                && (SIMDTarget.targetName == "AVX2" || SIMDTarget.targetName.hasPrefix("AVX3"))
+                && assertionsAreEnabled
         }
     }
 
-    @Test func negatedMultiplySubtractingWhereConstantSplatTwo() {
+    @Test func negatedMultiplyAddingWhereConstantSplatTwo() {
         withKnownIssue(
-            "Under Linux on the AVX-512 targets in Intel SDE Highway's zero-masked negated multiply-subtract sometimes gives -0.0 in the masked-off lanes where the port gives the +0.0 that the instruction set specifies, which is not confirmed on hardware",
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
             isIntermittent: true
         ) {
-            withKnownIssue(
-                "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
-                isIntermittent: true
-            ) {
-                checkNegatedMultiplySubtractingWhereConstantA(2.0)
-                checkNegatedMultiplySubtractingWhereConstantB(2.0)
-                checkNegatedMultiplySubtractingWhereConstantC(2.0)
-            } when: {
-                isAmd64 && !isDarwin
-                    && (SIMDTarget.targetName == "AVX2" || SIMDTarget.targetName.hasPrefix("AVX3"))
-                    && assertionsAreEnabled
-            }
+            checkNegatedMultiplyAddingWhereConstantA(2.0)
+            checkNegatedMultiplyAddingWhereConstantB(2.0)
+            checkNegatedMultiplyAddingWhereConstantC(2.0)
         } when: {
-            isAmd64 && !isDarwin && SIMDTarget.targetName.hasPrefix("AVX3")
+            isAmd64 && !isDarwin
+                && (SIMDTarget.targetName == "AVX2" || SIMDTarget.targetName.hasPrefix("AVX3"))
+                && assertionsAreEnabled
         }
     }
 
-    @Test func negatedMultiplySubtractingWhereConstantSplatHalf() {
+    @Test func negatedMultiplyAddingWhereConstantSplatHalf() {
         withKnownIssue(
-            "Under Linux on the AVX-512 targets in Intel SDE Highway's zero-masked negated multiply-subtract sometimes gives -0.0 in the masked-off lanes where the port gives the +0.0 that the instruction set specifies, which is not confirmed on hardware",
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
             isIntermittent: true
         ) {
-            withKnownIssue(
-                "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
-                isIntermittent: true
-            ) {
-                checkNegatedMultiplySubtractingWhereConstantA(0.5)
-                checkNegatedMultiplySubtractingWhereConstantB(0.5)
-                checkNegatedMultiplySubtractingWhereConstantC(0.5)
-            } when: {
-                isAmd64 && !isDarwin
-                    && (SIMDTarget.targetName == "AVX2" || SIMDTarget.targetName.hasPrefix("AVX3"))
-                    && assertionsAreEnabled
-            }
+            checkNegatedMultiplyAddingWhereConstantA(0.5)
+            checkNegatedMultiplyAddingWhereConstantB(0.5)
+            checkNegatedMultiplyAddingWhereConstantC(0.5)
         } when: {
-            isAmd64 && !isDarwin && SIMDTarget.targetName.hasPrefix("AVX3")
+            isAmd64 && !isDarwin
+                && (SIMDTarget.targetName == "AVX2" || SIMDTarget.targetName.hasPrefix("AVX3"))
+                && assertionsAreEnabled
         }
     }
 
-    @Test func negatedMultiplySubtractingWhereConstantSplatFour() {
+    @Test func negatedMultiplyAddingWhereConstantSplatFour() {
         withKnownIssue(
-            "Under Linux on the AVX-512 targets in Intel SDE Highway's zero-masked negated multiply-subtract sometimes gives -0.0 in the masked-off lanes where the port gives the +0.0 that the instruction set specifies, which is not confirmed on hardware",
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
             isIntermittent: true
         ) {
-            withKnownIssue(
-                "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
-                isIntermittent: true
-            ) {
-                checkNegatedMultiplySubtractingWhereConstantA(4.0)
-                checkNegatedMultiplySubtractingWhereConstantB(4.0)
-                checkNegatedMultiplySubtractingWhereConstantC(4.0)
-            } when: {
-                isAmd64 && !isDarwin
-                    && (SIMDTarget.targetName == "AVX2" || SIMDTarget.targetName.hasPrefix("AVX3"))
-                    && assertionsAreEnabled
-            }
+            checkNegatedMultiplyAddingWhereConstantA(4.0)
+            checkNegatedMultiplyAddingWhereConstantB(4.0)
+            checkNegatedMultiplyAddingWhereConstantC(4.0)
         } when: {
-            isAmd64 && !isDarwin && SIMDTarget.targetName.hasPrefix("AVX3")
+            isAmd64 && !isDarwin
+                && (SIMDTarget.targetName == "AVX2" || SIMDTarget.targetName.hasPrefix("AVX3"))
+                && assertionsAreEnabled
         }
     }
 
-    @Test func negatedMultiplySubtractingWhereConstantSplatQuarter() {
+    @Test func negatedMultiplyAddingWhereConstantSplatQuarter() {
         withKnownIssue(
-            "Under Linux on the AVX-512 targets in Intel SDE Highway's zero-masked negated multiply-subtract sometimes gives -0.0 in the masked-off lanes where the port gives the +0.0 that the instruction set specifies, which is not confirmed on hardware",
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
             isIntermittent: true
         ) {
-            withKnownIssue(
-                "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
-                isIntermittent: true
-            ) {
-                checkNegatedMultiplySubtractingWhereConstantA(0.25)
-                checkNegatedMultiplySubtractingWhereConstantB(0.25)
-                checkNegatedMultiplySubtractingWhereConstantC(0.25)
-            } when: {
-                isAmd64 && !isDarwin
-                    && (SIMDTarget.targetName == "AVX2" || SIMDTarget.targetName.hasPrefix("AVX3"))
-                    && assertionsAreEnabled
-            }
+            checkNegatedMultiplyAddingWhereConstantA(0.25)
+            checkNegatedMultiplyAddingWhereConstantB(0.25)
+            checkNegatedMultiplyAddingWhereConstantC(0.25)
         } when: {
-            isAmd64 && !isDarwin && SIMDTarget.targetName.hasPrefix("AVX3")
+            isAmd64 && !isDarwin
+                && (SIMDTarget.targetName == "AVX2" || SIMDTarget.targetName.hasPrefix("AVX3"))
+                && assertionsAreEnabled
         }
     }
 
-    @Test func negatedMultiplySubtractingWhereConstantSplatOnePointFive() {
+    @Test func negatedMultiplyAddingWhereConstantSplatOnePointFive() {
         withKnownIssue(
-            "Under Linux on the AVX-512 targets in Intel SDE Highway's zero-masked negated multiply-subtract sometimes gives -0.0 in the masked-off lanes where the port gives the +0.0 that the instruction set specifies, which is not confirmed on hardware",
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
             isIntermittent: true
         ) {
-            withKnownIssue(
-                "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
-                isIntermittent: true
-            ) {
-                checkNegatedMultiplySubtractingWhereConstantA(1.5)
-                checkNegatedMultiplySubtractingWhereConstantB(1.5)
-                checkNegatedMultiplySubtractingWhereConstantC(1.5)
-            } when: {
-                isAmd64 && !isDarwin
-                    && (SIMDTarget.targetName == "AVX2" || SIMDTarget.targetName.hasPrefix("AVX3"))
-                    && assertionsAreEnabled
-            }
+            checkNegatedMultiplyAddingWhereConstantA(1.5)
+            checkNegatedMultiplyAddingWhereConstantB(1.5)
+            checkNegatedMultiplyAddingWhereConstantC(1.5)
         } when: {
-            isAmd64 && !isDarwin && SIMDTarget.targetName.hasPrefix("AVX3")
+            isAmd64 && !isDarwin
+                && (SIMDTarget.targetName == "AVX2" || SIMDTarget.targetName.hasPrefix("AVX3"))
+                && assertionsAreEnabled
         }
     }
 
-    @Test func negatedMultiplySubtractingWhereConstantSplatMinusTwoPointFive() {
+    @Test func negatedMultiplyAddingWhereConstantSplatMinusTwoPointFive() {
         withKnownIssue(
-            "Under Linux on the AVX-512 targets in Intel SDE Highway's zero-masked negated multiply-subtract sometimes gives -0.0 in the masked-off lanes where the port gives the +0.0 that the instruction set specifies, which is not confirmed on hardware",
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
             isIntermittent: true
         ) {
-            withKnownIssue(
-                "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
-                isIntermittent: true
-            ) {
-                checkNegatedMultiplySubtractingWhereConstantA(-2.5)
-                checkNegatedMultiplySubtractingWhereConstantB(-2.5)
-                checkNegatedMultiplySubtractingWhereConstantC(-2.5)
-            } when: {
-                isAmd64 && !isDarwin
-                    && (SIMDTarget.targetName == "AVX2" || SIMDTarget.targetName.hasPrefix("AVX3"))
-                    && assertionsAreEnabled
-            }
+            checkNegatedMultiplyAddingWhereConstantA(-2.5)
+            checkNegatedMultiplyAddingWhereConstantB(-2.5)
+            checkNegatedMultiplyAddingWhereConstantC(-2.5)
         } when: {
-            isAmd64 && !isDarwin && SIMDTarget.targetName.hasPrefix("AVX3")
+            isAmd64 && !isDarwin
+                && (SIMDTarget.targetName == "AVX2" || SIMDTarget.targetName.hasPrefix("AVX3"))
+                && assertionsAreEnabled
         }
     }
 
-    @Test func negatedMultiplySubtractingWhereConstantSplatInfinity() {
+    @Test func negatedMultiplyAddingWhereConstantSplatInfinity() {
         withKnownIssue(
-            "Under Linux on the AVX-512 targets in Intel SDE Highway's zero-masked negated multiply-subtract sometimes gives -0.0 in the masked-off lanes where the port gives the +0.0 that the instruction set specifies, which is not confirmed on hardware",
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
             isIntermittent: true
         ) {
-            withKnownIssue(
-                "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
-                isIntermittent: true
-            ) {
-                checkNegatedMultiplySubtractingWhereConstantA(.infinity)
-                checkNegatedMultiplySubtractingWhereConstantB(.infinity)
-                checkNegatedMultiplySubtractingWhereConstantC(.infinity)
-            } when: {
-                isAmd64 && !isDarwin
-                    && (SIMDTarget.targetName == "AVX2" || SIMDTarget.targetName.hasPrefix("AVX3"))
-                    && assertionsAreEnabled
-            }
+            checkNegatedMultiplyAddingWhereConstantA(.infinity)
+            checkNegatedMultiplyAddingWhereConstantB(.infinity)
+            checkNegatedMultiplyAddingWhereConstantC(.infinity)
         } when: {
-            isAmd64 && !isDarwin && SIMDTarget.targetName.hasPrefix("AVX3")
+            isAmd64 && !isDarwin
+                && (SIMDTarget.targetName == "AVX2" || SIMDTarget.targetName.hasPrefix("AVX3"))
+                && assertionsAreEnabled
         }
     }
 
-    @Test func negatedMultiplySubtractingWhereConstantSplatMinusInfinity() {
+    @Test func negatedMultiplyAddingWhereConstantSplatMinusInfinity() {
         withKnownIssue(
-            "Under Linux on the AVX-512 targets in Intel SDE Highway's zero-masked negated multiply-subtract sometimes gives -0.0 in the masked-off lanes where the port gives the +0.0 that the instruction set specifies, which is not confirmed on hardware",
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
             isIntermittent: true
         ) {
-            withKnownIssue(
-                "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
-                isIntermittent: true
-            ) {
-                checkNegatedMultiplySubtractingWhereConstantA(-.infinity)
-                checkNegatedMultiplySubtractingWhereConstantB(-.infinity)
-                checkNegatedMultiplySubtractingWhereConstantC(-.infinity)
-            } when: {
-                isAmd64 && !isDarwin
-                    && (SIMDTarget.targetName == "AVX2" || SIMDTarget.targetName.hasPrefix("AVX3"))
-                    && assertionsAreEnabled
-            }
+            checkNegatedMultiplyAddingWhereConstantA(-.infinity)
+            checkNegatedMultiplyAddingWhereConstantB(-.infinity)
+            checkNegatedMultiplyAddingWhereConstantC(-.infinity)
         } when: {
-            isAmd64 && !isDarwin && SIMDTarget.targetName.hasPrefix("AVX3")
+            isAmd64 && !isDarwin
+                && (SIMDTarget.targetName == "AVX2" || SIMDTarget.targetName.hasPrefix("AVX3"))
+                && assertionsAreEnabled
         }
     }
 
-    @Test func negatedMultiplySubtractingWhereConstantSplatNaN() {
+    @Test func negatedMultiplyAddingWhereConstantSplatNaN() {
         withKnownIssue(
-            "Under Linux on the AVX-512 targets in Intel SDE Highway's zero-masked negated multiply-subtract sometimes gives -0.0 in the masked-off lanes where the port gives the +0.0 that the instruction set specifies, which is not confirmed on hardware",
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
             isIntermittent: true
         ) {
-            withKnownIssue(
-                "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
-                isIntermittent: true
-            ) {
-                checkNegatedMultiplySubtractingWhereConstantA(.nan)
-                checkNegatedMultiplySubtractingWhereConstantB(.nan)
-                checkNegatedMultiplySubtractingWhereConstantC(.nan)
-            } when: {
-                isAmd64 && !isDarwin
-                    && (SIMDTarget.targetName == "AVX2" || SIMDTarget.targetName.hasPrefix("AVX3"))
-                    && assertionsAreEnabled
-            }
+            checkNegatedMultiplyAddingWhereConstantA(.nan)
+            checkNegatedMultiplyAddingWhereConstantB(.nan)
+            checkNegatedMultiplyAddingWhereConstantC(.nan)
         } when: {
-            isAmd64 && !isDarwin && SIMDTarget.targetName.hasPrefix("AVX3")
+            isAmd64 && !isDarwin
+                && (SIMDTarget.targetName == "AVX2" || SIMDTarget.targetName.hasPrefix("AVX3"))
+                && assertionsAreEnabled
         }
     }
 
-    @Test func negatedMultiplySubtractingWhereConstantSplatMinusNaN() {
+    @Test func negatedMultiplyAddingWhereConstantSplatMinusNaN() {
         withKnownIssue(
-            "Under Linux on the AVX-512 targets in Intel SDE Highway's zero-masked negated multiply-subtract sometimes gives -0.0 in the masked-off lanes where the port gives the +0.0 that the instruction set specifies, which is not confirmed on hardware",
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
             isIntermittent: true
         ) {
-            withKnownIssue(
-                "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
-                isIntermittent: true
-            ) {
-                checkNegatedMultiplySubtractingWhereConstantA(-.nan)
-                checkNegatedMultiplySubtractingWhereConstantB(-.nan)
-                checkNegatedMultiplySubtractingWhereConstantC(-.nan)
-            } when: {
-                isAmd64 && !isDarwin
-                    && (SIMDTarget.targetName == "AVX2" || SIMDTarget.targetName.hasPrefix("AVX3"))
-                    && assertionsAreEnabled
-            }
+            checkNegatedMultiplyAddingWhereConstantA(-.nan)
+            checkNegatedMultiplyAddingWhereConstantB(-.nan)
+            checkNegatedMultiplyAddingWhereConstantC(-.nan)
         } when: {
-            isAmd64 && !isDarwin && SIMDTarget.targetName.hasPrefix("AVX3")
+            isAmd64 && !isDarwin
+                && (SIMDTarget.targetName == "AVX2" || SIMDTarget.targetName.hasPrefix("AVX3"))
+                && assertionsAreEnabled
         }
     }
 
-    @Test func negatedMultiplySubtractingWhereConstantSplatPayloadNaN() {
+    @Test func negatedMultiplyAddingWhereConstantSplatPayloadNaN() {
         withKnownIssue(
-            "Under Linux on the AVX-512 targets in Intel SDE Highway's zero-masked negated multiply-subtract sometimes gives -0.0 in the masked-off lanes where the port gives the +0.0 that the instruction set specifies, which is not confirmed on hardware",
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
             isIntermittent: true
         ) {
-            withKnownIssue(
-                "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
-                isIntermittent: true
-            ) {
-                checkNegatedMultiplySubtractingWhereConstantA(Lane(nan: 1, signaling: false))
-                checkNegatedMultiplySubtractingWhereConstantB(Lane(nan: 1, signaling: false))
-                checkNegatedMultiplySubtractingWhereConstantC(Lane(nan: 1, signaling: false))
-            } when: {
-                isAmd64 && !isDarwin
-                    && (SIMDTarget.targetName == "AVX2" || SIMDTarget.targetName.hasPrefix("AVX3"))
-                    && assertionsAreEnabled
-            }
+            checkNegatedMultiplyAddingWhereConstantA(Lane(nan: 1, signaling: false))
+            checkNegatedMultiplyAddingWhereConstantB(Lane(nan: 1, signaling: false))
+            checkNegatedMultiplyAddingWhereConstantC(Lane(nan: 1, signaling: false))
         } when: {
-            isAmd64 && !isDarwin && SIMDTarget.targetName.hasPrefix("AVX3")
+            isAmd64 && !isDarwin
+                && (SIMDTarget.targetName == "AVX2" || SIMDTarget.targetName.hasPrefix("AVX3"))
+                && assertionsAreEnabled
         }
     }
 
-    @Test func negatedMultiplySubtractingWhereConstantSplatSignalingNaN() {
+    @Test func negatedMultiplyAddingWhereConstantSplatSignalingNaN() {
         withKnownIssue(
-            "Under Linux on the AVX-512 targets in Intel SDE Highway's zero-masked negated multiply-subtract sometimes gives -0.0 in the masked-off lanes where the port gives the +0.0 that the instruction set specifies, which is not confirmed on hardware",
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
             isIntermittent: true
         ) {
-            withKnownIssue(
-                "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
-                isIntermittent: true
-            ) {
-                checkNegatedMultiplySubtractingWhereConstantA(.signalingNaN)
-                checkNegatedMultiplySubtractingWhereConstantB(.signalingNaN)
-                checkNegatedMultiplySubtractingWhereConstantC(.signalingNaN)
-            } when: {
-                isAmd64 && !isDarwin
-                    && (SIMDTarget.targetName == "AVX2" || SIMDTarget.targetName.hasPrefix("AVX3"))
-                    && assertionsAreEnabled
-            }
+            checkNegatedMultiplyAddingWhereConstantA(.signalingNaN)
+            checkNegatedMultiplyAddingWhereConstantB(.signalingNaN)
+            checkNegatedMultiplyAddingWhereConstantC(.signalingNaN)
         } when: {
-            isAmd64 && !isDarwin && SIMDTarget.targetName.hasPrefix("AVX3")
+            isAmd64 && !isDarwin
+                && (SIMDTarget.targetName == "AVX2" || SIMDTarget.targetName.hasPrefix("AVX3"))
+                && assertionsAreEnabled
         }
     }
 
-    @Test func negatedMultiplySubtractingWhereConstantSplatMinusSignalingNaN() {
+    @Test func negatedMultiplyAddingWhereConstantSplatMinusSignalingNaN() {
         withKnownIssue(
-            "Under Linux on the AVX-512 targets in Intel SDE Highway's zero-masked negated multiply-subtract sometimes gives -0.0 in the masked-off lanes where the port gives the +0.0 that the instruction set specifies, which is not confirmed on hardware",
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
             isIntermittent: true
         ) {
-            withKnownIssue(
-                "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
-                isIntermittent: true
-            ) {
-                checkNegatedMultiplySubtractingWhereConstantA(-.signalingNaN)
-                checkNegatedMultiplySubtractingWhereConstantB(-.signalingNaN)
-                checkNegatedMultiplySubtractingWhereConstantC(-.signalingNaN)
-            } when: {
-                isAmd64 && !isDarwin
-                    && (SIMDTarget.targetName == "AVX2" || SIMDTarget.targetName.hasPrefix("AVX3"))
-                    && assertionsAreEnabled
-            }
+            checkNegatedMultiplyAddingWhereConstantA(-.signalingNaN)
+            checkNegatedMultiplyAddingWhereConstantB(-.signalingNaN)
+            checkNegatedMultiplyAddingWhereConstantC(-.signalingNaN)
         } when: {
-            isAmd64 && !isDarwin && SIMDTarget.targetName.hasPrefix("AVX3")
+            isAmd64 && !isDarwin
+                && (SIMDTarget.targetName == "AVX2" || SIMDTarget.targetName.hasPrefix("AVX3"))
+                && assertionsAreEnabled
         }
     }
 
-    @Test func negatedMultiplySubtractingWhereConstantSplatLeastNonzero() {
+    @Test func negatedMultiplyAddingWhereConstantSplatLeastNonzero() {
         withKnownIssue(
-            "Under Linux on the AVX-512 targets in Intel SDE Highway's zero-masked negated multiply-subtract sometimes gives -0.0 in the masked-off lanes where the port gives the +0.0 that the instruction set specifies, which is not confirmed on hardware",
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
             isIntermittent: true
         ) {
-            withKnownIssue(
-                "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
-                isIntermittent: true
-            ) {
-                checkNegatedMultiplySubtractingWhereConstantA(.leastNonzeroMagnitude)
-                checkNegatedMultiplySubtractingWhereConstantB(.leastNonzeroMagnitude)
-                checkNegatedMultiplySubtractingWhereConstantC(.leastNonzeroMagnitude)
-            } when: {
-                isAmd64 && !isDarwin
-                    && (SIMDTarget.targetName == "AVX2" || SIMDTarget.targetName.hasPrefix("AVX3"))
-                    && assertionsAreEnabled
-            }
+            checkNegatedMultiplyAddingWhereConstantA(.leastNonzeroMagnitude)
+            checkNegatedMultiplyAddingWhereConstantB(.leastNonzeroMagnitude)
+            checkNegatedMultiplyAddingWhereConstantC(.leastNonzeroMagnitude)
         } when: {
-            isAmd64 && !isDarwin && SIMDTarget.targetName.hasPrefix("AVX3")
+            isAmd64 && !isDarwin
+                && (SIMDTarget.targetName == "AVX2" || SIMDTarget.targetName.hasPrefix("AVX3"))
+                && assertionsAreEnabled
         }
     }
 
-    @Test func negatedMultiplySubtractingWhereConstantSplatGreatest() {
+    @Test func negatedMultiplyAddingWhereConstantSplatGreatest() {
         withKnownIssue(
-            "Under Linux on the AVX-512 targets in Intel SDE Highway's zero-masked negated multiply-subtract sometimes gives -0.0 in the masked-off lanes where the port gives the +0.0 that the instruction set specifies, which is not confirmed on hardware",
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
             isIntermittent: true
         ) {
-            withKnownIssue(
-                "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
-                isIntermittent: true
-            ) {
-                checkNegatedMultiplySubtractingWhereConstantA(.greatestFiniteMagnitude)
-                checkNegatedMultiplySubtractingWhereConstantB(.greatestFiniteMagnitude)
-                checkNegatedMultiplySubtractingWhereConstantC(.greatestFiniteMagnitude)
-            } when: {
-                isAmd64 && !isDarwin
-                    && (SIMDTarget.targetName == "AVX2" || SIMDTarget.targetName.hasPrefix("AVX3"))
-                    && assertionsAreEnabled
-            }
+            checkNegatedMultiplyAddingWhereConstantA(.greatestFiniteMagnitude)
+            checkNegatedMultiplyAddingWhereConstantB(.greatestFiniteMagnitude)
+            checkNegatedMultiplyAddingWhereConstantC(.greatestFiniteMagnitude)
         } when: {
-            isAmd64 && !isDarwin && SIMDTarget.targetName.hasPrefix("AVX3")
+            isAmd64 && !isDarwin
+                && (SIMDTarget.targetName == "AVX2" || SIMDTarget.targetName.hasPrefix("AVX3"))
+                && assertionsAreEnabled
         }
     }
 
     @inline(__always)
-    private func checkApproximateReciprocalWhereConstantA(_ value: Lane) {
-        let mismatches = Mismatches("approximateReciprocalWhere with a repeating \(hex(value))")
-        let maskInputs = Inputs.masks(H.Mask.self, seed: 0x10AC_00F8_131B_111B)
-        mismatches.check(
-            H.repeating(value),
-            H(raw: HighwayReference.repeatingF64(value)),
-            "repeating"
-        )
-        for mask in maskInputs {
-            mismatches.check(
-                H.approximateReciprocal(H.repeating(value), where: mask),
-                H(
-                    raw: HighwayReference.approximateReciprocalWhereF64(
-                        mask.raw,
-                        H.repeating(value).raw
-                    )
-                ),
-                "mask: \(describe(mask))"
-            )
-        }
-        mismatches.record()
-    }
-
-    @Test func approximateReciprocalWhereConstantSplatZero() {
-        checkApproximateReciprocalWhereConstantA(0.0)
-    }
-
-    @Test func approximateReciprocalWhereConstantSplatNegativeZero() {
-        checkApproximateReciprocalWhereConstantA(-0.0)
-    }
-
-    @Test func approximateReciprocalWhereConstantSplatOne() {
-        checkApproximateReciprocalWhereConstantA(1.0)
-    }
-
-    @Test func approximateReciprocalWhereConstantSplatMinusOne() {
-        checkApproximateReciprocalWhereConstantA(-1.0)
-    }
-
-    @Test func approximateReciprocalWhereConstantSplatTwo() {
-        checkApproximateReciprocalWhereConstantA(2.0)
-    }
-
-    @Test func approximateReciprocalWhereConstantSplatHalf() {
-        checkApproximateReciprocalWhereConstantA(0.5)
-    }
-
-    @Test func approximateReciprocalWhereConstantSplatFour() {
-        checkApproximateReciprocalWhereConstantA(4.0)
-    }
-
-    @Test func approximateReciprocalWhereConstantSplatQuarter() {
-        checkApproximateReciprocalWhereConstantA(0.25)
-    }
-
-    @Test func approximateReciprocalWhereConstantSplatOnePointFive() {
-        checkApproximateReciprocalWhereConstantA(1.5)
-    }
-
-    @Test func approximateReciprocalWhereConstantSplatMinusTwoPointFive() {
-        checkApproximateReciprocalWhereConstantA(-2.5)
-    }
-
-    @Test func approximateReciprocalWhereConstantSplatInfinity() {
-        checkApproximateReciprocalWhereConstantA(.infinity)
-    }
-
-    @Test func approximateReciprocalWhereConstantSplatMinusInfinity() {
-        checkApproximateReciprocalWhereConstantA(-.infinity)
-    }
-
-    @Test func approximateReciprocalWhereConstantSplatNaN() {
-        checkApproximateReciprocalWhereConstantA(.nan)
-    }
-
-    @Test func approximateReciprocalWhereConstantSplatMinusNaN() {
-        checkApproximateReciprocalWhereConstantA(-.nan)
-    }
-
-    @Test func approximateReciprocalWhereConstantSplatPayloadNaN() {
-        checkApproximateReciprocalWhereConstantA(Lane(nan: 1, signaling: false))
-    }
-
-    @Test func approximateReciprocalWhereConstantSplatSignalingNaN() {
-        checkApproximateReciprocalWhereConstantA(.signalingNaN)
-    }
-
-    @Test func approximateReciprocalWhereConstantSplatMinusSignalingNaN() {
-        checkApproximateReciprocalWhereConstantA(-.signalingNaN)
-    }
-
-    @Test func approximateReciprocalWhereConstantSplatLeastNonzero() {
-        checkApproximateReciprocalWhereConstantA(.leastNonzeroMagnitude)
-    }
-
-    @Test func approximateReciprocalWhereConstantSplatGreatest() {
-        checkApproximateReciprocalWhereConstantA(.greatestFiniteMagnitude)
-    }
-
-    @inline(__always)
-    private func checkApproximateReciprocalSquareRootWhereConstantA(_ value: Lane) {
+    private func checkNegatedMultiplyAddingWhereConstantAAlternating(_ even: Lane, _ odd: Lane) {
         let mismatches = Mismatches(
-            "approximateReciprocalSquareRootWhere with a repeating \(hex(value))"
+            "negatedMultiplyAddingWhere with a alternating \(hex(even)), \(hex(odd))"
         )
-        let maskInputs = Inputs.masks(H.Mask.self, seed: 0xFF7E_16AB_F127_0370)
+        let maskInputs = Inputs.masks(H.Mask.self, seed: 0x846B_9D7A_1164_0835)
+        let bInputs = Inputs.vectors(H.self, seed: 0x846B_9B7A_1164_04CF)
+        let cInputs = Inputs.vectors(H.self, seed: 0x846B_9A7A_1164_031C)
         mismatches.check(
-            H.repeating(value),
-            H(raw: HighwayReference.repeatingF64(value)),
-            "repeating"
+            H.repeatingBlock(even, odd),
+            H(raw: HighwayReference.repeatingBlockF64(even, odd)),
+            "repeatingBlock"
         )
-        for mask in maskInputs {
+        for (mask, b, c) in mixedTriples(maskInputs, bInputs, cInputs, seed: 0x21A5_0CF1_8FB2_A9E7)
+        where !hasUnorderedNaNs(negating: H.repeatingBlock(even, odd).simd, b.simd, adding: c.simd)
+        {
             mismatches.check(
-                H.approximateReciprocalSquareRoot(H.repeating(value), where: mask),
+                H.negatedMultiplyAdding(H.repeatingBlock(even, odd), b, c, where: mask),
                 H(
-                    raw: HighwayReference.approximateReciprocalSquareRootWhereF64(
+                    raw: HighwayReference.negatedMultiplyAddingWhereF64(
                         mask.raw,
-                        H.repeating(value).raw
+                        H.repeatingBlock(even, odd).raw,
+                        b.raw,
+                        c.raw
                     )
                 ),
-                "mask: \(describe(mask))"
+                "mask: \(describe(mask)), b: \(describe(b)), c: \(describe(c))"
             )
         }
         mismatches.record()
     }
 
-    @Test func approximateReciprocalSquareRootWhereConstantSplatZero() {
-        checkApproximateReciprocalSquareRootWhereConstantA(0.0)
+    @Test func negatedMultiplyAddingWhereConstantAAlternatingOneAndMinusTwoPointFive() {
+        withKnownIssue(
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+            isIntermittent: true
+        ) {
+            checkNegatedMultiplyAddingWhereConstantAAlternating(1.0, -2.5)
+        } when: {
+            isAmd64 && !isDarwin
+                && (SIMDTarget.targetName == "AVX2" || SIMDTarget.targetName.hasPrefix("AVX3"))
+                && assertionsAreEnabled
+        }
     }
 
-    @Test func approximateReciprocalSquareRootWhereConstantSplatNegativeZero() {
-        checkApproximateReciprocalSquareRootWhereConstantA(-0.0)
+    @Test func negatedMultiplyAddingWhereConstantAAlternatingMinusTwoPointFiveAndHalf() {
+        withKnownIssue(
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+            isIntermittent: true
+        ) {
+            checkNegatedMultiplyAddingWhereConstantAAlternating(-2.5, 0.5)
+        } when: {
+            isAmd64 && !isDarwin
+                && (SIMDTarget.targetName == "AVX2" || SIMDTarget.targetName.hasPrefix("AVX3"))
+                && assertionsAreEnabled
+        }
     }
 
-    @Test func approximateReciprocalSquareRootWhereConstantSplatOne() {
-        checkApproximateReciprocalSquareRootWhereConstantA(1.0)
+    @Test func negatedMultiplyAddingWhereConstantAAlternatingHalfAndOne() {
+        withKnownIssue(
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+            isIntermittent: true
+        ) {
+            checkNegatedMultiplyAddingWhereConstantAAlternating(0.5, 1.0)
+        } when: {
+            isAmd64 && !isDarwin
+                && (SIMDTarget.targetName == "AVX2" || SIMDTarget.targetName.hasPrefix("AVX3"))
+                && assertionsAreEnabled
+        }
     }
 
-    @Test func approximateReciprocalSquareRootWhereConstantSplatMinusOne() {
-        checkApproximateReciprocalSquareRootWhereConstantA(-1.0)
+    @inline(__always)
+    private func checkNegatedMultiplyAddingWhereConstantCAlternating(_ even: Lane, _ odd: Lane) {
+        let mismatches = Mismatches(
+            "negatedMultiplyAddingWhere with c alternating \(hex(even)), \(hex(odd))"
+        )
+        let maskInputs = Inputs.masks(H.Mask.self, seed: 0xD80D_DDE9_6295_7EEF)
+        let aInputs = Inputs.vectors(H.self, seed: 0xD80D_DCE9_6295_7D3C)
+        let bInputs = Inputs.vectors(H.self, seed: 0xD80D_DFE9_6295_8255)
+        mismatches.check(
+            H.repeatingBlock(even, odd),
+            H(raw: HighwayReference.repeatingBlockF64(even, odd)),
+            "repeatingBlock"
+        )
+        for (mask, a, b) in mixedTriples(maskInputs, aInputs, bInputs, seed: 0x6A8D_9347_B0E9_D649)
+        where !hasUnorderedNaNs(negating: a.simd, b.simd, adding: H.repeatingBlock(even, odd).simd)
+        {
+            mismatches.check(
+                H.negatedMultiplyAdding(a, b, H.repeatingBlock(even, odd), where: mask),
+                H(
+                    raw: HighwayReference.negatedMultiplyAddingWhereF64(
+                        mask.raw,
+                        a.raw,
+                        b.raw,
+                        H.repeatingBlock(even, odd).raw
+                    )
+                ),
+                "mask: \(describe(mask)), a: \(describe(a)), b: \(describe(b))"
+            )
+        }
+        mismatches.record()
     }
 
-    @Test func approximateReciprocalSquareRootWhereConstantSplatTwo() {
-        checkApproximateReciprocalSquareRootWhereConstantA(2.0)
+    @Test func negatedMultiplyAddingWhereConstantCAlternatingOneAndMinusTwoPointFive() {
+        withKnownIssue(
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+            isIntermittent: true
+        ) {
+            checkNegatedMultiplyAddingWhereConstantCAlternating(1.0, -2.5)
+        } when: {
+            isAmd64 && !isDarwin
+                && (SIMDTarget.targetName == "AVX2" || SIMDTarget.targetName.hasPrefix("AVX3"))
+                && assertionsAreEnabled
+        }
     }
 
-    @Test func approximateReciprocalSquareRootWhereConstantSplatHalf() {
-        checkApproximateReciprocalSquareRootWhereConstantA(0.5)
+    @Test func negatedMultiplyAddingWhereConstantCAlternatingMinusTwoPointFiveAndHalf() {
+        withKnownIssue(
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+            isIntermittent: true
+        ) {
+            checkNegatedMultiplyAddingWhereConstantCAlternating(-2.5, 0.5)
+        } when: {
+            isAmd64 && !isDarwin
+                && (SIMDTarget.targetName == "AVX2" || SIMDTarget.targetName.hasPrefix("AVX3"))
+                && assertionsAreEnabled
+        }
     }
 
-    @Test func approximateReciprocalSquareRootWhereConstantSplatFour() {
-        checkApproximateReciprocalSquareRootWhereConstantA(4.0)
-    }
-
-    @Test func approximateReciprocalSquareRootWhereConstantSplatQuarter() {
-        checkApproximateReciprocalSquareRootWhereConstantA(0.25)
-    }
-
-    @Test func approximateReciprocalSquareRootWhereConstantSplatOnePointFive() {
-        checkApproximateReciprocalSquareRootWhereConstantA(1.5)
-    }
-
-    @Test func approximateReciprocalSquareRootWhereConstantSplatMinusTwoPointFive() {
-        checkApproximateReciprocalSquareRootWhereConstantA(-2.5)
-    }
-
-    @Test func approximateReciprocalSquareRootWhereConstantSplatInfinity() {
-        checkApproximateReciprocalSquareRootWhereConstantA(.infinity)
-    }
-
-    @Test func approximateReciprocalSquareRootWhereConstantSplatMinusInfinity() {
-        checkApproximateReciprocalSquareRootWhereConstantA(-.infinity)
-    }
-
-    @Test func approximateReciprocalSquareRootWhereConstantSplatNaN() {
-        checkApproximateReciprocalSquareRootWhereConstantA(.nan)
-    }
-
-    @Test func approximateReciprocalSquareRootWhereConstantSplatMinusNaN() {
-        checkApproximateReciprocalSquareRootWhereConstantA(-.nan)
-    }
-
-    @Test func approximateReciprocalSquareRootWhereConstantSplatPayloadNaN() {
-        checkApproximateReciprocalSquareRootWhereConstantA(Lane(nan: 1, signaling: false))
-    }
-
-    @Test func approximateReciprocalSquareRootWhereConstantSplatSignalingNaN() {
-        checkApproximateReciprocalSquareRootWhereConstantA(.signalingNaN)
-    }
-
-    @Test func approximateReciprocalSquareRootWhereConstantSplatMinusSignalingNaN() {
-        checkApproximateReciprocalSquareRootWhereConstantA(-.signalingNaN)
-    }
-
-    @Test func approximateReciprocalSquareRootWhereConstantSplatLeastNonzero() {
-        checkApproximateReciprocalSquareRootWhereConstantA(.leastNonzeroMagnitude)
-    }
-
-    @Test func approximateReciprocalSquareRootWhereConstantSplatGreatest() {
-        checkApproximateReciprocalSquareRootWhereConstantA(.greatestFiniteMagnitude)
+    @Test func negatedMultiplyAddingWhereConstantCAlternatingHalfAndOne() {
+        withKnownIssue(
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+            isIntermittent: true
+        ) {
+            checkNegatedMultiplyAddingWhereConstantCAlternating(0.5, 1.0)
+        } when: {
+            isAmd64 && !isDarwin
+                && (SIMDTarget.targetName == "AVX2" || SIMDTarget.targetName.hasPrefix("AVX3"))
+                && assertionsAreEnabled
+        }
     }
 }

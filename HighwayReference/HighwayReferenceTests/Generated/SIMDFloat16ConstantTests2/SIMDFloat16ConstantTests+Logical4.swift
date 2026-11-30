@@ -8,6 +8,190 @@ import Vectorization
 
 extension SIMDFloat16ConstantTests {
     @inline(__always)
+    private func checkAllBitsSetConstantA(_ value: Lane) {
+        let mismatches = Mismatches("allBitsSet with a repeating \(hex(value))")
+        mismatches.check(
+            H.repeating(value),
+            H(raw: HighwayReference.repeatingF16(value.bitPattern)),
+            "repeating"
+        )
+        mismatches.check(
+            H.allBitsSet(H.repeating(value)),
+            HighwayReference.allBitsSetF16(H.repeating(value).raw),
+            ""
+        )
+        mismatches.record()
+    }
+
+    @Test func allBitsSetConstantSplatZero() {
+        checkAllBitsSetConstantA(0.0)
+    }
+
+    @Test func allBitsSetConstantSplatNegativeZero() {
+        checkAllBitsSetConstantA(-0.0)
+    }
+
+    @Test func allBitsSetConstantSplatOne() {
+        checkAllBitsSetConstantA(1.0)
+    }
+
+    @Test func allBitsSetConstantSplatMinusOne() {
+        checkAllBitsSetConstantA(-1.0)
+    }
+
+    @Test func allBitsSetConstantSplatTwo() {
+        checkAllBitsSetConstantA(2.0)
+    }
+
+    @Test func allBitsSetConstantSplatHalf() {
+        checkAllBitsSetConstantA(0.5)
+    }
+
+    @Test func allBitsSetConstantSplatFour() {
+        checkAllBitsSetConstantA(4.0)
+    }
+
+    @Test func allBitsSetConstantSplatQuarter() {
+        checkAllBitsSetConstantA(0.25)
+    }
+
+    @Test func allBitsSetConstantSplatOnePointFive() {
+        checkAllBitsSetConstantA(1.5)
+    }
+
+    @Test func allBitsSetConstantSplatMinusTwoPointFive() {
+        checkAllBitsSetConstantA(-2.5)
+    }
+
+    @Test func allBitsSetConstantSplatInfinity() {
+        checkAllBitsSetConstantA(.infinity)
+    }
+
+    @Test func allBitsSetConstantSplatMinusInfinity() {
+        checkAllBitsSetConstantA(-.infinity)
+    }
+
+    @Test func allBitsSetConstantSplatNaN() {
+        checkAllBitsSetConstantA(.nan)
+    }
+
+    @Test func allBitsSetConstantSplatMinusNaN() {
+        checkAllBitsSetConstantA(-.nan)
+    }
+
+    @Test func allBitsSetConstantSplatPayloadNaN() {
+        checkAllBitsSetConstantA(Lane(nan: 1, signaling: false))
+    }
+
+    @Test func allBitsSetConstantSplatSignalingNaN() {
+        checkAllBitsSetConstantA(.signalingNaN)
+    }
+
+    @Test func allBitsSetConstantSplatMinusSignalingNaN() {
+        checkAllBitsSetConstantA(-.signalingNaN)
+    }
+
+    @Test func allBitsSetConstantSplatLeastNonzero() {
+        checkAllBitsSetConstantA(.leastNonzeroMagnitude)
+    }
+
+    @Test func allBitsSetConstantSplatGreatest() {
+        checkAllBitsSetConstantA(.greatestFiniteMagnitude)
+    }
+
+    @inline(__always)
+    private func checkAllBitsClearConstantA(_ value: Lane) {
+        let mismatches = Mismatches("allBitsClear with a repeating \(hex(value))")
+        mismatches.check(
+            H.repeating(value),
+            H(raw: HighwayReference.repeatingF16(value.bitPattern)),
+            "repeating"
+        )
+        mismatches.check(
+            H.allBitsClear(H.repeating(value)),
+            HighwayReference.allBitsClearF16(H.repeating(value).raw),
+            ""
+        )
+        mismatches.record()
+    }
+
+    @Test func allBitsClearConstantSplatZero() {
+        checkAllBitsClearConstantA(0.0)
+    }
+
+    @Test func allBitsClearConstantSplatNegativeZero() {
+        checkAllBitsClearConstantA(-0.0)
+    }
+
+    @Test func allBitsClearConstantSplatOne() {
+        checkAllBitsClearConstantA(1.0)
+    }
+
+    @Test func allBitsClearConstantSplatMinusOne() {
+        checkAllBitsClearConstantA(-1.0)
+    }
+
+    @Test func allBitsClearConstantSplatTwo() {
+        checkAllBitsClearConstantA(2.0)
+    }
+
+    @Test func allBitsClearConstantSplatHalf() {
+        checkAllBitsClearConstantA(0.5)
+    }
+
+    @Test func allBitsClearConstantSplatFour() {
+        checkAllBitsClearConstantA(4.0)
+    }
+
+    @Test func allBitsClearConstantSplatQuarter() {
+        checkAllBitsClearConstantA(0.25)
+    }
+
+    @Test func allBitsClearConstantSplatOnePointFive() {
+        checkAllBitsClearConstantA(1.5)
+    }
+
+    @Test func allBitsClearConstantSplatMinusTwoPointFive() {
+        checkAllBitsClearConstantA(-2.5)
+    }
+
+    @Test func allBitsClearConstantSplatInfinity() {
+        checkAllBitsClearConstantA(.infinity)
+    }
+
+    @Test func allBitsClearConstantSplatMinusInfinity() {
+        checkAllBitsClearConstantA(-.infinity)
+    }
+
+    @Test func allBitsClearConstantSplatNaN() {
+        checkAllBitsClearConstantA(.nan)
+    }
+
+    @Test func allBitsClearConstantSplatMinusNaN() {
+        checkAllBitsClearConstantA(-.nan)
+    }
+
+    @Test func allBitsClearConstantSplatPayloadNaN() {
+        checkAllBitsClearConstantA(Lane(nan: 1, signaling: false))
+    }
+
+    @Test func allBitsClearConstantSplatSignalingNaN() {
+        checkAllBitsClearConstantA(.signalingNaN)
+    }
+
+    @Test func allBitsClearConstantSplatMinusSignalingNaN() {
+        checkAllBitsClearConstantA(-.signalingNaN)
+    }
+
+    @Test func allBitsClearConstantSplatLeastNonzero() {
+        checkAllBitsClearConstantA(.leastNonzeroMagnitude)
+    }
+
+    @Test func allBitsClearConstantSplatGreatest() {
+        checkAllBitsClearConstantA(.greatestFiniteMagnitude)
+    }
+
+    @inline(__always)
     private func checkZeroingNegativeConstantA(_ value: Lane) {
         let mismatches = Mismatches("zeroingNegative with a repeating \(hex(value))")
         mismatches.check(

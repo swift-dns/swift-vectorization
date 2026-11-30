@@ -1026,4 +1026,506 @@ extension SIMDUInt16ConstantTests {
     @Test func multiplyAddingComplexConjugateConstantBAlternating127And1() {
         checkMultiplyAddingComplexConjugateConstantBAlternating(127, 1)
     }
+
+    @inline(__always)
+    private func checkMultiplyingComplexConjugateWhereConstantMask(_ mask: H.Mask) {
+        let mismatches = Mismatches("multiplyingComplexConjugateWhere with mask \(describe(mask))")
+        let aInputs = Inputs.vectors(H.self, seed: 0x121F_E0F2_9B61_2BE9)
+        let bInputs = Inputs.vectors(H.self, seed: 0x121F_DDF2_9B61_26D0)
+        for (a, b) in everyPair(aInputs, bInputs) {
+            mismatches.check(
+                H.multiplyingComplexConjugate(a, b, where: mask),
+                H(
+                    raw: HighwayReference.multiplyingComplexConjugateWhereU16(
+                        mask.raw,
+                        a.raw,
+                        b.raw
+                    )
+                ),
+                "a: \(describe(a)), b: \(describe(b))"
+            )
+        }
+        mismatches.record()
+    }
+
+    @Test func multiplyingComplexConjugateWhereConstantMaskAllFalse() {
+        checkMultiplyingComplexConjugateWhereConstantMask(H.Mask(H.Mask.SIMDType(repeating: false)))
+    }
+
+    @Test func multiplyingComplexConjugateWhereConstantMaskAllTrue() {
+        checkMultiplyingComplexConjugateWhereConstantMask(H.Mask(H.Mask.SIMDType(repeating: true)))
+    }
+
+    @Test func multiplyingComplexConjugateWhereConstantMaskOnlyFirst() {
+        checkMultiplyingComplexConjugateWhereConstantMask(
+            {
+                var simd = H.Mask.SIMDType(repeating: false)
+                simd[0] = true
+                return H.Mask(simd)
+            }()
+        )
+    }
+
+    @Test func multiplyingComplexConjugateWhereConstantMaskOnlyLast() {
+        checkMultiplyingComplexConjugateWhereConstantMask(
+            {
+                var simd = H.Mask.SIMDType(repeating: false)
+                simd[H.laneCount - 1] = true
+                return H.Mask(simd)
+            }()
+        )
+    }
+
+    @Test func multiplyingComplexConjugateWhereConstantMaskAllButFirst() {
+        checkMultiplyingComplexConjugateWhereConstantMask(
+            {
+                var simd = H.Mask.SIMDType(repeating: true)
+                simd[0] = false
+                return H.Mask(simd)
+            }()
+        )
+    }
+
+    @Test func multiplyingComplexConjugateWhereConstantMaskAllButLast() {
+        checkMultiplyingComplexConjugateWhereConstantMask(
+            {
+                var simd = H.Mask.SIMDType(repeating: true)
+                simd[H.laneCount - 1] = false
+                return H.Mask(simd)
+            }()
+        )
+    }
+
+    @inline(__always)
+    private func checkMultiplyingComplexConjugateWhereConstantB(_ value: Lane) {
+        let mismatches = Mismatches(
+            "multiplyingComplexConjugateWhere with b repeating \(hex(value))"
+        )
+        let maskInputs = Inputs.masks(H.Mask.self, seed: 0xEC92_A1E8_A4F5_52BA)
+        let aInputs = Inputs.vectors(H.self, seed: 0xEC92_A2E8_A4F5_546D)
+        mismatches.check(
+            H.repeating(value),
+            H(raw: HighwayReference.repeatingU16(value)),
+            "repeating"
+        )
+        for (mask, a) in everyPair(maskInputs, aInputs) {
+            mismatches.check(
+                H.multiplyingComplexConjugate(a, H.repeating(value), where: mask),
+                H(
+                    raw: HighwayReference.multiplyingComplexConjugateWhereU16(
+                        mask.raw,
+                        a.raw,
+                        H.repeating(value).raw
+                    )
+                ),
+                "mask: \(describe(mask)), a: \(describe(a))"
+            )
+        }
+        mismatches.record()
+    }
+
+    @Test func multiplyingComplexConjugateWhereConstantSplat0() {
+        checkMultiplyingComplexConjugateWhereConstantB(0)
+    }
+
+    @Test func multiplyingComplexConjugateWhereConstantSplat1() {
+        checkMultiplyingComplexConjugateWhereConstantB(1)
+    }
+
+    @Test func multiplyingComplexConjugateWhereConstantSplat15() {
+        checkMultiplyingComplexConjugateWhereConstantB(15)
+    }
+
+    @Test func multiplyingComplexConjugateWhereConstantSplat16() {
+        checkMultiplyingComplexConjugateWhereConstantB(16)
+    }
+
+    @Test func multiplyingComplexConjugateWhereConstantSplat26() {
+        checkMultiplyingComplexConjugateWhereConstantB(26)
+    }
+
+    @Test func multiplyingComplexConjugateWhereConstantSplat127() {
+        checkMultiplyingComplexConjugateWhereConstantB(127)
+    }
+
+    @Test func multiplyingComplexConjugateWhereConstantSplat128() {
+        checkMultiplyingComplexConjugateWhereConstantB(128)
+    }
+
+    @Test func multiplyingComplexConjugateWhereConstantSplat255() {
+        checkMultiplyingComplexConjugateWhereConstantB(255)
+    }
+
+    @Test func multiplyingComplexConjugateWhereConstantSplat256() {
+        checkMultiplyingComplexConjugateWhereConstantB(256)
+    }
+
+    @Test func multiplyingComplexConjugateWhereConstantSplat257() {
+        checkMultiplyingComplexConjugateWhereConstantB(257)
+    }
+
+    @Test func multiplyingComplexConjugateWhereConstantSplat65280() {
+        checkMultiplyingComplexConjugateWhereConstantB(65280)
+    }
+
+    @Test func multiplyingComplexConjugateWhereConstantSplat65281() {
+        checkMultiplyingComplexConjugateWhereConstantB(65281)
+    }
+
+    @Test func multiplyingComplexConjugateWhereConstantSplatMax() {
+        checkMultiplyingComplexConjugateWhereConstantB(Lane.max)
+    }
+
+    @inline(__always)
+    private func checkMultiplyingComplexConjugateWhereConstantBAlternating(
+        _ even: Lane,
+        _ odd: Lane
+    ) {
+        let mismatches = Mismatches(
+            "multiplyingComplexConjugateWhere with b alternating \(hex(even)), \(hex(odd))"
+        )
+        let maskInputs = Inputs.masks(H.Mask.self, seed: 0x718C_2A12_D3EC_8421)
+        let aInputs = Inputs.vectors(H.self, seed: 0x718C_2912_D3EC_826E)
+        mismatches.check(
+            H.repeatingBlock(even, odd, even, odd, even, odd, even, odd),
+            H(raw: HighwayReference.repeatingBlockU16(even, odd, even, odd, even, odd, even, odd)),
+            "repeatingBlock"
+        )
+        for (mask, a) in everyPair(maskInputs, aInputs) {
+            mismatches.check(
+                H.multiplyingComplexConjugate(
+                    a,
+                    H.repeatingBlock(even, odd, even, odd, even, odd, even, odd),
+                    where: mask
+                ),
+                H(
+                    raw: HighwayReference.multiplyingComplexConjugateWhereU16(
+                        mask.raw,
+                        a.raw,
+                        H.repeatingBlock(even, odd, even, odd, even, odd, even, odd).raw
+                    )
+                ),
+                "mask: \(describe(mask)), a: \(describe(a))"
+            )
+        }
+        mismatches.record()
+    }
+
+    @Test func multiplyingComplexConjugateWhereConstantBAlternating1And26() {
+        checkMultiplyingComplexConjugateWhereConstantBAlternating(1, 26)
+    }
+
+    @Test func multiplyingComplexConjugateWhereConstantBAlternating26And127() {
+        checkMultiplyingComplexConjugateWhereConstantBAlternating(26, 127)
+    }
+
+    @Test func multiplyingComplexConjugateWhereConstantBAlternating127And1() {
+        checkMultiplyingComplexConjugateWhereConstantBAlternating(127, 1)
+    }
+
+    @inline(__always)
+    private func checkMultiplyAddingComplexConjugateWhereConstantMask(_ mask: H.Mask) {
+        let mismatches = Mismatches(
+            "multiplyAddingComplexConjugateWhere with mask \(describe(mask))"
+        )
+        let aInputs = Inputs.vectors(H.self, seed: 0x5F4C_9CE4_66FA_267E)
+        let bInputs = Inputs.vectors(H.self, seed: 0x5F4C_9BE4_66FA_24CB)
+        let cInputs = Inputs.vectors(H.self, seed: 0x5F4C_9AE4_66FA_2318)
+        for (a, b, c) in mixedTriples(aInputs, bInputs, cInputs, seed: 0x807F_7EDA_B7EB_AD6B) {
+            mismatches.check(
+                H.multiplyAddingComplexConjugate(a, b, c, where: mask),
+                H(
+                    raw: HighwayReference.multiplyAddingComplexConjugateWhereU16(
+                        mask.raw,
+                        a.raw,
+                        b.raw,
+                        c.raw
+                    )
+                ),
+                "a: \(describe(a)), b: \(describe(b)), c: \(describe(c))"
+            )
+        }
+        mismatches.record()
+    }
+
+    @Test func multiplyAddingComplexConjugateWhereConstantMaskAllFalse() {
+        checkMultiplyAddingComplexConjugateWhereConstantMask(
+            H.Mask(H.Mask.SIMDType(repeating: false))
+        )
+    }
+
+    @Test func multiplyAddingComplexConjugateWhereConstantMaskAllTrue() {
+        checkMultiplyAddingComplexConjugateWhereConstantMask(
+            H.Mask(H.Mask.SIMDType(repeating: true))
+        )
+    }
+
+    @Test func multiplyAddingComplexConjugateWhereConstantMaskOnlyFirst() {
+        checkMultiplyAddingComplexConjugateWhereConstantMask(
+            {
+                var simd = H.Mask.SIMDType(repeating: false)
+                simd[0] = true
+                return H.Mask(simd)
+            }()
+        )
+    }
+
+    @Test func multiplyAddingComplexConjugateWhereConstantMaskOnlyLast() {
+        checkMultiplyAddingComplexConjugateWhereConstantMask(
+            {
+                var simd = H.Mask.SIMDType(repeating: false)
+                simd[H.laneCount - 1] = true
+                return H.Mask(simd)
+            }()
+        )
+    }
+
+    @Test func multiplyAddingComplexConjugateWhereConstantMaskAllButFirst() {
+        checkMultiplyAddingComplexConjugateWhereConstantMask(
+            {
+                var simd = H.Mask.SIMDType(repeating: true)
+                simd[0] = false
+                return H.Mask(simd)
+            }()
+        )
+    }
+
+    @Test func multiplyAddingComplexConjugateWhereConstantMaskAllButLast() {
+        checkMultiplyAddingComplexConjugateWhereConstantMask(
+            {
+                var simd = H.Mask.SIMDType(repeating: true)
+                simd[H.laneCount - 1] = false
+                return H.Mask(simd)
+            }()
+        )
+    }
+
+    @inline(__always)
+    private func checkMultiplyAddingComplexConjugateWhereConstantB(_ value: Lane) {
+        let mismatches = Mismatches(
+            "multiplyAddingComplexConjugateWhere with b repeating \(hex(value))"
+        )
+        let maskInputs = Inputs.masks(H.Mask.self, seed: 0xE6D1_7255_E29D_7B0B)
+        let aInputs = Inputs.vectors(H.self, seed: 0xE6D1_7155_E29D_7958)
+        let cInputs = Inputs.vectors(H.self, seed: 0xE6D1_7355_E29D_7CBE)
+        mismatches.check(
+            H.repeating(value),
+            H(raw: HighwayReference.repeatingU16(value)),
+            "repeating"
+        )
+        for (mask, a, c) in mixedTriples(maskInputs, aInputs, cInputs, seed: 0x1DB9_B188_3395_37ED)
+        {
+            mismatches.check(
+                H.multiplyAddingComplexConjugate(a, H.repeating(value), c, where: mask),
+                H(
+                    raw: HighwayReference.multiplyAddingComplexConjugateWhereU16(
+                        mask.raw,
+                        a.raw,
+                        H.repeating(value).raw,
+                        c.raw
+                    )
+                ),
+                "mask: \(describe(mask)), a: \(describe(a)), c: \(describe(c))"
+            )
+        }
+        mismatches.record()
+    }
+
+    @inline(__always)
+    private func checkMultiplyAddingComplexConjugateWhereConstantC(_ value: Lane) {
+        let mismatches = Mismatches(
+            "multiplyAddingComplexConjugateWhere with c repeating \(hex(value))"
+        )
+        let maskInputs = Inputs.masks(H.Mask.self, seed: 0xEE8D_0955_E6BB_5C80)
+        let aInputs = Inputs.vectors(H.self, seed: 0xEE8D_0A55_E6BB_5E33)
+        let bInputs = Inputs.vectors(H.self, seed: 0xEE8D_0B55_E6BB_5FE6)
+        mismatches.check(
+            H.repeating(value),
+            H(raw: HighwayReference.repeatingU16(value)),
+            "repeating"
+        )
+        for (mask, a, b) in mixedTriples(maskInputs, aInputs, bInputs, seed: 0xEC4F_945B_C708_94FC)
+        {
+            mismatches.check(
+                H.multiplyAddingComplexConjugate(a, b, H.repeating(value), where: mask),
+                H(
+                    raw: HighwayReference.multiplyAddingComplexConjugateWhereU16(
+                        mask.raw,
+                        a.raw,
+                        b.raw,
+                        H.repeating(value).raw
+                    )
+                ),
+                "mask: \(describe(mask)), a: \(describe(a)), b: \(describe(b))"
+            )
+        }
+        mismatches.record()
+    }
+
+    @Test func multiplyAddingComplexConjugateWhereConstantSplat0() {
+        checkMultiplyAddingComplexConjugateWhereConstantB(0)
+        checkMultiplyAddingComplexConjugateWhereConstantC(0)
+    }
+
+    @Test func multiplyAddingComplexConjugateWhereConstantSplat1() {
+        checkMultiplyAddingComplexConjugateWhereConstantB(1)
+        checkMultiplyAddingComplexConjugateWhereConstantC(1)
+    }
+
+    @Test func multiplyAddingComplexConjugateWhereConstantSplat15() {
+        checkMultiplyAddingComplexConjugateWhereConstantB(15)
+        checkMultiplyAddingComplexConjugateWhereConstantC(15)
+    }
+
+    @Test func multiplyAddingComplexConjugateWhereConstantSplat16() {
+        checkMultiplyAddingComplexConjugateWhereConstantB(16)
+        checkMultiplyAddingComplexConjugateWhereConstantC(16)
+    }
+
+    @Test func multiplyAddingComplexConjugateWhereConstantSplat26() {
+        checkMultiplyAddingComplexConjugateWhereConstantB(26)
+        checkMultiplyAddingComplexConjugateWhereConstantC(26)
+    }
+
+    @Test func multiplyAddingComplexConjugateWhereConstantSplat127() {
+        checkMultiplyAddingComplexConjugateWhereConstantB(127)
+        checkMultiplyAddingComplexConjugateWhereConstantC(127)
+    }
+
+    @Test func multiplyAddingComplexConjugateWhereConstantSplat128() {
+        checkMultiplyAddingComplexConjugateWhereConstantB(128)
+        checkMultiplyAddingComplexConjugateWhereConstantC(128)
+    }
+
+    @Test func multiplyAddingComplexConjugateWhereConstantSplat255() {
+        checkMultiplyAddingComplexConjugateWhereConstantB(255)
+        checkMultiplyAddingComplexConjugateWhereConstantC(255)
+    }
+
+    @Test func multiplyAddingComplexConjugateWhereConstantSplat256() {
+        checkMultiplyAddingComplexConjugateWhereConstantB(256)
+        checkMultiplyAddingComplexConjugateWhereConstantC(256)
+    }
+
+    @Test func multiplyAddingComplexConjugateWhereConstantSplat257() {
+        checkMultiplyAddingComplexConjugateWhereConstantB(257)
+        checkMultiplyAddingComplexConjugateWhereConstantC(257)
+    }
+
+    @Test func multiplyAddingComplexConjugateWhereConstantSplat65280() {
+        checkMultiplyAddingComplexConjugateWhereConstantB(65280)
+        checkMultiplyAddingComplexConjugateWhereConstantC(65280)
+    }
+
+    @Test func multiplyAddingComplexConjugateWhereConstantSplat65281() {
+        checkMultiplyAddingComplexConjugateWhereConstantB(65281)
+        checkMultiplyAddingComplexConjugateWhereConstantC(65281)
+    }
+
+    @Test func multiplyAddingComplexConjugateWhereConstantSplatMax() {
+        checkMultiplyAddingComplexConjugateWhereConstantB(Lane.max)
+        checkMultiplyAddingComplexConjugateWhereConstantC(Lane.max)
+    }
+
+    @inline(__always)
+    private func checkMultiplyAddingComplexConjugateWhereConstantBAlternating(
+        _ even: Lane,
+        _ odd: Lane
+    ) {
+        let mismatches = Mismatches(
+            "multiplyAddingComplexConjugateWhere with b alternating \(hex(even)), \(hex(odd))"
+        )
+        let maskInputs = Inputs.masks(H.Mask.self, seed: 0x5B49_155B_8B69_A332)
+        let aInputs = Inputs.vectors(H.self, seed: 0x5B49_165B_8B69_A4E5)
+        let cInputs = Inputs.vectors(H.self, seed: 0x5B49_145B_8B69_A17F)
+        mismatches.check(
+            H.repeatingBlock(even, odd, even, odd, even, odd, even, odd),
+            H(raw: HighwayReference.repeatingBlockU16(even, odd, even, odd, even, odd, even, odd)),
+            "repeatingBlock"
+        )
+        for (mask, a, c) in mixedTriples(maskInputs, aInputs, cInputs, seed: 0x8271_4723_AEA9_CCF6)
+        {
+            mismatches.check(
+                H.multiplyAddingComplexConjugate(
+                    a,
+                    H.repeatingBlock(even, odd, even, odd, even, odd, even, odd),
+                    c,
+                    where: mask
+                ),
+                H(
+                    raw: HighwayReference.multiplyAddingComplexConjugateWhereU16(
+                        mask.raw,
+                        a.raw,
+                        H.repeatingBlock(even, odd, even, odd, even, odd, even, odd).raw,
+                        c.raw
+                    )
+                ),
+                "mask: \(describe(mask)), a: \(describe(a)), c: \(describe(c))"
+            )
+        }
+        mismatches.record()
+    }
+
+    @Test func multiplyAddingComplexConjugateWhereConstantBAlternating1And26() {
+        checkMultiplyAddingComplexConjugateWhereConstantBAlternating(1, 26)
+    }
+
+    @Test func multiplyAddingComplexConjugateWhereConstantBAlternating26And127() {
+        checkMultiplyAddingComplexConjugateWhereConstantBAlternating(26, 127)
+    }
+
+    @Test func multiplyAddingComplexConjugateWhereConstantBAlternating127And1() {
+        checkMultiplyAddingComplexConjugateWhereConstantBAlternating(127, 1)
+    }
+
+    @inline(__always)
+    private func checkMultiplyAddingComplexConjugateWhereConstantCAlternating(
+        _ even: Lane,
+        _ odd: Lane
+    ) {
+        let mismatches = Mismatches(
+            "multiplyAddingComplexConjugateWhere with c alternating \(hex(even)), \(hex(odd))"
+        )
+        let maskInputs = Inputs.masks(H.Mask.self, seed: 0x6B15_7779_B540_553B)
+        let aInputs = Inputs.vectors(H.self, seed: 0x6B15_7679_B540_5388)
+        let bInputs = Inputs.vectors(H.self, seed: 0x6B15_7979_B540_58A1)
+        mismatches.check(
+            H.repeatingBlock(even, odd, even, odd, even, odd, even, odd),
+            H(raw: HighwayReference.repeatingBlockU16(even, odd, even, odd, even, odd, even, odd)),
+            "repeatingBlock"
+        )
+        for (mask, a, b) in mixedTriples(maskInputs, aInputs, bInputs, seed: 0xACC5_7B64_AB42_B8DD)
+        {
+            mismatches.check(
+                H.multiplyAddingComplexConjugate(
+                    a,
+                    b,
+                    H.repeatingBlock(even, odd, even, odd, even, odd, even, odd),
+                    where: mask
+                ),
+                H(
+                    raw: HighwayReference.multiplyAddingComplexConjugateWhereU16(
+                        mask.raw,
+                        a.raw,
+                        b.raw,
+                        H.repeatingBlock(even, odd, even, odd, even, odd, even, odd).raw
+                    )
+                ),
+                "mask: \(describe(mask)), a: \(describe(a)), b: \(describe(b))"
+            )
+        }
+        mismatches.record()
+    }
+
+    @Test func multiplyAddingComplexConjugateWhereConstantCAlternating1And26() {
+        checkMultiplyAddingComplexConjugateWhereConstantCAlternating(1, 26)
+    }
+
+    @Test func multiplyAddingComplexConjugateWhereConstantCAlternating26And127() {
+        checkMultiplyAddingComplexConjugateWhereConstantCAlternating(26, 127)
+    }
+
+    @Test func multiplyAddingComplexConjugateWhereConstantCAlternating127And1() {
+        checkMultiplyAddingComplexConjugateWhereConstantCAlternating(127, 1)
+    }
 }

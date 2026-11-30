@@ -8,6 +8,69 @@ import Vectorization
 
 extension SIMDFloat16ConstantTests {
     @inline(__always)
+    private func checkBitwiseAndWhereConstantMask(_ mask: H.Mask) {
+        let mismatches = Mismatches("bitwiseAndWhere with mask \(describe(mask))")
+        let aInputs = Inputs.vectors(H.self, seed: 0xE310_B511_7D66_4E60)
+        let bInputs = Inputs.vectors(H.self, seed: 0xE310_B811_7D66_5379)
+        for (a, b) in everyPair(aInputs, bInputs) {
+            mismatches.check(
+                H.bitwiseAnd(a, b, where: mask),
+                H(raw: HighwayReference.bitwiseAndWhereF16(mask.raw, a.raw, b.raw)),
+                "a: \(describe(a)), b: \(describe(b))"
+            )
+        }
+        mismatches.record()
+    }
+
+    @Test func bitwiseAndWhereConstantMaskAllFalse() {
+        checkBitwiseAndWhereConstantMask(H.Mask(H.Mask.SIMDType(repeating: false)))
+    }
+
+    @Test func bitwiseAndWhereConstantMaskAllTrue() {
+        checkBitwiseAndWhereConstantMask(H.Mask(H.Mask.SIMDType(repeating: true)))
+    }
+
+    @Test func bitwiseAndWhereConstantMaskOnlyFirst() {
+        checkBitwiseAndWhereConstantMask(
+            {
+                var simd = H.Mask.SIMDType(repeating: false)
+                simd[0] = true
+                return H.Mask(simd)
+            }()
+        )
+    }
+
+    @Test func bitwiseAndWhereConstantMaskOnlyLast() {
+        checkBitwiseAndWhereConstantMask(
+            {
+                var simd = H.Mask.SIMDType(repeating: false)
+                simd[H.laneCount - 1] = true
+                return H.Mask(simd)
+            }()
+        )
+    }
+
+    @Test func bitwiseAndWhereConstantMaskAllButFirst() {
+        checkBitwiseAndWhereConstantMask(
+            {
+                var simd = H.Mask.SIMDType(repeating: true)
+                simd[0] = false
+                return H.Mask(simd)
+            }()
+        )
+    }
+
+    @Test func bitwiseAndWhereConstantMaskAllButLast() {
+        checkBitwiseAndWhereConstantMask(
+            {
+                var simd = H.Mask.SIMDType(repeating: true)
+                simd[H.laneCount - 1] = false
+                return H.Mask(simd)
+            }()
+        )
+    }
+
+    @inline(__always)
     private func checkBitwiseAndWhereConstantA(_ value: Lane) {
         let mismatches = Mismatches("bitwiseAndWhere with a repeating \(hex(value))")
         let maskInputs = Inputs.masks(H.Mask.self, seed: 0x7AAA_A702_8424_E190)
@@ -155,6 +218,122 @@ extension SIMDFloat16ConstantTests {
     }
 
     @inline(__always)
+    private func checkBitwiseAndWhereConstantBAlternating(_ even: Lane, _ odd: Lane) {
+        let mismatches = Mismatches("bitwiseAndWhere with b alternating \(hex(even)), \(hex(odd))")
+        let maskInputs = Inputs.masks(H.Mask.self, seed: 0x9C5E_C677_B0E4_D428)
+        let aInputs = Inputs.vectors(H.self, seed: 0x9C5E_C777_B0E4_D5DB)
+        mismatches.check(
+            H.repeatingBlock(even, odd, even, odd, even, odd, even, odd),
+            H(
+                raw: HighwayReference.repeatingBlockF16(
+                    even.bitPattern,
+                    odd.bitPattern,
+                    even.bitPattern,
+                    odd.bitPattern,
+                    even.bitPattern,
+                    odd.bitPattern,
+                    even.bitPattern,
+                    odd.bitPattern
+                )
+            ),
+            "repeatingBlock"
+        )
+        for (mask, a) in everyPair(maskInputs, aInputs) {
+            mismatches.check(
+                H.bitwiseAnd(
+                    a,
+                    H.repeatingBlock(even, odd, even, odd, even, odd, even, odd),
+                    where: mask
+                ),
+                H(
+                    raw: HighwayReference.bitwiseAndWhereF16(
+                        mask.raw,
+                        a.raw,
+                        H.repeatingBlock(even, odd, even, odd, even, odd, even, odd).raw
+                    )
+                ),
+                "mask: \(describe(mask)), a: \(describe(a))"
+            )
+        }
+        mismatches.record()
+    }
+
+    @Test func bitwiseAndWhereConstantBAlternatingOneAndMinusTwoPointFive() {
+        checkBitwiseAndWhereConstantBAlternating(1.0, -2.5)
+    }
+
+    @Test func bitwiseAndWhereConstantBAlternatingMinusTwoPointFiveAndHalf() {
+        checkBitwiseAndWhereConstantBAlternating(-2.5, 0.5)
+    }
+
+    @Test func bitwiseAndWhereConstantBAlternatingHalfAndOne() {
+        checkBitwiseAndWhereConstantBAlternating(0.5, 1.0)
+    }
+
+    @inline(__always)
+    private func checkBitwiseOrWhereConstantMask(_ mask: H.Mask) {
+        let mismatches = Mismatches("bitwiseOrWhere with mask \(describe(mask))")
+        let aInputs = Inputs.vectors(H.self, seed: 0xD0AD_E54B_4795_3FCC)
+        let bInputs = Inputs.vectors(H.self, seed: 0xD0AD_E84B_4795_44E5)
+        for (a, b) in everyPair(aInputs, bInputs) {
+            mismatches.check(
+                H.bitwiseOr(a, b, where: mask),
+                H(raw: HighwayReference.bitwiseOrWhereF16(mask.raw, a.raw, b.raw)),
+                "a: \(describe(a)), b: \(describe(b))"
+            )
+        }
+        mismatches.record()
+    }
+
+    @Test func bitwiseOrWhereConstantMaskAllFalse() {
+        checkBitwiseOrWhereConstantMask(H.Mask(H.Mask.SIMDType(repeating: false)))
+    }
+
+    @Test func bitwiseOrWhereConstantMaskAllTrue() {
+        checkBitwiseOrWhereConstantMask(H.Mask(H.Mask.SIMDType(repeating: true)))
+    }
+
+    @Test func bitwiseOrWhereConstantMaskOnlyFirst() {
+        checkBitwiseOrWhereConstantMask(
+            {
+                var simd = H.Mask.SIMDType(repeating: false)
+                simd[0] = true
+                return H.Mask(simd)
+            }()
+        )
+    }
+
+    @Test func bitwiseOrWhereConstantMaskOnlyLast() {
+        checkBitwiseOrWhereConstantMask(
+            {
+                var simd = H.Mask.SIMDType(repeating: false)
+                simd[H.laneCount - 1] = true
+                return H.Mask(simd)
+            }()
+        )
+    }
+
+    @Test func bitwiseOrWhereConstantMaskAllButFirst() {
+        checkBitwiseOrWhereConstantMask(
+            {
+                var simd = H.Mask.SIMDType(repeating: true)
+                simd[0] = false
+                return H.Mask(simd)
+            }()
+        )
+    }
+
+    @Test func bitwiseOrWhereConstantMaskAllButLast() {
+        checkBitwiseOrWhereConstantMask(
+            {
+                var simd = H.Mask.SIMDType(repeating: true)
+                simd[H.laneCount - 1] = false
+                return H.Mask(simd)
+            }()
+        )
+    }
+
+    @inline(__always)
     private func checkBitwiseOrWhereConstantA(_ value: Lane) {
         let mismatches = Mismatches("bitwiseOrWhere with a repeating \(hex(value))")
         let maskInputs = Inputs.masks(H.Mask.self, seed: 0xE601_309C_D47D_A14C)
@@ -287,6 +466,122 @@ extension SIMDFloat16ConstantTests {
     @Test func bitwiseOrWhereConstantSplatGreatest() {
         checkBitwiseOrWhereConstantA(.greatestFiniteMagnitude)
         checkBitwiseOrWhereConstantB(.greatestFiniteMagnitude)
+    }
+
+    @inline(__always)
+    private func checkBitwiseOrWhereConstantBAlternating(_ even: Lane, _ odd: Lane) {
+        let mismatches = Mismatches("bitwiseOrWhere with b alternating \(hex(even)), \(hex(odd))")
+        let maskInputs = Inputs.masks(H.Mask.self, seed: 0x298A_B55E_EF72_2F14)
+        let aInputs = Inputs.vectors(H.self, seed: 0x298A_B65E_EF72_30C7)
+        mismatches.check(
+            H.repeatingBlock(even, odd, even, odd, even, odd, even, odd),
+            H(
+                raw: HighwayReference.repeatingBlockF16(
+                    even.bitPattern,
+                    odd.bitPattern,
+                    even.bitPattern,
+                    odd.bitPattern,
+                    even.bitPattern,
+                    odd.bitPattern,
+                    even.bitPattern,
+                    odd.bitPattern
+                )
+            ),
+            "repeatingBlock"
+        )
+        for (mask, a) in everyPair(maskInputs, aInputs) {
+            mismatches.check(
+                H.bitwiseOr(
+                    a,
+                    H.repeatingBlock(even, odd, even, odd, even, odd, even, odd),
+                    where: mask
+                ),
+                H(
+                    raw: HighwayReference.bitwiseOrWhereF16(
+                        mask.raw,
+                        a.raw,
+                        H.repeatingBlock(even, odd, even, odd, even, odd, even, odd).raw
+                    )
+                ),
+                "mask: \(describe(mask)), a: \(describe(a))"
+            )
+        }
+        mismatches.record()
+    }
+
+    @Test func bitwiseOrWhereConstantBAlternatingOneAndMinusTwoPointFive() {
+        checkBitwiseOrWhereConstantBAlternating(1.0, -2.5)
+    }
+
+    @Test func bitwiseOrWhereConstantBAlternatingMinusTwoPointFiveAndHalf() {
+        checkBitwiseOrWhereConstantBAlternating(-2.5, 0.5)
+    }
+
+    @Test func bitwiseOrWhereConstantBAlternatingHalfAndOne() {
+        checkBitwiseOrWhereConstantBAlternating(0.5, 1.0)
+    }
+
+    @inline(__always)
+    private func checkBitwiseXorWhereConstantMask(_ mask: H.Mask) {
+        let mismatches = Mismatches("bitwiseXorWhere with mask \(describe(mask))")
+        let aInputs = Inputs.vectors(H.self, seed: 0x80D5_9EA4_1289_2C3C)
+        let bInputs = Inputs.vectors(H.self, seed: 0x80D5_A1A4_1289_3155)
+        for (a, b) in everyPair(aInputs, bInputs) {
+            mismatches.check(
+                H.bitwiseXor(a, b, where: mask),
+                H(raw: HighwayReference.bitwiseXorWhereF16(mask.raw, a.raw, b.raw)),
+                "a: \(describe(a)), b: \(describe(b))"
+            )
+        }
+        mismatches.record()
+    }
+
+    @Test func bitwiseXorWhereConstantMaskAllFalse() {
+        checkBitwiseXorWhereConstantMask(H.Mask(H.Mask.SIMDType(repeating: false)))
+    }
+
+    @Test func bitwiseXorWhereConstantMaskAllTrue() {
+        checkBitwiseXorWhereConstantMask(H.Mask(H.Mask.SIMDType(repeating: true)))
+    }
+
+    @Test func bitwiseXorWhereConstantMaskOnlyFirst() {
+        checkBitwiseXorWhereConstantMask(
+            {
+                var simd = H.Mask.SIMDType(repeating: false)
+                simd[0] = true
+                return H.Mask(simd)
+            }()
+        )
+    }
+
+    @Test func bitwiseXorWhereConstantMaskOnlyLast() {
+        checkBitwiseXorWhereConstantMask(
+            {
+                var simd = H.Mask.SIMDType(repeating: false)
+                simd[H.laneCount - 1] = true
+                return H.Mask(simd)
+            }()
+        )
+    }
+
+    @Test func bitwiseXorWhereConstantMaskAllButFirst() {
+        checkBitwiseXorWhereConstantMask(
+            {
+                var simd = H.Mask.SIMDType(repeating: true)
+                simd[0] = false
+                return H.Mask(simd)
+            }()
+        )
+    }
+
+    @Test func bitwiseXorWhereConstantMaskAllButLast() {
+        checkBitwiseXorWhereConstantMask(
+            {
+                var simd = H.Mask.SIMDType(repeating: true)
+                simd[H.laneCount - 1] = false
+                return H.Mask(simd)
+            }()
+        )
     }
 
     @inline(__always)
@@ -434,6 +729,59 @@ extension SIMDFloat16ConstantTests {
     @Test func bitwiseXorWhereConstantSplatGreatest() {
         checkBitwiseXorWhereConstantA(.greatestFiniteMagnitude)
         checkBitwiseXorWhereConstantB(.greatestFiniteMagnitude)
+    }
+
+    @inline(__always)
+    private func checkBitwiseXorWhereConstantBAlternating(_ even: Lane, _ odd: Lane) {
+        let mismatches = Mismatches("bitwiseXorWhere with b alternating \(hex(even)), \(hex(odd))")
+        let maskInputs = Inputs.masks(H.Mask.self, seed: 0xAD47_CC01_0470_E0C4)
+        let aInputs = Inputs.vectors(H.self, seed: 0xAD47_CD01_0470_E277)
+        mismatches.check(
+            H.repeatingBlock(even, odd, even, odd, even, odd, even, odd),
+            H(
+                raw: HighwayReference.repeatingBlockF16(
+                    even.bitPattern,
+                    odd.bitPattern,
+                    even.bitPattern,
+                    odd.bitPattern,
+                    even.bitPattern,
+                    odd.bitPattern,
+                    even.bitPattern,
+                    odd.bitPattern
+                )
+            ),
+            "repeatingBlock"
+        )
+        for (mask, a) in everyPair(maskInputs, aInputs) {
+            mismatches.check(
+                H.bitwiseXor(
+                    a,
+                    H.repeatingBlock(even, odd, even, odd, even, odd, even, odd),
+                    where: mask
+                ),
+                H(
+                    raw: HighwayReference.bitwiseXorWhereF16(
+                        mask.raw,
+                        a.raw,
+                        H.repeatingBlock(even, odd, even, odd, even, odd, even, odd).raw
+                    )
+                ),
+                "mask: \(describe(mask)), a: \(describe(a))"
+            )
+        }
+        mismatches.record()
+    }
+
+    @Test func bitwiseXorWhereConstantBAlternatingOneAndMinusTwoPointFive() {
+        checkBitwiseXorWhereConstantBAlternating(1.0, -2.5)
+    }
+
+    @Test func bitwiseXorWhereConstantBAlternatingMinusTwoPointFiveAndHalf() {
+        checkBitwiseXorWhereConstantBAlternating(-2.5, 0.5)
+    }
+
+    @Test func bitwiseXorWhereConstantBAlternatingHalfAndOne() {
+        checkBitwiseXorWhereConstantBAlternating(0.5, 1.0)
     }
 
     @inline(__always)
@@ -1067,190 +1415,6 @@ extension SIMDFloat16ConstantTests {
         checkBitwiseXorWhereOtherwiseConstantOtherwise(.greatestFiniteMagnitude)
         checkBitwiseXorWhereOtherwiseConstantA(.greatestFiniteMagnitude)
         checkBitwiseXorWhereOtherwiseConstantB(.greatestFiniteMagnitude)
-    }
-
-    @inline(__always)
-    private func checkAllBitsSetConstantA(_ value: Lane) {
-        let mismatches = Mismatches("allBitsSet with a repeating \(hex(value))")
-        mismatches.check(
-            H.repeating(value),
-            H(raw: HighwayReference.repeatingF16(value.bitPattern)),
-            "repeating"
-        )
-        mismatches.check(
-            H.allBitsSet(H.repeating(value)),
-            HighwayReference.allBitsSetF16(H.repeating(value).raw),
-            ""
-        )
-        mismatches.record()
-    }
-
-    @Test func allBitsSetConstantSplatZero() {
-        checkAllBitsSetConstantA(0.0)
-    }
-
-    @Test func allBitsSetConstantSplatNegativeZero() {
-        checkAllBitsSetConstantA(-0.0)
-    }
-
-    @Test func allBitsSetConstantSplatOne() {
-        checkAllBitsSetConstantA(1.0)
-    }
-
-    @Test func allBitsSetConstantSplatMinusOne() {
-        checkAllBitsSetConstantA(-1.0)
-    }
-
-    @Test func allBitsSetConstantSplatTwo() {
-        checkAllBitsSetConstantA(2.0)
-    }
-
-    @Test func allBitsSetConstantSplatHalf() {
-        checkAllBitsSetConstantA(0.5)
-    }
-
-    @Test func allBitsSetConstantSplatFour() {
-        checkAllBitsSetConstantA(4.0)
-    }
-
-    @Test func allBitsSetConstantSplatQuarter() {
-        checkAllBitsSetConstantA(0.25)
-    }
-
-    @Test func allBitsSetConstantSplatOnePointFive() {
-        checkAllBitsSetConstantA(1.5)
-    }
-
-    @Test func allBitsSetConstantSplatMinusTwoPointFive() {
-        checkAllBitsSetConstantA(-2.5)
-    }
-
-    @Test func allBitsSetConstantSplatInfinity() {
-        checkAllBitsSetConstantA(.infinity)
-    }
-
-    @Test func allBitsSetConstantSplatMinusInfinity() {
-        checkAllBitsSetConstantA(-.infinity)
-    }
-
-    @Test func allBitsSetConstantSplatNaN() {
-        checkAllBitsSetConstantA(.nan)
-    }
-
-    @Test func allBitsSetConstantSplatMinusNaN() {
-        checkAllBitsSetConstantA(-.nan)
-    }
-
-    @Test func allBitsSetConstantSplatPayloadNaN() {
-        checkAllBitsSetConstantA(Lane(nan: 1, signaling: false))
-    }
-
-    @Test func allBitsSetConstantSplatSignalingNaN() {
-        checkAllBitsSetConstantA(.signalingNaN)
-    }
-
-    @Test func allBitsSetConstantSplatMinusSignalingNaN() {
-        checkAllBitsSetConstantA(-.signalingNaN)
-    }
-
-    @Test func allBitsSetConstantSplatLeastNonzero() {
-        checkAllBitsSetConstantA(.leastNonzeroMagnitude)
-    }
-
-    @Test func allBitsSetConstantSplatGreatest() {
-        checkAllBitsSetConstantA(.greatestFiniteMagnitude)
-    }
-
-    @inline(__always)
-    private func checkAllBitsClearConstantA(_ value: Lane) {
-        let mismatches = Mismatches("allBitsClear with a repeating \(hex(value))")
-        mismatches.check(
-            H.repeating(value),
-            H(raw: HighwayReference.repeatingF16(value.bitPattern)),
-            "repeating"
-        )
-        mismatches.check(
-            H.allBitsClear(H.repeating(value)),
-            HighwayReference.allBitsClearF16(H.repeating(value).raw),
-            ""
-        )
-        mismatches.record()
-    }
-
-    @Test func allBitsClearConstantSplatZero() {
-        checkAllBitsClearConstantA(0.0)
-    }
-
-    @Test func allBitsClearConstantSplatNegativeZero() {
-        checkAllBitsClearConstantA(-0.0)
-    }
-
-    @Test func allBitsClearConstantSplatOne() {
-        checkAllBitsClearConstantA(1.0)
-    }
-
-    @Test func allBitsClearConstantSplatMinusOne() {
-        checkAllBitsClearConstantA(-1.0)
-    }
-
-    @Test func allBitsClearConstantSplatTwo() {
-        checkAllBitsClearConstantA(2.0)
-    }
-
-    @Test func allBitsClearConstantSplatHalf() {
-        checkAllBitsClearConstantA(0.5)
-    }
-
-    @Test func allBitsClearConstantSplatFour() {
-        checkAllBitsClearConstantA(4.0)
-    }
-
-    @Test func allBitsClearConstantSplatQuarter() {
-        checkAllBitsClearConstantA(0.25)
-    }
-
-    @Test func allBitsClearConstantSplatOnePointFive() {
-        checkAllBitsClearConstantA(1.5)
-    }
-
-    @Test func allBitsClearConstantSplatMinusTwoPointFive() {
-        checkAllBitsClearConstantA(-2.5)
-    }
-
-    @Test func allBitsClearConstantSplatInfinity() {
-        checkAllBitsClearConstantA(.infinity)
-    }
-
-    @Test func allBitsClearConstantSplatMinusInfinity() {
-        checkAllBitsClearConstantA(-.infinity)
-    }
-
-    @Test func allBitsClearConstantSplatNaN() {
-        checkAllBitsClearConstantA(.nan)
-    }
-
-    @Test func allBitsClearConstantSplatMinusNaN() {
-        checkAllBitsClearConstantA(-.nan)
-    }
-
-    @Test func allBitsClearConstantSplatPayloadNaN() {
-        checkAllBitsClearConstantA(Lane(nan: 1, signaling: false))
-    }
-
-    @Test func allBitsClearConstantSplatSignalingNaN() {
-        checkAllBitsClearConstantA(.signalingNaN)
-    }
-
-    @Test func allBitsClearConstantSplatMinusSignalingNaN() {
-        checkAllBitsClearConstantA(-.signalingNaN)
-    }
-
-    @Test func allBitsClearConstantSplatLeastNonzero() {
-        checkAllBitsClearConstantA(.leastNonzeroMagnitude)
-    }
-
-    @Test func allBitsClearConstantSplatGreatest() {
-        checkAllBitsClearConstantA(.greatestFiniteMagnitude)
     }
 }
 #endif

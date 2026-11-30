@@ -15148,7 +15148,13 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_u8 cvectorization_ops_sa
   const cvectorization_ops_mask_u8 mask = CVECTORIZATION_OPS_READ_MASK(cvectorization_ops_mask_u8, cvectorization_ops_read_mask_u8, rawMask);
   const cvectorization_ops_vector_u8 a = (cvectorization_ops_vector_u8)rawA;
   const cvectorization_ops_vector_u8 b = (cvectorization_ops_vector_u8)rawB;
-#if CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
+#if CVECTORIZATION_OPS_SVE == 2 && CVECTORIZATION_OPS_VECTOR_BYTES == 64
+  if (cvectorization_ops_sve_splat_u8(a) && !cvectorization_ops_sve_constant_u8(b) && !__builtin_constant_p(__builtin_reduce_and(rawMask == (rawMask >> 7)))) {
+    const __SVBool_t active = __builtin_sve_svcmpne_n_u8(__builtin_sve_svptrue_pat_b8(31), (cvectorization_ops_sve_u8)rawMask, 0);
+    return (cvectorization_ops_raw_vector_u8)((cvectorization_ops_vector_u8)(cvectorization_ops_sve_u8)__builtin_sve_svqadd_u8_z(active, __builtin_sve_svdup_n_u8(a[0]), (cvectorization_ops_sve_u8)b));
+  }
+  return cvectorization_ops_selecting_or_zero_u8(rawMask, (cvectorization_ops_raw_vector_u8)(cvectorization_ops_vector_u8)cvectorization_ops_saturating_adding_u8((cvectorization_ops_raw_vector_u8)a, (cvectorization_ops_raw_vector_u8)b));
+#elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
   return (cvectorization_ops_raw_vector_u8)((cvectorization_ops_vector_u8)__builtin_ia32_selectb_512((unsigned long long)(unsigned long long)__builtin_ia32_cvtb2mask512((cvectorization_ops_x86_i8)mask), (cvectorization_ops_x86_i8)(cvectorization_ops_vector_u8)cvectorization_ops_saturating_adding_u8((cvectorization_ops_raw_vector_u8)a, (cvectorization_ops_raw_vector_u8)b), (cvectorization_ops_x86_i8)(cvectorization_ops_x86_i8){0}));
 #else
   return cvectorization_ops_selecting_or_zero_u8(rawMask, (cvectorization_ops_raw_vector_u8)(cvectorization_ops_vector_u8)cvectorization_ops_saturating_adding_u8((cvectorization_ops_raw_vector_u8)a, (cvectorization_ops_raw_vector_u8)b));
@@ -15165,7 +15171,13 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_u8 cvectorization_ops_sa
   const cvectorization_ops_mask_u8 mask = CVECTORIZATION_OPS_READ_MASK(cvectorization_ops_mask_u8, cvectorization_ops_read_mask_u8, rawMask);
   const cvectorization_ops_vector_u8 a = (cvectorization_ops_vector_u8)rawA;
   const cvectorization_ops_vector_u8 b = (cvectorization_ops_vector_u8)rawB;
-#if CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
+#if CVECTORIZATION_OPS_SVE == 2 && CVECTORIZATION_OPS_VECTOR_BYTES == 64
+  if (cvectorization_ops_sve_splat_u8(a) && !cvectorization_ops_sve_constant_u8(b) && !__builtin_constant_p(__builtin_reduce_and(rawMask == (rawMask >> 7)))) {
+    const __SVBool_t active = __builtin_sve_svcmpne_n_u8(__builtin_sve_svptrue_pat_b8(31), (cvectorization_ops_sve_u8)rawMask, 0);
+    return (cvectorization_ops_raw_vector_u8)((cvectorization_ops_vector_u8)(cvectorization_ops_sve_u8)__builtin_sve_svqsub_u8_z(active, __builtin_sve_svdup_n_u8(a[0]), (cvectorization_ops_sve_u8)b));
+  }
+  return cvectorization_ops_selecting_or_zero_u8(rawMask, (cvectorization_ops_raw_vector_u8)(cvectorization_ops_vector_u8)cvectorization_ops_saturating_subtracting_u8((cvectorization_ops_raw_vector_u8)a, (cvectorization_ops_raw_vector_u8)b));
+#elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
   return (cvectorization_ops_raw_vector_u8)((cvectorization_ops_vector_u8)__builtin_ia32_selectb_512((unsigned long long)(unsigned long long)__builtin_ia32_cvtb2mask512((cvectorization_ops_x86_i8)mask), (cvectorization_ops_x86_i8)(cvectorization_ops_vector_u8)cvectorization_ops_saturating_subtracting_u8((cvectorization_ops_raw_vector_u8)a, (cvectorization_ops_raw_vector_u8)b), (cvectorization_ops_x86_i8)(cvectorization_ops_x86_i8){0}));
 #else
   return cvectorization_ops_selecting_or_zero_u8(rawMask, (cvectorization_ops_raw_vector_u8)(cvectorization_ops_vector_u8)cvectorization_ops_saturating_subtracting_u8((cvectorization_ops_raw_vector_u8)a, (cvectorization_ops_raw_vector_u8)b));
@@ -15312,7 +15324,16 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_u8 cvectorization_ops_mu
   const cvectorization_ops_mask_u8 mask = CVECTORIZATION_OPS_READ_MASK(cvectorization_ops_mask_u8, cvectorization_ops_read_mask_u8, rawMask);
   const cvectorization_ops_vector_u8 a = (cvectorization_ops_vector_u8)rawA;
   const cvectorization_ops_vector_u8 b = (cvectorization_ops_vector_u8)rawB;
-#if CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
+#if CVECTORIZATION_OPS_SVE == 2 && CVECTORIZATION_OPS_VECTOR_BYTES == 64
+  if (__builtin_constant_p(__builtin_reduce_and(rawMask == (rawMask >> 7))) || cvectorization_ops_sve_constant_u8(b)) {
+    return cvectorization_ops_selecting_or_zero_u8(rawMask, (cvectorization_ops_raw_vector_u8)(cvectorization_ops_vector_u8)cvectorization_ops_multiplying_complex_conjugate_u8((cvectorization_ops_raw_vector_u8)a, (cvectorization_ops_raw_vector_u8)b));
+  }
+  const __SVUint8_t u = __builtin_sve_svtrn1_u8((cvectorization_ops_sve_u8)a, (cvectorization_ops_sve_u8)a);
+  const __SVUint8_t v = __builtin_sve_svtrn2_u8((cvectorization_ops_sve_u8)a, (cvectorization_ops_sve_u8)a);
+  const __SVUint8_t x = __builtin_sve_svtrn1_u8((cvectorization_ops_sve_u8)b, (cvectorization_ops_sve_u8)b);
+  const __SVUint8_t y = __builtin_sve_svtrn2_u8((cvectorization_ops_sve_u8)b, (cvectorization_ops_sve_u8)b);
+  return (cvectorization_ops_raw_vector_u8)((cvectorization_ops_vector_u8)(cvectorization_ops_sve_u8)__builtin_sve_svsel_u8(__builtin_sve_svcmpne_n_u8(__builtin_sve_svptrue_pat_b8(31), (cvectorization_ops_sve_u8)rawMask, 0), __builtin_sve_sveortb_n_u8(__builtin_sve_svmla_u8_x(__builtin_sve_svptrue_pat_b8(31), __builtin_sve_svmul_u8_x(__builtin_sve_svptrue_pat_b8(31), v, y), u, x), __builtin_sve_svsub_u8_x(__builtin_sve_svptrue_pat_b8(31), __builtin_sve_svmul_u8_x(__builtin_sve_svptrue_pat_b8(31), v, x), __builtin_sve_svmul_u8_x(__builtin_sve_svptrue_pat_b8(31), u, y)), 0), __builtin_sve_svdup_n_u8(0)));
+#elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
   return (cvectorization_ops_raw_vector_u8)((cvectorization_ops_vector_u8)__builtin_ia32_selectb_512((unsigned long long)(unsigned long long)__builtin_ia32_cvtb2mask512((cvectorization_ops_x86_i8)mask), (cvectorization_ops_x86_i8)(cvectorization_ops_vector_u8)cvectorization_ops_multiplying_complex_conjugate_u8((cvectorization_ops_raw_vector_u8)a, (cvectorization_ops_raw_vector_u8)b), (cvectorization_ops_x86_i8)(cvectorization_ops_x86_i8){0}));
 #else
   return cvectorization_ops_selecting_or_zero_u8(rawMask, (cvectorization_ops_raw_vector_u8)(cvectorization_ops_vector_u8)cvectorization_ops_multiplying_complex_conjugate_u8((cvectorization_ops_raw_vector_u8)a, (cvectorization_ops_raw_vector_u8)b));
@@ -15323,7 +15344,16 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_u8 cvectorization_ops_mu
   const cvectorization_ops_vector_u8 a = (cvectorization_ops_vector_u8)rawA;
   const cvectorization_ops_vector_u8 b = (cvectorization_ops_vector_u8)rawB;
   const cvectorization_ops_vector_u8 c = (cvectorization_ops_vector_u8)rawC;
-#if CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
+#if CVECTORIZATION_OPS_SVE == 2 && CVECTORIZATION_OPS_VECTOR_BYTES == 64
+  if (__builtin_constant_p(__builtin_reduce_and(rawMask == (rawMask >> 7))) || cvectorization_ops_sve_constant_u8(b) || !cvectorization_ops_sve_constant_u8(c)) {
+    return cvectorization_ops_selecting_or_zero_u8(rawMask, (cvectorization_ops_raw_vector_u8)(cvectorization_ops_vector_u8)cvectorization_ops_multiply_adding_complex_conjugate_u8((cvectorization_ops_raw_vector_u8)a, (cvectorization_ops_raw_vector_u8)b, (cvectorization_ops_raw_vector_u8)c));
+  }
+  const __SVUint8_t u = __builtin_sve_svtrn1_u8((cvectorization_ops_sve_u8)a, (cvectorization_ops_sve_u8)a);
+  const __SVUint8_t v = __builtin_sve_svtrn2_u8((cvectorization_ops_sve_u8)a, (cvectorization_ops_sve_u8)a);
+  const __SVUint8_t x = __builtin_sve_svtrn1_u8((cvectorization_ops_sve_u8)b, (cvectorization_ops_sve_u8)b);
+  const __SVUint8_t y = __builtin_sve_svtrn2_u8((cvectorization_ops_sve_u8)b, (cvectorization_ops_sve_u8)b);
+  return (cvectorization_ops_raw_vector_u8)((cvectorization_ops_vector_u8)(cvectorization_ops_sve_u8)__builtin_sve_svsel_u8(__builtin_sve_svcmpne_n_u8(__builtin_sve_svptrue_pat_b8(31), (cvectorization_ops_sve_u8)rawMask, 0), __builtin_sve_svadd_u8_x(__builtin_sve_svptrue_pat_b8(31), __builtin_sve_sveortb_n_u8(__builtin_sve_svmla_u8_x(__builtin_sve_svptrue_pat_b8(31), __builtin_sve_svmul_u8_x(__builtin_sve_svptrue_pat_b8(31), v, y), u, x), __builtin_sve_svsub_u8_x(__builtin_sve_svptrue_pat_b8(31), __builtin_sve_svmul_u8_x(__builtin_sve_svptrue_pat_b8(31), v, x), __builtin_sve_svmul_u8_x(__builtin_sve_svptrue_pat_b8(31), u, y)), 0), (cvectorization_ops_sve_u8)c), __builtin_sve_svdup_n_u8(0)));
+#elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
   return (cvectorization_ops_raw_vector_u8)((cvectorization_ops_vector_u8)__builtin_ia32_selectb_512((unsigned long long)(unsigned long long)__builtin_ia32_cvtb2mask512((cvectorization_ops_x86_i8)mask), (cvectorization_ops_x86_i8)(cvectorization_ops_vector_u8)cvectorization_ops_multiply_adding_complex_conjugate_u8((cvectorization_ops_raw_vector_u8)a, (cvectorization_ops_raw_vector_u8)b, (cvectorization_ops_raw_vector_u8)c), (cvectorization_ops_x86_i8)(cvectorization_ops_x86_i8){0}));
 #else
   return cvectorization_ops_selecting_or_zero_u8(rawMask, (cvectorization_ops_raw_vector_u8)(cvectorization_ops_vector_u8)cvectorization_ops_multiply_adding_complex_conjugate_u8((cvectorization_ops_raw_vector_u8)a, (cvectorization_ops_raw_vector_u8)b, (cvectorization_ops_raw_vector_u8)c));
@@ -29891,7 +29921,13 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_u16 cvectorization_ops_s
   const cvectorization_ops_mask_u16 mask = CVECTORIZATION_OPS_READ_MASK(cvectorization_ops_mask_u16, cvectorization_ops_read_mask_u16, rawMask);
   const cvectorization_ops_vector_u16 a = (cvectorization_ops_vector_u16)rawA;
   const cvectorization_ops_vector_u16 b = (cvectorization_ops_vector_u16)rawB;
-#if CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
+#if CVECTORIZATION_OPS_SVE == 2 && CVECTORIZATION_OPS_VECTOR_BYTES == 64
+  if (cvectorization_ops_sve_splat_u16(a) && !cvectorization_ops_sve_constant_u16(b) && !__builtin_constant_p(__builtin_reduce_and(rawMask == (rawMask >> 15)))) {
+    const __SVBool_t active = __builtin_sve_svcmpne_n_u16(__builtin_sve_svptrue_pat_b16(31), (cvectorization_ops_sve_u16)rawMask, 0);
+    return (cvectorization_ops_raw_vector_u16)((cvectorization_ops_vector_u16)(cvectorization_ops_sve_u16)__builtin_sve_svqadd_u16_z(active, __builtin_sve_svdup_n_u16(a[0]), (cvectorization_ops_sve_u16)b));
+  }
+  return cvectorization_ops_selecting_or_zero_u16(rawMask, (cvectorization_ops_raw_vector_u16)(cvectorization_ops_vector_u16)cvectorization_ops_saturating_adding_u16((cvectorization_ops_raw_vector_u16)a, (cvectorization_ops_raw_vector_u16)b));
+#elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
   return (cvectorization_ops_raw_vector_u16)((cvectorization_ops_vector_u16)__builtin_ia32_selectw_512((unsigned int)(unsigned int)__builtin_ia32_cvtw2mask512((cvectorization_ops_x86_i16)mask), (cvectorization_ops_x86_i16)(cvectorization_ops_vector_u16)cvectorization_ops_saturating_adding_u16((cvectorization_ops_raw_vector_u16)a, (cvectorization_ops_raw_vector_u16)b), (cvectorization_ops_x86_i16)(cvectorization_ops_x86_i16){0}));
 #else
   return cvectorization_ops_selecting_or_zero_u16(rawMask, (cvectorization_ops_raw_vector_u16)(cvectorization_ops_vector_u16)cvectorization_ops_saturating_adding_u16((cvectorization_ops_raw_vector_u16)a, (cvectorization_ops_raw_vector_u16)b));
@@ -29908,7 +29944,13 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_u16 cvectorization_ops_s
   const cvectorization_ops_mask_u16 mask = CVECTORIZATION_OPS_READ_MASK(cvectorization_ops_mask_u16, cvectorization_ops_read_mask_u16, rawMask);
   const cvectorization_ops_vector_u16 a = (cvectorization_ops_vector_u16)rawA;
   const cvectorization_ops_vector_u16 b = (cvectorization_ops_vector_u16)rawB;
-#if CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
+#if CVECTORIZATION_OPS_SVE == 2 && CVECTORIZATION_OPS_VECTOR_BYTES == 64
+  if (cvectorization_ops_sve_splat_u16(a) && !cvectorization_ops_sve_constant_u16(b) && !__builtin_constant_p(__builtin_reduce_and(rawMask == (rawMask >> 15)))) {
+    const __SVBool_t active = __builtin_sve_svcmpne_n_u16(__builtin_sve_svptrue_pat_b16(31), (cvectorization_ops_sve_u16)rawMask, 0);
+    return (cvectorization_ops_raw_vector_u16)((cvectorization_ops_vector_u16)(cvectorization_ops_sve_u16)__builtin_sve_svqsub_u16_z(active, __builtin_sve_svdup_n_u16(a[0]), (cvectorization_ops_sve_u16)b));
+  }
+  return cvectorization_ops_selecting_or_zero_u16(rawMask, (cvectorization_ops_raw_vector_u16)(cvectorization_ops_vector_u16)cvectorization_ops_saturating_subtracting_u16((cvectorization_ops_raw_vector_u16)a, (cvectorization_ops_raw_vector_u16)b));
+#elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
   return (cvectorization_ops_raw_vector_u16)((cvectorization_ops_vector_u16)__builtin_ia32_selectw_512((unsigned int)(unsigned int)__builtin_ia32_cvtw2mask512((cvectorization_ops_x86_i16)mask), (cvectorization_ops_x86_i16)(cvectorization_ops_vector_u16)cvectorization_ops_saturating_subtracting_u16((cvectorization_ops_raw_vector_u16)a, (cvectorization_ops_raw_vector_u16)b), (cvectorization_ops_x86_i16)(cvectorization_ops_x86_i16){0}));
 #else
   return cvectorization_ops_selecting_or_zero_u16(rawMask, (cvectorization_ops_raw_vector_u16)(cvectorization_ops_vector_u16)cvectorization_ops_saturating_subtracting_u16((cvectorization_ops_raw_vector_u16)a, (cvectorization_ops_raw_vector_u16)b));
@@ -30067,7 +30109,16 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_u16 cvectorization_ops_m
   const cvectorization_ops_mask_u16 mask = CVECTORIZATION_OPS_READ_MASK(cvectorization_ops_mask_u16, cvectorization_ops_read_mask_u16, rawMask);
   const cvectorization_ops_vector_u16 a = (cvectorization_ops_vector_u16)rawA;
   const cvectorization_ops_vector_u16 b = (cvectorization_ops_vector_u16)rawB;
-#if CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
+#if CVECTORIZATION_OPS_SVE == 2 && CVECTORIZATION_OPS_VECTOR_BYTES == 64
+  if (__builtin_constant_p(__builtin_reduce_and(rawMask == (rawMask >> 15))) || cvectorization_ops_sve_constant_u16(b)) {
+    return cvectorization_ops_selecting_or_zero_u16(rawMask, (cvectorization_ops_raw_vector_u16)(cvectorization_ops_vector_u16)cvectorization_ops_multiplying_complex_conjugate_u16((cvectorization_ops_raw_vector_u16)a, (cvectorization_ops_raw_vector_u16)b));
+  }
+  const __SVUint16_t u = __builtin_sve_svtrn1_u16((cvectorization_ops_sve_u16)a, (cvectorization_ops_sve_u16)a);
+  const __SVUint16_t v = __builtin_sve_svtrn2_u16((cvectorization_ops_sve_u16)a, (cvectorization_ops_sve_u16)a);
+  const __SVUint16_t x = __builtin_sve_svtrn1_u16((cvectorization_ops_sve_u16)b, (cvectorization_ops_sve_u16)b);
+  const __SVUint16_t y = __builtin_sve_svtrn2_u16((cvectorization_ops_sve_u16)b, (cvectorization_ops_sve_u16)b);
+  return (cvectorization_ops_raw_vector_u16)((cvectorization_ops_vector_u16)(cvectorization_ops_sve_u16)__builtin_sve_svsel_u16(__builtin_sve_svcmpne_n_u16(__builtin_sve_svptrue_pat_b16(31), (cvectorization_ops_sve_u16)rawMask, 0), __builtin_sve_sveortb_n_u16(__builtin_sve_svmla_u16_x(__builtin_sve_svptrue_pat_b16(31), __builtin_sve_svmul_u16_x(__builtin_sve_svptrue_pat_b16(31), v, y), u, x), __builtin_sve_svsub_u16_x(__builtin_sve_svptrue_pat_b16(31), __builtin_sve_svmul_u16_x(__builtin_sve_svptrue_pat_b16(31), v, x), __builtin_sve_svmul_u16_x(__builtin_sve_svptrue_pat_b16(31), u, y)), 0), __builtin_sve_svdup_n_u16(0)));
+#elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
   return (cvectorization_ops_raw_vector_u16)((cvectorization_ops_vector_u16)__builtin_ia32_selectw_512((unsigned int)(unsigned int)__builtin_ia32_cvtw2mask512((cvectorization_ops_x86_i16)mask), (cvectorization_ops_x86_i16)(cvectorization_ops_vector_u16)cvectorization_ops_multiplying_complex_conjugate_u16((cvectorization_ops_raw_vector_u16)a, (cvectorization_ops_raw_vector_u16)b), (cvectorization_ops_x86_i16)(cvectorization_ops_x86_i16){0}));
 #else
   return cvectorization_ops_selecting_or_zero_u16(rawMask, (cvectorization_ops_raw_vector_u16)(cvectorization_ops_vector_u16)cvectorization_ops_multiplying_complex_conjugate_u16((cvectorization_ops_raw_vector_u16)a, (cvectorization_ops_raw_vector_u16)b));
@@ -30078,7 +30129,16 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_u16 cvectorization_ops_m
   const cvectorization_ops_vector_u16 a = (cvectorization_ops_vector_u16)rawA;
   const cvectorization_ops_vector_u16 b = (cvectorization_ops_vector_u16)rawB;
   const cvectorization_ops_vector_u16 c = (cvectorization_ops_vector_u16)rawC;
-#if CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
+#if CVECTORIZATION_OPS_SVE == 2 && CVECTORIZATION_OPS_VECTOR_BYTES == 64
+  if (__builtin_constant_p(__builtin_reduce_and(rawMask == (rawMask >> 15))) || cvectorization_ops_sve_constant_u16(b) || !cvectorization_ops_sve_constant_u16(c)) {
+    return cvectorization_ops_selecting_or_zero_u16(rawMask, (cvectorization_ops_raw_vector_u16)(cvectorization_ops_vector_u16)cvectorization_ops_multiply_adding_complex_conjugate_u16((cvectorization_ops_raw_vector_u16)a, (cvectorization_ops_raw_vector_u16)b, (cvectorization_ops_raw_vector_u16)c));
+  }
+  const __SVUint16_t u = __builtin_sve_svtrn1_u16((cvectorization_ops_sve_u16)a, (cvectorization_ops_sve_u16)a);
+  const __SVUint16_t v = __builtin_sve_svtrn2_u16((cvectorization_ops_sve_u16)a, (cvectorization_ops_sve_u16)a);
+  const __SVUint16_t x = __builtin_sve_svtrn1_u16((cvectorization_ops_sve_u16)b, (cvectorization_ops_sve_u16)b);
+  const __SVUint16_t y = __builtin_sve_svtrn2_u16((cvectorization_ops_sve_u16)b, (cvectorization_ops_sve_u16)b);
+  return (cvectorization_ops_raw_vector_u16)((cvectorization_ops_vector_u16)(cvectorization_ops_sve_u16)__builtin_sve_svsel_u16(__builtin_sve_svcmpne_n_u16(__builtin_sve_svptrue_pat_b16(31), (cvectorization_ops_sve_u16)rawMask, 0), __builtin_sve_svadd_u16_x(__builtin_sve_svptrue_pat_b16(31), __builtin_sve_sveortb_n_u16(__builtin_sve_svmla_u16_x(__builtin_sve_svptrue_pat_b16(31), __builtin_sve_svmul_u16_x(__builtin_sve_svptrue_pat_b16(31), v, y), u, x), __builtin_sve_svsub_u16_x(__builtin_sve_svptrue_pat_b16(31), __builtin_sve_svmul_u16_x(__builtin_sve_svptrue_pat_b16(31), v, x), __builtin_sve_svmul_u16_x(__builtin_sve_svptrue_pat_b16(31), u, y)), 0), (cvectorization_ops_sve_u16)c), __builtin_sve_svdup_n_u16(0)));
+#elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
   return (cvectorization_ops_raw_vector_u16)((cvectorization_ops_vector_u16)__builtin_ia32_selectw_512((unsigned int)(unsigned int)__builtin_ia32_cvtw2mask512((cvectorization_ops_x86_i16)mask), (cvectorization_ops_x86_i16)(cvectorization_ops_vector_u16)cvectorization_ops_multiply_adding_complex_conjugate_u16((cvectorization_ops_raw_vector_u16)a, (cvectorization_ops_raw_vector_u16)b, (cvectorization_ops_raw_vector_u16)c), (cvectorization_ops_x86_i16)(cvectorization_ops_x86_i16){0}));
 #else
   return cvectorization_ops_selecting_or_zero_u16(rawMask, (cvectorization_ops_raw_vector_u16)(cvectorization_ops_vector_u16)cvectorization_ops_multiply_adding_complex_conjugate_u16((cvectorization_ops_raw_vector_u16)a, (cvectorization_ops_raw_vector_u16)b, (cvectorization_ops_raw_vector_u16)c));
@@ -42686,7 +42746,16 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_u32 cvectorization_ops_m
   const cvectorization_ops_mask_u32 mask = CVECTORIZATION_OPS_READ_MASK(cvectorization_ops_mask_u32, cvectorization_ops_read_mask_u32, rawMask);
   const cvectorization_ops_vector_u32 a = (cvectorization_ops_vector_u32)rawA;
   const cvectorization_ops_vector_u32 b = (cvectorization_ops_vector_u32)rawB;
-#if CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
+#if CVECTORIZATION_OPS_SVE == 2 && CVECTORIZATION_OPS_VECTOR_BYTES == 64
+  if (__builtin_constant_p(__builtin_reduce_and(rawMask == (rawMask >> 31))) || cvectorization_ops_sve_constant_u32(b)) {
+    return cvectorization_ops_selecting_or_zero_u32(rawMask, (cvectorization_ops_raw_vector_u32)(cvectorization_ops_vector_u32)cvectorization_ops_multiplying_complex_conjugate_u32((cvectorization_ops_raw_vector_u32)a, (cvectorization_ops_raw_vector_u32)b));
+  }
+  const __SVUint32_t u = __builtin_sve_svtrn1_u32((cvectorization_ops_sve_u32)a, (cvectorization_ops_sve_u32)a);
+  const __SVUint32_t v = __builtin_sve_svtrn2_u32((cvectorization_ops_sve_u32)a, (cvectorization_ops_sve_u32)a);
+  const __SVUint32_t x = __builtin_sve_svtrn1_u32((cvectorization_ops_sve_u32)b, (cvectorization_ops_sve_u32)b);
+  const __SVUint32_t y = __builtin_sve_svtrn2_u32((cvectorization_ops_sve_u32)b, (cvectorization_ops_sve_u32)b);
+  return (cvectorization_ops_raw_vector_u32)((cvectorization_ops_vector_u32)(cvectorization_ops_sve_u32)__builtin_sve_svsel_u32(__builtin_sve_svcmpne_n_u32(__builtin_sve_svptrue_pat_b32(31), (cvectorization_ops_sve_u32)rawMask, 0), __builtin_sve_sveortb_n_u32(__builtin_sve_svmla_u32_x(__builtin_sve_svptrue_pat_b32(31), __builtin_sve_svmul_u32_x(__builtin_sve_svptrue_pat_b32(31), v, y), u, x), __builtin_sve_svsub_u32_x(__builtin_sve_svptrue_pat_b32(31), __builtin_sve_svmul_u32_x(__builtin_sve_svptrue_pat_b32(31), v, x), __builtin_sve_svmul_u32_x(__builtin_sve_svptrue_pat_b32(31), u, y)), 0), __builtin_sve_svdup_n_u32(0)));
+#elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
   return (cvectorization_ops_raw_vector_u32)((cvectorization_ops_vector_u32)__builtin_ia32_selectd_512((unsigned short)(unsigned short)__builtin_ia32_cvtd2mask512((cvectorization_ops_x86_i32)mask), (cvectorization_ops_x86_i32)(cvectorization_ops_vector_u32)cvectorization_ops_multiplying_complex_conjugate_u32((cvectorization_ops_raw_vector_u32)a, (cvectorization_ops_raw_vector_u32)b), (cvectorization_ops_x86_i32)(cvectorization_ops_x86_i32){0}));
 #else
   return cvectorization_ops_selecting_or_zero_u32(rawMask, (cvectorization_ops_raw_vector_u32)(cvectorization_ops_vector_u32)cvectorization_ops_multiplying_complex_conjugate_u32((cvectorization_ops_raw_vector_u32)a, (cvectorization_ops_raw_vector_u32)b));
@@ -42697,7 +42766,16 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_u32 cvectorization_ops_m
   const cvectorization_ops_vector_u32 a = (cvectorization_ops_vector_u32)rawA;
   const cvectorization_ops_vector_u32 b = (cvectorization_ops_vector_u32)rawB;
   const cvectorization_ops_vector_u32 c = (cvectorization_ops_vector_u32)rawC;
-#if CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
+#if CVECTORIZATION_OPS_SVE == 2 && CVECTORIZATION_OPS_VECTOR_BYTES == 64
+  if (__builtin_constant_p(__builtin_reduce_and(rawMask == (rawMask >> 31))) || cvectorization_ops_sve_constant_u32(b) || !cvectorization_ops_sve_constant_u32(c)) {
+    return cvectorization_ops_selecting_or_zero_u32(rawMask, (cvectorization_ops_raw_vector_u32)(cvectorization_ops_vector_u32)cvectorization_ops_multiply_adding_complex_conjugate_u32((cvectorization_ops_raw_vector_u32)a, (cvectorization_ops_raw_vector_u32)b, (cvectorization_ops_raw_vector_u32)c));
+  }
+  const __SVUint32_t u = __builtin_sve_svtrn1_u32((cvectorization_ops_sve_u32)a, (cvectorization_ops_sve_u32)a);
+  const __SVUint32_t v = __builtin_sve_svtrn2_u32((cvectorization_ops_sve_u32)a, (cvectorization_ops_sve_u32)a);
+  const __SVUint32_t x = __builtin_sve_svtrn1_u32((cvectorization_ops_sve_u32)b, (cvectorization_ops_sve_u32)b);
+  const __SVUint32_t y = __builtin_sve_svtrn2_u32((cvectorization_ops_sve_u32)b, (cvectorization_ops_sve_u32)b);
+  return (cvectorization_ops_raw_vector_u32)((cvectorization_ops_vector_u32)(cvectorization_ops_sve_u32)__builtin_sve_svsel_u32(__builtin_sve_svcmpne_n_u32(__builtin_sve_svptrue_pat_b32(31), (cvectorization_ops_sve_u32)rawMask, 0), __builtin_sve_svadd_u32_x(__builtin_sve_svptrue_pat_b32(31), __builtin_sve_sveortb_n_u32(__builtin_sve_svmla_u32_x(__builtin_sve_svptrue_pat_b32(31), __builtin_sve_svmul_u32_x(__builtin_sve_svptrue_pat_b32(31), v, y), u, x), __builtin_sve_svsub_u32_x(__builtin_sve_svptrue_pat_b32(31), __builtin_sve_svmul_u32_x(__builtin_sve_svptrue_pat_b32(31), v, x), __builtin_sve_svmul_u32_x(__builtin_sve_svptrue_pat_b32(31), u, y)), 0), (cvectorization_ops_sve_u32)c), __builtin_sve_svdup_n_u32(0)));
+#elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
   return (cvectorization_ops_raw_vector_u32)((cvectorization_ops_vector_u32)__builtin_ia32_selectd_512((unsigned short)(unsigned short)__builtin_ia32_cvtd2mask512((cvectorization_ops_x86_i32)mask), (cvectorization_ops_x86_i32)(cvectorization_ops_vector_u32)cvectorization_ops_multiply_adding_complex_conjugate_u32((cvectorization_ops_raw_vector_u32)a, (cvectorization_ops_raw_vector_u32)b, (cvectorization_ops_raw_vector_u32)c), (cvectorization_ops_x86_i32)(cvectorization_ops_x86_i32){0}));
 #else
   return cvectorization_ops_selecting_or_zero_u32(rawMask, (cvectorization_ops_raw_vector_u32)(cvectorization_ops_vector_u32)cvectorization_ops_multiply_adding_complex_conjugate_u32((cvectorization_ops_raw_vector_u32)a, (cvectorization_ops_raw_vector_u32)b, (cvectorization_ops_raw_vector_u32)c));
@@ -56200,11 +56278,19 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_u64 cvectorization_ops_m
   const __SVBool_t active = __builtin_sve_svcmpne_n_u64(__builtin_sve_svptrue_pat_b64(31), (cvectorization_ops_sve_u64)rawMask, 0);
   return (cvectorization_ops_raw_vector_u64)((cvectorization_ops_vector_u64)(cvectorization_ops_sve_u64)__builtin_sve_svsel_u64(active, (cvectorization_ops_sve_u64)(cvectorization_ops_vector_u64)cvectorization_ops_minimum_u64((cvectorization_ops_raw_vector_u64)a, (cvectorization_ops_raw_vector_u64)b), (cvectorization_ops_sve_splat_u64(otherwise) ? __builtin_sve_svdup_n_u64(otherwise[0]) : (__SVUint64_t)(cvectorization_ops_sve_u64)otherwise)));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
+  if (cvectorization_ops_sve_splat_u64(a)) {
+    const __SVBool_t active = __builtin_sve_svcmpne_n_u64(__builtin_sve_svptrue_pat_b64(31), (cvectorization_ops_sve_u64)rawMask, 0);
+    return (cvectorization_ops_raw_vector_u64)((cvectorization_ops_vector_u64)(cvectorization_ops_sve_u64)__builtin_sve_svsel_u64(active, (cvectorization_ops_sve_u64)(cvectorization_ops_vector_u64)cvectorization_ops_minimum_u64((cvectorization_ops_raw_vector_u64)a, (cvectorization_ops_raw_vector_u64)b), (cvectorization_ops_sve_splat_u64(otherwise) ? __builtin_sve_svdup_n_u64(otherwise[0]) : (__SVUint64_t)(cvectorization_ops_sve_u64)otherwise)));
+  }
   const __SVBool_t active = __builtin_sve_svcmpne_n_u64(__builtin_sve_svptrue_pat_b64(31), (cvectorization_ops_sve_u64)rawMask, 0);
-  return (cvectorization_ops_raw_vector_u64)((cvectorization_ops_vector_u64)(cvectorization_ops_sve_u64)__builtin_sve_svsel_u64(active, (cvectorization_ops_sve_u64)(cvectorization_ops_vector_u64)cvectorization_ops_minimum_u64((cvectorization_ops_raw_vector_u64)a, (cvectorization_ops_raw_vector_u64)b), (cvectorization_ops_sve_splat_u64(otherwise) ? __builtin_sve_svdup_n_u64(otherwise[0]) : (__SVUint64_t)(cvectorization_ops_sve_u64)otherwise)));
+  return (cvectorization_ops_raw_vector_u64)((cvectorization_ops_vector_u64)(cvectorization_ops_sve_u64)__builtin_sve_svsel_u64(active, (cvectorization_ops_sve_u64)__builtin_sve_svmin_u64_x(active, (cvectorization_ops_sve_u64)a, (cvectorization_ops_sve_u64)b), (cvectorization_ops_sve_splat_u64(otherwise) ? __builtin_sve_svdup_n_u64(otherwise[0]) : (__SVUint64_t)(cvectorization_ops_sve_u64)otherwise)));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
+  if (cvectorization_ops_sve_splat_u64(a)) {
+    const __SVBool_t active = __builtin_sve_svcmpne_n_u64(__builtin_sve_svptrue_pat_b64(31), (cvectorization_ops_sve_u64)rawMask, 0);
+    return (cvectorization_ops_raw_vector_u64)((cvectorization_ops_vector_u64)(cvectorization_ops_sve_u64)__builtin_sve_svsel_u64(active, (cvectorization_ops_sve_u64)(cvectorization_ops_vector_u64)cvectorization_ops_minimum_u64((cvectorization_ops_raw_vector_u64)a, (cvectorization_ops_raw_vector_u64)b), (cvectorization_ops_sve_splat_u64(otherwise) ? __builtin_sve_svdup_n_u64(otherwise[0]) : (__SVUint64_t)(cvectorization_ops_sve_u64)otherwise)));
+  }
   const __SVBool_t active = __builtin_sve_svcmpne_n_u64(__builtin_sve_svptrue_pat_b64(31), (cvectorization_ops_sve_u64)rawMask, 0);
-  return (cvectorization_ops_raw_vector_u64)((cvectorization_ops_vector_u64)(cvectorization_ops_sve_u64)__builtin_sve_svsel_u64(active, (cvectorization_ops_sve_u64)(cvectorization_ops_vector_u64)cvectorization_ops_minimum_u64((cvectorization_ops_raw_vector_u64)a, (cvectorization_ops_raw_vector_u64)b), (cvectorization_ops_sve_splat_u64(otherwise) ? __builtin_sve_svdup_n_u64(otherwise[0]) : (__SVUint64_t)(cvectorization_ops_sve_u64)otherwise)));
+  return (cvectorization_ops_raw_vector_u64)((cvectorization_ops_vector_u64)(cvectorization_ops_sve_u64)__builtin_sve_svsel_u64(active, (cvectorization_ops_sve_u64)__builtin_sve_svmin_u64_x(active, (cvectorization_ops_sve_u64)a, (cvectorization_ops_sve_u64)b), (cvectorization_ops_sve_splat_u64(otherwise) ? __builtin_sve_svdup_n_u64(otherwise[0]) : (__SVUint64_t)(cvectorization_ops_sve_u64)otherwise)));
 #else
   return cvectorization_ops_selecting_u64(rawMask, (cvectorization_ops_raw_vector_u64)(cvectorization_ops_vector_u64)cvectorization_ops_minimum_u64((cvectorization_ops_raw_vector_u64)a, (cvectorization_ops_raw_vector_u64)b), (cvectorization_ops_raw_vector_u64)otherwise);
 #endif
@@ -56240,11 +56326,19 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_u64 cvectorization_ops_m
   const __SVBool_t active = __builtin_sve_svcmpne_n_u64(__builtin_sve_svptrue_pat_b64(31), (cvectorization_ops_sve_u64)rawMask, 0);
   return (cvectorization_ops_raw_vector_u64)((cvectorization_ops_vector_u64)(cvectorization_ops_sve_u64)__builtin_sve_svsel_u64(active, (cvectorization_ops_sve_u64)(cvectorization_ops_vector_u64)cvectorization_ops_maximum_u64((cvectorization_ops_raw_vector_u64)a, (cvectorization_ops_raw_vector_u64)b), (cvectorization_ops_sve_splat_u64(otherwise) ? __builtin_sve_svdup_n_u64(otherwise[0]) : (__SVUint64_t)(cvectorization_ops_sve_u64)otherwise)));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
+  if (cvectorization_ops_sve_splat_u64(a)) {
+    const __SVBool_t active = __builtin_sve_svcmpne_n_u64(__builtin_sve_svptrue_pat_b64(31), (cvectorization_ops_sve_u64)rawMask, 0);
+    return (cvectorization_ops_raw_vector_u64)((cvectorization_ops_vector_u64)(cvectorization_ops_sve_u64)__builtin_sve_svsel_u64(active, (cvectorization_ops_sve_u64)(cvectorization_ops_vector_u64)cvectorization_ops_maximum_u64((cvectorization_ops_raw_vector_u64)a, (cvectorization_ops_raw_vector_u64)b), (cvectorization_ops_sve_splat_u64(otherwise) ? __builtin_sve_svdup_n_u64(otherwise[0]) : (__SVUint64_t)(cvectorization_ops_sve_u64)otherwise)));
+  }
   const __SVBool_t active = __builtin_sve_svcmpne_n_u64(__builtin_sve_svptrue_pat_b64(31), (cvectorization_ops_sve_u64)rawMask, 0);
-  return (cvectorization_ops_raw_vector_u64)((cvectorization_ops_vector_u64)(cvectorization_ops_sve_u64)__builtin_sve_svsel_u64(active, (cvectorization_ops_sve_u64)(cvectorization_ops_vector_u64)cvectorization_ops_maximum_u64((cvectorization_ops_raw_vector_u64)a, (cvectorization_ops_raw_vector_u64)b), (cvectorization_ops_sve_splat_u64(otherwise) ? __builtin_sve_svdup_n_u64(otherwise[0]) : (__SVUint64_t)(cvectorization_ops_sve_u64)otherwise)));
+  return (cvectorization_ops_raw_vector_u64)((cvectorization_ops_vector_u64)(cvectorization_ops_sve_u64)__builtin_sve_svsel_u64(active, (cvectorization_ops_sve_u64)__builtin_sve_svmax_u64_x(active, (cvectorization_ops_sve_u64)a, (cvectorization_ops_sve_u64)b), (cvectorization_ops_sve_splat_u64(otherwise) ? __builtin_sve_svdup_n_u64(otherwise[0]) : (__SVUint64_t)(cvectorization_ops_sve_u64)otherwise)));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
+  if (cvectorization_ops_sve_splat_u64(a)) {
+    const __SVBool_t active = __builtin_sve_svcmpne_n_u64(__builtin_sve_svptrue_pat_b64(31), (cvectorization_ops_sve_u64)rawMask, 0);
+    return (cvectorization_ops_raw_vector_u64)((cvectorization_ops_vector_u64)(cvectorization_ops_sve_u64)__builtin_sve_svsel_u64(active, (cvectorization_ops_sve_u64)(cvectorization_ops_vector_u64)cvectorization_ops_maximum_u64((cvectorization_ops_raw_vector_u64)a, (cvectorization_ops_raw_vector_u64)b), (cvectorization_ops_sve_splat_u64(otherwise) ? __builtin_sve_svdup_n_u64(otherwise[0]) : (__SVUint64_t)(cvectorization_ops_sve_u64)otherwise)));
+  }
   const __SVBool_t active = __builtin_sve_svcmpne_n_u64(__builtin_sve_svptrue_pat_b64(31), (cvectorization_ops_sve_u64)rawMask, 0);
-  return (cvectorization_ops_raw_vector_u64)((cvectorization_ops_vector_u64)(cvectorization_ops_sve_u64)__builtin_sve_svsel_u64(active, (cvectorization_ops_sve_u64)(cvectorization_ops_vector_u64)cvectorization_ops_maximum_u64((cvectorization_ops_raw_vector_u64)a, (cvectorization_ops_raw_vector_u64)b), (cvectorization_ops_sve_splat_u64(otherwise) ? __builtin_sve_svdup_n_u64(otherwise[0]) : (__SVUint64_t)(cvectorization_ops_sve_u64)otherwise)));
+  return (cvectorization_ops_raw_vector_u64)((cvectorization_ops_vector_u64)(cvectorization_ops_sve_u64)__builtin_sve_svsel_u64(active, (cvectorization_ops_sve_u64)__builtin_sve_svmax_u64_x(active, (cvectorization_ops_sve_u64)a, (cvectorization_ops_sve_u64)b), (cvectorization_ops_sve_splat_u64(otherwise) ? __builtin_sve_svdup_n_u64(otherwise[0]) : (__SVUint64_t)(cvectorization_ops_sve_u64)otherwise)));
 #else
   return cvectorization_ops_selecting_u64(rawMask, (cvectorization_ops_raw_vector_u64)(cvectorization_ops_vector_u64)cvectorization_ops_maximum_u64((cvectorization_ops_raw_vector_u64)a, (cvectorization_ops_raw_vector_u64)b), (cvectorization_ops_raw_vector_u64)otherwise);
 #endif
@@ -56551,7 +56645,16 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_u64 cvectorization_ops_m
   const cvectorization_ops_mask_u64 mask = CVECTORIZATION_OPS_READ_MASK(cvectorization_ops_mask_u64, cvectorization_ops_read_mask_u64, rawMask);
   const cvectorization_ops_vector_u64 a = (cvectorization_ops_vector_u64)rawA;
   const cvectorization_ops_vector_u64 b = (cvectorization_ops_vector_u64)rawB;
-#if CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
+#if CVECTORIZATION_OPS_SVE == 2 && CVECTORIZATION_OPS_VECTOR_BYTES == 64
+  if (__builtin_constant_p(__builtin_reduce_and(rawMask == (rawMask >> 63))) || cvectorization_ops_sve_constant_u64(a) || cvectorization_ops_sve_constant_u64(b)) {
+    return cvectorization_ops_selecting_or_zero_u64(rawMask, (cvectorization_ops_raw_vector_u64)(cvectorization_ops_vector_u64)cvectorization_ops_multiplying_complex_conjugate_u64((cvectorization_ops_raw_vector_u64)a, (cvectorization_ops_raw_vector_u64)b));
+  }
+  const __SVUint64_t u = __builtin_sve_svtrn1_u64((cvectorization_ops_sve_u64)a, (cvectorization_ops_sve_u64)a);
+  const __SVUint64_t v = __builtin_sve_svtrn2_u64((cvectorization_ops_sve_u64)a, (cvectorization_ops_sve_u64)a);
+  const __SVUint64_t x = __builtin_sve_svtrn1_u64((cvectorization_ops_sve_u64)b, (cvectorization_ops_sve_u64)b);
+  const __SVUint64_t y = __builtin_sve_svtrn2_u64((cvectorization_ops_sve_u64)b, (cvectorization_ops_sve_u64)b);
+  return (cvectorization_ops_raw_vector_u64)((cvectorization_ops_vector_u64)(cvectorization_ops_sve_u64)__builtin_sve_svsel_u64(__builtin_sve_svcmpne_n_u64(__builtin_sve_svptrue_pat_b64(31), (cvectorization_ops_sve_u64)rawMask, 0), __builtin_sve_sveortb_n_u64(__builtin_sve_svmla_u64_x(__builtin_sve_svptrue_pat_b64(31), __builtin_sve_svmul_u64_x(__builtin_sve_svptrue_pat_b64(31), v, y), u, x), __builtin_sve_svsub_u64_x(__builtin_sve_svptrue_pat_b64(31), __builtin_sve_svmul_u64_x(__builtin_sve_svptrue_pat_b64(31), v, x), __builtin_sve_svmul_u64_x(__builtin_sve_svptrue_pat_b64(31), u, y)), 0), __builtin_sve_svdup_n_u64(0)));
+#elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
   return (cvectorization_ops_raw_vector_u64)((cvectorization_ops_vector_u64)__builtin_ia32_selectq_512((unsigned char)(unsigned char)__builtin_ia32_cvtq2mask512((cvectorization_ops_x86_i64)mask), (cvectorization_ops_x86_i64)(cvectorization_ops_vector_u64)cvectorization_ops_multiplying_complex_conjugate_u64((cvectorization_ops_raw_vector_u64)a, (cvectorization_ops_raw_vector_u64)b), (cvectorization_ops_x86_i64)(cvectorization_ops_x86_i64){0}));
 #else
   return cvectorization_ops_selecting_or_zero_u64(rawMask, (cvectorization_ops_raw_vector_u64)(cvectorization_ops_vector_u64)cvectorization_ops_multiplying_complex_conjugate_u64((cvectorization_ops_raw_vector_u64)a, (cvectorization_ops_raw_vector_u64)b));
@@ -56562,7 +56665,16 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_u64 cvectorization_ops_m
   const cvectorization_ops_vector_u64 a = (cvectorization_ops_vector_u64)rawA;
   const cvectorization_ops_vector_u64 b = (cvectorization_ops_vector_u64)rawB;
   const cvectorization_ops_vector_u64 c = (cvectorization_ops_vector_u64)rawC;
-#if CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
+#if CVECTORIZATION_OPS_SVE == 2 && CVECTORIZATION_OPS_VECTOR_BYTES == 64
+  if (__builtin_constant_p(__builtin_reduce_and(rawMask == (rawMask >> 63))) || cvectorization_ops_sve_constant_u64(a) || cvectorization_ops_sve_constant_u64(b) || !cvectorization_ops_sve_constant_u64(c)) {
+    return cvectorization_ops_selecting_or_zero_u64(rawMask, (cvectorization_ops_raw_vector_u64)(cvectorization_ops_vector_u64)cvectorization_ops_multiply_adding_complex_conjugate_u64((cvectorization_ops_raw_vector_u64)a, (cvectorization_ops_raw_vector_u64)b, (cvectorization_ops_raw_vector_u64)c));
+  }
+  const __SVUint64_t u = __builtin_sve_svtrn1_u64((cvectorization_ops_sve_u64)a, (cvectorization_ops_sve_u64)a);
+  const __SVUint64_t v = __builtin_sve_svtrn2_u64((cvectorization_ops_sve_u64)a, (cvectorization_ops_sve_u64)a);
+  const __SVUint64_t x = __builtin_sve_svtrn1_u64((cvectorization_ops_sve_u64)b, (cvectorization_ops_sve_u64)b);
+  const __SVUint64_t y = __builtin_sve_svtrn2_u64((cvectorization_ops_sve_u64)b, (cvectorization_ops_sve_u64)b);
+  return (cvectorization_ops_raw_vector_u64)((cvectorization_ops_vector_u64)(cvectorization_ops_sve_u64)__builtin_sve_svsel_u64(__builtin_sve_svcmpne_n_u64(__builtin_sve_svptrue_pat_b64(31), (cvectorization_ops_sve_u64)rawMask, 0), __builtin_sve_svadd_u64_x(__builtin_sve_svptrue_pat_b64(31), __builtin_sve_sveortb_n_u64(__builtin_sve_svmla_u64_x(__builtin_sve_svptrue_pat_b64(31), __builtin_sve_svmul_u64_x(__builtin_sve_svptrue_pat_b64(31), v, y), u, x), __builtin_sve_svsub_u64_x(__builtin_sve_svptrue_pat_b64(31), __builtin_sve_svmul_u64_x(__builtin_sve_svptrue_pat_b64(31), v, x), __builtin_sve_svmul_u64_x(__builtin_sve_svptrue_pat_b64(31), u, y)), 0), (cvectorization_ops_sve_u64)c), __builtin_sve_svdup_n_u64(0)));
+#elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
   return (cvectorization_ops_raw_vector_u64)((cvectorization_ops_vector_u64)__builtin_ia32_selectq_512((unsigned char)(unsigned char)__builtin_ia32_cvtq2mask512((cvectorization_ops_x86_i64)mask), (cvectorization_ops_x86_i64)(cvectorization_ops_vector_u64)cvectorization_ops_multiply_adding_complex_conjugate_u64((cvectorization_ops_raw_vector_u64)a, (cvectorization_ops_raw_vector_u64)b, (cvectorization_ops_raw_vector_u64)c), (cvectorization_ops_x86_i64)(cvectorization_ops_x86_i64){0}));
 #else
   return cvectorization_ops_selecting_or_zero_u64(rawMask, (cvectorization_ops_raw_vector_u64)(cvectorization_ops_vector_u64)cvectorization_ops_multiply_adding_complex_conjugate_u64((cvectorization_ops_raw_vector_u64)a, (cvectorization_ops_raw_vector_u64)b, (cvectorization_ops_raw_vector_u64)c));
@@ -72818,7 +72930,13 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_i8 cvectorization_ops_sa
   const cvectorization_ops_mask_i8 mask = CVECTORIZATION_OPS_READ_MASK(cvectorization_ops_mask_i8, cvectorization_ops_read_mask_i8, rawMask);
   const cvectorization_ops_vector_i8 a = (cvectorization_ops_vector_i8)rawA;
   const cvectorization_ops_vector_i8 b = (cvectorization_ops_vector_i8)rawB;
-#if CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
+#if CVECTORIZATION_OPS_SVE == 2 && CVECTORIZATION_OPS_VECTOR_BYTES == 64
+  if (cvectorization_ops_sve_splat_i8(a) && !cvectorization_ops_sve_constant_i8(b) && !__builtin_constant_p(__builtin_reduce_and(rawMask == (rawMask >> 7)))) {
+    const __SVBool_t active = __builtin_sve_svcmpne_n_u8(__builtin_sve_svptrue_pat_b8(31), (cvectorization_ops_sve_u8)rawMask, 0);
+    return (cvectorization_ops_raw_vector_i8)((cvectorization_ops_vector_i8)(cvectorization_ops_sve_i8)__builtin_sve_svqadd_s8_z(active, __builtin_sve_svdup_n_s8(a[0]), (cvectorization_ops_sve_i8)b));
+  }
+  return cvectorization_ops_selecting_or_zero_i8(rawMask, (cvectorization_ops_raw_vector_i8)(cvectorization_ops_vector_i8)cvectorization_ops_saturating_adding_i8((cvectorization_ops_raw_vector_i8)a, (cvectorization_ops_raw_vector_i8)b));
+#elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
   return (cvectorization_ops_raw_vector_i8)((cvectorization_ops_vector_i8)__builtin_ia32_selectb_512((unsigned long long)(unsigned long long)__builtin_ia32_cvtb2mask512((cvectorization_ops_x86_i8)mask), (cvectorization_ops_x86_i8)(cvectorization_ops_vector_i8)cvectorization_ops_saturating_adding_i8((cvectorization_ops_raw_vector_i8)a, (cvectorization_ops_raw_vector_i8)b), (cvectorization_ops_x86_i8)(cvectorization_ops_x86_i8){0}));
 #else
   return cvectorization_ops_selecting_or_zero_i8(rawMask, (cvectorization_ops_raw_vector_i8)(cvectorization_ops_vector_i8)cvectorization_ops_saturating_adding_i8((cvectorization_ops_raw_vector_i8)a, (cvectorization_ops_raw_vector_i8)b));
@@ -72835,7 +72953,13 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_i8 cvectorization_ops_sa
   const cvectorization_ops_mask_i8 mask = CVECTORIZATION_OPS_READ_MASK(cvectorization_ops_mask_i8, cvectorization_ops_read_mask_i8, rawMask);
   const cvectorization_ops_vector_i8 a = (cvectorization_ops_vector_i8)rawA;
   const cvectorization_ops_vector_i8 b = (cvectorization_ops_vector_i8)rawB;
-#if CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
+#if CVECTORIZATION_OPS_SVE == 2 && CVECTORIZATION_OPS_VECTOR_BYTES == 64
+  if (cvectorization_ops_sve_splat_i8(a) && !cvectorization_ops_sve_constant_i8(b) && !__builtin_constant_p(__builtin_reduce_and(rawMask == (rawMask >> 7)))) {
+    const __SVBool_t active = __builtin_sve_svcmpne_n_u8(__builtin_sve_svptrue_pat_b8(31), (cvectorization_ops_sve_u8)rawMask, 0);
+    return (cvectorization_ops_raw_vector_i8)((cvectorization_ops_vector_i8)(cvectorization_ops_sve_i8)__builtin_sve_svqsub_s8_z(active, __builtin_sve_svdup_n_s8(a[0]), (cvectorization_ops_sve_i8)b));
+  }
+  return cvectorization_ops_selecting_or_zero_i8(rawMask, (cvectorization_ops_raw_vector_i8)(cvectorization_ops_vector_i8)cvectorization_ops_saturating_subtracting_i8((cvectorization_ops_raw_vector_i8)a, (cvectorization_ops_raw_vector_i8)b));
+#elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
   return (cvectorization_ops_raw_vector_i8)((cvectorization_ops_vector_i8)__builtin_ia32_selectb_512((unsigned long long)(unsigned long long)__builtin_ia32_cvtb2mask512((cvectorization_ops_x86_i8)mask), (cvectorization_ops_x86_i8)(cvectorization_ops_vector_i8)cvectorization_ops_saturating_subtracting_i8((cvectorization_ops_raw_vector_i8)a, (cvectorization_ops_raw_vector_i8)b), (cvectorization_ops_x86_i8)(cvectorization_ops_x86_i8){0}));
 #else
   return cvectorization_ops_selecting_or_zero_i8(rawMask, (cvectorization_ops_raw_vector_i8)(cvectorization_ops_vector_i8)cvectorization_ops_saturating_subtracting_i8((cvectorization_ops_raw_vector_i8)a, (cvectorization_ops_raw_vector_i8)b));
@@ -72851,7 +72975,19 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_i8 cvectorization_ops_sa
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_i8 cvectorization_ops_magnitude_where_i8(cvectorization_ops_raw_mask_i8 rawMask, cvectorization_ops_raw_vector_i8 rawA) {
   const cvectorization_ops_mask_i8 mask = CVECTORIZATION_OPS_READ_MASK(cvectorization_ops_mask_i8, cvectorization_ops_read_mask_i8, rawMask);
   const cvectorization_ops_vector_i8 a = (cvectorization_ops_vector_i8)rawA;
-#if CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
+#if CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
+  if (cvectorization_ops_sve_constant_i8(a) || __builtin_constant_p(__builtin_reduce_and(rawMask == (rawMask >> 7)))) {
+    return cvectorization_ops_selecting_or_zero_i8(rawMask, (cvectorization_ops_raw_vector_i8)(cvectorization_ops_vector_i8)cvectorization_ops_magnitude_i8((cvectorization_ops_raw_vector_i8)a));
+  }
+  const __SVBool_t active = __builtin_sve_svcmpne_n_u8(__builtin_sve_svptrue_pat_b8(31), (cvectorization_ops_sve_u8)rawMask, 0);
+  return (cvectorization_ops_raw_vector_i8)((cvectorization_ops_vector_i8)(cvectorization_ops_sve_i8)__builtin_sve_svabs_s8_z(active, (cvectorization_ops_sve_i8)a));
+#elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
+  if (cvectorization_ops_sve_constant_i8(a) || __builtin_constant_p(__builtin_reduce_and(rawMask == (rawMask >> 7)))) {
+    return cvectorization_ops_selecting_or_zero_i8(rawMask, (cvectorization_ops_raw_vector_i8)(cvectorization_ops_vector_i8)cvectorization_ops_magnitude_i8((cvectorization_ops_raw_vector_i8)a));
+  }
+  const __SVBool_t active = __builtin_sve_svcmpne_n_u8(__builtin_sve_svptrue_pat_b8(31), (cvectorization_ops_sve_u8)rawMask, 0);
+  return (cvectorization_ops_raw_vector_i8)((cvectorization_ops_vector_i8)(cvectorization_ops_sve_i8)__builtin_sve_svabs_s8_z(active, (cvectorization_ops_sve_i8)a));
+#elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
   return (cvectorization_ops_raw_vector_i8)((cvectorization_ops_vector_i8)__builtin_ia32_selectb_512((unsigned long long)(unsigned long long)__builtin_ia32_cvtb2mask512((cvectorization_ops_x86_i8)mask), (cvectorization_ops_x86_i8)(cvectorization_ops_vector_i8)cvectorization_ops_magnitude_i8((cvectorization_ops_raw_vector_i8)a), (cvectorization_ops_x86_i8)(cvectorization_ops_x86_i8){0}));
 #else
   return cvectorization_ops_selecting_or_zero_i8(rawMask, (cvectorization_ops_raw_vector_i8)(cvectorization_ops_vector_i8)cvectorization_ops_magnitude_i8((cvectorization_ops_raw_vector_i8)a));
@@ -72861,7 +72997,21 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_i8 cvectorization_ops_ma
   const cvectorization_ops_vector_i8 otherwise = (cvectorization_ops_vector_i8)rawOtherwise;
   const cvectorization_ops_mask_i8 mask = CVECTORIZATION_OPS_READ_MASK(cvectorization_ops_mask_i8, cvectorization_ops_read_mask_i8, rawMask);
   const cvectorization_ops_vector_i8 a = (cvectorization_ops_vector_i8)rawA;
+#if CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
+  if (cvectorization_ops_sve_constant_i8(a) || __builtin_constant_p(__builtin_reduce_and(rawMask == (rawMask >> 7)))) {
+    return cvectorization_ops_selecting_i8(rawMask, (cvectorization_ops_raw_vector_i8)(cvectorization_ops_vector_i8)cvectorization_ops_magnitude_i8((cvectorization_ops_raw_vector_i8)a), (cvectorization_ops_raw_vector_i8)otherwise);
+  }
+  const __SVBool_t active = __builtin_sve_svcmpne_n_u8(__builtin_sve_svptrue_pat_b8(31), (cvectorization_ops_sve_u8)rawMask, 0);
+  return (cvectorization_ops_raw_vector_i8)((cvectorization_ops_vector_i8)(cvectorization_ops_sve_i8)__builtin_sve_svabs_s8_m((cvectorization_ops_sve_i8)otherwise, active, (cvectorization_ops_sve_i8)a));
+#elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
+  if (cvectorization_ops_sve_constant_i8(a) || __builtin_constant_p(__builtin_reduce_and(rawMask == (rawMask >> 7)))) {
+    return cvectorization_ops_selecting_i8(rawMask, (cvectorization_ops_raw_vector_i8)(cvectorization_ops_vector_i8)cvectorization_ops_magnitude_i8((cvectorization_ops_raw_vector_i8)a), (cvectorization_ops_raw_vector_i8)otherwise);
+  }
+  const __SVBool_t active = __builtin_sve_svcmpne_n_u8(__builtin_sve_svptrue_pat_b8(31), (cvectorization_ops_sve_u8)rawMask, 0);
+  return (cvectorization_ops_raw_vector_i8)((cvectorization_ops_vector_i8)(cvectorization_ops_sve_i8)__builtin_sve_svabs_s8_m((cvectorization_ops_sve_i8)otherwise, active, (cvectorization_ops_sve_i8)a));
+#else
   return cvectorization_ops_selecting_i8(rawMask, (cvectorization_ops_raw_vector_i8)(cvectorization_ops_vector_i8)cvectorization_ops_magnitude_i8((cvectorization_ops_raw_vector_i8)a), (cvectorization_ops_raw_vector_i8)otherwise);
+#endif
 }
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_i8 cvectorization_ops_multiply_adding_where_i8(cvectorization_ops_raw_mask_i8 rawMask, cvectorization_ops_raw_vector_i8 rawA, cvectorization_ops_raw_vector_i8 rawB, cvectorization_ops_raw_vector_i8 rawC) {
   const cvectorization_ops_mask_i8 mask = CVECTORIZATION_OPS_READ_MASK(cvectorization_ops_mask_i8, cvectorization_ops_read_mask_i8, rawMask);
@@ -72997,7 +73147,16 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_i8 cvectorization_ops_mu
   const cvectorization_ops_mask_i8 mask = CVECTORIZATION_OPS_READ_MASK(cvectorization_ops_mask_i8, cvectorization_ops_read_mask_i8, rawMask);
   const cvectorization_ops_vector_i8 a = (cvectorization_ops_vector_i8)rawA;
   const cvectorization_ops_vector_i8 b = (cvectorization_ops_vector_i8)rawB;
-#if CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
+#if CVECTORIZATION_OPS_SVE == 2 && CVECTORIZATION_OPS_VECTOR_BYTES == 64
+  if (__builtin_constant_p(__builtin_reduce_and(rawMask == (rawMask >> 7))) || cvectorization_ops_sve_constant_i8(b)) {
+    return cvectorization_ops_selecting_or_zero_i8(rawMask, (cvectorization_ops_raw_vector_i8)(cvectorization_ops_vector_i8)cvectorization_ops_multiplying_complex_conjugate_i8((cvectorization_ops_raw_vector_i8)a, (cvectorization_ops_raw_vector_i8)b));
+  }
+  const __SVInt8_t u = __builtin_sve_svtrn1_s8((cvectorization_ops_sve_i8)a, (cvectorization_ops_sve_i8)a);
+  const __SVInt8_t v = __builtin_sve_svtrn2_s8((cvectorization_ops_sve_i8)a, (cvectorization_ops_sve_i8)a);
+  const __SVInt8_t x = __builtin_sve_svtrn1_s8((cvectorization_ops_sve_i8)b, (cvectorization_ops_sve_i8)b);
+  const __SVInt8_t y = __builtin_sve_svtrn2_s8((cvectorization_ops_sve_i8)b, (cvectorization_ops_sve_i8)b);
+  return (cvectorization_ops_raw_vector_i8)((cvectorization_ops_vector_i8)(cvectorization_ops_sve_i8)__builtin_sve_svsel_s8(__builtin_sve_svcmpne_n_u8(__builtin_sve_svptrue_pat_b8(31), (cvectorization_ops_sve_u8)rawMask, 0), __builtin_sve_sveortb_n_s8(__builtin_sve_svmla_s8_x(__builtin_sve_svptrue_pat_b8(31), __builtin_sve_svmul_s8_x(__builtin_sve_svptrue_pat_b8(31), v, y), u, x), __builtin_sve_svsub_s8_x(__builtin_sve_svptrue_pat_b8(31), __builtin_sve_svmul_s8_x(__builtin_sve_svptrue_pat_b8(31), v, x), __builtin_sve_svmul_s8_x(__builtin_sve_svptrue_pat_b8(31), u, y)), 0), __builtin_sve_svdup_n_s8(0)));
+#elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
   return (cvectorization_ops_raw_vector_i8)((cvectorization_ops_vector_i8)__builtin_ia32_selectb_512((unsigned long long)(unsigned long long)__builtin_ia32_cvtb2mask512((cvectorization_ops_x86_i8)mask), (cvectorization_ops_x86_i8)(cvectorization_ops_vector_i8)cvectorization_ops_multiplying_complex_conjugate_i8((cvectorization_ops_raw_vector_i8)a, (cvectorization_ops_raw_vector_i8)b), (cvectorization_ops_x86_i8)(cvectorization_ops_x86_i8){0}));
 #else
   return cvectorization_ops_selecting_or_zero_i8(rawMask, (cvectorization_ops_raw_vector_i8)(cvectorization_ops_vector_i8)cvectorization_ops_multiplying_complex_conjugate_i8((cvectorization_ops_raw_vector_i8)a, (cvectorization_ops_raw_vector_i8)b));
@@ -73008,7 +73167,16 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_i8 cvectorization_ops_mu
   const cvectorization_ops_vector_i8 a = (cvectorization_ops_vector_i8)rawA;
   const cvectorization_ops_vector_i8 b = (cvectorization_ops_vector_i8)rawB;
   const cvectorization_ops_vector_i8 c = (cvectorization_ops_vector_i8)rawC;
-#if CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
+#if CVECTORIZATION_OPS_SVE == 2 && CVECTORIZATION_OPS_VECTOR_BYTES == 64
+  if (__builtin_constant_p(__builtin_reduce_and(rawMask == (rawMask >> 7))) || cvectorization_ops_sve_constant_i8(b) || !cvectorization_ops_sve_constant_i8(c)) {
+    return cvectorization_ops_selecting_or_zero_i8(rawMask, (cvectorization_ops_raw_vector_i8)(cvectorization_ops_vector_i8)cvectorization_ops_multiply_adding_complex_conjugate_i8((cvectorization_ops_raw_vector_i8)a, (cvectorization_ops_raw_vector_i8)b, (cvectorization_ops_raw_vector_i8)c));
+  }
+  const __SVInt8_t u = __builtin_sve_svtrn1_s8((cvectorization_ops_sve_i8)a, (cvectorization_ops_sve_i8)a);
+  const __SVInt8_t v = __builtin_sve_svtrn2_s8((cvectorization_ops_sve_i8)a, (cvectorization_ops_sve_i8)a);
+  const __SVInt8_t x = __builtin_sve_svtrn1_s8((cvectorization_ops_sve_i8)b, (cvectorization_ops_sve_i8)b);
+  const __SVInt8_t y = __builtin_sve_svtrn2_s8((cvectorization_ops_sve_i8)b, (cvectorization_ops_sve_i8)b);
+  return (cvectorization_ops_raw_vector_i8)((cvectorization_ops_vector_i8)(cvectorization_ops_sve_i8)__builtin_sve_svsel_s8(__builtin_sve_svcmpne_n_u8(__builtin_sve_svptrue_pat_b8(31), (cvectorization_ops_sve_u8)rawMask, 0), __builtin_sve_svadd_s8_x(__builtin_sve_svptrue_pat_b8(31), __builtin_sve_sveortb_n_s8(__builtin_sve_svmla_s8_x(__builtin_sve_svptrue_pat_b8(31), __builtin_sve_svmul_s8_x(__builtin_sve_svptrue_pat_b8(31), v, y), u, x), __builtin_sve_svsub_s8_x(__builtin_sve_svptrue_pat_b8(31), __builtin_sve_svmul_s8_x(__builtin_sve_svptrue_pat_b8(31), v, x), __builtin_sve_svmul_s8_x(__builtin_sve_svptrue_pat_b8(31), u, y)), 0), (cvectorization_ops_sve_i8)c), __builtin_sve_svdup_n_s8(0)));
+#elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
   return (cvectorization_ops_raw_vector_i8)((cvectorization_ops_vector_i8)__builtin_ia32_selectb_512((unsigned long long)(unsigned long long)__builtin_ia32_cvtb2mask512((cvectorization_ops_x86_i8)mask), (cvectorization_ops_x86_i8)(cvectorization_ops_vector_i8)cvectorization_ops_multiply_adding_complex_conjugate_i8((cvectorization_ops_raw_vector_i8)a, (cvectorization_ops_raw_vector_i8)b, (cvectorization_ops_raw_vector_i8)c), (cvectorization_ops_x86_i8)(cvectorization_ops_x86_i8){0}));
 #else
   return cvectorization_ops_selecting_or_zero_i8(rawMask, (cvectorization_ops_raw_vector_i8)(cvectorization_ops_vector_i8)cvectorization_ops_multiply_adding_complex_conjugate_i8((cvectorization_ops_raw_vector_i8)a, (cvectorization_ops_raw_vector_i8)b, (cvectorization_ops_raw_vector_i8)c));
@@ -87775,7 +87943,13 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_i16 cvectorization_ops_s
   const cvectorization_ops_mask_i16 mask = CVECTORIZATION_OPS_READ_MASK(cvectorization_ops_mask_i16, cvectorization_ops_read_mask_i16, rawMask);
   const cvectorization_ops_vector_i16 a = (cvectorization_ops_vector_i16)rawA;
   const cvectorization_ops_vector_i16 b = (cvectorization_ops_vector_i16)rawB;
-#if CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
+#if CVECTORIZATION_OPS_SVE == 2 && CVECTORIZATION_OPS_VECTOR_BYTES == 64
+  if (cvectorization_ops_sve_splat_i16(a) && !cvectorization_ops_sve_constant_i16(b) && !__builtin_constant_p(__builtin_reduce_and(rawMask == (rawMask >> 15)))) {
+    const __SVBool_t active = __builtin_sve_svcmpne_n_u16(__builtin_sve_svptrue_pat_b16(31), (cvectorization_ops_sve_u16)rawMask, 0);
+    return (cvectorization_ops_raw_vector_i16)((cvectorization_ops_vector_i16)(cvectorization_ops_sve_i16)__builtin_sve_svqadd_s16_z(active, __builtin_sve_svdup_n_s16(a[0]), (cvectorization_ops_sve_i16)b));
+  }
+  return cvectorization_ops_selecting_or_zero_i16(rawMask, (cvectorization_ops_raw_vector_i16)(cvectorization_ops_vector_i16)cvectorization_ops_saturating_adding_i16((cvectorization_ops_raw_vector_i16)a, (cvectorization_ops_raw_vector_i16)b));
+#elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
   return (cvectorization_ops_raw_vector_i16)((cvectorization_ops_vector_i16)__builtin_ia32_selectw_512((unsigned int)(unsigned int)__builtin_ia32_cvtw2mask512((cvectorization_ops_x86_i16)mask), (cvectorization_ops_x86_i16)(cvectorization_ops_vector_i16)cvectorization_ops_saturating_adding_i16((cvectorization_ops_raw_vector_i16)a, (cvectorization_ops_raw_vector_i16)b), (cvectorization_ops_x86_i16)(cvectorization_ops_x86_i16){0}));
 #else
   return cvectorization_ops_selecting_or_zero_i16(rawMask, (cvectorization_ops_raw_vector_i16)(cvectorization_ops_vector_i16)cvectorization_ops_saturating_adding_i16((cvectorization_ops_raw_vector_i16)a, (cvectorization_ops_raw_vector_i16)b));
@@ -87792,7 +87966,13 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_i16 cvectorization_ops_s
   const cvectorization_ops_mask_i16 mask = CVECTORIZATION_OPS_READ_MASK(cvectorization_ops_mask_i16, cvectorization_ops_read_mask_i16, rawMask);
   const cvectorization_ops_vector_i16 a = (cvectorization_ops_vector_i16)rawA;
   const cvectorization_ops_vector_i16 b = (cvectorization_ops_vector_i16)rawB;
-#if CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
+#if CVECTORIZATION_OPS_SVE == 2 && CVECTORIZATION_OPS_VECTOR_BYTES == 64
+  if (cvectorization_ops_sve_splat_i16(a) && !cvectorization_ops_sve_constant_i16(b) && !__builtin_constant_p(__builtin_reduce_and(rawMask == (rawMask >> 15)))) {
+    const __SVBool_t active = __builtin_sve_svcmpne_n_u16(__builtin_sve_svptrue_pat_b16(31), (cvectorization_ops_sve_u16)rawMask, 0);
+    return (cvectorization_ops_raw_vector_i16)((cvectorization_ops_vector_i16)(cvectorization_ops_sve_i16)__builtin_sve_svqsub_s16_z(active, __builtin_sve_svdup_n_s16(a[0]), (cvectorization_ops_sve_i16)b));
+  }
+  return cvectorization_ops_selecting_or_zero_i16(rawMask, (cvectorization_ops_raw_vector_i16)(cvectorization_ops_vector_i16)cvectorization_ops_saturating_subtracting_i16((cvectorization_ops_raw_vector_i16)a, (cvectorization_ops_raw_vector_i16)b));
+#elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
   return (cvectorization_ops_raw_vector_i16)((cvectorization_ops_vector_i16)__builtin_ia32_selectw_512((unsigned int)(unsigned int)__builtin_ia32_cvtw2mask512((cvectorization_ops_x86_i16)mask), (cvectorization_ops_x86_i16)(cvectorization_ops_vector_i16)cvectorization_ops_saturating_subtracting_i16((cvectorization_ops_raw_vector_i16)a, (cvectorization_ops_raw_vector_i16)b), (cvectorization_ops_x86_i16)(cvectorization_ops_x86_i16){0}));
 #else
   return cvectorization_ops_selecting_or_zero_i16(rawMask, (cvectorization_ops_raw_vector_i16)(cvectorization_ops_vector_i16)cvectorization_ops_saturating_subtracting_i16((cvectorization_ops_raw_vector_i16)a, (cvectorization_ops_raw_vector_i16)b));
@@ -87808,7 +87988,19 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_i16 cvectorization_ops_s
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_i16 cvectorization_ops_magnitude_where_i16(cvectorization_ops_raw_mask_i16 rawMask, cvectorization_ops_raw_vector_i16 rawA) {
   const cvectorization_ops_mask_i16 mask = CVECTORIZATION_OPS_READ_MASK(cvectorization_ops_mask_i16, cvectorization_ops_read_mask_i16, rawMask);
   const cvectorization_ops_vector_i16 a = (cvectorization_ops_vector_i16)rawA;
-#if CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
+#if CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
+  if (cvectorization_ops_sve_constant_i16(a) || __builtin_constant_p(__builtin_reduce_and(rawMask == (rawMask >> 15)))) {
+    return cvectorization_ops_selecting_or_zero_i16(rawMask, (cvectorization_ops_raw_vector_i16)(cvectorization_ops_vector_i16)cvectorization_ops_magnitude_i16((cvectorization_ops_raw_vector_i16)a));
+  }
+  const __SVBool_t active = __builtin_sve_svcmpne_n_u16(__builtin_sve_svptrue_pat_b16(31), (cvectorization_ops_sve_u16)rawMask, 0);
+  return (cvectorization_ops_raw_vector_i16)((cvectorization_ops_vector_i16)(cvectorization_ops_sve_i16)__builtin_sve_svabs_s16_z(active, (cvectorization_ops_sve_i16)a));
+#elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
+  if (cvectorization_ops_sve_constant_i16(a) || __builtin_constant_p(__builtin_reduce_and(rawMask == (rawMask >> 15)))) {
+    return cvectorization_ops_selecting_or_zero_i16(rawMask, (cvectorization_ops_raw_vector_i16)(cvectorization_ops_vector_i16)cvectorization_ops_magnitude_i16((cvectorization_ops_raw_vector_i16)a));
+  }
+  const __SVBool_t active = __builtin_sve_svcmpne_n_u16(__builtin_sve_svptrue_pat_b16(31), (cvectorization_ops_sve_u16)rawMask, 0);
+  return (cvectorization_ops_raw_vector_i16)((cvectorization_ops_vector_i16)(cvectorization_ops_sve_i16)__builtin_sve_svabs_s16_z(active, (cvectorization_ops_sve_i16)a));
+#elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
   return (cvectorization_ops_raw_vector_i16)((cvectorization_ops_vector_i16)__builtin_ia32_selectw_512((unsigned int)(unsigned int)__builtin_ia32_cvtw2mask512((cvectorization_ops_x86_i16)mask), (cvectorization_ops_x86_i16)(cvectorization_ops_vector_i16)cvectorization_ops_magnitude_i16((cvectorization_ops_raw_vector_i16)a), (cvectorization_ops_x86_i16)(cvectorization_ops_x86_i16){0}));
 #else
   return cvectorization_ops_selecting_or_zero_i16(rawMask, (cvectorization_ops_raw_vector_i16)(cvectorization_ops_vector_i16)cvectorization_ops_magnitude_i16((cvectorization_ops_raw_vector_i16)a));
@@ -87818,13 +88010,41 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_i16 cvectorization_ops_m
   const cvectorization_ops_vector_i16 otherwise = (cvectorization_ops_vector_i16)rawOtherwise;
   const cvectorization_ops_mask_i16 mask = CVECTORIZATION_OPS_READ_MASK(cvectorization_ops_mask_i16, cvectorization_ops_read_mask_i16, rawMask);
   const cvectorization_ops_vector_i16 a = (cvectorization_ops_vector_i16)rawA;
+#if CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
+  if (cvectorization_ops_sve_constant_i16(a) || __builtin_constant_p(__builtin_reduce_and(rawMask == (rawMask >> 15)))) {
+    return cvectorization_ops_selecting_i16(rawMask, (cvectorization_ops_raw_vector_i16)(cvectorization_ops_vector_i16)cvectorization_ops_magnitude_i16((cvectorization_ops_raw_vector_i16)a), (cvectorization_ops_raw_vector_i16)otherwise);
+  }
+  const __SVBool_t active = __builtin_sve_svcmpne_n_u16(__builtin_sve_svptrue_pat_b16(31), (cvectorization_ops_sve_u16)rawMask, 0);
+  return (cvectorization_ops_raw_vector_i16)((cvectorization_ops_vector_i16)(cvectorization_ops_sve_i16)__builtin_sve_svabs_s16_m((cvectorization_ops_sve_i16)otherwise, active, (cvectorization_ops_sve_i16)a));
+#elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
+  if (cvectorization_ops_sve_constant_i16(a) || __builtin_constant_p(__builtin_reduce_and(rawMask == (rawMask >> 15)))) {
+    return cvectorization_ops_selecting_i16(rawMask, (cvectorization_ops_raw_vector_i16)(cvectorization_ops_vector_i16)cvectorization_ops_magnitude_i16((cvectorization_ops_raw_vector_i16)a), (cvectorization_ops_raw_vector_i16)otherwise);
+  }
+  const __SVBool_t active = __builtin_sve_svcmpne_n_u16(__builtin_sve_svptrue_pat_b16(31), (cvectorization_ops_sve_u16)rawMask, 0);
+  return (cvectorization_ops_raw_vector_i16)((cvectorization_ops_vector_i16)(cvectorization_ops_sve_i16)__builtin_sve_svabs_s16_m((cvectorization_ops_sve_i16)otherwise, active, (cvectorization_ops_sve_i16)a));
+#else
   return cvectorization_ops_selecting_i16(rawMask, (cvectorization_ops_raw_vector_i16)(cvectorization_ops_vector_i16)cvectorization_ops_magnitude_i16((cvectorization_ops_raw_vector_i16)a), (cvectorization_ops_raw_vector_i16)otherwise);
+#endif
 }
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_i16 cvectorization_ops_multiplying_fixed_point15_where_i16(cvectorization_ops_raw_mask_i16 rawMask, cvectorization_ops_raw_vector_i16 rawA, cvectorization_ops_raw_vector_i16 rawB) {
   const cvectorization_ops_mask_i16 mask = CVECTORIZATION_OPS_READ_MASK(cvectorization_ops_mask_i16, cvectorization_ops_read_mask_i16, rawMask);
   const cvectorization_ops_vector_i16 a = (cvectorization_ops_vector_i16)rawA;
   const cvectorization_ops_vector_i16 b = (cvectorization_ops_vector_i16)rawB;
-#if CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
+#if CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
+  if (__builtin_constant_p(__builtin_reduce_and(rawMask == (rawMask >> 15))) || (cvectorization_ops_sve_constant_i16(a) && cvectorization_ops_sve_constant_i16(b))) {
+    return cvectorization_ops_selecting_or_zero_i16(rawMask, (cvectorization_ops_raw_vector_i16)(cvectorization_ops_vector_i16)cvectorization_ops_multiplying_fixed_point15_i16((cvectorization_ops_raw_vector_i16)a, (cvectorization_ops_raw_vector_i16)b));
+  }
+  const __SVInt16_t high = __builtin_sve_svmulh_s16_x(__builtin_sve_svptrue_pat_b16(31), (cvectorization_ops_sve_splat_i16(a) ? __builtin_sve_svdup_n_s16(a[0]) : (__SVInt16_t)(cvectorization_ops_sve_i16)a), (cvectorization_ops_sve_splat_i16(b) ? __builtin_sve_svdup_n_s16(b[0]) : (__SVInt16_t)(cvectorization_ops_sve_i16)b));
+  return (cvectorization_ops_raw_vector_i16)((cvectorization_ops_vector_i16)(cvectorization_ops_sve_i16)__builtin_sve_svsel_s16(__builtin_sve_svcmpne_n_u16(__builtin_sve_svptrue_pat_b16(31), (cvectorization_ops_sve_u16)rawMask, 0), __builtin_sve_svadd_s16_x(__builtin_sve_svptrue_pat_b16(31), __builtin_sve_svadd_s16_x(__builtin_sve_svptrue_pat_b16(31), high, high), __builtin_sve_reinterpret_s16_u16(__builtin_sve_svlsr_n_u16_x(__builtin_sve_svptrue_pat_b16(31), __builtin_sve_svadd_n_u16_x(__builtin_sve_svptrue_pat_b16(31), __builtin_sve_svlsr_n_u16_x(__builtin_sve_svptrue_pat_b16(31), __builtin_sve_reinterpret_u16_s16(__builtin_sve_svmul_s16_x(__builtin_sve_svptrue_pat_b16(31), (cvectorization_ops_sve_splat_i16(a) ? __builtin_sve_svdup_n_s16(a[0]) : (__SVInt16_t)(cvectorization_ops_sve_i16)a), (cvectorization_ops_sve_splat_i16(b) ? __builtin_sve_svdup_n_s16(b[0]) : (__SVInt16_t)(cvectorization_ops_sve_i16)b))), 14), 1), 1))), __builtin_sve_svdup_n_s16(0)));
+#elif CVECTORIZATION_OPS_SVE == 2 && CVECTORIZATION_OPS_VECTOR_BYTES == 64
+  return cvectorization_ops_selecting_or_zero_i16(rawMask, (cvectorization_ops_raw_vector_i16)(cvectorization_ops_vector_i16)cvectorization_ops_multiplying_fixed_point15_i16((cvectorization_ops_raw_vector_i16)a, (cvectorization_ops_raw_vector_i16)b));
+#elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
+  if (__builtin_constant_p(__builtin_reduce_and(rawMask == (rawMask >> 15))) || (cvectorization_ops_sve_constant_i16(a) && cvectorization_ops_sve_constant_i16(b))) {
+    return cvectorization_ops_selecting_or_zero_i16(rawMask, (cvectorization_ops_raw_vector_i16)(cvectorization_ops_vector_i16)cvectorization_ops_multiplying_fixed_point15_i16((cvectorization_ops_raw_vector_i16)a, (cvectorization_ops_raw_vector_i16)b));
+  }
+  const __SVInt16_t high = __builtin_sve_svmulh_s16_x(__builtin_sve_svptrue_pat_b16(31), (cvectorization_ops_sve_splat_i16(a) ? __builtin_sve_svdup_n_s16(a[0]) : (__SVInt16_t)(cvectorization_ops_sve_i16)a), (cvectorization_ops_sve_splat_i16(b) ? __builtin_sve_svdup_n_s16(b[0]) : (__SVInt16_t)(cvectorization_ops_sve_i16)b));
+  return (cvectorization_ops_raw_vector_i16)((cvectorization_ops_vector_i16)(cvectorization_ops_sve_i16)__builtin_sve_svsel_s16(__builtin_sve_svcmpne_n_u16(__builtin_sve_svptrue_pat_b16(31), (cvectorization_ops_sve_u16)rawMask, 0), __builtin_sve_svadd_s16_x(__builtin_sve_svptrue_pat_b16(31), __builtin_sve_svadd_s16_x(__builtin_sve_svptrue_pat_b16(31), high, high), __builtin_sve_reinterpret_s16_u16(__builtin_sve_svlsr_n_u16_x(__builtin_sve_svptrue_pat_b16(31), __builtin_sve_svadd_n_u16_x(__builtin_sve_svptrue_pat_b16(31), __builtin_sve_svlsr_n_u16_x(__builtin_sve_svptrue_pat_b16(31), __builtin_sve_reinterpret_u16_s16(__builtin_sve_svmul_s16_x(__builtin_sve_svptrue_pat_b16(31), (cvectorization_ops_sve_splat_i16(a) ? __builtin_sve_svdup_n_s16(a[0]) : (__SVInt16_t)(cvectorization_ops_sve_i16)a), (cvectorization_ops_sve_splat_i16(b) ? __builtin_sve_svdup_n_s16(b[0]) : (__SVInt16_t)(cvectorization_ops_sve_i16)b))), 14), 1), 1))), __builtin_sve_svdup_n_s16(0)));
+#elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
   return (cvectorization_ops_raw_vector_i16)((cvectorization_ops_vector_i16)__builtin_ia32_selectw_512((unsigned int)(unsigned int)__builtin_ia32_cvtw2mask512((cvectorization_ops_x86_i16)mask), (cvectorization_ops_x86_i16)(cvectorization_ops_vector_i16)cvectorization_ops_multiplying_fixed_point15_i16((cvectorization_ops_raw_vector_i16)a, (cvectorization_ops_raw_vector_i16)b), (cvectorization_ops_x86_i16)(cvectorization_ops_x86_i16){0}));
 #else
   return cvectorization_ops_selecting_or_zero_i16(rawMask, (cvectorization_ops_raw_vector_i16)(cvectorization_ops_vector_i16)cvectorization_ops_multiplying_fixed_point15_i16((cvectorization_ops_raw_vector_i16)a, (cvectorization_ops_raw_vector_i16)b));
@@ -87976,7 +88196,16 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_i16 cvectorization_ops_m
   const cvectorization_ops_mask_i16 mask = CVECTORIZATION_OPS_READ_MASK(cvectorization_ops_mask_i16, cvectorization_ops_read_mask_i16, rawMask);
   const cvectorization_ops_vector_i16 a = (cvectorization_ops_vector_i16)rawA;
   const cvectorization_ops_vector_i16 b = (cvectorization_ops_vector_i16)rawB;
-#if CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
+#if CVECTORIZATION_OPS_SVE == 2 && CVECTORIZATION_OPS_VECTOR_BYTES == 64
+  if (__builtin_constant_p(__builtin_reduce_and(rawMask == (rawMask >> 15))) || cvectorization_ops_sve_constant_i16(b)) {
+    return cvectorization_ops_selecting_or_zero_i16(rawMask, (cvectorization_ops_raw_vector_i16)(cvectorization_ops_vector_i16)cvectorization_ops_multiplying_complex_conjugate_i16((cvectorization_ops_raw_vector_i16)a, (cvectorization_ops_raw_vector_i16)b));
+  }
+  const __SVInt16_t u = __builtin_sve_svtrn1_s16((cvectorization_ops_sve_i16)a, (cvectorization_ops_sve_i16)a);
+  const __SVInt16_t v = __builtin_sve_svtrn2_s16((cvectorization_ops_sve_i16)a, (cvectorization_ops_sve_i16)a);
+  const __SVInt16_t x = __builtin_sve_svtrn1_s16((cvectorization_ops_sve_i16)b, (cvectorization_ops_sve_i16)b);
+  const __SVInt16_t y = __builtin_sve_svtrn2_s16((cvectorization_ops_sve_i16)b, (cvectorization_ops_sve_i16)b);
+  return (cvectorization_ops_raw_vector_i16)((cvectorization_ops_vector_i16)(cvectorization_ops_sve_i16)__builtin_sve_svsel_s16(__builtin_sve_svcmpne_n_u16(__builtin_sve_svptrue_pat_b16(31), (cvectorization_ops_sve_u16)rawMask, 0), __builtin_sve_sveortb_n_s16(__builtin_sve_svmla_s16_x(__builtin_sve_svptrue_pat_b16(31), __builtin_sve_svmul_s16_x(__builtin_sve_svptrue_pat_b16(31), v, y), u, x), __builtin_sve_svsub_s16_x(__builtin_sve_svptrue_pat_b16(31), __builtin_sve_svmul_s16_x(__builtin_sve_svptrue_pat_b16(31), v, x), __builtin_sve_svmul_s16_x(__builtin_sve_svptrue_pat_b16(31), u, y)), 0), __builtin_sve_svdup_n_s16(0)));
+#elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
   return (cvectorization_ops_raw_vector_i16)((cvectorization_ops_vector_i16)__builtin_ia32_selectw_512((unsigned int)(unsigned int)__builtin_ia32_cvtw2mask512((cvectorization_ops_x86_i16)mask), (cvectorization_ops_x86_i16)(cvectorization_ops_vector_i16)cvectorization_ops_multiplying_complex_conjugate_i16((cvectorization_ops_raw_vector_i16)a, (cvectorization_ops_raw_vector_i16)b), (cvectorization_ops_x86_i16)(cvectorization_ops_x86_i16){0}));
 #else
   return cvectorization_ops_selecting_or_zero_i16(rawMask, (cvectorization_ops_raw_vector_i16)(cvectorization_ops_vector_i16)cvectorization_ops_multiplying_complex_conjugate_i16((cvectorization_ops_raw_vector_i16)a, (cvectorization_ops_raw_vector_i16)b));
@@ -87987,7 +88216,16 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_i16 cvectorization_ops_m
   const cvectorization_ops_vector_i16 a = (cvectorization_ops_vector_i16)rawA;
   const cvectorization_ops_vector_i16 b = (cvectorization_ops_vector_i16)rawB;
   const cvectorization_ops_vector_i16 c = (cvectorization_ops_vector_i16)rawC;
-#if CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
+#if CVECTORIZATION_OPS_SVE == 2 && CVECTORIZATION_OPS_VECTOR_BYTES == 64
+  if (__builtin_constant_p(__builtin_reduce_and(rawMask == (rawMask >> 15))) || cvectorization_ops_sve_constant_i16(b) || !cvectorization_ops_sve_constant_i16(c)) {
+    return cvectorization_ops_selecting_or_zero_i16(rawMask, (cvectorization_ops_raw_vector_i16)(cvectorization_ops_vector_i16)cvectorization_ops_multiply_adding_complex_conjugate_i16((cvectorization_ops_raw_vector_i16)a, (cvectorization_ops_raw_vector_i16)b, (cvectorization_ops_raw_vector_i16)c));
+  }
+  const __SVInt16_t u = __builtin_sve_svtrn1_s16((cvectorization_ops_sve_i16)a, (cvectorization_ops_sve_i16)a);
+  const __SVInt16_t v = __builtin_sve_svtrn2_s16((cvectorization_ops_sve_i16)a, (cvectorization_ops_sve_i16)a);
+  const __SVInt16_t x = __builtin_sve_svtrn1_s16((cvectorization_ops_sve_i16)b, (cvectorization_ops_sve_i16)b);
+  const __SVInt16_t y = __builtin_sve_svtrn2_s16((cvectorization_ops_sve_i16)b, (cvectorization_ops_sve_i16)b);
+  return (cvectorization_ops_raw_vector_i16)((cvectorization_ops_vector_i16)(cvectorization_ops_sve_i16)__builtin_sve_svsel_s16(__builtin_sve_svcmpne_n_u16(__builtin_sve_svptrue_pat_b16(31), (cvectorization_ops_sve_u16)rawMask, 0), __builtin_sve_svadd_s16_x(__builtin_sve_svptrue_pat_b16(31), __builtin_sve_sveortb_n_s16(__builtin_sve_svmla_s16_x(__builtin_sve_svptrue_pat_b16(31), __builtin_sve_svmul_s16_x(__builtin_sve_svptrue_pat_b16(31), v, y), u, x), __builtin_sve_svsub_s16_x(__builtin_sve_svptrue_pat_b16(31), __builtin_sve_svmul_s16_x(__builtin_sve_svptrue_pat_b16(31), v, x), __builtin_sve_svmul_s16_x(__builtin_sve_svptrue_pat_b16(31), u, y)), 0), (cvectorization_ops_sve_i16)c), __builtin_sve_svdup_n_s16(0)));
+#elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
   return (cvectorization_ops_raw_vector_i16)((cvectorization_ops_vector_i16)__builtin_ia32_selectw_512((unsigned int)(unsigned int)__builtin_ia32_cvtw2mask512((cvectorization_ops_x86_i16)mask), (cvectorization_ops_x86_i16)(cvectorization_ops_vector_i16)cvectorization_ops_multiply_adding_complex_conjugate_i16((cvectorization_ops_raw_vector_i16)a, (cvectorization_ops_raw_vector_i16)b, (cvectorization_ops_raw_vector_i16)c), (cvectorization_ops_x86_i16)(cvectorization_ops_x86_i16){0}));
 #else
   return cvectorization_ops_selecting_or_zero_i16(rawMask, (cvectorization_ops_raw_vector_i16)(cvectorization_ops_vector_i16)cvectorization_ops_multiply_adding_complex_conjugate_i16((cvectorization_ops_raw_vector_i16)a, (cvectorization_ops_raw_vector_i16)b, (cvectorization_ops_raw_vector_i16)c));
@@ -100774,7 +101012,19 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_i32 cvectorization_ops_r
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_i32 cvectorization_ops_magnitude_where_i32(cvectorization_ops_raw_mask_i32 rawMask, cvectorization_ops_raw_vector_i32 rawA) {
   const cvectorization_ops_mask_i32 mask = CVECTORIZATION_OPS_READ_MASK(cvectorization_ops_mask_i32, cvectorization_ops_read_mask_i32, rawMask);
   const cvectorization_ops_vector_i32 a = (cvectorization_ops_vector_i32)rawA;
-#if CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
+#if CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
+  if (cvectorization_ops_sve_constant_i32(a) || __builtin_constant_p(__builtin_reduce_and(rawMask == (rawMask >> 31)))) {
+    return cvectorization_ops_selecting_or_zero_i32(rawMask, (cvectorization_ops_raw_vector_i32)(cvectorization_ops_vector_i32)cvectorization_ops_magnitude_i32((cvectorization_ops_raw_vector_i32)a));
+  }
+  const __SVBool_t active = __builtin_sve_svcmpne_n_u32(__builtin_sve_svptrue_pat_b32(31), (cvectorization_ops_sve_u32)rawMask, 0);
+  return (cvectorization_ops_raw_vector_i32)((cvectorization_ops_vector_i32)(cvectorization_ops_sve_i32)__builtin_sve_svabs_s32_z(active, (cvectorization_ops_sve_i32)a));
+#elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
+  if (cvectorization_ops_sve_constant_i32(a) || __builtin_constant_p(__builtin_reduce_and(rawMask == (rawMask >> 31)))) {
+    return cvectorization_ops_selecting_or_zero_i32(rawMask, (cvectorization_ops_raw_vector_i32)(cvectorization_ops_vector_i32)cvectorization_ops_magnitude_i32((cvectorization_ops_raw_vector_i32)a));
+  }
+  const __SVBool_t active = __builtin_sve_svcmpne_n_u32(__builtin_sve_svptrue_pat_b32(31), (cvectorization_ops_sve_u32)rawMask, 0);
+  return (cvectorization_ops_raw_vector_i32)((cvectorization_ops_vector_i32)(cvectorization_ops_sve_i32)__builtin_sve_svabs_s32_z(active, (cvectorization_ops_sve_i32)a));
+#elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
   return (cvectorization_ops_raw_vector_i32)((cvectorization_ops_vector_i32)__builtin_ia32_selectd_512((unsigned short)(unsigned short)__builtin_ia32_cvtd2mask512((cvectorization_ops_x86_i32)mask), (cvectorization_ops_x86_i32)(cvectorization_ops_vector_i32)cvectorization_ops_magnitude_i32((cvectorization_ops_raw_vector_i32)a), (cvectorization_ops_x86_i32)(cvectorization_ops_x86_i32){0}));
 #else
   return cvectorization_ops_selecting_or_zero_i32(rawMask, (cvectorization_ops_raw_vector_i32)(cvectorization_ops_vector_i32)cvectorization_ops_magnitude_i32((cvectorization_ops_raw_vector_i32)a));
@@ -100784,7 +101034,21 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_i32 cvectorization_ops_m
   const cvectorization_ops_vector_i32 otherwise = (cvectorization_ops_vector_i32)rawOtherwise;
   const cvectorization_ops_mask_i32 mask = CVECTORIZATION_OPS_READ_MASK(cvectorization_ops_mask_i32, cvectorization_ops_read_mask_i32, rawMask);
   const cvectorization_ops_vector_i32 a = (cvectorization_ops_vector_i32)rawA;
+#if CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
+  if (cvectorization_ops_sve_constant_i32(a) || __builtin_constant_p(__builtin_reduce_and(rawMask == (rawMask >> 31)))) {
+    return cvectorization_ops_selecting_i32(rawMask, (cvectorization_ops_raw_vector_i32)(cvectorization_ops_vector_i32)cvectorization_ops_magnitude_i32((cvectorization_ops_raw_vector_i32)a), (cvectorization_ops_raw_vector_i32)otherwise);
+  }
+  const __SVBool_t active = __builtin_sve_svcmpne_n_u32(__builtin_sve_svptrue_pat_b32(31), (cvectorization_ops_sve_u32)rawMask, 0);
+  return (cvectorization_ops_raw_vector_i32)((cvectorization_ops_vector_i32)(cvectorization_ops_sve_i32)__builtin_sve_svabs_s32_m((cvectorization_ops_sve_i32)otherwise, active, (cvectorization_ops_sve_i32)a));
+#elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
+  if (cvectorization_ops_sve_constant_i32(a) || __builtin_constant_p(__builtin_reduce_and(rawMask == (rawMask >> 31)))) {
+    return cvectorization_ops_selecting_i32(rawMask, (cvectorization_ops_raw_vector_i32)(cvectorization_ops_vector_i32)cvectorization_ops_magnitude_i32((cvectorization_ops_raw_vector_i32)a), (cvectorization_ops_raw_vector_i32)otherwise);
+  }
+  const __SVBool_t active = __builtin_sve_svcmpne_n_u32(__builtin_sve_svptrue_pat_b32(31), (cvectorization_ops_sve_u32)rawMask, 0);
+  return (cvectorization_ops_raw_vector_i32)((cvectorization_ops_vector_i32)(cvectorization_ops_sve_i32)__builtin_sve_svabs_s32_m((cvectorization_ops_sve_i32)otherwise, active, (cvectorization_ops_sve_i32)a));
+#else
   return cvectorization_ops_selecting_i32(rawMask, (cvectorization_ops_raw_vector_i32)(cvectorization_ops_vector_i32)cvectorization_ops_magnitude_i32((cvectorization_ops_raw_vector_i32)a), (cvectorization_ops_raw_vector_i32)otherwise);
+#endif
 }
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_i32 cvectorization_ops_multiply_adding_where_i32(cvectorization_ops_raw_mask_i32 rawMask, cvectorization_ops_raw_vector_i32 rawA, cvectorization_ops_raw_vector_i32 rawB, cvectorization_ops_raw_vector_i32 rawC) {
   const cvectorization_ops_mask_i32 mask = CVECTORIZATION_OPS_READ_MASK(cvectorization_ops_mask_i32, cvectorization_ops_read_mask_i32, rawMask);
@@ -100920,7 +101184,16 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_i32 cvectorization_ops_m
   const cvectorization_ops_mask_i32 mask = CVECTORIZATION_OPS_READ_MASK(cvectorization_ops_mask_i32, cvectorization_ops_read_mask_i32, rawMask);
   const cvectorization_ops_vector_i32 a = (cvectorization_ops_vector_i32)rawA;
   const cvectorization_ops_vector_i32 b = (cvectorization_ops_vector_i32)rawB;
-#if CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
+#if CVECTORIZATION_OPS_SVE == 2 && CVECTORIZATION_OPS_VECTOR_BYTES == 64
+  if (__builtin_constant_p(__builtin_reduce_and(rawMask == (rawMask >> 31))) || cvectorization_ops_sve_constant_i32(b)) {
+    return cvectorization_ops_selecting_or_zero_i32(rawMask, (cvectorization_ops_raw_vector_i32)(cvectorization_ops_vector_i32)cvectorization_ops_multiplying_complex_conjugate_i32((cvectorization_ops_raw_vector_i32)a, (cvectorization_ops_raw_vector_i32)b));
+  }
+  const __SVInt32_t u = __builtin_sve_svtrn1_s32((cvectorization_ops_sve_i32)a, (cvectorization_ops_sve_i32)a);
+  const __SVInt32_t v = __builtin_sve_svtrn2_s32((cvectorization_ops_sve_i32)a, (cvectorization_ops_sve_i32)a);
+  const __SVInt32_t x = __builtin_sve_svtrn1_s32((cvectorization_ops_sve_i32)b, (cvectorization_ops_sve_i32)b);
+  const __SVInt32_t y = __builtin_sve_svtrn2_s32((cvectorization_ops_sve_i32)b, (cvectorization_ops_sve_i32)b);
+  return (cvectorization_ops_raw_vector_i32)((cvectorization_ops_vector_i32)(cvectorization_ops_sve_i32)__builtin_sve_svsel_s32(__builtin_sve_svcmpne_n_u32(__builtin_sve_svptrue_pat_b32(31), (cvectorization_ops_sve_u32)rawMask, 0), __builtin_sve_sveortb_n_s32(__builtin_sve_svmla_s32_x(__builtin_sve_svptrue_pat_b32(31), __builtin_sve_svmul_s32_x(__builtin_sve_svptrue_pat_b32(31), v, y), u, x), __builtin_sve_svsub_s32_x(__builtin_sve_svptrue_pat_b32(31), __builtin_sve_svmul_s32_x(__builtin_sve_svptrue_pat_b32(31), v, x), __builtin_sve_svmul_s32_x(__builtin_sve_svptrue_pat_b32(31), u, y)), 0), __builtin_sve_svdup_n_s32(0)));
+#elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
   return (cvectorization_ops_raw_vector_i32)((cvectorization_ops_vector_i32)__builtin_ia32_selectd_512((unsigned short)(unsigned short)__builtin_ia32_cvtd2mask512((cvectorization_ops_x86_i32)mask), (cvectorization_ops_x86_i32)(cvectorization_ops_vector_i32)cvectorization_ops_multiplying_complex_conjugate_i32((cvectorization_ops_raw_vector_i32)a, (cvectorization_ops_raw_vector_i32)b), (cvectorization_ops_x86_i32)(cvectorization_ops_x86_i32){0}));
 #else
   return cvectorization_ops_selecting_or_zero_i32(rawMask, (cvectorization_ops_raw_vector_i32)(cvectorization_ops_vector_i32)cvectorization_ops_multiplying_complex_conjugate_i32((cvectorization_ops_raw_vector_i32)a, (cvectorization_ops_raw_vector_i32)b));
@@ -100931,7 +101204,16 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_i32 cvectorization_ops_m
   const cvectorization_ops_vector_i32 a = (cvectorization_ops_vector_i32)rawA;
   const cvectorization_ops_vector_i32 b = (cvectorization_ops_vector_i32)rawB;
   const cvectorization_ops_vector_i32 c = (cvectorization_ops_vector_i32)rawC;
-#if CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
+#if CVECTORIZATION_OPS_SVE == 2 && CVECTORIZATION_OPS_VECTOR_BYTES == 64
+  if (__builtin_constant_p(__builtin_reduce_and(rawMask == (rawMask >> 31))) || cvectorization_ops_sve_constant_i32(b) || !cvectorization_ops_sve_constant_i32(c)) {
+    return cvectorization_ops_selecting_or_zero_i32(rawMask, (cvectorization_ops_raw_vector_i32)(cvectorization_ops_vector_i32)cvectorization_ops_multiply_adding_complex_conjugate_i32((cvectorization_ops_raw_vector_i32)a, (cvectorization_ops_raw_vector_i32)b, (cvectorization_ops_raw_vector_i32)c));
+  }
+  const __SVInt32_t u = __builtin_sve_svtrn1_s32((cvectorization_ops_sve_i32)a, (cvectorization_ops_sve_i32)a);
+  const __SVInt32_t v = __builtin_sve_svtrn2_s32((cvectorization_ops_sve_i32)a, (cvectorization_ops_sve_i32)a);
+  const __SVInt32_t x = __builtin_sve_svtrn1_s32((cvectorization_ops_sve_i32)b, (cvectorization_ops_sve_i32)b);
+  const __SVInt32_t y = __builtin_sve_svtrn2_s32((cvectorization_ops_sve_i32)b, (cvectorization_ops_sve_i32)b);
+  return (cvectorization_ops_raw_vector_i32)((cvectorization_ops_vector_i32)(cvectorization_ops_sve_i32)__builtin_sve_svsel_s32(__builtin_sve_svcmpne_n_u32(__builtin_sve_svptrue_pat_b32(31), (cvectorization_ops_sve_u32)rawMask, 0), __builtin_sve_svadd_s32_x(__builtin_sve_svptrue_pat_b32(31), __builtin_sve_sveortb_n_s32(__builtin_sve_svmla_s32_x(__builtin_sve_svptrue_pat_b32(31), __builtin_sve_svmul_s32_x(__builtin_sve_svptrue_pat_b32(31), v, y), u, x), __builtin_sve_svsub_s32_x(__builtin_sve_svptrue_pat_b32(31), __builtin_sve_svmul_s32_x(__builtin_sve_svptrue_pat_b32(31), v, x), __builtin_sve_svmul_s32_x(__builtin_sve_svptrue_pat_b32(31), u, y)), 0), (cvectorization_ops_sve_i32)c), __builtin_sve_svdup_n_s32(0)));
+#elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
   return (cvectorization_ops_raw_vector_i32)((cvectorization_ops_vector_i32)__builtin_ia32_selectd_512((unsigned short)(unsigned short)__builtin_ia32_cvtd2mask512((cvectorization_ops_x86_i32)mask), (cvectorization_ops_x86_i32)(cvectorization_ops_vector_i32)cvectorization_ops_multiply_adding_complex_conjugate_i32((cvectorization_ops_raw_vector_i32)a, (cvectorization_ops_raw_vector_i32)b, (cvectorization_ops_raw_vector_i32)c), (cvectorization_ops_x86_i32)(cvectorization_ops_x86_i32){0}));
 #else
   return cvectorization_ops_selecting_or_zero_i32(rawMask, (cvectorization_ops_raw_vector_i32)(cvectorization_ops_vector_i32)cvectorization_ops_multiply_adding_complex_conjugate_i32((cvectorization_ops_raw_vector_i32)a, (cvectorization_ops_raw_vector_i32)b, (cvectorization_ops_raw_vector_i32)c));
@@ -113991,11 +114273,19 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_i64 cvectorization_ops_m
   const __SVBool_t active = __builtin_sve_svcmpne_n_u64(__builtin_sve_svptrue_pat_b64(31), (cvectorization_ops_sve_u64)rawMask, 0);
   return (cvectorization_ops_raw_vector_i64)((cvectorization_ops_vector_i64)(cvectorization_ops_sve_i64)__builtin_sve_svsel_s64(active, (cvectorization_ops_sve_i64)(cvectorization_ops_vector_i64)cvectorization_ops_minimum_i64((cvectorization_ops_raw_vector_i64)a, (cvectorization_ops_raw_vector_i64)b), (cvectorization_ops_sve_splat_i64(otherwise) ? __builtin_sve_svdup_n_s64(otherwise[0]) : (__SVInt64_t)(cvectorization_ops_sve_i64)otherwise)));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
+  if (cvectorization_ops_sve_splat_i64(a)) {
+    const __SVBool_t active = __builtin_sve_svcmpne_n_u64(__builtin_sve_svptrue_pat_b64(31), (cvectorization_ops_sve_u64)rawMask, 0);
+    return (cvectorization_ops_raw_vector_i64)((cvectorization_ops_vector_i64)(cvectorization_ops_sve_i64)__builtin_sve_svsel_s64(active, (cvectorization_ops_sve_i64)(cvectorization_ops_vector_i64)cvectorization_ops_minimum_i64((cvectorization_ops_raw_vector_i64)a, (cvectorization_ops_raw_vector_i64)b), (cvectorization_ops_sve_splat_i64(otherwise) ? __builtin_sve_svdup_n_s64(otherwise[0]) : (__SVInt64_t)(cvectorization_ops_sve_i64)otherwise)));
+  }
   const __SVBool_t active = __builtin_sve_svcmpne_n_u64(__builtin_sve_svptrue_pat_b64(31), (cvectorization_ops_sve_u64)rawMask, 0);
-  return (cvectorization_ops_raw_vector_i64)((cvectorization_ops_vector_i64)(cvectorization_ops_sve_i64)__builtin_sve_svsel_s64(active, (cvectorization_ops_sve_i64)(cvectorization_ops_vector_i64)cvectorization_ops_minimum_i64((cvectorization_ops_raw_vector_i64)a, (cvectorization_ops_raw_vector_i64)b), (cvectorization_ops_sve_splat_i64(otherwise) ? __builtin_sve_svdup_n_s64(otherwise[0]) : (__SVInt64_t)(cvectorization_ops_sve_i64)otherwise)));
+  return (cvectorization_ops_raw_vector_i64)((cvectorization_ops_vector_i64)(cvectorization_ops_sve_i64)__builtin_sve_svsel_s64(active, (cvectorization_ops_sve_i64)__builtin_sve_svmin_s64_x(active, (cvectorization_ops_sve_i64)a, (cvectorization_ops_sve_i64)b), (cvectorization_ops_sve_splat_i64(otherwise) ? __builtin_sve_svdup_n_s64(otherwise[0]) : (__SVInt64_t)(cvectorization_ops_sve_i64)otherwise)));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
+  if (cvectorization_ops_sve_splat_i64(a)) {
+    const __SVBool_t active = __builtin_sve_svcmpne_n_u64(__builtin_sve_svptrue_pat_b64(31), (cvectorization_ops_sve_u64)rawMask, 0);
+    return (cvectorization_ops_raw_vector_i64)((cvectorization_ops_vector_i64)(cvectorization_ops_sve_i64)__builtin_sve_svsel_s64(active, (cvectorization_ops_sve_i64)(cvectorization_ops_vector_i64)cvectorization_ops_minimum_i64((cvectorization_ops_raw_vector_i64)a, (cvectorization_ops_raw_vector_i64)b), (cvectorization_ops_sve_splat_i64(otherwise) ? __builtin_sve_svdup_n_s64(otherwise[0]) : (__SVInt64_t)(cvectorization_ops_sve_i64)otherwise)));
+  }
   const __SVBool_t active = __builtin_sve_svcmpne_n_u64(__builtin_sve_svptrue_pat_b64(31), (cvectorization_ops_sve_u64)rawMask, 0);
-  return (cvectorization_ops_raw_vector_i64)((cvectorization_ops_vector_i64)(cvectorization_ops_sve_i64)__builtin_sve_svsel_s64(active, (cvectorization_ops_sve_i64)(cvectorization_ops_vector_i64)cvectorization_ops_minimum_i64((cvectorization_ops_raw_vector_i64)a, (cvectorization_ops_raw_vector_i64)b), (cvectorization_ops_sve_splat_i64(otherwise) ? __builtin_sve_svdup_n_s64(otherwise[0]) : (__SVInt64_t)(cvectorization_ops_sve_i64)otherwise)));
+  return (cvectorization_ops_raw_vector_i64)((cvectorization_ops_vector_i64)(cvectorization_ops_sve_i64)__builtin_sve_svsel_s64(active, (cvectorization_ops_sve_i64)__builtin_sve_svmin_s64_x(active, (cvectorization_ops_sve_i64)a, (cvectorization_ops_sve_i64)b), (cvectorization_ops_sve_splat_i64(otherwise) ? __builtin_sve_svdup_n_s64(otherwise[0]) : (__SVInt64_t)(cvectorization_ops_sve_i64)otherwise)));
 #else
   return cvectorization_ops_selecting_i64(rawMask, (cvectorization_ops_raw_vector_i64)(cvectorization_ops_vector_i64)cvectorization_ops_minimum_i64((cvectorization_ops_raw_vector_i64)a, (cvectorization_ops_raw_vector_i64)b), (cvectorization_ops_raw_vector_i64)otherwise);
 #endif
@@ -114031,11 +114321,19 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_i64 cvectorization_ops_m
   const __SVBool_t active = __builtin_sve_svcmpne_n_u64(__builtin_sve_svptrue_pat_b64(31), (cvectorization_ops_sve_u64)rawMask, 0);
   return (cvectorization_ops_raw_vector_i64)((cvectorization_ops_vector_i64)(cvectorization_ops_sve_i64)__builtin_sve_svsel_s64(active, (cvectorization_ops_sve_i64)(cvectorization_ops_vector_i64)cvectorization_ops_maximum_i64((cvectorization_ops_raw_vector_i64)a, (cvectorization_ops_raw_vector_i64)b), (cvectorization_ops_sve_splat_i64(otherwise) ? __builtin_sve_svdup_n_s64(otherwise[0]) : (__SVInt64_t)(cvectorization_ops_sve_i64)otherwise)));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
+  if (cvectorization_ops_sve_splat_i64(a)) {
+    const __SVBool_t active = __builtin_sve_svcmpne_n_u64(__builtin_sve_svptrue_pat_b64(31), (cvectorization_ops_sve_u64)rawMask, 0);
+    return (cvectorization_ops_raw_vector_i64)((cvectorization_ops_vector_i64)(cvectorization_ops_sve_i64)__builtin_sve_svsel_s64(active, (cvectorization_ops_sve_i64)(cvectorization_ops_vector_i64)cvectorization_ops_maximum_i64((cvectorization_ops_raw_vector_i64)a, (cvectorization_ops_raw_vector_i64)b), (cvectorization_ops_sve_splat_i64(otherwise) ? __builtin_sve_svdup_n_s64(otherwise[0]) : (__SVInt64_t)(cvectorization_ops_sve_i64)otherwise)));
+  }
   const __SVBool_t active = __builtin_sve_svcmpne_n_u64(__builtin_sve_svptrue_pat_b64(31), (cvectorization_ops_sve_u64)rawMask, 0);
-  return (cvectorization_ops_raw_vector_i64)((cvectorization_ops_vector_i64)(cvectorization_ops_sve_i64)__builtin_sve_svsel_s64(active, (cvectorization_ops_sve_i64)(cvectorization_ops_vector_i64)cvectorization_ops_maximum_i64((cvectorization_ops_raw_vector_i64)a, (cvectorization_ops_raw_vector_i64)b), (cvectorization_ops_sve_splat_i64(otherwise) ? __builtin_sve_svdup_n_s64(otherwise[0]) : (__SVInt64_t)(cvectorization_ops_sve_i64)otherwise)));
+  return (cvectorization_ops_raw_vector_i64)((cvectorization_ops_vector_i64)(cvectorization_ops_sve_i64)__builtin_sve_svsel_s64(active, (cvectorization_ops_sve_i64)__builtin_sve_svmax_s64_x(active, (cvectorization_ops_sve_i64)a, (cvectorization_ops_sve_i64)b), (cvectorization_ops_sve_splat_i64(otherwise) ? __builtin_sve_svdup_n_s64(otherwise[0]) : (__SVInt64_t)(cvectorization_ops_sve_i64)otherwise)));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
+  if (cvectorization_ops_sve_splat_i64(a)) {
+    const __SVBool_t active = __builtin_sve_svcmpne_n_u64(__builtin_sve_svptrue_pat_b64(31), (cvectorization_ops_sve_u64)rawMask, 0);
+    return (cvectorization_ops_raw_vector_i64)((cvectorization_ops_vector_i64)(cvectorization_ops_sve_i64)__builtin_sve_svsel_s64(active, (cvectorization_ops_sve_i64)(cvectorization_ops_vector_i64)cvectorization_ops_maximum_i64((cvectorization_ops_raw_vector_i64)a, (cvectorization_ops_raw_vector_i64)b), (cvectorization_ops_sve_splat_i64(otherwise) ? __builtin_sve_svdup_n_s64(otherwise[0]) : (__SVInt64_t)(cvectorization_ops_sve_i64)otherwise)));
+  }
   const __SVBool_t active = __builtin_sve_svcmpne_n_u64(__builtin_sve_svptrue_pat_b64(31), (cvectorization_ops_sve_u64)rawMask, 0);
-  return (cvectorization_ops_raw_vector_i64)((cvectorization_ops_vector_i64)(cvectorization_ops_sve_i64)__builtin_sve_svsel_s64(active, (cvectorization_ops_sve_i64)(cvectorization_ops_vector_i64)cvectorization_ops_maximum_i64((cvectorization_ops_raw_vector_i64)a, (cvectorization_ops_raw_vector_i64)b), (cvectorization_ops_sve_splat_i64(otherwise) ? __builtin_sve_svdup_n_s64(otherwise[0]) : (__SVInt64_t)(cvectorization_ops_sve_i64)otherwise)));
+  return (cvectorization_ops_raw_vector_i64)((cvectorization_ops_vector_i64)(cvectorization_ops_sve_i64)__builtin_sve_svsel_s64(active, (cvectorization_ops_sve_i64)__builtin_sve_svmax_s64_x(active, (cvectorization_ops_sve_i64)a, (cvectorization_ops_sve_i64)b), (cvectorization_ops_sve_splat_i64(otherwise) ? __builtin_sve_svdup_n_s64(otherwise[0]) : (__SVInt64_t)(cvectorization_ops_sve_i64)otherwise)));
 #else
   return cvectorization_ops_selecting_i64(rawMask, (cvectorization_ops_raw_vector_i64)(cvectorization_ops_vector_i64)cvectorization_ops_maximum_i64((cvectorization_ops_raw_vector_i64)a, (cvectorization_ops_raw_vector_i64)b), (cvectorization_ops_raw_vector_i64)otherwise);
 #endif
@@ -114200,7 +114498,19 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_i64 cvectorization_ops_r
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_i64 cvectorization_ops_magnitude_where_i64(cvectorization_ops_raw_mask_i64 rawMask, cvectorization_ops_raw_vector_i64 rawA) {
   const cvectorization_ops_mask_i64 mask = CVECTORIZATION_OPS_READ_MASK(cvectorization_ops_mask_i64, cvectorization_ops_read_mask_i64, rawMask);
   const cvectorization_ops_vector_i64 a = (cvectorization_ops_vector_i64)rawA;
-#if CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
+#if CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
+  if (cvectorization_ops_sve_constant_i64(a) || __builtin_constant_p(__builtin_reduce_and(rawMask == (rawMask >> 63)))) {
+    return cvectorization_ops_selecting_or_zero_i64(rawMask, (cvectorization_ops_raw_vector_i64)(cvectorization_ops_vector_i64)cvectorization_ops_magnitude_i64((cvectorization_ops_raw_vector_i64)a));
+  }
+  const __SVBool_t active = __builtin_sve_svcmpne_n_u64(__builtin_sve_svptrue_pat_b64(31), (cvectorization_ops_sve_u64)rawMask, 0);
+  return (cvectorization_ops_raw_vector_i64)((cvectorization_ops_vector_i64)(cvectorization_ops_sve_i64)__builtin_sve_svabs_s64_z(active, (cvectorization_ops_sve_i64)a));
+#elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
+  if (cvectorization_ops_sve_constant_i64(a) || __builtin_constant_p(__builtin_reduce_and(rawMask == (rawMask >> 63)))) {
+    return cvectorization_ops_selecting_or_zero_i64(rawMask, (cvectorization_ops_raw_vector_i64)(cvectorization_ops_vector_i64)cvectorization_ops_magnitude_i64((cvectorization_ops_raw_vector_i64)a));
+  }
+  const __SVBool_t active = __builtin_sve_svcmpne_n_u64(__builtin_sve_svptrue_pat_b64(31), (cvectorization_ops_sve_u64)rawMask, 0);
+  return (cvectorization_ops_raw_vector_i64)((cvectorization_ops_vector_i64)(cvectorization_ops_sve_i64)__builtin_sve_svabs_s64_z(active, (cvectorization_ops_sve_i64)a));
+#elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
   return (cvectorization_ops_raw_vector_i64)((cvectorization_ops_vector_i64)__builtin_ia32_selectq_512((unsigned char)(unsigned char)__builtin_ia32_cvtq2mask512((cvectorization_ops_x86_i64)mask), (cvectorization_ops_x86_i64)(cvectorization_ops_vector_i64)cvectorization_ops_magnitude_i64((cvectorization_ops_raw_vector_i64)a), (cvectorization_ops_x86_i64)(cvectorization_ops_x86_i64){0}));
 #else
   return cvectorization_ops_selecting_or_zero_i64(rawMask, (cvectorization_ops_raw_vector_i64)(cvectorization_ops_vector_i64)cvectorization_ops_magnitude_i64((cvectorization_ops_raw_vector_i64)a));
@@ -114210,7 +114520,21 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_i64 cvectorization_ops_m
   const cvectorization_ops_vector_i64 otherwise = (cvectorization_ops_vector_i64)rawOtherwise;
   const cvectorization_ops_mask_i64 mask = CVECTORIZATION_OPS_READ_MASK(cvectorization_ops_mask_i64, cvectorization_ops_read_mask_i64, rawMask);
   const cvectorization_ops_vector_i64 a = (cvectorization_ops_vector_i64)rawA;
+#if CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
+  if (cvectorization_ops_sve_constant_i64(a) || __builtin_constant_p(__builtin_reduce_and(rawMask == (rawMask >> 63)))) {
+    return cvectorization_ops_selecting_i64(rawMask, (cvectorization_ops_raw_vector_i64)(cvectorization_ops_vector_i64)cvectorization_ops_magnitude_i64((cvectorization_ops_raw_vector_i64)a), (cvectorization_ops_raw_vector_i64)otherwise);
+  }
+  const __SVBool_t active = __builtin_sve_svcmpne_n_u64(__builtin_sve_svptrue_pat_b64(31), (cvectorization_ops_sve_u64)rawMask, 0);
+  return (cvectorization_ops_raw_vector_i64)((cvectorization_ops_vector_i64)(cvectorization_ops_sve_i64)__builtin_sve_svabs_s64_m((cvectorization_ops_sve_i64)otherwise, active, (cvectorization_ops_sve_i64)a));
+#elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
+  if (cvectorization_ops_sve_constant_i64(a) || __builtin_constant_p(__builtin_reduce_and(rawMask == (rawMask >> 63)))) {
+    return cvectorization_ops_selecting_i64(rawMask, (cvectorization_ops_raw_vector_i64)(cvectorization_ops_vector_i64)cvectorization_ops_magnitude_i64((cvectorization_ops_raw_vector_i64)a), (cvectorization_ops_raw_vector_i64)otherwise);
+  }
+  const __SVBool_t active = __builtin_sve_svcmpne_n_u64(__builtin_sve_svptrue_pat_b64(31), (cvectorization_ops_sve_u64)rawMask, 0);
+  return (cvectorization_ops_raw_vector_i64)((cvectorization_ops_vector_i64)(cvectorization_ops_sve_i64)__builtin_sve_svabs_s64_m((cvectorization_ops_sve_i64)otherwise, active, (cvectorization_ops_sve_i64)a));
+#else
   return cvectorization_ops_selecting_i64(rawMask, (cvectorization_ops_raw_vector_i64)(cvectorization_ops_vector_i64)cvectorization_ops_magnitude_i64((cvectorization_ops_raw_vector_i64)a), (cvectorization_ops_raw_vector_i64)otherwise);
+#endif
 }
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_i64 cvectorization_ops_multiply_adding_where_i64(cvectorization_ops_raw_mask_i64 rawMask, cvectorization_ops_raw_vector_i64 rawA, cvectorization_ops_raw_vector_i64 rawB, cvectorization_ops_raw_vector_i64 rawC) {
   const cvectorization_ops_mask_i64 mask = CVECTORIZATION_OPS_READ_MASK(cvectorization_ops_mask_i64, cvectorization_ops_read_mask_i64, rawMask);
@@ -114357,7 +114681,16 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_i64 cvectorization_ops_m
   const cvectorization_ops_mask_i64 mask = CVECTORIZATION_OPS_READ_MASK(cvectorization_ops_mask_i64, cvectorization_ops_read_mask_i64, rawMask);
   const cvectorization_ops_vector_i64 a = (cvectorization_ops_vector_i64)rawA;
   const cvectorization_ops_vector_i64 b = (cvectorization_ops_vector_i64)rawB;
-#if CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
+#if CVECTORIZATION_OPS_SVE == 2 && CVECTORIZATION_OPS_VECTOR_BYTES == 64
+  if (__builtin_constant_p(__builtin_reduce_and(rawMask == (rawMask >> 63))) || cvectorization_ops_sve_constant_i64(a) || cvectorization_ops_sve_constant_i64(b)) {
+    return cvectorization_ops_selecting_or_zero_i64(rawMask, (cvectorization_ops_raw_vector_i64)(cvectorization_ops_vector_i64)cvectorization_ops_multiplying_complex_conjugate_i64((cvectorization_ops_raw_vector_i64)a, (cvectorization_ops_raw_vector_i64)b));
+  }
+  const __SVInt64_t u = __builtin_sve_svtrn1_s64((cvectorization_ops_sve_i64)a, (cvectorization_ops_sve_i64)a);
+  const __SVInt64_t v = __builtin_sve_svtrn2_s64((cvectorization_ops_sve_i64)a, (cvectorization_ops_sve_i64)a);
+  const __SVInt64_t x = __builtin_sve_svtrn1_s64((cvectorization_ops_sve_i64)b, (cvectorization_ops_sve_i64)b);
+  const __SVInt64_t y = __builtin_sve_svtrn2_s64((cvectorization_ops_sve_i64)b, (cvectorization_ops_sve_i64)b);
+  return (cvectorization_ops_raw_vector_i64)((cvectorization_ops_vector_i64)(cvectorization_ops_sve_i64)__builtin_sve_svsel_s64(__builtin_sve_svcmpne_n_u64(__builtin_sve_svptrue_pat_b64(31), (cvectorization_ops_sve_u64)rawMask, 0), __builtin_sve_sveortb_n_s64(__builtin_sve_svmla_s64_x(__builtin_sve_svptrue_pat_b64(31), __builtin_sve_svmul_s64_x(__builtin_sve_svptrue_pat_b64(31), v, y), u, x), __builtin_sve_svsub_s64_x(__builtin_sve_svptrue_pat_b64(31), __builtin_sve_svmul_s64_x(__builtin_sve_svptrue_pat_b64(31), v, x), __builtin_sve_svmul_s64_x(__builtin_sve_svptrue_pat_b64(31), u, y)), 0), __builtin_sve_svdup_n_s64(0)));
+#elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
   return (cvectorization_ops_raw_vector_i64)((cvectorization_ops_vector_i64)__builtin_ia32_selectq_512((unsigned char)(unsigned char)__builtin_ia32_cvtq2mask512((cvectorization_ops_x86_i64)mask), (cvectorization_ops_x86_i64)(cvectorization_ops_vector_i64)cvectorization_ops_multiplying_complex_conjugate_i64((cvectorization_ops_raw_vector_i64)a, (cvectorization_ops_raw_vector_i64)b), (cvectorization_ops_x86_i64)(cvectorization_ops_x86_i64){0}));
 #else
   return cvectorization_ops_selecting_or_zero_i64(rawMask, (cvectorization_ops_raw_vector_i64)(cvectorization_ops_vector_i64)cvectorization_ops_multiplying_complex_conjugate_i64((cvectorization_ops_raw_vector_i64)a, (cvectorization_ops_raw_vector_i64)b));
@@ -114368,7 +114701,16 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_i64 cvectorization_ops_m
   const cvectorization_ops_vector_i64 a = (cvectorization_ops_vector_i64)rawA;
   const cvectorization_ops_vector_i64 b = (cvectorization_ops_vector_i64)rawB;
   const cvectorization_ops_vector_i64 c = (cvectorization_ops_vector_i64)rawC;
-#if CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
+#if CVECTORIZATION_OPS_SVE == 2 && CVECTORIZATION_OPS_VECTOR_BYTES == 64
+  if (__builtin_constant_p(__builtin_reduce_and(rawMask == (rawMask >> 63))) || cvectorization_ops_sve_constant_i64(a) || cvectorization_ops_sve_constant_i64(b) || !cvectorization_ops_sve_constant_i64(c)) {
+    return cvectorization_ops_selecting_or_zero_i64(rawMask, (cvectorization_ops_raw_vector_i64)(cvectorization_ops_vector_i64)cvectorization_ops_multiply_adding_complex_conjugate_i64((cvectorization_ops_raw_vector_i64)a, (cvectorization_ops_raw_vector_i64)b, (cvectorization_ops_raw_vector_i64)c));
+  }
+  const __SVInt64_t u = __builtin_sve_svtrn1_s64((cvectorization_ops_sve_i64)a, (cvectorization_ops_sve_i64)a);
+  const __SVInt64_t v = __builtin_sve_svtrn2_s64((cvectorization_ops_sve_i64)a, (cvectorization_ops_sve_i64)a);
+  const __SVInt64_t x = __builtin_sve_svtrn1_s64((cvectorization_ops_sve_i64)b, (cvectorization_ops_sve_i64)b);
+  const __SVInt64_t y = __builtin_sve_svtrn2_s64((cvectorization_ops_sve_i64)b, (cvectorization_ops_sve_i64)b);
+  return (cvectorization_ops_raw_vector_i64)((cvectorization_ops_vector_i64)(cvectorization_ops_sve_i64)__builtin_sve_svsel_s64(__builtin_sve_svcmpne_n_u64(__builtin_sve_svptrue_pat_b64(31), (cvectorization_ops_sve_u64)rawMask, 0), __builtin_sve_svadd_s64_x(__builtin_sve_svptrue_pat_b64(31), __builtin_sve_sveortb_n_s64(__builtin_sve_svmla_s64_x(__builtin_sve_svptrue_pat_b64(31), __builtin_sve_svmul_s64_x(__builtin_sve_svptrue_pat_b64(31), v, y), u, x), __builtin_sve_svsub_s64_x(__builtin_sve_svptrue_pat_b64(31), __builtin_sve_svmul_s64_x(__builtin_sve_svptrue_pat_b64(31), v, x), __builtin_sve_svmul_s64_x(__builtin_sve_svptrue_pat_b64(31), u, y)), 0), (cvectorization_ops_sve_i64)c), __builtin_sve_svdup_n_s64(0)));
+#elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
   return (cvectorization_ops_raw_vector_i64)((cvectorization_ops_vector_i64)__builtin_ia32_selectq_512((unsigned char)(unsigned char)__builtin_ia32_cvtq2mask512((cvectorization_ops_x86_i64)mask), (cvectorization_ops_x86_i64)(cvectorization_ops_vector_i64)cvectorization_ops_multiply_adding_complex_conjugate_i64((cvectorization_ops_raw_vector_i64)a, (cvectorization_ops_raw_vector_i64)b, (cvectorization_ops_raw_vector_i64)c), (cvectorization_ops_x86_i64)(cvectorization_ops_x86_i64){0}));
 #else
   return cvectorization_ops_selecting_or_zero_i64(rawMask, (cvectorization_ops_raw_vector_i64)(cvectorization_ops_vector_i64)cvectorization_ops_multiply_adding_complex_conjugate_i64((cvectorization_ops_raw_vector_i64)a, (cvectorization_ops_raw_vector_i64)b, (cvectorization_ops_raw_vector_i64)c));
@@ -124265,7 +124607,19 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_f32 cvectorization_ops_s
   const cvectorization_ops_vector_f32 a = (cvectorization_ops_vector_f32)rawA;
   const cvectorization_ops_vector_f32 b = (cvectorization_ops_vector_f32)rawB;
   const cvectorization_ops_vector_f32 c = (cvectorization_ops_vector_f32)rawC;
-#if CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
+#if CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
+  if (cvectorization_ops_sve_splat_f32(b) && !cvectorization_ops_sve_constant_f32(a)) {
+    return (cvectorization_ops_raw_vector_f32)((cvectorization_ops_vector_f32)(cvectorization_ops_sve_f32)__builtin_sve_svsel_f32(__builtin_sve_svcmplt_n_s32(__builtin_sve_svptrue_pat_b32(31), (cvectorization_ops_sve_i32)a, 0), __builtin_sve_svdup_n_f32(b[0]), (cvectorization_ops_sve_f32)c));
+  }
+  const cvectorization_ops_vector_u32 negative = (cvectorization_ops_vector_u32)((cvectorization_ops_vector_i32)a >> 31);
+  return (cvectorization_ops_raw_vector_f32)((cvectorization_ops_vector_f32)((cvectorization_ops_vector_f32)(((cvectorization_ops_vector_u32)negative & (cvectorization_ops_vector_u32)b) | (~(cvectorization_ops_vector_u32)negative & (cvectorization_ops_vector_u32)c))));
+#elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
+  if (cvectorization_ops_sve_splat_f32(b) && !cvectorization_ops_sve_constant_f32(a)) {
+    return (cvectorization_ops_raw_vector_f32)((cvectorization_ops_vector_f32)(cvectorization_ops_sve_f32)__builtin_sve_svsel_f32(__builtin_sve_svcmplt_n_s32(__builtin_sve_svptrue_pat_b32(31), (cvectorization_ops_sve_i32)a, 0), __builtin_sve_svdup_n_f32(b[0]), (cvectorization_ops_sve_f32)c));
+  }
+  const cvectorization_ops_vector_u32 negative = (cvectorization_ops_vector_u32)((cvectorization_ops_vector_i32)a >> 31);
+  return (cvectorization_ops_raw_vector_f32)((cvectorization_ops_vector_f32)((cvectorization_ops_vector_f32)(((cvectorization_ops_vector_u32)negative & (cvectorization_ops_vector_u32)b) | (~(cvectorization_ops_vector_u32)negative & (cvectorization_ops_vector_u32)c))));
+#elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
   return (cvectorization_ops_raw_vector_f32)((cvectorization_ops_vector_f32)__builtin_ia32_selectps_512((unsigned short)(unsigned short)__builtin_ia32_cvtd2mask512((cvectorization_ops_x86_i32)a), (cvectorization_ops_x86_f32)b, (cvectorization_ops_x86_f32)c));
 #elif CVECTORIZATION_OPS_X86 == 4
   return (cvectorization_ops_raw_vector_f32)((cvectorization_ops_vector_f32)__builtin_ia32_blendvps256((cvectorization_ops_x86_f32)c, (cvectorization_ops_x86_f32)b, (cvectorization_ops_x86_f32)a));
@@ -127335,6 +127689,16 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_mask_f32 cvectorization_ops_equ
   const cvectorization_ops_vector_f32 b = (cvectorization_ops_vector_f32)rawB;
 #if CVECTORIZATION_OPS_NEON == 2
   return (cvectorization_ops_raw_mask_f32)((cvectorization_ops_mask_f32)(cvectorization_ops_sve_u32)__builtin_sve_svsel_u32(__builtin_sve_svcmpeq_f32(__builtin_sve_svcmpne_n_f32(__builtin_sve_svptrue_pat_b32(31), (cvectorization_ops_sve_f32)rawMask, 0), (cvectorization_ops_sve_f32)a, (cvectorization_ops_sve_f32)b), __builtin_sve_svdup_n_u32((uint32_t)-1), __builtin_sve_svdup_n_u32(0)));
+#elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
+  if (__builtin_constant_p(__builtin_reduce_and(rawMask == (rawMask >> 31))) || (cvectorization_ops_sve_constant_f32(a) && cvectorization_ops_sve_constant_f32(b))) {
+    return (cvectorization_ops_raw_mask_f32)(mask & (cvectorization_ops_mask_f32)cvectorization_ops_equal_to_f32((cvectorization_ops_raw_vector_f32)a, (cvectorization_ops_raw_vector_f32)b));
+  }
+  return (cvectorization_ops_raw_mask_f32)((cvectorization_ops_mask_f32)(cvectorization_ops_sve_u32)__builtin_sve_svsel_u32(__builtin_sve_svcmpeq_f32(__builtin_sve_svcmpne_n_f32(__builtin_sve_svptrue_pat_b32(31), (cvectorization_ops_sve_f32)rawMask, 0), (cvectorization_ops_sve_f32)a, (cvectorization_ops_sve_f32)b), __builtin_sve_svdup_n_u32((uint32_t)-1), __builtin_sve_svdup_n_u32(0)));
+#elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
+  if (__builtin_constant_p(__builtin_reduce_and(rawMask == (rawMask >> 31))) || (cvectorization_ops_sve_constant_f32(a) && cvectorization_ops_sve_constant_f32(b))) {
+    return (cvectorization_ops_raw_mask_f32)(mask & (cvectorization_ops_mask_f32)cvectorization_ops_equal_to_f32((cvectorization_ops_raw_vector_f32)a, (cvectorization_ops_raw_vector_f32)b));
+  }
+  return (cvectorization_ops_raw_mask_f32)((cvectorization_ops_mask_f32)(cvectorization_ops_sve_u32)__builtin_sve_svsel_u32(__builtin_sve_svcmpeq_f32(__builtin_sve_svcmpne_n_f32(__builtin_sve_svptrue_pat_b32(31), (cvectorization_ops_sve_f32)rawMask, 0), (cvectorization_ops_sve_f32)a, (cvectorization_ops_sve_f32)b), __builtin_sve_svdup_n_u32((uint32_t)-1), __builtin_sve_svdup_n_u32(0)));
 #elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
   return (cvectorization_ops_raw_mask_f32)((cvectorization_ops_mask_f32)__builtin_ia32_cvtmask2d512((unsigned short)(unsigned short)__builtin_ia32_cmpps512_mask((cvectorization_ops_x86_f32)a, (cvectorization_ops_x86_f32)b, (int)0, (unsigned short)(unsigned short)__builtin_ia32_cvtd2mask512((cvectorization_ops_x86_i32)mask), (int)4)));
 #else
@@ -127346,6 +127710,16 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_mask_f32 cvectorization_ops_not
   const cvectorization_ops_vector_f32 a = (cvectorization_ops_vector_f32)rawA;
   const cvectorization_ops_vector_f32 b = (cvectorization_ops_vector_f32)rawB;
 #if CVECTORIZATION_OPS_NEON == 2
+  return (cvectorization_ops_raw_mask_f32)((cvectorization_ops_mask_f32)(cvectorization_ops_sve_u32)__builtin_sve_svsel_u32(__builtin_sve_svcmpne_f32(__builtin_sve_svcmpne_n_f32(__builtin_sve_svptrue_pat_b32(31), (cvectorization_ops_sve_f32)rawMask, 0), (cvectorization_ops_sve_f32)a, (cvectorization_ops_sve_f32)b), __builtin_sve_svdup_n_u32((uint32_t)-1), __builtin_sve_svdup_n_u32(0)));
+#elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
+  if (__builtin_constant_p(__builtin_reduce_and(rawMask == (rawMask >> 31))) || (cvectorization_ops_sve_constant_f32(a) && cvectorization_ops_sve_constant_f32(b))) {
+    return (cvectorization_ops_raw_mask_f32)(mask & (cvectorization_ops_mask_f32)cvectorization_ops_not_equal_to_f32((cvectorization_ops_raw_vector_f32)a, (cvectorization_ops_raw_vector_f32)b));
+  }
+  return (cvectorization_ops_raw_mask_f32)((cvectorization_ops_mask_f32)(cvectorization_ops_sve_u32)__builtin_sve_svsel_u32(__builtin_sve_svcmpne_f32(__builtin_sve_svcmpne_n_f32(__builtin_sve_svptrue_pat_b32(31), (cvectorization_ops_sve_f32)rawMask, 0), (cvectorization_ops_sve_f32)a, (cvectorization_ops_sve_f32)b), __builtin_sve_svdup_n_u32((uint32_t)-1), __builtin_sve_svdup_n_u32(0)));
+#elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
+  if (__builtin_constant_p(__builtin_reduce_and(rawMask == (rawMask >> 31))) || (cvectorization_ops_sve_constant_f32(a) && cvectorization_ops_sve_constant_f32(b))) {
+    return (cvectorization_ops_raw_mask_f32)(mask & (cvectorization_ops_mask_f32)cvectorization_ops_not_equal_to_f32((cvectorization_ops_raw_vector_f32)a, (cvectorization_ops_raw_vector_f32)b));
+  }
   return (cvectorization_ops_raw_mask_f32)((cvectorization_ops_mask_f32)(cvectorization_ops_sve_u32)__builtin_sve_svsel_u32(__builtin_sve_svcmpne_f32(__builtin_sve_svcmpne_n_f32(__builtin_sve_svptrue_pat_b32(31), (cvectorization_ops_sve_f32)rawMask, 0), (cvectorization_ops_sve_f32)a, (cvectorization_ops_sve_f32)b), __builtin_sve_svdup_n_u32((uint32_t)-1), __builtin_sve_svdup_n_u32(0)));
 #elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
   return (cvectorization_ops_raw_mask_f32)((cvectorization_ops_mask_f32)__builtin_ia32_cvtmask2d512((unsigned short)(unsigned short)__builtin_ia32_cmpps512_mask((cvectorization_ops_x86_f32)a, (cvectorization_ops_x86_f32)b, (int)4, (unsigned short)(unsigned short)__builtin_ia32_cvtd2mask512((cvectorization_ops_x86_i32)mask), (int)4)));
@@ -127359,6 +127733,16 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_mask_f32 cvectorization_ops_les
   const cvectorization_ops_vector_f32 b = (cvectorization_ops_vector_f32)rawB;
 #if CVECTORIZATION_OPS_NEON == 2
   return (cvectorization_ops_raw_mask_f32)((cvectorization_ops_mask_f32)(cvectorization_ops_sve_u32)__builtin_sve_svsel_u32(__builtin_sve_svcmplt_f32(__builtin_sve_svcmpne_n_f32(__builtin_sve_svptrue_pat_b32(31), (cvectorization_ops_sve_f32)rawMask, 0), (cvectorization_ops_sve_f32)a, (cvectorization_ops_sve_f32)b), __builtin_sve_svdup_n_u32((uint32_t)-1), __builtin_sve_svdup_n_u32(0)));
+#elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
+  if (__builtin_constant_p(__builtin_reduce_and(rawMask == (rawMask >> 31))) || (cvectorization_ops_sve_constant_f32(a) && cvectorization_ops_sve_constant_f32(b))) {
+    return (cvectorization_ops_raw_mask_f32)(mask & (cvectorization_ops_mask_f32)cvectorization_ops_less_than_f32((cvectorization_ops_raw_vector_f32)a, (cvectorization_ops_raw_vector_f32)b));
+  }
+  return (cvectorization_ops_raw_mask_f32)((cvectorization_ops_mask_f32)(cvectorization_ops_sve_u32)__builtin_sve_svsel_u32(__builtin_sve_svcmplt_f32(__builtin_sve_svcmpne_n_f32(__builtin_sve_svptrue_pat_b32(31), (cvectorization_ops_sve_f32)rawMask, 0), (cvectorization_ops_sve_f32)a, (cvectorization_ops_sve_f32)b), __builtin_sve_svdup_n_u32((uint32_t)-1), __builtin_sve_svdup_n_u32(0)));
+#elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
+  if (__builtin_constant_p(__builtin_reduce_and(rawMask == (rawMask >> 31))) || (cvectorization_ops_sve_constant_f32(a) && cvectorization_ops_sve_constant_f32(b))) {
+    return (cvectorization_ops_raw_mask_f32)(mask & (cvectorization_ops_mask_f32)cvectorization_ops_less_than_f32((cvectorization_ops_raw_vector_f32)a, (cvectorization_ops_raw_vector_f32)b));
+  }
+  return (cvectorization_ops_raw_mask_f32)((cvectorization_ops_mask_f32)(cvectorization_ops_sve_u32)__builtin_sve_svsel_u32(__builtin_sve_svcmplt_f32(__builtin_sve_svcmpne_n_f32(__builtin_sve_svptrue_pat_b32(31), (cvectorization_ops_sve_f32)rawMask, 0), (cvectorization_ops_sve_f32)a, (cvectorization_ops_sve_f32)b), __builtin_sve_svdup_n_u32((uint32_t)-1), __builtin_sve_svdup_n_u32(0)));
 #elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
   return (cvectorization_ops_raw_mask_f32)((cvectorization_ops_mask_f32)__builtin_ia32_cvtmask2d512((unsigned short)(unsigned short)__builtin_ia32_cmpps512_mask((cvectorization_ops_x86_f32)a, (cvectorization_ops_x86_f32)b, (int)17, (unsigned short)(unsigned short)__builtin_ia32_cvtd2mask512((cvectorization_ops_x86_i32)mask), (int)4)));
 #else
@@ -127370,6 +127754,16 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_mask_f32 cvectorization_ops_gre
   const cvectorization_ops_vector_f32 a = (cvectorization_ops_vector_f32)rawA;
   const cvectorization_ops_vector_f32 b = (cvectorization_ops_vector_f32)rawB;
 #if CVECTORIZATION_OPS_NEON == 2
+  return (cvectorization_ops_raw_mask_f32)((cvectorization_ops_mask_f32)(cvectorization_ops_sve_u32)__builtin_sve_svsel_u32(__builtin_sve_svcmplt_f32(__builtin_sve_svcmpne_n_f32(__builtin_sve_svptrue_pat_b32(31), (cvectorization_ops_sve_f32)rawMask, 0), (cvectorization_ops_sve_f32)b, (cvectorization_ops_sve_f32)a), __builtin_sve_svdup_n_u32((uint32_t)-1), __builtin_sve_svdup_n_u32(0)));
+#elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
+  if (__builtin_constant_p(__builtin_reduce_and(rawMask == (rawMask >> 31))) || (cvectorization_ops_sve_constant_f32(a) && cvectorization_ops_sve_constant_f32(b))) {
+    return (cvectorization_ops_raw_mask_f32)(mask & (cvectorization_ops_mask_f32)cvectorization_ops_greater_than_f32((cvectorization_ops_raw_vector_f32)a, (cvectorization_ops_raw_vector_f32)b));
+  }
+  return (cvectorization_ops_raw_mask_f32)((cvectorization_ops_mask_f32)(cvectorization_ops_sve_u32)__builtin_sve_svsel_u32(__builtin_sve_svcmplt_f32(__builtin_sve_svcmpne_n_f32(__builtin_sve_svptrue_pat_b32(31), (cvectorization_ops_sve_f32)rawMask, 0), (cvectorization_ops_sve_f32)b, (cvectorization_ops_sve_f32)a), __builtin_sve_svdup_n_u32((uint32_t)-1), __builtin_sve_svdup_n_u32(0)));
+#elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
+  if (__builtin_constant_p(__builtin_reduce_and(rawMask == (rawMask >> 31))) || (cvectorization_ops_sve_constant_f32(a) && cvectorization_ops_sve_constant_f32(b))) {
+    return (cvectorization_ops_raw_mask_f32)(mask & (cvectorization_ops_mask_f32)cvectorization_ops_greater_than_f32((cvectorization_ops_raw_vector_f32)a, (cvectorization_ops_raw_vector_f32)b));
+  }
   return (cvectorization_ops_raw_mask_f32)((cvectorization_ops_mask_f32)(cvectorization_ops_sve_u32)__builtin_sve_svsel_u32(__builtin_sve_svcmplt_f32(__builtin_sve_svcmpne_n_f32(__builtin_sve_svptrue_pat_b32(31), (cvectorization_ops_sve_f32)rawMask, 0), (cvectorization_ops_sve_f32)b, (cvectorization_ops_sve_f32)a), __builtin_sve_svdup_n_u32((uint32_t)-1), __builtin_sve_svdup_n_u32(0)));
 #elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
   return (cvectorization_ops_raw_mask_f32)((cvectorization_ops_mask_f32)__builtin_ia32_cvtmask2d512((unsigned short)(unsigned short)__builtin_ia32_cmpps512_mask((cvectorization_ops_x86_f32)a, (cvectorization_ops_x86_f32)b, (int)30, (unsigned short)(unsigned short)__builtin_ia32_cvtd2mask512((cvectorization_ops_x86_i32)mask), (int)4)));
@@ -127383,6 +127777,16 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_mask_f32 cvectorization_ops_les
   const cvectorization_ops_vector_f32 b = (cvectorization_ops_vector_f32)rawB;
 #if CVECTORIZATION_OPS_NEON == 2
   return (cvectorization_ops_raw_mask_f32)((cvectorization_ops_mask_f32)(cvectorization_ops_sve_u32)__builtin_sve_svsel_u32(__builtin_sve_svcmple_f32(__builtin_sve_svcmpne_n_f32(__builtin_sve_svptrue_pat_b32(31), (cvectorization_ops_sve_f32)rawMask, 0), (cvectorization_ops_sve_f32)a, (cvectorization_ops_sve_f32)b), __builtin_sve_svdup_n_u32((uint32_t)-1), __builtin_sve_svdup_n_u32(0)));
+#elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
+  if (__builtin_constant_p(__builtin_reduce_and(rawMask == (rawMask >> 31))) || (cvectorization_ops_sve_constant_f32(a) && cvectorization_ops_sve_constant_f32(b))) {
+    return (cvectorization_ops_raw_mask_f32)(mask & (cvectorization_ops_mask_f32)(a <= b));
+  }
+  return (cvectorization_ops_raw_mask_f32)((cvectorization_ops_mask_f32)(cvectorization_ops_sve_u32)__builtin_sve_svsel_u32(__builtin_sve_svcmple_f32(__builtin_sve_svcmpne_n_f32(__builtin_sve_svptrue_pat_b32(31), (cvectorization_ops_sve_f32)rawMask, 0), (cvectorization_ops_sve_f32)a, (cvectorization_ops_sve_f32)b), __builtin_sve_svdup_n_u32((uint32_t)-1), __builtin_sve_svdup_n_u32(0)));
+#elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
+  if (__builtin_constant_p(__builtin_reduce_and(rawMask == (rawMask >> 31))) || (cvectorization_ops_sve_constant_f32(a) && cvectorization_ops_sve_constant_f32(b))) {
+    return (cvectorization_ops_raw_mask_f32)(mask & (cvectorization_ops_mask_f32)(a <= b));
+  }
+  return (cvectorization_ops_raw_mask_f32)((cvectorization_ops_mask_f32)(cvectorization_ops_sve_u32)__builtin_sve_svsel_u32(__builtin_sve_svcmple_f32(__builtin_sve_svcmpne_n_f32(__builtin_sve_svptrue_pat_b32(31), (cvectorization_ops_sve_f32)rawMask, 0), (cvectorization_ops_sve_f32)a, (cvectorization_ops_sve_f32)b), __builtin_sve_svdup_n_u32((uint32_t)-1), __builtin_sve_svdup_n_u32(0)));
 #elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
   return (cvectorization_ops_raw_mask_f32)((cvectorization_ops_mask_f32)__builtin_ia32_cvtmask2d512((unsigned short)(unsigned short)__builtin_ia32_cmpps512_mask((cvectorization_ops_x86_f32)a, (cvectorization_ops_x86_f32)b, (int)18, (unsigned short)(unsigned short)__builtin_ia32_cvtd2mask512((cvectorization_ops_x86_i32)mask), (int)4)));
 #else
@@ -127394,6 +127798,16 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_mask_f32 cvectorization_ops_gre
   const cvectorization_ops_vector_f32 a = (cvectorization_ops_vector_f32)rawA;
   const cvectorization_ops_vector_f32 b = (cvectorization_ops_vector_f32)rawB;
 #if CVECTORIZATION_OPS_NEON == 2
+  return (cvectorization_ops_raw_mask_f32)((cvectorization_ops_mask_f32)(cvectorization_ops_sve_u32)__builtin_sve_svsel_u32(__builtin_sve_svcmple_f32(__builtin_sve_svcmpne_n_f32(__builtin_sve_svptrue_pat_b32(31), (cvectorization_ops_sve_f32)rawMask, 0), (cvectorization_ops_sve_f32)b, (cvectorization_ops_sve_f32)a), __builtin_sve_svdup_n_u32((uint32_t)-1), __builtin_sve_svdup_n_u32(0)));
+#elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
+  if (__builtin_constant_p(__builtin_reduce_and(rawMask == (rawMask >> 31))) || (cvectorization_ops_sve_constant_f32(a) && cvectorization_ops_sve_constant_f32(b))) {
+    return (cvectorization_ops_raw_mask_f32)(mask & (cvectorization_ops_mask_f32)(a >= b));
+  }
+  return (cvectorization_ops_raw_mask_f32)((cvectorization_ops_mask_f32)(cvectorization_ops_sve_u32)__builtin_sve_svsel_u32(__builtin_sve_svcmple_f32(__builtin_sve_svcmpne_n_f32(__builtin_sve_svptrue_pat_b32(31), (cvectorization_ops_sve_f32)rawMask, 0), (cvectorization_ops_sve_f32)b, (cvectorization_ops_sve_f32)a), __builtin_sve_svdup_n_u32((uint32_t)-1), __builtin_sve_svdup_n_u32(0)));
+#elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
+  if (__builtin_constant_p(__builtin_reduce_and(rawMask == (rawMask >> 31))) || (cvectorization_ops_sve_constant_f32(a) && cvectorization_ops_sve_constant_f32(b))) {
+    return (cvectorization_ops_raw_mask_f32)(mask & (cvectorization_ops_mask_f32)(a >= b));
+  }
   return (cvectorization_ops_raw_mask_f32)((cvectorization_ops_mask_f32)(cvectorization_ops_sve_u32)__builtin_sve_svsel_u32(__builtin_sve_svcmple_f32(__builtin_sve_svcmpne_n_f32(__builtin_sve_svptrue_pat_b32(31), (cvectorization_ops_sve_f32)rawMask, 0), (cvectorization_ops_sve_f32)b, (cvectorization_ops_sve_f32)a), __builtin_sve_svdup_n_u32((uint32_t)-1), __builtin_sve_svdup_n_u32(0)));
 #elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
   return (cvectorization_ops_raw_mask_f32)((cvectorization_ops_mask_f32)__builtin_ia32_cvtmask2d512((unsigned short)(unsigned short)__builtin_ia32_cmpps512_mask((cvectorization_ops_x86_f32)a, (cvectorization_ops_x86_f32)b, (int)29, (unsigned short)(unsigned short)__builtin_ia32_cvtd2mask512((cvectorization_ops_x86_i32)mask), (int)4)));
@@ -136317,7 +136731,19 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_f64 cvectorization_ops_s
   const cvectorization_ops_vector_f64 a = (cvectorization_ops_vector_f64)rawA;
   const cvectorization_ops_vector_f64 b = (cvectorization_ops_vector_f64)rawB;
   const cvectorization_ops_vector_f64 c = (cvectorization_ops_vector_f64)rawC;
-#if CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
+#if CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
+  if (cvectorization_ops_sve_splat_f64(b) && !cvectorization_ops_sve_constant_f64(a)) {
+    return (cvectorization_ops_raw_vector_f64)((cvectorization_ops_vector_f64)(cvectorization_ops_sve_f64)__builtin_sve_svsel_f64(__builtin_sve_svcmplt_n_s64(__builtin_sve_svptrue_pat_b64(31), (cvectorization_ops_sve_i64)a, 0), __builtin_sve_svdup_n_f64(b[0]), (cvectorization_ops_sve_f64)c));
+  }
+  const cvectorization_ops_vector_u64 negative = (cvectorization_ops_vector_u64)((cvectorization_ops_vector_i64)a >> 63);
+  return (cvectorization_ops_raw_vector_f64)((cvectorization_ops_vector_f64)((cvectorization_ops_vector_f64)(((cvectorization_ops_vector_u64)negative & (cvectorization_ops_vector_u64)b) | (~(cvectorization_ops_vector_u64)negative & (cvectorization_ops_vector_u64)c))));
+#elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
+  if (cvectorization_ops_sve_splat_f64(b) && !cvectorization_ops_sve_constant_f64(a)) {
+    return (cvectorization_ops_raw_vector_f64)((cvectorization_ops_vector_f64)(cvectorization_ops_sve_f64)__builtin_sve_svsel_f64(__builtin_sve_svcmplt_n_s64(__builtin_sve_svptrue_pat_b64(31), (cvectorization_ops_sve_i64)a, 0), __builtin_sve_svdup_n_f64(b[0]), (cvectorization_ops_sve_f64)c));
+  }
+  const cvectorization_ops_vector_u64 negative = (cvectorization_ops_vector_u64)((cvectorization_ops_vector_i64)a >> 63);
+  return (cvectorization_ops_raw_vector_f64)((cvectorization_ops_vector_f64)((cvectorization_ops_vector_f64)(((cvectorization_ops_vector_u64)negative & (cvectorization_ops_vector_u64)b) | (~(cvectorization_ops_vector_u64)negative & (cvectorization_ops_vector_u64)c))));
+#elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
   return (cvectorization_ops_raw_vector_f64)((cvectorization_ops_vector_f64)__builtin_ia32_selectpd_512((unsigned char)(unsigned char)__builtin_ia32_cvtq2mask512((cvectorization_ops_x86_i64)a), (cvectorization_ops_x86_f64)b, (cvectorization_ops_x86_f64)c));
 #elif CVECTORIZATION_OPS_X86 == 4
   return (cvectorization_ops_raw_vector_f64)((cvectorization_ops_vector_f64)__builtin_ia32_blendvpd256((cvectorization_ops_x86_f64)c, (cvectorization_ops_x86_f64)b, (cvectorization_ops_x86_f64)a));
@@ -139040,7 +139466,25 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_f64 cvectorization_ops_m
   const cvectorization_ops_vector_f64 a = (cvectorization_ops_vector_f64)rawA;
   const cvectorization_ops_vector_f64 b = (cvectorization_ops_vector_f64)rawB;
   const cvectorization_ops_vector_f64 c = (cvectorization_ops_vector_f64)rawC;
-#if CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
+#if CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
+  if (cvectorization_ops_sve_splat_f64(b) && !cvectorization_ops_sve_constant_f64(a) && !cvectorization_ops_sve_constant_f64(c) && !__builtin_constant_p(__builtin_reduce_and(rawMask == (rawMask >> 63)))) {
+    const __SVBool_t active = __builtin_sve_svcmpne_n_f64(__builtin_sve_svptrue_pat_b64(31), (cvectorization_ops_sve_f64)rawMask, 0);
+    return (cvectorization_ops_raw_vector_f64)((cvectorization_ops_vector_f64)(cvectorization_ops_sve_f64)__builtin_sve_svmad_f64_z(active, __builtin_sve_svdup_n_f64(b[0]), (cvectorization_ops_sve_f64)a, (cvectorization_ops_sve_f64)c));
+  }
+  return cvectorization_ops_selecting_or_zero_f64(rawMask, (cvectorization_ops_raw_vector_f64)(cvectorization_ops_vector_f64)cvectorization_ops_multiply_adding_f64((cvectorization_ops_raw_vector_f64)a, (cvectorization_ops_raw_vector_f64)b, (cvectorization_ops_raw_vector_f64)c));
+#elif CVECTORIZATION_OPS_SVE == 2 && CVECTORIZATION_OPS_VECTOR_BYTES == 64
+  if (__builtin_constant_p(__builtin_reduce_and(rawMask == (rawMask >> 63))) || cvectorization_ops_sve_constant_f64(c)) {
+    return cvectorization_ops_selecting_or_zero_f64(rawMask, (cvectorization_ops_raw_vector_f64)(cvectorization_ops_vector_f64)cvectorization_ops_multiply_adding_f64((cvectorization_ops_raw_vector_f64)a, (cvectorization_ops_raw_vector_f64)b, (cvectorization_ops_raw_vector_f64)c));
+  }
+  const __SVBool_t active = __builtin_sve_svcmpne_n_f64(__builtin_sve_svptrue_pat_b64(31), (cvectorization_ops_sve_f64)rawMask, 0);
+  return (cvectorization_ops_raw_vector_f64)((cvectorization_ops_vector_f64)(cvectorization_ops_sve_f64)__builtin_sve_svmad_f64_z(active, (cvectorization_ops_sve_f64)b, (cvectorization_ops_sve_f64)a, (cvectorization_ops_sve_f64)c));
+#elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
+  if (cvectorization_ops_sve_splat_f64(b) && !cvectorization_ops_sve_constant_f64(a) && !cvectorization_ops_sve_constant_f64(c) && !__builtin_constant_p(__builtin_reduce_and(rawMask == (rawMask >> 63)))) {
+    const __SVBool_t active = __builtin_sve_svcmpne_n_f64(__builtin_sve_svptrue_pat_b64(31), (cvectorization_ops_sve_f64)rawMask, 0);
+    return (cvectorization_ops_raw_vector_f64)((cvectorization_ops_vector_f64)(cvectorization_ops_sve_f64)__builtin_sve_svmad_f64_z(active, __builtin_sve_svdup_n_f64(b[0]), (cvectorization_ops_sve_f64)a, (cvectorization_ops_sve_f64)c));
+  }
+  return cvectorization_ops_selecting_or_zero_f64(rawMask, (cvectorization_ops_raw_vector_f64)(cvectorization_ops_vector_f64)cvectorization_ops_multiply_adding_f64((cvectorization_ops_raw_vector_f64)a, (cvectorization_ops_raw_vector_f64)b, (cvectorization_ops_raw_vector_f64)c));
+#elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
   return (cvectorization_ops_raw_vector_f64)((cvectorization_ops_vector_f64)__builtin_ia32_selectpd_512((unsigned char)(unsigned char)__builtin_ia32_cvtq2mask512((cvectorization_ops_x86_i64)mask), (cvectorization_ops_x86_f64)(cvectorization_ops_vector_f64)cvectorization_ops_multiply_adding_f64((cvectorization_ops_raw_vector_f64)a, (cvectorization_ops_raw_vector_f64)b, (cvectorization_ops_raw_vector_f64)c), (cvectorization_ops_x86_f64)(cvectorization_ops_x86_f64){0}));
 #else
   return cvectorization_ops_selecting_or_zero_f64(rawMask, (cvectorization_ops_raw_vector_f64)(cvectorization_ops_vector_f64)cvectorization_ops_multiply_adding_f64((cvectorization_ops_raw_vector_f64)a, (cvectorization_ops_raw_vector_f64)b, (cvectorization_ops_raw_vector_f64)c));
@@ -139059,7 +139503,25 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_f64 cvectorization_ops_m
   const cvectorization_ops_vector_f64 a = (cvectorization_ops_vector_f64)rawA;
   const cvectorization_ops_vector_f64 b = (cvectorization_ops_vector_f64)rawB;
   const cvectorization_ops_vector_f64 c = (cvectorization_ops_vector_f64)rawC;
-#if CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
+#if CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
+  if (cvectorization_ops_sve_splat_f64(b) && !cvectorization_ops_sve_constant_f64(a) && !cvectorization_ops_sve_constant_f64(c) && !__builtin_constant_p(__builtin_reduce_and(rawMask == (rawMask >> 63)))) {
+    const __SVBool_t active = __builtin_sve_svcmpne_n_f64(__builtin_sve_svptrue_pat_b64(31), (cvectorization_ops_sve_f64)rawMask, 0);
+    return (cvectorization_ops_raw_vector_f64)((cvectorization_ops_vector_f64)(cvectorization_ops_sve_f64)__builtin_sve_svnmsb_f64_z(active, __builtin_sve_svdup_n_f64(b[0]), (cvectorization_ops_sve_f64)a, (cvectorization_ops_sve_f64)c));
+  }
+  return cvectorization_ops_selecting_or_zero_f64(rawMask, (cvectorization_ops_raw_vector_f64)(cvectorization_ops_vector_f64)cvectorization_ops_multiply_subtracting_f64((cvectorization_ops_raw_vector_f64)a, (cvectorization_ops_raw_vector_f64)b, (cvectorization_ops_raw_vector_f64)c));
+#elif CVECTORIZATION_OPS_SVE == 2 && CVECTORIZATION_OPS_VECTOR_BYTES == 64
+  if (__builtin_constant_p(__builtin_reduce_and(rawMask == (rawMask >> 63))) || cvectorization_ops_sve_constant_f64(c)) {
+    return cvectorization_ops_selecting_or_zero_f64(rawMask, (cvectorization_ops_raw_vector_f64)(cvectorization_ops_vector_f64)cvectorization_ops_multiply_subtracting_f64((cvectorization_ops_raw_vector_f64)a, (cvectorization_ops_raw_vector_f64)b, (cvectorization_ops_raw_vector_f64)c));
+  }
+  const __SVBool_t active = __builtin_sve_svcmpne_n_f64(__builtin_sve_svptrue_pat_b64(31), (cvectorization_ops_sve_f64)rawMask, 0);
+  return (cvectorization_ops_raw_vector_f64)((cvectorization_ops_vector_f64)(cvectorization_ops_sve_f64)__builtin_sve_svnmsb_f64_z(active, (cvectorization_ops_sve_f64)b, (cvectorization_ops_sve_f64)a, (cvectorization_ops_sve_f64)c));
+#elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
+  if (cvectorization_ops_sve_splat_f64(b) && !cvectorization_ops_sve_constant_f64(a) && !cvectorization_ops_sve_constant_f64(c) && !__builtin_constant_p(__builtin_reduce_and(rawMask == (rawMask >> 63)))) {
+    const __SVBool_t active = __builtin_sve_svcmpne_n_f64(__builtin_sve_svptrue_pat_b64(31), (cvectorization_ops_sve_f64)rawMask, 0);
+    return (cvectorization_ops_raw_vector_f64)((cvectorization_ops_vector_f64)(cvectorization_ops_sve_f64)__builtin_sve_svnmsb_f64_z(active, __builtin_sve_svdup_n_f64(b[0]), (cvectorization_ops_sve_f64)a, (cvectorization_ops_sve_f64)c));
+  }
+  return cvectorization_ops_selecting_or_zero_f64(rawMask, (cvectorization_ops_raw_vector_f64)(cvectorization_ops_vector_f64)cvectorization_ops_multiply_subtracting_f64((cvectorization_ops_raw_vector_f64)a, (cvectorization_ops_raw_vector_f64)b, (cvectorization_ops_raw_vector_f64)c));
+#elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
   return (cvectorization_ops_raw_vector_f64)((cvectorization_ops_vector_f64)__builtin_ia32_selectpd_512((unsigned char)(unsigned char)__builtin_ia32_cvtq2mask512((cvectorization_ops_x86_i64)mask), (cvectorization_ops_x86_f64)(cvectorization_ops_vector_f64)cvectorization_ops_multiply_subtracting_f64((cvectorization_ops_raw_vector_f64)a, (cvectorization_ops_raw_vector_f64)b, (cvectorization_ops_raw_vector_f64)c), (cvectorization_ops_x86_f64)(cvectorization_ops_x86_f64){0}));
 #else
   return cvectorization_ops_selecting_or_zero_f64(rawMask, (cvectorization_ops_raw_vector_f64)(cvectorization_ops_vector_f64)cvectorization_ops_multiply_subtracting_f64((cvectorization_ops_raw_vector_f64)a, (cvectorization_ops_raw_vector_f64)b, (cvectorization_ops_raw_vector_f64)c));
@@ -139078,7 +139540,25 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_f64 cvectorization_ops_n
   const cvectorization_ops_vector_f64 a = (cvectorization_ops_vector_f64)rawA;
   const cvectorization_ops_vector_f64 b = (cvectorization_ops_vector_f64)rawB;
   const cvectorization_ops_vector_f64 c = (cvectorization_ops_vector_f64)rawC;
-#if CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
+#if CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
+  if (cvectorization_ops_sve_splat_f64(b) && !cvectorization_ops_sve_constant_f64(a) && !cvectorization_ops_sve_constant_f64(c) && !__builtin_constant_p(__builtin_reduce_and(rawMask == (rawMask >> 63)))) {
+    const __SVBool_t active = __builtin_sve_svcmpne_n_f64(__builtin_sve_svptrue_pat_b64(31), (cvectorization_ops_sve_f64)rawMask, 0);
+    return (cvectorization_ops_raw_vector_f64)((cvectorization_ops_vector_f64)(cvectorization_ops_sve_f64)__builtin_sve_svmsb_f64_z(active, __builtin_sve_svdup_n_f64(b[0]), (cvectorization_ops_sve_f64)a, (cvectorization_ops_sve_f64)c));
+  }
+  return cvectorization_ops_selecting_or_zero_f64(rawMask, (cvectorization_ops_raw_vector_f64)(cvectorization_ops_vector_f64)cvectorization_ops_negated_multiply_adding_f64((cvectorization_ops_raw_vector_f64)a, (cvectorization_ops_raw_vector_f64)b, (cvectorization_ops_raw_vector_f64)c));
+#elif CVECTORIZATION_OPS_SVE == 2 && CVECTORIZATION_OPS_VECTOR_BYTES == 64
+  if (__builtin_constant_p(__builtin_reduce_and(rawMask == (rawMask >> 63))) || cvectorization_ops_sve_constant_f64(c)) {
+    return cvectorization_ops_selecting_or_zero_f64(rawMask, (cvectorization_ops_raw_vector_f64)(cvectorization_ops_vector_f64)cvectorization_ops_negated_multiply_adding_f64((cvectorization_ops_raw_vector_f64)a, (cvectorization_ops_raw_vector_f64)b, (cvectorization_ops_raw_vector_f64)c));
+  }
+  const __SVBool_t active = __builtin_sve_svcmpne_n_f64(__builtin_sve_svptrue_pat_b64(31), (cvectorization_ops_sve_f64)rawMask, 0);
+  return (cvectorization_ops_raw_vector_f64)((cvectorization_ops_vector_f64)(cvectorization_ops_sve_f64)__builtin_sve_svmsb_f64_z(active, (cvectorization_ops_sve_f64)b, (cvectorization_ops_sve_f64)a, (cvectorization_ops_sve_f64)c));
+#elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
+  if (cvectorization_ops_sve_splat_f64(b) && !cvectorization_ops_sve_constant_f64(a) && !cvectorization_ops_sve_constant_f64(c) && !__builtin_constant_p(__builtin_reduce_and(rawMask == (rawMask >> 63)))) {
+    const __SVBool_t active = __builtin_sve_svcmpne_n_f64(__builtin_sve_svptrue_pat_b64(31), (cvectorization_ops_sve_f64)rawMask, 0);
+    return (cvectorization_ops_raw_vector_f64)((cvectorization_ops_vector_f64)(cvectorization_ops_sve_f64)__builtin_sve_svmsb_f64_z(active, __builtin_sve_svdup_n_f64(b[0]), (cvectorization_ops_sve_f64)a, (cvectorization_ops_sve_f64)c));
+  }
+  return cvectorization_ops_selecting_or_zero_f64(rawMask, (cvectorization_ops_raw_vector_f64)(cvectorization_ops_vector_f64)cvectorization_ops_negated_multiply_adding_f64((cvectorization_ops_raw_vector_f64)a, (cvectorization_ops_raw_vector_f64)b, (cvectorization_ops_raw_vector_f64)c));
+#elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
   return (cvectorization_ops_raw_vector_f64)((cvectorization_ops_vector_f64)__builtin_ia32_selectpd_512((unsigned char)(unsigned char)__builtin_ia32_cvtq2mask512((cvectorization_ops_x86_i64)mask), (cvectorization_ops_x86_f64)(cvectorization_ops_vector_f64)cvectorization_ops_negated_multiply_adding_f64((cvectorization_ops_raw_vector_f64)a, (cvectorization_ops_raw_vector_f64)b, (cvectorization_ops_raw_vector_f64)c), (cvectorization_ops_x86_f64)(cvectorization_ops_x86_f64){0}));
 #else
   return cvectorization_ops_selecting_or_zero_f64(rawMask, (cvectorization_ops_raw_vector_f64)(cvectorization_ops_vector_f64)cvectorization_ops_negated_multiply_adding_f64((cvectorization_ops_raw_vector_f64)a, (cvectorization_ops_raw_vector_f64)b, (cvectorization_ops_raw_vector_f64)c));
@@ -139097,7 +139577,25 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_f64 cvectorization_ops_n
   const cvectorization_ops_vector_f64 a = (cvectorization_ops_vector_f64)rawA;
   const cvectorization_ops_vector_f64 b = (cvectorization_ops_vector_f64)rawB;
   const cvectorization_ops_vector_f64 c = (cvectorization_ops_vector_f64)rawC;
-#if CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
+#if CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
+  if (cvectorization_ops_sve_splat_f64(b) && !cvectorization_ops_sve_constant_f64(a) && !cvectorization_ops_sve_constant_f64(c) && !__builtin_constant_p(__builtin_reduce_and(rawMask == (rawMask >> 63)))) {
+    const __SVBool_t active = __builtin_sve_svcmpne_n_f64(__builtin_sve_svptrue_pat_b64(31), (cvectorization_ops_sve_f64)rawMask, 0);
+    return (cvectorization_ops_raw_vector_f64)((cvectorization_ops_vector_f64)(cvectorization_ops_sve_f64)__builtin_sve_svnmad_f64_z(active, __builtin_sve_svdup_n_f64(b[0]), (cvectorization_ops_sve_f64)a, (cvectorization_ops_sve_f64)c));
+  }
+  return cvectorization_ops_selecting_or_zero_f64(rawMask, (cvectorization_ops_raw_vector_f64)(cvectorization_ops_vector_f64)cvectorization_ops_negated_multiply_subtracting_f64((cvectorization_ops_raw_vector_f64)a, (cvectorization_ops_raw_vector_f64)b, (cvectorization_ops_raw_vector_f64)c));
+#elif CVECTORIZATION_OPS_SVE == 2 && CVECTORIZATION_OPS_VECTOR_BYTES == 64
+  if (__builtin_constant_p(__builtin_reduce_and(rawMask == (rawMask >> 63))) || cvectorization_ops_sve_constant_f64(c)) {
+    return cvectorization_ops_selecting_or_zero_f64(rawMask, (cvectorization_ops_raw_vector_f64)(cvectorization_ops_vector_f64)cvectorization_ops_negated_multiply_subtracting_f64((cvectorization_ops_raw_vector_f64)a, (cvectorization_ops_raw_vector_f64)b, (cvectorization_ops_raw_vector_f64)c));
+  }
+  const __SVBool_t active = __builtin_sve_svcmpne_n_f64(__builtin_sve_svptrue_pat_b64(31), (cvectorization_ops_sve_f64)rawMask, 0);
+  return (cvectorization_ops_raw_vector_f64)((cvectorization_ops_vector_f64)(cvectorization_ops_sve_f64)__builtin_sve_svnmad_f64_z(active, (cvectorization_ops_sve_f64)b, (cvectorization_ops_sve_f64)a, (cvectorization_ops_sve_f64)c));
+#elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
+  if (cvectorization_ops_sve_splat_f64(b) && !cvectorization_ops_sve_constant_f64(a) && !cvectorization_ops_sve_constant_f64(c) && !__builtin_constant_p(__builtin_reduce_and(rawMask == (rawMask >> 63)))) {
+    const __SVBool_t active = __builtin_sve_svcmpne_n_f64(__builtin_sve_svptrue_pat_b64(31), (cvectorization_ops_sve_f64)rawMask, 0);
+    return (cvectorization_ops_raw_vector_f64)((cvectorization_ops_vector_f64)(cvectorization_ops_sve_f64)__builtin_sve_svnmad_f64_z(active, __builtin_sve_svdup_n_f64(b[0]), (cvectorization_ops_sve_f64)a, (cvectorization_ops_sve_f64)c));
+  }
+  return cvectorization_ops_selecting_or_zero_f64(rawMask, (cvectorization_ops_raw_vector_f64)(cvectorization_ops_vector_f64)cvectorization_ops_negated_multiply_subtracting_f64((cvectorization_ops_raw_vector_f64)a, (cvectorization_ops_raw_vector_f64)b, (cvectorization_ops_raw_vector_f64)c));
+#elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
   return (cvectorization_ops_raw_vector_f64)((cvectorization_ops_vector_f64)__builtin_ia32_selectpd_512((unsigned char)(unsigned char)__builtin_ia32_cvtq2mask512((cvectorization_ops_x86_i64)mask), (cvectorization_ops_x86_f64)(cvectorization_ops_vector_f64)cvectorization_ops_negated_multiply_subtracting_f64((cvectorization_ops_raw_vector_f64)a, (cvectorization_ops_raw_vector_f64)b, (cvectorization_ops_raw_vector_f64)c), (cvectorization_ops_x86_f64)(cvectorization_ops_x86_f64){0}));
 #else
   return cvectorization_ops_selecting_or_zero_f64(rawMask, (cvectorization_ops_raw_vector_f64)(cvectorization_ops_vector_f64)cvectorization_ops_negated_multiply_subtracting_f64((cvectorization_ops_raw_vector_f64)a, (cvectorization_ops_raw_vector_f64)b, (cvectorization_ops_raw_vector_f64)c));
@@ -139183,6 +139681,16 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_mask_f64 cvectorization_ops_equ
   const cvectorization_ops_vector_f64 b = (cvectorization_ops_vector_f64)rawB;
 #if CVECTORIZATION_OPS_NEON == 2
   return (cvectorization_ops_raw_mask_f64)((cvectorization_ops_mask_f64)(cvectorization_ops_sve_u64)__builtin_sve_svsel_u64(__builtin_sve_svcmpeq_f64(__builtin_sve_svcmpne_n_f64(__builtin_sve_svptrue_pat_b64(31), (cvectorization_ops_sve_f64)rawMask, 0), (cvectorization_ops_sve_f64)a, (cvectorization_ops_sve_f64)b), __builtin_sve_svdup_n_u64((uint64_t)-1), __builtin_sve_svdup_n_u64(0)));
+#elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
+  if (__builtin_constant_p(__builtin_reduce_and(rawMask == (rawMask >> 63))) || (cvectorization_ops_sve_constant_f64(a) && cvectorization_ops_sve_constant_f64(b))) {
+    return (cvectorization_ops_raw_mask_f64)(mask & (cvectorization_ops_mask_f64)cvectorization_ops_equal_to_f64((cvectorization_ops_raw_vector_f64)a, (cvectorization_ops_raw_vector_f64)b));
+  }
+  return (cvectorization_ops_raw_mask_f64)((cvectorization_ops_mask_f64)(cvectorization_ops_sve_u64)__builtin_sve_svsel_u64(__builtin_sve_svcmpeq_f64(__builtin_sve_svcmpne_n_f64(__builtin_sve_svptrue_pat_b64(31), (cvectorization_ops_sve_f64)rawMask, 0), (cvectorization_ops_sve_f64)a, (cvectorization_ops_sve_f64)b), __builtin_sve_svdup_n_u64((uint64_t)-1), __builtin_sve_svdup_n_u64(0)));
+#elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
+  if (__builtin_constant_p(__builtin_reduce_and(rawMask == (rawMask >> 63))) || (cvectorization_ops_sve_constant_f64(a) && cvectorization_ops_sve_constant_f64(b))) {
+    return (cvectorization_ops_raw_mask_f64)(mask & (cvectorization_ops_mask_f64)cvectorization_ops_equal_to_f64((cvectorization_ops_raw_vector_f64)a, (cvectorization_ops_raw_vector_f64)b));
+  }
+  return (cvectorization_ops_raw_mask_f64)((cvectorization_ops_mask_f64)(cvectorization_ops_sve_u64)__builtin_sve_svsel_u64(__builtin_sve_svcmpeq_f64(__builtin_sve_svcmpne_n_f64(__builtin_sve_svptrue_pat_b64(31), (cvectorization_ops_sve_f64)rawMask, 0), (cvectorization_ops_sve_f64)a, (cvectorization_ops_sve_f64)b), __builtin_sve_svdup_n_u64((uint64_t)-1), __builtin_sve_svdup_n_u64(0)));
 #elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
   return (cvectorization_ops_raw_mask_f64)((cvectorization_ops_mask_f64)__builtin_ia32_cvtmask2q512((unsigned char)(unsigned char)__builtin_ia32_cmppd512_mask((cvectorization_ops_x86_f64)a, (cvectorization_ops_x86_f64)b, (int)0, (unsigned char)(unsigned char)__builtin_ia32_cvtq2mask512((cvectorization_ops_x86_i64)mask), (int)4)));
 #else
@@ -139194,6 +139702,16 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_mask_f64 cvectorization_ops_not
   const cvectorization_ops_vector_f64 a = (cvectorization_ops_vector_f64)rawA;
   const cvectorization_ops_vector_f64 b = (cvectorization_ops_vector_f64)rawB;
 #if CVECTORIZATION_OPS_NEON == 2
+  return (cvectorization_ops_raw_mask_f64)((cvectorization_ops_mask_f64)(cvectorization_ops_sve_u64)__builtin_sve_svsel_u64(__builtin_sve_svcmpne_f64(__builtin_sve_svcmpne_n_f64(__builtin_sve_svptrue_pat_b64(31), (cvectorization_ops_sve_f64)rawMask, 0), (cvectorization_ops_sve_f64)a, (cvectorization_ops_sve_f64)b), __builtin_sve_svdup_n_u64((uint64_t)-1), __builtin_sve_svdup_n_u64(0)));
+#elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
+  if (__builtin_constant_p(__builtin_reduce_and(rawMask == (rawMask >> 63))) || (cvectorization_ops_sve_constant_f64(a) && cvectorization_ops_sve_constant_f64(b))) {
+    return (cvectorization_ops_raw_mask_f64)(mask & (cvectorization_ops_mask_f64)cvectorization_ops_not_equal_to_f64((cvectorization_ops_raw_vector_f64)a, (cvectorization_ops_raw_vector_f64)b));
+  }
+  return (cvectorization_ops_raw_mask_f64)((cvectorization_ops_mask_f64)(cvectorization_ops_sve_u64)__builtin_sve_svsel_u64(__builtin_sve_svcmpne_f64(__builtin_sve_svcmpne_n_f64(__builtin_sve_svptrue_pat_b64(31), (cvectorization_ops_sve_f64)rawMask, 0), (cvectorization_ops_sve_f64)a, (cvectorization_ops_sve_f64)b), __builtin_sve_svdup_n_u64((uint64_t)-1), __builtin_sve_svdup_n_u64(0)));
+#elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
+  if (__builtin_constant_p(__builtin_reduce_and(rawMask == (rawMask >> 63))) || (cvectorization_ops_sve_constant_f64(a) && cvectorization_ops_sve_constant_f64(b))) {
+    return (cvectorization_ops_raw_mask_f64)(mask & (cvectorization_ops_mask_f64)cvectorization_ops_not_equal_to_f64((cvectorization_ops_raw_vector_f64)a, (cvectorization_ops_raw_vector_f64)b));
+  }
   return (cvectorization_ops_raw_mask_f64)((cvectorization_ops_mask_f64)(cvectorization_ops_sve_u64)__builtin_sve_svsel_u64(__builtin_sve_svcmpne_f64(__builtin_sve_svcmpne_n_f64(__builtin_sve_svptrue_pat_b64(31), (cvectorization_ops_sve_f64)rawMask, 0), (cvectorization_ops_sve_f64)a, (cvectorization_ops_sve_f64)b), __builtin_sve_svdup_n_u64((uint64_t)-1), __builtin_sve_svdup_n_u64(0)));
 #elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
   return (cvectorization_ops_raw_mask_f64)((cvectorization_ops_mask_f64)__builtin_ia32_cvtmask2q512((unsigned char)(unsigned char)__builtin_ia32_cmppd512_mask((cvectorization_ops_x86_f64)a, (cvectorization_ops_x86_f64)b, (int)4, (unsigned char)(unsigned char)__builtin_ia32_cvtq2mask512((cvectorization_ops_x86_i64)mask), (int)4)));
@@ -139207,6 +139725,16 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_mask_f64 cvectorization_ops_les
   const cvectorization_ops_vector_f64 b = (cvectorization_ops_vector_f64)rawB;
 #if CVECTORIZATION_OPS_NEON == 2
   return (cvectorization_ops_raw_mask_f64)((cvectorization_ops_mask_f64)(cvectorization_ops_sve_u64)__builtin_sve_svsel_u64(__builtin_sve_svcmplt_f64(__builtin_sve_svcmpne_n_f64(__builtin_sve_svptrue_pat_b64(31), (cvectorization_ops_sve_f64)rawMask, 0), (cvectorization_ops_sve_f64)a, (cvectorization_ops_sve_f64)b), __builtin_sve_svdup_n_u64((uint64_t)-1), __builtin_sve_svdup_n_u64(0)));
+#elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
+  if (__builtin_constant_p(__builtin_reduce_and(rawMask == (rawMask >> 63))) || (cvectorization_ops_sve_constant_f64(a) && cvectorization_ops_sve_constant_f64(b))) {
+    return (cvectorization_ops_raw_mask_f64)(mask & (cvectorization_ops_mask_f64)cvectorization_ops_less_than_f64((cvectorization_ops_raw_vector_f64)a, (cvectorization_ops_raw_vector_f64)b));
+  }
+  return (cvectorization_ops_raw_mask_f64)((cvectorization_ops_mask_f64)(cvectorization_ops_sve_u64)__builtin_sve_svsel_u64(__builtin_sve_svcmplt_f64(__builtin_sve_svcmpne_n_f64(__builtin_sve_svptrue_pat_b64(31), (cvectorization_ops_sve_f64)rawMask, 0), (cvectorization_ops_sve_f64)a, (cvectorization_ops_sve_f64)b), __builtin_sve_svdup_n_u64((uint64_t)-1), __builtin_sve_svdup_n_u64(0)));
+#elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
+  if (__builtin_constant_p(__builtin_reduce_and(rawMask == (rawMask >> 63))) || (cvectorization_ops_sve_constant_f64(a) && cvectorization_ops_sve_constant_f64(b))) {
+    return (cvectorization_ops_raw_mask_f64)(mask & (cvectorization_ops_mask_f64)cvectorization_ops_less_than_f64((cvectorization_ops_raw_vector_f64)a, (cvectorization_ops_raw_vector_f64)b));
+  }
+  return (cvectorization_ops_raw_mask_f64)((cvectorization_ops_mask_f64)(cvectorization_ops_sve_u64)__builtin_sve_svsel_u64(__builtin_sve_svcmplt_f64(__builtin_sve_svcmpne_n_f64(__builtin_sve_svptrue_pat_b64(31), (cvectorization_ops_sve_f64)rawMask, 0), (cvectorization_ops_sve_f64)a, (cvectorization_ops_sve_f64)b), __builtin_sve_svdup_n_u64((uint64_t)-1), __builtin_sve_svdup_n_u64(0)));
 #elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
   return (cvectorization_ops_raw_mask_f64)((cvectorization_ops_mask_f64)__builtin_ia32_cvtmask2q512((unsigned char)(unsigned char)__builtin_ia32_cmppd512_mask((cvectorization_ops_x86_f64)a, (cvectorization_ops_x86_f64)b, (int)17, (unsigned char)(unsigned char)__builtin_ia32_cvtq2mask512((cvectorization_ops_x86_i64)mask), (int)4)));
 #else
@@ -139218,6 +139746,16 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_mask_f64 cvectorization_ops_gre
   const cvectorization_ops_vector_f64 a = (cvectorization_ops_vector_f64)rawA;
   const cvectorization_ops_vector_f64 b = (cvectorization_ops_vector_f64)rawB;
 #if CVECTORIZATION_OPS_NEON == 2
+  return (cvectorization_ops_raw_mask_f64)((cvectorization_ops_mask_f64)(cvectorization_ops_sve_u64)__builtin_sve_svsel_u64(__builtin_sve_svcmplt_f64(__builtin_sve_svcmpne_n_f64(__builtin_sve_svptrue_pat_b64(31), (cvectorization_ops_sve_f64)rawMask, 0), (cvectorization_ops_sve_f64)b, (cvectorization_ops_sve_f64)a), __builtin_sve_svdup_n_u64((uint64_t)-1), __builtin_sve_svdup_n_u64(0)));
+#elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
+  if (__builtin_constant_p(__builtin_reduce_and(rawMask == (rawMask >> 63))) || (cvectorization_ops_sve_constant_f64(a) && cvectorization_ops_sve_constant_f64(b))) {
+    return (cvectorization_ops_raw_mask_f64)(mask & (cvectorization_ops_mask_f64)cvectorization_ops_greater_than_f64((cvectorization_ops_raw_vector_f64)a, (cvectorization_ops_raw_vector_f64)b));
+  }
+  return (cvectorization_ops_raw_mask_f64)((cvectorization_ops_mask_f64)(cvectorization_ops_sve_u64)__builtin_sve_svsel_u64(__builtin_sve_svcmplt_f64(__builtin_sve_svcmpne_n_f64(__builtin_sve_svptrue_pat_b64(31), (cvectorization_ops_sve_f64)rawMask, 0), (cvectorization_ops_sve_f64)b, (cvectorization_ops_sve_f64)a), __builtin_sve_svdup_n_u64((uint64_t)-1), __builtin_sve_svdup_n_u64(0)));
+#elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
+  if (__builtin_constant_p(__builtin_reduce_and(rawMask == (rawMask >> 63))) || (cvectorization_ops_sve_constant_f64(a) && cvectorization_ops_sve_constant_f64(b))) {
+    return (cvectorization_ops_raw_mask_f64)(mask & (cvectorization_ops_mask_f64)cvectorization_ops_greater_than_f64((cvectorization_ops_raw_vector_f64)a, (cvectorization_ops_raw_vector_f64)b));
+  }
   return (cvectorization_ops_raw_mask_f64)((cvectorization_ops_mask_f64)(cvectorization_ops_sve_u64)__builtin_sve_svsel_u64(__builtin_sve_svcmplt_f64(__builtin_sve_svcmpne_n_f64(__builtin_sve_svptrue_pat_b64(31), (cvectorization_ops_sve_f64)rawMask, 0), (cvectorization_ops_sve_f64)b, (cvectorization_ops_sve_f64)a), __builtin_sve_svdup_n_u64((uint64_t)-1), __builtin_sve_svdup_n_u64(0)));
 #elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
   return (cvectorization_ops_raw_mask_f64)((cvectorization_ops_mask_f64)__builtin_ia32_cvtmask2q512((unsigned char)(unsigned char)__builtin_ia32_cmppd512_mask((cvectorization_ops_x86_f64)a, (cvectorization_ops_x86_f64)b, (int)30, (unsigned char)(unsigned char)__builtin_ia32_cvtq2mask512((cvectorization_ops_x86_i64)mask), (int)4)));
@@ -139231,6 +139769,16 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_mask_f64 cvectorization_ops_les
   const cvectorization_ops_vector_f64 b = (cvectorization_ops_vector_f64)rawB;
 #if CVECTORIZATION_OPS_NEON == 2
   return (cvectorization_ops_raw_mask_f64)((cvectorization_ops_mask_f64)(cvectorization_ops_sve_u64)__builtin_sve_svsel_u64(__builtin_sve_svcmple_f64(__builtin_sve_svcmpne_n_f64(__builtin_sve_svptrue_pat_b64(31), (cvectorization_ops_sve_f64)rawMask, 0), (cvectorization_ops_sve_f64)a, (cvectorization_ops_sve_f64)b), __builtin_sve_svdup_n_u64((uint64_t)-1), __builtin_sve_svdup_n_u64(0)));
+#elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
+  if (__builtin_constant_p(__builtin_reduce_and(rawMask == (rawMask >> 63))) || (cvectorization_ops_sve_constant_f64(a) && cvectorization_ops_sve_constant_f64(b))) {
+    return (cvectorization_ops_raw_mask_f64)(mask & (cvectorization_ops_mask_f64)(a <= b));
+  }
+  return (cvectorization_ops_raw_mask_f64)((cvectorization_ops_mask_f64)(cvectorization_ops_sve_u64)__builtin_sve_svsel_u64(__builtin_sve_svcmple_f64(__builtin_sve_svcmpne_n_f64(__builtin_sve_svptrue_pat_b64(31), (cvectorization_ops_sve_f64)rawMask, 0), (cvectorization_ops_sve_f64)a, (cvectorization_ops_sve_f64)b), __builtin_sve_svdup_n_u64((uint64_t)-1), __builtin_sve_svdup_n_u64(0)));
+#elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
+  if (__builtin_constant_p(__builtin_reduce_and(rawMask == (rawMask >> 63))) || (cvectorization_ops_sve_constant_f64(a) && cvectorization_ops_sve_constant_f64(b))) {
+    return (cvectorization_ops_raw_mask_f64)(mask & (cvectorization_ops_mask_f64)(a <= b));
+  }
+  return (cvectorization_ops_raw_mask_f64)((cvectorization_ops_mask_f64)(cvectorization_ops_sve_u64)__builtin_sve_svsel_u64(__builtin_sve_svcmple_f64(__builtin_sve_svcmpne_n_f64(__builtin_sve_svptrue_pat_b64(31), (cvectorization_ops_sve_f64)rawMask, 0), (cvectorization_ops_sve_f64)a, (cvectorization_ops_sve_f64)b), __builtin_sve_svdup_n_u64((uint64_t)-1), __builtin_sve_svdup_n_u64(0)));
 #elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
   return (cvectorization_ops_raw_mask_f64)((cvectorization_ops_mask_f64)__builtin_ia32_cvtmask2q512((unsigned char)(unsigned char)__builtin_ia32_cmppd512_mask((cvectorization_ops_x86_f64)a, (cvectorization_ops_x86_f64)b, (int)18, (unsigned char)(unsigned char)__builtin_ia32_cvtq2mask512((cvectorization_ops_x86_i64)mask), (int)4)));
 #else
@@ -139242,6 +139790,16 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_mask_f64 cvectorization_ops_gre
   const cvectorization_ops_vector_f64 a = (cvectorization_ops_vector_f64)rawA;
   const cvectorization_ops_vector_f64 b = (cvectorization_ops_vector_f64)rawB;
 #if CVECTORIZATION_OPS_NEON == 2
+  return (cvectorization_ops_raw_mask_f64)((cvectorization_ops_mask_f64)(cvectorization_ops_sve_u64)__builtin_sve_svsel_u64(__builtin_sve_svcmple_f64(__builtin_sve_svcmpne_n_f64(__builtin_sve_svptrue_pat_b64(31), (cvectorization_ops_sve_f64)rawMask, 0), (cvectorization_ops_sve_f64)b, (cvectorization_ops_sve_f64)a), __builtin_sve_svdup_n_u64((uint64_t)-1), __builtin_sve_svdup_n_u64(0)));
+#elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
+  if (__builtin_constant_p(__builtin_reduce_and(rawMask == (rawMask >> 63))) || (cvectorization_ops_sve_constant_f64(a) && cvectorization_ops_sve_constant_f64(b))) {
+    return (cvectorization_ops_raw_mask_f64)(mask & (cvectorization_ops_mask_f64)(a >= b));
+  }
+  return (cvectorization_ops_raw_mask_f64)((cvectorization_ops_mask_f64)(cvectorization_ops_sve_u64)__builtin_sve_svsel_u64(__builtin_sve_svcmple_f64(__builtin_sve_svcmpne_n_f64(__builtin_sve_svptrue_pat_b64(31), (cvectorization_ops_sve_f64)rawMask, 0), (cvectorization_ops_sve_f64)b, (cvectorization_ops_sve_f64)a), __builtin_sve_svdup_n_u64((uint64_t)-1), __builtin_sve_svdup_n_u64(0)));
+#elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
+  if (__builtin_constant_p(__builtin_reduce_and(rawMask == (rawMask >> 63))) || (cvectorization_ops_sve_constant_f64(a) && cvectorization_ops_sve_constant_f64(b))) {
+    return (cvectorization_ops_raw_mask_f64)(mask & (cvectorization_ops_mask_f64)(a >= b));
+  }
   return (cvectorization_ops_raw_mask_f64)((cvectorization_ops_mask_f64)(cvectorization_ops_sve_u64)__builtin_sve_svsel_u64(__builtin_sve_svcmple_f64(__builtin_sve_svcmpne_n_f64(__builtin_sve_svptrue_pat_b64(31), (cvectorization_ops_sve_f64)rawMask, 0), (cvectorization_ops_sve_f64)b, (cvectorization_ops_sve_f64)a), __builtin_sve_svdup_n_u64((uint64_t)-1), __builtin_sve_svdup_n_u64(0)));
 #elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
   return (cvectorization_ops_raw_mask_f64)((cvectorization_ops_mask_f64)__builtin_ia32_cvtmask2q512((unsigned char)(unsigned char)__builtin_ia32_cmppd512_mask((cvectorization_ops_x86_f64)a, (cvectorization_ops_x86_f64)b, (int)29, (unsigned char)(unsigned char)__builtin_ia32_cvtq2mask512((cvectorization_ops_x86_i64)mask), (int)4)));
@@ -143839,8 +144397,20 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_f16 cvectorization_ops_z
   const cvectorization_ops_vector_f16 a = (cvectorization_ops_vector_f16)rawA;
   return (cvectorization_ops_raw_vector_f16)((cvectorization_ops_vector_f16)(~(cvectorization_ops_vector_u16)mask & (cvectorization_ops_vector_u16)a));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
+  if (cvectorization_ops_sve_splat_f16(rawA) && !__builtin_constant_p(__builtin_reduce_and(rawMask == (rawMask >> 15)))) {
+    return (cvectorization_ops_raw_vector_f16)(cvectorization_ops_vector_f16)(cvectorization_ops_sve_u16)__builtin_sve_svsel_u16(__builtin_sve_svcmpne_n_f16(__builtin_sve_svptrue_pat_b16(31), (cvectorization_ops_sve_f16)rawMask, 0), __builtin_sve_svdup_n_u16(0), __builtin_sve_svdup_n_u16(((cvectorization_ops_vector_u16)rawA)[0]));
+  }
+  if (!__builtin_constant_p(__builtin_reduce_and(rawMask == (rawMask >> 15)))) {
+    return (cvectorization_ops_raw_vector_f16)(cvectorization_ops_vector_f16)(cvectorization_ops_sve_u16)__builtin_sve_svsel_u16(__builtin_sve_svcmpne_n_f16(__builtin_sve_svptrue_pat_b16(31), (cvectorization_ops_sve_f16)rawMask, 0), __builtin_sve_svdup_n_u16(0), (cvectorization_ops_sve_u16)rawA);
+  }
   return (cvectorization_ops_raw_vector_f16)cvectorization_ops_zeroing_selected_u16((cvectorization_ops_raw_mask_u16)cvectorization_ops_read_mask_f16(rawMask), (cvectorization_ops_raw_vector_u16)rawA);
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
+  if (cvectorization_ops_sve_splat_f16(rawA) && !__builtin_constant_p(__builtin_reduce_and(rawMask == (rawMask >> 15)))) {
+    return (cvectorization_ops_raw_vector_f16)(cvectorization_ops_vector_f16)(cvectorization_ops_sve_u16)__builtin_sve_svsel_u16(__builtin_sve_svcmpne_n_f16(__builtin_sve_svptrue_pat_b16(31), (cvectorization_ops_sve_f16)rawMask, 0), __builtin_sve_svdup_n_u16(0), __builtin_sve_svdup_n_u16(((cvectorization_ops_vector_u16)rawA)[0]));
+  }
+  if (!__builtin_constant_p(__builtin_reduce_and(rawMask == (rawMask >> 15)))) {
+    return (cvectorization_ops_raw_vector_f16)(cvectorization_ops_vector_f16)(cvectorization_ops_sve_u16)__builtin_sve_svsel_u16(__builtin_sve_svcmpne_n_f16(__builtin_sve_svptrue_pat_b16(31), (cvectorization_ops_sve_f16)rawMask, 0), __builtin_sve_svdup_n_u16(0), (cvectorization_ops_sve_u16)rawA);
+  }
   return (cvectorization_ops_raw_vector_f16)cvectorization_ops_zeroing_selected_u16((cvectorization_ops_raw_mask_u16)cvectorization_ops_read_mask_f16(rawMask), (cvectorization_ops_raw_vector_u16)rawA);
 #else
   return (cvectorization_ops_raw_vector_f16)cvectorization_ops_zeroing_selected_u16((cvectorization_ops_raw_mask_u16)rawMask, (cvectorization_ops_raw_vector_u16)rawA);
@@ -143853,8 +144423,14 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_f16 cvectorization_ops_b
   const cvectorization_ops_vector_f16 b = (cvectorization_ops_vector_f16)rawB;
   return cvectorization_ops_selecting_or_zero_f16(rawMask, cvectorization_ops_bitwise_and_f16(rawA, rawB));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
+  if (cvectorization_ops_sve_splat_f16(rawA) && !cvectorization_ops_sve_constant_f16(rawB) && !__builtin_constant_p(__builtin_reduce_and(rawMask == (rawMask >> 15)))) {
+    return (cvectorization_ops_raw_vector_f16)(cvectorization_ops_vector_f16)(cvectorization_ops_sve_u16)__builtin_sve_svand_u16_z(__builtin_sve_svcmpne_n_f16(__builtin_sve_svptrue_pat_b16(31), (cvectorization_ops_sve_f16)rawMask, 0), __builtin_sve_svdup_n_u16(((cvectorization_ops_vector_u16)rawA)[0]), (cvectorization_ops_sve_u16)rawB);
+  }
   return (cvectorization_ops_raw_vector_f16)cvectorization_ops_bitwise_and_where_u16((cvectorization_ops_raw_mask_u16)cvectorization_ops_read_mask_f16(rawMask), (cvectorization_ops_raw_vector_u16)rawA, (cvectorization_ops_raw_vector_u16)rawB);
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
+  if (cvectorization_ops_sve_splat_f16(rawA) && !cvectorization_ops_sve_constant_f16(rawB) && !__builtin_constant_p(__builtin_reduce_and(rawMask == (rawMask >> 15)))) {
+    return (cvectorization_ops_raw_vector_f16)(cvectorization_ops_vector_f16)(cvectorization_ops_sve_u16)__builtin_sve_svand_u16_z(__builtin_sve_svcmpne_n_f16(__builtin_sve_svptrue_pat_b16(31), (cvectorization_ops_sve_f16)rawMask, 0), __builtin_sve_svdup_n_u16(((cvectorization_ops_vector_u16)rawA)[0]), (cvectorization_ops_sve_u16)rawB);
+  }
   return (cvectorization_ops_raw_vector_f16)cvectorization_ops_bitwise_and_where_u16((cvectorization_ops_raw_mask_u16)cvectorization_ops_read_mask_f16(rawMask), (cvectorization_ops_raw_vector_u16)rawA, (cvectorization_ops_raw_vector_u16)rawB);
 #else
   return (cvectorization_ops_raw_vector_f16)cvectorization_ops_bitwise_and_where_u16((cvectorization_ops_raw_mask_u16)rawMask, (cvectorization_ops_raw_vector_u16)rawA, (cvectorization_ops_raw_vector_u16)rawB);
@@ -143867,8 +144443,14 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_f16 cvectorization_ops_b
   const cvectorization_ops_vector_f16 b = (cvectorization_ops_vector_f16)rawB;
   return cvectorization_ops_selecting_or_zero_f16(rawMask, cvectorization_ops_bitwise_or_f16(rawA, rawB));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
+  if (cvectorization_ops_sve_splat_f16(rawA) && !cvectorization_ops_sve_constant_f16(rawB) && !__builtin_constant_p(__builtin_reduce_and(rawMask == (rawMask >> 15)))) {
+    return (cvectorization_ops_raw_vector_f16)(cvectorization_ops_vector_f16)(cvectorization_ops_sve_u16)__builtin_sve_svorr_u16_z(__builtin_sve_svcmpne_n_f16(__builtin_sve_svptrue_pat_b16(31), (cvectorization_ops_sve_f16)rawMask, 0), __builtin_sve_svdup_n_u16(((cvectorization_ops_vector_u16)rawA)[0]), (cvectorization_ops_sve_u16)rawB);
+  }
   return (cvectorization_ops_raw_vector_f16)cvectorization_ops_bitwise_or_where_u16((cvectorization_ops_raw_mask_u16)cvectorization_ops_read_mask_f16(rawMask), (cvectorization_ops_raw_vector_u16)rawA, (cvectorization_ops_raw_vector_u16)rawB);
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
+  if (cvectorization_ops_sve_splat_f16(rawA) && !cvectorization_ops_sve_constant_f16(rawB) && !__builtin_constant_p(__builtin_reduce_and(rawMask == (rawMask >> 15)))) {
+    return (cvectorization_ops_raw_vector_f16)(cvectorization_ops_vector_f16)(cvectorization_ops_sve_u16)__builtin_sve_svorr_u16_z(__builtin_sve_svcmpne_n_f16(__builtin_sve_svptrue_pat_b16(31), (cvectorization_ops_sve_f16)rawMask, 0), __builtin_sve_svdup_n_u16(((cvectorization_ops_vector_u16)rawA)[0]), (cvectorization_ops_sve_u16)rawB);
+  }
   return (cvectorization_ops_raw_vector_f16)cvectorization_ops_bitwise_or_where_u16((cvectorization_ops_raw_mask_u16)cvectorization_ops_read_mask_f16(rawMask), (cvectorization_ops_raw_vector_u16)rawA, (cvectorization_ops_raw_vector_u16)rawB);
 #else
   return (cvectorization_ops_raw_vector_f16)cvectorization_ops_bitwise_or_where_u16((cvectorization_ops_raw_mask_u16)rawMask, (cvectorization_ops_raw_vector_u16)rawA, (cvectorization_ops_raw_vector_u16)rawB);
@@ -143881,8 +144463,14 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_f16 cvectorization_ops_b
   const cvectorization_ops_vector_f16 b = (cvectorization_ops_vector_f16)rawB;
   return cvectorization_ops_selecting_or_zero_f16(rawMask, cvectorization_ops_bitwise_xor_f16(rawA, rawB));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
+  if (cvectorization_ops_sve_splat_f16(rawA) && !cvectorization_ops_sve_constant_f16(rawB) && !__builtin_constant_p(__builtin_reduce_and(rawMask == (rawMask >> 15)))) {
+    return (cvectorization_ops_raw_vector_f16)(cvectorization_ops_vector_f16)(cvectorization_ops_sve_u16)__builtin_sve_sveor_u16_z(__builtin_sve_svcmpne_n_f16(__builtin_sve_svptrue_pat_b16(31), (cvectorization_ops_sve_f16)rawMask, 0), __builtin_sve_svdup_n_u16(((cvectorization_ops_vector_u16)rawA)[0]), (cvectorization_ops_sve_u16)rawB);
+  }
   return (cvectorization_ops_raw_vector_f16)cvectorization_ops_bitwise_xor_where_u16((cvectorization_ops_raw_mask_u16)cvectorization_ops_read_mask_f16(rawMask), (cvectorization_ops_raw_vector_u16)rawA, (cvectorization_ops_raw_vector_u16)rawB);
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
+  if (cvectorization_ops_sve_splat_f16(rawA) && !cvectorization_ops_sve_constant_f16(rawB) && !__builtin_constant_p(__builtin_reduce_and(rawMask == (rawMask >> 15)))) {
+    return (cvectorization_ops_raw_vector_f16)(cvectorization_ops_vector_f16)(cvectorization_ops_sve_u16)__builtin_sve_sveor_u16_z(__builtin_sve_svcmpne_n_f16(__builtin_sve_svptrue_pat_b16(31), (cvectorization_ops_sve_f16)rawMask, 0), __builtin_sve_svdup_n_u16(((cvectorization_ops_vector_u16)rawA)[0]), (cvectorization_ops_sve_u16)rawB);
+  }
   return (cvectorization_ops_raw_vector_f16)cvectorization_ops_bitwise_xor_where_u16((cvectorization_ops_raw_mask_u16)cvectorization_ops_read_mask_f16(rawMask), (cvectorization_ops_raw_vector_u16)rawA, (cvectorization_ops_raw_vector_u16)rawB);
 #else
   return (cvectorization_ops_raw_vector_f16)cvectorization_ops_bitwise_xor_where_u16((cvectorization_ops_raw_mask_u16)rawMask, (cvectorization_ops_raw_vector_u16)rawA, (cvectorization_ops_raw_vector_u16)rawB);
@@ -144730,8 +145318,14 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_f16 cvectorization_ops_r
   const cvectorization_ops_mask_f16 mask = CVECTORIZATION_OPS_READ_MASK(cvectorization_ops_mask_f16, cvectorization_ops_read_mask_f16, rawMask);
   return cvectorization_ops_selecting_or_zero_f16(rawMask, (cvectorization_ops_raw_vector_f16)(cvectorization_ops_vector_f16)cvectorization_ops_repeating_f16(value));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
+  if (!__builtin_constant_p(__builtin_reduce_and(rawMask == (rawMask >> 15))) && !__builtin_constant_p(value)) {
+    return (cvectorization_ops_raw_vector_f16)((cvectorization_ops_vector_f16)(cvectorization_ops_sve_f16)__builtin_sve_svdup_n_f16_z(__builtin_sve_svcmpne_n_f16(__builtin_sve_svptrue_pat_b16(31), (cvectorization_ops_sve_f16)rawMask, 0), __builtin_bit_cast(_Float16, value)));
+  }
   return (cvectorization_ops_raw_vector_f16)cvectorization_ops_repeating_where_u16((cvectorization_ops_raw_mask_u16)cvectorization_ops_read_mask_f16(rawMask), value);
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
+  if (!__builtin_constant_p(__builtin_reduce_and(rawMask == (rawMask >> 15))) && !__builtin_constant_p(value)) {
+    return (cvectorization_ops_raw_vector_f16)((cvectorization_ops_vector_f16)(cvectorization_ops_sve_f16)__builtin_sve_svdup_n_f16_z(__builtin_sve_svcmpne_n_f16(__builtin_sve_svptrue_pat_b16(31), (cvectorization_ops_sve_f16)rawMask, 0), __builtin_bit_cast(_Float16, value)));
+  }
   return (cvectorization_ops_raw_vector_f16)cvectorization_ops_repeating_where_u16((cvectorization_ops_raw_mask_u16)cvectorization_ops_read_mask_f16(rawMask), value);
 #else
   return (cvectorization_ops_raw_vector_f16)cvectorization_ops_repeating_where_u16((cvectorization_ops_raw_mask_u16)rawMask, value);
@@ -144743,8 +145337,14 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_f16 cvectorization_ops_r
   const cvectorization_ops_mask_f16 mask = CVECTORIZATION_OPS_READ_MASK(cvectorization_ops_mask_f16, cvectorization_ops_read_mask_f16, rawMask);
   return cvectorization_ops_selecting_f16(rawMask, (cvectorization_ops_raw_vector_f16)(cvectorization_ops_vector_f16)cvectorization_ops_repeating_f16(value), (cvectorization_ops_raw_vector_f16)otherwise);
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
+  if (!__builtin_constant_p(__builtin_reduce_and(rawMask == (rawMask >> 15))) && !__builtin_constant_p(value)) {
+    return (cvectorization_ops_raw_vector_f16)((cvectorization_ops_vector_f16)(cvectorization_ops_sve_f16)__builtin_sve_svdup_n_f16_m((cvectorization_ops_sve_f16)rawOtherwise, __builtin_sve_svcmpne_n_f16(__builtin_sve_svptrue_pat_b16(31), (cvectorization_ops_sve_f16)rawMask, 0), __builtin_bit_cast(_Float16, value)));
+  }
   return (cvectorization_ops_raw_vector_f16)cvectorization_ops_repeating_where_otherwise_u16((cvectorization_ops_raw_vector_u16)rawOtherwise, (cvectorization_ops_raw_mask_u16)cvectorization_ops_read_mask_f16(rawMask), value);
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
+  if (!__builtin_constant_p(__builtin_reduce_and(rawMask == (rawMask >> 15))) && !__builtin_constant_p(value)) {
+    return (cvectorization_ops_raw_vector_f16)((cvectorization_ops_vector_f16)(cvectorization_ops_sve_f16)__builtin_sve_svdup_n_f16_m((cvectorization_ops_sve_f16)rawOtherwise, __builtin_sve_svcmpne_n_f16(__builtin_sve_svptrue_pat_b16(31), (cvectorization_ops_sve_f16)rawMask, 0), __builtin_bit_cast(_Float16, value)));
+  }
   return (cvectorization_ops_raw_vector_f16)cvectorization_ops_repeating_where_otherwise_u16((cvectorization_ops_raw_vector_u16)rawOtherwise, (cvectorization_ops_raw_mask_u16)cvectorization_ops_read_mask_f16(rawMask), value);
 #else
   return (cvectorization_ops_raw_vector_f16)cvectorization_ops_repeating_where_otherwise_u16((cvectorization_ops_raw_vector_u16)rawOtherwise, (cvectorization_ops_raw_mask_u16)rawMask, value);
@@ -195407,11 +196007,17 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_u16 cvectorization_ops_v
   const cvectorization_ops_mask_u16 mask = CVECTORIZATION_OPS_READ_MASK(cvectorization_ops_mask_u16, cvectorization_ops_read_mask_u16, rawMask);
   const cvectorization_ops_vector_f16 a = (cvectorization_ops_vector_f16)rawA;
 #if CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
-  const cvectorization_ops_vector_u16 converted = (cvectorization_ops_vector_u16)(cvectorization_ops_sve_u16)__builtin_sve_svcvt_u16_f16_x(__builtin_sve_svptrue_pat_b16(31), (cvectorization_ops_sve_f16)a);
-  return cvectorization_ops_selecting_or_zero_u16(rawMask, (cvectorization_ops_raw_vector_u16)converted);
+  if (__builtin_constant_p(__builtin_reduce_and(rawMask == (rawMask >> 15)))) {
+    const cvectorization_ops_vector_u16 converted = (cvectorization_ops_vector_u16)(cvectorization_ops_sve_u16)__builtin_sve_svcvt_u16_f16_x(__builtin_sve_svptrue_pat_b16(31), (cvectorization_ops_sve_f16)a);
+    return cvectorization_ops_selecting_or_zero_u16(rawMask, (cvectorization_ops_raw_vector_u16)converted);
+  }
+  return (cvectorization_ops_raw_vector_u16)((cvectorization_ops_vector_u16)(cvectorization_ops_sve_u16)__builtin_sve_svcvt_u16_f16_z(__builtin_sve_svcmpne_n_u16(__builtin_sve_svptrue_pat_b16(31), (cvectorization_ops_sve_u16)rawMask, 0), (cvectorization_ops_sve_f16)a));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
-  const cvectorization_ops_vector_u16 converted = (cvectorization_ops_vector_u16)(cvectorization_ops_sve_u16)__builtin_sve_svcvt_u16_f16_x(__builtin_sve_svptrue_pat_b16(31), (cvectorization_ops_sve_f16)a);
-  return cvectorization_ops_selecting_or_zero_u16(rawMask, (cvectorization_ops_raw_vector_u16)converted);
+  if (__builtin_constant_p(__builtin_reduce_and(rawMask == (rawMask >> 15)))) {
+    const cvectorization_ops_vector_u16 converted = (cvectorization_ops_vector_u16)(cvectorization_ops_sve_u16)__builtin_sve_svcvt_u16_f16_x(__builtin_sve_svptrue_pat_b16(31), (cvectorization_ops_sve_f16)a);
+    return cvectorization_ops_selecting_or_zero_u16(rawMask, (cvectorization_ops_raw_vector_u16)converted);
+  }
+  return (cvectorization_ops_raw_vector_u16)((cvectorization_ops_vector_u16)(cvectorization_ops_sve_u16)__builtin_sve_svcvt_u16_f16_z(__builtin_sve_svcmpne_n_u16(__builtin_sve_svptrue_pat_b16(31), (cvectorization_ops_sve_u16)rawMask, 0), (cvectorization_ops_sve_f16)a));
 #elif CVECTORIZATION_OPS_NEON
 #if defined(__ARM_FEATURE_FP16_VECTOR_ARITHMETIC) || HWY_STATIC_TARGET == HWY_NEON_BF16
   const cvectorization_ops_vector_u16 converted = (cvectorization_ops_vector_u16)__builtin_neon_vcvtq_u16_f16((cvectorization_ops_neon_i8)a, 49);
@@ -195428,11 +196034,17 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_i16 cvectorization_ops_v
   const cvectorization_ops_mask_i16 mask = CVECTORIZATION_OPS_READ_MASK(cvectorization_ops_mask_i16, cvectorization_ops_read_mask_i16, rawMask);
   const cvectorization_ops_vector_f16 a = (cvectorization_ops_vector_f16)rawA;
 #if CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
-  const cvectorization_ops_vector_i16 converted = (cvectorization_ops_vector_i16)(cvectorization_ops_sve_i16)__builtin_sve_svcvt_s16_f16_x(__builtin_sve_svptrue_pat_b16(31), (cvectorization_ops_sve_f16)a);
-  return cvectorization_ops_selecting_or_zero_i16(rawMask, (cvectorization_ops_raw_vector_i16)converted);
+  if (__builtin_constant_p(__builtin_reduce_and(rawMask == (rawMask >> 15)))) {
+    const cvectorization_ops_vector_i16 converted = (cvectorization_ops_vector_i16)(cvectorization_ops_sve_i16)__builtin_sve_svcvt_s16_f16_x(__builtin_sve_svptrue_pat_b16(31), (cvectorization_ops_sve_f16)a);
+    return cvectorization_ops_selecting_or_zero_i16(rawMask, (cvectorization_ops_raw_vector_i16)converted);
+  }
+  return (cvectorization_ops_raw_vector_i16)((cvectorization_ops_vector_i16)(cvectorization_ops_sve_i16)__builtin_sve_svcvt_s16_f16_z(__builtin_sve_svcmpne_n_u16(__builtin_sve_svptrue_pat_b16(31), (cvectorization_ops_sve_u16)rawMask, 0), (cvectorization_ops_sve_f16)a));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
-  const cvectorization_ops_vector_i16 converted = (cvectorization_ops_vector_i16)(cvectorization_ops_sve_i16)__builtin_sve_svcvt_s16_f16_x(__builtin_sve_svptrue_pat_b16(31), (cvectorization_ops_sve_f16)a);
-  return cvectorization_ops_selecting_or_zero_i16(rawMask, (cvectorization_ops_raw_vector_i16)converted);
+  if (__builtin_constant_p(__builtin_reduce_and(rawMask == (rawMask >> 15)))) {
+    const cvectorization_ops_vector_i16 converted = (cvectorization_ops_vector_i16)(cvectorization_ops_sve_i16)__builtin_sve_svcvt_s16_f16_x(__builtin_sve_svptrue_pat_b16(31), (cvectorization_ops_sve_f16)a);
+    return cvectorization_ops_selecting_or_zero_i16(rawMask, (cvectorization_ops_raw_vector_i16)converted);
+  }
+  return (cvectorization_ops_raw_vector_i16)((cvectorization_ops_vector_i16)(cvectorization_ops_sve_i16)__builtin_sve_svcvt_s16_f16_z(__builtin_sve_svcmpne_n_u16(__builtin_sve_svptrue_pat_b16(31), (cvectorization_ops_sve_u16)rawMask, 0), (cvectorization_ops_sve_f16)a));
 #elif CVECTORIZATION_OPS_NEON
 #if defined(__ARM_FEATURE_FP16_VECTOR_ARITHMETIC) || HWY_STATIC_TARGET == HWY_NEON_BF16
   const cvectorization_ops_vector_i16 converted = (cvectorization_ops_vector_i16)__builtin_neon_vcvtq_s16_f16((cvectorization_ops_neon_i8)a, 33);
@@ -195489,11 +196101,19 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_f16 cvectorization_ops_v
   const cvectorization_ops_mask_f16 mask = CVECTORIZATION_OPS_READ_MASK(cvectorization_ops_mask_f16, cvectorization_ops_read_mask_f16, rawMask);
   const cvectorization_ops_vector_u16 a = (cvectorization_ops_vector_u16)rawA;
 #if CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
-  const cvectorization_ops_vector_f16 converted = (cvectorization_ops_vector_f16)(cvectorization_ops_sve_f16)__builtin_sve_svcvt_f16_u16_x(__builtin_sve_svptrue_pat_b16(31), (cvectorization_ops_sve_u16)a);
-  return (cvectorization_ops_raw_vector_f16)cvectorization_ops_selecting_or_zero_u16((cvectorization_ops_raw_mask_u16)mask, (cvectorization_ops_raw_vector_u16)converted);
+  if (__builtin_constant_p(__builtin_reduce_and(rawMask == (rawMask >> 15)))) {
+    const cvectorization_ops_vector_f16 converted = (cvectorization_ops_vector_f16)(cvectorization_ops_sve_f16)__builtin_sve_svcvt_f16_u16_x(__builtin_sve_svptrue_pat_b16(31), (cvectorization_ops_sve_u16)a);
+    return (cvectorization_ops_raw_vector_f16)cvectorization_ops_selecting_or_zero_u16((cvectorization_ops_raw_mask_u16)mask, (cvectorization_ops_raw_vector_u16)converted);
+  }
+  const __SVBool_t active = __builtin_sve_svcmpne_n_f16(__builtin_sve_svptrue_pat_b16(31), (cvectorization_ops_sve_f16)rawMask, 0);
+  return (cvectorization_ops_raw_vector_f16)((cvectorization_ops_vector_f16)(cvectorization_ops_sve_f16)__builtin_sve_svcvt_f16_u16_z(active, (cvectorization_ops_sve_u16)a));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
-  const cvectorization_ops_vector_f16 converted = (cvectorization_ops_vector_f16)(cvectorization_ops_sve_f16)__builtin_sve_svcvt_f16_u16_x(__builtin_sve_svptrue_pat_b16(31), (cvectorization_ops_sve_u16)a);
-  return (cvectorization_ops_raw_vector_f16)cvectorization_ops_selecting_or_zero_u16((cvectorization_ops_raw_mask_u16)mask, (cvectorization_ops_raw_vector_u16)converted);
+  if (__builtin_constant_p(__builtin_reduce_and(rawMask == (rawMask >> 15)))) {
+    const cvectorization_ops_vector_f16 converted = (cvectorization_ops_vector_f16)(cvectorization_ops_sve_f16)__builtin_sve_svcvt_f16_u16_x(__builtin_sve_svptrue_pat_b16(31), (cvectorization_ops_sve_u16)a);
+    return (cvectorization_ops_raw_vector_f16)cvectorization_ops_selecting_or_zero_u16((cvectorization_ops_raw_mask_u16)mask, (cvectorization_ops_raw_vector_u16)converted);
+  }
+  const __SVBool_t active = __builtin_sve_svcmpne_n_f16(__builtin_sve_svptrue_pat_b16(31), (cvectorization_ops_sve_f16)rawMask, 0);
+  return (cvectorization_ops_raw_vector_f16)((cvectorization_ops_vector_f16)(cvectorization_ops_sve_f16)__builtin_sve_svcvt_f16_u16_z(active, (cvectorization_ops_sve_u16)a));
 #elif CVECTORIZATION_OPS_NEON
 #if defined(__ARM_FEATURE_FP16_VECTOR_ARITHMETIC) || HWY_STATIC_TARGET == HWY_NEON_BF16
   const cvectorization_ops_vector_f16 converted = __builtin_convertvector(a, cvectorization_ops_vector_f16);
@@ -195510,11 +196130,19 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_f16 cvectorization_ops_v
   const cvectorization_ops_mask_f16 mask = CVECTORIZATION_OPS_READ_MASK(cvectorization_ops_mask_f16, cvectorization_ops_read_mask_f16, rawMask);
   const cvectorization_ops_vector_i16 a = (cvectorization_ops_vector_i16)rawA;
 #if CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
-  const cvectorization_ops_vector_f16 converted = (cvectorization_ops_vector_f16)(cvectorization_ops_sve_f16)__builtin_sve_svcvt_f16_s16_x(__builtin_sve_svptrue_pat_b16(31), (cvectorization_ops_sve_i16)a);
-  return (cvectorization_ops_raw_vector_f16)cvectorization_ops_selecting_or_zero_u16((cvectorization_ops_raw_mask_u16)mask, (cvectorization_ops_raw_vector_u16)converted);
+  if (__builtin_constant_p(__builtin_reduce_and(rawMask == (rawMask >> 15)))) {
+    const cvectorization_ops_vector_f16 converted = (cvectorization_ops_vector_f16)(cvectorization_ops_sve_f16)__builtin_sve_svcvt_f16_s16_x(__builtin_sve_svptrue_pat_b16(31), (cvectorization_ops_sve_i16)a);
+    return (cvectorization_ops_raw_vector_f16)cvectorization_ops_selecting_or_zero_u16((cvectorization_ops_raw_mask_u16)mask, (cvectorization_ops_raw_vector_u16)converted);
+  }
+  const __SVBool_t active = __builtin_sve_svcmpne_n_f16(__builtin_sve_svptrue_pat_b16(31), (cvectorization_ops_sve_f16)rawMask, 0);
+  return (cvectorization_ops_raw_vector_f16)((cvectorization_ops_vector_f16)(cvectorization_ops_sve_f16)__builtin_sve_svcvt_f16_s16_z(active, (cvectorization_ops_sve_i16)a));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
-  const cvectorization_ops_vector_f16 converted = (cvectorization_ops_vector_f16)(cvectorization_ops_sve_f16)__builtin_sve_svcvt_f16_s16_x(__builtin_sve_svptrue_pat_b16(31), (cvectorization_ops_sve_i16)a);
-  return (cvectorization_ops_raw_vector_f16)cvectorization_ops_selecting_or_zero_u16((cvectorization_ops_raw_mask_u16)mask, (cvectorization_ops_raw_vector_u16)converted);
+  if (__builtin_constant_p(__builtin_reduce_and(rawMask == (rawMask >> 15)))) {
+    const cvectorization_ops_vector_f16 converted = (cvectorization_ops_vector_f16)(cvectorization_ops_sve_f16)__builtin_sve_svcvt_f16_s16_x(__builtin_sve_svptrue_pat_b16(31), (cvectorization_ops_sve_i16)a);
+    return (cvectorization_ops_raw_vector_f16)cvectorization_ops_selecting_or_zero_u16((cvectorization_ops_raw_mask_u16)mask, (cvectorization_ops_raw_vector_u16)converted);
+  }
+  const __SVBool_t active = __builtin_sve_svcmpne_n_f16(__builtin_sve_svptrue_pat_b16(31), (cvectorization_ops_sve_f16)rawMask, 0);
+  return (cvectorization_ops_raw_vector_f16)((cvectorization_ops_vector_f16)(cvectorization_ops_sve_f16)__builtin_sve_svcvt_f16_s16_z(active, (cvectorization_ops_sve_i16)a));
 #elif CVECTORIZATION_OPS_NEON
 #if defined(__ARM_FEATURE_FP16_VECTOR_ARITHMETIC) || HWY_STATIC_TARGET == HWY_NEON_BF16
   const cvectorization_ops_vector_f16 converted = __builtin_convertvector(a, cvectorization_ops_vector_f16);
@@ -198265,13 +198893,41 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_f16 cvectorization_ops_r
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_f16 cvectorization_ops_square_root_where_f16(cvectorization_ops_raw_mask_f16 rawMask, cvectorization_ops_raw_vector_f16 rawA) {
   const cvectorization_ops_mask_f16 mask = CVECTORIZATION_OPS_READ_MASK(cvectorization_ops_mask_f16, cvectorization_ops_read_mask_f16, rawMask);
   const cvectorization_ops_vector_f16 a = (cvectorization_ops_vector_f16)rawA;
+#if CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
+  if (cvectorization_ops_sve_constant_f16(a) || __builtin_constant_p(__builtin_reduce_and(rawMask == (rawMask >> 15)))) {
+    return cvectorization_ops_selecting_or_zero_f16(rawMask, (cvectorization_ops_raw_vector_f16)(cvectorization_ops_vector_f16)cvectorization_ops_square_root_f16((cvectorization_ops_raw_vector_f16)a));
+  }
+  const __SVBool_t active = __builtin_sve_svcmpne_n_f16(__builtin_sve_svptrue_pat_b16(31), (cvectorization_ops_sve_f16)rawMask, 0);
+  return (cvectorization_ops_raw_vector_f16)((cvectorization_ops_vector_f16)(cvectorization_ops_sve_f16)__builtin_sve_svsqrt_f16_z(active, (cvectorization_ops_sve_f16)a));
+#elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
+  if (cvectorization_ops_sve_constant_f16(a) || __builtin_constant_p(__builtin_reduce_and(rawMask == (rawMask >> 15)))) {
+    return cvectorization_ops_selecting_or_zero_f16(rawMask, (cvectorization_ops_raw_vector_f16)(cvectorization_ops_vector_f16)cvectorization_ops_square_root_f16((cvectorization_ops_raw_vector_f16)a));
+  }
+  const __SVBool_t active = __builtin_sve_svcmpne_n_f16(__builtin_sve_svptrue_pat_b16(31), (cvectorization_ops_sve_f16)rawMask, 0);
+  return (cvectorization_ops_raw_vector_f16)((cvectorization_ops_vector_f16)(cvectorization_ops_sve_f16)__builtin_sve_svsqrt_f16_z(active, (cvectorization_ops_sve_f16)a));
+#else
   return cvectorization_ops_selecting_or_zero_f16(rawMask, cvectorization_ops_square_root_f16(rawA));
+#endif
 }
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_f16 cvectorization_ops_square_root_where_otherwise_f16(cvectorization_ops_raw_vector_f16 rawOtherwise, cvectorization_ops_raw_mask_f16 rawMask, cvectorization_ops_raw_vector_f16 rawA) {
   const cvectorization_ops_vector_f16 otherwise = (cvectorization_ops_vector_f16)rawOtherwise;
   const cvectorization_ops_mask_f16 mask = CVECTORIZATION_OPS_READ_MASK(cvectorization_ops_mask_f16, cvectorization_ops_read_mask_f16, rawMask);
   const cvectorization_ops_vector_f16 a = (cvectorization_ops_vector_f16)rawA;
+#if CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
+  if (cvectorization_ops_sve_constant_f16(a) || __builtin_constant_p(__builtin_reduce_and(rawMask == (rawMask >> 15)))) {
+    return cvectorization_ops_selecting_f16(rawMask, (cvectorization_ops_raw_vector_f16)(cvectorization_ops_vector_f16)cvectorization_ops_square_root_f16((cvectorization_ops_raw_vector_f16)a), (cvectorization_ops_raw_vector_f16)otherwise);
+  }
+  const __SVBool_t active = __builtin_sve_svcmpne_n_f16(__builtin_sve_svptrue_pat_b16(31), (cvectorization_ops_sve_f16)rawMask, 0);
+  return (cvectorization_ops_raw_vector_f16)((cvectorization_ops_vector_f16)(cvectorization_ops_sve_f16)__builtin_sve_svsqrt_f16_m((cvectorization_ops_sve_f16)otherwise, active, (cvectorization_ops_sve_f16)a));
+#elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
+  if (cvectorization_ops_sve_constant_f16(a) || __builtin_constant_p(__builtin_reduce_and(rawMask == (rawMask >> 15)))) {
+    return cvectorization_ops_selecting_f16(rawMask, (cvectorization_ops_raw_vector_f16)(cvectorization_ops_vector_f16)cvectorization_ops_square_root_f16((cvectorization_ops_raw_vector_f16)a), (cvectorization_ops_raw_vector_f16)otherwise);
+  }
+  const __SVBool_t active = __builtin_sve_svcmpne_n_f16(__builtin_sve_svptrue_pat_b16(31), (cvectorization_ops_sve_f16)rawMask, 0);
+  return (cvectorization_ops_raw_vector_f16)((cvectorization_ops_vector_f16)(cvectorization_ops_sve_f16)__builtin_sve_svsqrt_f16_m((cvectorization_ops_sve_f16)otherwise, active, (cvectorization_ops_sve_f16)a));
+#else
   return cvectorization_ops_selecting_f16(rawMask, cvectorization_ops_square_root_f16(rawA), rawOtherwise);
+#endif
 }
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_f16 cvectorization_ops_adding_where_f16(cvectorization_ops_raw_mask_f16 rawMask, cvectorization_ops_raw_vector_f16 rawA, cvectorization_ops_raw_vector_f16 rawB) {
   const cvectorization_ops_mask_f16 mask = CVECTORIZATION_OPS_READ_MASK(cvectorization_ops_mask_f16, cvectorization_ops_read_mask_f16, rawMask);

@@ -8,6 +8,75 @@ import Vectorization
 
 extension SIMDFloat16ConstantTests {
     @inline(__always)
+    private func checkSquareRootWhereOtherwiseConstantMask(_ mask: H.Mask) {
+        let mismatches = Mismatches("squareRootWhereOtherwise with mask \(describe(mask))")
+        let otherwiseInputs = Inputs.vectors(H.self, seed: 0x2B36_94E4_6DD8_A346)
+        let aInputs = Inputs.vectors(H.self, seed: 0x2B36_92E4_6DD8_9FE0)
+        for (otherwise, a) in everyPair(otherwiseInputs, aInputs) {
+            mismatches.check(
+                H.squareRoot(a, where: mask, otherwise: otherwise),
+                H(
+                    raw: HighwayReference.squareRootWhereOtherwiseF16(
+                        otherwise.raw,
+                        mask.raw,
+                        a.raw
+                    )
+                ),
+                "otherwise: \(describe(otherwise)), a: \(describe(a))"
+            )
+        }
+        mismatches.record()
+    }
+
+    @Test func squareRootWhereOtherwiseConstantMaskAllFalse() {
+        checkSquareRootWhereOtherwiseConstantMask(H.Mask(H.Mask.SIMDType(repeating: false)))
+    }
+
+    @Test func squareRootWhereOtherwiseConstantMaskAllTrue() {
+        checkSquareRootWhereOtherwiseConstantMask(H.Mask(H.Mask.SIMDType(repeating: true)))
+    }
+
+    @Test func squareRootWhereOtherwiseConstantMaskOnlyFirst() {
+        checkSquareRootWhereOtherwiseConstantMask(
+            {
+                var simd = H.Mask.SIMDType(repeating: false)
+                simd[0] = true
+                return H.Mask(simd)
+            }()
+        )
+    }
+
+    @Test func squareRootWhereOtherwiseConstantMaskOnlyLast() {
+        checkSquareRootWhereOtherwiseConstantMask(
+            {
+                var simd = H.Mask.SIMDType(repeating: false)
+                simd[H.laneCount - 1] = true
+                return H.Mask(simd)
+            }()
+        )
+    }
+
+    @Test func squareRootWhereOtherwiseConstantMaskAllButFirst() {
+        checkSquareRootWhereOtherwiseConstantMask(
+            {
+                var simd = H.Mask.SIMDType(repeating: true)
+                simd[0] = false
+                return H.Mask(simd)
+            }()
+        )
+    }
+
+    @Test func squareRootWhereOtherwiseConstantMaskAllButLast() {
+        checkSquareRootWhereOtherwiseConstantMask(
+            {
+                var simd = H.Mask.SIMDType(repeating: true)
+                simd[H.laneCount - 1] = false
+                return H.Mask(simd)
+            }()
+        )
+    }
+
+    @inline(__always)
     private func checkSquareRootWhereOtherwiseConstantOtherwise(_ value: Lane) {
         let mismatches = Mismatches(
             "squareRootWhereOtherwise with otherwise repeating \(hex(value))"
@@ -154,6 +223,61 @@ extension SIMDFloat16ConstantTests {
     @Test func squareRootWhereOtherwiseConstantSplatGreatest() {
         checkSquareRootWhereOtherwiseConstantOtherwise(.greatestFiniteMagnitude)
         checkSquareRootWhereOtherwiseConstantA(.greatestFiniteMagnitude)
+    }
+
+    @inline(__always)
+    private func checkSquareRootWhereOtherwiseConstantAAlternating(_ even: Lane, _ odd: Lane) {
+        let mismatches = Mismatches(
+            "squareRootWhereOtherwise with a alternating \(hex(even)), \(hex(odd))"
+        )
+        let otherwiseInputs = Inputs.vectors(H.self, seed: 0xE19D_029D_B2A7_8172)
+        let maskInputs = Inputs.masks(H.Mask.self, seed: 0xE19D_039D_B2A7_8325)
+        mismatches.check(
+            H.repeatingBlock(even, odd, even, odd, even, odd, even, odd),
+            H(
+                raw: HighwayReference.repeatingBlockF16(
+                    even.bitPattern,
+                    odd.bitPattern,
+                    even.bitPattern,
+                    odd.bitPattern,
+                    even.bitPattern,
+                    odd.bitPattern,
+                    even.bitPattern,
+                    odd.bitPattern
+                )
+            ),
+            "repeatingBlock"
+        )
+        for (otherwise, mask) in everyPair(otherwiseInputs, maskInputs) {
+            mismatches.check(
+                H.squareRoot(
+                    H.repeatingBlock(even, odd, even, odd, even, odd, even, odd),
+                    where: mask,
+                    otherwise: otherwise
+                ),
+                H(
+                    raw: HighwayReference.squareRootWhereOtherwiseF16(
+                        otherwise.raw,
+                        mask.raw,
+                        H.repeatingBlock(even, odd, even, odd, even, odd, even, odd).raw
+                    )
+                ),
+                "otherwise: \(describe(otherwise)), mask: \(describe(mask))"
+            )
+        }
+        mismatches.record()
+    }
+
+    @Test func squareRootWhereOtherwiseConstantAAlternatingOneAndMinusTwoPointFive() {
+        checkSquareRootWhereOtherwiseConstantAAlternating(1.0, -2.5)
+    }
+
+    @Test func squareRootWhereOtherwiseConstantAAlternatingMinusTwoPointFiveAndHalf() {
+        checkSquareRootWhereOtherwiseConstantAAlternating(-2.5, 0.5)
+    }
+
+    @Test func squareRootWhereOtherwiseConstantAAlternatingHalfAndOne() {
+        checkSquareRootWhereOtherwiseConstantAAlternating(0.5, 1.0)
     }
 
     @inline(__always)
