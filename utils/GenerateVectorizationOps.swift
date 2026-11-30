@@ -2221,6 +2221,20 @@ func sveReinterpretedSplat(_ name: String, from source: Element, to target: Elem
     return sveReinterpreted(sveSplatOperand(view, for: words), from: words, to: target)
 }
 
+func sveReinterpretedSplatBranch(
+    from source: Element,
+    to result: Element,
+    _ finished: (String) -> String
+) -> String? {
+    guard source.bits != result.bits else { return nil }
+    let view = source.isHalfPrecision ? unsignedElement(of: source) : nil
+    return sveSplatBranch("a", nil, for: source, viewedAs: view) { duplicated in
+        finished(
+            sveResult(sveReinterpreted(duplicated, from: view ?? source, to: result), for: result)
+        )
+    }
+}
+
 func sveViewedOperand(_ name: String, from element: Element, as view: Element) -> String {
     guard view.bits != element.bits else { return sveOperand(name, for: view) }
     return sveReinterpretedSplat(name, from: element, to: view)
@@ -2385,13 +2399,16 @@ func sveSplatBranch(
     _ name: String,
     _ immediate: SveImmediate?,
     for element: Element,
+    viewedAs view: Element? = nil,
     _ body: (String) -> String
 ) -> String {
-    """
-    if (\(sveSplatCondition(name, immediate, for: element))) {
-      \(body(sveBuiltin("dup_n", [sveFirstLane(name, for: element)], for: element)))
-    }
-    """
+    let lane = view ?? element
+    let first = view.map { "((\($0.cVector))\(name))" } ?? name
+    return """
+        if (\(sveSplatCondition(name, immediate, for: element))) {
+          \(body(sveBuiltin("dup_n", [sveFirstLane(first, for: lane)], for: lane)))
+        }
+        """
 }
 
 func sveSplatBinary(
@@ -29894,6 +29911,11 @@ let bitCastOps = sourcedOps(accepting: differentElements, includingHalfPrecision
             sve2_128: sourced(source) { source, result in
                 let reinterpreted = sveReinterpretedSplat("a", from: source, to: result)
                 return vectorResult(sveResult(reinterpreted, for: result), for: result)
+            },
+            sveSplat: sourced(source) { source, result in
+                sveReinterpretedSplatBranch(from: source, to: result) {
+                    vectorResult($0, for: result)
+                }
             }
         ),
         portable: sourced(source) { _, result in vectorResult("a", for: result) }
@@ -37993,14 +38015,15 @@ func zeroExtendedQuadwords(kept: Int, register: Int, to result: Shape) -> String
 func sveZeroExtendedRegister(
     from source: Shape,
     to result: Shape,
+    arm: Bool,
     for element: Element
 ) -> String? {
     let kept = element.bytes(of: source)
     guard element.bytes(of: result) > 2 * kept else { return nil }
     let bytes = unsignedElement(bits: 8)
     let (from, to) = (
-        registerBytes(of: source, for: element, arm: true),
-        registerBytes(of: result, for: element, arm: true)
+        registerBytes(of: source, for: element, arm: arm),
+        registerBytes(of: result, for: element, arm: arm)
     )
     let padding = Array(repeating: -1, count: element.width - from)
     let widened =
@@ -38082,10 +38105,14 @@ func resizeHelperTargets(
         neon: { body($0, zeroing: true, arm: true) },
         sve2_128: { element in
             zeroExtending
-                ? sveZeroExtendedRegister(from: source, to: result, for: element)
+                ? sveZeroExtendedRegister(from: source, to: result, arm: true, for: element)
                 : sveGrowth(arm: true)(element)
         },
-        sve: sveGrowth(arm: false, zeroing: result != .full),
+        sve: { element in
+            zeroExtending
+                ? sveZeroExtendedRegister(from: source, to: result, arm: false, for: element)
+                : sveGrowth(arm: false, zeroing: result != .full)(element)
+        },
         avx3: leavingRegister,
         avx2: leavingRegister,
         sse4: leavingRegister,
@@ -38194,6 +38221,19 @@ func resizeOp(
                 }
                 let register = "(\(registerType(of: .full)))\(sveResult(splat, for: source))"
                 return resultOf("\(resized)(\(register))", for: result)
+            },
+            sveSplat: sourced(source) { source, result in
+                guard sourceShape == .full, resultShape == .full || resultShape == .half else {
+                    return nil
+                }
+                return sveReinterpretedSplatBranch(from: source, to: result) { reinterpreted in
+                    resultShape == .full
+                        ? resultOf(reinterpreted, for: result)
+                        : resultOf(
+                            "\(resized)((\(registerType(of: sourceShape)))\(reinterpreted))",
+                            for: result
+                        )
+                }
             },
             avx3: grown,
             avx2: grown

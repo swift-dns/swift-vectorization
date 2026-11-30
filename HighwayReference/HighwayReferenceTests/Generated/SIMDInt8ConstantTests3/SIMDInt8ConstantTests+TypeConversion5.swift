@@ -7,216 +7,20 @@ import Vectorization
 
 extension SIMDInt8ConstantTests {
     @inline(__always)
-    private func checkQuarterVectorZeroExtendingResizingFromFloatConstantA(_ value: Float) {
+    private func checkVectorZeroExtendingResizingFromUInt32ConstantA(_ value: UInt32) {
         let mismatches = Mismatches(
-            "quarterVectorZeroExtendingResizingFromFloat with a repeating \(hex(value))"
+            "vectorZeroExtendingResizingFromUInt32 with a repeating \(hex(value))"
         )
         mismatches.check(
-            SIMD<Float>.repeating(value),
-            SIMD<Float>(raw: HighwayReference.repeatingF32(value)),
+            SIMD<UInt32>.repeating(value),
+            SIMD<UInt32>(raw: HighwayReference.repeatingU32(value)),
             "repeating"
         )
         mismatches.check(
-            H.quarterVector(zeroExtendingResizing: SIMD<Float>.repeating(value)),
-            H.QuarterVector(
-                raw: HighwayReference.quarterVectorZeroExtendingResizingF32ToI8(
-                    SIMD<Float>.repeating(value).raw
-                )
-            ),
-            ""
-        )
-        mismatches.record()
-    }
-
-    @Test func quarterVectorZeroExtendingResizingFromFloatConstantSplatZero() {
-        checkQuarterVectorZeroExtendingResizingFromFloatConstantA(0.0)
-    }
-
-    @Test func quarterVectorZeroExtendingResizingFromFloatConstantSplatNegativeZero() {
-        checkQuarterVectorZeroExtendingResizingFromFloatConstantA(-0.0)
-    }
-
-    @Test func quarterVectorZeroExtendingResizingFromFloatConstantSplatOne() {
-        checkQuarterVectorZeroExtendingResizingFromFloatConstantA(1.0)
-    }
-
-    @Test func quarterVectorZeroExtendingResizingFromFloatConstantSplatMinusOne() {
-        checkQuarterVectorZeroExtendingResizingFromFloatConstantA(-1.0)
-    }
-
-    @Test func quarterVectorZeroExtendingResizingFromFloatConstantSplatTwo() {
-        checkQuarterVectorZeroExtendingResizingFromFloatConstantA(2.0)
-    }
-
-    @Test func quarterVectorZeroExtendingResizingFromFloatConstantSplatHalf() {
-        checkQuarterVectorZeroExtendingResizingFromFloatConstantA(0.5)
-    }
-
-    @Test func quarterVectorZeroExtendingResizingFromFloatConstantSplatFour() {
-        checkQuarterVectorZeroExtendingResizingFromFloatConstantA(4.0)
-    }
-
-    @Test func quarterVectorZeroExtendingResizingFromFloatConstantSplatQuarter() {
-        checkQuarterVectorZeroExtendingResizingFromFloatConstantA(0.25)
-    }
-
-    @Test func quarterVectorZeroExtendingResizingFromFloatConstantSplatOnePointFive() {
-        checkQuarterVectorZeroExtendingResizingFromFloatConstantA(1.5)
-    }
-
-    @Test func quarterVectorZeroExtendingResizingFromFloatConstantSplatMinusTwoPointFive() {
-        checkQuarterVectorZeroExtendingResizingFromFloatConstantA(-2.5)
-    }
-
-    @Test func quarterVectorZeroExtendingResizingFromFloatConstantSplatInfinity() {
-        checkQuarterVectorZeroExtendingResizingFromFloatConstantA(.infinity)
-    }
-
-    @Test func quarterVectorZeroExtendingResizingFromFloatConstantSplatMinusInfinity() {
-        checkQuarterVectorZeroExtendingResizingFromFloatConstantA(-.infinity)
-    }
-
-    @Test func quarterVectorZeroExtendingResizingFromFloatConstantSplatNaN() {
-        checkQuarterVectorZeroExtendingResizingFromFloatConstantA(.nan)
-    }
-
-    @Test func quarterVectorZeroExtendingResizingFromFloatConstantSplatMinusNaN() {
-        checkQuarterVectorZeroExtendingResizingFromFloatConstantA(-.nan)
-    }
-
-    @Test func quarterVectorZeroExtendingResizingFromFloatConstantSplatPayloadNaN() {
-        checkQuarterVectorZeroExtendingResizingFromFloatConstantA(Float(nan: 1, signaling: false))
-    }
-
-    @Test func quarterVectorZeroExtendingResizingFromFloatConstantSplatSignalingNaN() {
-        checkQuarterVectorZeroExtendingResizingFromFloatConstantA(.signalingNaN)
-    }
-
-    @Test func quarterVectorZeroExtendingResizingFromFloatConstantSplatMinusSignalingNaN() {
-        checkQuarterVectorZeroExtendingResizingFromFloatConstantA(-.signalingNaN)
-    }
-
-    @Test func quarterVectorZeroExtendingResizingFromFloatConstantSplatLeastNonzero() {
-        checkQuarterVectorZeroExtendingResizingFromFloatConstantA(.leastNonzeroMagnitude)
-    }
-
-    @Test func quarterVectorZeroExtendingResizingFromFloatConstantSplatGreatest() {
-        checkQuarterVectorZeroExtendingResizingFromFloatConstantA(.greatestFiniteMagnitude)
-    }
-
-    @inline(__always)
-    private func checkEighthVectorZeroExtendingResizingFromFloatConstantA(_ value: Float) {
-        let mismatches = Mismatches(
-            "eighthVectorZeroExtendingResizingFromFloat with a repeating \(hex(value))"
-        )
-        mismatches.check(
-            SIMD<Float>.repeating(value),
-            SIMD<Float>(raw: HighwayReference.repeatingF32(value)),
-            "repeating"
-        )
-        mismatches.check(
-            H.eighthVector(zeroExtendingResizing: SIMD<Float>.repeating(value)),
-            H.EighthVector(
-                raw: HighwayReference.eighthVectorZeroExtendingResizingF32ToI8(
-                    SIMD<Float>.repeating(value).raw
-                )
-            ),
-            ""
-        )
-        mismatches.record()
-    }
-
-    @Test func eighthVectorZeroExtendingResizingFromFloatConstantSplatZero() {
-        checkEighthVectorZeroExtendingResizingFromFloatConstantA(0.0)
-    }
-
-    @Test func eighthVectorZeroExtendingResizingFromFloatConstantSplatNegativeZero() {
-        checkEighthVectorZeroExtendingResizingFromFloatConstantA(-0.0)
-    }
-
-    @Test func eighthVectorZeroExtendingResizingFromFloatConstantSplatOne() {
-        checkEighthVectorZeroExtendingResizingFromFloatConstantA(1.0)
-    }
-
-    @Test func eighthVectorZeroExtendingResizingFromFloatConstantSplatMinusOne() {
-        checkEighthVectorZeroExtendingResizingFromFloatConstantA(-1.0)
-    }
-
-    @Test func eighthVectorZeroExtendingResizingFromFloatConstantSplatTwo() {
-        checkEighthVectorZeroExtendingResizingFromFloatConstantA(2.0)
-    }
-
-    @Test func eighthVectorZeroExtendingResizingFromFloatConstantSplatHalf() {
-        checkEighthVectorZeroExtendingResizingFromFloatConstantA(0.5)
-    }
-
-    @Test func eighthVectorZeroExtendingResizingFromFloatConstantSplatFour() {
-        checkEighthVectorZeroExtendingResizingFromFloatConstantA(4.0)
-    }
-
-    @Test func eighthVectorZeroExtendingResizingFromFloatConstantSplatQuarter() {
-        checkEighthVectorZeroExtendingResizingFromFloatConstantA(0.25)
-    }
-
-    @Test func eighthVectorZeroExtendingResizingFromFloatConstantSplatOnePointFive() {
-        checkEighthVectorZeroExtendingResizingFromFloatConstantA(1.5)
-    }
-
-    @Test func eighthVectorZeroExtendingResizingFromFloatConstantSplatMinusTwoPointFive() {
-        checkEighthVectorZeroExtendingResizingFromFloatConstantA(-2.5)
-    }
-
-    @Test func eighthVectorZeroExtendingResizingFromFloatConstantSplatInfinity() {
-        checkEighthVectorZeroExtendingResizingFromFloatConstantA(.infinity)
-    }
-
-    @Test func eighthVectorZeroExtendingResizingFromFloatConstantSplatMinusInfinity() {
-        checkEighthVectorZeroExtendingResizingFromFloatConstantA(-.infinity)
-    }
-
-    @Test func eighthVectorZeroExtendingResizingFromFloatConstantSplatNaN() {
-        checkEighthVectorZeroExtendingResizingFromFloatConstantA(.nan)
-    }
-
-    @Test func eighthVectorZeroExtendingResizingFromFloatConstantSplatMinusNaN() {
-        checkEighthVectorZeroExtendingResizingFromFloatConstantA(-.nan)
-    }
-
-    @Test func eighthVectorZeroExtendingResizingFromFloatConstantSplatPayloadNaN() {
-        checkEighthVectorZeroExtendingResizingFromFloatConstantA(Float(nan: 1, signaling: false))
-    }
-
-    @Test func eighthVectorZeroExtendingResizingFromFloatConstantSplatSignalingNaN() {
-        checkEighthVectorZeroExtendingResizingFromFloatConstantA(.signalingNaN)
-    }
-
-    @Test func eighthVectorZeroExtendingResizingFromFloatConstantSplatMinusSignalingNaN() {
-        checkEighthVectorZeroExtendingResizingFromFloatConstantA(-.signalingNaN)
-    }
-
-    @Test func eighthVectorZeroExtendingResizingFromFloatConstantSplatLeastNonzero() {
-        checkEighthVectorZeroExtendingResizingFromFloatConstantA(.leastNonzeroMagnitude)
-    }
-
-    @Test func eighthVectorZeroExtendingResizingFromFloatConstantSplatGreatest() {
-        checkEighthVectorZeroExtendingResizingFromFloatConstantA(.greatestFiniteMagnitude)
-    }
-
-    @inline(__always)
-    private func checkVectorZeroExtendingResizingFromDoubleConstantA(_ value: Double) {
-        let mismatches = Mismatches(
-            "vectorZeroExtendingResizingFromDouble with a repeating \(hex(value))"
-        )
-        mismatches.check(
-            SIMD<Double>.repeating(value),
-            SIMD<Double>(raw: HighwayReference.repeatingF64(value)),
-            "repeating"
-        )
-        mismatches.check(
-            H.vector(zeroExtendingResizing: SIMD<Double>.repeating(value)),
+            H.vector(zeroExtendingResizing: SIMD<UInt32>.repeating(value)),
             H(
-                raw: HighwayReference.vectorZeroExtendingResizingF64ToI8(
-                    SIMD<Double>.repeating(value).raw
+                raw: HighwayReference.vectorZeroExtendingResizingU32ToI8(
+                    SIMD<UInt32>.repeating(value).raw
                 )
             ),
             ""
@@ -224,97 +28,73 @@ extension SIMDInt8ConstantTests {
         mismatches.record()
     }
 
-    @Test func vectorZeroExtendingResizingFromDoubleConstantSplatZero() {
-        checkVectorZeroExtendingResizingFromDoubleConstantA(0.0)
+    @Test func vectorZeroExtendingResizingFromUInt32ConstantSplat0() {
+        checkVectorZeroExtendingResizingFromUInt32ConstantA(0)
     }
 
-    @Test func vectorZeroExtendingResizingFromDoubleConstantSplatNegativeZero() {
-        checkVectorZeroExtendingResizingFromDoubleConstantA(-0.0)
+    @Test func vectorZeroExtendingResizingFromUInt32ConstantSplat1() {
+        checkVectorZeroExtendingResizingFromUInt32ConstantA(1)
     }
 
-    @Test func vectorZeroExtendingResizingFromDoubleConstantSplatOne() {
-        checkVectorZeroExtendingResizingFromDoubleConstantA(1.0)
+    @Test func vectorZeroExtendingResizingFromUInt32ConstantSplat15() {
+        checkVectorZeroExtendingResizingFromUInt32ConstantA(15)
     }
 
-    @Test func vectorZeroExtendingResizingFromDoubleConstantSplatMinusOne() {
-        checkVectorZeroExtendingResizingFromDoubleConstantA(-1.0)
+    @Test func vectorZeroExtendingResizingFromUInt32ConstantSplat16() {
+        checkVectorZeroExtendingResizingFromUInt32ConstantA(16)
     }
 
-    @Test func vectorZeroExtendingResizingFromDoubleConstantSplatTwo() {
-        checkVectorZeroExtendingResizingFromDoubleConstantA(2.0)
+    @Test func vectorZeroExtendingResizingFromUInt32ConstantSplat26() {
+        checkVectorZeroExtendingResizingFromUInt32ConstantA(26)
     }
 
-    @Test func vectorZeroExtendingResizingFromDoubleConstantSplatHalf() {
-        checkVectorZeroExtendingResizingFromDoubleConstantA(0.5)
+    @Test func vectorZeroExtendingResizingFromUInt32ConstantSplat127() {
+        checkVectorZeroExtendingResizingFromUInt32ConstantA(127)
     }
 
-    @Test func vectorZeroExtendingResizingFromDoubleConstantSplatFour() {
-        checkVectorZeroExtendingResizingFromDoubleConstantA(4.0)
+    @Test func vectorZeroExtendingResizingFromUInt32ConstantSplat128() {
+        checkVectorZeroExtendingResizingFromUInt32ConstantA(128)
     }
 
-    @Test func vectorZeroExtendingResizingFromDoubleConstantSplatQuarter() {
-        checkVectorZeroExtendingResizingFromDoubleConstantA(0.25)
+    @Test func vectorZeroExtendingResizingFromUInt32ConstantSplat255() {
+        checkVectorZeroExtendingResizingFromUInt32ConstantA(255)
     }
 
-    @Test func vectorZeroExtendingResizingFromDoubleConstantSplatOnePointFive() {
-        checkVectorZeroExtendingResizingFromDoubleConstantA(1.5)
+    @Test func vectorZeroExtendingResizingFromUInt32ConstantSplat256() {
+        checkVectorZeroExtendingResizingFromUInt32ConstantA(256)
     }
 
-    @Test func vectorZeroExtendingResizingFromDoubleConstantSplatMinusTwoPointFive() {
-        checkVectorZeroExtendingResizingFromDoubleConstantA(-2.5)
+    @Test func vectorZeroExtendingResizingFromUInt32ConstantSplat257() {
+        checkVectorZeroExtendingResizingFromUInt32ConstantA(257)
     }
 
-    @Test func vectorZeroExtendingResizingFromDoubleConstantSplatInfinity() {
-        checkVectorZeroExtendingResizingFromDoubleConstantA(.infinity)
+    @Test func vectorZeroExtendingResizingFromUInt32ConstantSplat65280() {
+        checkVectorZeroExtendingResizingFromUInt32ConstantA(65280)
     }
 
-    @Test func vectorZeroExtendingResizingFromDoubleConstantSplatMinusInfinity() {
-        checkVectorZeroExtendingResizingFromDoubleConstantA(-.infinity)
+    @Test func vectorZeroExtendingResizingFromUInt32ConstantSplat65281() {
+        checkVectorZeroExtendingResizingFromUInt32ConstantA(65281)
     }
 
-    @Test func vectorZeroExtendingResizingFromDoubleConstantSplatNaN() {
-        checkVectorZeroExtendingResizingFromDoubleConstantA(.nan)
-    }
-
-    @Test func vectorZeroExtendingResizingFromDoubleConstantSplatMinusNaN() {
-        checkVectorZeroExtendingResizingFromDoubleConstantA(-.nan)
-    }
-
-    @Test func vectorZeroExtendingResizingFromDoubleConstantSplatPayloadNaN() {
-        checkVectorZeroExtendingResizingFromDoubleConstantA(Double(nan: 1, signaling: false))
-    }
-
-    @Test func vectorZeroExtendingResizingFromDoubleConstantSplatSignalingNaN() {
-        checkVectorZeroExtendingResizingFromDoubleConstantA(.signalingNaN)
-    }
-
-    @Test func vectorZeroExtendingResizingFromDoubleConstantSplatMinusSignalingNaN() {
-        checkVectorZeroExtendingResizingFromDoubleConstantA(-.signalingNaN)
-    }
-
-    @Test func vectorZeroExtendingResizingFromDoubleConstantSplatLeastNonzero() {
-        checkVectorZeroExtendingResizingFromDoubleConstantA(.leastNonzeroMagnitude)
-    }
-
-    @Test func vectorZeroExtendingResizingFromDoubleConstantSplatGreatest() {
-        checkVectorZeroExtendingResizingFromDoubleConstantA(.greatestFiniteMagnitude)
+    @Test func vectorZeroExtendingResizingFromUInt32ConstantSplatMax() {
+        checkVectorZeroExtendingResizingFromUInt32ConstantA(UInt32.max)
     }
 
     @inline(__always)
-    private func checkHalfVectorZeroExtendingResizingFromDoubleConstantA(_ value: Double) {
+    private func checkHalfVectorZeroExtendingResizingFromUInt32ConstantA(_ value: UInt32) {
         let mismatches = Mismatches(
-            "halfVectorZeroExtendingResizingFromDouble with a repeating \(hex(value))"
+            "halfVectorZeroExtendingResizingFromUInt32 with a repeating \(hex(value))"
         )
         mismatches.check(
-            SIMD<Double>.repeating(value),
-            SIMD<Double>(raw: HighwayReference.repeatingF64(value)),
+            SIMD<UInt32>.repeating(value),
+            SIMD<UInt32>(raw: HighwayReference.repeatingU32(value)),
             "repeating"
         )
         mismatches.check(
-            H.halfVector(zeroExtendingResizing: SIMD<Double>.repeating(value)),
+            H.halfVector(zeroExtendingResizing: SIMD<UInt32>.repeating(value)),
             H.HalfVector(
-                raw: HighwayReference.halfVectorZeroExtendingResizingF64ToI8(
-                    SIMD<Double>.repeating(value).raw
+                raw: HighwayReference.halfVectorZeroExtendingResizingU32ToI8(
+                    SIMD<UInt32>.repeating(value).raw
                 )
             ),
             ""
@@ -322,831 +102,1021 @@ extension SIMDInt8ConstantTests {
         mismatches.record()
     }
 
-    @Test func halfVectorZeroExtendingResizingFromDoubleConstantSplatZero() {
-        checkHalfVectorZeroExtendingResizingFromDoubleConstantA(0.0)
+    @Test func halfVectorZeroExtendingResizingFromUInt32ConstantSplat0() {
+        checkHalfVectorZeroExtendingResizingFromUInt32ConstantA(0)
     }
 
-    @Test func halfVectorZeroExtendingResizingFromDoubleConstantSplatNegativeZero() {
-        checkHalfVectorZeroExtendingResizingFromDoubleConstantA(-0.0)
+    @Test func halfVectorZeroExtendingResizingFromUInt32ConstantSplat1() {
+        checkHalfVectorZeroExtendingResizingFromUInt32ConstantA(1)
     }
 
-    @Test func halfVectorZeroExtendingResizingFromDoubleConstantSplatOne() {
-        checkHalfVectorZeroExtendingResizingFromDoubleConstantA(1.0)
+    @Test func halfVectorZeroExtendingResizingFromUInt32ConstantSplat15() {
+        checkHalfVectorZeroExtendingResizingFromUInt32ConstantA(15)
     }
 
-    @Test func halfVectorZeroExtendingResizingFromDoubleConstantSplatMinusOne() {
-        checkHalfVectorZeroExtendingResizingFromDoubleConstantA(-1.0)
+    @Test func halfVectorZeroExtendingResizingFromUInt32ConstantSplat16() {
+        checkHalfVectorZeroExtendingResizingFromUInt32ConstantA(16)
     }
 
-    @Test func halfVectorZeroExtendingResizingFromDoubleConstantSplatTwo() {
-        checkHalfVectorZeroExtendingResizingFromDoubleConstantA(2.0)
+    @Test func halfVectorZeroExtendingResizingFromUInt32ConstantSplat26() {
+        checkHalfVectorZeroExtendingResizingFromUInt32ConstantA(26)
     }
 
-    @Test func halfVectorZeroExtendingResizingFromDoubleConstantSplatHalf() {
-        checkHalfVectorZeroExtendingResizingFromDoubleConstantA(0.5)
+    @Test func halfVectorZeroExtendingResizingFromUInt32ConstantSplat127() {
+        checkHalfVectorZeroExtendingResizingFromUInt32ConstantA(127)
     }
 
-    @Test func halfVectorZeroExtendingResizingFromDoubleConstantSplatFour() {
-        checkHalfVectorZeroExtendingResizingFromDoubleConstantA(4.0)
+    @Test func halfVectorZeroExtendingResizingFromUInt32ConstantSplat128() {
+        checkHalfVectorZeroExtendingResizingFromUInt32ConstantA(128)
     }
 
-    @Test func halfVectorZeroExtendingResizingFromDoubleConstantSplatQuarter() {
-        checkHalfVectorZeroExtendingResizingFromDoubleConstantA(0.25)
+    @Test func halfVectorZeroExtendingResizingFromUInt32ConstantSplat255() {
+        checkHalfVectorZeroExtendingResizingFromUInt32ConstantA(255)
     }
 
-    @Test func halfVectorZeroExtendingResizingFromDoubleConstantSplatOnePointFive() {
-        checkHalfVectorZeroExtendingResizingFromDoubleConstantA(1.5)
+    @Test func halfVectorZeroExtendingResizingFromUInt32ConstantSplat256() {
+        checkHalfVectorZeroExtendingResizingFromUInt32ConstantA(256)
     }
 
-    @Test func halfVectorZeroExtendingResizingFromDoubleConstantSplatMinusTwoPointFive() {
-        checkHalfVectorZeroExtendingResizingFromDoubleConstantA(-2.5)
+    @Test func halfVectorZeroExtendingResizingFromUInt32ConstantSplat257() {
+        checkHalfVectorZeroExtendingResizingFromUInt32ConstantA(257)
     }
 
-    @Test func halfVectorZeroExtendingResizingFromDoubleConstantSplatInfinity() {
-        checkHalfVectorZeroExtendingResizingFromDoubleConstantA(.infinity)
+    @Test func halfVectorZeroExtendingResizingFromUInt32ConstantSplat65280() {
+        checkHalfVectorZeroExtendingResizingFromUInt32ConstantA(65280)
     }
 
-    @Test func halfVectorZeroExtendingResizingFromDoubleConstantSplatMinusInfinity() {
-        checkHalfVectorZeroExtendingResizingFromDoubleConstantA(-.infinity)
+    @Test func halfVectorZeroExtendingResizingFromUInt32ConstantSplat65281() {
+        checkHalfVectorZeroExtendingResizingFromUInt32ConstantA(65281)
     }
 
-    @Test func halfVectorZeroExtendingResizingFromDoubleConstantSplatNaN() {
-        checkHalfVectorZeroExtendingResizingFromDoubleConstantA(.nan)
-    }
-
-    @Test func halfVectorZeroExtendingResizingFromDoubleConstantSplatMinusNaN() {
-        checkHalfVectorZeroExtendingResizingFromDoubleConstantA(-.nan)
-    }
-
-    @Test func halfVectorZeroExtendingResizingFromDoubleConstantSplatPayloadNaN() {
-        checkHalfVectorZeroExtendingResizingFromDoubleConstantA(Double(nan: 1, signaling: false))
-    }
-
-    @Test func halfVectorZeroExtendingResizingFromDoubleConstantSplatSignalingNaN() {
-        checkHalfVectorZeroExtendingResizingFromDoubleConstantA(.signalingNaN)
-    }
-
-    @Test func halfVectorZeroExtendingResizingFromDoubleConstantSplatMinusSignalingNaN() {
-        checkHalfVectorZeroExtendingResizingFromDoubleConstantA(-.signalingNaN)
-    }
-
-    @Test func halfVectorZeroExtendingResizingFromDoubleConstantSplatLeastNonzero() {
-        checkHalfVectorZeroExtendingResizingFromDoubleConstantA(.leastNonzeroMagnitude)
-    }
-
-    @Test func halfVectorZeroExtendingResizingFromDoubleConstantSplatGreatest() {
-        checkHalfVectorZeroExtendingResizingFromDoubleConstantA(.greatestFiniteMagnitude)
+    @Test func halfVectorZeroExtendingResizingFromUInt32ConstantSplatMax() {
+        checkHalfVectorZeroExtendingResizingFromUInt32ConstantA(UInt32.max)
     }
 
     @inline(__always)
-    private func checkQuarterVectorZeroExtendingResizingFromDoubleConstantA(_ value: Double) {
+    private func checkVectorZeroExtendingResizingFromUInt64ConstantA(_ value: UInt64) {
         let mismatches = Mismatches(
-            "quarterVectorZeroExtendingResizingFromDouble with a repeating \(hex(value))"
+            "vectorZeroExtendingResizingFromUInt64 with a repeating \(hex(value))"
         )
         mismatches.check(
-            SIMD<Double>.repeating(value),
-            SIMD<Double>(raw: HighwayReference.repeatingF64(value)),
+            SIMD<UInt64>.repeating(value),
+            SIMD<UInt64>(raw: HighwayReference.repeatingU64(value)),
             "repeating"
         )
         mismatches.check(
-            H.quarterVector(zeroExtendingResizing: SIMD<Double>.repeating(value)),
-            H.QuarterVector(
-                raw: HighwayReference.quarterVectorZeroExtendingResizingF64ToI8(
-                    SIMD<Double>.repeating(value).raw
-                )
-            ),
-            ""
-        )
-        mismatches.record()
-    }
-
-    @Test func quarterVectorZeroExtendingResizingFromDoubleConstantSplatZero() {
-        checkQuarterVectorZeroExtendingResizingFromDoubleConstantA(0.0)
-    }
-
-    @Test func quarterVectorZeroExtendingResizingFromDoubleConstantSplatNegativeZero() {
-        checkQuarterVectorZeroExtendingResizingFromDoubleConstantA(-0.0)
-    }
-
-    @Test func quarterVectorZeroExtendingResizingFromDoubleConstantSplatOne() {
-        checkQuarterVectorZeroExtendingResizingFromDoubleConstantA(1.0)
-    }
-
-    @Test func quarterVectorZeroExtendingResizingFromDoubleConstantSplatMinusOne() {
-        checkQuarterVectorZeroExtendingResizingFromDoubleConstantA(-1.0)
-    }
-
-    @Test func quarterVectorZeroExtendingResizingFromDoubleConstantSplatTwo() {
-        checkQuarterVectorZeroExtendingResizingFromDoubleConstantA(2.0)
-    }
-
-    @Test func quarterVectorZeroExtendingResizingFromDoubleConstantSplatHalf() {
-        checkQuarterVectorZeroExtendingResizingFromDoubleConstantA(0.5)
-    }
-
-    @Test func quarterVectorZeroExtendingResizingFromDoubleConstantSplatFour() {
-        checkQuarterVectorZeroExtendingResizingFromDoubleConstantA(4.0)
-    }
-
-    @Test func quarterVectorZeroExtendingResizingFromDoubleConstantSplatQuarter() {
-        checkQuarterVectorZeroExtendingResizingFromDoubleConstantA(0.25)
-    }
-
-    @Test func quarterVectorZeroExtendingResizingFromDoubleConstantSplatOnePointFive() {
-        checkQuarterVectorZeroExtendingResizingFromDoubleConstantA(1.5)
-    }
-
-    @Test func quarterVectorZeroExtendingResizingFromDoubleConstantSplatMinusTwoPointFive() {
-        checkQuarterVectorZeroExtendingResizingFromDoubleConstantA(-2.5)
-    }
-
-    @Test func quarterVectorZeroExtendingResizingFromDoubleConstantSplatInfinity() {
-        checkQuarterVectorZeroExtendingResizingFromDoubleConstantA(.infinity)
-    }
-
-    @Test func quarterVectorZeroExtendingResizingFromDoubleConstantSplatMinusInfinity() {
-        checkQuarterVectorZeroExtendingResizingFromDoubleConstantA(-.infinity)
-    }
-
-    @Test func quarterVectorZeroExtendingResizingFromDoubleConstantSplatNaN() {
-        checkQuarterVectorZeroExtendingResizingFromDoubleConstantA(.nan)
-    }
-
-    @Test func quarterVectorZeroExtendingResizingFromDoubleConstantSplatMinusNaN() {
-        checkQuarterVectorZeroExtendingResizingFromDoubleConstantA(-.nan)
-    }
-
-    @Test func quarterVectorZeroExtendingResizingFromDoubleConstantSplatPayloadNaN() {
-        checkQuarterVectorZeroExtendingResizingFromDoubleConstantA(Double(nan: 1, signaling: false))
-    }
-
-    @Test func quarterVectorZeroExtendingResizingFromDoubleConstantSplatSignalingNaN() {
-        checkQuarterVectorZeroExtendingResizingFromDoubleConstantA(.signalingNaN)
-    }
-
-    @Test func quarterVectorZeroExtendingResizingFromDoubleConstantSplatMinusSignalingNaN() {
-        checkQuarterVectorZeroExtendingResizingFromDoubleConstantA(-.signalingNaN)
-    }
-
-    @Test func quarterVectorZeroExtendingResizingFromDoubleConstantSplatLeastNonzero() {
-        checkQuarterVectorZeroExtendingResizingFromDoubleConstantA(.leastNonzeroMagnitude)
-    }
-
-    @Test func quarterVectorZeroExtendingResizingFromDoubleConstantSplatGreatest() {
-        checkQuarterVectorZeroExtendingResizingFromDoubleConstantA(.greatestFiniteMagnitude)
-    }
-
-    @inline(__always)
-    private func checkEighthVectorZeroExtendingResizingFromDoubleConstantA(_ value: Double) {
-        let mismatches = Mismatches(
-            "eighthVectorZeroExtendingResizingFromDouble with a repeating \(hex(value))"
-        )
-        mismatches.check(
-            SIMD<Double>.repeating(value),
-            SIMD<Double>(raw: HighwayReference.repeatingF64(value)),
-            "repeating"
-        )
-        mismatches.check(
-            H.eighthVector(zeroExtendingResizing: SIMD<Double>.repeating(value)),
-            H.EighthVector(
-                raw: HighwayReference.eighthVectorZeroExtendingResizingF64ToI8(
-                    SIMD<Double>.repeating(value).raw
-                )
-            ),
-            ""
-        )
-        mismatches.record()
-    }
-
-    @Test func eighthVectorZeroExtendingResizingFromDoubleConstantSplatZero() {
-        checkEighthVectorZeroExtendingResizingFromDoubleConstantA(0.0)
-    }
-
-    @Test func eighthVectorZeroExtendingResizingFromDoubleConstantSplatNegativeZero() {
-        checkEighthVectorZeroExtendingResizingFromDoubleConstantA(-0.0)
-    }
-
-    @Test func eighthVectorZeroExtendingResizingFromDoubleConstantSplatOne() {
-        checkEighthVectorZeroExtendingResizingFromDoubleConstantA(1.0)
-    }
-
-    @Test func eighthVectorZeroExtendingResizingFromDoubleConstantSplatMinusOne() {
-        checkEighthVectorZeroExtendingResizingFromDoubleConstantA(-1.0)
-    }
-
-    @Test func eighthVectorZeroExtendingResizingFromDoubleConstantSplatTwo() {
-        checkEighthVectorZeroExtendingResizingFromDoubleConstantA(2.0)
-    }
-
-    @Test func eighthVectorZeroExtendingResizingFromDoubleConstantSplatHalf() {
-        checkEighthVectorZeroExtendingResizingFromDoubleConstantA(0.5)
-    }
-
-    @Test func eighthVectorZeroExtendingResizingFromDoubleConstantSplatFour() {
-        checkEighthVectorZeroExtendingResizingFromDoubleConstantA(4.0)
-    }
-
-    @Test func eighthVectorZeroExtendingResizingFromDoubleConstantSplatQuarter() {
-        checkEighthVectorZeroExtendingResizingFromDoubleConstantA(0.25)
-    }
-
-    @Test func eighthVectorZeroExtendingResizingFromDoubleConstantSplatOnePointFive() {
-        checkEighthVectorZeroExtendingResizingFromDoubleConstantA(1.5)
-    }
-
-    @Test func eighthVectorZeroExtendingResizingFromDoubleConstantSplatMinusTwoPointFive() {
-        checkEighthVectorZeroExtendingResizingFromDoubleConstantA(-2.5)
-    }
-
-    @Test func eighthVectorZeroExtendingResizingFromDoubleConstantSplatInfinity() {
-        checkEighthVectorZeroExtendingResizingFromDoubleConstantA(.infinity)
-    }
-
-    @Test func eighthVectorZeroExtendingResizingFromDoubleConstantSplatMinusInfinity() {
-        checkEighthVectorZeroExtendingResizingFromDoubleConstantA(-.infinity)
-    }
-
-    @Test func eighthVectorZeroExtendingResizingFromDoubleConstantSplatNaN() {
-        checkEighthVectorZeroExtendingResizingFromDoubleConstantA(.nan)
-    }
-
-    @Test func eighthVectorZeroExtendingResizingFromDoubleConstantSplatMinusNaN() {
-        checkEighthVectorZeroExtendingResizingFromDoubleConstantA(-.nan)
-    }
-
-    @Test func eighthVectorZeroExtendingResizingFromDoubleConstantSplatPayloadNaN() {
-        checkEighthVectorZeroExtendingResizingFromDoubleConstantA(Double(nan: 1, signaling: false))
-    }
-
-    @Test func eighthVectorZeroExtendingResizingFromDoubleConstantSplatSignalingNaN() {
-        checkEighthVectorZeroExtendingResizingFromDoubleConstantA(.signalingNaN)
-    }
-
-    @Test func eighthVectorZeroExtendingResizingFromDoubleConstantSplatMinusSignalingNaN() {
-        checkEighthVectorZeroExtendingResizingFromDoubleConstantA(-.signalingNaN)
-    }
-
-    @Test func eighthVectorZeroExtendingResizingFromDoubleConstantSplatLeastNonzero() {
-        checkEighthVectorZeroExtendingResizingFromDoubleConstantA(.leastNonzeroMagnitude)
-    }
-
-    @Test func eighthVectorZeroExtendingResizingFromDoubleConstantSplatGreatest() {
-        checkEighthVectorZeroExtendingResizingFromDoubleConstantA(.greatestFiniteMagnitude)
-    }
-
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
-    @inline(__always)
-    private func checkVectorZeroExtendingResizingFromFloat16ConstantA(_ value: Float16) {
-        let mismatches = Mismatches(
-            "vectorZeroExtendingResizingFromFloat16 with a repeating \(hex(value))"
-        )
-        mismatches.check(
-            SIMD<Float16>.repeating(value),
-            SIMD<Float16>(raw: HighwayReference.repeatingF16(value.bitPattern)),
-            "repeating"
-        )
-        mismatches.check(
-            H.vector(zeroExtendingResizing: SIMD<Float16>.repeating(value)),
+            H.vector(zeroExtendingResizing: SIMD<UInt64>.repeating(value)),
             H(
-                raw: HighwayReference.vectorZeroExtendingResizingF16ToI8(
-                    SIMD<Float16>.repeating(value).raw
+                raw: HighwayReference.vectorZeroExtendingResizingU64ToI8(
+                    SIMD<UInt64>.repeating(value).raw
                 )
             ),
             ""
         )
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
-    @Test func vectorZeroExtendingResizingFromFloat16ConstantSplatZero() {
-        checkVectorZeroExtendingResizingFromFloat16ConstantA(0.0)
+    @Test func vectorZeroExtendingResizingFromUInt64ConstantSplat0() {
+        checkVectorZeroExtendingResizingFromUInt64ConstantA(0)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
-    @Test func vectorZeroExtendingResizingFromFloat16ConstantSplatNegativeZero() {
-        checkVectorZeroExtendingResizingFromFloat16ConstantA(-0.0)
+    @Test func vectorZeroExtendingResizingFromUInt64ConstantSplat1() {
+        checkVectorZeroExtendingResizingFromUInt64ConstantA(1)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
-    @Test func vectorZeroExtendingResizingFromFloat16ConstantSplatOne() {
-        checkVectorZeroExtendingResizingFromFloat16ConstantA(1.0)
+    @Test func vectorZeroExtendingResizingFromUInt64ConstantSplat15() {
+        checkVectorZeroExtendingResizingFromUInt64ConstantA(15)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
-    @Test func vectorZeroExtendingResizingFromFloat16ConstantSplatMinusOne() {
-        checkVectorZeroExtendingResizingFromFloat16ConstantA(-1.0)
+    @Test func vectorZeroExtendingResizingFromUInt64ConstantSplat16() {
+        checkVectorZeroExtendingResizingFromUInt64ConstantA(16)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
-    @Test func vectorZeroExtendingResizingFromFloat16ConstantSplatTwo() {
-        checkVectorZeroExtendingResizingFromFloat16ConstantA(2.0)
+    @Test func vectorZeroExtendingResizingFromUInt64ConstantSplat26() {
+        checkVectorZeroExtendingResizingFromUInt64ConstantA(26)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
-    @Test func vectorZeroExtendingResizingFromFloat16ConstantSplatHalf() {
-        checkVectorZeroExtendingResizingFromFloat16ConstantA(0.5)
+    @Test func vectorZeroExtendingResizingFromUInt64ConstantSplat127() {
+        checkVectorZeroExtendingResizingFromUInt64ConstantA(127)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
-    @Test func vectorZeroExtendingResizingFromFloat16ConstantSplatFour() {
-        checkVectorZeroExtendingResizingFromFloat16ConstantA(4.0)
+    @Test func vectorZeroExtendingResizingFromUInt64ConstantSplat128() {
+        checkVectorZeroExtendingResizingFromUInt64ConstantA(128)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
-    @Test func vectorZeroExtendingResizingFromFloat16ConstantSplatQuarter() {
-        checkVectorZeroExtendingResizingFromFloat16ConstantA(0.25)
+    @Test func vectorZeroExtendingResizingFromUInt64ConstantSplat255() {
+        checkVectorZeroExtendingResizingFromUInt64ConstantA(255)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
-    @Test func vectorZeroExtendingResizingFromFloat16ConstantSplatOnePointFive() {
-        checkVectorZeroExtendingResizingFromFloat16ConstantA(1.5)
+    @Test func vectorZeroExtendingResizingFromUInt64ConstantSplat256() {
+        checkVectorZeroExtendingResizingFromUInt64ConstantA(256)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
-    @Test func vectorZeroExtendingResizingFromFloat16ConstantSplatMinusTwoPointFive() {
-        checkVectorZeroExtendingResizingFromFloat16ConstantA(-2.5)
+    @Test func vectorZeroExtendingResizingFromUInt64ConstantSplat257() {
+        checkVectorZeroExtendingResizingFromUInt64ConstantA(257)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
-    @Test func vectorZeroExtendingResizingFromFloat16ConstantSplatInfinity() {
-        checkVectorZeroExtendingResizingFromFloat16ConstantA(.infinity)
+    @Test func vectorZeroExtendingResizingFromUInt64ConstantSplat65280() {
+        checkVectorZeroExtendingResizingFromUInt64ConstantA(65280)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
-    @Test func vectorZeroExtendingResizingFromFloat16ConstantSplatMinusInfinity() {
-        checkVectorZeroExtendingResizingFromFloat16ConstantA(-.infinity)
+    @Test func vectorZeroExtendingResizingFromUInt64ConstantSplat65281() {
+        checkVectorZeroExtendingResizingFromUInt64ConstantA(65281)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
-    @Test func vectorZeroExtendingResizingFromFloat16ConstantSplatNaN() {
-        checkVectorZeroExtendingResizingFromFloat16ConstantA(.nan)
+    @Test func vectorZeroExtendingResizingFromUInt64ConstantSplatMax() {
+        checkVectorZeroExtendingResizingFromUInt64ConstantA(UInt64.max)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
-    @Test func vectorZeroExtendingResizingFromFloat16ConstantSplatMinusNaN() {
-        checkVectorZeroExtendingResizingFromFloat16ConstantA(-.nan)
-    }
-    #endif
-
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
-    @Test func vectorZeroExtendingResizingFromFloat16ConstantSplatPayloadNaN() {
-        checkVectorZeroExtendingResizingFromFloat16ConstantA(Float16(nan: 1, signaling: false))
-    }
-    #endif
-
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
-    @Test func vectorZeroExtendingResizingFromFloat16ConstantSplatSignalingNaN() {
-        checkVectorZeroExtendingResizingFromFloat16ConstantA(.signalingNaN)
-    }
-    #endif
-
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
-    @Test func vectorZeroExtendingResizingFromFloat16ConstantSplatMinusSignalingNaN() {
-        checkVectorZeroExtendingResizingFromFloat16ConstantA(-.signalingNaN)
-    }
-    #endif
-
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
-    @Test func vectorZeroExtendingResizingFromFloat16ConstantSplatLeastNonzero() {
-        checkVectorZeroExtendingResizingFromFloat16ConstantA(.leastNonzeroMagnitude)
-    }
-    #endif
-
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
-    @Test func vectorZeroExtendingResizingFromFloat16ConstantSplatGreatest() {
-        checkVectorZeroExtendingResizingFromFloat16ConstantA(.greatestFiniteMagnitude)
-    }
-    #endif
-
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @inline(__always)
-    private func checkHalfVectorZeroExtendingResizingFromFloat16ConstantA(_ value: Float16) {
+    private func checkHalfVectorZeroExtendingResizingFromUInt64ConstantA(_ value: UInt64) {
         let mismatches = Mismatches(
-            "halfVectorZeroExtendingResizingFromFloat16 with a repeating \(hex(value))"
+            "halfVectorZeroExtendingResizingFromUInt64 with a repeating \(hex(value))"
         )
         mismatches.check(
-            SIMD<Float16>.repeating(value),
-            SIMD<Float16>(raw: HighwayReference.repeatingF16(value.bitPattern)),
+            SIMD<UInt64>.repeating(value),
+            SIMD<UInt64>(raw: HighwayReference.repeatingU64(value)),
             "repeating"
         )
         mismatches.check(
-            H.halfVector(zeroExtendingResizing: SIMD<Float16>.repeating(value)),
+            H.halfVector(zeroExtendingResizing: SIMD<UInt64>.repeating(value)),
             H.HalfVector(
-                raw: HighwayReference.halfVectorZeroExtendingResizingF16ToI8(
-                    SIMD<Float16>.repeating(value).raw
+                raw: HighwayReference.halfVectorZeroExtendingResizingU64ToI8(
+                    SIMD<UInt64>.repeating(value).raw
                 )
             ),
             ""
         )
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
-    @Test func halfVectorZeroExtendingResizingFromFloat16ConstantSplatZero() {
-        checkHalfVectorZeroExtendingResizingFromFloat16ConstantA(0.0)
+    @Test func halfVectorZeroExtendingResizingFromUInt64ConstantSplat0() {
+        checkHalfVectorZeroExtendingResizingFromUInt64ConstantA(0)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
-    @Test func halfVectorZeroExtendingResizingFromFloat16ConstantSplatNegativeZero() {
-        checkHalfVectorZeroExtendingResizingFromFloat16ConstantA(-0.0)
+    @Test func halfVectorZeroExtendingResizingFromUInt64ConstantSplat1() {
+        checkHalfVectorZeroExtendingResizingFromUInt64ConstantA(1)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
-    @Test func halfVectorZeroExtendingResizingFromFloat16ConstantSplatOne() {
-        checkHalfVectorZeroExtendingResizingFromFloat16ConstantA(1.0)
+    @Test func halfVectorZeroExtendingResizingFromUInt64ConstantSplat15() {
+        checkHalfVectorZeroExtendingResizingFromUInt64ConstantA(15)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
-    @Test func halfVectorZeroExtendingResizingFromFloat16ConstantSplatMinusOne() {
-        checkHalfVectorZeroExtendingResizingFromFloat16ConstantA(-1.0)
+    @Test func halfVectorZeroExtendingResizingFromUInt64ConstantSplat16() {
+        checkHalfVectorZeroExtendingResizingFromUInt64ConstantA(16)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
-    @Test func halfVectorZeroExtendingResizingFromFloat16ConstantSplatTwo() {
-        checkHalfVectorZeroExtendingResizingFromFloat16ConstantA(2.0)
+    @Test func halfVectorZeroExtendingResizingFromUInt64ConstantSplat26() {
+        checkHalfVectorZeroExtendingResizingFromUInt64ConstantA(26)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
-    @Test func halfVectorZeroExtendingResizingFromFloat16ConstantSplatHalf() {
-        checkHalfVectorZeroExtendingResizingFromFloat16ConstantA(0.5)
+    @Test func halfVectorZeroExtendingResizingFromUInt64ConstantSplat127() {
+        checkHalfVectorZeroExtendingResizingFromUInt64ConstantA(127)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
-    @Test func halfVectorZeroExtendingResizingFromFloat16ConstantSplatFour() {
-        checkHalfVectorZeroExtendingResizingFromFloat16ConstantA(4.0)
+    @Test func halfVectorZeroExtendingResizingFromUInt64ConstantSplat128() {
+        checkHalfVectorZeroExtendingResizingFromUInt64ConstantA(128)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
-    @Test func halfVectorZeroExtendingResizingFromFloat16ConstantSplatQuarter() {
-        checkHalfVectorZeroExtendingResizingFromFloat16ConstantA(0.25)
+    @Test func halfVectorZeroExtendingResizingFromUInt64ConstantSplat255() {
+        checkHalfVectorZeroExtendingResizingFromUInt64ConstantA(255)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
-    @Test func halfVectorZeroExtendingResizingFromFloat16ConstantSplatOnePointFive() {
-        checkHalfVectorZeroExtendingResizingFromFloat16ConstantA(1.5)
+    @Test func halfVectorZeroExtendingResizingFromUInt64ConstantSplat256() {
+        checkHalfVectorZeroExtendingResizingFromUInt64ConstantA(256)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
-    @Test func halfVectorZeroExtendingResizingFromFloat16ConstantSplatMinusTwoPointFive() {
-        checkHalfVectorZeroExtendingResizingFromFloat16ConstantA(-2.5)
+    @Test func halfVectorZeroExtendingResizingFromUInt64ConstantSplat257() {
+        checkHalfVectorZeroExtendingResizingFromUInt64ConstantA(257)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
-    @Test func halfVectorZeroExtendingResizingFromFloat16ConstantSplatInfinity() {
-        checkHalfVectorZeroExtendingResizingFromFloat16ConstantA(.infinity)
+    @Test func halfVectorZeroExtendingResizingFromUInt64ConstantSplat65280() {
+        checkHalfVectorZeroExtendingResizingFromUInt64ConstantA(65280)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
-    @Test func halfVectorZeroExtendingResizingFromFloat16ConstantSplatMinusInfinity() {
-        checkHalfVectorZeroExtendingResizingFromFloat16ConstantA(-.infinity)
+    @Test func halfVectorZeroExtendingResizingFromUInt64ConstantSplat65281() {
+        checkHalfVectorZeroExtendingResizingFromUInt64ConstantA(65281)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
-    @Test func halfVectorZeroExtendingResizingFromFloat16ConstantSplatNaN() {
-        checkHalfVectorZeroExtendingResizingFromFloat16ConstantA(.nan)
+    @Test func halfVectorZeroExtendingResizingFromUInt64ConstantSplatMax() {
+        checkHalfVectorZeroExtendingResizingFromUInt64ConstantA(UInt64.max)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
-    @Test func halfVectorZeroExtendingResizingFromFloat16ConstantSplatMinusNaN() {
-        checkHalfVectorZeroExtendingResizingFromFloat16ConstantA(-.nan)
-    }
-    #endif
-
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
-    @Test func halfVectorZeroExtendingResizingFromFloat16ConstantSplatPayloadNaN() {
-        checkHalfVectorZeroExtendingResizingFromFloat16ConstantA(Float16(nan: 1, signaling: false))
-    }
-    #endif
-
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
-    @Test func halfVectorZeroExtendingResizingFromFloat16ConstantSplatSignalingNaN() {
-        checkHalfVectorZeroExtendingResizingFromFloat16ConstantA(.signalingNaN)
-    }
-    #endif
-
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
-    @Test func halfVectorZeroExtendingResizingFromFloat16ConstantSplatMinusSignalingNaN() {
-        checkHalfVectorZeroExtendingResizingFromFloat16ConstantA(-.signalingNaN)
-    }
-    #endif
-
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
-    @Test func halfVectorZeroExtendingResizingFromFloat16ConstantSplatLeastNonzero() {
-        checkHalfVectorZeroExtendingResizingFromFloat16ConstantA(.leastNonzeroMagnitude)
-    }
-    #endif
-
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
-    @Test func halfVectorZeroExtendingResizingFromFloat16ConstantSplatGreatest() {
-        checkHalfVectorZeroExtendingResizingFromFloat16ConstantA(.greatestFiniteMagnitude)
-    }
-    #endif
-
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @inline(__always)
-    private func checkQuarterVectorZeroExtendingResizingFromFloat16ConstantA(_ value: Float16) {
+    private func checkQuarterVectorZeroExtendingResizingFromUInt64ConstantA(_ value: UInt64) {
         let mismatches = Mismatches(
-            "quarterVectorZeroExtendingResizingFromFloat16 with a repeating \(hex(value))"
+            "quarterVectorZeroExtendingResizingFromUInt64 with a repeating \(hex(value))"
         )
         mismatches.check(
-            SIMD<Float16>.repeating(value),
-            SIMD<Float16>(raw: HighwayReference.repeatingF16(value.bitPattern)),
+            SIMD<UInt64>.repeating(value),
+            SIMD<UInt64>(raw: HighwayReference.repeatingU64(value)),
             "repeating"
         )
         mismatches.check(
-            H.quarterVector(zeroExtendingResizing: SIMD<Float16>.repeating(value)),
+            H.quarterVector(zeroExtendingResizing: SIMD<UInt64>.repeating(value)),
             H.QuarterVector(
-                raw: HighwayReference.quarterVectorZeroExtendingResizingF16ToI8(
-                    SIMD<Float16>.repeating(value).raw
+                raw: HighwayReference.quarterVectorZeroExtendingResizingU64ToI8(
+                    SIMD<UInt64>.repeating(value).raw
                 )
             ),
             ""
         )
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
-    @Test func quarterVectorZeroExtendingResizingFromFloat16ConstantSplatZero() {
-        checkQuarterVectorZeroExtendingResizingFromFloat16ConstantA(0.0)
+    @Test func quarterVectorZeroExtendingResizingFromUInt64ConstantSplat0() {
+        checkQuarterVectorZeroExtendingResizingFromUInt64ConstantA(0)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
-    @Test func quarterVectorZeroExtendingResizingFromFloat16ConstantSplatNegativeZero() {
-        checkQuarterVectorZeroExtendingResizingFromFloat16ConstantA(-0.0)
+    @Test func quarterVectorZeroExtendingResizingFromUInt64ConstantSplat1() {
+        checkQuarterVectorZeroExtendingResizingFromUInt64ConstantA(1)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
-    @Test func quarterVectorZeroExtendingResizingFromFloat16ConstantSplatOne() {
-        checkQuarterVectorZeroExtendingResizingFromFloat16ConstantA(1.0)
+    @Test func quarterVectorZeroExtendingResizingFromUInt64ConstantSplat15() {
+        checkQuarterVectorZeroExtendingResizingFromUInt64ConstantA(15)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
-    @Test func quarterVectorZeroExtendingResizingFromFloat16ConstantSplatMinusOne() {
-        checkQuarterVectorZeroExtendingResizingFromFloat16ConstantA(-1.0)
+    @Test func quarterVectorZeroExtendingResizingFromUInt64ConstantSplat16() {
+        checkQuarterVectorZeroExtendingResizingFromUInt64ConstantA(16)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
-    @Test func quarterVectorZeroExtendingResizingFromFloat16ConstantSplatTwo() {
-        checkQuarterVectorZeroExtendingResizingFromFloat16ConstantA(2.0)
+    @Test func quarterVectorZeroExtendingResizingFromUInt64ConstantSplat26() {
+        checkQuarterVectorZeroExtendingResizingFromUInt64ConstantA(26)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
-    @Test func quarterVectorZeroExtendingResizingFromFloat16ConstantSplatHalf() {
-        checkQuarterVectorZeroExtendingResizingFromFloat16ConstantA(0.5)
+    @Test func quarterVectorZeroExtendingResizingFromUInt64ConstantSplat127() {
+        checkQuarterVectorZeroExtendingResizingFromUInt64ConstantA(127)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
-    @Test func quarterVectorZeroExtendingResizingFromFloat16ConstantSplatFour() {
-        checkQuarterVectorZeroExtendingResizingFromFloat16ConstantA(4.0)
+    @Test func quarterVectorZeroExtendingResizingFromUInt64ConstantSplat128() {
+        checkQuarterVectorZeroExtendingResizingFromUInt64ConstantA(128)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
-    @Test func quarterVectorZeroExtendingResizingFromFloat16ConstantSplatQuarter() {
-        checkQuarterVectorZeroExtendingResizingFromFloat16ConstantA(0.25)
+    @Test func quarterVectorZeroExtendingResizingFromUInt64ConstantSplat255() {
+        checkQuarterVectorZeroExtendingResizingFromUInt64ConstantA(255)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
-    @Test func quarterVectorZeroExtendingResizingFromFloat16ConstantSplatOnePointFive() {
-        checkQuarterVectorZeroExtendingResizingFromFloat16ConstantA(1.5)
+    @Test func quarterVectorZeroExtendingResizingFromUInt64ConstantSplat256() {
+        checkQuarterVectorZeroExtendingResizingFromUInt64ConstantA(256)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
-    @Test func quarterVectorZeroExtendingResizingFromFloat16ConstantSplatMinusTwoPointFive() {
-        checkQuarterVectorZeroExtendingResizingFromFloat16ConstantA(-2.5)
+    @Test func quarterVectorZeroExtendingResizingFromUInt64ConstantSplat257() {
+        checkQuarterVectorZeroExtendingResizingFromUInt64ConstantA(257)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
-    @Test func quarterVectorZeroExtendingResizingFromFloat16ConstantSplatInfinity() {
-        checkQuarterVectorZeroExtendingResizingFromFloat16ConstantA(.infinity)
+    @Test func quarterVectorZeroExtendingResizingFromUInt64ConstantSplat65280() {
+        checkQuarterVectorZeroExtendingResizingFromUInt64ConstantA(65280)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
-    @Test func quarterVectorZeroExtendingResizingFromFloat16ConstantSplatMinusInfinity() {
-        checkQuarterVectorZeroExtendingResizingFromFloat16ConstantA(-.infinity)
+    @Test func quarterVectorZeroExtendingResizingFromUInt64ConstantSplat65281() {
+        checkQuarterVectorZeroExtendingResizingFromUInt64ConstantA(65281)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
-    @Test func quarterVectorZeroExtendingResizingFromFloat16ConstantSplatNaN() {
-        checkQuarterVectorZeroExtendingResizingFromFloat16ConstantA(.nan)
+    @Test func quarterVectorZeroExtendingResizingFromUInt64ConstantSplatMax() {
+        checkQuarterVectorZeroExtendingResizingFromUInt64ConstantA(UInt64.max)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
-    @Test func quarterVectorZeroExtendingResizingFromFloat16ConstantSplatMinusNaN() {
-        checkQuarterVectorZeroExtendingResizingFromFloat16ConstantA(-.nan)
-    }
-    #endif
-
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
-    @Test func quarterVectorZeroExtendingResizingFromFloat16ConstantSplatPayloadNaN() {
-        checkQuarterVectorZeroExtendingResizingFromFloat16ConstantA(
-            Float16(nan: 1, signaling: false)
-        )
-    }
-    #endif
-
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
-    @Test func quarterVectorZeroExtendingResizingFromFloat16ConstantSplatSignalingNaN() {
-        checkQuarterVectorZeroExtendingResizingFromFloat16ConstantA(.signalingNaN)
-    }
-    #endif
-
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
-    @Test func quarterVectorZeroExtendingResizingFromFloat16ConstantSplatMinusSignalingNaN() {
-        checkQuarterVectorZeroExtendingResizingFromFloat16ConstantA(-.signalingNaN)
-    }
-    #endif
-
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
-    @Test func quarterVectorZeroExtendingResizingFromFloat16ConstantSplatLeastNonzero() {
-        checkQuarterVectorZeroExtendingResizingFromFloat16ConstantA(.leastNonzeroMagnitude)
-    }
-    #endif
-
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
-    @Test func quarterVectorZeroExtendingResizingFromFloat16ConstantSplatGreatest() {
-        checkQuarterVectorZeroExtendingResizingFromFloat16ConstantA(.greatestFiniteMagnitude)
-    }
-    #endif
-
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @inline(__always)
-    private func checkEighthVectorZeroExtendingResizingFromFloat16ConstantA(_ value: Float16) {
+    private func checkEighthVectorZeroExtendingResizingFromUInt64ConstantA(_ value: UInt64) {
         let mismatches = Mismatches(
-            "eighthVectorZeroExtendingResizingFromFloat16 with a repeating \(hex(value))"
+            "eighthVectorZeroExtendingResizingFromUInt64 with a repeating \(hex(value))"
         )
         mismatches.check(
-            SIMD<Float16>.repeating(value),
-            SIMD<Float16>(raw: HighwayReference.repeatingF16(value.bitPattern)),
+            SIMD<UInt64>.repeating(value),
+            SIMD<UInt64>(raw: HighwayReference.repeatingU64(value)),
             "repeating"
         )
         mismatches.check(
-            H.eighthVector(zeroExtendingResizing: SIMD<Float16>.repeating(value)),
+            H.eighthVector(zeroExtendingResizing: SIMD<UInt64>.repeating(value)),
             H.EighthVector(
-                raw: HighwayReference.eighthVectorZeroExtendingResizingF16ToI8(
-                    SIMD<Float16>.repeating(value).raw
+                raw: HighwayReference.eighthVectorZeroExtendingResizingU64ToI8(
+                    SIMD<UInt64>.repeating(value).raw
                 )
             ),
             ""
         )
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
-    @Test func eighthVectorZeroExtendingResizingFromFloat16ConstantSplatZero() {
-        checkEighthVectorZeroExtendingResizingFromFloat16ConstantA(0.0)
+    @Test func eighthVectorZeroExtendingResizingFromUInt64ConstantSplat0() {
+        checkEighthVectorZeroExtendingResizingFromUInt64ConstantA(0)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
-    @Test func eighthVectorZeroExtendingResizingFromFloat16ConstantSplatNegativeZero() {
-        checkEighthVectorZeroExtendingResizingFromFloat16ConstantA(-0.0)
+    @Test func eighthVectorZeroExtendingResizingFromUInt64ConstantSplat1() {
+        checkEighthVectorZeroExtendingResizingFromUInt64ConstantA(1)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
-    @Test func eighthVectorZeroExtendingResizingFromFloat16ConstantSplatOne() {
-        checkEighthVectorZeroExtendingResizingFromFloat16ConstantA(1.0)
+    @Test func eighthVectorZeroExtendingResizingFromUInt64ConstantSplat15() {
+        checkEighthVectorZeroExtendingResizingFromUInt64ConstantA(15)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
-    @Test func eighthVectorZeroExtendingResizingFromFloat16ConstantSplatMinusOne() {
-        checkEighthVectorZeroExtendingResizingFromFloat16ConstantA(-1.0)
+    @Test func eighthVectorZeroExtendingResizingFromUInt64ConstantSplat16() {
+        checkEighthVectorZeroExtendingResizingFromUInt64ConstantA(16)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
-    @Test func eighthVectorZeroExtendingResizingFromFloat16ConstantSplatTwo() {
-        checkEighthVectorZeroExtendingResizingFromFloat16ConstantA(2.0)
+    @Test func eighthVectorZeroExtendingResizingFromUInt64ConstantSplat26() {
+        checkEighthVectorZeroExtendingResizingFromUInt64ConstantA(26)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
-    @Test func eighthVectorZeroExtendingResizingFromFloat16ConstantSplatHalf() {
-        checkEighthVectorZeroExtendingResizingFromFloat16ConstantA(0.5)
+    @Test func eighthVectorZeroExtendingResizingFromUInt64ConstantSplat127() {
+        checkEighthVectorZeroExtendingResizingFromUInt64ConstantA(127)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
-    @Test func eighthVectorZeroExtendingResizingFromFloat16ConstantSplatFour() {
-        checkEighthVectorZeroExtendingResizingFromFloat16ConstantA(4.0)
+    @Test func eighthVectorZeroExtendingResizingFromUInt64ConstantSplat128() {
+        checkEighthVectorZeroExtendingResizingFromUInt64ConstantA(128)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
-    @Test func eighthVectorZeroExtendingResizingFromFloat16ConstantSplatQuarter() {
-        checkEighthVectorZeroExtendingResizingFromFloat16ConstantA(0.25)
+    @Test func eighthVectorZeroExtendingResizingFromUInt64ConstantSplat255() {
+        checkEighthVectorZeroExtendingResizingFromUInt64ConstantA(255)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
-    @Test func eighthVectorZeroExtendingResizingFromFloat16ConstantSplatOnePointFive() {
-        checkEighthVectorZeroExtendingResizingFromFloat16ConstantA(1.5)
+    @Test func eighthVectorZeroExtendingResizingFromUInt64ConstantSplat256() {
+        checkEighthVectorZeroExtendingResizingFromUInt64ConstantA(256)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
-    @Test func eighthVectorZeroExtendingResizingFromFloat16ConstantSplatMinusTwoPointFive() {
-        checkEighthVectorZeroExtendingResizingFromFloat16ConstantA(-2.5)
+    @Test func eighthVectorZeroExtendingResizingFromUInt64ConstantSplat257() {
+        checkEighthVectorZeroExtendingResizingFromUInt64ConstantA(257)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
-    @Test func eighthVectorZeroExtendingResizingFromFloat16ConstantSplatInfinity() {
-        checkEighthVectorZeroExtendingResizingFromFloat16ConstantA(.infinity)
+    @Test func eighthVectorZeroExtendingResizingFromUInt64ConstantSplat65280() {
+        checkEighthVectorZeroExtendingResizingFromUInt64ConstantA(65280)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
-    @Test func eighthVectorZeroExtendingResizingFromFloat16ConstantSplatMinusInfinity() {
-        checkEighthVectorZeroExtendingResizingFromFloat16ConstantA(-.infinity)
+    @Test func eighthVectorZeroExtendingResizingFromUInt64ConstantSplat65281() {
+        checkEighthVectorZeroExtendingResizingFromUInt64ConstantA(65281)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
-    @Test func eighthVectorZeroExtendingResizingFromFloat16ConstantSplatNaN() {
-        checkEighthVectorZeroExtendingResizingFromFloat16ConstantA(.nan)
+    @Test func eighthVectorZeroExtendingResizingFromUInt64ConstantSplatMax() {
+        checkEighthVectorZeroExtendingResizingFromUInt64ConstantA(UInt64.max)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
-    @Test func eighthVectorZeroExtendingResizingFromFloat16ConstantSplatMinusNaN() {
-        checkEighthVectorZeroExtendingResizingFromFloat16ConstantA(-.nan)
-    }
-    #endif
-
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
-    @Test func eighthVectorZeroExtendingResizingFromFloat16ConstantSplatPayloadNaN() {
-        checkEighthVectorZeroExtendingResizingFromFloat16ConstantA(
-            Float16(nan: 1, signaling: false)
+    @inline(__always)
+    private func checkVectorZeroExtendingResizingFromInt16ConstantA(_ value: Int16) {
+        let mismatches = Mismatches(
+            "vectorZeroExtendingResizingFromInt16 with a repeating \(hex(value))"
         )
+        mismatches.check(
+            SIMD<Int16>.repeating(value),
+            SIMD<Int16>(raw: HighwayReference.repeatingI16(value)),
+            "repeating"
+        )
+        mismatches.check(
+            H.vector(zeroExtendingResizing: SIMD<Int16>.repeating(value)),
+            H(
+                raw: HighwayReference.vectorZeroExtendingResizingI16ToI8(
+                    SIMD<Int16>.repeating(value).raw
+                )
+            ),
+            ""
+        )
+        mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
-    @Test func eighthVectorZeroExtendingResizingFromFloat16ConstantSplatSignalingNaN() {
-        checkEighthVectorZeroExtendingResizingFromFloat16ConstantA(.signalingNaN)
+    @Test func vectorZeroExtendingResizingFromInt16ConstantSplat0() {
+        checkVectorZeroExtendingResizingFromInt16ConstantA(0)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
-    @Test func eighthVectorZeroExtendingResizingFromFloat16ConstantSplatMinusSignalingNaN() {
-        checkEighthVectorZeroExtendingResizingFromFloat16ConstantA(-.signalingNaN)
+    @Test func vectorZeroExtendingResizingFromInt16ConstantSplat1() {
+        checkVectorZeroExtendingResizingFromInt16ConstantA(1)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
-    @Test func eighthVectorZeroExtendingResizingFromFloat16ConstantSplatLeastNonzero() {
-        checkEighthVectorZeroExtendingResizingFromFloat16ConstantA(.leastNonzeroMagnitude)
+    @Test func vectorZeroExtendingResizingFromInt16ConstantSplat15() {
+        checkVectorZeroExtendingResizingFromInt16ConstantA(15)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
-    @Test func eighthVectorZeroExtendingResizingFromFloat16ConstantSplatGreatest() {
-        checkEighthVectorZeroExtendingResizingFromFloat16ConstantA(.greatestFiniteMagnitude)
+    @Test func vectorZeroExtendingResizingFromInt16ConstantSplat16() {
+        checkVectorZeroExtendingResizingFromInt16ConstantA(16)
     }
-    #endif
+
+    @Test func vectorZeroExtendingResizingFromInt16ConstantSplat26() {
+        checkVectorZeroExtendingResizingFromInt16ConstantA(26)
+    }
+
+    @Test func vectorZeroExtendingResizingFromInt16ConstantSplat127() {
+        checkVectorZeroExtendingResizingFromInt16ConstantA(127)
+    }
+
+    @Test func vectorZeroExtendingResizingFromInt16ConstantSplat128() {
+        checkVectorZeroExtendingResizingFromInt16ConstantA(128)
+    }
+
+    @Test func vectorZeroExtendingResizingFromInt16ConstantSplat255() {
+        checkVectorZeroExtendingResizingFromInt16ConstantA(255)
+    }
+
+    @Test func vectorZeroExtendingResizingFromInt16ConstantSplat256() {
+        checkVectorZeroExtendingResizingFromInt16ConstantA(256)
+    }
+
+    @Test func vectorZeroExtendingResizingFromInt16ConstantSplat257() {
+        checkVectorZeroExtendingResizingFromInt16ConstantA(257)
+    }
+
+    @Test func vectorZeroExtendingResizingFromInt16ConstantSplatMinus1() {
+        checkVectorZeroExtendingResizingFromInt16ConstantA(-1)
+    }
+
+    @Test func vectorZeroExtendingResizingFromInt16ConstantSplatMinus16() {
+        checkVectorZeroExtendingResizingFromInt16ConstantA(-16)
+    }
+
+    @Test func vectorZeroExtendingResizingFromInt16ConstantSplatMinus17() {
+        checkVectorZeroExtendingResizingFromInt16ConstantA(-17)
+    }
+
+    @Test func vectorZeroExtendingResizingFromInt16ConstantSplatMinus128() {
+        checkVectorZeroExtendingResizingFromInt16ConstantA(-128)
+    }
+
+    @Test func vectorZeroExtendingResizingFromInt16ConstantSplatMinus129() {
+        checkVectorZeroExtendingResizingFromInt16ConstantA(-129)
+    }
+
+    @Test func vectorZeroExtendingResizingFromInt16ConstantSplatMax() {
+        checkVectorZeroExtendingResizingFromInt16ConstantA(Int16.max)
+    }
+
+    @Test func vectorZeroExtendingResizingFromInt16ConstantSplatMin() {
+        checkVectorZeroExtendingResizingFromInt16ConstantA(Int16.min)
+    }
+
+    @inline(__always)
+    private func checkHalfVectorZeroExtendingResizingFromInt16ConstantA(_ value: Int16) {
+        let mismatches = Mismatches(
+            "halfVectorZeroExtendingResizingFromInt16 with a repeating \(hex(value))"
+        )
+        mismatches.check(
+            SIMD<Int16>.repeating(value),
+            SIMD<Int16>(raw: HighwayReference.repeatingI16(value)),
+            "repeating"
+        )
+        mismatches.check(
+            H.halfVector(zeroExtendingResizing: SIMD<Int16>.repeating(value)),
+            H.HalfVector(
+                raw: HighwayReference.halfVectorZeroExtendingResizingI16ToI8(
+                    SIMD<Int16>.repeating(value).raw
+                )
+            ),
+            ""
+        )
+        mismatches.record()
+    }
+
+    @Test func halfVectorZeroExtendingResizingFromInt16ConstantSplat0() {
+        checkHalfVectorZeroExtendingResizingFromInt16ConstantA(0)
+    }
+
+    @Test func halfVectorZeroExtendingResizingFromInt16ConstantSplat1() {
+        checkHalfVectorZeroExtendingResizingFromInt16ConstantA(1)
+    }
+
+    @Test func halfVectorZeroExtendingResizingFromInt16ConstantSplat15() {
+        checkHalfVectorZeroExtendingResizingFromInt16ConstantA(15)
+    }
+
+    @Test func halfVectorZeroExtendingResizingFromInt16ConstantSplat16() {
+        checkHalfVectorZeroExtendingResizingFromInt16ConstantA(16)
+    }
+
+    @Test func halfVectorZeroExtendingResizingFromInt16ConstantSplat26() {
+        checkHalfVectorZeroExtendingResizingFromInt16ConstantA(26)
+    }
+
+    @Test func halfVectorZeroExtendingResizingFromInt16ConstantSplat127() {
+        checkHalfVectorZeroExtendingResizingFromInt16ConstantA(127)
+    }
+
+    @Test func halfVectorZeroExtendingResizingFromInt16ConstantSplat128() {
+        checkHalfVectorZeroExtendingResizingFromInt16ConstantA(128)
+    }
+
+    @Test func halfVectorZeroExtendingResizingFromInt16ConstantSplat255() {
+        checkHalfVectorZeroExtendingResizingFromInt16ConstantA(255)
+    }
+
+    @Test func halfVectorZeroExtendingResizingFromInt16ConstantSplat256() {
+        checkHalfVectorZeroExtendingResizingFromInt16ConstantA(256)
+    }
+
+    @Test func halfVectorZeroExtendingResizingFromInt16ConstantSplat257() {
+        checkHalfVectorZeroExtendingResizingFromInt16ConstantA(257)
+    }
+
+    @Test func halfVectorZeroExtendingResizingFromInt16ConstantSplatMinus1() {
+        checkHalfVectorZeroExtendingResizingFromInt16ConstantA(-1)
+    }
+
+    @Test func halfVectorZeroExtendingResizingFromInt16ConstantSplatMinus16() {
+        checkHalfVectorZeroExtendingResizingFromInt16ConstantA(-16)
+    }
+
+    @Test func halfVectorZeroExtendingResizingFromInt16ConstantSplatMinus17() {
+        checkHalfVectorZeroExtendingResizingFromInt16ConstantA(-17)
+    }
+
+    @Test func halfVectorZeroExtendingResizingFromInt16ConstantSplatMinus128() {
+        checkHalfVectorZeroExtendingResizingFromInt16ConstantA(-128)
+    }
+
+    @Test func halfVectorZeroExtendingResizingFromInt16ConstantSplatMinus129() {
+        checkHalfVectorZeroExtendingResizingFromInt16ConstantA(-129)
+    }
+
+    @Test func halfVectorZeroExtendingResizingFromInt16ConstantSplatMax() {
+        checkHalfVectorZeroExtendingResizingFromInt16ConstantA(Int16.max)
+    }
+
+    @Test func halfVectorZeroExtendingResizingFromInt16ConstantSplatMin() {
+        checkHalfVectorZeroExtendingResizingFromInt16ConstantA(Int16.min)
+    }
+
+    @inline(__always)
+    private func checkVectorZeroExtendingResizingFromInt32ConstantA(_ value: Int32) {
+        let mismatches = Mismatches(
+            "vectorZeroExtendingResizingFromInt32 with a repeating \(hex(value))"
+        )
+        mismatches.check(
+            SIMD<Int32>.repeating(value),
+            SIMD<Int32>(raw: HighwayReference.repeatingI32(value)),
+            "repeating"
+        )
+        mismatches.check(
+            H.vector(zeroExtendingResizing: SIMD<Int32>.repeating(value)),
+            H(
+                raw: HighwayReference.vectorZeroExtendingResizingI32ToI8(
+                    SIMD<Int32>.repeating(value).raw
+                )
+            ),
+            ""
+        )
+        mismatches.record()
+    }
+
+    @Test func vectorZeroExtendingResizingFromInt32ConstantSplat0() {
+        checkVectorZeroExtendingResizingFromInt32ConstantA(0)
+    }
+
+    @Test func vectorZeroExtendingResizingFromInt32ConstantSplat1() {
+        checkVectorZeroExtendingResizingFromInt32ConstantA(1)
+    }
+
+    @Test func vectorZeroExtendingResizingFromInt32ConstantSplat15() {
+        checkVectorZeroExtendingResizingFromInt32ConstantA(15)
+    }
+
+    @Test func vectorZeroExtendingResizingFromInt32ConstantSplat16() {
+        checkVectorZeroExtendingResizingFromInt32ConstantA(16)
+    }
+
+    @Test func vectorZeroExtendingResizingFromInt32ConstantSplat26() {
+        checkVectorZeroExtendingResizingFromInt32ConstantA(26)
+    }
+
+    @Test func vectorZeroExtendingResizingFromInt32ConstantSplat127() {
+        checkVectorZeroExtendingResizingFromInt32ConstantA(127)
+    }
+
+    @Test func vectorZeroExtendingResizingFromInt32ConstantSplat128() {
+        checkVectorZeroExtendingResizingFromInt32ConstantA(128)
+    }
+
+    @Test func vectorZeroExtendingResizingFromInt32ConstantSplat255() {
+        checkVectorZeroExtendingResizingFromInt32ConstantA(255)
+    }
+
+    @Test func vectorZeroExtendingResizingFromInt32ConstantSplat256() {
+        checkVectorZeroExtendingResizingFromInt32ConstantA(256)
+    }
+
+    @Test func vectorZeroExtendingResizingFromInt32ConstantSplat257() {
+        checkVectorZeroExtendingResizingFromInt32ConstantA(257)
+    }
+
+    @Test func vectorZeroExtendingResizingFromInt32ConstantSplat65280() {
+        checkVectorZeroExtendingResizingFromInt32ConstantA(65280)
+    }
+
+    @Test func vectorZeroExtendingResizingFromInt32ConstantSplat65281() {
+        checkVectorZeroExtendingResizingFromInt32ConstantA(65281)
+    }
+
+    @Test func vectorZeroExtendingResizingFromInt32ConstantSplatMinus1() {
+        checkVectorZeroExtendingResizingFromInt32ConstantA(-1)
+    }
+
+    @Test func vectorZeroExtendingResizingFromInt32ConstantSplatMinus16() {
+        checkVectorZeroExtendingResizingFromInt32ConstantA(-16)
+    }
+
+    @Test func vectorZeroExtendingResizingFromInt32ConstantSplatMinus17() {
+        checkVectorZeroExtendingResizingFromInt32ConstantA(-17)
+    }
+
+    @Test func vectorZeroExtendingResizingFromInt32ConstantSplatMinus128() {
+        checkVectorZeroExtendingResizingFromInt32ConstantA(-128)
+    }
+
+    @Test func vectorZeroExtendingResizingFromInt32ConstantSplatMinus129() {
+        checkVectorZeroExtendingResizingFromInt32ConstantA(-129)
+    }
+
+    @Test func vectorZeroExtendingResizingFromInt32ConstantSplatMax() {
+        checkVectorZeroExtendingResizingFromInt32ConstantA(Int32.max)
+    }
+
+    @Test func vectorZeroExtendingResizingFromInt32ConstantSplatMin() {
+        checkVectorZeroExtendingResizingFromInt32ConstantA(Int32.min)
+    }
+
+    @inline(__always)
+    private func checkHalfVectorZeroExtendingResizingFromInt32ConstantA(_ value: Int32) {
+        let mismatches = Mismatches(
+            "halfVectorZeroExtendingResizingFromInt32 with a repeating \(hex(value))"
+        )
+        mismatches.check(
+            SIMD<Int32>.repeating(value),
+            SIMD<Int32>(raw: HighwayReference.repeatingI32(value)),
+            "repeating"
+        )
+        mismatches.check(
+            H.halfVector(zeroExtendingResizing: SIMD<Int32>.repeating(value)),
+            H.HalfVector(
+                raw: HighwayReference.halfVectorZeroExtendingResizingI32ToI8(
+                    SIMD<Int32>.repeating(value).raw
+                )
+            ),
+            ""
+        )
+        mismatches.record()
+    }
+
+    @Test func halfVectorZeroExtendingResizingFromInt32ConstantSplat0() {
+        checkHalfVectorZeroExtendingResizingFromInt32ConstantA(0)
+    }
+
+    @Test func halfVectorZeroExtendingResizingFromInt32ConstantSplat1() {
+        checkHalfVectorZeroExtendingResizingFromInt32ConstantA(1)
+    }
+
+    @Test func halfVectorZeroExtendingResizingFromInt32ConstantSplat15() {
+        checkHalfVectorZeroExtendingResizingFromInt32ConstantA(15)
+    }
+
+    @Test func halfVectorZeroExtendingResizingFromInt32ConstantSplat16() {
+        checkHalfVectorZeroExtendingResizingFromInt32ConstantA(16)
+    }
+
+    @Test func halfVectorZeroExtendingResizingFromInt32ConstantSplat26() {
+        checkHalfVectorZeroExtendingResizingFromInt32ConstantA(26)
+    }
+
+    @Test func halfVectorZeroExtendingResizingFromInt32ConstantSplat127() {
+        checkHalfVectorZeroExtendingResizingFromInt32ConstantA(127)
+    }
+
+    @Test func halfVectorZeroExtendingResizingFromInt32ConstantSplat128() {
+        checkHalfVectorZeroExtendingResizingFromInt32ConstantA(128)
+    }
+
+    @Test func halfVectorZeroExtendingResizingFromInt32ConstantSplat255() {
+        checkHalfVectorZeroExtendingResizingFromInt32ConstantA(255)
+    }
+
+    @Test func halfVectorZeroExtendingResizingFromInt32ConstantSplat256() {
+        checkHalfVectorZeroExtendingResizingFromInt32ConstantA(256)
+    }
+
+    @Test func halfVectorZeroExtendingResizingFromInt32ConstantSplat257() {
+        checkHalfVectorZeroExtendingResizingFromInt32ConstantA(257)
+    }
+
+    @Test func halfVectorZeroExtendingResizingFromInt32ConstantSplat65280() {
+        checkHalfVectorZeroExtendingResizingFromInt32ConstantA(65280)
+    }
+
+    @Test func halfVectorZeroExtendingResizingFromInt32ConstantSplat65281() {
+        checkHalfVectorZeroExtendingResizingFromInt32ConstantA(65281)
+    }
+
+    @Test func halfVectorZeroExtendingResizingFromInt32ConstantSplatMinus1() {
+        checkHalfVectorZeroExtendingResizingFromInt32ConstantA(-1)
+    }
+
+    @Test func halfVectorZeroExtendingResizingFromInt32ConstantSplatMinus16() {
+        checkHalfVectorZeroExtendingResizingFromInt32ConstantA(-16)
+    }
+
+    @Test func halfVectorZeroExtendingResizingFromInt32ConstantSplatMinus17() {
+        checkHalfVectorZeroExtendingResizingFromInt32ConstantA(-17)
+    }
+
+    @Test func halfVectorZeroExtendingResizingFromInt32ConstantSplatMinus128() {
+        checkHalfVectorZeroExtendingResizingFromInt32ConstantA(-128)
+    }
+
+    @Test func halfVectorZeroExtendingResizingFromInt32ConstantSplatMinus129() {
+        checkHalfVectorZeroExtendingResizingFromInt32ConstantA(-129)
+    }
+
+    @Test func halfVectorZeroExtendingResizingFromInt32ConstantSplatMax() {
+        checkHalfVectorZeroExtendingResizingFromInt32ConstantA(Int32.max)
+    }
+
+    @Test func halfVectorZeroExtendingResizingFromInt32ConstantSplatMin() {
+        checkHalfVectorZeroExtendingResizingFromInt32ConstantA(Int32.min)
+    }
+
+    @inline(__always)
+    private func checkVectorZeroExtendingResizingFromInt64ConstantA(_ value: Int64) {
+        let mismatches = Mismatches(
+            "vectorZeroExtendingResizingFromInt64 with a repeating \(hex(value))"
+        )
+        mismatches.check(
+            SIMD<Int64>.repeating(value),
+            SIMD<Int64>(raw: HighwayReference.repeatingI64(value)),
+            "repeating"
+        )
+        mismatches.check(
+            H.vector(zeroExtendingResizing: SIMD<Int64>.repeating(value)),
+            H(
+                raw: HighwayReference.vectorZeroExtendingResizingI64ToI8(
+                    SIMD<Int64>.repeating(value).raw
+                )
+            ),
+            ""
+        )
+        mismatches.record()
+    }
+
+    @Test func vectorZeroExtendingResizingFromInt64ConstantSplat0() {
+        checkVectorZeroExtendingResizingFromInt64ConstantA(0)
+    }
+
+    @Test func vectorZeroExtendingResizingFromInt64ConstantSplat1() {
+        checkVectorZeroExtendingResizingFromInt64ConstantA(1)
+    }
+
+    @Test func vectorZeroExtendingResizingFromInt64ConstantSplat15() {
+        checkVectorZeroExtendingResizingFromInt64ConstantA(15)
+    }
+
+    @Test func vectorZeroExtendingResizingFromInt64ConstantSplat16() {
+        checkVectorZeroExtendingResizingFromInt64ConstantA(16)
+    }
+
+    @Test func vectorZeroExtendingResizingFromInt64ConstantSplat26() {
+        checkVectorZeroExtendingResizingFromInt64ConstantA(26)
+    }
+
+    @Test func vectorZeroExtendingResizingFromInt64ConstantSplat127() {
+        checkVectorZeroExtendingResizingFromInt64ConstantA(127)
+    }
+
+    @Test func vectorZeroExtendingResizingFromInt64ConstantSplat128() {
+        checkVectorZeroExtendingResizingFromInt64ConstantA(128)
+    }
+
+    @Test func vectorZeroExtendingResizingFromInt64ConstantSplat255() {
+        checkVectorZeroExtendingResizingFromInt64ConstantA(255)
+    }
+
+    @Test func vectorZeroExtendingResizingFromInt64ConstantSplat256() {
+        checkVectorZeroExtendingResizingFromInt64ConstantA(256)
+    }
+
+    @Test func vectorZeroExtendingResizingFromInt64ConstantSplat257() {
+        checkVectorZeroExtendingResizingFromInt64ConstantA(257)
+    }
+
+    @Test func vectorZeroExtendingResizingFromInt64ConstantSplat65280() {
+        checkVectorZeroExtendingResizingFromInt64ConstantA(65280)
+    }
+
+    @Test func vectorZeroExtendingResizingFromInt64ConstantSplat65281() {
+        checkVectorZeroExtendingResizingFromInt64ConstantA(65281)
+    }
+
+    @Test func vectorZeroExtendingResizingFromInt64ConstantSplatMinus1() {
+        checkVectorZeroExtendingResizingFromInt64ConstantA(-1)
+    }
+
+    @Test func vectorZeroExtendingResizingFromInt64ConstantSplatMinus16() {
+        checkVectorZeroExtendingResizingFromInt64ConstantA(-16)
+    }
+
+    @Test func vectorZeroExtendingResizingFromInt64ConstantSplatMinus17() {
+        checkVectorZeroExtendingResizingFromInt64ConstantA(-17)
+    }
+
+    @Test func vectorZeroExtendingResizingFromInt64ConstantSplatMinus128() {
+        checkVectorZeroExtendingResizingFromInt64ConstantA(-128)
+    }
+
+    @Test func vectorZeroExtendingResizingFromInt64ConstantSplatMinus129() {
+        checkVectorZeroExtendingResizingFromInt64ConstantA(-129)
+    }
+
+    @Test func vectorZeroExtendingResizingFromInt64ConstantSplatMax() {
+        checkVectorZeroExtendingResizingFromInt64ConstantA(Int64.max)
+    }
+
+    @Test func vectorZeroExtendingResizingFromInt64ConstantSplatMin() {
+        checkVectorZeroExtendingResizingFromInt64ConstantA(Int64.min)
+    }
+
+    @inline(__always)
+    private func checkHalfVectorZeroExtendingResizingFromInt64ConstantA(_ value: Int64) {
+        let mismatches = Mismatches(
+            "halfVectorZeroExtendingResizingFromInt64 with a repeating \(hex(value))"
+        )
+        mismatches.check(
+            SIMD<Int64>.repeating(value),
+            SIMD<Int64>(raw: HighwayReference.repeatingI64(value)),
+            "repeating"
+        )
+        mismatches.check(
+            H.halfVector(zeroExtendingResizing: SIMD<Int64>.repeating(value)),
+            H.HalfVector(
+                raw: HighwayReference.halfVectorZeroExtendingResizingI64ToI8(
+                    SIMD<Int64>.repeating(value).raw
+                )
+            ),
+            ""
+        )
+        mismatches.record()
+    }
+
+    @Test func halfVectorZeroExtendingResizingFromInt64ConstantSplat0() {
+        checkHalfVectorZeroExtendingResizingFromInt64ConstantA(0)
+    }
+
+    @Test func halfVectorZeroExtendingResizingFromInt64ConstantSplat1() {
+        checkHalfVectorZeroExtendingResizingFromInt64ConstantA(1)
+    }
+
+    @Test func halfVectorZeroExtendingResizingFromInt64ConstantSplat15() {
+        checkHalfVectorZeroExtendingResizingFromInt64ConstantA(15)
+    }
+
+    @Test func halfVectorZeroExtendingResizingFromInt64ConstantSplat16() {
+        checkHalfVectorZeroExtendingResizingFromInt64ConstantA(16)
+    }
+
+    @Test func halfVectorZeroExtendingResizingFromInt64ConstantSplat26() {
+        checkHalfVectorZeroExtendingResizingFromInt64ConstantA(26)
+    }
+
+    @Test func halfVectorZeroExtendingResizingFromInt64ConstantSplat127() {
+        checkHalfVectorZeroExtendingResizingFromInt64ConstantA(127)
+    }
+
+    @Test func halfVectorZeroExtendingResizingFromInt64ConstantSplat128() {
+        checkHalfVectorZeroExtendingResizingFromInt64ConstantA(128)
+    }
+
+    @Test func halfVectorZeroExtendingResizingFromInt64ConstantSplat255() {
+        checkHalfVectorZeroExtendingResizingFromInt64ConstantA(255)
+    }
+
+    @Test func halfVectorZeroExtendingResizingFromInt64ConstantSplat256() {
+        checkHalfVectorZeroExtendingResizingFromInt64ConstantA(256)
+    }
+
+    @Test func halfVectorZeroExtendingResizingFromInt64ConstantSplat257() {
+        checkHalfVectorZeroExtendingResizingFromInt64ConstantA(257)
+    }
+
+    @Test func halfVectorZeroExtendingResizingFromInt64ConstantSplat65280() {
+        checkHalfVectorZeroExtendingResizingFromInt64ConstantA(65280)
+    }
+
+    @Test func halfVectorZeroExtendingResizingFromInt64ConstantSplat65281() {
+        checkHalfVectorZeroExtendingResizingFromInt64ConstantA(65281)
+    }
+
+    @Test func halfVectorZeroExtendingResizingFromInt64ConstantSplatMinus1() {
+        checkHalfVectorZeroExtendingResizingFromInt64ConstantA(-1)
+    }
+
+    @Test func halfVectorZeroExtendingResizingFromInt64ConstantSplatMinus16() {
+        checkHalfVectorZeroExtendingResizingFromInt64ConstantA(-16)
+    }
+
+    @Test func halfVectorZeroExtendingResizingFromInt64ConstantSplatMinus17() {
+        checkHalfVectorZeroExtendingResizingFromInt64ConstantA(-17)
+    }
+
+    @Test func halfVectorZeroExtendingResizingFromInt64ConstantSplatMinus128() {
+        checkHalfVectorZeroExtendingResizingFromInt64ConstantA(-128)
+    }
+
+    @Test func halfVectorZeroExtendingResizingFromInt64ConstantSplatMinus129() {
+        checkHalfVectorZeroExtendingResizingFromInt64ConstantA(-129)
+    }
+
+    @Test func halfVectorZeroExtendingResizingFromInt64ConstantSplatMax() {
+        checkHalfVectorZeroExtendingResizingFromInt64ConstantA(Int64.max)
+    }
+
+    @Test func halfVectorZeroExtendingResizingFromInt64ConstantSplatMin() {
+        checkHalfVectorZeroExtendingResizingFromInt64ConstantA(Int64.min)
+    }
+
+    @inline(__always)
+    private func checkQuarterVectorZeroExtendingResizingFromInt64ConstantA(_ value: Int64) {
+        let mismatches = Mismatches(
+            "quarterVectorZeroExtendingResizingFromInt64 with a repeating \(hex(value))"
+        )
+        mismatches.check(
+            SIMD<Int64>.repeating(value),
+            SIMD<Int64>(raw: HighwayReference.repeatingI64(value)),
+            "repeating"
+        )
+        mismatches.check(
+            H.quarterVector(zeroExtendingResizing: SIMD<Int64>.repeating(value)),
+            H.QuarterVector(
+                raw: HighwayReference.quarterVectorZeroExtendingResizingI64ToI8(
+                    SIMD<Int64>.repeating(value).raw
+                )
+            ),
+            ""
+        )
+        mismatches.record()
+    }
+
+    @Test func quarterVectorZeroExtendingResizingFromInt64ConstantSplat0() {
+        checkQuarterVectorZeroExtendingResizingFromInt64ConstantA(0)
+    }
+
+    @Test func quarterVectorZeroExtendingResizingFromInt64ConstantSplat1() {
+        checkQuarterVectorZeroExtendingResizingFromInt64ConstantA(1)
+    }
+
+    @Test func quarterVectorZeroExtendingResizingFromInt64ConstantSplat15() {
+        checkQuarterVectorZeroExtendingResizingFromInt64ConstantA(15)
+    }
+
+    @Test func quarterVectorZeroExtendingResizingFromInt64ConstantSplat16() {
+        checkQuarterVectorZeroExtendingResizingFromInt64ConstantA(16)
+    }
+
+    @Test func quarterVectorZeroExtendingResizingFromInt64ConstantSplat26() {
+        checkQuarterVectorZeroExtendingResizingFromInt64ConstantA(26)
+    }
+
+    @Test func quarterVectorZeroExtendingResizingFromInt64ConstantSplat127() {
+        checkQuarterVectorZeroExtendingResizingFromInt64ConstantA(127)
+    }
+
+    @Test func quarterVectorZeroExtendingResizingFromInt64ConstantSplat128() {
+        checkQuarterVectorZeroExtendingResizingFromInt64ConstantA(128)
+    }
+
+    @Test func quarterVectorZeroExtendingResizingFromInt64ConstantSplat255() {
+        checkQuarterVectorZeroExtendingResizingFromInt64ConstantA(255)
+    }
+
+    @Test func quarterVectorZeroExtendingResizingFromInt64ConstantSplat256() {
+        checkQuarterVectorZeroExtendingResizingFromInt64ConstantA(256)
+    }
+
+    @Test func quarterVectorZeroExtendingResizingFromInt64ConstantSplat257() {
+        checkQuarterVectorZeroExtendingResizingFromInt64ConstantA(257)
+    }
+
+    @Test func quarterVectorZeroExtendingResizingFromInt64ConstantSplat65280() {
+        checkQuarterVectorZeroExtendingResizingFromInt64ConstantA(65280)
+    }
+
+    @Test func quarterVectorZeroExtendingResizingFromInt64ConstantSplat65281() {
+        checkQuarterVectorZeroExtendingResizingFromInt64ConstantA(65281)
+    }
+
+    @Test func quarterVectorZeroExtendingResizingFromInt64ConstantSplatMinus1() {
+        checkQuarterVectorZeroExtendingResizingFromInt64ConstantA(-1)
+    }
+
+    @Test func quarterVectorZeroExtendingResizingFromInt64ConstantSplatMinus16() {
+        checkQuarterVectorZeroExtendingResizingFromInt64ConstantA(-16)
+    }
+
+    @Test func quarterVectorZeroExtendingResizingFromInt64ConstantSplatMinus17() {
+        checkQuarterVectorZeroExtendingResizingFromInt64ConstantA(-17)
+    }
+
+    @Test func quarterVectorZeroExtendingResizingFromInt64ConstantSplatMinus128() {
+        checkQuarterVectorZeroExtendingResizingFromInt64ConstantA(-128)
+    }
+
+    @Test func quarterVectorZeroExtendingResizingFromInt64ConstantSplatMinus129() {
+        checkQuarterVectorZeroExtendingResizingFromInt64ConstantA(-129)
+    }
+
+    @Test func quarterVectorZeroExtendingResizingFromInt64ConstantSplatMax() {
+        checkQuarterVectorZeroExtendingResizingFromInt64ConstantA(Int64.max)
+    }
+
+    @Test func quarterVectorZeroExtendingResizingFromInt64ConstantSplatMin() {
+        checkQuarterVectorZeroExtendingResizingFromInt64ConstantA(Int64.min)
+    }
 }

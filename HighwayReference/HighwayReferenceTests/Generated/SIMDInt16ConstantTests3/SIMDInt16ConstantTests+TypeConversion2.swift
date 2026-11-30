@@ -7,6 +7,246 @@ import Vectorization
 
 extension SIMDInt16ConstantTests {
     @inline(__always)
+    private func checkHalfVectorResizingFromUInt32ConstantA(_ value: UInt32) {
+        let mismatches = Mismatches("halfVectorResizingFromUInt32 with a repeating \(hex(value))")
+        mismatches.check(
+            SIMD<UInt32>.repeating(value),
+            SIMD<UInt32>(raw: HighwayReference.repeatingU32(value)),
+            "repeating"
+        )
+        let port = H.halfVector(resizing: SIMD<UInt32>.repeating(value))
+        let reference = H.HalfVector(
+            raw: HighwayReference.halfVectorResizingU32ToI16(SIMD<UInt32>.repeating(value).raw)
+        )
+        let definedBytes = SIMD<UInt32>.laneCount * MemoryLayout<UInt32>.stride
+        let grownBytes = H.HalfVector.laneCount * MemoryLayout<Lane>.stride
+        let newBytes = HighwayReference.resizedBytesDefined(definedBytes, grownBytes, definedBytes)
+        mismatches.check(
+            Array(bytes(of: port).prefix(definedBytes)),
+            Array(bytes(of: reference).prefix(definedBytes)),
+            ""
+        )
+        mismatches.check(
+            Array(registerBytes(of: port).dropFirst(definedBytes).prefix(newBytes)),
+            Array(registerBytes(of: reference).dropFirst(definedBytes).prefix(newBytes)),
+            ""
+        )
+        mismatches.record()
+    }
+
+    @Test func halfVectorResizingFromUInt32ConstantSplat0() {
+        checkHalfVectorResizingFromUInt32ConstantA(0)
+    }
+
+    @Test func halfVectorResizingFromUInt32ConstantSplat1() {
+        checkHalfVectorResizingFromUInt32ConstantA(1)
+    }
+
+    @Test func halfVectorResizingFromUInt32ConstantSplat15() {
+        checkHalfVectorResizingFromUInt32ConstantA(15)
+    }
+
+    @Test func halfVectorResizingFromUInt32ConstantSplat16() {
+        checkHalfVectorResizingFromUInt32ConstantA(16)
+    }
+
+    @Test func halfVectorResizingFromUInt32ConstantSplat26() {
+        checkHalfVectorResizingFromUInt32ConstantA(26)
+    }
+
+    @Test func halfVectorResizingFromUInt32ConstantSplat127() {
+        checkHalfVectorResizingFromUInt32ConstantA(127)
+    }
+
+    @Test func halfVectorResizingFromUInt32ConstantSplat128() {
+        checkHalfVectorResizingFromUInt32ConstantA(128)
+    }
+
+    @Test func halfVectorResizingFromUInt32ConstantSplat255() {
+        checkHalfVectorResizingFromUInt32ConstantA(255)
+    }
+
+    @Test func halfVectorResizingFromUInt32ConstantSplat256() {
+        checkHalfVectorResizingFromUInt32ConstantA(256)
+    }
+
+    @Test func halfVectorResizingFromUInt32ConstantSplat257() {
+        checkHalfVectorResizingFromUInt32ConstantA(257)
+    }
+
+    @Test func halfVectorResizingFromUInt32ConstantSplat65280() {
+        checkHalfVectorResizingFromUInt32ConstantA(65280)
+    }
+
+    @Test func halfVectorResizingFromUInt32ConstantSplat65281() {
+        checkHalfVectorResizingFromUInt32ConstantA(65281)
+    }
+
+    @Test func halfVectorResizingFromUInt32ConstantSplatMax() {
+        checkHalfVectorResizingFromUInt32ConstantA(UInt32.max)
+    }
+
+    @inline(__always)
+    private func checkVectorResizingFromUInt64ConstantA(_ value: UInt64) {
+        let mismatches = Mismatches("vectorResizingFromUInt64 with a repeating \(hex(value))")
+        mismatches.check(
+            SIMD<UInt64>.repeating(value),
+            SIMD<UInt64>(raw: HighwayReference.repeatingU64(value)),
+            "repeating"
+        )
+        let port = H.vector(resizing: SIMD<UInt64>.repeating(value))
+        let reference = H(
+            raw: HighwayReference.vectorResizingU64ToI16(SIMD<UInt64>.repeating(value).raw)
+        )
+        let definedBytes = SIMD<UInt64>.laneCount * MemoryLayout<UInt64>.stride
+        let grownBytes = H.laneCount * MemoryLayout<Lane>.stride
+        let newBytes = HighwayReference.resizedBytesDefined(definedBytes, grownBytes, definedBytes)
+        mismatches.check(
+            Array(bytes(of: port).prefix(definedBytes)),
+            Array(bytes(of: reference).prefix(definedBytes)),
+            ""
+        )
+        mismatches.check(
+            Array(registerBytes(of: port).dropFirst(definedBytes).prefix(newBytes)),
+            Array(registerBytes(of: reference).dropFirst(definedBytes).prefix(newBytes)),
+            ""
+        )
+        mismatches.record()
+    }
+
+    @Test func vectorResizingFromUInt64ConstantSplat0() {
+        checkVectorResizingFromUInt64ConstantA(0)
+    }
+
+    @Test func vectorResizingFromUInt64ConstantSplat1() {
+        checkVectorResizingFromUInt64ConstantA(1)
+    }
+
+    @Test func vectorResizingFromUInt64ConstantSplat15() {
+        checkVectorResizingFromUInt64ConstantA(15)
+    }
+
+    @Test func vectorResizingFromUInt64ConstantSplat16() {
+        checkVectorResizingFromUInt64ConstantA(16)
+    }
+
+    @Test func vectorResizingFromUInt64ConstantSplat26() {
+        checkVectorResizingFromUInt64ConstantA(26)
+    }
+
+    @Test func vectorResizingFromUInt64ConstantSplat127() {
+        checkVectorResizingFromUInt64ConstantA(127)
+    }
+
+    @Test func vectorResizingFromUInt64ConstantSplat128() {
+        checkVectorResizingFromUInt64ConstantA(128)
+    }
+
+    @Test func vectorResizingFromUInt64ConstantSplat255() {
+        checkVectorResizingFromUInt64ConstantA(255)
+    }
+
+    @Test func vectorResizingFromUInt64ConstantSplat256() {
+        checkVectorResizingFromUInt64ConstantA(256)
+    }
+
+    @Test func vectorResizingFromUInt64ConstantSplat257() {
+        checkVectorResizingFromUInt64ConstantA(257)
+    }
+
+    @Test func vectorResizingFromUInt64ConstantSplat65280() {
+        checkVectorResizingFromUInt64ConstantA(65280)
+    }
+
+    @Test func vectorResizingFromUInt64ConstantSplat65281() {
+        checkVectorResizingFromUInt64ConstantA(65281)
+    }
+
+    @Test func vectorResizingFromUInt64ConstantSplatMax() {
+        checkVectorResizingFromUInt64ConstantA(UInt64.max)
+    }
+
+    @inline(__always)
+    private func checkHalfVectorResizingFromUInt64ConstantA(_ value: UInt64) {
+        let mismatches = Mismatches("halfVectorResizingFromUInt64 with a repeating \(hex(value))")
+        mismatches.check(
+            SIMD<UInt64>.repeating(value),
+            SIMD<UInt64>(raw: HighwayReference.repeatingU64(value)),
+            "repeating"
+        )
+        let port = H.halfVector(resizing: SIMD<UInt64>.repeating(value))
+        let reference = H.HalfVector(
+            raw: HighwayReference.halfVectorResizingU64ToI16(SIMD<UInt64>.repeating(value).raw)
+        )
+        let definedBytes = SIMD<UInt64>.laneCount * MemoryLayout<UInt64>.stride
+        let grownBytes = H.HalfVector.laneCount * MemoryLayout<Lane>.stride
+        let newBytes = HighwayReference.resizedBytesDefined(definedBytes, grownBytes, definedBytes)
+        mismatches.check(
+            Array(bytes(of: port).prefix(definedBytes)),
+            Array(bytes(of: reference).prefix(definedBytes)),
+            ""
+        )
+        mismatches.check(
+            Array(registerBytes(of: port).dropFirst(definedBytes).prefix(newBytes)),
+            Array(registerBytes(of: reference).dropFirst(definedBytes).prefix(newBytes)),
+            ""
+        )
+        mismatches.record()
+    }
+
+    @Test func halfVectorResizingFromUInt64ConstantSplat0() {
+        checkHalfVectorResizingFromUInt64ConstantA(0)
+    }
+
+    @Test func halfVectorResizingFromUInt64ConstantSplat1() {
+        checkHalfVectorResizingFromUInt64ConstantA(1)
+    }
+
+    @Test func halfVectorResizingFromUInt64ConstantSplat15() {
+        checkHalfVectorResizingFromUInt64ConstantA(15)
+    }
+
+    @Test func halfVectorResizingFromUInt64ConstantSplat16() {
+        checkHalfVectorResizingFromUInt64ConstantA(16)
+    }
+
+    @Test func halfVectorResizingFromUInt64ConstantSplat26() {
+        checkHalfVectorResizingFromUInt64ConstantA(26)
+    }
+
+    @Test func halfVectorResizingFromUInt64ConstantSplat127() {
+        checkHalfVectorResizingFromUInt64ConstantA(127)
+    }
+
+    @Test func halfVectorResizingFromUInt64ConstantSplat128() {
+        checkHalfVectorResizingFromUInt64ConstantA(128)
+    }
+
+    @Test func halfVectorResizingFromUInt64ConstantSplat255() {
+        checkHalfVectorResizingFromUInt64ConstantA(255)
+    }
+
+    @Test func halfVectorResizingFromUInt64ConstantSplat256() {
+        checkHalfVectorResizingFromUInt64ConstantA(256)
+    }
+
+    @Test func halfVectorResizingFromUInt64ConstantSplat257() {
+        checkHalfVectorResizingFromUInt64ConstantA(257)
+    }
+
+    @Test func halfVectorResizingFromUInt64ConstantSplat65280() {
+        checkHalfVectorResizingFromUInt64ConstantA(65280)
+    }
+
+    @Test func halfVectorResizingFromUInt64ConstantSplat65281() {
+        checkHalfVectorResizingFromUInt64ConstantA(65281)
+    }
+
+    @Test func halfVectorResizingFromUInt64ConstantSplatMax() {
+        checkHalfVectorResizingFromUInt64ConstantA(UInt64.max)
+    }
+
+    @inline(__always)
     private func checkQuarterVectorResizingFromUInt64ConstantA(_ value: UInt64) {
         let mismatches = Mismatches(
             "quarterVectorResizingFromUInt64 with a repeating \(hex(value))"
@@ -86,6 +326,350 @@ extension SIMDInt16ConstantTests {
 
     @Test func quarterVectorResizingFromUInt64ConstantSplatMax() {
         checkQuarterVectorResizingFromUInt64ConstantA(UInt64.max)
+    }
+
+    @inline(__always)
+    private func checkVectorResizingFromInt8ConstantA(_ value: Int8) {
+        let mismatches = Mismatches("vectorResizingFromInt8 with a repeating \(hex(value))")
+        mismatches.check(
+            SIMD<Int8>.repeating(value),
+            SIMD<Int8>(raw: HighwayReference.repeatingI8(value)),
+            "repeating"
+        )
+        let port = H.vector(resizing: SIMD<Int8>.repeating(value))
+        let reference = H(
+            raw: HighwayReference.vectorResizingI8ToI16(SIMD<Int8>.repeating(value).raw)
+        )
+        let definedBytes = SIMD<Int8>.laneCount * MemoryLayout<Int8>.stride
+        let grownBytes = H.laneCount * MemoryLayout<Lane>.stride
+        let newBytes = HighwayReference.resizedBytesDefined(definedBytes, grownBytes, definedBytes)
+        mismatches.check(
+            Array(bytes(of: port).prefix(definedBytes)),
+            Array(bytes(of: reference).prefix(definedBytes)),
+            ""
+        )
+        mismatches.check(
+            Array(registerBytes(of: port).dropFirst(definedBytes).prefix(newBytes)),
+            Array(registerBytes(of: reference).dropFirst(definedBytes).prefix(newBytes)),
+            ""
+        )
+        mismatches.record()
+    }
+
+    @Test func vectorResizingFromInt8ConstantSplat0() {
+        checkVectorResizingFromInt8ConstantA(0)
+    }
+
+    @Test func vectorResizingFromInt8ConstantSplat1() {
+        checkVectorResizingFromInt8ConstantA(1)
+    }
+
+    @Test func vectorResizingFromInt8ConstantSplat15() {
+        checkVectorResizingFromInt8ConstantA(15)
+    }
+
+    @Test func vectorResizingFromInt8ConstantSplat16() {
+        checkVectorResizingFromInt8ConstantA(16)
+    }
+
+    @Test func vectorResizingFromInt8ConstantSplat26() {
+        checkVectorResizingFromInt8ConstantA(26)
+    }
+
+    @Test func vectorResizingFromInt8ConstantSplat127() {
+        checkVectorResizingFromInt8ConstantA(127)
+    }
+
+    @Test func vectorResizingFromInt8ConstantSplatMinus1() {
+        checkVectorResizingFromInt8ConstantA(-1)
+    }
+
+    @Test func vectorResizingFromInt8ConstantSplatMinus16() {
+        checkVectorResizingFromInt8ConstantA(-16)
+    }
+
+    @Test func vectorResizingFromInt8ConstantSplatMinus17() {
+        checkVectorResizingFromInt8ConstantA(-17)
+    }
+
+    @Test func vectorResizingFromInt8ConstantSplatMinus128() {
+        checkVectorResizingFromInt8ConstantA(-128)
+    }
+
+    @inline(__always)
+    private func checkHalfVectorResizingFromInt8ConstantA(_ value: Int8) {
+        let mismatches = Mismatches("halfVectorResizingFromInt8 with a repeating \(hex(value))")
+        mismatches.check(
+            SIMD<Int8>.repeating(value),
+            SIMD<Int8>(raw: HighwayReference.repeatingI8(value)),
+            "repeating"
+        )
+        let port = H.halfVector(resizing: SIMD<Int8>.repeating(value))
+        let reference = H.HalfVector(
+            raw: HighwayReference.halfVectorResizingI8ToI16(SIMD<Int8>.repeating(value).raw)
+        )
+        let definedBytes = SIMD<Int8>.laneCount * MemoryLayout<Int8>.stride
+        let grownBytes = H.HalfVector.laneCount * MemoryLayout<Lane>.stride
+        let newBytes = HighwayReference.resizedBytesDefined(definedBytes, grownBytes, definedBytes)
+        mismatches.check(
+            Array(bytes(of: port).prefix(definedBytes)),
+            Array(bytes(of: reference).prefix(definedBytes)),
+            ""
+        )
+        mismatches.check(
+            Array(registerBytes(of: port).dropFirst(definedBytes).prefix(newBytes)),
+            Array(registerBytes(of: reference).dropFirst(definedBytes).prefix(newBytes)),
+            ""
+        )
+        mismatches.record()
+    }
+
+    @Test func halfVectorResizingFromInt8ConstantSplat0() {
+        checkHalfVectorResizingFromInt8ConstantA(0)
+    }
+
+    @Test func halfVectorResizingFromInt8ConstantSplat1() {
+        checkHalfVectorResizingFromInt8ConstantA(1)
+    }
+
+    @Test func halfVectorResizingFromInt8ConstantSplat15() {
+        checkHalfVectorResizingFromInt8ConstantA(15)
+    }
+
+    @Test func halfVectorResizingFromInt8ConstantSplat16() {
+        checkHalfVectorResizingFromInt8ConstantA(16)
+    }
+
+    @Test func halfVectorResizingFromInt8ConstantSplat26() {
+        checkHalfVectorResizingFromInt8ConstantA(26)
+    }
+
+    @Test func halfVectorResizingFromInt8ConstantSplat127() {
+        checkHalfVectorResizingFromInt8ConstantA(127)
+    }
+
+    @Test func halfVectorResizingFromInt8ConstantSplatMinus1() {
+        checkHalfVectorResizingFromInt8ConstantA(-1)
+    }
+
+    @Test func halfVectorResizingFromInt8ConstantSplatMinus16() {
+        checkHalfVectorResizingFromInt8ConstantA(-16)
+    }
+
+    @Test func halfVectorResizingFromInt8ConstantSplatMinus17() {
+        checkHalfVectorResizingFromInt8ConstantA(-17)
+    }
+
+    @Test func halfVectorResizingFromInt8ConstantSplatMinus128() {
+        checkHalfVectorResizingFromInt8ConstantA(-128)
+    }
+
+    @inline(__always)
+    private func checkVectorResizingFromInt32ConstantA(_ value: Int32) {
+        let mismatches = Mismatches("vectorResizingFromInt32 with a repeating \(hex(value))")
+        mismatches.check(
+            SIMD<Int32>.repeating(value),
+            SIMD<Int32>(raw: HighwayReference.repeatingI32(value)),
+            "repeating"
+        )
+        let port = H.vector(resizing: SIMD<Int32>.repeating(value))
+        let reference = H(
+            raw: HighwayReference.vectorResizingI32ToI16(SIMD<Int32>.repeating(value).raw)
+        )
+        let definedBytes = SIMD<Int32>.laneCount * MemoryLayout<Int32>.stride
+        let grownBytes = H.laneCount * MemoryLayout<Lane>.stride
+        let newBytes = HighwayReference.resizedBytesDefined(definedBytes, grownBytes, definedBytes)
+        mismatches.check(
+            Array(bytes(of: port).prefix(definedBytes)),
+            Array(bytes(of: reference).prefix(definedBytes)),
+            ""
+        )
+        mismatches.check(
+            Array(registerBytes(of: port).dropFirst(definedBytes).prefix(newBytes)),
+            Array(registerBytes(of: reference).dropFirst(definedBytes).prefix(newBytes)),
+            ""
+        )
+        mismatches.record()
+    }
+
+    @Test func vectorResizingFromInt32ConstantSplat0() {
+        checkVectorResizingFromInt32ConstantA(0)
+    }
+
+    @Test func vectorResizingFromInt32ConstantSplat1() {
+        checkVectorResizingFromInt32ConstantA(1)
+    }
+
+    @Test func vectorResizingFromInt32ConstantSplat15() {
+        checkVectorResizingFromInt32ConstantA(15)
+    }
+
+    @Test func vectorResizingFromInt32ConstantSplat16() {
+        checkVectorResizingFromInt32ConstantA(16)
+    }
+
+    @Test func vectorResizingFromInt32ConstantSplat26() {
+        checkVectorResizingFromInt32ConstantA(26)
+    }
+
+    @Test func vectorResizingFromInt32ConstantSplat127() {
+        checkVectorResizingFromInt32ConstantA(127)
+    }
+
+    @Test func vectorResizingFromInt32ConstantSplat128() {
+        checkVectorResizingFromInt32ConstantA(128)
+    }
+
+    @Test func vectorResizingFromInt32ConstantSplat255() {
+        checkVectorResizingFromInt32ConstantA(255)
+    }
+
+    @Test func vectorResizingFromInt32ConstantSplat256() {
+        checkVectorResizingFromInt32ConstantA(256)
+    }
+
+    @Test func vectorResizingFromInt32ConstantSplat257() {
+        checkVectorResizingFromInt32ConstantA(257)
+    }
+
+    @Test func vectorResizingFromInt32ConstantSplat65280() {
+        checkVectorResizingFromInt32ConstantA(65280)
+    }
+
+    @Test func vectorResizingFromInt32ConstantSplat65281() {
+        checkVectorResizingFromInt32ConstantA(65281)
+    }
+
+    @Test func vectorResizingFromInt32ConstantSplatMinus1() {
+        checkVectorResizingFromInt32ConstantA(-1)
+    }
+
+    @Test func vectorResizingFromInt32ConstantSplatMinus16() {
+        checkVectorResizingFromInt32ConstantA(-16)
+    }
+
+    @Test func vectorResizingFromInt32ConstantSplatMinus17() {
+        checkVectorResizingFromInt32ConstantA(-17)
+    }
+
+    @Test func vectorResizingFromInt32ConstantSplatMinus128() {
+        checkVectorResizingFromInt32ConstantA(-128)
+    }
+
+    @Test func vectorResizingFromInt32ConstantSplatMinus129() {
+        checkVectorResizingFromInt32ConstantA(-129)
+    }
+
+    @Test func vectorResizingFromInt32ConstantSplatMax() {
+        checkVectorResizingFromInt32ConstantA(Int32.max)
+    }
+
+    @Test func vectorResizingFromInt32ConstantSplatMin() {
+        checkVectorResizingFromInt32ConstantA(Int32.min)
+    }
+
+    @inline(__always)
+    private func checkHalfVectorResizingFromInt32ConstantA(_ value: Int32) {
+        let mismatches = Mismatches("halfVectorResizingFromInt32 with a repeating \(hex(value))")
+        mismatches.check(
+            SIMD<Int32>.repeating(value),
+            SIMD<Int32>(raw: HighwayReference.repeatingI32(value)),
+            "repeating"
+        )
+        let port = H.halfVector(resizing: SIMD<Int32>.repeating(value))
+        let reference = H.HalfVector(
+            raw: HighwayReference.halfVectorResizingI32ToI16(SIMD<Int32>.repeating(value).raw)
+        )
+        let definedBytes = SIMD<Int32>.laneCount * MemoryLayout<Int32>.stride
+        let grownBytes = H.HalfVector.laneCount * MemoryLayout<Lane>.stride
+        let newBytes = HighwayReference.resizedBytesDefined(definedBytes, grownBytes, definedBytes)
+        mismatches.check(
+            Array(bytes(of: port).prefix(definedBytes)),
+            Array(bytes(of: reference).prefix(definedBytes)),
+            ""
+        )
+        mismatches.check(
+            Array(registerBytes(of: port).dropFirst(definedBytes).prefix(newBytes)),
+            Array(registerBytes(of: reference).dropFirst(definedBytes).prefix(newBytes)),
+            ""
+        )
+        mismatches.record()
+    }
+
+    @Test func halfVectorResizingFromInt32ConstantSplat0() {
+        checkHalfVectorResizingFromInt32ConstantA(0)
+    }
+
+    @Test func halfVectorResizingFromInt32ConstantSplat1() {
+        checkHalfVectorResizingFromInt32ConstantA(1)
+    }
+
+    @Test func halfVectorResizingFromInt32ConstantSplat15() {
+        checkHalfVectorResizingFromInt32ConstantA(15)
+    }
+
+    @Test func halfVectorResizingFromInt32ConstantSplat16() {
+        checkHalfVectorResizingFromInt32ConstantA(16)
+    }
+
+    @Test func halfVectorResizingFromInt32ConstantSplat26() {
+        checkHalfVectorResizingFromInt32ConstantA(26)
+    }
+
+    @Test func halfVectorResizingFromInt32ConstantSplat127() {
+        checkHalfVectorResizingFromInt32ConstantA(127)
+    }
+
+    @Test func halfVectorResizingFromInt32ConstantSplat128() {
+        checkHalfVectorResizingFromInt32ConstantA(128)
+    }
+
+    @Test func halfVectorResizingFromInt32ConstantSplat255() {
+        checkHalfVectorResizingFromInt32ConstantA(255)
+    }
+
+    @Test func halfVectorResizingFromInt32ConstantSplat256() {
+        checkHalfVectorResizingFromInt32ConstantA(256)
+    }
+
+    @Test func halfVectorResizingFromInt32ConstantSplat257() {
+        checkHalfVectorResizingFromInt32ConstantA(257)
+    }
+
+    @Test func halfVectorResizingFromInt32ConstantSplat65280() {
+        checkHalfVectorResizingFromInt32ConstantA(65280)
+    }
+
+    @Test func halfVectorResizingFromInt32ConstantSplat65281() {
+        checkHalfVectorResizingFromInt32ConstantA(65281)
+    }
+
+    @Test func halfVectorResizingFromInt32ConstantSplatMinus1() {
+        checkHalfVectorResizingFromInt32ConstantA(-1)
+    }
+
+    @Test func halfVectorResizingFromInt32ConstantSplatMinus16() {
+        checkHalfVectorResizingFromInt32ConstantA(-16)
+    }
+
+    @Test func halfVectorResizingFromInt32ConstantSplatMinus17() {
+        checkHalfVectorResizingFromInt32ConstantA(-17)
+    }
+
+    @Test func halfVectorResizingFromInt32ConstantSplatMinus128() {
+        checkHalfVectorResizingFromInt32ConstantA(-128)
+    }
+
+    @Test func halfVectorResizingFromInt32ConstantSplatMinus129() {
+        checkHalfVectorResizingFromInt32ConstantA(-129)
+    }
+
+    @Test func halfVectorResizingFromInt32ConstantSplatMax() {
+        checkHalfVectorResizingFromInt32ConstantA(Int32.max)
+    }
+
+    @Test func halfVectorResizingFromInt32ConstantSplatMin() {
+        checkHalfVectorResizingFromInt32ConstantA(Int32.min)
     }
 
     @inline(__always)
@@ -502,527 +1086,5 @@ extension SIMDInt16ConstantTests {
 
     @Test func vectorResizingFromFloatConstantSplatGreatest() {
         checkVectorResizingFromFloatConstantA(.greatestFiniteMagnitude)
-    }
-
-    @inline(__always)
-    private func checkHalfVectorResizingFromFloatConstantA(_ value: Float) {
-        let mismatches = Mismatches("halfVectorResizingFromFloat with a repeating \(hex(value))")
-        mismatches.check(
-            SIMD<Float>.repeating(value),
-            SIMD<Float>(raw: HighwayReference.repeatingF32(value)),
-            "repeating"
-        )
-        let port = H.halfVector(resizing: SIMD<Float>.repeating(value))
-        let reference = H.HalfVector(
-            raw: HighwayReference.halfVectorResizingF32ToI16(SIMD<Float>.repeating(value).raw)
-        )
-        let definedBytes = SIMD<Float>.laneCount * MemoryLayout<Float>.stride
-        let grownBytes = H.HalfVector.laneCount * MemoryLayout<Lane>.stride
-        let newBytes = HighwayReference.resizedBytesDefined(definedBytes, grownBytes, definedBytes)
-        mismatches.check(
-            Array(bytes(of: port).prefix(definedBytes)),
-            Array(bytes(of: reference).prefix(definedBytes)),
-            ""
-        )
-        mismatches.check(
-            Array(registerBytes(of: port).dropFirst(definedBytes).prefix(newBytes)),
-            Array(registerBytes(of: reference).dropFirst(definedBytes).prefix(newBytes)),
-            ""
-        )
-        mismatches.record()
-    }
-
-    @Test func halfVectorResizingFromFloatConstantSplatZero() {
-        checkHalfVectorResizingFromFloatConstantA(0.0)
-    }
-
-    @Test func halfVectorResizingFromFloatConstantSplatNegativeZero() {
-        checkHalfVectorResizingFromFloatConstantA(-0.0)
-    }
-
-    @Test func halfVectorResizingFromFloatConstantSplatOne() {
-        checkHalfVectorResizingFromFloatConstantA(1.0)
-    }
-
-    @Test func halfVectorResizingFromFloatConstantSplatMinusOne() {
-        checkHalfVectorResizingFromFloatConstantA(-1.0)
-    }
-
-    @Test func halfVectorResizingFromFloatConstantSplatTwo() {
-        checkHalfVectorResizingFromFloatConstantA(2.0)
-    }
-
-    @Test func halfVectorResizingFromFloatConstantSplatHalf() {
-        checkHalfVectorResizingFromFloatConstantA(0.5)
-    }
-
-    @Test func halfVectorResizingFromFloatConstantSplatFour() {
-        checkHalfVectorResizingFromFloatConstantA(4.0)
-    }
-
-    @Test func halfVectorResizingFromFloatConstantSplatQuarter() {
-        checkHalfVectorResizingFromFloatConstantA(0.25)
-    }
-
-    @Test func halfVectorResizingFromFloatConstantSplatOnePointFive() {
-        checkHalfVectorResizingFromFloatConstantA(1.5)
-    }
-
-    @Test func halfVectorResizingFromFloatConstantSplatMinusTwoPointFive() {
-        checkHalfVectorResizingFromFloatConstantA(-2.5)
-    }
-
-    @Test func halfVectorResizingFromFloatConstantSplatInfinity() {
-        checkHalfVectorResizingFromFloatConstantA(.infinity)
-    }
-
-    @Test func halfVectorResizingFromFloatConstantSplatMinusInfinity() {
-        checkHalfVectorResizingFromFloatConstantA(-.infinity)
-    }
-
-    @Test func halfVectorResizingFromFloatConstantSplatNaN() {
-        checkHalfVectorResizingFromFloatConstantA(.nan)
-    }
-
-    @Test func halfVectorResizingFromFloatConstantSplatMinusNaN() {
-        checkHalfVectorResizingFromFloatConstantA(-.nan)
-    }
-
-    @Test func halfVectorResizingFromFloatConstantSplatPayloadNaN() {
-        checkHalfVectorResizingFromFloatConstantA(Float(nan: 1, signaling: false))
-    }
-
-    @Test func halfVectorResizingFromFloatConstantSplatSignalingNaN() {
-        checkHalfVectorResizingFromFloatConstantA(.signalingNaN)
-    }
-
-    @Test func halfVectorResizingFromFloatConstantSplatMinusSignalingNaN() {
-        checkHalfVectorResizingFromFloatConstantA(-.signalingNaN)
-    }
-
-    @Test func halfVectorResizingFromFloatConstantSplatLeastNonzero() {
-        checkHalfVectorResizingFromFloatConstantA(.leastNonzeroMagnitude)
-    }
-
-    @Test func halfVectorResizingFromFloatConstantSplatGreatest() {
-        checkHalfVectorResizingFromFloatConstantA(.greatestFiniteMagnitude)
-    }
-
-    @inline(__always)
-    private func checkQuarterVectorResizingFromFloatConstantA(_ value: Float) {
-        let mismatches = Mismatches("quarterVectorResizingFromFloat with a repeating \(hex(value))")
-        mismatches.check(
-            SIMD<Float>.repeating(value),
-            SIMD<Float>(raw: HighwayReference.repeatingF32(value)),
-            "repeating"
-        )
-        let port = H.quarterVector(resizing: SIMD<Float>.repeating(value))
-        let reference = H.QuarterVector(
-            raw: HighwayReference.quarterVectorResizingF32ToI16(SIMD<Float>.repeating(value).raw)
-        )
-        let definedBytes = SIMD<Float>.laneCount * MemoryLayout<Float>.stride
-        let grownBytes = H.QuarterVector.laneCount * MemoryLayout<Lane>.stride
-        let newBytes = HighwayReference.resizedBytesDefined(definedBytes, grownBytes, definedBytes)
-        mismatches.check(
-            Array(bytes(of: port).prefix(definedBytes)),
-            Array(bytes(of: reference).prefix(definedBytes)),
-            ""
-        )
-        mismatches.check(
-            Array(registerBytes(of: port).dropFirst(definedBytes).prefix(newBytes)),
-            Array(registerBytes(of: reference).dropFirst(definedBytes).prefix(newBytes)),
-            ""
-        )
-        mismatches.record()
-    }
-
-    @Test func quarterVectorResizingFromFloatConstantSplatZero() {
-        checkQuarterVectorResizingFromFloatConstantA(0.0)
-    }
-
-    @Test func quarterVectorResizingFromFloatConstantSplatNegativeZero() {
-        checkQuarterVectorResizingFromFloatConstantA(-0.0)
-    }
-
-    @Test func quarterVectorResizingFromFloatConstantSplatOne() {
-        checkQuarterVectorResizingFromFloatConstantA(1.0)
-    }
-
-    @Test func quarterVectorResizingFromFloatConstantSplatMinusOne() {
-        checkQuarterVectorResizingFromFloatConstantA(-1.0)
-    }
-
-    @Test func quarterVectorResizingFromFloatConstantSplatTwo() {
-        checkQuarterVectorResizingFromFloatConstantA(2.0)
-    }
-
-    @Test func quarterVectorResizingFromFloatConstantSplatHalf() {
-        checkQuarterVectorResizingFromFloatConstantA(0.5)
-    }
-
-    @Test func quarterVectorResizingFromFloatConstantSplatFour() {
-        checkQuarterVectorResizingFromFloatConstantA(4.0)
-    }
-
-    @Test func quarterVectorResizingFromFloatConstantSplatQuarter() {
-        checkQuarterVectorResizingFromFloatConstantA(0.25)
-    }
-
-    @Test func quarterVectorResizingFromFloatConstantSplatOnePointFive() {
-        checkQuarterVectorResizingFromFloatConstantA(1.5)
-    }
-
-    @Test func quarterVectorResizingFromFloatConstantSplatMinusTwoPointFive() {
-        checkQuarterVectorResizingFromFloatConstantA(-2.5)
-    }
-
-    @Test func quarterVectorResizingFromFloatConstantSplatInfinity() {
-        checkQuarterVectorResizingFromFloatConstantA(.infinity)
-    }
-
-    @Test func quarterVectorResizingFromFloatConstantSplatMinusInfinity() {
-        checkQuarterVectorResizingFromFloatConstantA(-.infinity)
-    }
-
-    @Test func quarterVectorResizingFromFloatConstantSplatNaN() {
-        checkQuarterVectorResizingFromFloatConstantA(.nan)
-    }
-
-    @Test func quarterVectorResizingFromFloatConstantSplatMinusNaN() {
-        checkQuarterVectorResizingFromFloatConstantA(-.nan)
-    }
-
-    @Test func quarterVectorResizingFromFloatConstantSplatPayloadNaN() {
-        checkQuarterVectorResizingFromFloatConstantA(Float(nan: 1, signaling: false))
-    }
-
-    @Test func quarterVectorResizingFromFloatConstantSplatSignalingNaN() {
-        checkQuarterVectorResizingFromFloatConstantA(.signalingNaN)
-    }
-
-    @Test func quarterVectorResizingFromFloatConstantSplatMinusSignalingNaN() {
-        checkQuarterVectorResizingFromFloatConstantA(-.signalingNaN)
-    }
-
-    @Test func quarterVectorResizingFromFloatConstantSplatLeastNonzero() {
-        checkQuarterVectorResizingFromFloatConstantA(.leastNonzeroMagnitude)
-    }
-
-    @Test func quarterVectorResizingFromFloatConstantSplatGreatest() {
-        checkQuarterVectorResizingFromFloatConstantA(.greatestFiniteMagnitude)
-    }
-
-    @inline(__always)
-    private func checkVectorResizingFromDoubleConstantA(_ value: Double) {
-        let mismatches = Mismatches("vectorResizingFromDouble with a repeating \(hex(value))")
-        mismatches.check(
-            SIMD<Double>.repeating(value),
-            SIMD<Double>(raw: HighwayReference.repeatingF64(value)),
-            "repeating"
-        )
-        let port = H.vector(resizing: SIMD<Double>.repeating(value))
-        let reference = H(
-            raw: HighwayReference.vectorResizingF64ToI16(SIMD<Double>.repeating(value).raw)
-        )
-        let definedBytes = SIMD<Double>.laneCount * MemoryLayout<Double>.stride
-        let grownBytes = H.laneCount * MemoryLayout<Lane>.stride
-        let newBytes = HighwayReference.resizedBytesDefined(definedBytes, grownBytes, definedBytes)
-        mismatches.check(
-            Array(bytes(of: port).prefix(definedBytes)),
-            Array(bytes(of: reference).prefix(definedBytes)),
-            ""
-        )
-        mismatches.check(
-            Array(registerBytes(of: port).dropFirst(definedBytes).prefix(newBytes)),
-            Array(registerBytes(of: reference).dropFirst(definedBytes).prefix(newBytes)),
-            ""
-        )
-        mismatches.record()
-    }
-
-    @Test func vectorResizingFromDoubleConstantSplatZero() {
-        checkVectorResizingFromDoubleConstantA(0.0)
-    }
-
-    @Test func vectorResizingFromDoubleConstantSplatNegativeZero() {
-        checkVectorResizingFromDoubleConstantA(-0.0)
-    }
-
-    @Test func vectorResizingFromDoubleConstantSplatOne() {
-        checkVectorResizingFromDoubleConstantA(1.0)
-    }
-
-    @Test func vectorResizingFromDoubleConstantSplatMinusOne() {
-        checkVectorResizingFromDoubleConstantA(-1.0)
-    }
-
-    @Test func vectorResizingFromDoubleConstantSplatTwo() {
-        checkVectorResizingFromDoubleConstantA(2.0)
-    }
-
-    @Test func vectorResizingFromDoubleConstantSplatHalf() {
-        checkVectorResizingFromDoubleConstantA(0.5)
-    }
-
-    @Test func vectorResizingFromDoubleConstantSplatFour() {
-        checkVectorResizingFromDoubleConstantA(4.0)
-    }
-
-    @Test func vectorResizingFromDoubleConstantSplatQuarter() {
-        checkVectorResizingFromDoubleConstantA(0.25)
-    }
-
-    @Test func vectorResizingFromDoubleConstantSplatOnePointFive() {
-        checkVectorResizingFromDoubleConstantA(1.5)
-    }
-
-    @Test func vectorResizingFromDoubleConstantSplatMinusTwoPointFive() {
-        checkVectorResizingFromDoubleConstantA(-2.5)
-    }
-
-    @Test func vectorResizingFromDoubleConstantSplatInfinity() {
-        checkVectorResizingFromDoubleConstantA(.infinity)
-    }
-
-    @Test func vectorResizingFromDoubleConstantSplatMinusInfinity() {
-        checkVectorResizingFromDoubleConstantA(-.infinity)
-    }
-
-    @Test func vectorResizingFromDoubleConstantSplatNaN() {
-        checkVectorResizingFromDoubleConstantA(.nan)
-    }
-
-    @Test func vectorResizingFromDoubleConstantSplatMinusNaN() {
-        checkVectorResizingFromDoubleConstantA(-.nan)
-    }
-
-    @Test func vectorResizingFromDoubleConstantSplatPayloadNaN() {
-        checkVectorResizingFromDoubleConstantA(Double(nan: 1, signaling: false))
-    }
-
-    @Test func vectorResizingFromDoubleConstantSplatSignalingNaN() {
-        checkVectorResizingFromDoubleConstantA(.signalingNaN)
-    }
-
-    @Test func vectorResizingFromDoubleConstantSplatMinusSignalingNaN() {
-        checkVectorResizingFromDoubleConstantA(-.signalingNaN)
-    }
-
-    @Test func vectorResizingFromDoubleConstantSplatLeastNonzero() {
-        checkVectorResizingFromDoubleConstantA(.leastNonzeroMagnitude)
-    }
-
-    @Test func vectorResizingFromDoubleConstantSplatGreatest() {
-        checkVectorResizingFromDoubleConstantA(.greatestFiniteMagnitude)
-    }
-
-    @inline(__always)
-    private func checkHalfVectorResizingFromDoubleConstantA(_ value: Double) {
-        let mismatches = Mismatches("halfVectorResizingFromDouble with a repeating \(hex(value))")
-        mismatches.check(
-            SIMD<Double>.repeating(value),
-            SIMD<Double>(raw: HighwayReference.repeatingF64(value)),
-            "repeating"
-        )
-        let port = H.halfVector(resizing: SIMD<Double>.repeating(value))
-        let reference = H.HalfVector(
-            raw: HighwayReference.halfVectorResizingF64ToI16(SIMD<Double>.repeating(value).raw)
-        )
-        let definedBytes = SIMD<Double>.laneCount * MemoryLayout<Double>.stride
-        let grownBytes = H.HalfVector.laneCount * MemoryLayout<Lane>.stride
-        let newBytes = HighwayReference.resizedBytesDefined(definedBytes, grownBytes, definedBytes)
-        mismatches.check(
-            Array(bytes(of: port).prefix(definedBytes)),
-            Array(bytes(of: reference).prefix(definedBytes)),
-            ""
-        )
-        mismatches.check(
-            Array(registerBytes(of: port).dropFirst(definedBytes).prefix(newBytes)),
-            Array(registerBytes(of: reference).dropFirst(definedBytes).prefix(newBytes)),
-            ""
-        )
-        mismatches.record()
-    }
-
-    @Test func halfVectorResizingFromDoubleConstantSplatZero() {
-        checkHalfVectorResizingFromDoubleConstantA(0.0)
-    }
-
-    @Test func halfVectorResizingFromDoubleConstantSplatNegativeZero() {
-        checkHalfVectorResizingFromDoubleConstantA(-0.0)
-    }
-
-    @Test func halfVectorResizingFromDoubleConstantSplatOne() {
-        checkHalfVectorResizingFromDoubleConstantA(1.0)
-    }
-
-    @Test func halfVectorResizingFromDoubleConstantSplatMinusOne() {
-        checkHalfVectorResizingFromDoubleConstantA(-1.0)
-    }
-
-    @Test func halfVectorResizingFromDoubleConstantSplatTwo() {
-        checkHalfVectorResizingFromDoubleConstantA(2.0)
-    }
-
-    @Test func halfVectorResizingFromDoubleConstantSplatHalf() {
-        checkHalfVectorResizingFromDoubleConstantA(0.5)
-    }
-
-    @Test func halfVectorResizingFromDoubleConstantSplatFour() {
-        checkHalfVectorResizingFromDoubleConstantA(4.0)
-    }
-
-    @Test func halfVectorResizingFromDoubleConstantSplatQuarter() {
-        checkHalfVectorResizingFromDoubleConstantA(0.25)
-    }
-
-    @Test func halfVectorResizingFromDoubleConstantSplatOnePointFive() {
-        checkHalfVectorResizingFromDoubleConstantA(1.5)
-    }
-
-    @Test func halfVectorResizingFromDoubleConstantSplatMinusTwoPointFive() {
-        checkHalfVectorResizingFromDoubleConstantA(-2.5)
-    }
-
-    @Test func halfVectorResizingFromDoubleConstantSplatInfinity() {
-        checkHalfVectorResizingFromDoubleConstantA(.infinity)
-    }
-
-    @Test func halfVectorResizingFromDoubleConstantSplatMinusInfinity() {
-        checkHalfVectorResizingFromDoubleConstantA(-.infinity)
-    }
-
-    @Test func halfVectorResizingFromDoubleConstantSplatNaN() {
-        checkHalfVectorResizingFromDoubleConstantA(.nan)
-    }
-
-    @Test func halfVectorResizingFromDoubleConstantSplatMinusNaN() {
-        checkHalfVectorResizingFromDoubleConstantA(-.nan)
-    }
-
-    @Test func halfVectorResizingFromDoubleConstantSplatPayloadNaN() {
-        checkHalfVectorResizingFromDoubleConstantA(Double(nan: 1, signaling: false))
-    }
-
-    @Test func halfVectorResizingFromDoubleConstantSplatSignalingNaN() {
-        checkHalfVectorResizingFromDoubleConstantA(.signalingNaN)
-    }
-
-    @Test func halfVectorResizingFromDoubleConstantSplatMinusSignalingNaN() {
-        checkHalfVectorResizingFromDoubleConstantA(-.signalingNaN)
-    }
-
-    @Test func halfVectorResizingFromDoubleConstantSplatLeastNonzero() {
-        checkHalfVectorResizingFromDoubleConstantA(.leastNonzeroMagnitude)
-    }
-
-    @Test func halfVectorResizingFromDoubleConstantSplatGreatest() {
-        checkHalfVectorResizingFromDoubleConstantA(.greatestFiniteMagnitude)
-    }
-
-    @inline(__always)
-    private func checkQuarterVectorResizingFromDoubleConstantA(_ value: Double) {
-        let mismatches = Mismatches(
-            "quarterVectorResizingFromDouble with a repeating \(hex(value))"
-        )
-        mismatches.check(
-            SIMD<Double>.repeating(value),
-            SIMD<Double>(raw: HighwayReference.repeatingF64(value)),
-            "repeating"
-        )
-        let port = H.quarterVector(resizing: SIMD<Double>.repeating(value))
-        let reference = H.QuarterVector(
-            raw: HighwayReference.quarterVectorResizingF64ToI16(SIMD<Double>.repeating(value).raw)
-        )
-        let definedBytes = SIMD<Double>.laneCount * MemoryLayout<Double>.stride
-        let grownBytes = H.QuarterVector.laneCount * MemoryLayout<Lane>.stride
-        let newBytes = HighwayReference.resizedBytesDefined(definedBytes, grownBytes, definedBytes)
-        mismatches.check(
-            Array(bytes(of: port).prefix(definedBytes)),
-            Array(bytes(of: reference).prefix(definedBytes)),
-            ""
-        )
-        mismatches.check(
-            Array(registerBytes(of: port).dropFirst(definedBytes).prefix(newBytes)),
-            Array(registerBytes(of: reference).dropFirst(definedBytes).prefix(newBytes)),
-            ""
-        )
-        mismatches.record()
-    }
-
-    @Test func quarterVectorResizingFromDoubleConstantSplatZero() {
-        checkQuarterVectorResizingFromDoubleConstantA(0.0)
-    }
-
-    @Test func quarterVectorResizingFromDoubleConstantSplatNegativeZero() {
-        checkQuarterVectorResizingFromDoubleConstantA(-0.0)
-    }
-
-    @Test func quarterVectorResizingFromDoubleConstantSplatOne() {
-        checkQuarterVectorResizingFromDoubleConstantA(1.0)
-    }
-
-    @Test func quarterVectorResizingFromDoubleConstantSplatMinusOne() {
-        checkQuarterVectorResizingFromDoubleConstantA(-1.0)
-    }
-
-    @Test func quarterVectorResizingFromDoubleConstantSplatTwo() {
-        checkQuarterVectorResizingFromDoubleConstantA(2.0)
-    }
-
-    @Test func quarterVectorResizingFromDoubleConstantSplatHalf() {
-        checkQuarterVectorResizingFromDoubleConstantA(0.5)
-    }
-
-    @Test func quarterVectorResizingFromDoubleConstantSplatFour() {
-        checkQuarterVectorResizingFromDoubleConstantA(4.0)
-    }
-
-    @Test func quarterVectorResizingFromDoubleConstantSplatQuarter() {
-        checkQuarterVectorResizingFromDoubleConstantA(0.25)
-    }
-
-    @Test func quarterVectorResizingFromDoubleConstantSplatOnePointFive() {
-        checkQuarterVectorResizingFromDoubleConstantA(1.5)
-    }
-
-    @Test func quarterVectorResizingFromDoubleConstantSplatMinusTwoPointFive() {
-        checkQuarterVectorResizingFromDoubleConstantA(-2.5)
-    }
-
-    @Test func quarterVectorResizingFromDoubleConstantSplatInfinity() {
-        checkQuarterVectorResizingFromDoubleConstantA(.infinity)
-    }
-
-    @Test func quarterVectorResizingFromDoubleConstantSplatMinusInfinity() {
-        checkQuarterVectorResizingFromDoubleConstantA(-.infinity)
-    }
-
-    @Test func quarterVectorResizingFromDoubleConstantSplatNaN() {
-        checkQuarterVectorResizingFromDoubleConstantA(.nan)
-    }
-
-    @Test func quarterVectorResizingFromDoubleConstantSplatMinusNaN() {
-        checkQuarterVectorResizingFromDoubleConstantA(-.nan)
-    }
-
-    @Test func quarterVectorResizingFromDoubleConstantSplatPayloadNaN() {
-        checkQuarterVectorResizingFromDoubleConstantA(Double(nan: 1, signaling: false))
-    }
-
-    @Test func quarterVectorResizingFromDoubleConstantSplatSignalingNaN() {
-        checkQuarterVectorResizingFromDoubleConstantA(.signalingNaN)
-    }
-
-    @Test func quarterVectorResizingFromDoubleConstantSplatMinusSignalingNaN() {
-        checkQuarterVectorResizingFromDoubleConstantA(-.signalingNaN)
-    }
-
-    @Test func quarterVectorResizingFromDoubleConstantSplatLeastNonzero() {
-        checkQuarterVectorResizingFromDoubleConstantA(.leastNonzeroMagnitude)
-    }
-
-    @Test func quarterVectorResizingFromDoubleConstantSplatGreatest() {
-        checkQuarterVectorResizingFromDoubleConstantA(.greatestFiniteMagnitude)
     }
 }

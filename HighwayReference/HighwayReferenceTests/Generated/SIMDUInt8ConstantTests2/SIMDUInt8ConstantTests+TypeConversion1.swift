@@ -1017,18 +1017,18 @@ extension SIMDUInt8ConstantTests {
     }
 
     @inline(__always)
-    private func checkVectorResizingFromUInt64ConstantA(_ value: UInt64) {
-        let mismatches = Mismatches("vectorResizingFromUInt64 with a repeating \(hex(value))")
+    private func checkVectorResizingFromUInt16ConstantA(_ value: UInt16) {
+        let mismatches = Mismatches("vectorResizingFromUInt16 with a repeating \(hex(value))")
         mismatches.check(
-            SIMD<UInt64>.repeating(value),
-            SIMD<UInt64>(raw: HighwayReference.repeatingU64(value)),
+            SIMD<UInt16>.repeating(value),
+            SIMD<UInt16>(raw: HighwayReference.repeatingU16(value)),
             "repeating"
         )
-        let port = H.vector(resizing: SIMD<UInt64>.repeating(value))
+        let port = H.vector(resizing: SIMD<UInt16>.repeating(value))
         let reference = H(
-            raw: HighwayReference.vectorResizingU64ToU8(SIMD<UInt64>.repeating(value).raw)
+            raw: HighwayReference.vectorResizingU16ToU8(SIMD<UInt16>.repeating(value).raw)
         )
-        let definedBytes = SIMD<UInt64>.laneCount * MemoryLayout<UInt64>.stride
+        let definedBytes = SIMD<UInt16>.laneCount * MemoryLayout<UInt16>.stride
         let grownBytes = H.laneCount * MemoryLayout<Lane>.stride
         let newBytes = HighwayReference.resizedBytesDefined(definedBytes, grownBytes, definedBytes)
         mismatches.check(
@@ -1044,55 +1044,55 @@ extension SIMDUInt8ConstantTests {
         mismatches.record()
     }
 
-    @Test func vectorResizingFromUInt64ConstantSplat0() {
-        checkVectorResizingFromUInt64ConstantA(0)
+    @Test func vectorResizingFromUInt16ConstantSplat0() {
+        checkVectorResizingFromUInt16ConstantA(0)
     }
 
-    @Test func vectorResizingFromUInt64ConstantSplat1() {
-        checkVectorResizingFromUInt64ConstantA(1)
+    @Test func vectorResizingFromUInt16ConstantSplat1() {
+        checkVectorResizingFromUInt16ConstantA(1)
     }
 
-    @Test func vectorResizingFromUInt64ConstantSplat15() {
-        checkVectorResizingFromUInt64ConstantA(15)
+    @Test func vectorResizingFromUInt16ConstantSplat15() {
+        checkVectorResizingFromUInt16ConstantA(15)
     }
 
-    @Test func vectorResizingFromUInt64ConstantSplat16() {
-        checkVectorResizingFromUInt64ConstantA(16)
+    @Test func vectorResizingFromUInt16ConstantSplat16() {
+        checkVectorResizingFromUInt16ConstantA(16)
     }
 
-    @Test func vectorResizingFromUInt64ConstantSplat26() {
-        checkVectorResizingFromUInt64ConstantA(26)
+    @Test func vectorResizingFromUInt16ConstantSplat26() {
+        checkVectorResizingFromUInt16ConstantA(26)
     }
 
-    @Test func vectorResizingFromUInt64ConstantSplat127() {
-        checkVectorResizingFromUInt64ConstantA(127)
+    @Test func vectorResizingFromUInt16ConstantSplat127() {
+        checkVectorResizingFromUInt16ConstantA(127)
     }
 
-    @Test func vectorResizingFromUInt64ConstantSplat128() {
-        checkVectorResizingFromUInt64ConstantA(128)
+    @Test func vectorResizingFromUInt16ConstantSplat128() {
+        checkVectorResizingFromUInt16ConstantA(128)
     }
 
-    @Test func vectorResizingFromUInt64ConstantSplat255() {
-        checkVectorResizingFromUInt64ConstantA(255)
+    @Test func vectorResizingFromUInt16ConstantSplat255() {
+        checkVectorResizingFromUInt16ConstantA(255)
     }
 
-    @Test func vectorResizingFromUInt64ConstantSplat256() {
-        checkVectorResizingFromUInt64ConstantA(256)
+    @Test func vectorResizingFromUInt16ConstantSplat256() {
+        checkVectorResizingFromUInt16ConstantA(256)
     }
 
-    @Test func vectorResizingFromUInt64ConstantSplat257() {
-        checkVectorResizingFromUInt64ConstantA(257)
+    @Test func vectorResizingFromUInt16ConstantSplat257() {
+        checkVectorResizingFromUInt16ConstantA(257)
     }
 
-    @Test func vectorResizingFromUInt64ConstantSplat65280() {
-        checkVectorResizingFromUInt64ConstantA(65280)
+    @Test func vectorResizingFromUInt16ConstantSplat65280() {
+        checkVectorResizingFromUInt16ConstantA(65280)
     }
 
-    @Test func vectorResizingFromUInt64ConstantSplat65281() {
-        checkVectorResizingFromUInt64ConstantA(65281)
+    @Test func vectorResizingFromUInt16ConstantSplat65281() {
+        checkVectorResizingFromUInt16ConstantA(65281)
     }
 
-    @Test func vectorResizingFromUInt64ConstantSplatMax() {
-        checkVectorResizingFromUInt64ConstantA(UInt64.max)
+    @Test func vectorResizingFromUInt16ConstantSplatMax() {
+        checkVectorResizingFromUInt16ConstantA(UInt16.max)
     }
 }

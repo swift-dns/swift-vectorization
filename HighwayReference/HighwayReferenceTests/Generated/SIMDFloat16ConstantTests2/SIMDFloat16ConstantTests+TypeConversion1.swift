@@ -860,18 +860,18 @@ extension SIMDFloat16ConstantTests {
     }
 
     @inline(__always)
-    private func checkVectorResizingFromUInt64ConstantA(_ value: UInt64) {
-        let mismatches = Mismatches("vectorResizingFromUInt64 with a repeating \(hex(value))")
+    private func checkVectorResizingFromUInt8ConstantA(_ value: UInt8) {
+        let mismatches = Mismatches("vectorResizingFromUInt8 with a repeating \(hex(value))")
         mismatches.check(
-            SIMD<UInt64>.repeating(value),
-            SIMD<UInt64>(raw: HighwayReference.repeatingU64(value)),
+            SIMD<UInt8>.repeating(value),
+            SIMD<UInt8>(raw: HighwayReference.repeatingU8(value)),
             "repeating"
         )
-        let port = H.vector(resizing: SIMD<UInt64>.repeating(value))
+        let port = H.vector(resizing: SIMD<UInt8>.repeating(value))
         let reference = H(
-            raw: HighwayReference.vectorResizingU64ToF16(SIMD<UInt64>.repeating(value).raw)
+            raw: HighwayReference.vectorResizingU8ToF16(SIMD<UInt8>.repeating(value).raw)
         )
-        let definedBytes = SIMD<UInt64>.laneCount * MemoryLayout<UInt64>.stride
+        let definedBytes = SIMD<UInt8>.laneCount * MemoryLayout<UInt8>.stride
         let grownBytes = H.laneCount * MemoryLayout<Lane>.stride
         let newBytes = HighwayReference.resizedBytesDefined(definedBytes, grownBytes, definedBytes)
         mismatches.check(
@@ -887,71 +887,51 @@ extension SIMDFloat16ConstantTests {
         mismatches.record()
     }
 
-    @Test func vectorResizingFromUInt64ConstantSplat0() {
-        checkVectorResizingFromUInt64ConstantA(0)
+    @Test func vectorResizingFromUInt8ConstantSplat0() {
+        checkVectorResizingFromUInt8ConstantA(0)
     }
 
-    @Test func vectorResizingFromUInt64ConstantSplat1() {
-        checkVectorResizingFromUInt64ConstantA(1)
+    @Test func vectorResizingFromUInt8ConstantSplat1() {
+        checkVectorResizingFromUInt8ConstantA(1)
     }
 
-    @Test func vectorResizingFromUInt64ConstantSplat15() {
-        checkVectorResizingFromUInt64ConstantA(15)
+    @Test func vectorResizingFromUInt8ConstantSplat15() {
+        checkVectorResizingFromUInt8ConstantA(15)
     }
 
-    @Test func vectorResizingFromUInt64ConstantSplat16() {
-        checkVectorResizingFromUInt64ConstantA(16)
+    @Test func vectorResizingFromUInt8ConstantSplat16() {
+        checkVectorResizingFromUInt8ConstantA(16)
     }
 
-    @Test func vectorResizingFromUInt64ConstantSplat26() {
-        checkVectorResizingFromUInt64ConstantA(26)
+    @Test func vectorResizingFromUInt8ConstantSplat26() {
+        checkVectorResizingFromUInt8ConstantA(26)
     }
 
-    @Test func vectorResizingFromUInt64ConstantSplat127() {
-        checkVectorResizingFromUInt64ConstantA(127)
+    @Test func vectorResizingFromUInt8ConstantSplat127() {
+        checkVectorResizingFromUInt8ConstantA(127)
     }
 
-    @Test func vectorResizingFromUInt64ConstantSplat128() {
-        checkVectorResizingFromUInt64ConstantA(128)
+    @Test func vectorResizingFromUInt8ConstantSplat128() {
+        checkVectorResizingFromUInt8ConstantA(128)
     }
 
-    @Test func vectorResizingFromUInt64ConstantSplat255() {
-        checkVectorResizingFromUInt64ConstantA(255)
-    }
-
-    @Test func vectorResizingFromUInt64ConstantSplat256() {
-        checkVectorResizingFromUInt64ConstantA(256)
-    }
-
-    @Test func vectorResizingFromUInt64ConstantSplat257() {
-        checkVectorResizingFromUInt64ConstantA(257)
-    }
-
-    @Test func vectorResizingFromUInt64ConstantSplat65280() {
-        checkVectorResizingFromUInt64ConstantA(65280)
-    }
-
-    @Test func vectorResizingFromUInt64ConstantSplat65281() {
-        checkVectorResizingFromUInt64ConstantA(65281)
-    }
-
-    @Test func vectorResizingFromUInt64ConstantSplatMax() {
-        checkVectorResizingFromUInt64ConstantA(UInt64.max)
+    @Test func vectorResizingFromUInt8ConstantSplat255() {
+        checkVectorResizingFromUInt8ConstantA(255)
     }
 
     @inline(__always)
-    private func checkHalfVectorResizingFromUInt64ConstantA(_ value: UInt64) {
-        let mismatches = Mismatches("halfVectorResizingFromUInt64 with a repeating \(hex(value))")
+    private func checkHalfVectorResizingFromUInt8ConstantA(_ value: UInt8) {
+        let mismatches = Mismatches("halfVectorResizingFromUInt8 with a repeating \(hex(value))")
         mismatches.check(
-            SIMD<UInt64>.repeating(value),
-            SIMD<UInt64>(raw: HighwayReference.repeatingU64(value)),
+            SIMD<UInt8>.repeating(value),
+            SIMD<UInt8>(raw: HighwayReference.repeatingU8(value)),
             "repeating"
         )
-        let port = H.halfVector(resizing: SIMD<UInt64>.repeating(value))
+        let port = H.halfVector(resizing: SIMD<UInt8>.repeating(value))
         let reference = H.HalfVector(
-            raw: HighwayReference.halfVectorResizingU64ToF16(SIMD<UInt64>.repeating(value).raw)
+            raw: HighwayReference.halfVectorResizingU8ToF16(SIMD<UInt8>.repeating(value).raw)
         )
-        let definedBytes = SIMD<UInt64>.laneCount * MemoryLayout<UInt64>.stride
+        let definedBytes = SIMD<UInt8>.laneCount * MemoryLayout<UInt8>.stride
         let grownBytes = H.HalfVector.laneCount * MemoryLayout<Lane>.stride
         let newBytes = HighwayReference.resizedBytesDefined(definedBytes, grownBytes, definedBytes)
         mismatches.check(
@@ -967,74 +947,52 @@ extension SIMDFloat16ConstantTests {
         mismatches.record()
     }
 
-    @Test func halfVectorResizingFromUInt64ConstantSplat0() {
-        checkHalfVectorResizingFromUInt64ConstantA(0)
+    @Test func halfVectorResizingFromUInt8ConstantSplat0() {
+        checkHalfVectorResizingFromUInt8ConstantA(0)
     }
 
-    @Test func halfVectorResizingFromUInt64ConstantSplat1() {
-        checkHalfVectorResizingFromUInt64ConstantA(1)
+    @Test func halfVectorResizingFromUInt8ConstantSplat1() {
+        checkHalfVectorResizingFromUInt8ConstantA(1)
     }
 
-    @Test func halfVectorResizingFromUInt64ConstantSplat15() {
-        checkHalfVectorResizingFromUInt64ConstantA(15)
+    @Test func halfVectorResizingFromUInt8ConstantSplat15() {
+        checkHalfVectorResizingFromUInt8ConstantA(15)
     }
 
-    @Test func halfVectorResizingFromUInt64ConstantSplat16() {
-        checkHalfVectorResizingFromUInt64ConstantA(16)
+    @Test func halfVectorResizingFromUInt8ConstantSplat16() {
+        checkHalfVectorResizingFromUInt8ConstantA(16)
     }
 
-    @Test func halfVectorResizingFromUInt64ConstantSplat26() {
-        checkHalfVectorResizingFromUInt64ConstantA(26)
+    @Test func halfVectorResizingFromUInt8ConstantSplat26() {
+        checkHalfVectorResizingFromUInt8ConstantA(26)
     }
 
-    @Test func halfVectorResizingFromUInt64ConstantSplat127() {
-        checkHalfVectorResizingFromUInt64ConstantA(127)
+    @Test func halfVectorResizingFromUInt8ConstantSplat127() {
+        checkHalfVectorResizingFromUInt8ConstantA(127)
     }
 
-    @Test func halfVectorResizingFromUInt64ConstantSplat128() {
-        checkHalfVectorResizingFromUInt64ConstantA(128)
+    @Test func halfVectorResizingFromUInt8ConstantSplat128() {
+        checkHalfVectorResizingFromUInt8ConstantA(128)
     }
 
-    @Test func halfVectorResizingFromUInt64ConstantSplat255() {
-        checkHalfVectorResizingFromUInt64ConstantA(255)
-    }
-
-    @Test func halfVectorResizingFromUInt64ConstantSplat256() {
-        checkHalfVectorResizingFromUInt64ConstantA(256)
-    }
-
-    @Test func halfVectorResizingFromUInt64ConstantSplat257() {
-        checkHalfVectorResizingFromUInt64ConstantA(257)
-    }
-
-    @Test func halfVectorResizingFromUInt64ConstantSplat65280() {
-        checkHalfVectorResizingFromUInt64ConstantA(65280)
-    }
-
-    @Test func halfVectorResizingFromUInt64ConstantSplat65281() {
-        checkHalfVectorResizingFromUInt64ConstantA(65281)
-    }
-
-    @Test func halfVectorResizingFromUInt64ConstantSplatMax() {
-        checkHalfVectorResizingFromUInt64ConstantA(UInt64.max)
+    @Test func halfVectorResizingFromUInt8ConstantSplat255() {
+        checkHalfVectorResizingFromUInt8ConstantA(255)
     }
 
     @inline(__always)
-    private func checkQuarterVectorResizingFromUInt64ConstantA(_ value: UInt64) {
-        let mismatches = Mismatches(
-            "quarterVectorResizingFromUInt64 with a repeating \(hex(value))"
-        )
+    private func checkVectorResizingFromUInt32ConstantA(_ value: UInt32) {
+        let mismatches = Mismatches("vectorResizingFromUInt32 with a repeating \(hex(value))")
         mismatches.check(
-            SIMD<UInt64>.repeating(value),
-            SIMD<UInt64>(raw: HighwayReference.repeatingU64(value)),
+            SIMD<UInt32>.repeating(value),
+            SIMD<UInt32>(raw: HighwayReference.repeatingU32(value)),
             "repeating"
         )
-        let port = H.quarterVector(resizing: SIMD<UInt64>.repeating(value))
-        let reference = H.QuarterVector(
-            raw: HighwayReference.quarterVectorResizingU64ToF16(SIMD<UInt64>.repeating(value).raw)
+        let port = H.vector(resizing: SIMD<UInt32>.repeating(value))
+        let reference = H(
+            raw: HighwayReference.vectorResizingU32ToF16(SIMD<UInt32>.repeating(value).raw)
         )
-        let definedBytes = SIMD<UInt64>.laneCount * MemoryLayout<UInt64>.stride
-        let grownBytes = H.QuarterVector.laneCount * MemoryLayout<Lane>.stride
+        let definedBytes = SIMD<UInt32>.laneCount * MemoryLayout<UInt32>.stride
+        let grownBytes = H.laneCount * MemoryLayout<Lane>.stride
         let newBytes = HighwayReference.resizedBytesDefined(definedBytes, grownBytes, definedBytes)
         mismatches.check(
             Array(bytes(of: port).prefix(definedBytes)),
@@ -1049,56 +1007,136 @@ extension SIMDFloat16ConstantTests {
         mismatches.record()
     }
 
-    @Test func quarterVectorResizingFromUInt64ConstantSplat0() {
-        checkQuarterVectorResizingFromUInt64ConstantA(0)
+    @Test func vectorResizingFromUInt32ConstantSplat0() {
+        checkVectorResizingFromUInt32ConstantA(0)
     }
 
-    @Test func quarterVectorResizingFromUInt64ConstantSplat1() {
-        checkQuarterVectorResizingFromUInt64ConstantA(1)
+    @Test func vectorResizingFromUInt32ConstantSplat1() {
+        checkVectorResizingFromUInt32ConstantA(1)
     }
 
-    @Test func quarterVectorResizingFromUInt64ConstantSplat15() {
-        checkQuarterVectorResizingFromUInt64ConstantA(15)
+    @Test func vectorResizingFromUInt32ConstantSplat15() {
+        checkVectorResizingFromUInt32ConstantA(15)
     }
 
-    @Test func quarterVectorResizingFromUInt64ConstantSplat16() {
-        checkQuarterVectorResizingFromUInt64ConstantA(16)
+    @Test func vectorResizingFromUInt32ConstantSplat16() {
+        checkVectorResizingFromUInt32ConstantA(16)
     }
 
-    @Test func quarterVectorResizingFromUInt64ConstantSplat26() {
-        checkQuarterVectorResizingFromUInt64ConstantA(26)
+    @Test func vectorResizingFromUInt32ConstantSplat26() {
+        checkVectorResizingFromUInt32ConstantA(26)
     }
 
-    @Test func quarterVectorResizingFromUInt64ConstantSplat127() {
-        checkQuarterVectorResizingFromUInt64ConstantA(127)
+    @Test func vectorResizingFromUInt32ConstantSplat127() {
+        checkVectorResizingFromUInt32ConstantA(127)
     }
 
-    @Test func quarterVectorResizingFromUInt64ConstantSplat128() {
-        checkQuarterVectorResizingFromUInt64ConstantA(128)
+    @Test func vectorResizingFromUInt32ConstantSplat128() {
+        checkVectorResizingFromUInt32ConstantA(128)
     }
 
-    @Test func quarterVectorResizingFromUInt64ConstantSplat255() {
-        checkQuarterVectorResizingFromUInt64ConstantA(255)
+    @Test func vectorResizingFromUInt32ConstantSplat255() {
+        checkVectorResizingFromUInt32ConstantA(255)
     }
 
-    @Test func quarterVectorResizingFromUInt64ConstantSplat256() {
-        checkQuarterVectorResizingFromUInt64ConstantA(256)
+    @Test func vectorResizingFromUInt32ConstantSplat256() {
+        checkVectorResizingFromUInt32ConstantA(256)
     }
 
-    @Test func quarterVectorResizingFromUInt64ConstantSplat257() {
-        checkQuarterVectorResizingFromUInt64ConstantA(257)
+    @Test func vectorResizingFromUInt32ConstantSplat257() {
+        checkVectorResizingFromUInt32ConstantA(257)
     }
 
-    @Test func quarterVectorResizingFromUInt64ConstantSplat65280() {
-        checkQuarterVectorResizingFromUInt64ConstantA(65280)
+    @Test func vectorResizingFromUInt32ConstantSplat65280() {
+        checkVectorResizingFromUInt32ConstantA(65280)
     }
 
-    @Test func quarterVectorResizingFromUInt64ConstantSplat65281() {
-        checkQuarterVectorResizingFromUInt64ConstantA(65281)
+    @Test func vectorResizingFromUInt32ConstantSplat65281() {
+        checkVectorResizingFromUInt32ConstantA(65281)
     }
 
-    @Test func quarterVectorResizingFromUInt64ConstantSplatMax() {
-        checkQuarterVectorResizingFromUInt64ConstantA(UInt64.max)
+    @Test func vectorResizingFromUInt32ConstantSplatMax() {
+        checkVectorResizingFromUInt32ConstantA(UInt32.max)
+    }
+
+    @inline(__always)
+    private func checkHalfVectorResizingFromUInt32ConstantA(_ value: UInt32) {
+        let mismatches = Mismatches("halfVectorResizingFromUInt32 with a repeating \(hex(value))")
+        mismatches.check(
+            SIMD<UInt32>.repeating(value),
+            SIMD<UInt32>(raw: HighwayReference.repeatingU32(value)),
+            "repeating"
+        )
+        let port = H.halfVector(resizing: SIMD<UInt32>.repeating(value))
+        let reference = H.HalfVector(
+            raw: HighwayReference.halfVectorResizingU32ToF16(SIMD<UInt32>.repeating(value).raw)
+        )
+        let definedBytes = SIMD<UInt32>.laneCount * MemoryLayout<UInt32>.stride
+        let grownBytes = H.HalfVector.laneCount * MemoryLayout<Lane>.stride
+        let newBytes = HighwayReference.resizedBytesDefined(definedBytes, grownBytes, definedBytes)
+        mismatches.check(
+            Array(bytes(of: port).prefix(definedBytes)),
+            Array(bytes(of: reference).prefix(definedBytes)),
+            ""
+        )
+        mismatches.check(
+            Array(registerBytes(of: port).dropFirst(definedBytes).prefix(newBytes)),
+            Array(registerBytes(of: reference).dropFirst(definedBytes).prefix(newBytes)),
+            ""
+        )
+        mismatches.record()
+    }
+
+    @Test func halfVectorResizingFromUInt32ConstantSplat0() {
+        checkHalfVectorResizingFromUInt32ConstantA(0)
+    }
+
+    @Test func halfVectorResizingFromUInt32ConstantSplat1() {
+        checkHalfVectorResizingFromUInt32ConstantA(1)
+    }
+
+    @Test func halfVectorResizingFromUInt32ConstantSplat15() {
+        checkHalfVectorResizingFromUInt32ConstantA(15)
+    }
+
+    @Test func halfVectorResizingFromUInt32ConstantSplat16() {
+        checkHalfVectorResizingFromUInt32ConstantA(16)
+    }
+
+    @Test func halfVectorResizingFromUInt32ConstantSplat26() {
+        checkHalfVectorResizingFromUInt32ConstantA(26)
+    }
+
+    @Test func halfVectorResizingFromUInt32ConstantSplat127() {
+        checkHalfVectorResizingFromUInt32ConstantA(127)
+    }
+
+    @Test func halfVectorResizingFromUInt32ConstantSplat128() {
+        checkHalfVectorResizingFromUInt32ConstantA(128)
+    }
+
+    @Test func halfVectorResizingFromUInt32ConstantSplat255() {
+        checkHalfVectorResizingFromUInt32ConstantA(255)
+    }
+
+    @Test func halfVectorResizingFromUInt32ConstantSplat256() {
+        checkHalfVectorResizingFromUInt32ConstantA(256)
+    }
+
+    @Test func halfVectorResizingFromUInt32ConstantSplat257() {
+        checkHalfVectorResizingFromUInt32ConstantA(257)
+    }
+
+    @Test func halfVectorResizingFromUInt32ConstantSplat65280() {
+        checkHalfVectorResizingFromUInt32ConstantA(65280)
+    }
+
+    @Test func halfVectorResizingFromUInt32ConstantSplat65281() {
+        checkHalfVectorResizingFromUInt32ConstantA(65281)
+    }
+
+    @Test func halfVectorResizingFromUInt32ConstantSplatMax() {
+        checkHalfVectorResizingFromUInt32ConstantA(UInt32.max)
     }
 }
 #endif
