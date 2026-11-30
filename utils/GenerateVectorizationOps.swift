@@ -26660,6 +26660,7 @@ func sveRoundingPath(for element: Element) -> String {
 func shiftPaths(_ shift: ImmediateShift) -> TargetBodies<Element> {
     TargetBodies(
         sve2_128: shift == .rounding ? { sveRoundingPath(for: $0) } : nil,
+        sve2: shift == .rounding ? { sveRoundingPath(for: $0) } : nil,
         avx3dl: { x86ShiftPath(shift, level: .avx3dl, for: $0) },
         avx3: { x86ShiftPath(shift, level: .avx3, for: $0) },
         avx2: { x86ShiftPath(shift, level: .avx2, for: $0) },
