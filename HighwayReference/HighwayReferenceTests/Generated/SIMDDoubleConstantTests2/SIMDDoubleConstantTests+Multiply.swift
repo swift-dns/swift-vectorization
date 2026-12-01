@@ -578,6 +578,44 @@ extension SIMDDoubleConstantTests {
     }
 
     @inline(__always)
+    private func checkMultiplyingByFloorPowerOf2ConstantBAlternating(_ even: Lane, _ odd: Lane) {
+        let mismatches = Mismatches(
+            "multiplyingByFloorPowerOf2 with b alternating \(hex(even)), \(hex(odd))"
+        )
+        let aInputs = Inputs.vectors(H.self, seed: 0xB5F9_ECA6_35C9_8263)
+        mismatches.check(
+            H.repeatingBlock(even, odd),
+            H(raw: HighwayReference.repeatingBlockF64(even, odd)),
+            "repeatingBlock"
+        )
+        for a in aInputs {
+            mismatches.check(
+                H.multiplyingByFloorPowerOf2(a, H.repeatingBlock(even, odd)),
+                H(
+                    raw: HighwayReference.multiplyingByFloorPowerOf2F64(
+                        a.raw,
+                        H.repeatingBlock(even, odd).raw
+                    )
+                ),
+                "a: \(describe(a))"
+            )
+        }
+        mismatches.record()
+    }
+
+    @Test func multiplyingByFloorPowerOf2ConstantBAlternatingOneAndMinusTwoPointFive() {
+        checkMultiplyingByFloorPowerOf2ConstantBAlternating(1.0, -2.5)
+    }
+
+    @Test func multiplyingByFloorPowerOf2ConstantBAlternatingMinusTwoPointFiveAndHalf() {
+        checkMultiplyingByFloorPowerOf2ConstantBAlternating(-2.5, 0.5)
+    }
+
+    @Test func multiplyingByFloorPowerOf2ConstantBAlternatingHalfAndOne() {
+        checkMultiplyingByFloorPowerOf2ConstantBAlternating(0.5, 1.0)
+    }
+
+    @inline(__always)
     private func checkMultiplyingByPowerOf2FromInt64ConstantA(_ value: Lane) {
         let mismatches = Mismatches("multiplyingByPowerOf2FromInt64 with a repeating \(hex(value))")
         let bInputs = Inputs.exponents(SIMD<Int64>.self, seed: 0x4373_D11D_FFDF_8131)

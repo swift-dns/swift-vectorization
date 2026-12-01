@@ -1204,6 +1204,8 @@ SVE_256 MultiplyAddingLow52BitsU64
 SVE_256 MultiplyAddingLow52BitsU64ConstantC
 SVE_256 MultiplyAddingOddBF16ToF32
 SVE_256 MultiplyAddingOddBF16ToF32ConstantC
+SVE_256 MultiplyAddingSubtractingF16
+SVE_256 MultiplyAddingSubtractingF32
 SVE_256 MultiplyAddingSubtractingF64
 SVE_256 MultiplyAddingU64
 SVE_256 MultiplyAddingU64ConstantA
@@ -1690,6 +1692,7 @@ SVE IsNaNWhereF32
 SVE IsNaNWhereF32InVectorCode
 SVE IsNaNWhereF64
 SVE IsNaNWhereF64InVectorCode
+SVE LessThan128UpperU64
 SVE LessThanOrEqualToWhereF32
 SVE LessThanOrEqualToWhereF64
 SVE LessThanOrEqualToWhereI16InVectorCode

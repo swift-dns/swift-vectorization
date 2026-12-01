@@ -761,4 +761,194 @@ extension SIMDInt64ConstantTests {
     @Test func broadcastingInBlocksConstantSplatMin() {
         checkBroadcastingInBlocksConstantA(Lane.min)
     }
+
+    @inline(__always)
+    private func checkBitShuffledByFromUInt8ConstantA(_ value: Lane) {
+        let mismatches = Mismatches("bitShuffledByFromUInt8 with a repeating \(hex(value))")
+        let bInputs = Inputs.byteIndices(SIMD<UInt8>.self, seed: 0x9C5E_36DA_3274_BF6D)
+        mismatches.check(
+            H.repeating(value),
+            H(raw: HighwayReference.repeatingI64(value)),
+            "repeating"
+        )
+        for b in bInputs {
+            mismatches.check(
+                H.bitShuffled(H.repeating(value), by: b),
+                H(raw: HighwayReference.bitShuffledByU8ToI64(H.repeating(value).raw, b.raw)),
+                "b: \(describe(b))"
+            )
+        }
+        mismatches.record()
+    }
+
+    @Test func bitShuffledByFromUInt8ConstantSplat0() {
+        checkBitShuffledByFromUInt8ConstantA(0)
+    }
+
+    @Test func bitShuffledByFromUInt8ConstantSplat1() {
+        checkBitShuffledByFromUInt8ConstantA(1)
+    }
+
+    @Test func bitShuffledByFromUInt8ConstantSplat15() {
+        checkBitShuffledByFromUInt8ConstantA(15)
+    }
+
+    @Test func bitShuffledByFromUInt8ConstantSplat16() {
+        checkBitShuffledByFromUInt8ConstantA(16)
+    }
+
+    @Test func bitShuffledByFromUInt8ConstantSplat26() {
+        checkBitShuffledByFromUInt8ConstantA(26)
+    }
+
+    @Test func bitShuffledByFromUInt8ConstantSplat127() {
+        checkBitShuffledByFromUInt8ConstantA(127)
+    }
+
+    @Test func bitShuffledByFromUInt8ConstantSplat128() {
+        checkBitShuffledByFromUInt8ConstantA(128)
+    }
+
+    @Test func bitShuffledByFromUInt8ConstantSplat255() {
+        checkBitShuffledByFromUInt8ConstantA(255)
+    }
+
+    @Test func bitShuffledByFromUInt8ConstantSplat256() {
+        checkBitShuffledByFromUInt8ConstantA(256)
+    }
+
+    @Test func bitShuffledByFromUInt8ConstantSplat257() {
+        checkBitShuffledByFromUInt8ConstantA(257)
+    }
+
+    @Test func bitShuffledByFromUInt8ConstantSplat65280() {
+        checkBitShuffledByFromUInt8ConstantA(65280)
+    }
+
+    @Test func bitShuffledByFromUInt8ConstantSplat65281() {
+        checkBitShuffledByFromUInt8ConstantA(65281)
+    }
+
+    @Test func bitShuffledByFromUInt8ConstantSplatMinus1() {
+        checkBitShuffledByFromUInt8ConstantA(-1)
+    }
+
+    @Test func bitShuffledByFromUInt8ConstantSplatMinus16() {
+        checkBitShuffledByFromUInt8ConstantA(-16)
+    }
+
+    @Test func bitShuffledByFromUInt8ConstantSplatMinus17() {
+        checkBitShuffledByFromUInt8ConstantA(-17)
+    }
+
+    @Test func bitShuffledByFromUInt8ConstantSplatMinus128() {
+        checkBitShuffledByFromUInt8ConstantA(-128)
+    }
+
+    @Test func bitShuffledByFromUInt8ConstantSplatMinus129() {
+        checkBitShuffledByFromUInt8ConstantA(-129)
+    }
+
+    @Test func bitShuffledByFromUInt8ConstantSplatMax() {
+        checkBitShuffledByFromUInt8ConstantA(Lane.max)
+    }
+
+    @Test func bitShuffledByFromUInt8ConstantSplatMin() {
+        checkBitShuffledByFromUInt8ConstantA(Lane.min)
+    }
+
+    @inline(__always)
+    private func checkBitShuffledByFromInt8ConstantA(_ value: Lane) {
+        let mismatches = Mismatches("bitShuffledByFromInt8 with a repeating \(hex(value))")
+        let bInputs = Inputs.byteIndices(SIMD<Int8>.self, seed: 0x9ECC_203F_0339_B1B8)
+        mismatches.check(
+            H.repeating(value),
+            H(raw: HighwayReference.repeatingI64(value)),
+            "repeating"
+        )
+        for b in bInputs {
+            mismatches.check(
+                H.bitShuffled(H.repeating(value), by: b),
+                H(raw: HighwayReference.bitShuffledByI8ToI64(H.repeating(value).raw, b.raw)),
+                "b: \(describe(b))"
+            )
+        }
+        mismatches.record()
+    }
+
+    @Test func bitShuffledByFromInt8ConstantSplat0() {
+        checkBitShuffledByFromInt8ConstantA(0)
+    }
+
+    @Test func bitShuffledByFromInt8ConstantSplat1() {
+        checkBitShuffledByFromInt8ConstantA(1)
+    }
+
+    @Test func bitShuffledByFromInt8ConstantSplat15() {
+        checkBitShuffledByFromInt8ConstantA(15)
+    }
+
+    @Test func bitShuffledByFromInt8ConstantSplat16() {
+        checkBitShuffledByFromInt8ConstantA(16)
+    }
+
+    @Test func bitShuffledByFromInt8ConstantSplat26() {
+        checkBitShuffledByFromInt8ConstantA(26)
+    }
+
+    @Test func bitShuffledByFromInt8ConstantSplat127() {
+        checkBitShuffledByFromInt8ConstantA(127)
+    }
+
+    @Test func bitShuffledByFromInt8ConstantSplat128() {
+        checkBitShuffledByFromInt8ConstantA(128)
+    }
+
+    @Test func bitShuffledByFromInt8ConstantSplat255() {
+        checkBitShuffledByFromInt8ConstantA(255)
+    }
+
+    @Test func bitShuffledByFromInt8ConstantSplat256() {
+        checkBitShuffledByFromInt8ConstantA(256)
+    }
+
+    @Test func bitShuffledByFromInt8ConstantSplat257() {
+        checkBitShuffledByFromInt8ConstantA(257)
+    }
+
+    @Test func bitShuffledByFromInt8ConstantSplat65280() {
+        checkBitShuffledByFromInt8ConstantA(65280)
+    }
+
+    @Test func bitShuffledByFromInt8ConstantSplat65281() {
+        checkBitShuffledByFromInt8ConstantA(65281)
+    }
+
+    @Test func bitShuffledByFromInt8ConstantSplatMinus1() {
+        checkBitShuffledByFromInt8ConstantA(-1)
+    }
+
+    @Test func bitShuffledByFromInt8ConstantSplatMinus16() {
+        checkBitShuffledByFromInt8ConstantA(-16)
+    }
+
+    @Test func bitShuffledByFromInt8ConstantSplatMinus17() {
+        checkBitShuffledByFromInt8ConstantA(-17)
+    }
+
+    @Test func bitShuffledByFromInt8ConstantSplatMinus128() {
+        checkBitShuffledByFromInt8ConstantA(-128)
+    }
+
+    @Test func bitShuffledByFromInt8ConstantSplatMinus129() {
+        checkBitShuffledByFromInt8ConstantA(-129)
+    }
+
+    @Test func bitShuffledByFromInt8ConstantSplatMax() {
+        checkBitShuffledByFromInt8ConstantA(Lane.max)
+    }
+
+    @Test func bitShuffledByFromInt8ConstantSplatMin() {
+        checkBitShuffledByFromInt8ConstantA(Lane.min)
+    }
 }

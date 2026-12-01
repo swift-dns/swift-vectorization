@@ -376,6 +376,49 @@ extension SIMDFloat16ConstantTests {
     }
 
     @inline(__always)
+    private func checkSmallestOrNaNConstantAAlternating(_ even: Lane, _ odd: Lane) {
+        let mismatches = Mismatches("smallestOrNaN with a alternating \(hex(even)), \(hex(odd))")
+        mismatches.check(
+            H.repeatingBlock(even, odd, even, odd, even, odd, even, odd),
+            H(
+                raw: HighwayReference.repeatingBlockF16(
+                    even.bitPattern,
+                    odd.bitPattern,
+                    even.bitPattern,
+                    odd.bitPattern,
+                    even.bitPattern,
+                    odd.bitPattern,
+                    even.bitPattern,
+                    odd.bitPattern
+                )
+            ),
+            "repeatingBlock"
+        )
+        mismatches.check(
+            H.smallestOrNaN(H.repeatingBlock(even, odd, even, odd, even, odd, even, odd)),
+            Float16(
+                bitPattern: HighwayReference.smallestOrNaNF16(
+                    H.repeatingBlock(even, odd, even, odd, even, odd, even, odd).raw
+                )
+            ),
+            ""
+        )
+        mismatches.record()
+    }
+
+    @Test func smallestOrNaNConstantAAlternatingOneAndMinusTwoPointFive() {
+        checkSmallestOrNaNConstantAAlternating(1.0, -2.5)
+    }
+
+    @Test func smallestOrNaNConstantAAlternatingMinusTwoPointFiveAndHalf() {
+        checkSmallestOrNaNConstantAAlternating(-2.5, 0.5)
+    }
+
+    @Test func smallestOrNaNConstantAAlternatingHalfAndOne() {
+        checkSmallestOrNaNConstantAAlternating(0.5, 1.0)
+    }
+
+    @inline(__always)
     private func checkLargestOrNaNConstantA(_ value: Lane) {
         let mismatches = Mismatches("largestOrNaN with a repeating \(hex(value))")
         mismatches.check(
@@ -465,6 +508,49 @@ extension SIMDFloat16ConstantTests {
 
     @Test func largestOrNaNConstantSplatGreatest() {
         checkLargestOrNaNConstantA(.greatestFiniteMagnitude)
+    }
+
+    @inline(__always)
+    private func checkLargestOrNaNConstantAAlternating(_ even: Lane, _ odd: Lane) {
+        let mismatches = Mismatches("largestOrNaN with a alternating \(hex(even)), \(hex(odd))")
+        mismatches.check(
+            H.repeatingBlock(even, odd, even, odd, even, odd, even, odd),
+            H(
+                raw: HighwayReference.repeatingBlockF16(
+                    even.bitPattern,
+                    odd.bitPattern,
+                    even.bitPattern,
+                    odd.bitPattern,
+                    even.bitPattern,
+                    odd.bitPattern,
+                    even.bitPattern,
+                    odd.bitPattern
+                )
+            ),
+            "repeatingBlock"
+        )
+        mismatches.check(
+            H.largestOrNaN(H.repeatingBlock(even, odd, even, odd, even, odd, even, odd)),
+            Float16(
+                bitPattern: HighwayReference.largestOrNaNF16(
+                    H.repeatingBlock(even, odd, even, odd, even, odd, even, odd).raw
+                )
+            ),
+            ""
+        )
+        mismatches.record()
+    }
+
+    @Test func largestOrNaNConstantAAlternatingOneAndMinusTwoPointFive() {
+        checkLargestOrNaNConstantAAlternating(1.0, -2.5)
+    }
+
+    @Test func largestOrNaNConstantAAlternatingMinusTwoPointFiveAndHalf() {
+        checkLargestOrNaNConstantAAlternating(-2.5, 0.5)
+    }
+
+    @Test func largestOrNaNConstantAAlternatingHalfAndOne() {
+        checkLargestOrNaNConstantAAlternating(0.5, 1.0)
     }
 
     @inline(__always)

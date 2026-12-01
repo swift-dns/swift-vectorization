@@ -273,6 +273,82 @@ extension SIMDDoubleConstantTests {
     }
 
     @inline(__always)
+    private func checkCopyingSignToMagnitudeConstantAAlternating(_ even: Lane, _ odd: Lane) {
+        let mismatches = Mismatches(
+            "copyingSignToMagnitude with a alternating \(hex(even)), \(hex(odd))"
+        )
+        let bInputs = Inputs.vectors(H.self, seed: 0xE08E_6ECA_23FD_906B)
+        mismatches.check(
+            H.repeatingBlock(even, odd),
+            H(raw: HighwayReference.repeatingBlockF64(even, odd)),
+            "repeatingBlock"
+        )
+        for b in bInputs {
+            mismatches.check(
+                H.copyingSignToMagnitude(H.repeatingBlock(even, odd), from: b),
+                H(
+                    raw: HighwayReference.copyingSignToMagnitudeF64(
+                        H.repeatingBlock(even, odd).raw,
+                        b.raw
+                    )
+                ),
+                "b: \(describe(b))"
+            )
+        }
+        mismatches.record()
+    }
+
+    @Test func copyingSignToMagnitudeConstantAAlternatingOneAndMinusTwoPointFive() {
+        checkCopyingSignToMagnitudeConstantAAlternating(1.0, -2.5)
+    }
+
+    @Test func copyingSignToMagnitudeConstantAAlternatingMinusTwoPointFiveAndHalf() {
+        checkCopyingSignToMagnitudeConstantAAlternating(-2.5, 0.5)
+    }
+
+    @Test func copyingSignToMagnitudeConstantAAlternatingHalfAndOne() {
+        checkCopyingSignToMagnitudeConstantAAlternating(0.5, 1.0)
+    }
+
+    @inline(__always)
+    private func checkCopyingSignToMagnitudeConstantBAlternating(_ even: Lane, _ odd: Lane) {
+        let mismatches = Mismatches(
+            "copyingSignToMagnitude with b alternating \(hex(even)), \(hex(odd))"
+        )
+        let aInputs = Inputs.vectors(H.self, seed: 0x2DB4_5C14_0E50_159B)
+        mismatches.check(
+            H.repeatingBlock(even, odd),
+            H(raw: HighwayReference.repeatingBlockF64(even, odd)),
+            "repeatingBlock"
+        )
+        for a in aInputs {
+            mismatches.check(
+                H.copyingSignToMagnitude(a, from: H.repeatingBlock(even, odd)),
+                H(
+                    raw: HighwayReference.copyingSignToMagnitudeF64(
+                        a.raw,
+                        H.repeatingBlock(even, odd).raw
+                    )
+                ),
+                "a: \(describe(a))"
+            )
+        }
+        mismatches.record()
+    }
+
+    @Test func copyingSignToMagnitudeConstantBAlternatingOneAndMinusTwoPointFive() {
+        checkCopyingSignToMagnitudeConstantBAlternating(1.0, -2.5)
+    }
+
+    @Test func copyingSignToMagnitudeConstantBAlternatingMinusTwoPointFiveAndHalf() {
+        checkCopyingSignToMagnitudeConstantBAlternating(-2.5, 0.5)
+    }
+
+    @Test func copyingSignToMagnitudeConstantBAlternatingHalfAndOne() {
+        checkCopyingSignToMagnitudeConstantBAlternating(0.5, 1.0)
+    }
+
+    @inline(__always)
     private func checkBitwiseAndConstantA(_ value: Lane) {
         let mismatches = Mismatches("bitwiseAnd with a repeating \(hex(value))")
         let bInputs = Inputs.vectors(H.self, seed: 0xF198_52CD_79D4_3E3B)

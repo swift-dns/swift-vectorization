@@ -352,6 +352,34 @@ extension SIMDFloatConstantTests {
     }
 
     @inline(__always)
+    private func checkIsInfiniteConstantAAlternating(_ even: Lane, _ odd: Lane) {
+        let mismatches = Mismatches("isInfinite with a alternating \(hex(even)), \(hex(odd))")
+        mismatches.check(
+            H.repeatingBlock(even, odd, even, odd),
+            H(raw: HighwayReference.repeatingBlockF32(even, odd, even, odd)),
+            "repeatingBlock"
+        )
+        mismatches.check(
+            H.isInfinite(H.repeatingBlock(even, odd, even, odd)),
+            H.Mask(raw: HighwayReference.isInfiniteF32(H.repeatingBlock(even, odd, even, odd).raw)),
+            ""
+        )
+        mismatches.record()
+    }
+
+    @Test func isInfiniteConstantAAlternatingOneAndMinusTwoPointFive() {
+        checkIsInfiniteConstantAAlternating(1.0, -2.5)
+    }
+
+    @Test func isInfiniteConstantAAlternatingMinusTwoPointFiveAndHalf() {
+        checkIsInfiniteConstantAAlternating(-2.5, 0.5)
+    }
+
+    @Test func isInfiniteConstantAAlternatingHalfAndOne() {
+        checkIsInfiniteConstantAAlternating(0.5, 1.0)
+    }
+
+    @inline(__always)
     private func checkIsFiniteConstantA(_ value: Lane) {
         let mismatches = Mismatches("isFinite with a repeating \(hex(value))")
         mismatches.check(

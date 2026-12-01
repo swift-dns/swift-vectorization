@@ -130,6 +130,321 @@ extension SIMDInt16ConstantTests {
     }
 
     @inline(__always)
+    private func checkMultiplyingFixedPoint15ConstantAB(_ aValue: Lane, _ bValue: Lane) {
+        let mismatches = Mismatches(
+            "multiplyingFixedPoint15 with a repeating \(hex(aValue)), b repeating \(hex(bValue))"
+        )
+        mismatches.check(
+            H.repeating(aValue),
+            H(raw: HighwayReference.repeatingI16(aValue)),
+            "repeating"
+        )
+        mismatches.check(
+            H.repeating(bValue),
+            H(raw: HighwayReference.repeatingI16(bValue)),
+            "repeating"
+        )
+        mismatches.check(
+            H.multiplyingFixedPoint15(H.repeating(aValue), H.repeating(bValue)),
+            H(
+                raw: HighwayReference.multiplyingFixedPoint15I16(
+                    H.repeating(aValue).raw,
+                    H.repeating(bValue).raw
+                )
+            ),
+            ""
+        )
+        mismatches.record()
+    }
+
+    @Test func multiplyingFixedPoint15ConstantA1B26() {
+        checkMultiplyingFixedPoint15ConstantAB(1, 26)
+    }
+
+    @Test func multiplyingFixedPoint15ConstantA26B127() {
+        checkMultiplyingFixedPoint15ConstantAB(26, 127)
+    }
+
+    @Test func multiplyingFixedPoint15ConstantA127B1() {
+        checkMultiplyingFixedPoint15ConstantAB(127, 1)
+    }
+
+    @inline(__always)
+    private func checkMultiplyingFixedPoint15ConstantABAlternating(
+        _ aEven: Lane,
+        _ aOdd: Lane,
+        _ bEven: Lane,
+        _ bOdd: Lane
+    ) {
+        let mismatches = Mismatches(
+            "multiplyingFixedPoint15 with a alternating \(hex(aEven)), \(hex(aOdd)), b alternating \(hex(bEven)), \(hex(bOdd))"
+        )
+        mismatches.check(
+            H.repeatingBlock(aEven, aOdd, aEven, aOdd, aEven, aOdd, aEven, aOdd),
+            H(
+                raw: HighwayReference.repeatingBlockI16(
+                    aEven,
+                    aOdd,
+                    aEven,
+                    aOdd,
+                    aEven,
+                    aOdd,
+                    aEven,
+                    aOdd
+                )
+            ),
+            "repeatingBlock"
+        )
+        mismatches.check(
+            H.repeatingBlock(bEven, bOdd, bEven, bOdd, bEven, bOdd, bEven, bOdd),
+            H(
+                raw: HighwayReference.repeatingBlockI16(
+                    bEven,
+                    bOdd,
+                    bEven,
+                    bOdd,
+                    bEven,
+                    bOdd,
+                    bEven,
+                    bOdd
+                )
+            ),
+            "repeatingBlock"
+        )
+        mismatches.check(
+            H.multiplyingFixedPoint15(
+                H.repeatingBlock(aEven, aOdd, aEven, aOdd, aEven, aOdd, aEven, aOdd),
+                H.repeatingBlock(bEven, bOdd, bEven, bOdd, bEven, bOdd, bEven, bOdd)
+            ),
+            H(
+                raw: HighwayReference.multiplyingFixedPoint15I16(
+                    H.repeatingBlock(aEven, aOdd, aEven, aOdd, aEven, aOdd, aEven, aOdd).raw,
+                    H.repeatingBlock(bEven, bOdd, bEven, bOdd, bEven, bOdd, bEven, bOdd).raw
+                )
+            ),
+            ""
+        )
+        mismatches.record()
+    }
+
+    @Test func multiplyingFixedPoint15ConstantA1And26B26And127() {
+        checkMultiplyingFixedPoint15ConstantABAlternating(1, 26, 26, 127)
+    }
+
+    @Test func multiplyingFixedPoint15ConstantA26And127B127And1() {
+        checkMultiplyingFixedPoint15ConstantABAlternating(26, 127, 127, 1)
+    }
+
+    @Test func multiplyingFixedPoint15ConstantA127And1B1And26() {
+        checkMultiplyingFixedPoint15ConstantABAlternating(127, 1, 1, 26)
+    }
+
+    @inline(__always)
+    private func checkMultiplyingFixedPoint15ConstantA(_ value: Lane) {
+        let mismatches = Mismatches("multiplyingFixedPoint15 with a repeating \(hex(value))")
+        let bInputs = Inputs.vectors(H.self, seed: 0x7E20_AD51_3D8A_9F01)
+        mismatches.check(
+            H.repeating(value),
+            H(raw: HighwayReference.repeatingI16(value)),
+            "repeating"
+        )
+        for b in bInputs {
+            mismatches.check(
+                H.multiplyingFixedPoint15(H.repeating(value), b),
+                H(raw: HighwayReference.multiplyingFixedPoint15I16(H.repeating(value).raw, b.raw)),
+                "b: \(describe(b))"
+            )
+        }
+        mismatches.record()
+    }
+
+    @inline(__always)
+    private func checkMultiplyingFixedPoint15ConstantB(_ value: Lane) {
+        let mismatches = Mismatches("multiplyingFixedPoint15 with b repeating \(hex(value))")
+        let aInputs = Inputs.vectors(H.self, seed: 0x64CE_2751_2F62_FF4F)
+        mismatches.check(
+            H.repeating(value),
+            H(raw: HighwayReference.repeatingI16(value)),
+            "repeating"
+        )
+        for a in aInputs {
+            mismatches.check(
+                H.multiplyingFixedPoint15(a, H.repeating(value)),
+                H(raw: HighwayReference.multiplyingFixedPoint15I16(a.raw, H.repeating(value).raw)),
+                "a: \(describe(a))"
+            )
+        }
+        mismatches.record()
+    }
+
+    @Test func multiplyingFixedPoint15ConstantSplat0() {
+        checkMultiplyingFixedPoint15ConstantA(0)
+        checkMultiplyingFixedPoint15ConstantB(0)
+    }
+
+    @Test func multiplyingFixedPoint15ConstantSplat1() {
+        checkMultiplyingFixedPoint15ConstantA(1)
+        checkMultiplyingFixedPoint15ConstantB(1)
+    }
+
+    @Test func multiplyingFixedPoint15ConstantSplat15() {
+        checkMultiplyingFixedPoint15ConstantA(15)
+        checkMultiplyingFixedPoint15ConstantB(15)
+    }
+
+    @Test func multiplyingFixedPoint15ConstantSplat16() {
+        checkMultiplyingFixedPoint15ConstantA(16)
+        checkMultiplyingFixedPoint15ConstantB(16)
+    }
+
+    @Test func multiplyingFixedPoint15ConstantSplat26() {
+        checkMultiplyingFixedPoint15ConstantA(26)
+        checkMultiplyingFixedPoint15ConstantB(26)
+    }
+
+    @Test func multiplyingFixedPoint15ConstantSplat127() {
+        checkMultiplyingFixedPoint15ConstantA(127)
+        checkMultiplyingFixedPoint15ConstantB(127)
+    }
+
+    @Test func multiplyingFixedPoint15ConstantSplat128() {
+        checkMultiplyingFixedPoint15ConstantA(128)
+        checkMultiplyingFixedPoint15ConstantB(128)
+    }
+
+    @Test func multiplyingFixedPoint15ConstantSplat255() {
+        checkMultiplyingFixedPoint15ConstantA(255)
+        checkMultiplyingFixedPoint15ConstantB(255)
+    }
+
+    @Test func multiplyingFixedPoint15ConstantSplat256() {
+        checkMultiplyingFixedPoint15ConstantA(256)
+        checkMultiplyingFixedPoint15ConstantB(256)
+    }
+
+    @Test func multiplyingFixedPoint15ConstantSplat257() {
+        checkMultiplyingFixedPoint15ConstantA(257)
+        checkMultiplyingFixedPoint15ConstantB(257)
+    }
+
+    @Test func multiplyingFixedPoint15ConstantSplatMinus1() {
+        checkMultiplyingFixedPoint15ConstantA(-1)
+        checkMultiplyingFixedPoint15ConstantB(-1)
+    }
+
+    @Test func multiplyingFixedPoint15ConstantSplatMinus16() {
+        checkMultiplyingFixedPoint15ConstantA(-16)
+        checkMultiplyingFixedPoint15ConstantB(-16)
+    }
+
+    @Test func multiplyingFixedPoint15ConstantSplatMinus17() {
+        checkMultiplyingFixedPoint15ConstantA(-17)
+        checkMultiplyingFixedPoint15ConstantB(-17)
+    }
+
+    @Test func multiplyingFixedPoint15ConstantSplatMinus128() {
+        checkMultiplyingFixedPoint15ConstantA(-128)
+        checkMultiplyingFixedPoint15ConstantB(-128)
+    }
+
+    @Test func multiplyingFixedPoint15ConstantSplatMinus129() {
+        checkMultiplyingFixedPoint15ConstantA(-129)
+        checkMultiplyingFixedPoint15ConstantB(-129)
+    }
+
+    @Test func multiplyingFixedPoint15ConstantSplatMax() {
+        checkMultiplyingFixedPoint15ConstantA(Lane.max)
+        checkMultiplyingFixedPoint15ConstantB(Lane.max)
+    }
+
+    @Test func multiplyingFixedPoint15ConstantSplatMin() {
+        checkMultiplyingFixedPoint15ConstantA(Lane.min)
+        checkMultiplyingFixedPoint15ConstantB(Lane.min)
+    }
+
+    @inline(__always)
+    private func checkMultiplyingFixedPoint15ConstantAAlternating(_ even: Lane, _ odd: Lane) {
+        let mismatches = Mismatches(
+            "multiplyingFixedPoint15 with a alternating \(hex(even)), \(hex(odd))"
+        )
+        let bInputs = Inputs.vectors(H.self, seed: 0x9A6B_5807_4207_05A2)
+        mismatches.check(
+            H.repeatingBlock(even, odd, even, odd, even, odd, even, odd),
+            H(raw: HighwayReference.repeatingBlockI16(even, odd, even, odd, even, odd, even, odd)),
+            "repeatingBlock"
+        )
+        for b in bInputs {
+            mismatches.check(
+                H.multiplyingFixedPoint15(
+                    H.repeatingBlock(even, odd, even, odd, even, odd, even, odd),
+                    b
+                ),
+                H(
+                    raw: HighwayReference.multiplyingFixedPoint15I16(
+                        H.repeatingBlock(even, odd, even, odd, even, odd, even, odd).raw,
+                        b.raw
+                    )
+                ),
+                "b: \(describe(b))"
+            )
+        }
+        mismatches.record()
+    }
+
+    @Test func multiplyingFixedPoint15ConstantAAlternating1And26() {
+        checkMultiplyingFixedPoint15ConstantAAlternating(1, 26)
+    }
+
+    @Test func multiplyingFixedPoint15ConstantAAlternating26And127() {
+        checkMultiplyingFixedPoint15ConstantAAlternating(26, 127)
+    }
+
+    @Test func multiplyingFixedPoint15ConstantAAlternating127And1() {
+        checkMultiplyingFixedPoint15ConstantAAlternating(127, 1)
+    }
+
+    @inline(__always)
+    private func checkMultiplyingFixedPoint15ConstantBAlternating(_ even: Lane, _ odd: Lane) {
+        let mismatches = Mismatches(
+            "multiplyingFixedPoint15 with b alternating \(hex(even)), \(hex(odd))"
+        )
+        let aInputs = Inputs.vectors(H.self, seed: 0x04CC_B7EA_E61F_BCD6)
+        mismatches.check(
+            H.repeatingBlock(even, odd, even, odd, even, odd, even, odd),
+            H(raw: HighwayReference.repeatingBlockI16(even, odd, even, odd, even, odd, even, odd)),
+            "repeatingBlock"
+        )
+        for a in aInputs {
+            mismatches.check(
+                H.multiplyingFixedPoint15(
+                    a,
+                    H.repeatingBlock(even, odd, even, odd, even, odd, even, odd)
+                ),
+                H(
+                    raw: HighwayReference.multiplyingFixedPoint15I16(
+                        a.raw,
+                        H.repeatingBlock(even, odd, even, odd, even, odd, even, odd).raw
+                    )
+                ),
+                "a: \(describe(a))"
+            )
+        }
+        mismatches.record()
+    }
+
+    @Test func multiplyingFixedPoint15ConstantBAlternating1And26() {
+        checkMultiplyingFixedPoint15ConstantBAlternating(1, 26)
+    }
+
+    @Test func multiplyingFixedPoint15ConstantBAlternating26And127() {
+        checkMultiplyingFixedPoint15ConstantBAlternating(26, 127)
+    }
+
+    @Test func multiplyingFixedPoint15ConstantBAlternating127And1() {
+        checkMultiplyingFixedPoint15ConstantBAlternating(127, 1)
+    }
+
+    @inline(__always)
     private func checkMultiplyingEvenFromInt8ConstantA(_ value: Int8) {
         let mismatches = Mismatches("multiplyingEvenFromInt8 with a repeating \(hex(value))")
         let bInputs = Inputs.conversions(SIMD<Int8>.self, seed: 0xE0A4_EFC4_601A_5502)
@@ -323,5 +638,357 @@ extension SIMDInt16ConstantTests {
     @Test func multiplyingOddFromInt8ConstantSplatMinus128() {
         checkMultiplyingOddFromInt8ConstantA(-128)
         checkMultiplyingOddFromInt8ConstantB(-128)
+    }
+
+    @inline(__always)
+    private func checkSaturatingMultiplyPairwiseAddingFromUInt8ConstantA(_ value: UInt8) {
+        let mismatches = Mismatches(
+            "saturatingMultiplyPairwiseAddingFromUInt8 with a repeating \(hex(value))"
+        )
+        let bInputs = Inputs.conversions(SIMD<Int8>.self, seed: 0xAD94_60E7_1FE8_AB38)
+        mismatches.check(
+            SIMD<UInt8>.repeating(value),
+            SIMD<UInt8>(raw: HighwayReference.repeatingU8(value)),
+            "repeating"
+        )
+        for b in bInputs {
+            mismatches.check(
+                H.saturatingMultiplyPairwiseAdding(SIMD<UInt8>.repeating(value), b),
+                H(
+                    raw: HighwayReference.saturatingMultiplyPairwiseAddingU8ToI16(
+                        SIMD<UInt8>.repeating(value).raw,
+                        b.raw
+                    )
+                ),
+                "b: \(describe(b))"
+            )
+        }
+        mismatches.record()
+    }
+
+    @inline(__always)
+    private func checkSaturatingMultiplyPairwiseAddingFromUInt8ConstantB(_ value: Int8) {
+        let mismatches = Mismatches(
+            "saturatingMultiplyPairwiseAddingFromUInt8 with b repeating \(hex(value))"
+        )
+        let aInputs = Inputs.conversions(SIMD<UInt8>.self, seed: 0xC899_E6E7_2F81_DF6A)
+        mismatches.check(
+            SIMD<Int8>.repeating(value),
+            SIMD<Int8>(raw: HighwayReference.repeatingI8(value)),
+            "repeating"
+        )
+        for a in aInputs {
+            mismatches.check(
+                H.saturatingMultiplyPairwiseAdding(a, SIMD<Int8>.repeating(value)),
+                H(
+                    raw: HighwayReference.saturatingMultiplyPairwiseAddingU8ToI16(
+                        a.raw,
+                        SIMD<Int8>.repeating(value).raw
+                    )
+                ),
+                "a: \(describe(a))"
+            )
+        }
+        mismatches.record()
+    }
+
+    @Test func saturatingMultiplyPairwiseAddingFromUInt8ConstantSplat0() {
+        checkSaturatingMultiplyPairwiseAddingFromUInt8ConstantA(0)
+    }
+
+    @Test func saturatingMultiplyPairwiseAddingFromUInt8ConstantSplat1() {
+        checkSaturatingMultiplyPairwiseAddingFromUInt8ConstantA(1)
+    }
+
+    @Test func saturatingMultiplyPairwiseAddingFromUInt8ConstantSplat15() {
+        checkSaturatingMultiplyPairwiseAddingFromUInt8ConstantA(15)
+    }
+
+    @Test func saturatingMultiplyPairwiseAddingFromUInt8ConstantSplat16() {
+        checkSaturatingMultiplyPairwiseAddingFromUInt8ConstantA(16)
+    }
+
+    @Test func saturatingMultiplyPairwiseAddingFromUInt8ConstantSplat26() {
+        checkSaturatingMultiplyPairwiseAddingFromUInt8ConstantA(26)
+    }
+
+    @Test func saturatingMultiplyPairwiseAddingFromUInt8ConstantSplat127() {
+        checkSaturatingMultiplyPairwiseAddingFromUInt8ConstantA(127)
+    }
+
+    @Test func saturatingMultiplyPairwiseAddingFromUInt8ConstantSplat128() {
+        checkSaturatingMultiplyPairwiseAddingFromUInt8ConstantA(128)
+    }
+
+    @Test func saturatingMultiplyPairwiseAddingFromUInt8ConstantSplat255() {
+        checkSaturatingMultiplyPairwiseAddingFromUInt8ConstantA(255)
+    }
+
+    @Test func saturatingMultiplyPairwiseAddingFromUInt8ConstantSIMDInt8Splat0() {
+        checkSaturatingMultiplyPairwiseAddingFromUInt8ConstantB(0)
+    }
+
+    @Test func saturatingMultiplyPairwiseAddingFromUInt8ConstantSIMDInt8Splat1() {
+        checkSaturatingMultiplyPairwiseAddingFromUInt8ConstantB(1)
+    }
+
+    @Test func saturatingMultiplyPairwiseAddingFromUInt8ConstantSIMDInt8Splat15() {
+        checkSaturatingMultiplyPairwiseAddingFromUInt8ConstantB(15)
+    }
+
+    @Test func saturatingMultiplyPairwiseAddingFromUInt8ConstantSIMDInt8Splat16() {
+        checkSaturatingMultiplyPairwiseAddingFromUInt8ConstantB(16)
+    }
+
+    @Test func saturatingMultiplyPairwiseAddingFromUInt8ConstantSIMDInt8Splat26() {
+        checkSaturatingMultiplyPairwiseAddingFromUInt8ConstantB(26)
+    }
+
+    @Test func saturatingMultiplyPairwiseAddingFromUInt8ConstantSIMDInt8Splat127() {
+        checkSaturatingMultiplyPairwiseAddingFromUInt8ConstantB(127)
+    }
+
+    @Test func saturatingMultiplyPairwiseAddingFromUInt8ConstantSIMDInt8SplatMinus1() {
+        checkSaturatingMultiplyPairwiseAddingFromUInt8ConstantB(-1)
+    }
+
+    @Test func saturatingMultiplyPairwiseAddingFromUInt8ConstantSIMDInt8SplatMinus16() {
+        checkSaturatingMultiplyPairwiseAddingFromUInt8ConstantB(-16)
+    }
+
+    @Test func saturatingMultiplyPairwiseAddingFromUInt8ConstantSIMDInt8SplatMinus17() {
+        checkSaturatingMultiplyPairwiseAddingFromUInt8ConstantB(-17)
+    }
+
+    @Test func saturatingMultiplyPairwiseAddingFromUInt8ConstantSIMDInt8SplatMinus128() {
+        checkSaturatingMultiplyPairwiseAddingFromUInt8ConstantB(-128)
+    }
+
+    @inline(__always)
+    private func checkSaturatingMultiplyPairwiseAddingFromUInt8ConstantAAlternating(
+        _ even: UInt8,
+        _ odd: UInt8
+    ) {
+        let mismatches = Mismatches(
+            "saturatingMultiplyPairwiseAddingFromUInt8 with a alternating \(hex(even)), \(hex(odd))"
+        )
+        let bInputs = Inputs.conversions(SIMD<Int8>.self, seed: 0xB39D_C929_44BA_6505)
+        mismatches.check(
+            SIMD<UInt8>.repeatingBlock(
+                even,
+                odd,
+                even,
+                odd,
+                even,
+                odd,
+                even,
+                odd,
+                even,
+                odd,
+                even,
+                odd,
+                even,
+                odd,
+                even,
+                odd
+            ),
+            SIMD<UInt8>(
+                raw: HighwayReference.repeatingBlockU8(
+                    even,
+                    odd,
+                    even,
+                    odd,
+                    even,
+                    odd,
+                    even,
+                    odd,
+                    even,
+                    odd,
+                    even,
+                    odd,
+                    even,
+                    odd,
+                    even,
+                    odd
+                )
+            ),
+            "repeatingBlock"
+        )
+        for b in bInputs {
+            mismatches.check(
+                H.saturatingMultiplyPairwiseAdding(
+                    SIMD<UInt8>.repeatingBlock(
+                        even,
+                        odd,
+                        even,
+                        odd,
+                        even,
+                        odd,
+                        even,
+                        odd,
+                        even,
+                        odd,
+                        even,
+                        odd,
+                        even,
+                        odd,
+                        even,
+                        odd
+                    ),
+                    b
+                ),
+                H(
+                    raw: HighwayReference.saturatingMultiplyPairwiseAddingU8ToI16(
+                        SIMD<UInt8>.repeatingBlock(
+                            even,
+                            odd,
+                            even,
+                            odd,
+                            even,
+                            odd,
+                            even,
+                            odd,
+                            even,
+                            odd,
+                            even,
+                            odd,
+                            even,
+                            odd,
+                            even,
+                            odd
+                        ).raw,
+                        b.raw
+                    )
+                ),
+                "b: \(describe(b))"
+            )
+        }
+        mismatches.record()
+    }
+
+    @Test func saturatingMultiplyPairwiseAddingFromUInt8ConstantAAlternating1And26() {
+        checkSaturatingMultiplyPairwiseAddingFromUInt8ConstantAAlternating(1, 26)
+    }
+
+    @Test func saturatingMultiplyPairwiseAddingFromUInt8ConstantAAlternating26And127() {
+        checkSaturatingMultiplyPairwiseAddingFromUInt8ConstantAAlternating(26, 127)
+    }
+
+    @Test func saturatingMultiplyPairwiseAddingFromUInt8ConstantAAlternating127And1() {
+        checkSaturatingMultiplyPairwiseAddingFromUInt8ConstantAAlternating(127, 1)
+    }
+
+    @inline(__always)
+    private func checkSaturatingMultiplyPairwiseAddingFromUInt8ConstantBAlternating(
+        _ even: Int8,
+        _ odd: Int8
+    ) {
+        let mismatches = Mismatches(
+            "saturatingMultiplyPairwiseAddingFromUInt8 with b alternating \(hex(even)), \(hex(odd))"
+        )
+        let aInputs = Inputs.conversions(SIMD<UInt8>.self, seed: 0x2D59_8618_8ACD_2611)
+        mismatches.check(
+            SIMD<Int8>.repeatingBlock(
+                even,
+                odd,
+                even,
+                odd,
+                even,
+                odd,
+                even,
+                odd,
+                even,
+                odd,
+                even,
+                odd,
+                even,
+                odd,
+                even,
+                odd
+            ),
+            SIMD<Int8>(
+                raw: HighwayReference.repeatingBlockI8(
+                    even,
+                    odd,
+                    even,
+                    odd,
+                    even,
+                    odd,
+                    even,
+                    odd,
+                    even,
+                    odd,
+                    even,
+                    odd,
+                    even,
+                    odd,
+                    even,
+                    odd
+                )
+            ),
+            "repeatingBlock"
+        )
+        for a in aInputs {
+            mismatches.check(
+                H.saturatingMultiplyPairwiseAdding(
+                    a,
+                    SIMD<Int8>.repeatingBlock(
+                        even,
+                        odd,
+                        even,
+                        odd,
+                        even,
+                        odd,
+                        even,
+                        odd,
+                        even,
+                        odd,
+                        even,
+                        odd,
+                        even,
+                        odd,
+                        even,
+                        odd
+                    )
+                ),
+                H(
+                    raw: HighwayReference.saturatingMultiplyPairwiseAddingU8ToI16(
+                        a.raw,
+                        SIMD<Int8>.repeatingBlock(
+                            even,
+                            odd,
+                            even,
+                            odd,
+                            even,
+                            odd,
+                            even,
+                            odd,
+                            even,
+                            odd,
+                            even,
+                            odd,
+                            even,
+                            odd,
+                            even,
+                            odd
+                        ).raw
+                    )
+                ),
+                "a: \(describe(a))"
+            )
+        }
+        mismatches.record()
+    }
+
+    @Test func saturatingMultiplyPairwiseAddingFromUInt8ConstantBAlternating1And26() {
+        checkSaturatingMultiplyPairwiseAddingFromUInt8ConstantBAlternating(1, 26)
+    }
+
+    @Test func saturatingMultiplyPairwiseAddingFromUInt8ConstantBAlternating26And127() {
+        checkSaturatingMultiplyPairwiseAddingFromUInt8ConstantBAlternating(26, 127)
+    }
+
+    @Test func saturatingMultiplyPairwiseAddingFromUInt8ConstantBAlternating127And1() {
+        checkSaturatingMultiplyPairwiseAddingFromUInt8ConstantBAlternating(127, 1)
     }
 }

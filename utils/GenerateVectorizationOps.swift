@@ -1686,14 +1686,15 @@ func sveReducedExtremumOrNaN(_ name: String, for element: Element) -> String {
     let operand = sveOperand("a", for: element)
     let nans = sveBuiltin("cmpne", [all, operand, operand], for: element)
     let extremum = cFunctionName(name, element)
+    let isHalf = element.category == .float16
+    let nan = isHalf ? "0x7FFF" : scalarNaN(of: element)
     let reduced =
-        "return !__builtin_sve_svptest_any(\(all), \(nans)) ? \(extremum)(\(rawName("a"))) : \(scalarNaN(of: element));"
-    return sveFoldingConstants(
-        of: ["a"],
-        reducedExtremumOrNaN(name, isNaN: "(\(element.cMask))(a != a)", for: element),
-        otherwise: reduced,
-        for: element
-    )
+        "return !__builtin_sve_svptest_any(\(all), \(nans)) ? \(extremum)(\(rawName("a"))) : \(nan);"
+    let portable =
+        isHalf
+        ? "return \(cFunctionName("allFalse", element))(\(cFunctionName("isNaN", element))(rawA)) ? \(extremum)(rawA) : 0x7FFF;"
+        : reducedExtremumOrNaN(name, isNaN: "(\(element.cMask))(a != a)", for: element)
+    return sveFoldingConstants(of: ["a"], portable, otherwise: reduced, for: element)
 }
 
 func assumedAligned(_ pointer: String, for element: Element) -> String {
@@ -3283,13 +3284,6 @@ func sveSlidMask(
     return maskResult("(\(element.cMask))\(sveResult(slid, for: unsigned))", for: element)
 }
 
-func slidesByConstantAmountPortably(_ direction: SlideDirection, for element: Element) -> Bool {
-    switch direction {
-    case .up: return element.width == 32
-    case .down: return element.width == 64 && element.bits == 64
-    }
-}
-
 func sveSlidesNoneOrAllLanes(for element: Element) -> String {
     "__builtin_constant_p(lanes) && (lanes == 0 || lanes >= \(element.laneCount))"
 }
@@ -3297,9 +3291,6 @@ func sveSlidesNoneOrAllLanes(for element: Element) -> String {
 func sveSlideLanes(_ direction: SlideDirection, for element: Element) -> String {
     let slid = sveSlide(direction, .zeros, for: element)
     let portable = portableSlide(direction, for: element)
-    guard !slidesByConstantAmountPortably(direction, for: element) else {
-        return sveFolding(when: "__builtin_constant_p(lanes)", portable, otherwise: slid)
-    }
     let constant = cFunctionName("sveConstant", element)
     return sveFolding(
         when: "\(constant)(a) && __builtin_constant_p(lanes)",
@@ -3326,9 +3317,8 @@ func sveSlideMaskLanes(_ direction: SlideDirection, for element: Element) -> Str
     )
 }
 
-func sveSlide1(_ direction: SlideDirection, for element: Element) -> String? {
-    guard !slidesByConstantAmountPortably(direction, for: element) else { return nil }
-    return sveFoldingConstants(
+func sveSlide1(_ direction: SlideDirection, for element: Element) -> String {
+    sveFoldingConstants(
         of: ["a"],
         portableSlide1(direction, for: element),
         otherwise: sveSlide(direction, .zeros, by: "1", for: element),
@@ -12816,6 +12806,39 @@ func sveMultiplyingFixedPoint15(for element: Element) -> String {
     return vectorResult(sveResult(product, for: element), for: element)
 }
 
+func sveWideMultiplyingFixedPoint15(for element: Element) -> String {
+    let all = sveAllLanes(of: element)
+    let unsigned = unsignedElement(of: element).at(width: element.width)
+    let operands = [sveSplatOperand("a", for: element), sveSplatOperand("b", for: element)]
+    func combined(_ name: String, _ arguments: [String], for lanes: Element) -> String {
+        sveBuiltin(name, [all] + arguments, for: lanes, predication: "x")
+    }
+    let low = sveReinterpreted(combined("mul", operands, for: element), from: element, to: unsigned)
+    let top = combined("lsr_n", [low, "14"], for: unsigned)
+    let rounding = combined(
+        "lsr_n",
+        [combined("add_n", [top, "1"], for: unsigned), "1"],
+        for: unsigned
+    )
+    let sum = combined(
+        "add",
+        [
+            combined("add", ["high", "high"], for: element),
+            sveReinterpreted(rounding, from: unsigned, to: element),
+        ],
+        for: element
+    )
+    return sveFoldingConstants(
+        jointly: [["a", "b"]],
+        portableMultiplyingFixedPoint15(saturating: false, for: element),
+        otherwise: """
+            const \(sveType(of: element)) high = \(combined("mulh", operands, for: element));
+            \(vectorResult(sveResult(sum, for: element), for: element))
+            """,
+        for: element
+    )
+}
+
 func x86MultiplyingFixedPoint15(level: X86Level, for element: Element) -> String? {
     guard level >= .ssse3 else { return x86Sse2MultiplyingFixedPoint15(for: element) }
     let rounded = x86Builtin(
@@ -12967,6 +12990,52 @@ enum ExponentIsolation {
     case raised
 }
 
+func sveMultiplyingByFloorPowerOf2Special(for element: Element) -> String {
+    let all = sveAllLanes(of: element)
+    let (unsigned, signed) = (unsignedElement(of: element), signedElement(of: element))
+    let exponents = sveOperand("b", for: element)
+    let bits = sveOperand("b", for: unsigned)
+    let doubled = sveBuiltin("add", [all, bits, bits], for: unsigned, predication: "x")
+    let infinities = sveBuiltin(
+        "dup_n",
+        ["0x\(String(infinityBits(of: element), radix: 16))"],
+        for: unsigned
+    )
+    let zeros = sveBuiltin("dup_n", ["0"], for: unsigned)
+    let target = sveReinterpreted(
+        sveBuiltin("sel", ["negative", infinities, zeros], for: unsigned),
+        from: unsigned,
+        to: element
+    )
+    let magnitudes = sveBuiltin(
+        "abs",
+        [all, sveOperand("a", for: element)],
+        for: element,
+        predication: "x"
+    )
+    let special =
+        "__builtin_sve_svsel_b(nans, nans, __builtin_sve_svand_b_z(infinite, infinite, equal))"
+    let nanLanes = sveBuiltin(
+        "dup_n",
+        ["0x\(String(nanBits(of: element), radix: 16))"],
+        for: unsigned
+    )
+    let result = sveBuiltin(
+        "sel",
+        ["special", nanLanes, sveOperand("scaled", for: unsigned)],
+        for: unsigned
+    )
+    return """
+        const __SVBool_t nans = \(sveBuiltin("cmpne", [all, exponents, exponents], for: element));
+        const __SVBool_t infinite = \(sveBuiltin("cmpeq_n", [all, doubled, doubledInfinityLane(for: element)], for: unsigned));
+        const __SVBool_t negative = \(sveBuiltin("cmplt_n", [all, sveOperand("b", for: signed), "0"], for: signed));
+        const \(sveType(of: element)) target = \(target);
+        const __SVBool_t equal = \(sveBuiltin("cmpeq", [all, magnitudes, "target"], for: element));
+        const __SVBool_t special = \(special);
+        \(vectorResult("(\(element.cVector))\(sveResult(result, for: unsigned))", for: element))
+        """
+}
+
 func multiplyingByFloorPowerOf2(
     _ conversion: FloorExponent,
     isolating: ExponentIsolation? = nil,
@@ -13105,7 +13174,7 @@ func multiplyingByFloorPowerOf2(
             "const native_vector nativeA = (native_vector)a;",
             "const native_vector nativeB = (native_vector)b;",
         ].map { "\($0)\n" }.joined() : ""
-    return """
+    let portable = """
         \(natives)\(scaling)
         const \(mask) negative = (\(mask))\(unsignedBits("b", of: element)) < 0;
         const \(arithmetic) target = (\(arithmetic))((\(unsignedBits(infinities, of: element)) & (\(unsigned))negative));
@@ -13113,6 +13182,13 @@ func multiplyingByFloorPowerOf2(
         const \(mask) special = (\(mask))(\(second) != \(second)) | (infinite & (\(mask))(__builtin_elementwise_abs(\(first)) == target));
         \(vectorResult(bitSelect("special", splat(scalarNaN(of: element), as: element.cVector, lanes: lanes), "scaled", of: element), for: element))
         """
+    guard conversion == .sve && element.width > 16 else { return portable }
+    return sveFoldingConstants(
+        of: ["b"],
+        portable,
+        otherwise: "\(scaling)\n\(sveMultiplyingByFloorPowerOf2Special(for: element))",
+        for: element
+    )
 }
 
 func x86MultiplyingByFloorPowerOf2(for element: Element) -> String {
@@ -13518,12 +13594,16 @@ func x86FloatPart(_ name: String, immediate: Int? = nil, for element: Element) -
     return vectorResult(part, for: element)
 }
 
-func doubledInfinity(for element: Element) -> String {
+func doubledInfinityLane(for element: Element) -> String {
     let mask =
         (UInt64.max << UInt64(mantissaBits(of: element) + 1))
         & (UInt64.max >> UInt64(64 - element.bits))
-    return splat(
-        "0x\(String(mask, radix: 16))",
+    return "0x\(String(mask, radix: 16))"
+}
+
+func doubledInfinity(for element: Element) -> String {
+    splat(
+        doubledInfinityLane(for: element),
         as: element.cUnsignedVector,
         lanes: element.laneCount
     )
@@ -13580,6 +13660,42 @@ func sveApproximate(_ name: String, for element: Element) -> String {
     return vectorResult(sveResult(estimate, for: element), for: element)
 }
 
+func sveWideCopyingSignToMagnitude(splatsOnly: Bool, for element: Element) -> String {
+    let all = sveAllLanes(of: element)
+    let unsigned = unsignedElement(of: element)
+    let signBit = UInt64(1) << UInt64(element.bits - 1)
+    let signs = sveBuiltin(
+        "and_n",
+        [all, sveOperand("b", for: unsigned), "0x\(String(signBit, radix: 16))"],
+        for: unsigned,
+        predication: "x"
+    )
+    let combined = sveBuiltin(
+        "orr",
+        [all, sveOperand("a", for: unsigned), signs],
+        for: unsigned,
+        predication: "x"
+    )
+    let constantFunction = cFunctionName("sveConstant", element)
+    let constant = { (name: String) in "\(constantFunction)(\(name))" }
+    let splat = { (name: String) in sveSplatCondition(name, nil, for: element) }
+    let portable = portableCopyingSign(toMagnitude: true, for: element)
+    let builtin = vectorResult(
+        "(\(element.cVector))\(sveResult(combined, for: unsigned))",
+        for: element
+    )
+    guard splatsOnly else {
+        let terms =
+            ["a", "b"].map { "(\(constant($0)) && !\(splat($0)))" }
+            + ["(\(constant("a")) && \(constant("b")))"]
+        return sveFolding(when: terms.joined(separator: " || "), portable, otherwise: builtin)
+    }
+    let terms = [("a", "b"), ("b", "a")].map {
+        "(\(splat($0)) && !\(constant($1)))"
+    }
+    return sveFolding(when: terms.joined(separator: " || "), builtin, otherwise: portable)
+}
+
 func sveCopyingSign(for element: Element) -> String {
     let unsigned = unsignedElement(of: element)
     let signMask = "0x\(String(UInt64(1) << UInt64(element.bits - 1), radix: 16))"
@@ -13605,6 +13721,27 @@ func sveIsNaN(for element: Element) -> String {
         of: ["a"],
         portableIsNaN(for: element),
         otherwise: sveMaskVector(unordered, for: element),
+        for: element
+    )
+}
+
+func sveIsInfinite(for element: Element) -> String {
+    let all = sveAllLanes(of: element)
+    let unsigned = unsignedElement(of: element)
+    let operand = sveOperand("a", for: unsigned)
+    let doubled = sveBuiltin("add", [all, operand, operand], for: unsigned, predication: "x")
+    let infinite = sveBuiltin(
+        "cmpeq",
+        [
+            all, doubled,
+            sveBuiltin("dup_n", ["\(doubledInfinityLane(for: element))"], for: unsigned),
+        ],
+        for: unsigned
+    )
+    return sveFoldingConstants(
+        of: ["a"],
+        portableIsInfinite(for: element),
+        otherwise: sveMaskVector(infinite, for: element),
         for: element
     )
 }
@@ -14029,7 +14166,11 @@ func complexMultiplyingTargets(conjugating: Bool, adding: Bool) -> TargetBodies<
     )
 }
 
-func sveReversedPairs(of operand: String, for element: Element) -> String {
+func sveReversedPairs(
+    of operand: String,
+    splatting: Bool = false,
+    for element: Element
+) -> String {
     let lanes = unsignedElement(bits: element.bits)
     guard element.bits < 64 else {
         let view = sveSplatOperand("((\(lanes.cVector))\(operand))", for: lanes)
@@ -14039,22 +14180,25 @@ func sveReversedPairs(of operand: String, for element: Element) -> String {
     }
     let (name, wide) = [8: ("revb", 16), 16: ("revh", 32), 32: ("revw", 64)][element.bits]!
     let wider = unsignedElement(bits: wide)
-    return sveBuiltin(
-        name,
-        [sveAllLanes(of: element), sveOperand(operand, for: wider)],
-        for: wider,
-        predication: "x"
-    )
+    let viewed =
+        splatting
+        ? sveReinterpreted(
+            sveSplatOperand("((\(lanes.cVector))\(operand))", for: lanes),
+            from: lanes,
+            to: wider
+        ) : sveOperand(operand, for: wider)
+    return sveBuiltin(name, [sveAllLanes(of: element), viewed], for: wider, predication: "x")
 }
 
 func sveAlternatingSum(
     of first: String,
     reversing second: String,
+    splatting: Bool = false,
     for element: Element
 ) -> (reversed: String, sum: String) {
     let wider = unsignedElement(bits: min(2 * element.bits, 64))
     let (target, source) = (sveSuffix(of: element), sveSuffix(of: wider))
-    let reversed = sveReversedPairs(of: second, for: element)
+    let reversed = sveReversedPairs(of: second, splatting: splatting, for: element)
     let reinterpreted =
         target == source ? reversed : "__builtin_sve_reinterpret_\(target)_\(source)(\(reversed))"
     let operands = [first, "reversed", "90"]
@@ -14067,7 +14211,12 @@ func sveAlternatingSum(
 
 func sveAddingSubtracting(for element: Element) -> String {
     let first = sveOperand("a", for: element, splat: true)
-    let (reversed, sum) = sveAlternatingSum(of: first, reversing: "b", for: element)
+    let (reversed, sum) = sveAlternatingSum(
+        of: first,
+        reversing: "b",
+        splatting: element.width > 16,
+        for: element
+    )
     return """
         \(reversed)
         \(vectorResult(sveResult(sum, for: element), for: element))
@@ -14088,6 +14237,7 @@ func sveMultiplyAlternatingStatements(negatingAll: Bool, for element: Element) -
     let (reversed, sum) = sveAlternatingSum(
         of: zero,
         reversing: negatingAll ? "negated" : "c",
+        splatting: !negatingAll && element.width > 16,
         for: element
     )
     let negated = "const \(element.cVector) negated = \(sveResult(negation, for: element));"
@@ -14671,8 +14821,12 @@ func neonLookup64(for element: Element) -> String {
     return "\(tables.joined(separator: "\n"))\n\(vectorResult(lookup, for: element))"
 }
 
-func sveScalableLookup(lanes: Int, byHalves: Bool, for element: Element) -> String {
-    let splatting = byHalves && element.bits > 8
+func sveScalableLookup(
+    lanes: Int,
+    byHalves: Bool,
+    splatting: Bool,
+    for element: Element
+) -> String {
     let half = lanes / 2
     let index = laneIndexElement(of: element)
     let unsigned = unsignedElement(of: element)
@@ -14693,7 +14847,7 @@ func sveScalableLookup(lanes: Int, byHalves: Bool, for element: Element) -> Stri
             return "const \(sveVector(element.cSuffix)) \(name) = \(loaded);"
         } + ["const __SVBool_t upper = \(upper);"]
     let indices = sveLaneIndices(for: element, splatting: splatting)
-    guard element.bits > 8 else {
+    guard element.bits > 8 || !byHalves else {
         let lowered = sveBuiltin(
             "sub_n",
             [all, indices, "\(half)"],
@@ -14707,13 +14861,10 @@ func sveScalableLookup(lanes: Int, byHalves: Bool, for element: Element) -> Stri
         return (statements + [vectorResult(sveResult(selected, for: element), for: element)])
             .joined(separator: "\n")
     }
-    let shifted = sveBuiltin(
-        "add_n",
-        ["upper", indices, "\(element.laneCount - half)"],
-        for: unsigned,
-        predication: "m"
-    )
-    guard splatting else {
+    let offset = "\(element.laneCount - half)"
+    guard byHalves else {
+        let raised = sveBuiltin("add_n", [all, indices, offset], for: unsigned, predication: "x")
+        let shifted = sveBuiltin("sel", ["upper", raised, indices], for: unsigned)
         let operands =
             ["low", "high"].map { "(\(element.cRawVector))(\(element.cVector))\($0)" }
             + ["(\(index.cRawVector))\(sveResult(shifted, for: unsigned))"]
@@ -14721,6 +14872,7 @@ func sveScalableLookup(lanes: Int, byHalves: Bool, for element: Element) -> Stri
         let call = "\(function)(\(operands.joined(separator: ", ")))"
         return (statements + ["return \(call);"]).joined(separator: "\n")
     }
+    let shifted = sveBuiltin("add_n", ["upper", indices, offset], for: unsigned, predication: "m")
     let wrapped = sveBuiltin(
         "and_n",
         [sveAllLanes(of: unsigned), "shifted", "\(element.laneCount - 1)"],
@@ -14782,6 +14934,18 @@ func lookupOp(_ size: LookupSize) -> Op {
     func aligned(_ element: Element) -> String {
         lookupBody(lanes: lanes, aligned: true, x86: true, for: element)
     }
+    func scalableByHalves(_ element: Element) -> String {
+        func lookup(splatting: Bool) -> String {
+            sveScalableLookup(lanes: lanes, byHalves: true, splatting: splatting, for: element)
+        }
+        guard element.bits == 8 else { return lookup(splatting: true) }
+        let unsigned = unsignedElement(of: element)
+        return sveFolding(
+            when: sveSplatCondition("((\(unsigned.cVector))indices)", nil, for: unsigned),
+            lookup(splatting: true),
+            otherwise: lookup(splatting: false)
+        )
+    }
     return Op(
         "lookup\(lanes)",
         "Lookup\(lanes)",
@@ -14799,13 +14963,21 @@ func lookupOp(_ size: LookupSize) -> Op {
             },
             sve: { element in
                 element.width == sveScalableBytes
-                    ? sveScalableLookup(lanes: lanes, byHalves: true, for: element)
-                    : sveBoundedLookup(lanes: lanes, for: element)
+                    ? scalableByHalves(element) : sveBoundedLookup(lanes: lanes, for: element)
             },
             sve2: { element in
-                element.width == sveScalableBytes
-                    ? sveScalableLookup(lanes: lanes, byHalves: false, for: element)
-                    : sveBoundedLookup(lanes: lanes, for: element)
+                guard element.width == sveScalableBytes else {
+                    return sveBoundedLookup(lanes: lanes, for: element)
+                }
+                guard element.bits == 8 && lanes >= 32 else {
+                    return sveScalableLookup(
+                        lanes: lanes,
+                        byHalves: false,
+                        splatting: true,
+                        for: element
+                    )
+                }
+                return scalableByHalves(element)
             },
             avx3: aligned,
             avx2: aligned,
@@ -15360,6 +15532,7 @@ let basicOps: [Op] = [
         vectorLabels: ["_", "from"],
         targets: TargetBodies(
             sve2_128: { element in sveCopyingSign(for: element) },
+            sve: { element in sveWideCopyingSignToMagnitude(splatsOnly: true, for: element) },
             sve2: { element in sveCopyingSign(for: element) },
             avx3: { element in x86Avx3CopyingSign(toMagnitude: true, for: element) }
         )
@@ -15650,6 +15823,7 @@ let basicOps: [Op] = [
         targets: TargetBodies(
             neon: { element in neonMultiplyingFixedPoint15(for: element) },
             sve2_128: { element in sveMultiplyingFixedPoint15(for: element) },
+            sve: { element in sveWideMultiplyingFixedPoint15(for: element) },
             sve2: { element in sveMultiplyingFixedPoint15(for: element) },
             avx3: { element in x86MultiplyingFixedPoint15(level: .avx3, for: element) },
             avx2: { element in x86MultiplyingFixedPoint15(level: .avx2, for: element) },
@@ -16379,6 +16553,7 @@ let basicOps: [Op] = [
         .float,
         section: .floatingPointClassification,
         targets: TargetBodies(
+            sve: { element in sveIsInfinite(for: element) },
             avx3: { element in
                 maskResult(x86Avx3Classified(0x18, for: element), for: element)
             },
@@ -19564,6 +19739,89 @@ func sveExtremum128(minimum: Bool, upper: Bool, for element: Element) -> String 
         """
 }
 
+func sveLessThan128(upper: Bool, for element: Element) -> String? {
+    let all = sveAllLanes(of: element)
+    let operands = ["a", "b"].map { sveOperand($0, for: element, splat: true) }
+    let less = sveBuiltin("cmplt", [all] + operands, for: element)
+    let equal = sveBuiltin("cmpeq", [all] + operands, for: element)
+    let body: String
+    if element.width == sveScalableBytes {
+        let high = "__builtin_sve_svsel_b(equal, __builtin_sve_svtrn1_b64(less, less), less)"
+        body =
+            upper
+            ? """
+            const __SVBool_t less = \(less);
+            \(sveMaskVector("__builtin_sve_svtrn2_b64(less, less)", for: element))
+            """
+            : """
+            const __SVBool_t equal = \(equal);
+            const __SVBool_t less = \(less);
+            const __SVBool_t high = \(high);
+            \(sveMaskVector("__builtin_sve_svtrn2_b64(high, high)", for: element))
+            """
+    } else {
+        guard !upper else { return nil }
+        let type = sveType(of: element)
+        let ones = sveBuiltin("dup_n", ["(\(element.cType))-1"], for: element)
+        let zeros = sveBuiltin("dup_n", ["0"], for: element)
+        let lanes = sveBuiltin("sel", [less, ones, zeros], for: element)
+        let lower = sveBuiltin("trn1", ["lessLanes", "lessLanes"], for: element)
+        let high = sveBuiltin("sel", ["equal", lower, "lessLanes"], for: element)
+        let mask = sveBuiltin("trn2", ["high", "high"], for: element)
+        body = """
+            const __SVBool_t equal = \(equal);
+            const \(type) lessLanes = \(lanes);
+            const \(type) high = \(high);
+            \(maskResult(sveResult(mask, for: element), for: element))
+            """
+    }
+    return sveFoldingConstants(
+        jointly: [["a", "b"]],
+        lessThan128(upper: upper, for: element),
+        otherwise: body,
+        for: element
+    )
+}
+
+func sveEquality128(equal: Bool, upper: Bool, for element: Element) -> String? {
+    guard element.width == sveScalableBytes else { return nil }
+    let all = sveAllLanes(of: element)
+    let operands = ["a", "b"].map { sveOperand($0, for: element, splat: true) }
+    let name = equal ? "cmpeq" : "cmpne"
+    let direct = sveBuiltin(name, [all] + operands, for: element)
+    let mirrored = sveBuiltin(
+        name,
+        [all, operands[1], sveBuiltin("dup_n", ["a[0]"], for: element)],
+        for: element
+    )
+    let compared =
+        equal
+        ? direct
+        : "(\(sveSplatCondition("a", .comparison, for: element)) ? \(mirrored) : \(direct))"
+    let high = "__builtin_sve_svtrn2_b64(compared, compared)"
+    let low = "__builtin_sve_svtrn1_b64(compared, compared)"
+    let combined =
+        equal ? "__builtin_sve_svand_b_z(high, high, low)" : "__builtin_sve_svsel_b(low, low, high)"
+    let body =
+        upper
+        ? """
+        const __SVBool_t compared = \(compared);
+        \(sveMaskVector(high, for: element))
+        """
+        : """
+        const __SVBool_t compared = \(compared);
+        const __SVBool_t high = \(high);
+        const __SVBool_t low = \(low);
+        \(sveMaskVector(combined, for: element))
+        """
+    let portable = pairComparison(
+        equal ? "==" : "!=",
+        combining: upper ? nil : (equal ? "&" : "|"),
+        for: element
+    )
+    return sveFoldingConstants(jointly: [["a", "b"]], portable, otherwise: body, for: element)
+}
+
 func x86PairShifted(_ operand: String, for element: Element) -> String {
     x86Builtin(
         "pslldqi\(x86Bits(element.width))_byteshift",
@@ -19700,6 +19958,7 @@ func notGreaterTargets(_ first: String, _ second: String) -> TargetBodies<Elemen
 
 func lessThan128Targets(upper: Bool) -> TargetBodies<Element> {
     TargetBodies(
+        sve: { element in sveLessThan128(upper: upper, for: element) },
         avx3: { element in x86LessThan128(upper: upper, level: .avx3, for: element) },
         avx2: { element in x86LessThan128(upper: upper, level: .avx2, for: element) },
         sse4: { element in x86LessThan128(upper: upper, level: .sse4, for: element) },
@@ -19934,7 +20193,10 @@ let signAndComparisonOps: [Op] = [
         [.tag, .vector, .vector],
         .mask,
         .unsigned(bits: [64]),
-        section: .comparisons
+        section: .comparisons,
+        targets: TargetBodies(
+            sve: { element in sveEquality128(equal: true, upper: false, for: element) }
+        )
     ) { element in
         pairComparison("==", combining: "&", for: element)
     },
@@ -19944,7 +20206,10 @@ let signAndComparisonOps: [Op] = [
         [.tag, .vector, .vector],
         .mask,
         .unsigned(bits: [64]),
-        section: .comparisons
+        section: .comparisons,
+        targets: TargetBodies(
+            sve: { element in sveEquality128(equal: false, upper: false, for: element) }
+        )
     ) { element in
         pairComparison("!=", combining: "|", for: element)
     },
@@ -19954,7 +20219,10 @@ let signAndComparisonOps: [Op] = [
         [.tag, .vector, .vector],
         .mask,
         .unsigned(bits: [64]),
-        section: .comparisons
+        section: .comparisons,
+        targets: TargetBodies(
+            sve: { element in sveEquality128(equal: true, upper: true, for: element) }
+        )
     ) { element in
         pairComparison("==", for: element)
     },
@@ -19965,7 +20233,10 @@ let signAndComparisonOps: [Op] = [
         .mask,
         .unsigned(bits: [64]),
         section: .comparisons,
-        targets: TargetBodies(emu128: { element in emulatedNotEqualTo128Upper(for: element) })
+        targets: TargetBodies(
+            sve: { element in sveEquality128(equal: false, upper: true, for: element) },
+            emu128: { element in emulatedNotEqualTo128Upper(for: element) }
+        )
     ) { element in
         pairComparison("!=", for: element)
     },
@@ -29663,6 +29934,23 @@ func compressedStoreTargets(blended: Bool) -> TargetBodies<Element> {
     )
 }
 
+func sveCompressedBits(for element: Element) -> String {
+    guard element.category == .float else { return registeredCompressedBits(for: element) }
+    let unsigned = unsignedElement(of: element)
+    let mask = "\(cFunctionName("loadMask", unsigned))(bits)"
+    let compressed =
+        "\(cFunctionName("compressed", unsigned))((\(unsigned.cRawVector))rawA, \(mask))"
+    return "return (\(element.cRawVector))\(compressed);"
+}
+
+func sveCompressedBitsStore(for element: Element) -> String {
+    guard element.category == .float else { return registeredCompressedBitsStore(for: element) }
+    let unsigned = unsignedElement(of: element)
+    let mask = "\(cFunctionName("loadMask", unsigned))(bits)"
+    let store = cFunctionName("storeCompressed", unsigned)
+    return "return \(store)((\(unsigned.cRawVector))rawA, \(mask), (\(unsigned.cType)*)to);"
+}
+
 func compressedBitsTargets() -> TargetBodies<Element> {
     TargetBodies(
         neon: { element in neonCompressedBits(for: element) },
@@ -29670,7 +29958,7 @@ func compressedBitsTargets() -> TargetBodies<Element> {
             element.bits == 64
                 ? neonCompressedBits(for: element) : registeredCompressedBits(for: element)
         },
-        sve: { element in registeredCompressedBits(for: element) },
+        sve: { element in sveCompressedBits(for: element) },
         avx3dl: { element in registeredCompressedBits(for: element) },
         avx3: { element in registeredCompressedBits(for: element) },
         avx2: { element in x86Avx2CompressedBits(for: element) },
@@ -29683,7 +29971,7 @@ func compressedBitsStoreTargets() -> TargetBodies<Element> {
     TargetBodies(
         neon: { element in neonCompressedBitsStore(for: element) },
         sve2_128: { element in registeredCompressedBitsStore(for: element) },
-        sve: { element in registeredCompressedBitsStore(for: element) },
+        sve: { element in sveCompressedBitsStore(for: element) },
         avx3dl: { element in registeredCompressedBitsStore(for: element) },
         avx3: { element in registeredCompressedBitsStore(for: element) },
         avx2: { element in x86Avx2CompressedBitsStore(for: element) },
@@ -34629,6 +34917,12 @@ func mulBitsBitShuffledLookup(
     )
     let indexMask = splat("0x0707070707070707ull", as: lanes.cVector, lanes: element.laneCount)
     let selectedBits = splat("0x8040201008040201ull", as: lanes.cVector, lanes: element.laneCount)
+    let looked: String
+    if case .wideSve = target {
+        looked = sveResult(sveReinterpretedSplat("a", from: lanes, to: bytes), for: bytes)
+    } else {
+        looked = "(\(bytes.cVector))a"
+    }
     let byteIndices =
         avx3
         ? x86Builtin(
@@ -34666,7 +34960,7 @@ func mulBitsBitShuffledLookup(
         const \(bytes.cVector) indices = (\(bytes.cVector))b;
         const \(bytes.cVector) byteIndices = \(byteIndices);
         const \(bytes.cVector) counts = \(iota(as: bytes.cVector, lanes: size)) - indices;
-        const \(bytes.cVector) looked = (\(bytes.cVector))a;
+        const \(bytes.cVector) looked = \(looked);
         const \(bytes.cVector) tableBytes = \(target.lookup("looked", "byteIndices", for: element));
         \(rotation)
         const \(lanes.cVector) extracted = (\(lanes.cVector))rotated & \(selectedBits);
@@ -35038,6 +35332,18 @@ func widenMulSaturatingPairwisePortable(to result: Element) -> WidenMulKernel {
     )
 }
 
+func widenMulSaturatingPairwiseSve(to result: Element) -> String {
+    let kernel = widenMulSaturatingPairwisePortable(to: result)
+    let vector = sveVector(result.cSuffix)
+    let sum = sveBuiltin("qadd", ["(\(vector))(a0 * b0)", "(\(vector))(a1 * b1)"], for: result)
+    return sveFoldingConstants(
+        of: ["a", "b"],
+        widenMulBody(kernel, for: result),
+        otherwise: widenMulBody((kernel.statements, sveResult(sum, for: result)), for: result),
+        for: result
+    )
+}
+
 func widenMulSaturatingPairwiseX86(to result: Element) -> String {
     let product = x86Builtin(
         "pmaddubsw\(x86Bits(result.width))",
@@ -35062,7 +35368,12 @@ let widenMulSaturatingPairwiseOps = sourcedOps(accepting: widenMulSaturatingPair
         results,
         section: .multiply,
         source: source,
-        targets: TargetBodies(avx3: x86(), avx2: x86(), ssse3: x86()),
+        targets: TargetBodies(
+            sve: sourced(source) { _, result in widenMulSaturatingPairwiseSve(to: result) },
+            avx3: x86(),
+            avx2: x86(),
+            ssse3: x86()
+        ),
         portable: sourced(source) { _, result in
             widenMulBody(widenMulSaturatingPairwisePortable(to: result), for: result)
         }
@@ -39152,6 +39463,7 @@ let halfPrecisionTargetBodies: [String: TargetBodies<Element>] = [
     "copyingSign": TargetBodies(sve2: { sveCopyingSign(for: $0) }),
     "copyingSignToMagnitude": TargetBodies(
         sve2_128: { sveCopyingSign(for: $0) },
+        sve: { sveWideCopyingSignToMagnitude(splatsOnly: false, for: $0) },
         sve2: { sveCopyingSign(for: $0) }
     ),
     "concatenatingOdd": TargetBodies(
@@ -40864,10 +41176,15 @@ func bfloat16DemoteSveConverted(
 }
 
 func bfloat16DemoteSveHalf(from source: Element, to result: Element) -> String {
-    let unzipped = sveBuiltin("uzp1", ["converted", "converted"], for: result)
+    let words = result.width > 16 ? unsignedElement(of: result) : result
+    let unzipped = sveReinterpreted(
+        sveBuiltin("uzp1", ["converted", "converted"], for: result),
+        from: result,
+        to: words
+    )
     let native = """
         const \(sveType(of: result)) converted = \(bfloat16DemoteSveConverted("a", from: source, to: result));
-        const \(result.cVector) narrowed = \(sveResult(unzipped, for: result));
+        const \(words.cVector) narrowed = \(sveResult(unzipped, for: words));
         \(narrowedResult("narrowed", lanes: result.laneCount, .half, arm: true, for: result))
         """
     return widenMulChoice(
@@ -40893,9 +41210,10 @@ func bfloat16DemoteSveTwoVectors(
             for: source,
             predication: "m"
         )
+    let bytes = result.width > 16 ? unsignedElement(bits: 8).at(width: result.width) : result
     let native = """
         \(converted.joined(separator: "\n"))
-        \(vectorResult(sveResult(combined, for: result), for: result))
+        \(vectorResult(sveResult(sveReinterpreted(combined, from: result, to: bytes), for: bytes), for: result))
         """
     return widenMulChoice(
         [(bfloat16SveConvertCondition, native)],
@@ -42105,6 +42423,10 @@ let float16SveBodies: [String: (Element) -> String?] = [
     "clamped": { portableClamped(for: $0) },
     "smallest": { float16NativeReduction("vminnmvq_f16", for: $0) },
     "largest": { float16NativeReduction("vmaxnmvq_f16", for: $0) },
+    "smallestOrNaN": { $0.width > 16 ? sveReducedExtremumOrNaN("smallest", for: $0) : nil },
+    "largestOrNaN": { $0.width > 16 ? sveReducedExtremumOrNaN("largest", for: $0) : nil },
+    "isNaN": { $0.width > 16 ? sveIsNaN(for: $0) : nil },
+    "isInfinite": { $0.width > 16 ? sveIsInfinite(for: $0) : nil },
     "sum": { float16SveReduction("addv", for: $0) },
     "sumWhere": { sveMaskedSum(for: $0) },
     "multiplyingComplexWhereOtherwise": { element in

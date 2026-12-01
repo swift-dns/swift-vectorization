@@ -721,5 +721,57 @@ extension SIMDFloat16ConstantTests {
         checkMultiplyingByFloorPowerOf2ConstantA(.greatestFiniteMagnitude)
         checkMultiplyingByFloorPowerOf2ConstantB(.greatestFiniteMagnitude)
     }
+
+    @inline(__always)
+    private func checkMultiplyingByFloorPowerOf2ConstantBAlternating(_ even: Lane, _ odd: Lane) {
+        let mismatches = Mismatches(
+            "multiplyingByFloorPowerOf2 with b alternating \(hex(even)), \(hex(odd))"
+        )
+        let aInputs = Inputs.vectors(H.self, seed: 0x8CC3_0D60_DE25_A942)
+        mismatches.check(
+            H.repeatingBlock(even, odd, even, odd, even, odd, even, odd),
+            H(
+                raw: HighwayReference.repeatingBlockF16(
+                    even.bitPattern,
+                    odd.bitPattern,
+                    even.bitPattern,
+                    odd.bitPattern,
+                    even.bitPattern,
+                    odd.bitPattern,
+                    even.bitPattern,
+                    odd.bitPattern
+                )
+            ),
+            "repeatingBlock"
+        )
+        for a in aInputs {
+            mismatches.check(
+                H.multiplyingByFloorPowerOf2(
+                    a,
+                    H.repeatingBlock(even, odd, even, odd, even, odd, even, odd)
+                ),
+                H(
+                    raw: HighwayReference.multiplyingByFloorPowerOf2F16(
+                        a.raw,
+                        H.repeatingBlock(even, odd, even, odd, even, odd, even, odd).raw
+                    )
+                ),
+                "a: \(describe(a))"
+            )
+        }
+        mismatches.record()
+    }
+
+    @Test func multiplyingByFloorPowerOf2ConstantBAlternatingOneAndMinusTwoPointFive() {
+        checkMultiplyingByFloorPowerOf2ConstantBAlternating(1.0, -2.5)
+    }
+
+    @Test func multiplyingByFloorPowerOf2ConstantBAlternatingMinusTwoPointFiveAndHalf() {
+        checkMultiplyingByFloorPowerOf2ConstantBAlternating(-2.5, 0.5)
+    }
+
+    @Test func multiplyingByFloorPowerOf2ConstantBAlternatingHalfAndOne() {
+        checkMultiplyingByFloorPowerOf2ConstantBAlternating(0.5, 1.0)
+    }
 }
 #endif

@@ -114,6 +114,162 @@ extension SIMDUInt8ConstantTests {
     }
 
     @inline(__always)
+    private func checkLookup8ConstantIndices(_ value: Lane) {
+        let mismatches = Mismatches("lookup8 with indices repeating \(hex(value))")
+        let fromInputs = Inputs.buffers(Lane.self, count: 8, seed: 0x89F0_A08D_359A_E96B)
+        mismatches.check(
+            H.repeating(value),
+            H(raw: HighwayReference.repeatingU8(value)),
+            "repeating"
+        )
+        for from in fromInputs {
+            let (portResult, referenceResult) = unsafe withAlignedLanes(from, laneCount: 8) {
+                source in
+                (
+                    unsafe H.lookup8(at: H.repeating(value), from: source),
+                    unsafe H(raw: HighwayReference.lookup8U8(source, H.repeating(value).raw))
+                )
+            }.result
+            mismatches.check(portResult, referenceResult, "from: \(describe(from))")
+        }
+        mismatches.record()
+    }
+
+    @Test(.disabled(if: !H.canLookup8, "Highway's lookup needs more lanes than this target has"))
+    func lookup8ConstantIndicesSplat0() {
+        checkLookup8ConstantIndices(0)
+    }
+
+    @Test(.disabled(if: !H.canLookup8, "Highway's lookup needs more lanes than this target has"))
+    func lookup8ConstantIndicesSplat1() {
+        checkLookup8ConstantIndices(1)
+    }
+
+    @Test(.disabled(if: !H.canLookup8, "Highway's lookup needs more lanes than this target has"))
+    func lookup8ConstantIndicesSplat2() {
+        checkLookup8ConstantIndices(2)
+    }
+
+    @Test(.disabled(if: !H.canLookup8, "Highway's lookup needs more lanes than this target has"))
+    func lookup8ConstantIndicesSplat3() {
+        checkLookup8ConstantIndices(3)
+    }
+
+    @Test(.disabled(if: !H.canLookup8, "Highway's lookup needs more lanes than this target has"))
+    func lookup8ConstantIndicesSplat7() {
+        checkLookup8ConstantIndices(7)
+    }
+
+    @inline(__always)
+    private func checkLookup16ConstantIndices(_ value: Lane) {
+        let mismatches = Mismatches("lookup16 with indices repeating \(hex(value))")
+        let fromInputs = Inputs.buffers(Lane.self, count: 16, seed: 0x9B35_6F05_1316_0568)
+        mismatches.check(
+            H.repeating(value),
+            H(raw: HighwayReference.repeatingU8(value)),
+            "repeating"
+        )
+        for from in fromInputs {
+            let (portResult, referenceResult) = unsafe withAlignedLanes(from, laneCount: 16) {
+                source in
+                (
+                    unsafe H.lookup16(at: H.repeating(value), from: source),
+                    unsafe H(raw: HighwayReference.lookup16U8(source, H.repeating(value).raw))
+                )
+            }.result
+            mismatches.check(portResult, referenceResult, "from: \(describe(from))")
+        }
+        mismatches.record()
+    }
+
+    @Test(.disabled(if: !H.canLookup16, "Highway's lookup needs more lanes than this target has"))
+    func lookup16ConstantIndicesSplat0() {
+        checkLookup16ConstantIndices(0)
+    }
+
+    @Test(.disabled(if: !H.canLookup16, "Highway's lookup needs more lanes than this target has"))
+    func lookup16ConstantIndicesSplat1() {
+        checkLookup16ConstantIndices(1)
+    }
+
+    @Test(.disabled(if: !H.canLookup16, "Highway's lookup needs more lanes than this target has"))
+    func lookup16ConstantIndicesSplat2() {
+        checkLookup16ConstantIndices(2)
+    }
+
+    @Test(.disabled(if: !H.canLookup16, "Highway's lookup needs more lanes than this target has"))
+    func lookup16ConstantIndicesSplat3() {
+        checkLookup16ConstantIndices(3)
+    }
+
+    @Test(.disabled(if: !H.canLookup16, "Highway's lookup needs more lanes than this target has"))
+    func lookup16ConstantIndicesSplat7() {
+        checkLookup16ConstantIndices(7)
+    }
+
+    @Test(.disabled(if: !H.canLookup16, "Highway's lookup needs more lanes than this target has"))
+    func lookup16ConstantIndicesSplat15() {
+        checkLookup16ConstantIndices(15)
+    }
+
+    @inline(__always)
+    private func checkLookup32ConstantIndices(_ value: Lane) {
+        let mismatches = Mismatches("lookup32 with indices repeating \(hex(value))")
+        let fromInputs = Inputs.buffers(Lane.self, count: 32, seed: 0xAE51_D148_3D3F_CEBA)
+        mismatches.check(
+            H.repeating(value),
+            H(raw: HighwayReference.repeatingU8(value)),
+            "repeating"
+        )
+        for from in fromInputs {
+            let (portResult, referenceResult) = unsafe withAlignedLanes(from, laneCount: 32) {
+                source in
+                (
+                    unsafe H.lookup32(at: H.repeating(value), from: source),
+                    unsafe H(raw: HighwayReference.lookup32U8(source, H.repeating(value).raw))
+                )
+            }.result
+            mismatches.check(portResult, referenceResult, "from: \(describe(from))")
+        }
+        mismatches.record()
+    }
+
+    @Test(.disabled(if: !H.canLookup32, "Highway's lookup needs more lanes than this target has"))
+    func lookup32ConstantIndicesSplat0() {
+        checkLookup32ConstantIndices(0)
+    }
+
+    @Test(.disabled(if: !H.canLookup32, "Highway's lookup needs more lanes than this target has"))
+    func lookup32ConstantIndicesSplat1() {
+        checkLookup32ConstantIndices(1)
+    }
+
+    @Test(.disabled(if: !H.canLookup32, "Highway's lookup needs more lanes than this target has"))
+    func lookup32ConstantIndicesSplat2() {
+        checkLookup32ConstantIndices(2)
+    }
+
+    @Test(.disabled(if: !H.canLookup32, "Highway's lookup needs more lanes than this target has"))
+    func lookup32ConstantIndicesSplat3() {
+        checkLookup32ConstantIndices(3)
+    }
+
+    @Test(.disabled(if: !H.canLookup32, "Highway's lookup needs more lanes than this target has"))
+    func lookup32ConstantIndicesSplat7() {
+        checkLookup32ConstantIndices(7)
+    }
+
+    @Test(.disabled(if: !H.canLookup32, "Highway's lookup needs more lanes than this target has"))
+    func lookup32ConstantIndicesSplat15() {
+        checkLookup32ConstantIndices(15)
+    }
+
+    @Test(.disabled(if: !H.canLookup32, "Highway's lookup needs more lanes than this target has"))
+    func lookup32ConstantIndicesSplat31() {
+        checkLookup32ConstantIndices(31)
+    }
+
+    @inline(__always)
     private func checkLookup64ConstantIndices(_ value: Lane) {
         let mismatches = Mismatches("lookup64 with indices repeating \(hex(value))")
         let fromInputs = Inputs.buffers(Lane.self, count: 64, seed: 0xFEA3_E54D_35A9_A543)
