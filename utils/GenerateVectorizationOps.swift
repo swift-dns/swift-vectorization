@@ -20124,10 +20124,13 @@ let aesRounds = [
 ]
 
 let aesInverseMixColumnsEmulatedName = "aesInverseMixColumnsEmulated"
+let aesInverseMixColumnsPredicatedName = "aesInverseMixColumnsPredicated"
 let aesKeyGenerationAssistEmulatedName = "aesKeyGenerationAssistEmulated"
 let carrylessMultiplyingEmulatedName = "carrylessMultiplyingEmulated"
 let carrylessWideProductName = "carrylessWideProduct"
 let carrylessBlockProductName = "carrylessBlockProduct"
+let carrylessMultiplyingSplatEmulatedName = "carrylessMultiplyingSplatEmulated"
+let carrylessSplatBlockProductName = "carrylessSplatBlockProduct"
 let carrylessLanesName = "carrylessLanes"
 
 func aesBlocks(_ block: [String], for element: Element) -> String {
@@ -20164,8 +20167,18 @@ func aesBitwise(_ symbol: String, _ operands: [String], for element: Element) ->
     return "(\(element.cVector))(\(combined))"
 }
 
-func aesXor(_ operands: String..., for element: Element) -> String {
-    aesBitwise("^", operands, for: element)
+func aesXor(_ operands: String..., predicated: Bool = false, for element: Element) -> String {
+    guard predicated else { return aesBitwise("^", operands, for: element) }
+    let all = sveAllLanes(of: element)
+    return operands.dropFirst().reduce(operands[0]) { combined, operand in
+        let xored = sveBuiltin(
+            "eor",
+            [all, sveOperand(combined, for: element), sveOperand(operand, for: element)],
+            for: element,
+            predication: "x"
+        )
+        return sveResult(xored, for: element)
+    }
 }
 
 func aesOr(_ operands: String..., for element: Element) -> String {
@@ -20270,8 +20283,31 @@ func aesShiftedRows(
         """
 }
 
-func aesDoubled(_ operand: String, into result: String, for element: Element) -> String {
+func aesDoubled(
+    _ operand: String,
+    into result: String,
+    predicated: Bool = false,
+    for element: Element
+) -> String {
     let vector = element.cVector
+    if predicated {
+        let signed = signedElement(of: element)
+        let all = sveAllLanes(of: element)
+        let negatives = sveBuiltin(
+            "cmplt_n",
+            [all, sveOperand(operand, for: signed), "0"],
+            for: signed
+        )
+        let overflow = sveBuiltin(
+            "sel",
+            [negatives, sveBuiltin("dup_n", ["0x1B"], for: element), sveZeros(for: element)],
+            for: element
+        )
+        let operands = [all, sveOperand(operand, for: element), sveOperand(operand, for: element)]
+        let sum = sveBuiltin("add", operands, for: element, predication: "x")
+        let doubled = sveBuiltin("eor", [all, sum, overflow], for: element, predication: "x")
+        return "const \(vector) \(result) = \(sveResult(doubled, for: element));"
+    }
     return """
         const signed_vector \(result)Negatives = (signed_vector)((signed_vector)\(operand) < 0);
         const \(vector) \(result)Overflow = \(aesBitwise("&", ["\(result)Negatives", splat("0x1B", as: vector, lanes: element.laneCount)], for: element));
@@ -20286,34 +20322,50 @@ func aesRotatedColumns(for element: Element) -> String {
     )
 }
 
-func aesMixedColumns(of state: String, into result: String, for element: Element) -> String {
+func aesMixedColumns(
+    of state: String,
+    into result: String,
+    predicated: Bool = false,
+    for element: Element
+) -> String {
     let vector = element.cVector
+    func xor(_ first: String, _ second: String) -> String {
+        aesXor(first, second, predicated: predicated, for: element)
+    }
     return """
         \(aesRotatedColumns(for: element))
-        \(aesDoubled(state, into: "doubled", for: element))
+        \(aesDoubled(state, into: "doubled", predicated: predicated, for: element))
         const \(vector) rotated = \(aesLookup(state, "rotated2301", for: element));
-        const \(vector) doubledAndRotated = \(aesXor("doubled", "rotated", for: element));
-        const \(vector) tripledAndRotated = \(aesXor(state, "doubledAndRotated", for: element));
+        const \(vector) doubledAndRotated = \(xor("doubled", "rotated"));
+        const \(vector) tripledAndRotated = \(xor(state, "doubledAndRotated"));
         const \(vector) tripledRotated = \(aesLookup("tripledAndRotated", "rotated1230", for: element));
-        const \(vector) \(result) = \(aesXor("doubledAndRotated", "tripledRotated", for: element));
+        const \(vector) \(result) = \(xor("doubledAndRotated", "tripledRotated"));
         """
 }
 
-func aesInverseMixedColumns(of state: String, into result: String, for element: Element) -> String {
+func aesInverseMixedColumns(
+    of state: String,
+    into result: String,
+    predicated: Bool = false,
+    for element: Element
+) -> String {
     let vector = element.cVector
+    func xor(_ first: String, _ second: String) -> String {
+        aesXor(first, second, predicated: predicated, for: element)
+    }
     return """
         \(aesRotatedColumns(for: element))
-        \(aesDoubled(state, into: "times2", for: element))
-        \(aesDoubled("times2", into: "times4", for: element))
-        \(aesDoubled("times4", into: "times8", for: element))
-        const \(vector) times9 = \(aesXor("times8", state, for: element));
-        const \(vector) times11 = \(aesXor("times9", "times2", for: element));
-        const \(vector) times13 = \(aesXor("times9", "times4", for: element));
-        const \(vector) times14 = \(aesXor("times8", aesXor("times4", "times2", for: element), for: element));
-        const \(vector) times13And9 = \(aesXor("times13", aesLookup("times9", "rotated1230", for: element), for: element));
-        const \(vector) times14And11 = \(aesXor("times14", aesLookup("times11", "rotated1230", for: element), for: element));
+        \(aesDoubled(state, into: "times2", predicated: predicated, for: element))
+        \(aesDoubled("times2", into: "times4", predicated: predicated, for: element))
+        \(aesDoubled("times4", into: "times8", predicated: predicated, for: element))
+        const \(vector) times9 = \(xor("times8", state));
+        const \(vector) times11 = \(xor("times9", "times2"));
+        const \(vector) times13 = \(xor("times9", "times4"));
+        const \(vector) times14 = \(xor("times8", xor("times4", "times2")));
+        const \(vector) times13And9 = \(xor("times13", aesLookup("times9", "rotated1230", for: element)));
+        const \(vector) times14And11 = \(xor("times14", aesLookup("times11", "rotated1230", for: element)));
         const \(vector) times13And9Rotated = \(aesLookup("times13And9", "rotated2301", for: element));
-        const \(vector) \(result) = \(aesXor("times14And11", "times13And9Rotated", for: element));
+        const \(vector) \(result) = \(xor("times14And11", "times13And9Rotated"));
         """
 }
 
@@ -20321,7 +20373,11 @@ func aesSignedVectorTypedef(for element: Element) -> String {
     vectorTypedef("signed_vector", of: signedElement(of: element), lanes: element.laneCount)
 }
 
-func aesEmulatedRound(_ round: AesRound, for element: Element) -> String {
+func aesEmulatedRound(
+    _ round: AesRound,
+    predicated: Bool = false,
+    for element: Element
+) -> String {
     let substituted =
         round.inverse
         ? aesInverseSubBytes(of: "a", into: "substituted", for: element)
@@ -20331,24 +20387,44 @@ func aesEmulatedRound(_ round: AesRound, for element: Element) -> String {
         aesShiftedRows(of: "substituted", inverse: round.inverse, into: "shifted", for: element),
     ]
     if round.mixesColumns {
-        statements.insert(aesSignedVectorTypedef(for: element), at: 0)
+        if !predicated {
+            statements.insert(aesSignedVectorTypedef(for: element), at: 0)
+        }
         statements.append(
             round.inverse
-                ? aesInverseMixedColumns(of: "shifted", into: "mixed", for: element)
-                : aesMixedColumns(of: "shifted", into: "mixed", for: element)
+                ? aesInverseMixedColumns(
+                    of: "shifted",
+                    into: "mixed",
+                    predicated: predicated,
+                    for: element
+                )
+                : aesMixedColumns(
+                    of: "shifted",
+                    into: "mixed",
+                    predicated: predicated,
+                    for: element
+                )
         )
     }
-    let keyed = aesXor(round.mixesColumns ? "mixed" : "shifted", "b", for: element)
+    let keyed = aesXor(
+        round.mixesColumns ? "mixed" : "shifted",
+        "b",
+        predicated: predicated,
+        for: element
+    )
     statements.append(vectorResult(keyed, for: element))
     return statements.joined(separator: "\n")
 }
 
-func aesEmulatedInverseMixColumns(for element: Element) -> String {
-    [
-        aesSignedVectorTypedef(for: element),
-        aesInverseMixedColumns(of: "a", into: "mixed", for: element),
-        vectorResult("mixed", for: element),
-    ].joined(separator: "\n")
+func aesEmulatedInverseMixColumns(predicated: Bool = false, for element: Element) -> String {
+    let typedef = predicated ? [] : [aesSignedVectorTypedef(for: element)]
+    let mixed = aesInverseMixedColumns(
+        of: "a",
+        into: "mixed",
+        predicated: predicated,
+        for: element
+    )
+    return (typedef + [mixed, vectorResult("mixed", for: element)]).joined(separator: "\n")
 }
 
 func aesEmulatedKeyGenerationAssist(for element: Element) -> String {
@@ -20394,13 +20470,23 @@ func aesInverseMixColumnsEmulatedCall(for element: Element) -> String {
     emulatedCall(aesInverseMixColumnsEmulatedName, ["rawA"], for: element)
 }
 
+func aesInverseMixColumnsPredicatedCall(for element: Element) -> String {
+    emulatedCall(aesInverseMixColumnsPredicatedName, ["rawA"], for: element)
+}
+
 func aesKeyGenerationAssistEmulatedCall(for element: Element) -> String {
     emulatedCall(aesKeyGenerationAssistEmulatedName, ["rawA", "roundConstant"], for: element)
 }
 
-func carrylessMultiplyingEmulatedCall(upper: Bool, for element: Element) -> String {
+func carrylessMultiplyingEmulatedCall(
+    upper: Bool,
+    splatting: Bool = false,
+    for element: Element
+) -> String {
     let arguments = ["rawA", "rawB", upper ? "1" : "0"]
-    return emulatedCall(carrylessMultiplyingEmulatedName, arguments, for: element)
+    let name =
+        splatting ? carrylessMultiplyingSplatEmulatedName : carrylessMultiplyingEmulatedName
+    return emulatedCall(name, arguments, for: element)
 }
 
 func neonAesRound(_ round: AesRound, for element: Element) -> String {
@@ -20499,13 +20585,21 @@ func sveAesRound(_ round: AesRound, for element: Element) -> String {
         """
 }
 
-func sveAesInverseMixColumns(for element: Element) -> String {
+func sveAesInverseMixColumns(predicated: Bool = false, for element: Element) -> String {
     let mixed = sveBuiltin("aesimc", [sveOperand("a", for: element)], for: element)
+    let emulated =
+        predicated
+        ? sveFoldingConstants(
+            of: ["a"],
+            aesInverseMixColumnsEmulatedCall(for: element),
+            otherwise: aesInverseMixColumnsPredicatedCall(for: element),
+            for: element
+        ) : aesInverseMixColumnsEmulatedCall(for: element)
     return """
         #if \(sveHasAesCondition)
         \(vectorResult(sveResult(mixed, for: element), for: element))
         #else
-        \(aesInverseMixColumnsEmulatedCall(for: element))
+        \(emulated)
         #endif
         """
 }
@@ -20531,14 +20625,25 @@ func sveAesKeyGenerationAssist(for element: Element) -> String {
         """
 }
 
-func sveCarrylessMultiplying(upper: Bool, for element: Element) -> String {
+func sveCarrylessMultiplying(
+    upper: Bool,
+    splatting: Bool = false,
+    for element: Element
+) -> String {
     let operands = [sveOperand("a", for: element), sveOperand("b", for: element)]
     let product = sveBuiltin(upper ? "pmullt_pair" : "pmullb_pair", operands, for: element)
+    let emulated =
+        splatting
+        ? sveFolding(
+            when: sveSplatCondition(of: ["a", "b"], for: element),
+            carrylessMultiplyingEmulatedCall(upper: upper, splatting: true, for: element),
+            otherwise: carrylessMultiplyingEmulatedCall(upper: upper, for: element)
+        ) : carrylessMultiplyingEmulatedCall(upper: upper, for: element)
     return """
         #if \(sveHasAesCondition)
         \(vectorResult(sveResult(product, for: element), for: element))
         #else
-        \(carrylessMultiplyingEmulatedCall(upper: upper, for: element))
+        \(emulated)
         #endif
         """
 }
@@ -20749,9 +20854,12 @@ func carrylessBlockProduct(for element: Element) -> String {
         """
 }
 
-func sveCarrylessBlockProduct(for element: Element) -> String {
+func sveCarrylessBlockProduct(splatting: Bool = false, for element: Element) -> String {
     let all = sveAllLanes(of: element)
-    let operands = [all, sveOperand("a", for: element), sveOperand("b", for: element)]
+    let operands = [
+        all, sveOperand("a", for: element, splat: splatting),
+        sveOperand("b", for: element, splat: splatting),
+    ]
     let type = sveVector(element.cSuffix)
     func interleaved(_ name: String) -> String {
         "(\(type))\(sveBuiltin(name, ["low", "high"], for: element))"
@@ -20763,10 +20871,13 @@ func sveCarrylessBlockProduct(for element: Element) -> String {
         """
 }
 
-func carrylessMultiplyingEmulated(for element: Element) -> String {
+func carrylessMultiplyingEmulated(splatting: Bool = false, for element: Element) -> String {
     let vector = element.cVector
     let raw = element.cRawVector
-    let product = cFunctionName(carrylessBlockProductName, element)
+    let product = cFunctionName(
+        splatting ? carrylessSplatBlockProductName : carrylessBlockProductName,
+        element
+    )
     func multiplied(_ first: Int, _ second: Int) -> String {
         "(\(vector))\(product)((\(raw))a\(first), (\(raw))b\(second), lane)"
     }
@@ -20858,6 +20969,15 @@ func carrylessMultiplyingEmulatedLanes(for element: Element) -> String {
 func aesRoundOp(_ round: AesRound) -> Op {
     let sve: (Element) -> String = { sveAesRound(round, for: $0) }
     let blockwise: (Element) -> String = { x86AesRound(round, for: $0) }
+    let emulated = emulatedFunction(round.emulatedName, vectors: 2) {
+        aesEmulatedRound(round, for: $0)
+    }
+    var helpers = TargetBodies<Element>.everywhere(emulated)
+    if round.mixesColumns {
+        helpers.sve = emulatedFunction(round.emulatedName, vectors: 2) {
+            aesEmulatedRound(round, predicated: true, for: $0)
+        }
+    }
     return Op(
         round.swiftName,
         round.highwayName,
@@ -20875,11 +20995,7 @@ func aesRoundOp(_ round: AesRound) -> Op {
             avx2: blockwise,
             sse4: blockwise
         ),
-        helpers: .everywhere(
-            emulatedFunction(round.emulatedName, vectors: 2) {
-                aesEmulatedRound(round, for: $0)
-            }
-        )
+        helpers: helpers
     ) { element in
         aesRoundEmulatedCall(round, for: element)
     }
@@ -20892,6 +21008,9 @@ func carrylessMultiplyingOp(
     helpers: TargetBodies<Element> = TargetBodies()
 ) -> Op {
     let sve: (Element) -> String = { sveCarrylessMultiplying(upper: upper, for: $0) }
+    let wide: (Element) -> String = {
+        sveCarrylessMultiplying(upper: upper, splatting: true, for: $0)
+    }
     let blockwise: (Element) -> String = { x86CarrylessMultiplying(upper: upper, for: $0) }
     return Op(
         swiftName,
@@ -20903,7 +21022,8 @@ func carrylessMultiplyingOp(
         targets: TargetBodies(
             neon: { neonCarrylessMultiplying(upper: upper, for: $0) },
             sve2_128: sve,
-            sve: sve,
+            sve: wide,
+            sve2: sve,
             avx3dl: { x86Avx3DlCarrylessMultiplying(upper: upper, for: $0) },
             avx3: blockwise,
             avx2: blockwise,
@@ -20961,11 +21081,29 @@ let carrylessMultiplyingHelpers: TargetBodies<Element> = {
         [carrylessWideProduct(for: element), blockProduct(element), emulated(element)]
             .joined(separator: "\n")
     }
+    let sveSplatBlockProduct = emulatedFunction(
+        carrylessSplatBlockProductName,
+        vectors: 2,
+        parameters: lane
+    ) {
+        sveCarrylessBlockProduct(splatting: true, for: $0)
+    }
+    let splatEmulated = emulatedFunction(
+        carrylessMultiplyingSplatEmulatedName,
+        vectors: 2,
+        parameters: lane
+    ) {
+        carrylessMultiplyingEmulated(splatting: true, for: $0)
+    }
     let sve: (Element) -> String = { element in
         [sveBlockProduct(element), emulated(element)].joined(separator: "\n")
     }
     helpers.sve2_128 = sve
-    helpers.sve = sve
+    helpers.sve = { element in
+        [sve(element), sveSplatBlockProduct(element), splatEmulated(element)]
+            .joined(separator: "\n")
+    }
+    helpers.sve2 = sve
     let emulatedLanes = emulatedFunction(
         carrylessMultiplyingEmulatedName,
         vectors: 2,
@@ -20983,6 +21121,18 @@ let carrylessMultiplyingHelpers: TargetBodies<Element> = {
     return helpers
 }()
 
+let aesInverseMixColumnsHelpers: TargetBodies<Element> = {
+    let emulated = emulatedFunction(aesInverseMixColumnsEmulatedName, vectors: 1) {
+        aesEmulatedInverseMixColumns(for: $0)
+    }
+    let predicated = emulatedFunction(aesInverseMixColumnsPredicatedName, vectors: 1) {
+        aesEmulatedInverseMixColumns(predicated: true, for: $0)
+    }
+    var helpers = TargetBodies<Element>.everywhere(emulated)
+    helpers.sve = { element in [emulated(element), predicated(element)].joined(separator: "\n") }
+    return helpers
+}()
+
 let cryptoOps: [Op] =
     aesRounds.map(aesRoundOp) + [
         Op(
@@ -20995,17 +21145,13 @@ let cryptoOps: [Op] =
             targets: TargetBodies(
                 neon: { neonAesInverseMixColumns(for: $0) },
                 sve2_128: { sveAesInverseMixColumns(for: $0) },
-                sve: { sveAesInverseMixColumns(for: $0) },
+                sve: { sveAesInverseMixColumns(predicated: true, for: $0) },
                 avx3dl: { x86Avx3DlAesInverseMixColumns(for: $0) },
                 avx3: { x86AesInverseMixColumns(for: $0) },
                 avx2: { x86AesInverseMixColumns(for: $0) },
                 sse4: { x86AesInverseMixColumns(for: $0) }
             ),
-            helpers: .everywhere(
-                emulatedFunction(aesInverseMixColumnsEmulatedName, vectors: 1) {
-                    aesEmulatedInverseMixColumns(for: $0)
-                }
-            )
+            helpers: aesInverseMixColumnsHelpers
         ) { element in
             aesInverseMixColumnsEmulatedCall(for: element)
         },
