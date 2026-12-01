@@ -299,9 +299,6 @@ SVE_256 RepeatingI8ConstantValue
 SVE_256 RepeatingU16ConstantValue
 SVE_256 RepeatingU32ConstantValue
 SVE_256 RepeatingU8ConstantValue
-SVE_256 Reversed2F64InVectorCode
-SVE_256 Reversed2I64InVectorCode
-SVE_256 Reversed2U64InVectorCode
 SVE_256 SaturatingNegatedI16ConstantA
 SVE_256 SaturatingNegatedI32ConstantA
 SVE_256 SaturatingNegatedI8ConstantA
@@ -555,12 +552,6 @@ SVE MultiplyAddingWhereF16InVectorCode
 SVE MultiplySubtractingWhereF16InVectorCode
 SVE NegatedMultiplyAddingWhereF16InVectorCode
 SVE NegatedMultiplySubtractingWhereF16InVectorCode
-SVE Reversed2F64
-SVE Reversed2F64InVectorCode
-SVE Reversed2I64
-SVE Reversed2I64InVectorCode
-SVE Reversed2U64
-SVE Reversed2U64InVectorCode
 SVE ReversedF64
 SVE ReversedI64
 SVE ReversedU64
@@ -835,12 +826,6 @@ SVE2 NegatedMultiplySubtractingWhereOtherwiseU8
 SVE2 NegatedMultiplySubtractingWhereOtherwiseU8ConstantA
 SVE2 NegatedMultiplySubtractingWhereOtherwiseU8ConstantB
 SVE2 NegatedMultiplySubtractingWhereOtherwiseU8ConstantC
-SVE2 Reversed2F64
-SVE2 Reversed2F64InVectorCode
-SVE2 Reversed2I64
-SVE2 Reversed2I64InVectorCode
-SVE2 Reversed2U64
-SVE2 Reversed2U64InVectorCode
 SVE2 ReversedF64
 SVE2 ReversedI64
 SVE2 ReversedU64

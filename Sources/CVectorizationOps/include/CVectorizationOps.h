@@ -55799,9 +55799,15 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_u64 cvectorization_ops_r
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_u64 cvectorization_ops_reversed2_u64(cvectorization_ops_raw_vector_u64 rawA) {
   const cvectorization_ops_vector_u64 a = (cvectorization_ops_vector_u64)rawA;
 #if CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
-  return (cvectorization_ops_raw_vector_u64)(__builtin_shufflevector(a, a, 1, 0, 3, 2));
+  if (cvectorization_ops_sve_constant_u64(a)) {
+    return (cvectorization_ops_raw_vector_u64)(__builtin_shufflevector(a, a, 1, 0, 3, 2));
+  }
+  return (cvectorization_ops_raw_vector_u64)((cvectorization_ops_vector_u64)(cvectorization_ops_sve_u64)__builtin_sve_svtrn1_u64(__builtin_sve_svext_u64((cvectorization_ops_sve_u64)a, (cvectorization_ops_sve_u64)a, 1), (cvectorization_ops_sve_u64)a));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
-  return (cvectorization_ops_raw_vector_u64)(__builtin_shufflevector(a, a, 1, 0, 3, 2, 5, 4, 7, 6));
+  if (cvectorization_ops_sve_constant_u64(a)) {
+    return (cvectorization_ops_raw_vector_u64)(__builtin_shufflevector(a, a, 1, 0, 3, 2, 5, 4, 7, 6));
+  }
+  return (cvectorization_ops_raw_vector_u64)((cvectorization_ops_vector_u64)(cvectorization_ops_sve_u64)__builtin_sve_svtrn1_u64(__builtin_sve_svext_u64((cvectorization_ops_sve_u64)a, (cvectorization_ops_sve_u64)a, 1), (cvectorization_ops_sve_u64)a));
 #elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
   return (cvectorization_ops_raw_vector_u64)(__builtin_shufflevector(a, a, 1, 0, 3, 2, 5, 4, 7, 6));
 #elif CVECTORIZATION_OPS_X86 == 4
@@ -113926,9 +113932,15 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_i64 cvectorization_ops_r
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_i64 cvectorization_ops_reversed2_i64(cvectorization_ops_raw_vector_i64 rawA) {
   const cvectorization_ops_vector_i64 a = (cvectorization_ops_vector_i64)rawA;
 #if CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
-  return (cvectorization_ops_raw_vector_i64)(__builtin_shufflevector(a, a, 1, 0, 3, 2));
+  if (cvectorization_ops_sve_constant_i64(a)) {
+    return (cvectorization_ops_raw_vector_i64)(__builtin_shufflevector(a, a, 1, 0, 3, 2));
+  }
+  return (cvectorization_ops_raw_vector_i64)((cvectorization_ops_vector_i64)(cvectorization_ops_sve_i64)__builtin_sve_svtrn1_s64(__builtin_sve_svext_s64((cvectorization_ops_sve_i64)a, (cvectorization_ops_sve_i64)a, 1), (cvectorization_ops_sve_i64)a));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
-  return (cvectorization_ops_raw_vector_i64)(__builtin_shufflevector(a, a, 1, 0, 3, 2, 5, 4, 7, 6));
+  if (cvectorization_ops_sve_constant_i64(a)) {
+    return (cvectorization_ops_raw_vector_i64)(__builtin_shufflevector(a, a, 1, 0, 3, 2, 5, 4, 7, 6));
+  }
+  return (cvectorization_ops_raw_vector_i64)((cvectorization_ops_vector_i64)(cvectorization_ops_sve_i64)__builtin_sve_svtrn1_s64(__builtin_sve_svext_s64((cvectorization_ops_sve_i64)a, (cvectorization_ops_sve_i64)a, 1), (cvectorization_ops_sve_i64)a));
 #elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
   return (cvectorization_ops_raw_vector_i64)(__builtin_shufflevector(a, a, 1, 0, 3, 2, 5, 4, 7, 6));
 #elif CVECTORIZATION_OPS_X86 == 4
@@ -138659,9 +138671,15 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_f64 cvectorization_ops_r
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_f64 cvectorization_ops_reversed2_f64(cvectorization_ops_raw_vector_f64 rawA) {
   const cvectorization_ops_vector_f64 a = (cvectorization_ops_vector_f64)rawA;
 #if CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
-  return (cvectorization_ops_raw_vector_f64)(__builtin_shufflevector(a, a, 1, 0, 3, 2));
+  if (cvectorization_ops_sve_constant_f64(a)) {
+    return (cvectorization_ops_raw_vector_f64)(__builtin_shufflevector(a, a, 1, 0, 3, 2));
+  }
+  return (cvectorization_ops_raw_vector_f64)((cvectorization_ops_vector_f64)(cvectorization_ops_sve_f64)__builtin_sve_svtrn1_f64(__builtin_sve_svext_f64((cvectorization_ops_sve_f64)a, (cvectorization_ops_sve_f64)a, 1), (cvectorization_ops_sve_f64)a));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
-  return (cvectorization_ops_raw_vector_f64)(__builtin_shufflevector(a, a, 1, 0, 3, 2, 5, 4, 7, 6));
+  if (cvectorization_ops_sve_constant_f64(a)) {
+    return (cvectorization_ops_raw_vector_f64)(__builtin_shufflevector(a, a, 1, 0, 3, 2, 5, 4, 7, 6));
+  }
+  return (cvectorization_ops_raw_vector_f64)((cvectorization_ops_vector_f64)(cvectorization_ops_sve_f64)__builtin_sve_svtrn1_f64(__builtin_sve_svext_f64((cvectorization_ops_sve_f64)a, (cvectorization_ops_sve_f64)a, 1), (cvectorization_ops_sve_f64)a));
 #elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
   return (cvectorization_ops_raw_vector_f64)(__builtin_shufflevector(a, a, 1, 0, 3, 2, 5, 4, 7, 6));
 #elif CVECTORIZATION_OPS_X86 == 4

@@ -33139,10 +33139,8 @@ SVE_256 Reversed2F32 the port has 3 instructions against highway's 7; the port h
 SVE_256 Reversed2F32ConstantA the port has 4 instructions against highway's 6; the port has add, adrp, ldp that highway lacks, and highway has ext, fmov, mov, ptrue, revw that the port lacks
 SVE_256 Reversed2F32ConstantAInVectorCode the port has 3 instructions against highway's 5; the port has nothing that highway lacks, and highway has ptrue, revw that the port lacks
 SVE_256 Reversed2F32InVectorCode the port and highway have 5 instructions each, the same instructions with other registers, operands or constants
-SVE_256 Reversed2F64 the port has 3 instructions against highway's 8; the port has nothing that highway lacks, and highway has mov x2, ptrue, splice, trn1 that the port lacks
 SVE_256 Reversed2F64ConstantA the port has 4 instructions against highway's 7; the port has add, adrp, ldp that highway lacks, and highway has ext x2, fmov x2, mov, trn1 that the port lacks
 SVE_256 Reversed2F64ConstantAInVectorCode the port has 3 instructions against highway's 6; the port has nothing that highway lacks, and highway has ext, fmov, trn1 that the port lacks
-SVE_256 Reversed2F64InVectorCode the port has 7 instructions against highway's 6; the port has add, adrp, ldr, tbl that highway lacks, and highway has ext, mov, trn1 that the port lacks
 SVE_256 Reversed2I16 the port has 3 instructions against highway's 7; the port has rev32 x2 that highway lacks, and highway has ext, mov, ptrue x2, revh, splice that the port lacks
 SVE_256 Reversed2I16ConstantA the port has 4 instructions against highway's 6; the port has add, adrp, ldp that highway lacks, and highway has ext, mov x2, ptrue, revh that the port lacks
 SVE_256 Reversed2I16ConstantAInVectorCode the port has 3 instructions against highway's 5; the port has nothing that highway lacks, and highway has ptrue, revh that the port lacks
@@ -33151,10 +33149,8 @@ SVE_256 Reversed2I32 the port has 3 instructions against highway's 7; the port h
 SVE_256 Reversed2I32ConstantA the port has 4 instructions against highway's 6; the port has add, adrp, ldp that highway lacks, and highway has ext, mov x2, ptrue, revw that the port lacks
 SVE_256 Reversed2I32ConstantAInVectorCode the port has 3 instructions against highway's 5; the port has nothing that highway lacks, and highway has ptrue, revw that the port lacks
 SVE_256 Reversed2I32InVectorCode the port and highway have 5 instructions each, the same instructions with other registers, operands or constants
-SVE_256 Reversed2I64 the port has 3 instructions against highway's 8; the port has nothing that highway lacks, and highway has mov x2, ptrue, splice, trn1 that the port lacks
 SVE_256 Reversed2I64ConstantA the port has 4 instructions against highway's 7; the port has add, adrp, ldp that highway lacks, and highway has ext x2, mov x3, trn1 that the port lacks
 SVE_256 Reversed2I64ConstantAInVectorCode the port has 3 instructions against highway's 6; the port has nothing that highway lacks, and highway has ext, mov, trn1 that the port lacks
-SVE_256 Reversed2I64InVectorCode the port has 7 instructions against highway's 6; the port has add, adrp, ldr, tbl that highway lacks, and highway has ext, mov, trn1 that the port lacks
 SVE_256 Reversed2I8 the port has 3 instructions against highway's 7; the port has rev16 x2 that highway lacks, and highway has ext, mov, ptrue x2, revb, splice that the port lacks
 SVE_256 Reversed2I8ConstantA the port has 4 instructions against highway's 6; the port has add, adrp, ldp that highway lacks, and highway has ext, mov x2, ptrue, revb that the port lacks
 SVE_256 Reversed2I8ConstantAInVectorCode the port has 3 instructions against highway's 5; the port has nothing that highway lacks, and highway has ptrue, revb that the port lacks
@@ -33167,10 +33163,8 @@ SVE_256 Reversed2U32 the port has 3 instructions against highway's 7; the port h
 SVE_256 Reversed2U32ConstantA the port has 4 instructions against highway's 6; the port has add, adrp, ldp that highway lacks, and highway has ext, mov x2, ptrue, revw that the port lacks
 SVE_256 Reversed2U32ConstantAInVectorCode the port has 3 instructions against highway's 5; the port has nothing that highway lacks, and highway has ptrue, revw that the port lacks
 SVE_256 Reversed2U32InVectorCode the port and highway have 5 instructions each, the same instructions with other registers, operands or constants
-SVE_256 Reversed2U64 the port has 3 instructions against highway's 8; the port has nothing that highway lacks, and highway has mov x2, ptrue, splice, trn1 that the port lacks
 SVE_256 Reversed2U64ConstantA the port has 4 instructions against highway's 7; the port has add, adrp, ldp that highway lacks, and highway has ext x2, mov x3, trn1 that the port lacks
 SVE_256 Reversed2U64ConstantAInVectorCode the port has 3 instructions against highway's 6; the port has nothing that highway lacks, and highway has ext, mov, trn1 that the port lacks
-SVE_256 Reversed2U64InVectorCode the port has 7 instructions against highway's 6; the port has add, adrp, ldr, tbl that highway lacks, and highway has ext, mov, trn1 that the port lacks
 SVE_256 Reversed2U8 the port has 3 instructions against highway's 7; the port has rev16 x2 that highway lacks, and highway has ext, mov, ptrue x2, revb, splice that the port lacks
 SVE_256 Reversed2U8ConstantA the port has 4 instructions against highway's 6; the port has add, adrp, ldp that highway lacks, and highway has ext, mov x2, ptrue, revb that the port lacks
 SVE_256 Reversed2U8ConstantAInVectorCode the port has 3 instructions against highway's 5; the port has nothing that highway lacks, and highway has ptrue, revb that the port lacks
@@ -45555,10 +45549,8 @@ SVE Reversed2F32 the port and highway have 14 instructions each, the same instru
 SVE Reversed2F32ConstantA the port has 5 instructions against highway's 10; the port has add, adrp, ldp x2 that highway lacks, and highway has ext x3, fmov, mov x3, ptrue, revw that the port lacks
 SVE Reversed2F32ConstantAInVectorCode the port has 3 instructions against highway's 5; the port has nothing that highway lacks, and highway has ptrue, revw that the port lacks
 SVE Reversed2F32InVectorCode the port and highway have 5 instructions each, the same instructions with other registers, operands or constants
-SVE Reversed2F64 the port has 26 instructions against highway's 15; the port has and, ldp, ldr, mov x2, orr x3, st1 x4, stp, str x4, sub that highway lacks, and highway has ext, ptrue x2, splice x3, trn1 that the port lacks
 SVE Reversed2F64ConstantA the port has 5 instructions against highway's 11; the port has add, adrp, ldp x2 that highway lacks, and highway has ext x4, fmov x2, mov x3, trn1 that the port lacks
 SVE Reversed2F64ConstantAInVectorCode the port has 3 instructions against highway's 6; the port has nothing that highway lacks, and highway has ext, fmov, trn1 that the port lacks
-SVE Reversed2F64InVectorCode the port has 7 instructions against highway's 6; the port has add, adrp, ldr, tbl that highway lacks, and highway has ext, mov, trn1 that the port lacks
 SVE Reversed2I16 the port and highway have 14 instructions each, the same instructions with other registers, operands or constants
 SVE Reversed2I16ConstantA the port has 5 instructions against highway's 10; the port has add, adrp, ldp x2 that highway lacks, and highway has ext x3, mov x4, ptrue, revh that the port lacks
 SVE Reversed2I16ConstantAInVectorCode the port has 3 instructions against highway's 5; the port has nothing that highway lacks, and highway has ptrue, revh that the port lacks
@@ -45567,10 +45559,8 @@ SVE Reversed2I32 the port and highway have 14 instructions each, the same instru
 SVE Reversed2I32ConstantA the port has 5 instructions against highway's 10; the port has add, adrp, ldp x2 that highway lacks, and highway has ext x3, mov x4, ptrue, revw that the port lacks
 SVE Reversed2I32ConstantAInVectorCode the port has 3 instructions against highway's 5; the port has nothing that highway lacks, and highway has ptrue, revw that the port lacks
 SVE Reversed2I32InVectorCode the port and highway have 5 instructions each, the same instructions with other registers, operands or constants
-SVE Reversed2I64 the port has 23 instructions against highway's 15; the port has and, ldp, ldr, mov x5, st1, stp x4, str, sub that highway lacks, and highway has ext, ptrue x2, splice x3, trn1 that the port lacks
 SVE Reversed2I64ConstantA the port has 5 instructions against highway's 11; the port has add, adrp, ldp x2 that highway lacks, and highway has ext x4, mov x5, trn1 that the port lacks
 SVE Reversed2I64ConstantAInVectorCode the port has 3 instructions against highway's 6; the port has nothing that highway lacks, and highway has ext, mov, trn1 that the port lacks
-SVE Reversed2I64InVectorCode the port has 7 instructions against highway's 6; the port has add, adrp, ldr, tbl that highway lacks, and highway has ext, mov, trn1 that the port lacks
 SVE Reversed2I8 the port and highway have 14 instructions each, the same instructions with other registers, operands or constants
 SVE Reversed2I8ConstantA the port has 5 instructions against highway's 10; the port has add, adrp, ldp x2 that highway lacks, and highway has ext x3, mov x4, ptrue, revb that the port lacks
 SVE Reversed2I8ConstantAInVectorCode the port has 3 instructions against highway's 5; the port has nothing that highway lacks, and highway has ptrue, revb that the port lacks
@@ -45583,10 +45573,8 @@ SVE Reversed2U32 the port and highway have 14 instructions each, the same instru
 SVE Reversed2U32ConstantA the port has 5 instructions against highway's 10; the port has add, adrp, ldp x2 that highway lacks, and highway has ext x3, mov x4, ptrue, revw that the port lacks
 SVE Reversed2U32ConstantAInVectorCode the port has 3 instructions against highway's 5; the port has nothing that highway lacks, and highway has ptrue, revw that the port lacks
 SVE Reversed2U32InVectorCode the port and highway have 5 instructions each, the same instructions with other registers, operands or constants
-SVE Reversed2U64 the port has 23 instructions against highway's 15; the port has and, ldp, ldr, mov x5, st1, stp x4, str, sub that highway lacks, and highway has ext, ptrue x2, splice x3, trn1 that the port lacks
 SVE Reversed2U64ConstantA the port has 5 instructions against highway's 11; the port has add, adrp, ldp x2 that highway lacks, and highway has ext x4, mov x5, trn1 that the port lacks
 SVE Reversed2U64ConstantAInVectorCode the port has 3 instructions against highway's 6; the port has nothing that highway lacks, and highway has ext, mov, trn1 that the port lacks
-SVE Reversed2U64InVectorCode the port has 7 instructions against highway's 6; the port has add, adrp, ldr, tbl that highway lacks, and highway has ext, mov, trn1 that the port lacks
 SVE Reversed2U8 the port and highway have 14 instructions each, the same instructions with other registers, operands or constants
 SVE Reversed2U8ConstantA the port has 5 instructions against highway's 10; the port has add, adrp, ldp x2 that highway lacks, and highway has ext x3, mov x4, ptrue, revb that the port lacks
 SVE Reversed2U8ConstantAInVectorCode the port has 3 instructions against highway's 5; the port has nothing that highway lacks, and highway has ptrue, revb that the port lacks
@@ -58087,10 +58075,8 @@ SVE2 Reversed2F32 the port and highway have 14 instructions each, the same instr
 SVE2 Reversed2F32ConstantA the port has 5 instructions against highway's 10; the port has add, adrp, ldp x2 that highway lacks, and highway has ext x3, fmov, mov x3, ptrue, revw that the port lacks
 SVE2 Reversed2F32ConstantAInVectorCode the port has 3 instructions against highway's 5; the port has nothing that highway lacks, and highway has ptrue, revw that the port lacks
 SVE2 Reversed2F32InVectorCode the port and highway have 5 instructions each, the same instructions with other registers, operands or constants
-SVE2 Reversed2F64 the port has 18 instructions against highway's 15; the port has add, adrp, ldr, splice, tbl that highway lacks, and highway has ext, trn1 that the port lacks
 SVE2 Reversed2F64ConstantA the port has 5 instructions against highway's 11; the port has add, adrp, ldp x2 that highway lacks, and highway has ext x4, fmov, mov x4, trn1 that the port lacks
 SVE2 Reversed2F64ConstantAInVectorCode the port has 3 instructions against highway's 6; the port has nothing that highway lacks, and highway has ext, mov, trn1 that the port lacks
-SVE2 Reversed2F64InVectorCode the port has 7 instructions against highway's 6; the port has add, adrp, ldr, tbl that highway lacks, and highway has ext, mov, trn1 that the port lacks
 SVE2 Reversed2I16 the port and highway have 14 instructions each, the same instructions with other registers, operands or constants
 SVE2 Reversed2I16ConstantA the port has 5 instructions against highway's 10; the port has add, adrp, ldp x2 that highway lacks, and highway has ext x3, mov x4, ptrue, revh that the port lacks
 SVE2 Reversed2I16ConstantAInVectorCode the port has 3 instructions against highway's 5; the port has nothing that highway lacks, and highway has ptrue, revh that the port lacks
@@ -58099,10 +58085,8 @@ SVE2 Reversed2I32 the port and highway have 14 instructions each, the same instr
 SVE2 Reversed2I32ConstantA the port has 5 instructions against highway's 10; the port has add, adrp, ldp x2 that highway lacks, and highway has ext x3, mov x4, ptrue, revw that the port lacks
 SVE2 Reversed2I32ConstantAInVectorCode the port has 3 instructions against highway's 5; the port has nothing that highway lacks, and highway has ptrue, revw that the port lacks
 SVE2 Reversed2I32InVectorCode the port and highway have 5 instructions each, the same instructions with other registers, operands or constants
-SVE2 Reversed2I64 the port has 18 instructions against highway's 15; the port has add, adrp, ldr, splice, tbl that highway lacks, and highway has ext, trn1 that the port lacks
 SVE2 Reversed2I64ConstantA the port has 5 instructions against highway's 11; the port has add, adrp, ldp x2 that highway lacks, and highway has ext x4, mov x5, trn1 that the port lacks
 SVE2 Reversed2I64ConstantAInVectorCode the port has 3 instructions against highway's 6; the port has nothing that highway lacks, and highway has ext, mov, trn1 that the port lacks
-SVE2 Reversed2I64InVectorCode the port has 7 instructions against highway's 6; the port has add, adrp, ldr, tbl that highway lacks, and highway has ext, mov, trn1 that the port lacks
 SVE2 Reversed2I8 the port and highway have 14 instructions each, the same instructions with other registers, operands or constants
 SVE2 Reversed2I8ConstantA the port has 5 instructions against highway's 10; the port has add, adrp, ldp x2 that highway lacks, and highway has ext x3, mov x4, ptrue, revb that the port lacks
 SVE2 Reversed2I8ConstantAInVectorCode the port has 3 instructions against highway's 5; the port has nothing that highway lacks, and highway has ptrue, revb that the port lacks
@@ -58115,10 +58099,8 @@ SVE2 Reversed2U32 the port and highway have 14 instructions each, the same instr
 SVE2 Reversed2U32ConstantA the port has 5 instructions against highway's 10; the port has add, adrp, ldp x2 that highway lacks, and highway has ext x3, mov x4, ptrue, revw that the port lacks
 SVE2 Reversed2U32ConstantAInVectorCode the port has 3 instructions against highway's 5; the port has nothing that highway lacks, and highway has ptrue, revw that the port lacks
 SVE2 Reversed2U32InVectorCode the port and highway have 5 instructions each, the same instructions with other registers, operands or constants
-SVE2 Reversed2U64 the port has 18 instructions against highway's 15; the port has add, adrp, ldr, splice, tbl that highway lacks, and highway has ext, trn1 that the port lacks
 SVE2 Reversed2U64ConstantA the port has 5 instructions against highway's 11; the port has add, adrp, ldp x2 that highway lacks, and highway has ext x4, mov x5, trn1 that the port lacks
 SVE2 Reversed2U64ConstantAInVectorCode the port has 3 instructions against highway's 6; the port has nothing that highway lacks, and highway has ext, mov, trn1 that the port lacks
-SVE2 Reversed2U64InVectorCode the port has 7 instructions against highway's 6; the port has add, adrp, ldr, tbl that highway lacks, and highway has ext, mov, trn1 that the port lacks
 SVE2 Reversed2U8 the port and highway have 14 instructions each, the same instructions with other registers, operands or constants
 SVE2 Reversed2U8ConstantA the port has 5 instructions against highway's 10; the port has add, adrp, ldp x2 that highway lacks, and highway has ext x3, mov x4, ptrue, revb that the port lacks
 SVE2 Reversed2U8ConstantAInVectorCode the port has 3 instructions against highway's 5; the port has nothing that highway lacks, and highway has ptrue, revb that the port lacks

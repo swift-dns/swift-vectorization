@@ -403,6 +403,34 @@ extension SIMDDoubleConstantTests {
     }
 
     @inline(__always)
+    private func checkReversed2ConstantAAlternating(_ even: Lane, _ odd: Lane) {
+        let mismatches = Mismatches("reversed2 with a alternating \(hex(even)), \(hex(odd))")
+        mismatches.check(
+            H.repeatingBlock(even, odd),
+            H(raw: HighwayReference.repeatingBlockF64(even, odd)),
+            "repeatingBlock"
+        )
+        mismatches.check(
+            H.reversed2(H.repeatingBlock(even, odd)),
+            H(raw: HighwayReference.reversed2F64(H.repeatingBlock(even, odd).raw)),
+            ""
+        )
+        mismatches.record()
+    }
+
+    @Test func reversed2ConstantAAlternatingOneAndMinusTwoPointFive() {
+        checkReversed2ConstantAAlternating(1.0, -2.5)
+    }
+
+    @Test func reversed2ConstantAAlternatingMinusTwoPointFiveAndHalf() {
+        checkReversed2ConstantAAlternating(-2.5, 0.5)
+    }
+
+    @Test func reversed2ConstantAAlternatingHalfAndOne() {
+        checkReversed2ConstantAAlternating(0.5, 1.0)
+    }
+
+    @inline(__always)
     private func checkReversed4ConstantA(_ value: Lane) {
         let mismatches = Mismatches("reversed4 with a repeating \(hex(value))")
         mismatches.check(

@@ -125,4 +125,124 @@ extension SIMDInt64ConstantTests {
     @Test func reversedBlocksConstantAAlternating127And1() {
         checkReversedBlocksConstantAAlternating(127, 1)
     }
+
+    @inline(__always)
+    private func checkReversed2ConstantA(_ value: Lane) {
+        let mismatches = Mismatches("reversed2 with a repeating \(hex(value))")
+        mismatches.check(
+            H.repeating(value),
+            H(raw: HighwayReference.repeatingI64(value)),
+            "repeating"
+        )
+        mismatches.check(
+            H.reversed2(H.repeating(value)),
+            H(raw: HighwayReference.reversed2I64(H.repeating(value).raw)),
+            ""
+        )
+        mismatches.record()
+    }
+
+    @Test func reversed2ConstantSplat0() {
+        checkReversed2ConstantA(0)
+    }
+
+    @Test func reversed2ConstantSplat1() {
+        checkReversed2ConstantA(1)
+    }
+
+    @Test func reversed2ConstantSplat15() {
+        checkReversed2ConstantA(15)
+    }
+
+    @Test func reversed2ConstantSplat16() {
+        checkReversed2ConstantA(16)
+    }
+
+    @Test func reversed2ConstantSplat26() {
+        checkReversed2ConstantA(26)
+    }
+
+    @Test func reversed2ConstantSplat127() {
+        checkReversed2ConstantA(127)
+    }
+
+    @Test func reversed2ConstantSplat128() {
+        checkReversed2ConstantA(128)
+    }
+
+    @Test func reversed2ConstantSplat255() {
+        checkReversed2ConstantA(255)
+    }
+
+    @Test func reversed2ConstantSplat256() {
+        checkReversed2ConstantA(256)
+    }
+
+    @Test func reversed2ConstantSplat257() {
+        checkReversed2ConstantA(257)
+    }
+
+    @Test func reversed2ConstantSplat65280() {
+        checkReversed2ConstantA(65280)
+    }
+
+    @Test func reversed2ConstantSplat65281() {
+        checkReversed2ConstantA(65281)
+    }
+
+    @Test func reversed2ConstantSplatMinus1() {
+        checkReversed2ConstantA(-1)
+    }
+
+    @Test func reversed2ConstantSplatMinus16() {
+        checkReversed2ConstantA(-16)
+    }
+
+    @Test func reversed2ConstantSplatMinus17() {
+        checkReversed2ConstantA(-17)
+    }
+
+    @Test func reversed2ConstantSplatMinus128() {
+        checkReversed2ConstantA(-128)
+    }
+
+    @Test func reversed2ConstantSplatMinus129() {
+        checkReversed2ConstantA(-129)
+    }
+
+    @Test func reversed2ConstantSplatMax() {
+        checkReversed2ConstantA(Lane.max)
+    }
+
+    @Test func reversed2ConstantSplatMin() {
+        checkReversed2ConstantA(Lane.min)
+    }
+
+    @inline(__always)
+    private func checkReversed2ConstantAAlternating(_ even: Lane, _ odd: Lane) {
+        let mismatches = Mismatches("reversed2 with a alternating \(hex(even)), \(hex(odd))")
+        mismatches.check(
+            H.repeatingBlock(even, odd),
+            H(raw: HighwayReference.repeatingBlockI64(even, odd)),
+            "repeatingBlock"
+        )
+        mismatches.check(
+            H.reversed2(H.repeatingBlock(even, odd)),
+            H(raw: HighwayReference.reversed2I64(H.repeatingBlock(even, odd).raw)),
+            ""
+        )
+        mismatches.record()
+    }
+
+    @Test func reversed2ConstantAAlternating1And26() {
+        checkReversed2ConstantAAlternating(1, 26)
+    }
+
+    @Test func reversed2ConstantAAlternating26And127() {
+        checkReversed2ConstantAAlternating(26, 127)
+    }
+
+    @Test func reversed2ConstantAAlternating127And1() {
+        checkReversed2ConstantAAlternating(127, 1)
+    }
 }

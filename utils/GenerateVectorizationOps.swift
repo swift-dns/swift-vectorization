@@ -23572,6 +23572,14 @@ func sveReversedGroups(_ group: Int, for element: Element) -> String? {
     return sveViewedResult(lookup, viewing: lanes, for: element)
 }
 
+func sveReversedLanePairs(for element: Element) -> String? {
+    guard element.bits == 64 else { return nil }
+    let operand = sveOperand("a", for: element)
+    let rotated = sveBuiltin("ext", [operand, operand, "1"], for: element)
+    let reversed = sveBuiltin("trn1", [rotated, operand], for: element)
+    return vectorResult(sveResult(reversed, for: element), for: element)
+}
+
 func sveSplatCondition(of operands: [String], for element: Element) -> String {
     operands.map { sveSplatCondition($0, nil, for: element) }.joined(separator: " || ")
 }
@@ -24938,10 +24946,13 @@ let fixedPermutations: [FixedPermutation] = [
         parameters: [.tag, .vector],
         applies: .all,
         section: .reverse,
-        targets: TargetBodies(avx3: { element in x86Avx3ReversedGroups(2, for: element) })
-    ) { element in
-        reversedGroups(2, for: element)
-    },
+        targets: TargetBodies(avx3: { element in x86Avx3ReversedGroups(2, for: element) }),
+        sveShuffle: { element in sveReversedLanePairs(for: element) },
+        sveShuffleOnSve2: true,
+        indices: { element in
+            reversedGroups(2, for: element)
+        }
+    ),
     FixedPermutation(
         swiftName: "reversed4",
         highwayName: "Reverse4",
