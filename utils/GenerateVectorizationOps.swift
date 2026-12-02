@@ -47824,20 +47824,26 @@ func spanMembers(_ forms: SpanForms) -> String {
     let isNonEmpty = forms.spans.allSatisfy {
         if case .gathered = $0.extent { false } else { true }
     }
+    let closure = bufferClosures(forms.spans) { buffers in
+        let pointers = buffers.map { "\($0).baseAddress\(isNonEmpty ? ".unsafelyUnwrapped" : "")" }
+        return forms.bridgeCall(pointers, forms.count(buffers))
+    }
     let body: String
     if let nonNullFunction = forms.nonNullFunction {
         let span = forms.spans[0].name
-        body = forms.bridgeCall(
+        let address = forms.bridgeCall(
             ["\(nonNullFunction)(&\(span)[unchecked: 0]).unsafelyUnwrapped"],
             forms.count([span])
         )
+        body = """
+            #if compiler(>=6.4)
+            \(returnKeyword)\(address)
+            #else
+            \(returnKeyword)\(closure)
+            #endif
+            """
     } else {
-        body = bufferClosures(forms.spans) { buffers in
-            let pointers = buffers.map {
-                "\($0).baseAddress\(isNonEmpty ? ".unsafelyUnwrapped" : "")"
-            }
-            return forms.bridgeCall(pointers, forms.count(buffers))
-        }
+        body = "\(returnKeyword)\(closure)"
     }
     return checkedMembers(
         forms.name,
@@ -47846,7 +47852,7 @@ func spanMembers(_ forms: SpanForms) -> String {
         unchecked: unchecked,
         returnClause: returnClause,
         checks: forms.spans.flatMap(spanChecks(of:)) + forms.checks,
-        uncheckedBody: "\(returnKeyword)\(body)"
+        uncheckedBody: body
     )
 }
 

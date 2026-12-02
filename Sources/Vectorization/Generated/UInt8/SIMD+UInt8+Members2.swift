@@ -4,6 +4,23 @@ public import CVectorizationOps
 
 extension SIMD where Lane == UInt8 {
     @export(implementation) @inline(always)
+    public static func shiftedLeftBytes(_ a: SIMD, by bytes: Int) -> SIMD {
+        precondition(
+            bytes >= 0 && bytes <= 16,
+            "Byte count is negative or more than a block has bytes"
+        )
+        return unsafe shiftedLeftBytes(a, byUnchecked: bytes)
+    }
+
+    @unsafe @export(implementation) @inline(always)
+    public static func shiftedLeftBytes(_ a: SIMD, byUnchecked bytes: Int) -> SIMD {
+        assert(bytes >= 0 && bytes <= 16, "Byte count is negative or more than a block has bytes")
+        return SIMD(
+            raw: cvectorization_ops_shifted_left_bytes_u8(a.raw, Int32(truncatingIfNeeded: bytes))
+        )
+    }
+
+    @export(implementation) @inline(always)
     public static func shiftedRightBytes(_ a: SIMD, by bytes: Int) -> SIMD {
         precondition(
             bytes >= 0 && bytes <= 16,
