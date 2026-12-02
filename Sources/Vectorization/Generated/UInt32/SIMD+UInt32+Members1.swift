@@ -1281,9 +1281,10 @@ extension SIMD where Lane == UInt32 {
     @unsafe @export(implementation) @inline(always)
     public static func store(_ a: SIMD, toUnchecked span: inout MutableSpan<Lane>) {
         assert(span.count >= laneCount, "Span has fewer elements than a vector has lanes")
-        span.withUnsafeMutableBufferPointer {
-            unsafe cvectorization_ops_store_u32(a.raw, $0.baseAddress.unsafelyUnwrapped)
-        }
+        unsafe cvectorization_ops_store_u32(
+            a.raw,
+            cvectorization_ops_non_null_u32(&span[unchecked: 0]).unsafelyUnwrapped
+        )
     }
 
     @available(SwiftStdlib 5.1, *)
@@ -1448,13 +1449,11 @@ extension SIMD where Lane == UInt32 {
     public static func store(_ a: SIMD, toUnchecked span: inout MutableSpan<Lane>, where mask: Mask)
     {
         assert(span.count >= laneCount, "Span has fewer elements than a vector has lanes")
-        span.withUnsafeMutableBufferPointer {
-            unsafe cvectorization_ops_store_where_u32(
-                a.raw,
-                mask.raw,
-                $0.baseAddress.unsafelyUnwrapped
-            )
-        }
+        unsafe cvectorization_ops_store_where_u32(
+            a.raw,
+            mask.raw,
+            cvectorization_ops_non_null_u32(&span[unchecked: 0]).unsafelyUnwrapped
+        )
     }
 
     @export(implementation) @inline(always)

@@ -1678,6 +1678,10 @@ CVECTORIZATION_OPS_INLINE bool cvectorization_ops_sve_splat_u8(cvectorization_op
   return __builtin_constant_p(splat) && splat;
 }
 #endif
+CVECTORIZATION_OPS_INLINE uint8_t* cvectorization_ops_non_null_u8(uint8_t* pointer) {
+  __builtin_assume(pointer != 0);
+  return pointer;
+}
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_u8 cvectorization_ops_zero_u8(void) {
   return (cvectorization_ops_raw_vector_u8)((cvectorization_ops_vector_u8){0});
 }
@@ -21783,6 +21787,10 @@ CVECTORIZATION_OPS_INLINE bool cvectorization_ops_sve_splat_u16(cvectorization_o
   return __builtin_constant_p(splat) && splat;
 }
 #endif
+CVECTORIZATION_OPS_INLINE uint16_t* cvectorization_ops_non_null_u16(uint16_t* pointer) {
+  __builtin_assume(pointer != 0);
+  return pointer;
+}
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_u16 cvectorization_ops_zero_u16(void) {
   return (cvectorization_ops_raw_vector_u16)((cvectorization_ops_vector_u16){0});
 }
@@ -35661,6 +35669,10 @@ CVECTORIZATION_OPS_INLINE bool cvectorization_ops_sve_splat_u32(cvectorization_o
   return __builtin_constant_p(splat) && splat;
 }
 #endif
+CVECTORIZATION_OPS_INLINE uint32_t* cvectorization_ops_non_null_u32(uint32_t* pointer) {
+  __builtin_assume(pointer != 0);
+  return pointer;
+}
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_u32 cvectorization_ops_zero_u32(void) {
   return (cvectorization_ops_raw_vector_u32)((cvectorization_ops_vector_u32){0});
 }
@@ -48436,6 +48448,10 @@ CVECTORIZATION_OPS_INLINE bool cvectorization_ops_sve_splat_u64(cvectorization_o
   return __builtin_constant_p(splat) && splat;
 }
 #endif
+CVECTORIZATION_OPS_INLINE uint64_t* cvectorization_ops_non_null_u64(uint64_t* pointer) {
+  __builtin_assume(pointer != 0);
+  return pointer;
+}
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_u64 cvectorization_ops_zero_u64(void) {
   return (cvectorization_ops_raw_vector_u64)((cvectorization_ops_vector_u64){0});
 }
@@ -62351,6 +62367,10 @@ CVECTORIZATION_OPS_INLINE bool cvectorization_ops_sve_splat_i8(cvectorization_op
   return __builtin_constant_p(splat) && splat;
 }
 #endif
+CVECTORIZATION_OPS_INLINE int8_t* cvectorization_ops_non_null_i8(int8_t* pointer) {
+  __builtin_assume(pointer != 0);
+  return pointer;
+}
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_i8 cvectorization_ops_zero_i8(void) {
   return (cvectorization_ops_raw_vector_i8)((cvectorization_ops_vector_i8){0});
 }
@@ -79873,6 +79893,10 @@ CVECTORIZATION_OPS_INLINE bool cvectorization_ops_sve_splat_i16(cvectorization_o
   return __builtin_constant_p(splat) && splat;
 }
 #endif
+CVECTORIZATION_OPS_INLINE int16_t* cvectorization_ops_non_null_i16(int16_t* pointer) {
+  __builtin_assume(pointer != 0);
+  return pointer;
+}
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_i16 cvectorization_ops_zero_i16(void) {
   return (cvectorization_ops_raw_vector_i16)((cvectorization_ops_vector_i16){0});
 }
@@ -94127,6 +94151,10 @@ CVECTORIZATION_OPS_INLINE bool cvectorization_ops_sve_splat_i32(cvectorization_o
   return __builtin_constant_p(splat) && splat;
 }
 #endif
+CVECTORIZATION_OPS_INLINE int32_t* cvectorization_ops_non_null_i32(int32_t* pointer) {
+  __builtin_assume(pointer != 0);
+  return pointer;
+}
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_i32 cvectorization_ops_zero_i32(void) {
   return (cvectorization_ops_raw_vector_i32)((cvectorization_ops_vector_i32){0});
 }
@@ -107314,6 +107342,10 @@ CVECTORIZATION_OPS_INLINE bool cvectorization_ops_sve_splat_i64(cvectorization_o
   return __builtin_constant_p(splat) && splat;
 }
 #endif
+CVECTORIZATION_OPS_INLINE int64_t* cvectorization_ops_non_null_i64(int64_t* pointer) {
+  __builtin_assume(pointer != 0);
+  return pointer;
+}
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_i64 cvectorization_ops_zero_i64(void) {
   return (cvectorization_ops_raw_vector_i64)((cvectorization_ops_vector_i64){0});
 }
@@ -120622,6 +120654,10 @@ CVECTORIZATION_OPS_INLINE bool cvectorization_ops_sve_splat_f32(cvectorization_o
   return __builtin_constant_p(splat) && splat;
 }
 #endif
+CVECTORIZATION_OPS_INLINE float* cvectorization_ops_non_null_f32(float* pointer) {
+  __builtin_assume(pointer != 0);
+  return pointer;
+}
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_f32 cvectorization_ops_zero_f32(void) {
   return (cvectorization_ops_raw_vector_f32)((cvectorization_ops_vector_f32){0});
 }
@@ -133062,6 +133098,10 @@ CVECTORIZATION_OPS_INLINE bool cvectorization_ops_sve_splat_f64(cvectorization_o
   return __builtin_constant_p(splat) && splat;
 }
 #endif
+CVECTORIZATION_OPS_INLINE double* cvectorization_ops_non_null_f64(double* pointer) {
+  __builtin_assume(pointer != 0);
+  return pointer;
+}
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_f64 cvectorization_ops_zero_f64(void) {
   return (cvectorization_ops_raw_vector_f64)((cvectorization_ops_vector_f64){0});
 }
@@ -144581,6 +144621,10 @@ CVECTORIZATION_OPS_INLINE bool cvectorization_ops_sve_splat_f16(cvectorization_o
   return __builtin_constant_p(splat) && splat;
 }
 #endif
+CVECTORIZATION_OPS_INLINE void* cvectorization_ops_non_null_f16(void* pointer) {
+  __builtin_assume(pointer != 0);
+  return pointer;
+}
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_f16 cvectorization_ops_zero_f16(void) {
   return (cvectorization_ops_raw_vector_f16)cvectorization_ops_zero_u16();
 }
@@ -146486,6 +146530,10 @@ CVECTORIZATION_OPS_INLINE bool cvectorization_ops_sve_splat_bf16(cvectorization_
   return __builtin_constant_p(splat) && splat;
 }
 #endif
+CVECTORIZATION_OPS_INLINE void* cvectorization_ops_non_null_bf16(void* pointer) {
+  __builtin_assume(pointer != 0);
+  return pointer;
+}
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_bf16 cvectorization_ops_zero_bf16(void) {
   return (cvectorization_ops_raw_vector_bf16)cvectorization_ops_zero_u16();
 }

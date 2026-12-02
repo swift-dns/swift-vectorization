@@ -884,6 +884,7 @@ struct Op {
     let clampsSpanCount: Bool
     let leavesLanesUnspecified: Bool
     let mightFaultOnMaskedOffLanes: Bool
+    let storesThroughSpanElementAddress: Bool
     let referenceCall: ((Element, [String]) -> String)?
     let portable: (Element) -> String
 
@@ -924,11 +925,21 @@ struct Op {
         clampsSpanCount: Bool = false,
         leavesLanesUnspecified: Bool = false,
         mightFaultOnMaskedOffLanes: Bool = false,
+        storesThroughSpanElementAddress: Bool = false,
         referenceCall: ((Element, [String]) -> String)? = nil,
         portable: @escaping (Element) -> String
     ) {
         if source == nil && parameters.contains(where: \.isSourced) {
             fatalError("\(swiftName) takes a source operand but has no source element")
+        }
+        if storesThroughSpanElementAddress {
+            guard case .vectors(1, aligned: false)? = span,
+                parameters.filter(\.isPointer) == [.lanePointer]
+            else {
+                fatalError(
+                    "\(swiftName) stores through a span element address but does not store one unaligned vector through one lane pointer"
+                )
+            }
         }
         self.swiftName = swiftName
         self.highwayName = highwayName
@@ -966,6 +977,7 @@ struct Op {
         self.clampsSpanCount = clampsSpanCount
         self.leavesLanesUnspecified = leavesLanesUnspecified
         self.mightFaultOnMaskedOffLanes = mightFaultOnMaskedOffLanes
+        self.storesThroughSpanElementAddress = storesThroughSpanElementAddress
         self.referenceCall = referenceCall
         self.portable = portable
     }
@@ -15155,7 +15167,8 @@ let basicOps: [Op] = [
         .void,
         .all,
         section: .store,
-        span: .vectors(1)
+        span: .vectors(1),
+        storesThroughSpanElementAddress: true
     ) { _ in
         storedVector(to: "to")
     },
@@ -30283,7 +30296,8 @@ let memoryOps: [Op] =
                 sse2: { element in scalarMaskedStore(for: element) }
             ),
             appendsToOutputSpan: false,
-            mightFaultOnMaskedOffLanes: true
+            mightFaultOnMaskedOffLanes: true,
+            storesThroughSpanElementAddress: true
         ) { element in
             maskedLaneStore(for: element)
         },
@@ -45196,6 +45210,24 @@ func indicesWithinWhereFunction(gathering: Bool, for element: Element) -> String
     )
 }
 
+func nonNullPointerName(for element: Element) -> String {
+    cFunctionName("nonNull", element)
+}
+
+func nonNullPointerFunction(for element: Element) -> String {
+    guard ops.contains(where: { $0.storesThroughSpanElementAddress && $0.applies.matches(element) })
+    else { return "" }
+    return cFunction(
+        returns: "\(element.cPointee)*",
+        name: nonNullPointerName(for: element),
+        parameters: ["\(element.cPointee)* pointer"],
+        body: """
+            __builtin_assume(pointer != 0);
+            return pointer;
+            """
+    )
+}
+
 func rawVectorDeclarations() -> String {
     let groups = [
         (neonCondition, neonVectors),
@@ -47177,6 +47209,7 @@ func generateHeader() -> String {
             output += constantLaneFunction(for: element)
         }
         output += sveSplatFunction(for: element)
+        output += nonNullPointerFunction(for: element)
 
         for op in ops
         where op.source == nil && op.applies.matches(element)
@@ -47442,6 +47475,7 @@ struct SpanForms {
     var count: (_ buffers: [String]) -> String = { "\($0[0]).count" }
     var checks: [Check] = []
     var appendsToOutput = true
+    var nonNullFunction: String?
     var bridgeCall: (_ pointers: [String], _ count: String) -> String
 
     var spans: [SpanArgument] {
@@ -47523,6 +47557,8 @@ func spanForms(of op: Op, for element: Element, scope: String? = nil) -> SpanFor
         returns: op.returns,
         checks: spanOpChecks(of: op, for: element),
         appendsToOutput: op.appendsToOutputSpan,
+        nonNullFunction: op.storesThroughSpanElementAddress
+            ? nonNullPointerName(for: element) : nil,
         bridgeCall: { pointers, count in
             var remaining = pointers.makeIterator()
             var arguments: [String] = []
@@ -47788,9 +47824,20 @@ func spanMembers(_ forms: SpanForms) -> String {
     let isNonEmpty = forms.spans.allSatisfy {
         if case .gathered = $0.extent { false } else { true }
     }
-    let body = bufferClosures(forms.spans) { buffers in
-        let pointers = buffers.map { "\($0).baseAddress\(isNonEmpty ? ".unsafelyUnwrapped" : "")" }
-        return forms.bridgeCall(pointers, forms.count(buffers))
+    let body: String
+    if let nonNullFunction = forms.nonNullFunction {
+        let span = forms.spans[0].name
+        body = forms.bridgeCall(
+            ["\(nonNullFunction)(&\(span)[unchecked: 0]).unsafelyUnwrapped"],
+            forms.count([span])
+        )
+    } else {
+        body = bufferClosures(forms.spans) { buffers in
+            let pointers = buffers.map {
+                "\($0).baseAddress\(isNonEmpty ? ".unsafelyUnwrapped" : "")"
+            }
+            return forms.bridgeCall(pointers, forms.count(buffers))
+        }
     }
     return checkedMembers(
         forms.name,
@@ -52598,6 +52645,7 @@ func referenceNamespace(of element: Element) -> String {
 
 func referenceSpanForms(of op: Op, for element: Element) -> SpanForms? {
     guard var forms = spanForms(of: op, for: element) else { return nil }
+    forms.nonNullFunction = nil
     if !op.clampsSpanCount {
         forms.count = { "\(referenceNothrowNamespace).spanCount(\($0[0]).count, laneCount)" }
     }

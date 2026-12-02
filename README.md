@@ -45,18 +45,23 @@ targets: [
 ```swift
 import Vectorization
 
-func count(of needle: UInt8, in bytes: UnsafeBufferPointer<UInt8>) -> Int {
+func count(of needle: UInt8, in bytes: Span<UInt8>) -> Int {
     let target = SIMD<UInt8>.repeating(needle)
     var count = 0
-    var index = 0
-    while index + SIMD<UInt8>.laneCount <= bytes.count {
-        let vector = SIMD<UInt8>.load(from: bytes.baseAddress! + index)
-        count += SIMD<UInt8>.trueCount(SIMD<UInt8>.equalTo(vector, target))
-        index += SIMD<UInt8>.laneCount
+    var rest = bytes
+    while rest.count >= SIMD<UInt8>.laneCount {
+        let vector = SIMD<UInt8>.load(from: rest)
+        count &+= SIMD<UInt8>.trueCount(SIMD<UInt8>.equalTo(vector, target))
+        rest = rest.extracting(droppingFirst: SIMD<UInt8>.laneCount)
     }
-    return bytes[index...].reduce(count) { $0 + ($1 == needle ? 1 : 0) }
+    for index in rest.indices where rest[index] == needle {
+        count &+= 1
+    }
+    return count
 }
 ```
+
+`load(from:)` also takes an `UnsafePointer<UInt8>`. On Apple platforms the forms that take a span need macOS 10.15, iOS 13, watchOS 6 or tvOS 13.
 
 Protocols on the lane types let a kernel be written once for several of them: `SIMDElement` for all
 twelve, `SIMDNumericElement` for all but `BFloat16`, and `SIMDIntegerElement` and `SIMDFloatElement`
