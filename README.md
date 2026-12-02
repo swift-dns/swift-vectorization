@@ -21,6 +21,9 @@ Supports `Darwin` (`Apple` platforms), `Linux` (including `Android`), `Windows`,
 
 [^1]: Swift support for `OpenBSD` is a work-in-progress. This library doesn't have CI for `OpenBSD` yet, so things can be flaky.
 
+**The whole package is a highly work-in-progress.   
+I'll tag betas when I've gone through some cleanups and I think it's ready for external testing.**
+
 ## Using swift-vectorization
 
 Add the dependency to the target that wants it. No settings are needed, neither in your package nor in the packages that depend on yours:
