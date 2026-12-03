@@ -9,10 +9,7 @@ let package = Package(
         .library(name: "Vectorization", targets: ["Vectorization"])
     ],
     targets: [
-        .target(
-            name: "CVectorizationOps",
-            publicHeadersPath: "include"
-        ),
+        .target(name: "CVectorizationOps"),
         .target(
             name: "Vectorization",
             dependencies: ["CVectorizationOps"],
@@ -28,12 +25,10 @@ let package = Package(
 
 var settings: [SwiftSetting] {
     [
-        .swiftLanguageMode(.v6),
         .strictMemorySafety(),
         .enableUpcomingFeature("MemberImportVisibility"),
         .enableUpcomingFeature("InternalImportsByDefault"),
         .enableUpcomingFeature("ExistentialAny"),
-        .enableExperimentalFeature("SafeInteropWrappers"),
         .enableExperimentalFeature(
             "AvailabilityMacro=SwiftStdlib 5.1:macOS 10.15, iOS 13.0, watchOS 6.0, tvOS 13.0"
         ),
@@ -55,14 +50,12 @@ let elementNames = [
 package.targets += [
     .target(
         name: "CHighway",
-        path: "CHighway",
-        publicHeadersPath: "include"
+        path: "CHighway"
     ),
     .target(
         name: "CHighwayReference",
         dependencies: ["CHighway", "CVectorizationOps"],
-        path: "CHighwayReference",
-        publicHeadersPath: "include"
+        path: "CHighwayReference"
     ),
     .target(
         name: "HighwayReferenceTestSupport",
