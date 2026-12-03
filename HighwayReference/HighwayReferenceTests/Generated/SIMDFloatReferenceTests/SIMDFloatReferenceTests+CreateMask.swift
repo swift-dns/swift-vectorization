@@ -129,7 +129,11 @@ extension SIMDFloatReferenceTests {
     }
 
     @Test func loadMaskUncheckedSpan() {
-        let mismatches = Mismatches("loadMask unchecked span")
+        let mismatches = Mismatches(
+            "loadMask unchecked span",
+            first: "unchecked form",
+            second: "checked form"
+        )
         let fromInputs = Inputs.buffers(
             UInt8.self,
             count: (H.laneCount + 7) / 8,
@@ -156,7 +160,11 @@ extension SIMDFloatReferenceTests {
     }
 
     @Test func loadMaskUncheckedSpanMisaligned() {
-        let mismatches = Mismatches("loadMask unchecked span on misaligned memory")
+        let mismatches = Mismatches(
+            "loadMask unchecked span on misaligned memory",
+            first: "unchecked form",
+            second: "checked form"
+        )
         let fromInputs = Inputs.buffers(
             UInt8.self,
             count: (H.laneCount + 7) / 8,

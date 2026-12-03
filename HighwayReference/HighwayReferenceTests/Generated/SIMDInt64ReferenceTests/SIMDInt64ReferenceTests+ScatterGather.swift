@@ -85,7 +85,11 @@ extension SIMDInt64ReferenceTests {
     }
 
     @Test func gatherUncheckedSpan() {
-        let mismatches = Mismatches("gather unchecked span")
+        let mismatches = Mismatches(
+            "gather unchecked span",
+            first: "unchecked form",
+            second: "checked form"
+        )
         let fromInputs = Inputs.buffers(Lane.self, count: H.laneCount, seed: 0x5489_75FE_2E1E_2BEB)
         let indicesInputs = Inputs.tableIndices(
             SIMD<Int64>.self,
@@ -116,7 +120,11 @@ extension SIMDInt64ReferenceTests {
     }
 
     @Test func gatherUncheckedSpanMisaligned() {
-        let mismatches = Mismatches("gather unchecked span on misaligned memory")
+        let mismatches = Mismatches(
+            "gather unchecked span on misaligned memory",
+            first: "unchecked form",
+            second: "checked form"
+        )
         let fromInputs = Inputs.buffers(Lane.self, count: H.laneCount, seed: 0xBD56_BBBC_4BC6_D752)
         let indicesInputs = Inputs.tableIndices(
             SIMD<Int64>.self,
@@ -237,7 +245,11 @@ extension SIMDInt64ReferenceTests {
     }
 
     @Test func gatherByteOffsetsUncheckedSpan() {
-        let mismatches = Mismatches("gatherByteOffsets unchecked span")
+        let mismatches = Mismatches(
+            "gatherByteOffsets unchecked span",
+            first: "unchecked form",
+            second: "checked form"
+        )
         let fromInputs = Inputs.buffers(Lane.self, count: H.laneCount, seed: 0x45BE_5FAC_F01D_AB45)
         let byteOffsetsInputs = Inputs.tableIndices(
             SIMD<Int64>.self,
@@ -268,7 +280,11 @@ extension SIMDInt64ReferenceTests {
     }
 
     @Test func gatherByteOffsetsUncheckedSpanMisaligned() {
-        let mismatches = Mismatches("gatherByteOffsets unchecked span on misaligned memory")
+        let mismatches = Mismatches(
+            "gatherByteOffsets unchecked span on misaligned memory",
+            first: "unchecked form",
+            second: "checked form"
+        )
         let fromInputs = Inputs.buffers(Lane.self, count: H.laneCount, seed: 0x8236_B3FD_A866_C2A8)
         let byteOffsetsInputs = Inputs.tableIndices(
             SIMD<Int64>.self,
@@ -411,7 +427,11 @@ extension SIMDInt64ReferenceTests {
     }
 
     @Test func gatherFirstUncheckedSpan() {
-        let mismatches = Mismatches("gatherFirst unchecked span")
+        let mismatches = Mismatches(
+            "gatherFirst unchecked span",
+            first: "unchecked form",
+            second: "checked form"
+        )
         let fromInputs = Inputs.buffers(Lane.self, count: H.laneCount, seed: 0x55BD_ADA3_606E_26C9)
         let indicesInputs = Inputs.tableIndices(
             SIMD<Int64>.self,
@@ -449,7 +469,11 @@ extension SIMDInt64ReferenceTests {
     }
 
     @Test func gatherFirstUncheckedSpanMisaligned() {
-        let mismatches = Mismatches("gatherFirst unchecked span on misaligned memory")
+        let mismatches = Mismatches(
+            "gatherFirst unchecked span on misaligned memory",
+            first: "unchecked form",
+            second: "checked form"
+        )
         let fromInputs = Inputs.buffers(Lane.self, count: H.laneCount, seed: 0xC89F_19BB_3DA9_DE6C)
         let indicesInputs = Inputs.tableIndices(
             SIMD<Int64>.self,
@@ -635,7 +659,11 @@ extension SIMDInt64ReferenceTests {
     }
 
     @Test func gatherFirstOtherwiseUncheckedSpan() {
-        let mismatches = Mismatches("gatherFirstOtherwise unchecked span")
+        let mismatches = Mismatches(
+            "gatherFirstOtherwise unchecked span",
+            first: "unchecked form",
+            second: "checked form"
+        )
         let otherwiseInputs = Inputs.vectors(H.self, seed: 0x8E16_8F9B_05B1_2E57)
         let fromInputs = Inputs.buffers(Lane.self, count: H.laneCount, seed: 0x8E16_8E9B_05B1_2CA4)
         let indicesInputs = Inputs.tableIndices(
@@ -685,7 +713,11 @@ extension SIMDInt64ReferenceTests {
     }
 
     @Test func gatherFirstOtherwiseUncheckedSpanMisaligned() {
-        let mismatches = Mismatches("gatherFirstOtherwise unchecked span on misaligned memory")
+        let mismatches = Mismatches(
+            "gatherFirstOtherwise unchecked span on misaligned memory",
+            first: "unchecked form",
+            second: "checked form"
+        )
         let otherwiseInputs = Inputs.vectors(H.self, seed: 0x29E0_C690_FBE5_ACBE)
         let fromInputs = Inputs.buffers(Lane.self, count: H.laneCount, seed: 0x29E0_C790_FBE5_AE71)
         let indicesInputs = Inputs.tableIndices(
@@ -885,7 +917,11 @@ extension SIMDInt64ReferenceTests {
     }
 
     @Test func gatherWhereUncheckedSpan() {
-        let mismatches = Mismatches("gatherWhere unchecked span")
+        let mismatches = Mismatches(
+            "gatherWhere unchecked span",
+            first: "unchecked form",
+            second: "checked form"
+        )
         let maskInputs = Inputs.masks(H.Mask.self, seed: 0x9456_E6C3_57CB_C1F6)
         let fromInputs = Inputs.buffers(Lane.self, count: H.laneCount, seed: 0x9456_E7C3_57CB_C3A9)
         let indicesInputs = Inputs.tableIndices(
@@ -923,7 +959,11 @@ extension SIMDInt64ReferenceTests {
     }
 
     @Test func gatherWhereUncheckedSpanMisaligned() {
-        let mismatches = Mismatches("gatherWhere unchecked span on misaligned memory")
+        let mismatches = Mismatches(
+            "gatherWhere unchecked span on misaligned memory",
+            first: "unchecked form",
+            second: "checked form"
+        )
         let maskInputs = Inputs.masks(H.Mask.self, seed: 0xE18B_748C_ECD4_ED3F)
         let fromInputs = Inputs.buffers(Lane.self, count: H.laneCount, seed: 0xE18B_738C_ECD4_EB8C)
         let indicesInputs = Inputs.tableIndices(
@@ -1155,7 +1195,11 @@ extension SIMDInt64ReferenceTests {
     }
 
     @Test func gatherWhereOtherwiseUncheckedSpan() {
-        let mismatches = Mismatches("gatherWhereOtherwise unchecked span")
+        let mismatches = Mismatches(
+            "gatherWhereOtherwise unchecked span",
+            first: "unchecked form",
+            second: "checked form"
+        )
         let otherwiseInputs = Inputs.vectors(H.self, seed: 0x051F_21BD_2221_7312)
         let maskInputs = Inputs.masks(H.Mask.self, seed: 0x051F_22BD_2221_74C5)
         let fromInputs = Inputs.buffers(Lane.self, count: H.laneCount, seed: 0x051F_1FBD_2221_6FAC)
@@ -1205,7 +1249,11 @@ extension SIMDInt64ReferenceTests {
     }
 
     @Test func gatherWhereOtherwiseUncheckedSpanMisaligned() {
-        let mismatches = Mismatches("gatherWhereOtherwise unchecked span on misaligned memory")
+        let mismatches = Mismatches(
+            "gatherWhereOtherwise unchecked span on misaligned memory",
+            first: "unchecked form",
+            second: "checked form"
+        )
         let otherwiseInputs = Inputs.vectors(H.self, seed: 0x40D8_4585_246F_B10B)
         let maskInputs = Inputs.masks(H.Mask.self, seed: 0x40D8_4485_246F_AF58)
         let fromInputs = Inputs.buffers(Lane.self, count: H.laneCount, seed: 0x40D8_4785_246F_B471)
@@ -1344,7 +1392,11 @@ extension SIMDInt64ReferenceTests {
     }
 
     @Test func scatterUncheckedSpan() {
-        let mismatches = Mismatches("scatter unchecked span")
+        let mismatches = Mismatches(
+            "scatter unchecked span",
+            first: "unchecked form",
+            second: "checked form"
+        )
         let aInputs = Inputs.vectors(H.self, seed: 0x34DA_AF54_0D6A_0BB2)
         let indicesInputs = Inputs.tableIndices(
             SIMD<Int64>.self,
@@ -1378,7 +1430,11 @@ extension SIMDInt64ReferenceTests {
     }
 
     @Test func scatterUncheckedSpanMisaligned() {
-        let mismatches = Mismatches("scatter unchecked span on misaligned memory")
+        let mismatches = Mismatches(
+            "scatter unchecked span on misaligned memory",
+            first: "unchecked form",
+            second: "checked form"
+        )
         let aInputs = Inputs.vectors(H.self, seed: 0xBB0B_E4AD_5675_16EB)
         let indicesInputs = Inputs.tableIndices(
             SIMD<Int64>.self,
@@ -1514,7 +1570,11 @@ extension SIMDInt64ReferenceTests {
     }
 
     @Test func scatterByteOffsetsUncheckedSpan() {
-        let mismatches = Mismatches("scatterByteOffsets unchecked span")
+        let mismatches = Mismatches(
+            "scatterByteOffsets unchecked span",
+            first: "unchecked form",
+            second: "checked form"
+        )
         let aInputs = Inputs.vectors(H.self, seed: 0x4840_5999_16FC_C856)
         let byteOffsetsInputs = Inputs.tableIndices(
             SIMD<Int64>.self,
@@ -1548,7 +1608,11 @@ extension SIMDInt64ReferenceTests {
     }
 
     @Test func scatterByteOffsetsUncheckedSpanMisaligned() {
-        let mismatches = Mismatches("scatterByteOffsets unchecked span on misaligned memory")
+        let mismatches = Mismatches(
+            "scatterByteOffsets unchecked span on misaligned memory",
+            first: "unchecked form",
+            second: "checked form"
+        )
         let aInputs = Inputs.vectors(H.self, seed: 0x78C5_AC63_6D59_48DF)
         let byteOffsetsInputs = Inputs.tableIndices(
             SIMD<Int64>.self,
@@ -1707,7 +1771,11 @@ extension SIMDInt64ReferenceTests {
     }
 
     @Test func scatterFirstUncheckedSpan() {
-        let mismatches = Mismatches("scatterFirst unchecked span")
+        let mismatches = Mismatches(
+            "scatterFirst unchecked span",
+            first: "unchecked form",
+            second: "checked form"
+        )
         let aInputs = Inputs.vectors(H.self, seed: 0xFB1B_1326_0FBC_4C3E)
         let indicesInputs = Inputs.tableIndices(
             SIMD<Int64>.self,
@@ -1748,7 +1816,11 @@ extension SIMDInt64ReferenceTests {
     }
 
     @Test func scatterFirstUncheckedSpanMisaligned() {
-        let mismatches = Mismatches("scatterFirst unchecked span on misaligned memory")
+        let mismatches = Mismatches(
+            "scatterFirst unchecked span on misaligned memory",
+            first: "unchecked form",
+            second: "checked form"
+        )
         let aInputs = Inputs.vectors(H.self, seed: 0xDC1A_A22D_460F_64B7)
         let indicesInputs = Inputs.tableIndices(
             SIMD<Int64>.self,
@@ -1953,7 +2025,11 @@ extension SIMDInt64ReferenceTests {
     }
 
     @Test func scatterWhereUncheckedSpan() {
-        let mismatches = Mismatches("scatterWhere unchecked span")
+        let mismatches = Mismatches(
+            "scatterWhere unchecked span",
+            first: "unchecked form",
+            second: "checked form"
+        )
         let aInputs = Inputs.vectors(H.self, seed: 0x5A88_D4BB_F953_6569)
         let maskInputs = Inputs.masks(H.Mask.self, seed: 0x5A88_D3BB_F953_63B6)
         let indicesInputs = Inputs.tableIndices(
@@ -1994,7 +2070,11 @@ extension SIMDInt64ReferenceTests {
     }
 
     @Test func scatterWhereUncheckedSpanMisaligned() {
-        let mismatches = Mismatches("scatterWhere unchecked span on misaligned memory")
+        let mismatches = Mismatches(
+            "scatterWhere unchecked span on misaligned memory",
+            first: "unchecked form",
+            second: "checked form"
+        )
         let aInputs = Inputs.vectors(H.self, seed: 0xF16D_C254_4122_96CC)
         let maskInputs = Inputs.masks(H.Mask.self, seed: 0xF16D_C354_4122_987F)
         let indicesInputs = Inputs.tableIndices(

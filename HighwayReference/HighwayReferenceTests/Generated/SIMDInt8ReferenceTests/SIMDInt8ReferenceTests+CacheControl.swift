@@ -39,7 +39,11 @@ extension SIMDInt8ReferenceTests {
     }
 
     @Test func storeStreamingUncheckedSpan() {
-        let mismatches = Mismatches("storeStreaming unchecked span")
+        let mismatches = Mismatches(
+            "storeStreaming unchecked span",
+            first: "unchecked form",
+            second: "checked form"
+        )
         let aInputs = Inputs.vectors(H.self, seed: 0x8E26_A130_A364_E1E1)
         let sentinel = Inputs.sentinel(Lane.self, count: H.laneCount + 4)
         for a in aInputs {

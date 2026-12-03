@@ -36287,6 +36287,7 @@ func reorderMulPairingTest(of reorder: Op, from source: Element, to element: Ele
         ["referenceSum0.raw", "referenceSum1.raw"]
     )
     let declarations = [
+        "let productMismatches = Mismatches(\"\(test) products\"\(ReferenceSides.scalarModel.arguments))",
         "let aInputs = \(operands[0])",
         "let bInputs = \(operands[1])",
         "let pairs = everyPair(aInputs, bInputs)",
@@ -36315,7 +36316,7 @@ func reorderMulPairingTest(of reorder: Op, from source: Element, to element: Ele
         mismatches.check(portSum0, referenceSum0, "steps: \\(described()), sum0")
         mismatches.check(portSum1, referenceSum1, "steps: \\(described()), sum1")
         mismatches.check(rearranged, referenceRearranged, "steps: \\(described()), rearranged")
-        mismatches.check(rearranged, H(H.SIMDType(products)), "steps: \\(described()), products")
+        productMismatches.check(rearranged, H(H.SIMDType(products)), "steps: \\(described()), products")
         }
         """
     return referenceTestFunction(
@@ -36324,6 +36325,7 @@ func reorderMulPairingTest(of reorder: Op, from source: Element, to element: Ele
         for: element,
         inputs: [],
         declarations: declarations,
+        recording: "mismatches.record()\nproductMismatches.record()",
         statements: statements
     )
 }
@@ -49847,6 +49849,7 @@ func linkTest(
     return referenceTestFunction(
         test,
         label: "\(op.testIdentifier) through \(wrapper)",
+        sides: .genericAndConcrete,
         for: element,
         inputs: inputs,
         declarations: declarations,
@@ -49953,6 +49956,7 @@ func linkRebindingTest(_ op: RebindingOp, from source: Element, to target: Eleme
     return referenceTestFunction(
         test,
         label: "\(op.swiftName) \(op.label) from \(source.swiftType) through \(wrapper)",
+        sides: .genericAndConcrete,
         for: target,
         inputs: inputs,
         statements:
@@ -50821,9 +50825,26 @@ func testAttribute(disabling: [Disabling]) -> String {
     return "@Test(\(traits.joined(separator: ", ")))"
 }
 
+enum ReferenceSides {
+    case highway
+    case genericAndConcrete
+    case uncheckedAndChecked
+    case scalarModel
+
+    var arguments: String {
+        switch self {
+        case .highway: return ""
+        case .genericAndConcrete: return ", first: \"generic op\", second: \"concrete op\""
+        case .uncheckedAndChecked: return ", first: \"unchecked form\", second: \"checked form\""
+        case .scalarModel: return ", second: \"scalar model\""
+        }
+    }
+}
+
 func referenceTestFunction(
     _ test: String,
     label: String,
+    sides: ReferenceSides = .highway,
     for element: Element,
     inputs: [ReferenceInput],
     declarations: [String] = [],
@@ -50838,7 +50859,7 @@ func referenceTestFunction(
         ?? (disabling.isEmpty
             ? "@Test func \(test)() {"
             : "\(testAttribute(disabling: disabling))\nfunc \(test)() {")
-    var lines = ["let mismatches = Mismatches(\"\(label)\")"]
+    var lines = ["let mismatches = Mismatches(\"\(label)\"\(sides.arguments))"]
     lines += inputs.map { "let \($0.name)Inputs = \($0.values)" }
     lines += declarations
     if let loop = referenceLoop(
@@ -51769,6 +51790,7 @@ func uncheckedSpanTest(
     return referenceTestFunction(
         test,
         label: "\(op.testIdentifier) unchecked span\(misaligned ? " on misaligned memory" : "")",
+        sides: .uncheckedAndChecked,
         for: element,
         inputs: inputs,
         declarations: declarations,
@@ -51821,6 +51843,7 @@ func uncheckedOutputSpanTest(
         test,
         label:
             "\(op.testIdentifier) unchecked output span\(misaligned ? " on misaligned memory" : "")",
+        sides: .uncheckedAndChecked,
         for: element,
         inputs: inputs,
         statements: (stores + [comparison]).joined(separator: "\n")

@@ -42,7 +42,7 @@ extension Float16: ReferenceLane {
 }
 #endif
 
-extension BFloat16: Codable, ReferenceLane {
+extension BFloat16: ReferenceLane {
     @usableFromInline
     package var bits: UInt16 { bitPattern }
 
@@ -68,14 +68,5 @@ extension BFloat16: Codable, ReferenceLane {
             return BFloat16(bitPattern: UInt16(truncatingIfNeeded: raw >> 32))
         }
         return BFloat16(Float(Int32(truncatingIfNeeded: raw >> 32) % 1_000_000) / 1000)
-    }
-
-    public init(from decoder: any Decoder) throws {
-        self.init(bitPattern: try decoder.singleValueContainer().decode(UInt16.self))
-    }
-
-    public func encode(to encoder: any Encoder) throws {
-        var container = encoder.singleValueContainer()
-        try container.encode(bitPattern)
     }
 }

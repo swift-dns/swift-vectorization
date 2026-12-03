@@ -197,6 +197,10 @@ extension SIMDUInt32ReferenceTests {
         let mismatches = Mismatches(
             "multiplyAccumulatingInAnyOrderRearrangedToOddPlusEvenFromUInt16"
         )
+        let productMismatches = Mismatches(
+            "multiplyAccumulatingInAnyOrderRearrangedToOddPlusEvenFromUInt16 products",
+            second: "scalar model"
+        )
         let aInputs = Inputs.conversions(SIMD<UInt16>.self, seed: 0xCB46_DF9D_5187_62FB)
         let bInputs = Inputs.conversions(SIMD<UInt16>.self, seed: 0xCB46_DE9D_5187_6148)
         let pairs = everyPair(aInputs, bInputs)
@@ -241,8 +245,13 @@ extension SIMDUInt32ReferenceTests {
             mismatches.check(portSum0, referenceSum0, "steps: \(described()), sum0")
             mismatches.check(portSum1, referenceSum1, "steps: \(described()), sum1")
             mismatches.check(rearranged, referenceRearranged, "steps: \(described()), rearranged")
-            mismatches.check(rearranged, H(H.SIMDType(products)), "steps: \(described()), products")
+            productMismatches.check(
+                rearranged,
+                H(H.SIMDType(products)),
+                "steps: \(described()), products"
+            )
         }
         mismatches.record()
+        productMismatches.record()
     }
 }

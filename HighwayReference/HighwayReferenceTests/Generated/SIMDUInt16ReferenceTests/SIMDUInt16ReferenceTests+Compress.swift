@@ -230,7 +230,11 @@ extension SIMDUInt16ReferenceTests {
     }
 
     @Test func storeCompressedUncheckedSpan() {
-        let mismatches = Mismatches("storeCompressed unchecked span")
+        let mismatches = Mismatches(
+            "storeCompressed unchecked span",
+            first: "unchecked form",
+            second: "checked form"
+        )
         let aInputs = Inputs.vectors(H.self, seed: 0xEF90_F95D_A007_42AB)
         let maskInputs = Inputs.masks(H.Mask.self, seed: 0xEF90_F85D_A007_40F8)
         let sentinel = Inputs.sentinel(Lane.self, count: H.laneCount + 4)
@@ -264,7 +268,11 @@ extension SIMDUInt16ReferenceTests {
     }
 
     @Test func storeCompressedUncheckedSpanMisaligned() {
-        let mismatches = Mismatches("storeCompressed unchecked span on misaligned memory")
+        let mismatches = Mismatches(
+            "storeCompressed unchecked span on misaligned memory",
+            first: "unchecked form",
+            second: "checked form"
+        )
         let aInputs = Inputs.vectors(H.self, seed: 0x36B5_B3A2_50B2_B812)
         let maskInputs = Inputs.masks(H.Mask.self, seed: 0x36B5_B4A2_50B2_B9C5)
         let sentinel = Inputs.sentinel(Lane.self, count: H.laneCount + 4)
@@ -433,7 +441,11 @@ extension SIMDUInt16ReferenceTests {
     }
 
     @Test func storeCompressedBlendedUncheckedSpan() {
-        let mismatches = Mismatches("storeCompressedBlended unchecked span")
+        let mismatches = Mismatches(
+            "storeCompressedBlended unchecked span",
+            first: "unchecked form",
+            second: "checked form"
+        )
         let aInputs = Inputs.vectors(H.self, seed: 0x4285_CE8E_C70A_E765)
         let maskInputs = Inputs.masks(H.Mask.self, seed: 0x4285_CD8E_C70A_E5B2)
         let sentinel = Inputs.sentinel(Lane.self, count: H.laneCount + 4)
@@ -467,7 +479,11 @@ extension SIMDUInt16ReferenceTests {
     }
 
     @Test func storeCompressedBlendedUncheckedSpanMisaligned() {
-        let mismatches = Mismatches("storeCompressedBlended unchecked span on misaligned memory")
+        let mismatches = Mismatches(
+            "storeCompressedBlended unchecked span on misaligned memory",
+            first: "unchecked form",
+            second: "checked form"
+        )
         let aInputs = Inputs.vectors(H.self, seed: 0x06A3_2C06_F353_1008)
         let maskInputs = Inputs.masks(H.Mask.self, seed: 0x06A3_2D06_F353_11BB)
         let sentinel = Inputs.sentinel(Lane.self, count: H.laneCount + 4)
@@ -617,7 +633,11 @@ extension SIMDUInt16ReferenceTests {
     }
 
     @Test func compressedBitsUncheckedSpan() {
-        let mismatches = Mismatches("compressedBits unchecked span")
+        let mismatches = Mismatches(
+            "compressedBits unchecked span",
+            first: "unchecked form",
+            second: "checked form"
+        )
         let aInputs = Inputs.vectors(H.self, seed: 0x4255_C9B2_8FD2_1F8C)
         let bitsInputs = Inputs.buffers(
             UInt8.self,
@@ -654,7 +674,11 @@ extension SIMDUInt16ReferenceTests {
     }
 
     @Test func compressedBitsUncheckedSpanMisaligned() {
-        let mismatches = Mismatches("compressedBits unchecked span on misaligned memory")
+        let mismatches = Mismatches(
+            "compressedBits unchecked span on misaligned memory",
+            first: "unchecked form",
+            second: "checked form"
+        )
         let aInputs = Inputs.vectors(H.self, seed: 0x0FAA_47FA_730C_07B9)
         let bitsInputs = Inputs.buffers(
             UInt8.self,
@@ -843,7 +867,11 @@ extension SIMDUInt16ReferenceTests {
     }
 
     @Test func storeCompressedBitsUncheckedSpan() {
-        let mismatches = Mismatches("storeCompressedBits unchecked span")
+        let mismatches = Mismatches(
+            "storeCompressedBits unchecked span",
+            first: "unchecked form",
+            second: "checked form"
+        )
         let aInputs = Inputs.vectors(H.self, seed: 0xA63C_E6E6_24B8_91C3)
         let bitsInputs = Inputs.buffers(
             UInt8.self,
@@ -893,7 +921,11 @@ extension SIMDUInt16ReferenceTests {
     }
 
     @Test func storeCompressedBitsUncheckedSpanMisaligned() {
-        let mismatches = Mismatches("storeCompressedBits unchecked span on misaligned memory")
+        let mismatches = Mismatches(
+            "storeCompressedBits unchecked span on misaligned memory",
+            first: "unchecked form",
+            second: "checked form"
+        )
         let aInputs = Inputs.vectors(H.self, seed: 0x63CA_EB03_297B_E57A)
         let bitsInputs = Inputs.buffers(
             UInt8.self,

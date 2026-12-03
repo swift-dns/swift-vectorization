@@ -47,7 +47,7 @@ package struct SplitMix64: RandomNumberGenerator {
 }
 
 @usableFromInline
-package protocol ReferenceLane: Hashable, Codable {
+package protocol ReferenceLane: Hashable {
     associatedtype Bits: FixedWidthInteger & UnsignedInteger
 
     var bits: Bits { get }
@@ -1135,11 +1135,15 @@ package func poisoningUpperBytes<V: ReferenceNarrowVector>(_ vector: V) -> V {
 
 package final class Mismatches {
     private let operation: String
+    private let first: String
+    private let second: String
     private var count = 0
     private var examples: [String] = []
 
-    package init(_ operation: String) {
+    package init(_ operation: String, first: String = "port", second: String = "highway") {
         self.operation = operation
+        self.first = first
+        self.second = second
     }
 
     package func check<V: Swift.SIMD>(
@@ -1148,7 +1152,7 @@ package final class Mismatches {
         _ inputs: @autoclosure () -> String
     ) where V.Scalar: ReferenceLane {
         let same = (0..<V.scalarCount).allSatisfy { port[$0].bits == reference[$0].bits }
-        note(same, "port \(describe(port)), Highway \(describe(reference))", inputs)
+        note(same, "\(first) \(describe(port)), \(second) \(describe(reference))", inputs)
     }
 
     package func check<Storage>(
@@ -1196,7 +1200,11 @@ package final class Mismatches {
         _ reference: Lane,
         _ inputs: @autoclosure () -> String
     ) {
-        note(port.bits == reference.bits, "port \(hex(port)), Highway \(hex(reference))", inputs)
+        note(
+            port.bits == reference.bits,
+            "\(first) \(hex(port)), \(second) \(hex(reference))",
+            inputs
+        )
     }
 
     package func check<Lane: ReferenceLane>(
@@ -1205,30 +1213,30 @@ package final class Mismatches {
         _ inputs: @autoclosure () -> String
     ) {
         let same = port.elementsEqual(reference) { $0.bits == $1.bits }
-        note(same, "port \(describe(port)), Highway \(describe(reference))", inputs)
+        note(same, "\(first) \(describe(port)), \(second) \(describe(reference))", inputs)
     }
 
     package func check(_ port: Int, _ reference: Int, _ inputs: @autoclosure () -> String) {
-        note(port == reference, "port \(port), Highway \(reference)", inputs)
+        note(port == reference, "\(first) \(port), \(second) \(reference)", inputs)
     }
 
     package func check(_ port: UInt64, _ reference: UInt64, _ inputs: @autoclosure () -> String) {
-        note(port == reference, "port \(port), Highway \(reference)", inputs)
+        note(port == reference, "\(first) \(port), \(second) \(reference)", inputs)
     }
 
     package func check(_ port: Bool, _ reference: Bool, _ inputs: @autoclosure () -> String) {
-        note(port == reference, "port \(port), Highway \(reference)", inputs)
+        note(port == reference, "\(first) \(port), \(second) \(reference)", inputs)
     }
 
     package func check(_ port: String, _ reference: String, _ inputs: @autoclosure () -> String) {
-        note(port == reference, "port \(port), Highway \(reference)", inputs)
+        note(port == reference, "\(first) \(port), \(second) \(reference)", inputs)
     }
 
     package func record(sourceLocation: SourceLocation = #_sourceLocation) {
         guard count > 0 else { return }
         let details = examples.joined(separator: "\n")
         Issue.record(
-            "\(operation): \(count) mismatches with Highway, for example:\n\(details)",
+            "\(operation): \(count) mismatches between \(first) and \(second), for example:\n\(details)",
             sourceLocation: sourceLocation
         )
     }

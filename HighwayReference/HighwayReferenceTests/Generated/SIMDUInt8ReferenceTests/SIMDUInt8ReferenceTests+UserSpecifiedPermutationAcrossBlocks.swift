@@ -655,7 +655,11 @@ extension SIMDUInt8ReferenceTests {
     }
 
     @Test func loadIndicesUncheckedSpan() {
-        let mismatches = Mismatches("loadIndices unchecked span")
+        let mismatches = Mismatches(
+            "loadIndices unchecked span",
+            first: "unchecked form",
+            second: "checked form"
+        )
         let fromInputs = Inputs.indexBuffers(
             UInt8.self,
             lanes: H.laneCount,
@@ -680,7 +684,11 @@ extension SIMDUInt8ReferenceTests {
     }
 
     @Test func loadIndicesUncheckedSpanMisaligned() {
-        let mismatches = Mismatches("loadIndices unchecked span on misaligned memory")
+        let mismatches = Mismatches(
+            "loadIndices unchecked span on misaligned memory",
+            first: "unchecked form",
+            second: "checked form"
+        )
         let fromInputs = Inputs.indexBuffers(
             UInt8.self,
             lanes: H.laneCount,
