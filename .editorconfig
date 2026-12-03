@@ -1,0 +1,19 @@
+root = true
+
+[*]
+indent_style = space
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+[*.swift]
+indent_size = 4
+
+[*.{sh,yml,c,cc,h}]
+indent_size = 2
+
+[*.md]
+trim_trailing_whitespace = false
+
+[docs/sboms/*.json]
+insert_final_newline = false
