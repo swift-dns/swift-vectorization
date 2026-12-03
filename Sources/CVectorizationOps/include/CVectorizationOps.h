@@ -144572,35 +144572,6 @@ CVECTORIZATION_OPS_INLINE bool cvectorization_ops_can_reverse4_f16(void) {
 CVECTORIZATION_OPS_INLINE bool cvectorization_ops_can_reverse8_f16(void) {
   return sizeof(cvectorization_ops_vector_f16) / sizeof(__fp16) >= 8;
 }
-CVECTORIZATION_OPS_INLINE bool cvectorization_ops_indices_within_f16(cvectorization_ops_raw_vector_f16 rawIndices, size_t offset, size_t count) {
-  const cvectorization_ops_vector_f16 indices = (cvectorization_ops_vector_f16)rawIndices;
-#if CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
-  const uint16_t first = (uint16_t)offset;
-  const uint16_t limit = (uint16_t)count;
-  const cvectorization_ops_vector_u16 shifted = (cvectorization_ops_vector_u16)indices - (cvectorization_ops_vector_u16){first, first, first, first, first, first, first, first, first, first, first, first, first, first, first, first};
-  return count > UINT16_MAX || __builtin_reduce_and(shifted < (cvectorization_ops_vector_u16){limit, limit, limit, limit, limit, limit, limit, limit, limit, limit, limit, limit, limit, limit, limit, limit}) != 0;
-#elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
-  const uint16_t first = (uint16_t)offset;
-  const uint16_t limit = (uint16_t)count;
-  const cvectorization_ops_vector_u16 shifted = (cvectorization_ops_vector_u16)indices - (cvectorization_ops_vector_u16){first, first, first, first, first, first, first, first, first, first, first, first, first, first, first, first, first, first, first, first, first, first, first, first, first, first, first, first, first, first, first, first};
-  return count > UINT16_MAX || __builtin_reduce_and(shifted < (cvectorization_ops_vector_u16){limit, limit, limit, limit, limit, limit, limit, limit, limit, limit, limit, limit, limit, limit, limit, limit, limit, limit, limit, limit, limit, limit, limit, limit, limit, limit, limit, limit, limit, limit, limit, limit}) != 0;
-#elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
-  const uint16_t first = (uint16_t)offset;
-  const uint16_t limit = (uint16_t)count;
-  const cvectorization_ops_vector_u16 shifted = (cvectorization_ops_vector_u16)indices - (cvectorization_ops_vector_u16){first, first, first, first, first, first, first, first, first, first, first, first, first, first, first, first, first, first, first, first, first, first, first, first, first, first, first, first, first, first, first, first};
-  return count > UINT16_MAX || __builtin_reduce_and(shifted < (cvectorization_ops_vector_u16){limit, limit, limit, limit, limit, limit, limit, limit, limit, limit, limit, limit, limit, limit, limit, limit, limit, limit, limit, limit, limit, limit, limit, limit, limit, limit, limit, limit, limit, limit, limit, limit}) != 0;
-#elif CVECTORIZATION_OPS_X86 == 4
-  const uint16_t first = (uint16_t)offset;
-  const uint16_t limit = (uint16_t)count;
-  const cvectorization_ops_vector_u16 shifted = (cvectorization_ops_vector_u16)indices - (cvectorization_ops_vector_u16){first, first, first, first, first, first, first, first, first, first, first, first, first, first, first, first};
-  return count > UINT16_MAX || __builtin_reduce_and(shifted < (cvectorization_ops_vector_u16){limit, limit, limit, limit, limit, limit, limit, limit, limit, limit, limit, limit, limit, limit, limit, limit}) != 0;
-#else
-  const uint16_t first = (uint16_t)offset;
-  const uint16_t limit = (uint16_t)count;
-  const cvectorization_ops_vector_u16 shifted = (cvectorization_ops_vector_u16)indices - (cvectorization_ops_vector_u16){first, first, first, first, first, first, first, first};
-  return count > UINT16_MAX || __builtin_reduce_and(shifted < (cvectorization_ops_vector_u16){limit, limit, limit, limit, limit, limit, limit, limit}) != 0;
-#endif
-}
 CVECTORIZATION_OPS_INLINE bool cvectorization_ops_indices_within_bytes_f16(cvectorization_ops_raw_vector_f16 rawIndices, size_t offset, size_t count) {
   const cvectorization_ops_vector_f16 indices = (cvectorization_ops_vector_f16)rawIndices;
 #if CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
@@ -144735,38 +144706,6 @@ CVECTORIZATION_OPS_INLINE void cvectorization_ops_neon_store_first_4_f16(cvector
     }
   } else if (count == 1) {
     cvectorization_ops_neon_store_2_bytes_f16(v, ((__fp16*)to));
-  }
-}
-#elif CVECTORIZATION_OPS_X86 >= 1 && CVECTORIZATION_OPS_X86 <= 3
-CVECTORIZATION_OPS_INLINE void cvectorization_ops_x86_store_first_4_f16(cvectorization_ops_x86_block_f16 v, __fp16* to, size_t count) {
-  if (count > 1) {
-    if (count >= 4) {
-      cvectorization_ops_x86_store_8_bytes(v, to);
-    } else {
-      cvectorization_ops_x86_store_4_bytes(v, to);
-      if (count == 3) {
-        cvectorization_ops_x86_store_2_bytes(cvectorization_ops_x86_upper_half_4_bytes(v), to + 2);
-      }
-    }
-  } else if (count == 1) {
-    cvectorization_ops_x86_store_2_bytes(v, to);
-  }
-}
-#endif
-#if CVECTORIZATION_OPS_NEON == 2
-CVECTORIZATION_OPS_INLINE void cvectorization_ops_neon_store_first_f16(cvectorization_ops_raw_vector_f16 rawA, void* to, size_t count) {
-  const cvectorization_ops_vector_f16 a = (cvectorization_ops_vector_f16)rawA;
-  if (count <= 1) {
-    if (count == 1) {
-      cvectorization_ops_neon_store_2_bytes_f16(cvectorization_ops_neon_lower_half_f16(a), ((__fp16*)to));
-    }
-  } else if (count >= 8) {
-    cvectorization_ops_store_f16(a, ((__fp16*)to));
-  } else if (count >= 4) {
-    cvectorization_ops_neon_store_8_bytes_f16(cvectorization_ops_neon_lower_half_f16(a), ((__fp16*)to));
-    cvectorization_ops_neon_store_first_4_f16(cvectorization_ops_neon_upper_half_f16(a), ((__fp16*)to) + 4, count - 4);
-  } else {
-    cvectorization_ops_neon_store_first_4_f16(cvectorization_ops_neon_lower_half_f16(a), ((__fp16*)to), count);
   }
 }
 #endif
@@ -146505,35 +146444,6 @@ CVECTORIZATION_OPS_INLINE bool cvectorization_ops_can_reverse4_bf16(void) {
 CVECTORIZATION_OPS_INLINE bool cvectorization_ops_can_reverse8_bf16(void) {
   return sizeof(cvectorization_ops_vector_bf16) / sizeof(uint16_t) >= 8;
 }
-CVECTORIZATION_OPS_INLINE bool cvectorization_ops_indices_within_bf16(cvectorization_ops_raw_vector_bf16 rawIndices, size_t offset, size_t count) {
-  const cvectorization_ops_vector_bf16 indices = (cvectorization_ops_vector_bf16)rawIndices;
-#if CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
-  const uint16_t first = (uint16_t)offset;
-  const uint16_t limit = (uint16_t)count;
-  const cvectorization_ops_vector_u16 shifted = (cvectorization_ops_vector_u16)indices - (cvectorization_ops_vector_u16){first, first, first, first, first, first, first, first, first, first, first, first, first, first, first, first};
-  return count > UINT16_MAX || __builtin_reduce_and(shifted < (cvectorization_ops_vector_u16){limit, limit, limit, limit, limit, limit, limit, limit, limit, limit, limit, limit, limit, limit, limit, limit}) != 0;
-#elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
-  const uint16_t first = (uint16_t)offset;
-  const uint16_t limit = (uint16_t)count;
-  const cvectorization_ops_vector_u16 shifted = (cvectorization_ops_vector_u16)indices - (cvectorization_ops_vector_u16){first, first, first, first, first, first, first, first, first, first, first, first, first, first, first, first, first, first, first, first, first, first, first, first, first, first, first, first, first, first, first, first};
-  return count > UINT16_MAX || __builtin_reduce_and(shifted < (cvectorization_ops_vector_u16){limit, limit, limit, limit, limit, limit, limit, limit, limit, limit, limit, limit, limit, limit, limit, limit, limit, limit, limit, limit, limit, limit, limit, limit, limit, limit, limit, limit, limit, limit, limit, limit}) != 0;
-#elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
-  const uint16_t first = (uint16_t)offset;
-  const uint16_t limit = (uint16_t)count;
-  const cvectorization_ops_vector_u16 shifted = (cvectorization_ops_vector_u16)indices - (cvectorization_ops_vector_u16){first, first, first, first, first, first, first, first, first, first, first, first, first, first, first, first, first, first, first, first, first, first, first, first, first, first, first, first, first, first, first, first};
-  return count > UINT16_MAX || __builtin_reduce_and(shifted < (cvectorization_ops_vector_u16){limit, limit, limit, limit, limit, limit, limit, limit, limit, limit, limit, limit, limit, limit, limit, limit, limit, limit, limit, limit, limit, limit, limit, limit, limit, limit, limit, limit, limit, limit, limit, limit}) != 0;
-#elif CVECTORIZATION_OPS_X86 == 4
-  const uint16_t first = (uint16_t)offset;
-  const uint16_t limit = (uint16_t)count;
-  const cvectorization_ops_vector_u16 shifted = (cvectorization_ops_vector_u16)indices - (cvectorization_ops_vector_u16){first, first, first, first, first, first, first, first, first, first, first, first, first, first, first, first};
-  return count > UINT16_MAX || __builtin_reduce_and(shifted < (cvectorization_ops_vector_u16){limit, limit, limit, limit, limit, limit, limit, limit, limit, limit, limit, limit, limit, limit, limit, limit}) != 0;
-#else
-  const uint16_t first = (uint16_t)offset;
-  const uint16_t limit = (uint16_t)count;
-  const cvectorization_ops_vector_u16 shifted = (cvectorization_ops_vector_u16)indices - (cvectorization_ops_vector_u16){first, first, first, first, first, first, first, first};
-  return count > UINT16_MAX || __builtin_reduce_and(shifted < (cvectorization_ops_vector_u16){limit, limit, limit, limit, limit, limit, limit, limit}) != 0;
-#endif
-}
 CVECTORIZATION_OPS_INLINE bool cvectorization_ops_indices_within_bytes_bf16(cvectorization_ops_raw_vector_bf16 rawIndices, size_t offset, size_t count) {
   const cvectorization_ops_vector_bf16 indices = (cvectorization_ops_vector_bf16)rawIndices;
 #if CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
@@ -146563,11 +146473,6 @@ CVECTORIZATION_OPS_INLINE bool cvectorization_ops_indices_within_bytes_bf16(cvec
   return count > UINT8_MAX || __builtin_reduce_and(shifted < (cvectorization_ops_vector_u8){limit, limit, limit, limit, limit, limit, limit, limit, limit, limit, limit, limit, limit, limit, limit, limit}) != 0;
 #endif
 }
-#if CVECTORIZATION_OPS_SVE
-CVECTORIZATION_OPS_INLINE bool cvectorization_ops_sve_constant_bf16(cvectorization_ops_vector_bf16 v) {
-  return __builtin_constant_p(__builtin_reduce_or(v));
-}
-#endif
 #if CVECTORIZATION_OPS_SVE
 CVECTORIZATION_OPS_INLINE bool cvectorization_ops_sve_splat_bf16(cvectorization_ops_vector_bf16 v) {
   const bool splat = __builtin_reduce_and(v == v[0]) != 0;
@@ -146612,77 +146517,6 @@ CVECTORIZATION_OPS_INLINE void cvectorization_ops_store_non_null_bf16(cvectoriza
 CVECTORIZATION_OPS_INLINE void cvectorization_ops_store_aligned_bf16(cvectorization_ops_raw_vector_bf16 rawA, void* to) {
   cvectorization_ops_store_aligned_u16((cvectorization_ops_raw_vector_u16)rawA, (uint16_t*)to);
 }
-#if CVECTORIZATION_OPS_NEON
-typedef uint16_t cvectorization_ops_neon_half_bf16 __attribute__((vector_size(8)));
-CVECTORIZATION_OPS_INLINE cvectorization_ops_neon_half_bf16 cvectorization_ops_neon_lower_half_bf16(cvectorization_ops_vector_bf16 v) {
-  return __builtin_shufflevector(v, v, 0, 1, 2, 3);
-}
-CVECTORIZATION_OPS_INLINE cvectorization_ops_neon_half_bf16 cvectorization_ops_neon_upper_half_bf16(cvectorization_ops_vector_bf16 v) {
-  return __builtin_shufflevector(v, v, 4, 5, 6, 7);
-}
-CVECTORIZATION_OPS_INLINE cvectorization_ops_neon_half_bf16 cvectorization_ops_neon_upper_half_4_bytes_bf16(cvectorization_ops_neon_half_bf16 v) {
-  typedef uint8_t byte_vector __attribute__((vector_size(8)));
-  const byte_vector zero = {0};
-  return (cvectorization_ops_neon_half_bf16)__builtin_shufflevector((byte_vector)v, zero, 4, 5, 6, 7, 8, 9, 10, 11);
-}
-CVECTORIZATION_OPS_INLINE void cvectorization_ops_neon_store_2_bytes_bf16(cvectorization_ops_neon_half_bf16 v, uint16_t* to) {
-  to[0] = v[0];
-}
-CVECTORIZATION_OPS_INLINE void cvectorization_ops_neon_store_4_bytes_bf16(cvectorization_ops_neon_half_bf16 v, uint16_t* to) {
-  typedef uint32_t word_vector __attribute__((vector_size(8)));
-  const uint32_t bits = ((word_vector)v)[0];
-  __builtin_memcpy(to, &bits, sizeof bits);
-}
-CVECTORIZATION_OPS_INLINE void cvectorization_ops_neon_store_8_bytes_bf16(cvectorization_ops_neon_half_bf16 v, uint16_t* to) {
-  __builtin_memcpy(to, &v, sizeof v);
-}
-CVECTORIZATION_OPS_INLINE void cvectorization_ops_neon_store_first_4_bf16(cvectorization_ops_neon_half_bf16 v, uint16_t* to, size_t count) {
-  if (count > 1) {
-    if (count >= 4) {
-      cvectorization_ops_neon_store_8_bytes_bf16(v, ((uint16_t*)to));
-    } else {
-      cvectorization_ops_neon_store_4_bytes_bf16(v, ((uint16_t*)to));
-      if (count == 3) {
-        cvectorization_ops_neon_store_2_bytes_bf16(cvectorization_ops_neon_upper_half_4_bytes_bf16(v), ((uint16_t*)to) + 2);
-      }
-    }
-  } else if (count == 1) {
-    cvectorization_ops_neon_store_2_bytes_bf16(v, ((uint16_t*)to));
-  }
-}
-#elif CVECTORIZATION_OPS_X86 >= 1 && CVECTORIZATION_OPS_X86 <= 3
-CVECTORIZATION_OPS_INLINE void cvectorization_ops_x86_store_first_4_bf16(cvectorization_ops_x86_block_i64 v, uint16_t* to, size_t count) {
-  if (count > 1) {
-    if (count >= 4) {
-      cvectorization_ops_x86_store_8_bytes(v, to);
-    } else {
-      cvectorization_ops_x86_store_4_bytes(v, to);
-      if (count == 3) {
-        cvectorization_ops_x86_store_2_bytes(cvectorization_ops_x86_upper_half_4_bytes(v), to + 2);
-      }
-    }
-  } else if (count == 1) {
-    cvectorization_ops_x86_store_2_bytes(v, to);
-  }
-}
-#endif
-#if CVECTORIZATION_OPS_NEON == 2
-CVECTORIZATION_OPS_INLINE void cvectorization_ops_neon_store_first_bf16(cvectorization_ops_raw_vector_bf16 rawA, void* to, size_t count) {
-  const cvectorization_ops_vector_bf16 a = (cvectorization_ops_vector_bf16)rawA;
-  if (count <= 1) {
-    if (count == 1) {
-      cvectorization_ops_neon_store_2_bytes_bf16(cvectorization_ops_neon_lower_half_bf16(a), ((uint16_t*)to));
-    }
-  } else if (count >= 8) {
-    cvectorization_ops_store_bf16(a, ((uint16_t*)to));
-  } else if (count >= 4) {
-    cvectorization_ops_neon_store_8_bytes_bf16(cvectorization_ops_neon_lower_half_bf16(a), ((uint16_t*)to));
-    cvectorization_ops_neon_store_first_4_bf16(cvectorization_ops_neon_upper_half_bf16(a), ((uint16_t*)to) + 4, count - 4);
-  } else {
-    cvectorization_ops_neon_store_first_4_bf16(cvectorization_ops_neon_lower_half_bf16(a), ((uint16_t*)to), count);
-  }
-}
-#endif
 CVECTORIZATION_OPS_INLINE void cvectorization_ops_store_first_bf16(cvectorization_ops_raw_vector_bf16 rawA, void* to, size_t count) {
   const cvectorization_ops_vector_bf16 a = (cvectorization_ops_vector_bf16)rawA;
   cvectorization_ops_store_first_u16((cvectorization_ops_raw_vector_u16)rawA, (uint16_t*)to, count);

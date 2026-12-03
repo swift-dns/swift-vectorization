@@ -813,8 +813,8 @@ struct ImmediateArgument {
         checked ? label : uncheckedLabel ?? checkedLabel(label, checked: false)
     }
 
-    func check(for element: Element, laneCount: String = "laneCount") -> Check {
-        let upper = upperBound.expression(for: element, laneCount: laneCount)
+    func check(for element: Element) -> Check {
+        let upper = upperBound.expression(for: element, laneCount: "laneCount")
         return ("\(name) >= \(lowerBound) && \(name) <= \(upper)", message)
     }
 }
@@ -10986,7 +10986,8 @@ func neonStoreFirstTree(lanes: Int, of vector: String, for element: Element) -> 
     }
 }
 
-func neonStoreFirstHelpers(for element: Element) -> String {
+func neonStoreFirstHelpers(for element: Element) -> String? {
+    guard element.category != .bfloat16 else { return nil }
     let vector = element.cVector
     let half = neonHalfVector(of: element)
     let size = element.bits / 8
@@ -11183,6 +11184,7 @@ func x86StoreFirstTree(lanes: Int, of vector: String, for element: Element) -> S
 }
 
 func x86StoreFirstHelpers(for element: Element) -> String? {
+    guard !element.isHalfPrecision else { return nil }
     let raw = x86RawBlockType(of: element)
     let helpers = [4, 8].filter { $0 < element.laneCount }.map { lanes in
         cFunction(
@@ -17739,9 +17741,9 @@ let basicOps: [Op] = [
     },
 ]
 
-func negativeLanes(of operand: String = "a", for element: Element) -> String {
+func negativeLanes(for element: Element) -> String {
     let signed = signedElement(of: element)
-    return "(\(element.cUnsignedVector))((\(signed.cVector))\(operand) >> \(element.bits - 1))"
+    return "(\(element.cUnsignedVector))((\(signed.cVector))a >> \(element.bits - 1))"
 }
 
 struct SveZeroed {
@@ -19626,11 +19628,6 @@ func pairLanes(_ operand: String, picking offset: Int, for element: Element) -> 
     return "__builtin_shufflevector(\(operand), \(operand), \(laneIndices(indices)))"
 }
 
-func reversedPairLanes(_ operand: String, for element: Element) -> String {
-    let indices = (0..<element.laneCount).map { $0 ^ 1 }
-    return "__builtin_shufflevector(\(operand), \(operand), \(laneIndices(indices)))"
-}
-
 func pairComparison(
     _ symbol: String,
     combining combination: String? = nil,
@@ -19643,7 +19640,7 @@ func pairComparison(
     }
     return """
         const \(mask) compared = \(compared);
-        \(maskResult("compared \(combination) \(reversedPairLanes("compared", for: element))", for: element))
+        \(maskResult("compared \(combination) \(complexSwappedLanes("compared", for: element))", for: element))
         """
 }
 
@@ -25291,7 +25288,7 @@ func neonCompressedLookup(
 
 let neonHalfVectorTypedef = "typedef uint8_t half_vector __attribute__((vector_size(8)));"
 
-func neonQuadsTypedef(for element: Element) -> String {
+func neonQuadsTypedef() -> String {
     vectorTypedef(of: unsignedElement(bits: 64).at(width: 16))
 }
 
@@ -25350,7 +25347,7 @@ func neonCompressedParts(
         let lookup = neonCompressedBytesLookup(low: "low", high: "high", not: not, for: element)
         return (
             """
-            \(neonQuadsTypedef(for: element))
+            \(neonQuadsTypedef())
             \(neonHalfVectorTypedef)
             const \(bytes) values = (\(bytes))mask & \(weights);
             const uint64_t low = __builtin_reduce_add((half_vector)__builtin_shufflevector(values, values, 0, 1, 2, 3, 4, 5, 6, 7));
@@ -25434,7 +25431,7 @@ func neonCompressedBytesStore(blended: Bool, for element: Element) -> String {
     }
     let lookup = neonCompressedBytesLookup(low: "low", high: "high", not: false, for: element)
     return """
-        \(neonQuadsTypedef(for: element))
+        \(neonQuadsTypedef())
         const uint64_t maskBits = \(maskBits);
         const size_t count = __builtin_popcountll(maskBits);
         const uint64_t low = maskBits & 255;
@@ -25462,7 +25459,7 @@ func neonCompressedBytesBitsStore(for element: Element) -> String {
 func neonCompressedBytesBits(for element: Element) -> String {
     let lookup = neonCompressedBytesLookup(low: "low", high: "high", not: false, for: element)
     return """
-        \(neonQuadsTypedef(for: element))
+        \(neonQuadsTypedef())
         const uint64_t low = bits[0];
         const uint64_t high = bits[1];
         \(lookup.statements)
@@ -27964,18 +27961,6 @@ func constantSwitch(
         """
 }
 
-func shuffleResult(
-    _ first: String,
-    _ second: String,
-    _ indices: [Int],
-    for element: Element
-) -> String {
-    vectorResult(
-        "__builtin_shufflevector(\(first), \(second), \(laneIndices(indices)))",
-        for: element
-    )
-}
-
 func laneLoop(
     _ lane: String = "i",
     _ statement: String,
@@ -28007,7 +27992,7 @@ func broadcastCases(count: Int, for element: Element) -> [(amount: Int, body: St
     (0..<count).map { lane in
         (
             amount: lane,
-            body: shuffleResult("a", "a", broadcastIndices(lane: lane, for: element), for: element)
+            body: shuffled("a", "a", broadcastIndices(lane: lane, for: element), for: element)
         )
     }
 }
@@ -28160,7 +28145,7 @@ func broadcastLaneCases(for element: Element) -> [(amount: Int, body: String)] {
     (0..<element.laneCount).map { lane in
         (
             amount: lane,
-            body: shuffleResult(
+            body: shuffled(
                 "a",
                 "a",
                 Array(repeating: lane, count: element.laneCount),
@@ -28185,7 +28170,7 @@ func broadcastBlockCases(for element: Element) -> [(amount: Int, body: String)] 
     let block = element.blockLaneCount
     return (0..<element.laneCount / block).map { index in
         let indices = (0..<element.laneCount).map { index * block + $0 % block }
-        return (amount: index, body: shuffleResult("a", "a", indices, for: element))
+        return (amount: index, body: shuffled("a", "a", indices, for: element))
     }
 }
 
@@ -28222,7 +28207,7 @@ func combineSlideDownCases(for element: Element) -> [(amount: Int, body: String)
     return (1..<lanes).map { amount in
         (
             amount: amount,
-            body: shuffleResult("b", "a", Array(amount..<lanes + amount), for: element)
+            body: shuffled("b", "a", Array(amount..<lanes + amount), for: element)
         )
     }
 }
@@ -28272,7 +28257,7 @@ func per4Shuffle(
         let key = per4Key(tuple)
         return (
             amount: key,
-            body: override(key, element) ?? shuffleResult("a", "a", indices, for: element)
+            body: override(key, element) ?? shuffled("a", "a", indices, for: element)
         )
     }
     let known = constantSwitch(
@@ -28692,10 +28677,10 @@ let immediateOps: [Op] =
         blockCombineOp("combinedShiftedRightLanes", "CombineShiftRightLanes", bytewise: false),
     ] + shuffleOps + immediateMaskedOps
 
-func loadedDeclaration(from pointer: String = "from", for element: Element) -> String {
+func loadedDeclaration(for element: Element) -> String {
     """
     \(element.cVector) v;
-    __builtin_memcpy(&v, \(pointer), sizeof v);
+    __builtin_memcpy(&v, from, sizeof v);
     """
 }
 
@@ -31113,15 +31098,11 @@ func floatToIntX86Signed(
         + ["const \(result.cVector) \(name) = \(selected);"]
 }
 
-func floatToIntX86NonNegative(
-    of operand: String = "a",
-    level: X86Level,
-    from source: Element
-) -> [String] {
+func floatToIntX86NonNegative(level: X86Level, from source: Element) -> [String] {
     if source.bits == 64 && level == .sse4 {
         let zeroed = x86Builtin(
             "blendvpd",
-            [operand, compoundLiteral("float_vector", ["0"]), operand],
+            ["a", compoundLiteral("float_vector", ["0"]), "a"],
             as: "f64",
             returning: "float_vector"
         )
@@ -31131,16 +31112,16 @@ func floatToIntX86NonNegative(
     if source.bits == 64 && level < .sse4 {
         let duplicated = (0..<source.laneCount).flatMap { [2 * $0 + 1, 2 * $0 + 1] }
         signs = [
-            "const words_vector signWords = (words_vector)\(operand) >> 31;",
+            "const words_vector signWords = (words_vector)a >> 31;",
             "const unsigned_vector negative = (unsigned_vector)__builtin_shufflevector(signWords, signWords, \(duplicated.map(String.init).joined(separator: ", ")));",
         ]
     } else {
         signs = [
-            "const unsigned_vector negative = (unsigned_vector)((signed_vector)\(operand) >> \(source.bits - 1));"
+            "const unsigned_vector negative = (unsigned_vector)((signed_vector)a >> \(source.bits - 1));"
         ]
     }
     return signs + [
-        "const float_vector nonNegative = (float_vector)((unsigned_vector)\(operand) & ~negative);"
+        "const float_vector nonNegative = (float_vector)((unsigned_vector)a & ~negative);"
     ]
 }
 
@@ -31927,7 +31908,7 @@ func promoteEvenOddSve(parity: Int, from source: Element, to result: Element) ->
     }
 }
 
-func promoteEvenOddX86Avx2SignedOdd(from source: Element, to result: Element) -> String {
+func promoteEvenOddX86Avx2SignedOdd(to result: Element) -> String {
     let unsigned = unsignedElement(of: result).at(width: result.width).cVector
     let signs = splat("0xFFFFFFFF00000000ull", as: unsigned, lanes: result.laneCount)
     let widened = "((\(unsigned))wide >> 32) | ((\(unsigned))(wide >> 31) & \(signs))"
@@ -31956,7 +31937,7 @@ func promoteEvenOddX86(
     if level == .avx2, parity == 1, source.category == .signedInteger, source.bits == 32,
         result.category == .signedInteger
     {
-        return promoteEvenOddX86Avx2SignedOdd(from: source, to: result)
+        return promoteEvenOddX86Avx2SignedOdd(to: result)
     }
     guard level < .avx2, source.category == .signedInteger, source.bits == 32,
         result.category != .float
@@ -32357,7 +32338,7 @@ func demoteNeonNarrowed(_ operand: String, from source: Element, to result: Elem
     return "(\(halves))__builtin_neon_\(instruction)((\(neonVector("i8")))\(operand), \(code))"
 }
 
-func demoteNeonConcatenated(_ halves: [String], for result: Element) -> String {
+func demoteNeonConcatenated(_ halves: [String]) -> String {
     "__builtin_shufflevector(\(halves[0]), \(halves[1]), \(laneIndices(0..<16)))"
 }
 
@@ -32368,7 +32349,7 @@ func demoteNeonKernel(
     to result: Element
 ) -> DemoteKernel {
     let narrowed = [first, second].map { demoteNeonNarrowed($0, from: source, to: result) }
-    let combined = demoteNeonConcatenated(narrowed, for: result)
+    let combined = demoteNeonConcatenated(narrowed)
     return DemoteKernel(value: demoteClampedToSigned(combined, from: source, to: result))
 }
 
@@ -32385,7 +32366,7 @@ func demoteNeonFused(
     let narrowed = ["a", "b"].map {
         "(\(halves))__builtin_neon_vq\(rounding)shr\(suffix)_n_v((\(neonVector("i8")))\($0), \(bits), \(code))"
     }
-    return vectorResult(demoteNeonConcatenated(narrowed, for: result), for: result)
+    return vectorResult(demoteNeonConcatenated(narrowed), for: result)
 }
 
 func demoteNeonBody(
@@ -33268,7 +33249,7 @@ func sumsOfAbsoluteDifferencesPortable(from source: Element, to result: Element)
         """
 }
 
-func sumsAdjacentQuadPortable(from source: Element, to result: Element) -> String {
+func sumsAdjacentQuadPortable(to result: Element) -> String {
     """
     const int aStart = (aOffset & 1) * 4;
     const int bStart = (bOffset & 3) * 4;
@@ -33287,7 +33268,7 @@ func sumsAdjacentQuadPortable(from source: Element, to result: Element) -> Strin
     """
 }
 
-func sumsShuffledQuadPortable(from source: Element, to result: Element) -> String {
+func sumsShuffledQuadPortable(to result: Element) -> String {
     """
     const size_t selections[4] = {(size_t)(i0 & 3), (size_t)(i1 & 3), (size_t)(i2 & 3), (size_t)(i3 & 3)};
     \(result.cVector) result;
@@ -33353,7 +33334,7 @@ func sumsAdjacentQuadTarget(
         return sumsImmediatesBody(
             operands: operands,
             cases: cases,
-            runtime: sumsAdjacentQuadPortable(from: source, to: result)
+            runtime: sumsAdjacentQuadPortable(to: result)
         )
     }
 }
@@ -33373,7 +33354,7 @@ func sumsShuffledQuadTarget(
         return sumsImmediatesBody(
             operands: operands,
             cases: cases,
-            runtime: sumsShuffledQuadPortable(from: source, to: result)
+            runtime: sumsShuffledQuadPortable(to: result)
         )
     }
 }
@@ -33429,7 +33410,7 @@ func sumsSveAdjacentQuadTarget(from source: Element) -> (Element) -> String {
         return sumsImmediatesBody(
             operands: operands,
             cases: switches.joined(separator: "\n"),
-            runtime: sumsAdjacentQuadPortable(from: source, to: result)
+            runtime: sumsAdjacentQuadPortable(to: result)
         )
     }
 }
@@ -33460,7 +33441,7 @@ func sumsSveShuffledQuadTarget(from source: Element) -> (Element) -> String {
         return sumsImmediatesBody(
             operands: operands,
             cases: switches.joined(separator: "\n"),
-            runtime: sumsShuffledQuadPortable(from: source, to: result)
+            runtime: sumsShuffledQuadPortable(to: result)
         )
     }
 }
@@ -34050,8 +34031,8 @@ let sumsAdjacentQuadOps = sourcedOps(accepting: sumsAccepts(bits: [8], factor: 2
             sse4: mpsadbw,
             sse2: vectors(biasing: true, pairs: sumsBitwisePairs)
         ),
-        portable: sourced(source) { source, result in
-            sumsAdjacentQuadPortable(from: source, to: result)
+        portable: sourced(source) { _, result in
+            sumsAdjacentQuadPortable(to: result)
         }
     )
 }
@@ -34101,8 +34082,8 @@ let sumsShuffledQuadOps = sourcedOps(accepting: sumsAccepts(bits: [8], factor: 2
             sse4: sums(biasing: false, quadSum: sumsX86QuadSum),
             sse2: sums(biasing: true, quadSum: sumsX86QuadSum)
         ),
-        portable: sourced(source) { source, result in
-            sumsShuffledQuadPortable(from: source, to: result)
+        portable: sourced(source) { _, result in
+            sumsShuffledQuadPortable(to: result)
         }
     )
 }
@@ -34364,7 +34345,7 @@ func mulBitsMultiplying(odd: Bool, from source: Element, to result: Element) -> 
     return vectorResult("\(first) * \(second)", for: result)
 }
 
-func mulBitsMultiplyingEmulated(odd: Bool, from source: Element, to result: Element) -> String {
+func mulBitsMultiplyingEmulated(odd: Bool, to result: Element) -> String {
     let (first, second) = (
         mulBitsConvertedLanes("a", odd: odd, to: result),
         mulBitsConvertedLanes("b", odd: odd, to: result)
@@ -34545,8 +34526,8 @@ func mulBitsMultiplyingOps(
                 avx2: x86(.avx2),
                 sse4: x86(.sse4),
                 sse2: x86(.sse2),
-                emu128: sourced(source) { source, result in
-                    mulBitsMultiplyingEmulated(odd: odd, from: source, to: result)
+                emu128: sourced(source) { _, result in
+                    mulBitsMultiplyingEmulated(odd: odd, to: result)
                 }
             ),
             portable: sourced(source) { source, result in
@@ -37034,15 +37015,6 @@ func demoteSingleSveBody(
         """
 }
 
-func demoteSingleX86TableName(
-    _ highwayName: String,
-    from source: Element,
-    to result: Element
-) -> String {
-    let name = snakeCased(lowercasedFirstWord(highwayName))
-    return "cvectorization_ops_x86_\(name)_table_\(source.cSuffix)_to_\(result.cSuffix)"
-}
-
 func demoteSingleX86Indices(
     level: X86Level,
     from source: Element,
@@ -37072,7 +37044,7 @@ func demoteSingleX86Table(
     let values = indices.values.map(String.init).joined(separator: ", ")
     return cFunction(
         returns: "const \(lane)*",
-        name: demoteSingleX86TableName(highwayName, from: source, to: result),
+        name: demoteX86OrderTableName(highwayName, from: source, to: result),
         parameters: [],
         body: """
             static const \(lane) table[\(indices.values.count)] __attribute__((aligned(64))) = {\(values)};
@@ -37528,7 +37500,7 @@ func demoteSingleTargets(
         sourced(source) { source, result in
             demoteSingleX86Body(
                 level: level,
-                table: demoteSingleX86TableName(highwayName, from: source, to: result),
+                table: demoteX86OrderTableName(highwayName, from: source, to: result),
                 shift,
                 shape,
                 from: source,
@@ -38367,7 +38339,7 @@ func ssse3PromotedMask(from source: Element, to result: Element) -> String? {
         """
 }
 
-func demotedMask(from source: Element, to result: Element, shape: Shape) -> String {
+func demotedMask(to result: Element, shape: Shape) -> String {
     let lanes = result.laneCount(of: shape)
     let register = partialRegisterLanes(of: shape, for: result, arm: false)
     let narrowed = "__builtin_convertvector(mask, \(result.cMask(of: shape)))"
@@ -38453,7 +38425,7 @@ func x86DemotedMask(
     shape: Shape
 ) -> String {
     if let packed = x86PackedMask(from: source, to: result, shape: shape) { return packed }
-    let table = demoteSingleX86TableName("DemoteMaskTo", from: source, to: result)
+    let table = demoteX86OrderTableName("DemoteMaskTo", from: source, to: result)
     return saturatedMaskDemotion(
         {
             demoteSingleX86Body(
@@ -38610,8 +38582,8 @@ let narrowMaskDemotionOps: [Op] = Shape.allCases.filter { $0 != .full && $0.hasM
                 sve: sourced(source) { source, result in
                     sveDemotedMask(from: source, to: result, shape: shape)
                 },
-                avx3: sourced(source) { source, result in
-                    demotedMask(from: source, to: result, shape: shape)
+                avx3: sourced(source) { _, result in
+                    demotedMask(to: result, shape: shape)
                 },
                 avx2: x86Demoted(.avx2),
                 sse4: x86Demoted(.sse4),
@@ -40998,7 +40970,7 @@ func bfloat16DemoteHalf(
         """
 }
 
-func bfloat16DemoteLanes(from source: Element, to result: Element) -> String {
+func bfloat16DemoteLanes(to result: Element) -> String {
     vectorTypedef("narrow_lanes", lane: result.cType, bits: result.bits, lanes: result.laneCount)
 }
 
@@ -41009,7 +40981,7 @@ func bfloat16DemoteOrdered(
 ) -> String {
     let odds = laneIndices(Array(stride(from: 1, to: 4 * source.laneCount, by: 2)))
     return """
-        \(bfloat16DemoteLanes(from: source, to: result))
+        \(bfloat16DemoteLanes(to: result))
         \(bfloat16DemoteRounded("a", from: source, using: rounding))
         \(bfloat16DemoteRounded("b", from: source, using: rounding))
         \(vectorResult("__builtin_shufflevector((narrow_lanes)aRounded, (narrow_lanes)bRounded, \(odds))", for: result))
@@ -41035,7 +41007,7 @@ func bfloat16DemoteReordered(
 ) -> String {
     let words = bfloat16PromoteWords(for: source).cVector
     return """
-        \(bfloat16DemoteLanes(from: source, to: result))
+        \(bfloat16DemoteLanes(to: result))
         \(bfloat16DemoteRounded("a", from: source, using: rounding))
         \(bfloat16DemoteRounded("b", from: source, using: rounding))
         \(vectorResult("(narrow_lanes)((aRounded & \(splat("0xFFFF0000u", as: words, lanes: source.laneCount))) | (bRounded >> 16))", for: result))
@@ -41088,18 +41060,14 @@ func bfloat16DemoteAvx3TwoVectors(
     )
 }
 
-func bfloat16DemoteX86Reordered(
-    using rounding: Bfloat16Rounding = .statements,
-    from source: Element,
-    to result: Element
-) -> String {
+func bfloat16DemoteX86Reordered(from source: Element, to result: Element) -> String {
     let words = bfloat16PromoteWords(for: source).cVector
     let lanes = result.laneCount
     let blended = laneIndices((0..<lanes).map { $0 % 2 == 0 ? $0 : lanes + $0 })
     return """
-        \(bfloat16DemoteLanes(from: source, to: result))
-        \(bfloat16DemoteRounded("a", from: source, using: rounding))
-        \(bfloat16DemoteRounded("b", from: source, using: rounding))
+        \(bfloat16DemoteLanes(to: result))
+        \(bfloat16DemoteRounded("a", from: source))
+        \(bfloat16DemoteRounded("b", from: source))
         const \(words) bShifted = bRounded >> 16;
         \(vectorResult("__builtin_shufflevector((narrow_lanes)bShifted, (narrow_lanes)aRounded, \(blended))", for: result))
         """
@@ -41429,15 +41397,6 @@ func bfloat16Avx3Call(_ accumulator: String, for result: Element) -> WidenMulKer
         typedef,
         x86Builtin("dpbf16ps_\(x86Bits(result.width))", operands, returning: result.cVector)
     )
-}
-
-func bfloat16Natively(
-    if condition: String,
-    _ native: WidenMulKernel,
-    otherwise generic: WidenMulKernel,
-    finishing finish: (WidenMulKernel) -> String
-) -> String {
-    widenMulChoice([(condition, finish(native))], otherwise: finish(generic))
 }
 
 func bfloat16PairwiseOps(masked: Bool) -> [Op] {
@@ -42289,7 +42248,7 @@ func float16NativeComplex(conjugating: Bool, adding: Bool, for element: Element)
     return withoutContraction(body)
 }
 
-func float16NativeReduction(_ builtin: String, for element: Element) -> String {
+func float16NativeReduction(_ builtin: String) -> String {
     """
     const _Float16 reduced = __builtin_neon_\(builtin)((\(neonVector("i8")))a);
     return __builtin_bit_cast(uint16_t, reduced);
@@ -42392,8 +42351,8 @@ let float16NativeBodies: [String: (Element) -> String] = [
     "iota": { float16Iota(emulated: false, for: $0) },
     "multiplyingByFloorPowerOf2": { multiplyingByFloorPowerOf2(.neon, for: $0) },
     "sum": { float16NativeSum(for: $0) },
-    "smallest": { float16NativeReduction("vminvq_f16", for: $0) },
-    "largest": { float16NativeReduction("vmaxvq_f16", for: $0) },
+    "smallest": { _ in float16NativeReduction("vminvq_f16") },
+    "largest": { _ in float16NativeReduction("vmaxvq_f16") },
     "equalTo": { float16NativeMask("a == b", for: $0) },
     "notEqualTo": { float16NativeMask("a != b", for: $0) },
     "lessThan": { float16NativeMask("a < b", for: $0) },
@@ -42447,8 +42406,8 @@ let float16SveBodies: [String: (Element) -> String?] = [
     "minimumMagnitude": { sveConstantMagnitudeExtremum("minimum", for: $0) },
     "maximumMagnitude": { sveConstantMagnitudeExtremum("maximum", for: $0) },
     "clamped": { portableClamped(for: $0) },
-    "smallest": { float16NativeReduction("vminnmvq_f16", for: $0) },
-    "largest": { float16NativeReduction("vmaxnmvq_f16", for: $0) },
+    "smallest": { _ in float16NativeReduction("vminnmvq_f16") },
+    "largest": { _ in float16NativeReduction("vmaxnmvq_f16") },
     "smallestOrNaN": { $0.width > 16 ? sveReducedExtremumOrNaN("smallest", for: $0) : nil },
     "largestOrNaN": { $0.width > 16 ? sveReducedExtremumOrNaN("largest", for: $0) : nil },
     "isNaN": { $0.width > 16 ? sveIsNaN(for: $0) : nil },
@@ -42551,17 +42510,12 @@ func float16SveExtremum(
     }
 }
 
-func float16SveEstimate(_ name: String, for element: Element) -> String {
-    let estimate = sveBuiltin(name, [sveOperand("a", for: element)], for: element)
-    return vectorResult(sveResult(estimate, for: element), for: element)
-}
-
 let float16WideSveBodies: [String: (Element) -> String?] = [
     "absoluteDifference": {
         vectorResult(float16SvePredicated("abd", ["a", "b"], for: $0), for: $0)
     },
-    "approximateReciprocal": { float16SveEstimate("recpe", for: $0) },
-    "approximateReciprocalSquareRoot": { float16SveEstimate("rsqrte", for: $0) },
+    "approximateReciprocal": { sveApproximate("recpe", for: $0) },
+    "approximateReciprocalSquareRoot": { sveApproximate("rsqrte", for: $0) },
     "minimum": { float16SveExtremum("min", blocking: .minusInfinity, for: $0) },
     "maximum": { float16SveExtremum("max", blocking: .infinity, for: $0) },
     "maximumWhere": { element in
@@ -45032,7 +44986,9 @@ func cHelpers(of op: Op, for element: Element) -> String {
             for: element
         )
     }
-    if constantArgumentOf(op, for: element) != nil {
+    if constantArgumentOf(op, for: element) != nil,
+        halfPrecisionBody(of: op, for: element) == nil
+    {
         let parameters = bindings(of: op, for: element)
             .filter { !$0.cDeclaration.isEmpty }
             .map(\.cDeclaration)
@@ -47193,7 +47149,7 @@ func generateHeader() -> String {
                 body: capability.body(for: element)
             )
         }
-        if element.category != .float {
+        if Applies.integer.matches(element) {
             output += indicesWithinFunction(perByte: false, for: element)
         }
         if element.bits > 8 {
@@ -47203,7 +47159,9 @@ func generateHeader() -> String {
             output += indicesWithinWhereFunction(gathering: true, for: element)
             output += indicesWithinWhereFunction(gathering: false, for: element)
         }
-        output += sveConstantFunction(for: element)
+        if element.category != .bfloat16 {
+            output += sveConstantFunction(for: element)
+        }
         if element.category == .float || element.category == .float16 {
             output += constantNaNFunction(for: element)
             output += sveConstantNumbersFunction(for: element)
