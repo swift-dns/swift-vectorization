@@ -138,6 +138,9 @@ normalize_disassembly() {
   local objdump_path="${1:?normalize_disassembly requires the path of objdump}"
   local object_file="${2:?normalize_disassembly requires the object file}"
   local dump_directory="${3:?normalize_disassembly requires the directory to write the dumps to}"
+  local print_file_formats="${4:?normalize_disassembly requires whether to print the file formats}"
+  local complete_constants="${5:?normalize_disassembly requires whether to complete the constants}"
+  local generic_syntax="${6:?normalize_disassembly requires whether to print the generic syntax}"
 
   local -r sections_file="${dump_directory}/object-sections.txt"
   local -r symbols_file="${dump_directory}/object-symbols.txt"
@@ -807,10 +810,14 @@ disassemble() {
   local objdump_path="${1:?disassemble requires the path of objdump}"
   local -n object_files_ref="${2:?disassemble requires the name of the object file array}"
   local dump_directory="${3:?disassemble requires the directory to write the dumps to}"
+  local print_file_formats="${4:?disassemble requires whether to print the file formats}"
+  local complete_constants="${5:?disassemble requires whether to complete the constants}"
+  local generic_syntax="${6:?disassemble requires whether to print the generic syntax}"
 
   local object_file
   for object_file in "${object_files_ref[@]}"; do
-    normalize_disassembly "${objdump_path}" "${object_file}" "${dump_directory}"
+    normalize_disassembly "${objdump_path}" "${object_file}" "${dump_directory}" \
+      "${print_file_formats}" "${complete_constants}" "${generic_syntax}"
   done
   return 0
 }
@@ -829,7 +836,8 @@ main() {
   workspace="$(mktemp -d)" || fatal "Failed to create a temporary directory for the dumps"
   trap cleanup EXIT
 
-  disassemble "${objdump_path}" object_files "${workspace}"
+  disassemble "${objdump_path}" object_files "${workspace}" "${print_file_formats}" \
+    "${complete_constants}" "${generic_syntax}"
   return 0
 }
 

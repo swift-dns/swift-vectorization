@@ -1,4 +1,4 @@
-// swift-tools-version: 6.4
+// swift-tools-version: 6.3
 
 import PackageDescription
 
@@ -24,6 +24,7 @@ let package = Package(
 
 var settings: [SwiftSetting] {
     [
+        .swiftLanguageMode(.v6),
         .strictMemorySafety(),
         .enableUpcomingFeature("MemberImportVisibility"),
         .enableUpcomingFeature("InternalImportsByDefault"),

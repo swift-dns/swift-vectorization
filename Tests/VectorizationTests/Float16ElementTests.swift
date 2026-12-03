@@ -225,6 +225,11 @@ struct Float16ElementTests {
         let comparesAsFloat16 =
             SIMDTarget.hasNativeFloat16Arithmetic || SIMDTarget.target == .emu128
 
+        let negativeZeros = ContiguousArray<Float16>(repeating: -0.0, count: H.laneCount)
+        let oneNegativeZero = ContiguousArray((0..<H.laneCount).map { $0 == 1 ? -0.0 : Float16(0) })
+
+        #expect(H.allBitsClear(H.load(from: negativeZeros.span)) == comparesAsFloat16)
+        #expect(H.allBitsClear(H.load(from: oneNegativeZero.span)) == comparesAsFloat16)
         expectAllBitsClearOfNegativeZero(Float16.self, isClear: comparesAsFloat16)
         #expect(H.allBitsClear(H.zero()))
     }

@@ -19634,6 +19634,11 @@ func pairLanes(_ operand: String, picking offset: Int, for element: Element) -> 
     return "__builtin_shufflevector(\(operand), \(operand), \(laneIndices(indices)))"
 }
 
+func reversedPairLanes(_ operand: String, for element: Element) -> String {
+    let indices = (0..<element.laneCount).map { $0 ^ 1 }
+    return "__builtin_shufflevector(\(operand), \(operand), \(laneIndices(indices)))"
+}
+
 func pairComparison(
     _ symbol: String,
     combining combination: String? = nil,
@@ -19646,7 +19651,7 @@ func pairComparison(
     }
     return """
         const \(mask) compared = \(compared);
-        \(maskResult("compared \(combination) \(complexSwappedLanes("compared", for: element))", for: element))
+        \(maskResult("compared \(combination) \(reversedPairLanes("compared", for: element))", for: element))
         """
 }
 
@@ -37031,6 +37036,15 @@ func demoteSingleSveBody(
         """
 }
 
+func demoteSingleX86TableName(
+    _ highwayName: String,
+    from source: Element,
+    to result: Element
+) -> String {
+    let name = snakeCased(lowercasedFirstWord(highwayName))
+    return "cvectorization_ops_x86_\(name)_table_\(source.cSuffix)_to_\(result.cSuffix)"
+}
+
 func demoteSingleX86Indices(
     level: X86Level,
     from source: Element,
@@ -37060,7 +37074,7 @@ func demoteSingleX86Table(
     let values = indices.values.map(String.init).joined(separator: ", ")
     return cFunction(
         returns: "const \(lane)*",
-        name: demoteX86OrderTableName(highwayName, from: source, to: result),
+        name: demoteSingleX86TableName(highwayName, from: source, to: result),
         parameters: [],
         body: """
             static const \(lane) table[\(indices.values.count)] __attribute__((aligned(64))) = {\(values)};
@@ -37516,7 +37530,7 @@ func demoteSingleTargets(
         sourced(source) { source, result in
             demoteSingleX86Body(
                 level: level,
-                table: demoteX86OrderTableName(highwayName, from: source, to: result),
+                table: demoteSingleX86TableName(highwayName, from: source, to: result),
                 shift,
                 shape,
                 from: source,
@@ -38441,7 +38455,7 @@ func x86DemotedMask(
     shape: Shape
 ) -> String {
     if let packed = x86PackedMask(from: source, to: result, shape: shape) { return packed }
-    let table = demoteX86OrderTableName("DemoteMaskTo", from: source, to: result)
+    let table = demoteSingleX86TableName("DemoteMaskTo", from: source, to: result)
     return saturatedMaskDemotion(
         {
             demoteSingleX86Body(
@@ -56024,12 +56038,18 @@ func withoutStrayBlankLinesAndSplitBlocks(_ source: String) -> String {
 }
 
 func write(_ contents: String, to path: String) throws {
+    let isSwift = path.hasSuffix(".swift")
+    if isSwift && (contents.contains("\"\"\"") || contents.contains("/*")) {
+        fatalError(
+            "\(path) has a multi-line string literal or a block comment, whose text withoutStrayBlankLinesAndSplitBlocks cannot tell from code"
+        )
+    }
     let url = URL(fileURLWithPath: path)
     try FileManager.default.createDirectory(
         at: url.deletingLastPathComponent(),
         withIntermediateDirectories: true
     )
-    let text = path.hasSuffix(".swift") ? withoutStrayBlankLinesAndSplitBlocks(contents) : contents
+    let text = isSwift ? withoutStrayBlankLinesAndSplitBlocks(contents) : contents
     try text.write(to: url, atomically: true, encoding: .utf8)
     FileHandle.standardError.write(Data("** Wrote \(path)\n".utf8))
 }

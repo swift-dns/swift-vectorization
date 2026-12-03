@@ -112,9 +112,15 @@ print_codegen_comparisons() {
     fi
 
     printf -- '%s\n' '```'
-    grep -E '^[A-Za-z0-9_]+ +port=[0-9]+ +highway=[0-9]+ +(shorter|longer|reordered|different)' \
-      "${report_file}" \
-      | grep -vE '\[(reorder-|longer-)?allowlisted\]' || true
+    awk '
+      /^[A-Za-z0-9_]+ +port=[0-9]+ +highway=[0-9]+ +(shorter|longer|reordered|different)/ {
+        listed = $0 ~ / \[allowlisted\]/ || ($4 == "reordered" && $0 ~ / \[reorder-allowlisted\]/)
+        longer_listed = $0 ~ / \[longer-allowlisted\]/
+        if (!listed || longer_listed != ($4 == "longer")) {
+          print
+        }
+      }
+    ' "${report_file}"
     sed -n '/^Summary of /,$p' "${report_file}"
     printf -- '%s\n' '```'
   done

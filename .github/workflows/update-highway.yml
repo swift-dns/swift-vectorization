@@ -33,7 +33,6 @@ jobs:
         with:
           client-id: ${{ vars.SWIFT_DNS_HELPER_CLIENT_ID }}
           private-key: ${{ secrets.SWIFT_DNS_HELPER_PRIVATE_KEY }}
-          permission-contents: write
 
       - name: Check out ${{ github.event.repository.name }}
         uses: actions/checkout@v7

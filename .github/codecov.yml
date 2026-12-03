@@ -1,5 +1,1 @@
 # https://docs.codecov.com/docs/codecovyml-reference
-
-ignore:
-  # Copied from Highway by scripts/vendor-highway.sh.
-  - "Sources/CVectorizationOps/vendor"

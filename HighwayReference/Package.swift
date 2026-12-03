@@ -25,6 +25,7 @@ let package = Package(
 
 var settings: [SwiftSetting] {
     [
+        .swiftLanguageMode(.v6),
         .strictMemorySafety(),
         .enableUpcomingFeature("MemberImportVisibility"),
         .enableUpcomingFeature("InternalImportsByDefault"),

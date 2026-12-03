@@ -9,7 +9,8 @@
 | `HighwayReference/` | A second package: Highway itself, the generated tests that compare every op with Highway's, and the generated functions whose machine code is compared |
 | `HighwayReference/CHighway/`, `Sources/CVectorizationOps/vendor/` | Verbatim copies of Highway, at the commit `highway-version.json` names |
 | `Tests/VectorizationTests/` | The hand-written tests of the library |
-| `scripts/codegen-allowlist.txt`, `scripts/codegen-reorder-allowlist.txt`, `scripts/codegen-longer-allowlist.txt` | Every known difference from Highway's machine code, with its reason |
+| `scripts/codegen-allowlist.txt` | Every known difference from Highway's machine code, with its reason |
+| `scripts/codegen-reorder-allowlist.txt`, `scripts/codegen-longer-allowlist.txt` | The functions that differ only in the order of their instructions, and the ones that are longer than Highway's |
 
 Generated and vendored files are never edited by hand. Change the generator or the pin, then run the
 tool again. CI does the same and fails if anything differs.
@@ -19,6 +20,7 @@ tool again. CI does the same and fails if anything differs.
 - Swift 6.3 or later.
 - Bash 4.4 or later for the scripts. macOS ships 3.2: `brew install bash`.
 - `git`, `jq` and `rsync` for `scripts/vendor-highway.sh`.
+- On Linux, `llvm-objdump` for `scripts/compare-codegen.sh`.
 
 ## Changing or adding an op
 
@@ -45,8 +47,9 @@ swift test --package-path HighwayReference
 ```
 
 Both build for Highway's static target of the compiler flags, so another target is a matter of
-flags, for example `-Xcc -march=x86-64-v3 -Xcc -maes -Xcc -mpclmul` for AVX2. CI runs the targets
-the README lists.
+flags, for example `-Xcc -march=x86-64-v3 -Xcc -maes -Xcc -mpclmul` for AVX2.
+`.github/workflows/reference-tests.yml` has the flags of every target CI runs, and says what else
+some of them need.
 
 An issue that cannot be fixed yet still gets a test, wrapped in `withKnownIssue`.
 
@@ -56,9 +59,11 @@ An issue that cannot be fixed yet still gets a test, wrapped in `withKnownIssue`
 ./scripts/compare-codegen.sh
 ```
 
-It fails for a function that is not the same as Highway's unless one of the allowlists gives the
-reason, and for a listed function that no longer differs. `./scripts/compare-codegen.sh --help`
-has the options.
+It fails for a function that is not the same as Highway's unless `scripts/codegen-allowlist.txt`
+gives the reason or, if only the order of its instructions differs,
+`scripts/codegen-reorder-allowlist.txt` lists it. A function longer than Highway's must also be in
+`scripts/codegen-longer-allowlist.txt`. A listed function that no longer differs that way fails
+too. `./scripts/compare-codegen.sh --help` has the options.
 
 ## Updating Highway
 
@@ -77,5 +82,5 @@ same.
 
 ## Pull requests
 
-- Say what changed and how it was tested, and link the issue it closes.
+- Say what changed and how it was tested.
 - Include the regenerated files in the same pull request as the generator change.
