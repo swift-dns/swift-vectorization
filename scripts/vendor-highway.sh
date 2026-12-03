@@ -230,13 +230,16 @@ copy_sources() {
   local -n source_paths_ref="${2:?copy_sources requires the name of the source path array}"
 
   log "Copying ${#source_paths_ref[@]} library sources..."
-  local source_path
+  local source_path source_directory
   for source_path in "${source_paths_ref[@]}"; do
     if [[ ! -f "${clone_dir}/${source_path}" ]]; then
       fatal "Upstream lists '${source_path}' as a library source but the clone does not have it"
     fi
 
-    mkdir -p -- "${include_root}/$(dirname -- "${source_path}")"
+    source_directory="${include_root}/$(dirname -- "${source_path}")"
+    if ! mkdir -p -- "${source_directory}"; then
+      fatal "Failed to create the directory '${source_directory}'"
+    fi
     if ! cp -- "${clone_dir}/${source_path}" "${include_root}/${source_path}"; then
       fatal "Failed to copy '${source_path}' into '${include_root}'"
     fi
@@ -248,7 +251,7 @@ copy_port_headers() {
   local clone_dir="${1:?copy_port_headers requires the clone directory}"
 
   log "Copying ${#port_headers[@]} headers for the product..."
-  local upstream_path destination
+  local upstream_path destination destination_directory
   for upstream_path in "${!port_headers[@]}"; do
     destination="${port_vendor_root}/${port_headers["${upstream_path}"]}"
 
@@ -256,7 +259,10 @@ copy_port_headers() {
       fatal "The product needs '${upstream_path}' but the clone does not have it"
     fi
 
-    mkdir -p -- "$(dirname -- "${destination}")"
+    destination_directory="$(dirname -- "${destination}")"
+    if ! mkdir -p -- "${destination_directory}"; then
+      fatal "Failed to create the directory '${destination_directory}'"
+    fi
     if ! cp -- "${clone_dir}/${upstream_path}" "${destination}"; then
       fatal "Failed to copy '${upstream_path}' into '${port_vendor_root}'"
     fi
@@ -270,7 +276,9 @@ copy_license() {
   local license_name
   for license_name in LICENSE LICENSE-BSD3; do
     if [[ -f "${clone_dir}/${license_name}" ]]; then
-      cp -- "${clone_dir}/${license_name}" "${vendor_root}/${license_name}"
+      if ! cp -- "${clone_dir}/${license_name}" "${vendor_root}/${license_name}"; then
+        fatal "Failed to copy '${license_name}' into '${vendor_root}'"
+      fi
     fi
   done
   return 0
@@ -443,7 +451,9 @@ main() {
 
   log "Removing the previously vendored trees..."
   rm -rf -- "${include_root}/hwy" "${port_vendor_root}"
-  mkdir -p -- "${include_root}"
+  if ! mkdir -p -- "${include_root}"; then
+    fatal "Failed to create the directory '${include_root}'"
+  fi
 
   copy_headers "${clone_dir}"
   copy_sources "${clone_dir}" source_paths

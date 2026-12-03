@@ -33,6 +33,7 @@ jobs:
         with:
           client-id: ${{ vars.SWIFT_DNS_HELPER_CLIENT_ID }}
           private-key: ${{ secrets.SWIFT_DNS_HELPER_PRIVATE_KEY }}
+          permission-contents: write
 
       - name: Check out ${{ github.event.repository.name }}
         uses: actions/checkout@v7
@@ -61,7 +62,7 @@ jobs:
           TAG: ${{ steps.upstream.outputs.tag }}
           COMMIT: ${{ steps.upstream.outputs.commit }}
         run: |
-          jq --arg tag "${TAG}" --arg commit "${COMMIT}" \
+          jq --indent 4 --arg tag "${TAG}" --arg commit "${COMMIT}" \
             '.ref = $tag | .commit = $commit' highway-version.json > highway-version.json.new
           mv highway-version.json.new highway-version.json
 
@@ -134,12 +135,14 @@ jobs:
           NEW_BRANCH: ${{ steps.commit-update.outputs.new-branch }}
         run: |
           if [[ "${IS_OUTDATED}" == 'true' ]]; then
-            printf '%s\n' "## Vendored highway updated to ${TAG} ✅" >> "${GITHUB_STEP_SUMMARY}"
-            printf '%s\n' "" >> "${GITHUB_STEP_SUMMARY}"
-            printf '%s\n' "Committed to \`${NEW_BRANCH}\`." >> "${GITHUB_STEP_SUMMARY}"
-            printf '%s\n' "A pull request from it runs reference-tests against the new version." >> "${GITHUB_STEP_SUMMARY}"
-            printf '%s\n' "" >> "${GITHUB_STEP_SUMMARY}"
-            cat "${RUNNER_TEMP}/upstream-report.md" >> "${GITHUB_STEP_SUMMARY}"
+            {
+              printf '%s\n' "## Vendored highway updated to ${TAG} ✅"
+              printf '%s\n' ""
+              printf '%s\n' "Committed to \`${NEW_BRANCH}\`."
+              printf '%s\n' "A pull request from it runs reference-tests against the new version."
+              printf '%s\n' ""
+              cat "${RUNNER_TEMP}/upstream-report.md"
+            } >> "${GITHUB_STEP_SUMMARY}"
           else
             printf '%s\n' "## Vendored highway is already at or past ${TAG} ✅" >> "${GITHUB_STEP_SUMMARY}"
           fi

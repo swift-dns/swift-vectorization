@@ -103,7 +103,7 @@ print_codegen_comparisons() {
     status="$(< "${status_file}")"
 
     if [[ "${status}" == "0" ]]; then
-      printf -- '%s\n' "- ${target}: every op compiles to the same code as highway's ✅"
+      printf -- '%s\n' "- ${target}: no op differs from highway's beyond the allowlists ✅"
     elif grep -q '^Summary of ' "${report_file}"; then
       printf -- '%s\n' "- ${target}: some ops no longer compile to the same code as highway's ❌"
     else
@@ -113,7 +113,8 @@ print_codegen_comparisons() {
 
     printf -- '%s\n' '```'
     grep -E '^[A-Za-z0-9_]+ +port=[0-9]+ +highway=[0-9]+ +(shorter|longer|reordered|different)' \
-      "${report_file}" || true
+      "${report_file}" \
+      | grep -vE '\[(reorder-|longer-)?allowlisted\]' || true
     sed -n '/^Summary of /,$p' "${report_file}"
     printf -- '%s\n' '```'
   done
