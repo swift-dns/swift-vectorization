@@ -2144,5 +2144,4 @@ extension SIMD where Lane == Int32 {
             unsafe cvectorization_ops_store_streaming_i32(a.raw, $0.baseAddress.unsafelyUnwrapped)
         }
     }
-
 }

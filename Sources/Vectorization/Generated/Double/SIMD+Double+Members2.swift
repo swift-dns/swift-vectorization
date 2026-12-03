@@ -1868,5 +1868,4 @@ extension SIMD where Lane == Double {
             unsafe cvectorization_ops_scatter_f64(a.raw, $0.baseAddress, indices.raw)
         }
     }
-
 }

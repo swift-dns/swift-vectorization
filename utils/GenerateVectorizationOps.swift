@@ -44245,6 +44245,10 @@ func portConversions(of element: Element) -> String {
     """
 }
 
+func spacedUnlessOnNewLine(_ fragment: String) -> String {
+    fragment.hasPrefix("\n") ? fragment : " \(fragment)"
+}
+
 typealias ReferenceFunctions = (functions: String, nothrow: String)
 
 func referenceOpFunctions(of op: Op, for element: Element) -> ReferenceFunctions {
@@ -44301,7 +44305,7 @@ func referenceOpFunctions(of op: Op, for element: Element) -> ReferenceFunctions
         )
         functions += " {\n\(immediatesBody)\n}\n"
     } else {
-        functions += " { \(body) }\n"
+        functions += " {\(spacedUnlessOnNewLine(body)) }\n"
     }
     nothrow += referenceNothrowWrapper(
         returning: cReturnType(op.returns, element),
@@ -44335,7 +44339,8 @@ func referenceOpFunctions(of op: Op, for element: Element) -> ReferenceFunctions
             ?? "hn::\(op.highwayName)(\(arguments))"
         let tag = "\(element.tag)()"
         let kept = "hn::FirstN(\(tag), hn::Lanes(\(element.tag(of: shape))()))"
-        let resized = "hn::IfThenElseZero(\(kept), hn::ResizeBitCast(\(tag), \(produced)))"
+        let resized =
+            "hn::IfThenElseZero(\(kept), hn::ResizeBitCast(\(tag),\(spacedUnlessOnNewLine(produced))))"
         let name = resizedReferenceName(of: op, for: element)
         functions += "HWY_INLINE \(element.cRawVector) \(name)(\(declarations))"
         functions += " { return \(referenceFunctionName("toPort", element))(\(resized)); }\n"
@@ -45196,7 +45201,7 @@ func cFunction(
     let signature = parameters.isEmpty ? "void" : parameters.joined(separator: ", ")
     let declaration = [specifiers, returns, "\(name)(\(signature))"].filter { !$0.isEmpty }
     let lines = body.split(separator: "\n", omittingEmptySubsequences: false).map {
-        $0.hasPrefix("#") ? String($0) : "  \($0)"
+        $0.hasPrefix("#") ? String($0) : $0.allSatisfy(\.isWhitespace) ? "" : "  \($0)"
     }
     return """
         \(declaration.joined(separator: " ")) {
@@ -45500,7 +45505,6 @@ struct TargetCapability {
 
     var cName: String { "cvectorization_ops_\(snakeCased(swiftName))" }
     var cType: String { returns == .count ? "size_t" : "bool" }
-    var swiftValue: String { returns == .count ? "Int(\(cName)())" : "\(cName)()" }
 }
 
 let x86Avx3Condition = x86Condition(from: .avx3, through: .avx3dl)
@@ -45603,6 +45607,28 @@ let targetCapabilities = [
     ),
 ]
 
+struct TargetMember {
+    let swiftName: String
+    let swiftType: String
+    let summary: String
+    let swiftValue: String
+}
+
+let targetInformation = [
+    TargetMember(
+        swiftName: "targetName",
+        swiftType: "String",
+        summary: "The name of the target the ops were compiled for, such as `NEON` or `AVX2`.",
+        swiftValue: "unsafe String(cString: cvectorization_ops_target_name())"
+    ),
+    TargetMember(
+        swiftName: "isEmulated",
+        swiftType: "Bool",
+        summary: "Whether the target only emulates vectors, in which case scalar code is faster.",
+        swiftValue: "cvectorization_ops_is_emulated()"
+    ),
+]
+
 func targetCapabilityFunctions() -> String {
     targetCapabilities.map { capability in
         let chain = capability.values.enumerated().flatMap { index, branch in
@@ -45619,11 +45645,19 @@ func targetCapabilityFunctions() -> String {
 }
 
 func targetCapabilityMembers() -> String {
-    targetCapabilities.map { capability in
+    let capabilities = targetCapabilities.map {
+        TargetMember(
+            swiftName: $0.swiftName,
+            swiftType: swiftReturnType($0.returns),
+            summary: $0.summary,
+            swiftValue: "\($0.cName)()"
+        )
+    }
+    return (targetInformation + capabilities).map { member in
         """
-        /// \(capability.summary)
+        /// \(member.summary)
         @export(implementation) @inline(always)
-        public static var \(capability.swiftName): \(swiftReturnType(capability.returns)) { \(capability.swiftValue) }
+        public static var \(member.swiftName): \(member.swiftType) { \(member.swiftValue) }
         """
     }.joined(separator: "\n\n")
 }
@@ -47399,7 +47433,6 @@ func swiftBody(
         }
     let call = "\(keyword)\(function)(\(arguments))"
     switch op.returns {
-    case .count, .index: return "Int(\(call))"
     case .vector: return vectorFromRaw(call)
     case .laneIndices: return "Indices(raw: \(call))"
     case .mask: return "Mask(raw: \(call))"
@@ -48047,7 +48080,6 @@ func outputSpanMembers(_ forms: SpanForms) -> String {
         case .maskBytes:
             ("buffer.baseAddress.unsafelyUnwrapped + initializedCount", "(laneCount + 7) / 8")
         }
-    let discarding = forms.returns == .void ? "" : "_ = "
     return checkedMembers(
         name,
         availability: spanAvailability,
@@ -48057,7 +48089,7 @@ func outputSpanMembers(_ forms: SpanForms) -> String {
         checks: outputSpanChecks(forms.extent),
         uncheckedBody: """
             unsafe output.withUnsafeMutableBufferPointer { buffer, initializedCount in
-                \(discarding)\(forms.bridgeCall([pointer], "addingCount"))
+                \(forms.bridgeCall([pointer], "addingCount"))
                 initializedCount &+= \(appendedCount)
             }
             """
@@ -48420,8 +48452,7 @@ func staticRequirements(of elementProtocol: ElementProtocol) -> [StaticRequireme
 }
 
 func staticWitnessBody(of requirement: StaticRequirement, for element: Element) -> String {
-    let call = "\(cFunctionName(requirement.name, element))()"
-    return requirement.type == "Int" ? "Int(\(call))" : call
+    "\(cFunctionName(requirement.name, element))()"
 }
 
 func staticRequirementNames(of element: Element) -> Set<String> {
@@ -48562,29 +48593,29 @@ func protocolDeclaration(_ elementProtocol: ElementProtocol) -> String {
     }
     let statics = staticRequirements(of: elementProtocol)
     if !statics.isEmpty {
-        members += "\n"
+        members += members.isEmpty ? "" : "\n"
         members += statics.map { "    static var _\($0.name): \($0.type) { get }\n" }.joined()
     }
     let forms = (protocolRequirementOps[elementProtocol.name] ?? []).flatMap {
         requirementForms(of: $0, scope: "Self")
     }
     if !forms.isEmpty {
-        members += "\n"
+        members += members.isEmpty ? "" : "\n"
         members += forms.map { requirementDeclaration($0) }.joined()
     }
     let links = linkRequirements[elementProtocol.name] ?? []
     if !links.isEmpty {
-        members += "\n"
+        members += members.isEmpty ? "" : "\n"
         members += links.joined()
     }
     let parents = elementProtocol.parents.joined(separator: ", ")
     let inheritance = parents.isEmpty ? "" : ": \(parents)"
     let constraints =
         elementProtocol.constraints.isEmpty ? "" : " where \(elementProtocol.constraints)"
+    let body = members.isEmpty ? "" : "\n\(members)"
     return """
         \(elementProtocol.documentation)
-        public protocol \(elementProtocol.name)\(inheritance)\(constraints) {
-        \(members)}
+        public protocol \(elementProtocol.name)\(inheritance)\(constraints) {\(body)}
         """
 }
 
@@ -55916,13 +55947,50 @@ func generateCodegenTarget() -> String {
     """
 }
 
+func withoutStrayBlankLinesAndSplitBlocks(_ source: String) -> String {
+    var lines: [String] = []
+    var openBlocks: [(condition: String, hasElse: Bool)] = []
+    var closedBlock: (condition: String, hasElse: Bool, line: Int)?
+    for line in source.components(separatedBy: "\n") {
+        let text = line.trimmingCharacters(in: .whitespaces)
+        if text == "#endif" || text == "}" {
+            while lines.last?.trimmingCharacters(in: .whitespaces) == "" {
+                lines.removeLast()
+            }
+        }
+        if text.isEmpty {
+            lines.append(line)
+            continue
+        }
+        let closed = closedBlock
+        closedBlock = nil
+        if text.hasPrefix("#if ") {
+            if let closed, closed.condition == text, !closed.hasElse {
+                lines.remove(at: closed.line)
+            } else {
+                lines.append(line)
+            }
+            openBlocks.append((text, false))
+            continue
+        }
+        if text == "#endif", let block = openBlocks.popLast() {
+            closedBlock = (block.condition, block.hasElse, lines.count)
+        } else if text.hasPrefix("#else"), !openBlocks.isEmpty {
+            openBlocks[openBlocks.count - 1].hasElse = true
+        }
+        lines.append(line)
+    }
+    return lines.joined(separator: "\n")
+}
+
 func write(_ contents: String, to path: String) throws {
     let url = URL(fileURLWithPath: path)
     try FileManager.default.createDirectory(
         at: url.deletingLastPathComponent(),
         withIntermediateDirectories: true
     )
-    try contents.write(to: url, atomically: true, encoding: .utf8)
+    let text = path.hasSuffix(".swift") ? withoutStrayBlankLinesAndSplitBlocks(contents) : contents
+    try text.write(to: url, atomically: true, encoding: .utf8)
     FileHandle.standardError.write(Data("** Wrote \(path)\n".utf8))
 }
 

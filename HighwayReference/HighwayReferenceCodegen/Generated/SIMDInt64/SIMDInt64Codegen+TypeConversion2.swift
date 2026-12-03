@@ -81,9 +81,7 @@ public func highwayVectorResizingF16ToI64ConstantA() -> SIMD<Int64> {
         )
     )
 }
-#endif
 
-#if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
 @available(SwiftStdlib 5.3, *)
 @inline(never)
 public func portHalfVectorResizingF16ToI64(resizing a: SIMD<Float16>) -> SIMD<Int64>.HalfVector {
@@ -113,9 +111,7 @@ public func highwayHalfVectorResizingF16ToI64ConstantA() -> SIMD<Int64>.HalfVect
         )
     )
 }
-#endif
 
-#if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
 @available(SwiftStdlib 5.3, *)
 @inline(never)
 public func portVectorResizingHalfF16ToI64(resizing a: SIMD<Float16>.HalfVector) -> SIMD<Int64> {
@@ -127,9 +123,7 @@ public func portVectorResizingHalfF16ToI64(resizing a: SIMD<Float16>.HalfVector)
 public func highwayVectorResizingHalfF16ToI64(resizing a: SIMD<Float16>.HalfVector) -> SIMD<Int64> {
     SIMD<Int64>(raw: HighwayReference.Nothrow.vectorResizingHalfF16ToI64(a.raw))
 }
-#endif
 
-#if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
 @available(SwiftStdlib 5.3, *)
 @inline(never)
 public func portHalfVectorResizingHalfF16ToI64(
@@ -145,9 +139,7 @@ public func highwayHalfVectorResizingHalfF16ToI64(
 ) -> SIMD<Int64>.HalfVector {
     SIMD<Int64>.HalfVector(raw: HighwayReference.Nothrow.halfVectorResizingHalfF16ToI64(a.raw))
 }
-#endif
 
-#if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
 @available(SwiftStdlib 5.3, *)
 @inline(never)
 public func portVectorResizingQuarterF16ToI64(
@@ -163,9 +155,7 @@ public func highwayVectorResizingQuarterF16ToI64(
 ) -> SIMD<Int64> {
     SIMD<Int64>(raw: HighwayReference.Nothrow.vectorResizingQuarterF16ToI64(a.raw))
 }
-#endif
 
-#if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
 @available(SwiftStdlib 5.3, *)
 @inline(never)
 public func portHalfVectorResizingQuarterF16ToI64(
@@ -1339,9 +1329,7 @@ public func highwayVectorZeroExtendingResizingF16ToI64ConstantA() -> SIMD<Int64>
         )
     )
 }
-#endif
 
-#if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
 @available(SwiftStdlib 5.3, *)
 @inline(never)
 public func portHalfVectorZeroExtendingResizingF16ToI64(
@@ -1377,9 +1365,7 @@ public func highwayHalfVectorZeroExtendingResizingF16ToI64ConstantA() -> SIMD<In
         )
     )
 }
-#endif
 
-#if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
 @available(SwiftStdlib 5.3, *)
 @inline(never)
 public func portVectorZeroExtendingResizingHalfF16ToI64(
@@ -1395,9 +1381,7 @@ public func highwayVectorZeroExtendingResizingHalfF16ToI64(
 ) -> SIMD<Int64> {
     SIMD<Int64>(raw: HighwayReference.Nothrow.vectorZeroExtendingResizingHalfF16ToI64(a.raw))
 }
-#endif
 
-#if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
 @available(SwiftStdlib 5.3, *)
 @inline(never)
 public func portHalfVectorZeroExtendingResizingHalfF16ToI64(

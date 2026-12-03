@@ -54,7 +54,6 @@ extension HighwayReferenceBFloat16 {
             )
         }
     }
-
 }
 
 @inline(never)

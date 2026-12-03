@@ -2059,5 +2059,4 @@ extension SIMD where Lane == UInt32 {
     public static func compressed(_ a: SIMD, where mask: Mask) -> SIMD {
         SIMD(raw: cvectorization_ops_compressed_u32(a.raw, mask.raw))
     }
-
 }

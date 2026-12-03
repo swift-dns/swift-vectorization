@@ -21,7 +21,6 @@ extension HighwayReferenceDouble {
             )
         }
     }
-
 }
 
 @inline(never)

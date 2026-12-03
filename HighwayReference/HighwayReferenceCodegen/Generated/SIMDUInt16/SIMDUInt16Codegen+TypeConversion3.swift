@@ -968,9 +968,7 @@ public func highwayVectorZeroExtendingResizingF16ToU16ConstantA() -> SIMD<UInt16
         )
     )
 }
-#endif
 
-#if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
 @available(SwiftStdlib 5.3, *)
 @inline(never)
 public func portHalfVectorZeroExtendingResizingF16ToU16(
@@ -1006,9 +1004,7 @@ public func highwayHalfVectorZeroExtendingResizingF16ToU16ConstantA() -> SIMD<UI
         )
     )
 }
-#endif
 
-#if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
 @available(SwiftStdlib 5.3, *)
 @inline(never)
 public func portQuarterVectorZeroExtendingResizingF16ToU16(
@@ -1049,9 +1045,7 @@ public func highwayQuarterVectorZeroExtendingResizingF16ToU16ConstantA()
         )
     )
 }
-#endif
 
-#if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
 @available(SwiftStdlib 5.3, *)
 @inline(never)
 public func portVectorZeroExtendingResizingHalfF16ToU16(
@@ -1067,9 +1061,7 @@ public func highwayVectorZeroExtendingResizingHalfF16ToU16(
 ) -> SIMD<UInt16> {
     SIMD<UInt16>(raw: HighwayReference.Nothrow.vectorZeroExtendingResizingHalfF16ToU16(a.raw))
 }
-#endif
 
-#if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
 @available(SwiftStdlib 5.3, *)
 @inline(never)
 public func portHalfVectorZeroExtendingResizingHalfF16ToU16(
@@ -1087,9 +1079,7 @@ public func highwayHalfVectorZeroExtendingResizingHalfF16ToU16(
         raw: HighwayReference.Nothrow.halfVectorZeroExtendingResizingHalfF16ToU16(a.raw)
     )
 }
-#endif
 
-#if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
 @available(SwiftStdlib 5.3, *)
 @inline(never)
 public func portQuarterVectorZeroExtendingResizingHalfF16ToU16(
@@ -1107,9 +1097,7 @@ public func highwayQuarterVectorZeroExtendingResizingHalfF16ToU16(
         raw: HighwayReference.Nothrow.quarterVectorZeroExtendingResizingHalfF16ToU16(a.raw)
     )
 }
-#endif
 
-#if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
 @available(SwiftStdlib 5.3, *)
 @inline(never)
 public func portVectorZeroExtendingResizingQuarterF16ToU16(
@@ -1125,9 +1113,7 @@ public func highwayVectorZeroExtendingResizingQuarterF16ToU16(
 ) -> SIMD<UInt16> {
     SIMD<UInt16>(raw: HighwayReference.Nothrow.vectorZeroExtendingResizingQuarterF16ToU16(a.raw))
 }
-#endif
 
-#if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
 @available(SwiftStdlib 5.3, *)
 @inline(never)
 public func portHalfVectorZeroExtendingResizingQuarterF16ToU16(
@@ -1145,9 +1131,7 @@ public func highwayHalfVectorZeroExtendingResizingQuarterF16ToU16(
         raw: HighwayReference.Nothrow.halfVectorZeroExtendingResizingQuarterF16ToU16(a.raw)
     )
 }
-#endif
 
-#if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
 @available(SwiftStdlib 5.3, *)
 @inline(never)
 public func portQuarterVectorZeroExtendingResizingQuarterF16ToU16(
@@ -1390,9 +1374,7 @@ public func highwayVectorConvertingF16ToU16ConstantA() -> SIMD<UInt16> {
         )
     )
 }
-#endif
 
-#if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
 @available(SwiftStdlib 5.3, *)
 @inline(never)
 public func portVectorConvertingInRangeF16ToU16(convertingInRange a: SIMD<Float16>) -> SIMD<UInt16>
@@ -1425,9 +1407,7 @@ public func highwayVectorConvertingInRangeF16ToU16ConstantA() -> SIMD<UInt16> {
         )
     )
 }
-#endif
 
-#if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
 @available(SwiftStdlib 5.3, *)
 @inline(never)
 public func portVectorConvertingWhereF16ToU16(

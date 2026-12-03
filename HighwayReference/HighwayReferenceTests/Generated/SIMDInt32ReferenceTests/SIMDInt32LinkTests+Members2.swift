@@ -781,9 +781,7 @@ extension SIMDInt32LinkTests {
         }
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func halfVectorResizingFromHalfFloat16ThroughPair() {
         let mismatches = Mismatches(
             "halfVectorResizingFromHalfFloat16 through GenericAnySourcePair<Int32, Float16>"
@@ -813,9 +811,7 @@ extension SIMDInt32LinkTests {
         }
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func halfVectorResizingFromQuarterFloat16ThroughPair() {
         let mismatches = Mismatches(
             "halfVectorResizingFromQuarterFloat16 through GenericAnySourcePair<Int32, Float16>"
@@ -1354,9 +1350,7 @@ extension SIMDInt32LinkTests {
         }
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func halfVectorZeroExtendingResizingFromHalfFloat16ThroughPair() {
         let mismatches = Mismatches(
             "halfVectorZeroExtendingResizingFromHalfFloat16 through GenericAnySourcePair<Int32, Float16>"
@@ -1372,9 +1366,7 @@ extension SIMDInt32LinkTests {
         }
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func halfVectorZeroExtendingResizingFromQuarterFloat16ThroughPair() {
         let mismatches = Mismatches(
             "halfVectorZeroExtendingResizingFromQuarterFloat16 through GenericAnySourcePair<Int32, Float16>"

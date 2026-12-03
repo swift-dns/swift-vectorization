@@ -394,9 +394,7 @@ extension SIMDDoubleReferenceTests {
         }
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func maskWideningFromQuarterFloat16NonCanonical() {
         let mismatches = Mismatches(
             "maskWideningFromQuarterFloat16 with masks from arbitrary vectors"

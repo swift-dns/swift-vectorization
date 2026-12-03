@@ -31,9 +31,7 @@ extension SIMDFloatConstantTests {
         }
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @inline(__always)
     private func checkZippingLowerFromFloat16ConstantB(_ value: Float16) {
         let mismatches = Mismatches("zippingLowerFromFloat16 with b repeating \(hex(value))")
@@ -57,135 +55,97 @@ extension SIMDFloatConstantTests {
         }
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func zippingLowerFromFloat16ConstantSplatZero() {
         checkZippingLowerFromFloat16ConstantA(0.0)
         checkZippingLowerFromFloat16ConstantB(0.0)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func zippingLowerFromFloat16ConstantSplatNegativeZero() {
         checkZippingLowerFromFloat16ConstantA(-0.0)
         checkZippingLowerFromFloat16ConstantB(-0.0)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func zippingLowerFromFloat16ConstantSplatOne() {
         checkZippingLowerFromFloat16ConstantA(1.0)
         checkZippingLowerFromFloat16ConstantB(1.0)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func zippingLowerFromFloat16ConstantSplatMinusOne() {
         checkZippingLowerFromFloat16ConstantA(-1.0)
         checkZippingLowerFromFloat16ConstantB(-1.0)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func zippingLowerFromFloat16ConstantSplatTwo() {
         checkZippingLowerFromFloat16ConstantA(2.0)
         checkZippingLowerFromFloat16ConstantB(2.0)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func zippingLowerFromFloat16ConstantSplatHalf() {
         checkZippingLowerFromFloat16ConstantA(0.5)
         checkZippingLowerFromFloat16ConstantB(0.5)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func zippingLowerFromFloat16ConstantSplatFour() {
         checkZippingLowerFromFloat16ConstantA(4.0)
         checkZippingLowerFromFloat16ConstantB(4.0)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func zippingLowerFromFloat16ConstantSplatQuarter() {
         checkZippingLowerFromFloat16ConstantA(0.25)
         checkZippingLowerFromFloat16ConstantB(0.25)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func zippingLowerFromFloat16ConstantSplatOnePointFive() {
         checkZippingLowerFromFloat16ConstantA(1.5)
         checkZippingLowerFromFloat16ConstantB(1.5)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func zippingLowerFromFloat16ConstantSplatMinusTwoPointFive() {
         checkZippingLowerFromFloat16ConstantA(-2.5)
         checkZippingLowerFromFloat16ConstantB(-2.5)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func zippingLowerFromFloat16ConstantSplatInfinity() {
         checkZippingLowerFromFloat16ConstantA(.infinity)
         checkZippingLowerFromFloat16ConstantB(.infinity)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func zippingLowerFromFloat16ConstantSplatMinusInfinity() {
         checkZippingLowerFromFloat16ConstantA(-.infinity)
         checkZippingLowerFromFloat16ConstantB(-.infinity)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func zippingLowerFromFloat16ConstantSplatNaN() {
         checkZippingLowerFromFloat16ConstantA(.nan)
         checkZippingLowerFromFloat16ConstantB(.nan)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func zippingLowerFromFloat16ConstantSplatMinusNaN() {
         checkZippingLowerFromFloat16ConstantA(-.nan)
         checkZippingLowerFromFloat16ConstantB(-.nan)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func zippingLowerFromFloat16ConstantSplatPayloadNaN() {
         checkZippingLowerFromFloat16ConstantA(Float16(nan: 1, signaling: false))
         checkZippingLowerFromFloat16ConstantB(Float16(nan: 1, signaling: false))
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func zippingLowerFromFloat16ConstantSplatSignalingNaN() {
         checkZippingLowerFromFloat16ConstantA(.signalingNaN)
         checkZippingLowerFromFloat16ConstantB(.signalingNaN)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func zippingLowerFromFloat16ConstantSplatMinusSignalingNaN() {
         checkZippingLowerFromFloat16ConstantA(-.signalingNaN)
         checkZippingLowerFromFloat16ConstantB(-.signalingNaN)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func zippingLowerFromFloat16ConstantSplatLeastNonzero() {
         checkZippingLowerFromFloat16ConstantA(.leastNonzeroMagnitude)
         checkZippingLowerFromFloat16ConstantB(.leastNonzeroMagnitude)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func zippingLowerFromFloat16ConstantSplatGreatest() {
         checkZippingLowerFromFloat16ConstantA(.greatestFiniteMagnitude)
         checkZippingLowerFromFloat16ConstantB(.greatestFiniteMagnitude)

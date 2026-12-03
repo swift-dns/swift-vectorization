@@ -603,7 +603,7 @@ extension SIMD where Lane == Int8 {
 
     @export(implementation) @inline(always)
     public static func storeMask(_ mask: Mask, to: UnsafeMutablePointer<UInt8>) -> Int {
-        Int(unsafe cvectorization_ops_store_mask_i8(mask.raw, to))
+        unsafe cvectorization_ops_store_mask_i8(mask.raw, to)
     }
 
     @available(SwiftStdlib 5.1, *)
@@ -618,7 +618,7 @@ extension SIMD where Lane == Int8 {
     public static func storeMask(_ mask: Mask, toUnchecked span: inout MutableSpan<UInt8>) -> Int {
         assert(span.count >= (laneCount + 7) / 8, "Span has fewer bytes than a mask has bits")
         return span.withUnsafeMutableBufferPointer {
-            Int(unsafe cvectorization_ops_store_mask_i8(mask.raw, $0.baseAddress.unsafelyUnwrapped))
+            unsafe cvectorization_ops_store_mask_i8(mask.raw, $0.baseAddress.unsafelyUnwrapped)
         }
     }
 
@@ -640,11 +640,9 @@ extension SIMD where Lane == Int8 {
             "OutputSpan has less free capacity than a mask has bytes"
         )
         unsafe output.withUnsafeMutableBufferPointer { buffer, initializedCount in
-            _ = Int(
-                unsafe cvectorization_ops_store_mask_i8(
-                    mask.raw,
-                    buffer.baseAddress.unsafelyUnwrapped + initializedCount
-                )
+            unsafe cvectorization_ops_store_mask_i8(
+                mask.raw,
+                buffer.baseAddress.unsafelyUnwrapped + initializedCount
             )
             initializedCount &+= (laneCount + 7) / 8
         }
@@ -666,7 +664,6 @@ extension SIMD where Lane == Int8 {
     public static func mask(narrowing a: SIMD<Float16>.Mask, _ b: SIMD<Float16>.Mask) -> Mask {
         Mask(raw: cvectorization_ops_mask_narrowing_f16_to_i8(a.raw, b.raw))
     }
-
     #endif
 
     @export(implementation) @inline(always)
@@ -690,7 +687,6 @@ extension SIMD where Lane == Int8 {
     public static func halfMask(narrowing mask: SIMD<Float16>.Mask) -> HalfMask {
         HalfMask(raw: cvectorization_ops_half_mask_narrowing_f16_to_i8(mask.raw))
     }
-
     #endif
 
     @export(implementation) @inline(always)
@@ -806,27 +802,27 @@ extension SIMD where Lane == Int8 {
 
     @export(implementation) @inline(always)
     public static func trueCount(_ mask: Mask) -> Int {
-        Int(cvectorization_ops_true_count_i8(mask.raw))
+        cvectorization_ops_true_count_i8(mask.raw)
     }
 
     @export(implementation) @inline(always)
     public static func firstTrueIndex(_ mask: Mask) -> Int {
-        Int(cvectorization_ops_first_true_index_i8(mask.raw))
+        cvectorization_ops_first_true_index_i8(mask.raw)
     }
 
     @export(implementation) @inline(always)
     public static func lastTrueIndex(_ mask: Mask) -> Int {
-        Int(cvectorization_ops_last_true_index_i8(mask.raw))
+        cvectorization_ops_last_true_index_i8(mask.raw)
     }
 
     @export(implementation) @inline(always)
     public static func knownFirstTrueIndex(_ mask: Mask) -> Int {
-        Int(cvectorization_ops_known_first_true_index_i8(mask.raw))
+        cvectorization_ops_known_first_true_index_i8(mask.raw)
     }
 
     @export(implementation) @inline(always)
     public static func knownLastTrueIndex(_ mask: Mask) -> Int {
-        Int(cvectorization_ops_known_last_true_index_i8(mask.raw))
+        cvectorization_ops_known_last_true_index_i8(mask.raw)
     }
 
     @export(implementation) @inline(always)
@@ -2079,5 +2075,4 @@ extension SIMD where Lane == Int8 {
         )
         return SIMD(raw: cvectorization_ops_table_lookup_bytes_i8(a.raw, indices.raw))
     }
-
 }

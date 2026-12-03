@@ -714,123 +714,83 @@ extension SIMDInt16ConstantTests {
         )
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorZeroExtendingResizingFromFloat16ConstantSplatZero() {
         checkVectorZeroExtendingResizingFromFloat16ConstantA(0.0)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorZeroExtendingResizingFromFloat16ConstantSplatNegativeZero() {
         checkVectorZeroExtendingResizingFromFloat16ConstantA(-0.0)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorZeroExtendingResizingFromFloat16ConstantSplatOne() {
         checkVectorZeroExtendingResizingFromFloat16ConstantA(1.0)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorZeroExtendingResizingFromFloat16ConstantSplatMinusOne() {
         checkVectorZeroExtendingResizingFromFloat16ConstantA(-1.0)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorZeroExtendingResizingFromFloat16ConstantSplatTwo() {
         checkVectorZeroExtendingResizingFromFloat16ConstantA(2.0)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorZeroExtendingResizingFromFloat16ConstantSplatHalf() {
         checkVectorZeroExtendingResizingFromFloat16ConstantA(0.5)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorZeroExtendingResizingFromFloat16ConstantSplatFour() {
         checkVectorZeroExtendingResizingFromFloat16ConstantA(4.0)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorZeroExtendingResizingFromFloat16ConstantSplatQuarter() {
         checkVectorZeroExtendingResizingFromFloat16ConstantA(0.25)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorZeroExtendingResizingFromFloat16ConstantSplatOnePointFive() {
         checkVectorZeroExtendingResizingFromFloat16ConstantA(1.5)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorZeroExtendingResizingFromFloat16ConstantSplatMinusTwoPointFive() {
         checkVectorZeroExtendingResizingFromFloat16ConstantA(-2.5)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorZeroExtendingResizingFromFloat16ConstantSplatInfinity() {
         checkVectorZeroExtendingResizingFromFloat16ConstantA(.infinity)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorZeroExtendingResizingFromFloat16ConstantSplatMinusInfinity() {
         checkVectorZeroExtendingResizingFromFloat16ConstantA(-.infinity)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorZeroExtendingResizingFromFloat16ConstantSplatNaN() {
         checkVectorZeroExtendingResizingFromFloat16ConstantA(.nan)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorZeroExtendingResizingFromFloat16ConstantSplatMinusNaN() {
         checkVectorZeroExtendingResizingFromFloat16ConstantA(-.nan)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorZeroExtendingResizingFromFloat16ConstantSplatPayloadNaN() {
         checkVectorZeroExtendingResizingFromFloat16ConstantA(Float16(nan: 1, signaling: false))
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorZeroExtendingResizingFromFloat16ConstantSplatSignalingNaN() {
         checkVectorZeroExtendingResizingFromFloat16ConstantA(.signalingNaN)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorZeroExtendingResizingFromFloat16ConstantSplatMinusSignalingNaN() {
         checkVectorZeroExtendingResizingFromFloat16ConstantA(-.signalingNaN)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorZeroExtendingResizingFromFloat16ConstantSplatLeastNonzero() {
         checkVectorZeroExtendingResizingFromFloat16ConstantA(.leastNonzeroMagnitude)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorZeroExtendingResizingFromFloat16ConstantSplatGreatest() {
         checkVectorZeroExtendingResizingFromFloat16ConstantA(.greatestFiniteMagnitude)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @inline(__always)
     private func checkHalfVectorZeroExtendingResizingFromFloat16ConstantA(_ value: Float16) {
         let mismatches = Mismatches(
@@ -852,123 +812,83 @@ extension SIMDInt16ConstantTests {
         )
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func halfVectorZeroExtendingResizingFromFloat16ConstantSplatZero() {
         checkHalfVectorZeroExtendingResizingFromFloat16ConstantA(0.0)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func halfVectorZeroExtendingResizingFromFloat16ConstantSplatNegativeZero() {
         checkHalfVectorZeroExtendingResizingFromFloat16ConstantA(-0.0)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func halfVectorZeroExtendingResizingFromFloat16ConstantSplatOne() {
         checkHalfVectorZeroExtendingResizingFromFloat16ConstantA(1.0)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func halfVectorZeroExtendingResizingFromFloat16ConstantSplatMinusOne() {
         checkHalfVectorZeroExtendingResizingFromFloat16ConstantA(-1.0)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func halfVectorZeroExtendingResizingFromFloat16ConstantSplatTwo() {
         checkHalfVectorZeroExtendingResizingFromFloat16ConstantA(2.0)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func halfVectorZeroExtendingResizingFromFloat16ConstantSplatHalf() {
         checkHalfVectorZeroExtendingResizingFromFloat16ConstantA(0.5)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func halfVectorZeroExtendingResizingFromFloat16ConstantSplatFour() {
         checkHalfVectorZeroExtendingResizingFromFloat16ConstantA(4.0)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func halfVectorZeroExtendingResizingFromFloat16ConstantSplatQuarter() {
         checkHalfVectorZeroExtendingResizingFromFloat16ConstantA(0.25)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func halfVectorZeroExtendingResizingFromFloat16ConstantSplatOnePointFive() {
         checkHalfVectorZeroExtendingResizingFromFloat16ConstantA(1.5)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func halfVectorZeroExtendingResizingFromFloat16ConstantSplatMinusTwoPointFive() {
         checkHalfVectorZeroExtendingResizingFromFloat16ConstantA(-2.5)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func halfVectorZeroExtendingResizingFromFloat16ConstantSplatInfinity() {
         checkHalfVectorZeroExtendingResizingFromFloat16ConstantA(.infinity)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func halfVectorZeroExtendingResizingFromFloat16ConstantSplatMinusInfinity() {
         checkHalfVectorZeroExtendingResizingFromFloat16ConstantA(-.infinity)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func halfVectorZeroExtendingResizingFromFloat16ConstantSplatNaN() {
         checkHalfVectorZeroExtendingResizingFromFloat16ConstantA(.nan)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func halfVectorZeroExtendingResizingFromFloat16ConstantSplatMinusNaN() {
         checkHalfVectorZeroExtendingResizingFromFloat16ConstantA(-.nan)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func halfVectorZeroExtendingResizingFromFloat16ConstantSplatPayloadNaN() {
         checkHalfVectorZeroExtendingResizingFromFloat16ConstantA(Float16(nan: 1, signaling: false))
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func halfVectorZeroExtendingResizingFromFloat16ConstantSplatSignalingNaN() {
         checkHalfVectorZeroExtendingResizingFromFloat16ConstantA(.signalingNaN)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func halfVectorZeroExtendingResizingFromFloat16ConstantSplatMinusSignalingNaN() {
         checkHalfVectorZeroExtendingResizingFromFloat16ConstantA(-.signalingNaN)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func halfVectorZeroExtendingResizingFromFloat16ConstantSplatLeastNonzero() {
         checkHalfVectorZeroExtendingResizingFromFloat16ConstantA(.leastNonzeroMagnitude)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func halfVectorZeroExtendingResizingFromFloat16ConstantSplatGreatest() {
         checkHalfVectorZeroExtendingResizingFromFloat16ConstantA(.greatestFiniteMagnitude)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @inline(__always)
     private func checkQuarterVectorZeroExtendingResizingFromFloat16ConstantA(_ value: Float16) {
         let mismatches = Mismatches(
@@ -990,119 +910,81 @@ extension SIMDInt16ConstantTests {
         )
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func quarterVectorZeroExtendingResizingFromFloat16ConstantSplatZero() {
         checkQuarterVectorZeroExtendingResizingFromFloat16ConstantA(0.0)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func quarterVectorZeroExtendingResizingFromFloat16ConstantSplatNegativeZero() {
         checkQuarterVectorZeroExtendingResizingFromFloat16ConstantA(-0.0)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func quarterVectorZeroExtendingResizingFromFloat16ConstantSplatOne() {
         checkQuarterVectorZeroExtendingResizingFromFloat16ConstantA(1.0)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func quarterVectorZeroExtendingResizingFromFloat16ConstantSplatMinusOne() {
         checkQuarterVectorZeroExtendingResizingFromFloat16ConstantA(-1.0)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func quarterVectorZeroExtendingResizingFromFloat16ConstantSplatTwo() {
         checkQuarterVectorZeroExtendingResizingFromFloat16ConstantA(2.0)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func quarterVectorZeroExtendingResizingFromFloat16ConstantSplatHalf() {
         checkQuarterVectorZeroExtendingResizingFromFloat16ConstantA(0.5)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func quarterVectorZeroExtendingResizingFromFloat16ConstantSplatFour() {
         checkQuarterVectorZeroExtendingResizingFromFloat16ConstantA(4.0)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func quarterVectorZeroExtendingResizingFromFloat16ConstantSplatQuarter() {
         checkQuarterVectorZeroExtendingResizingFromFloat16ConstantA(0.25)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func quarterVectorZeroExtendingResizingFromFloat16ConstantSplatOnePointFive() {
         checkQuarterVectorZeroExtendingResizingFromFloat16ConstantA(1.5)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func quarterVectorZeroExtendingResizingFromFloat16ConstantSplatMinusTwoPointFive() {
         checkQuarterVectorZeroExtendingResizingFromFloat16ConstantA(-2.5)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func quarterVectorZeroExtendingResizingFromFloat16ConstantSplatInfinity() {
         checkQuarterVectorZeroExtendingResizingFromFloat16ConstantA(.infinity)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func quarterVectorZeroExtendingResizingFromFloat16ConstantSplatMinusInfinity() {
         checkQuarterVectorZeroExtendingResizingFromFloat16ConstantA(-.infinity)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func quarterVectorZeroExtendingResizingFromFloat16ConstantSplatNaN() {
         checkQuarterVectorZeroExtendingResizingFromFloat16ConstantA(.nan)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func quarterVectorZeroExtendingResizingFromFloat16ConstantSplatMinusNaN() {
         checkQuarterVectorZeroExtendingResizingFromFloat16ConstantA(-.nan)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func quarterVectorZeroExtendingResizingFromFloat16ConstantSplatPayloadNaN() {
         checkQuarterVectorZeroExtendingResizingFromFloat16ConstantA(
             Float16(nan: 1, signaling: false)
         )
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func quarterVectorZeroExtendingResizingFromFloat16ConstantSplatSignalingNaN() {
         checkQuarterVectorZeroExtendingResizingFromFloat16ConstantA(.signalingNaN)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func quarterVectorZeroExtendingResizingFromFloat16ConstantSplatMinusSignalingNaN() {
         checkQuarterVectorZeroExtendingResizingFromFloat16ConstantA(-.signalingNaN)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func quarterVectorZeroExtendingResizingFromFloat16ConstantSplatLeastNonzero() {
         checkQuarterVectorZeroExtendingResizingFromFloat16ConstantA(.leastNonzeroMagnitude)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func quarterVectorZeroExtendingResizingFromFloat16ConstantSplatGreatest() {
         checkQuarterVectorZeroExtendingResizingFromFloat16ConstantA(.greatestFiniteMagnitude)
     }

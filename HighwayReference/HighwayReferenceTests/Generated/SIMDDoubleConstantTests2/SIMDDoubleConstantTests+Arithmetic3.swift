@@ -22,117 +22,79 @@ extension SIMDDoubleConstantTests {
         )
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func sumsOf4FromFloat16ConstantSplatZero() {
         checkSumsOf4FromFloat16ConstantA(0.0)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func sumsOf4FromFloat16ConstantSplatNegativeZero() {
         checkSumsOf4FromFloat16ConstantA(-0.0)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func sumsOf4FromFloat16ConstantSplatOne() {
         checkSumsOf4FromFloat16ConstantA(1.0)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func sumsOf4FromFloat16ConstantSplatMinusOne() {
         checkSumsOf4FromFloat16ConstantA(-1.0)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func sumsOf4FromFloat16ConstantSplatTwo() {
         checkSumsOf4FromFloat16ConstantA(2.0)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func sumsOf4FromFloat16ConstantSplatHalf() {
         checkSumsOf4FromFloat16ConstantA(0.5)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func sumsOf4FromFloat16ConstantSplatFour() {
         checkSumsOf4FromFloat16ConstantA(4.0)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func sumsOf4FromFloat16ConstantSplatQuarter() {
         checkSumsOf4FromFloat16ConstantA(0.25)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func sumsOf4FromFloat16ConstantSplatOnePointFive() {
         checkSumsOf4FromFloat16ConstantA(1.5)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func sumsOf4FromFloat16ConstantSplatMinusTwoPointFive() {
         checkSumsOf4FromFloat16ConstantA(-2.5)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func sumsOf4FromFloat16ConstantSplatInfinity() {
         checkSumsOf4FromFloat16ConstantA(.infinity)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func sumsOf4FromFloat16ConstantSplatMinusInfinity() {
         checkSumsOf4FromFloat16ConstantA(-.infinity)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func sumsOf4FromFloat16ConstantSplatNaN() {
         checkSumsOf4FromFloat16ConstantA(.nan)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func sumsOf4FromFloat16ConstantSplatMinusNaN() {
         checkSumsOf4FromFloat16ConstantA(-.nan)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func sumsOf4FromFloat16ConstantSplatPayloadNaN() {
         checkSumsOf4FromFloat16ConstantA(Float16(nan: 1, signaling: false))
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func sumsOf4FromFloat16ConstantSplatSignalingNaN() {
         checkSumsOf4FromFloat16ConstantA(.signalingNaN)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func sumsOf4FromFloat16ConstantSplatMinusSignalingNaN() {
         checkSumsOf4FromFloat16ConstantA(-.signalingNaN)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func sumsOf4FromFloat16ConstantSplatLeastNonzero() {
         checkSumsOf4FromFloat16ConstantA(.leastNonzeroMagnitude)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func sumsOf4FromFloat16ConstantSplatGreatest() {
         checkSumsOf4FromFloat16ConstantA(.greatestFiniteMagnitude)
     }

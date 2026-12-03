@@ -84,5 +84,4 @@ extension SIMD where Lane == Int32 {
         let lanes = Swift.min(UInt64(count), (1 << 31) / UInt64(stride) + 1)
         return Int(truncatingIfNeeded: Swift.min((lanes - 1) * UInt64(stride) + 1, 1 << 31))
     }
-
 }

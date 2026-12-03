@@ -105,9 +105,7 @@ public func highwayVectorResizingF16ToI32ConstantA() -> SIMD<Int32> {
         )
     )
 }
-#endif
 
-#if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
 @available(SwiftStdlib 5.3, *)
 @inline(never)
 public func portHalfVectorResizingF16ToI32(resizing a: SIMD<Float16>) -> SIMD<Int32>.HalfVector {
@@ -137,9 +135,7 @@ public func highwayHalfVectorResizingF16ToI32ConstantA() -> SIMD<Int32>.HalfVect
         )
     )
 }
-#endif
 
-#if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
 @available(SwiftStdlib 5.3, *)
 @inline(never)
 public func portVectorResizingHalfF16ToI32(resizing a: SIMD<Float16>.HalfVector) -> SIMD<Int32> {
@@ -151,9 +147,7 @@ public func portVectorResizingHalfF16ToI32(resizing a: SIMD<Float16>.HalfVector)
 public func highwayVectorResizingHalfF16ToI32(resizing a: SIMD<Float16>.HalfVector) -> SIMD<Int32> {
     SIMD<Int32>(raw: HighwayReference.Nothrow.vectorResizingHalfF16ToI32(a.raw))
 }
-#endif
 
-#if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
 @available(SwiftStdlib 5.3, *)
 @inline(never)
 public func portHalfVectorResizingHalfF16ToI32(
@@ -169,9 +163,7 @@ public func highwayHalfVectorResizingHalfF16ToI32(
 ) -> SIMD<Int32>.HalfVector {
     SIMD<Int32>.HalfVector(raw: HighwayReference.Nothrow.halfVectorResizingHalfF16ToI32(a.raw))
 }
-#endif
 
-#if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
 @available(SwiftStdlib 5.3, *)
 @inline(never)
 public func portVectorResizingQuarterF16ToI32(
@@ -187,9 +179,7 @@ public func highwayVectorResizingQuarterF16ToI32(
 ) -> SIMD<Int32> {
     SIMD<Int32>(raw: HighwayReference.Nothrow.vectorResizingQuarterF16ToI32(a.raw))
 }
-#endif
 
-#if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
 @available(SwiftStdlib 5.3, *)
 @inline(never)
 public func portHalfVectorResizingQuarterF16ToI32(
@@ -1363,9 +1353,7 @@ public func highwayVectorZeroExtendingResizingF16ToI32ConstantA() -> SIMD<Int32>
         )
     )
 }
-#endif
 
-#if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
 @available(SwiftStdlib 5.3, *)
 @inline(never)
 public func portHalfVectorZeroExtendingResizingF16ToI32(

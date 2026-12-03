@@ -309,7 +309,6 @@ extension HighwayReferenceUInt8 {
             initializedCount &+= 4 * laneCount
         }
     }
-
 }
 
 @inline(never)

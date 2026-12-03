@@ -20133,7 +20133,7 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_u8 cvectorization_ops_lo
   __builtin_memcpy(&v, from, size);
   return (cvectorization_ops_raw_vector_u8)(v);
 #elif CVECTORIZATION_OPS_X86 >= 1 && CVECTORIZATION_OPS_X86 <= 3
-  
+
   return cvectorization_ops_selecting_u8(cvectorization_ops_first_lanes_u8(count), cvectorization_ops_load_first_u8(from, count), rawOtherwise);
 #else
   const size_t size = (count < 16 ? count : 16) * sizeof(uint8_t);
@@ -20378,19 +20378,19 @@ CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_store_compressed_u8(cvectori
 #if CVECTORIZATION_OPS_NEON == 2
   const __SVBool_t active = __builtin_sve_svcmpne_n_u8(__builtin_sve_svptrue_pat_b8(31), (cvectorization_ops_sve_u8)rawMask, 0);
   const cvectorization_ops_vector_u8 compacted = (cvectorization_ops_vector_u8)cvectorization_ops_compressed_u8(rawA, rawMask);
-  
+
   __builtin_sve_svst1_u8(__builtin_sve_svptrue_pat_b8(31), to, (cvectorization_ops_sve_u8)compacted);
   return __builtin_sve_svcntp_b8(active, active);
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
   const __SVBool_t active = __builtin_sve_svcmpne_n_u8(__builtin_sve_svptrue_pat_b8(31), (cvectorization_ops_sve_u8)rawMask, 0);
   const cvectorization_ops_vector_u8 compacted = (cvectorization_ops_vector_u8)cvectorization_ops_compressed_u8(rawA, rawMask);
-  
+
   __builtin_sve_svst1_u8(__builtin_sve_svptrue_pat_b8(31), to, (cvectorization_ops_sve_u8)compacted);
   return __builtin_sve_svcntp_b8(active, active);
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
   const __SVBool_t active = __builtin_sve_svcmpne_n_u8(__builtin_sve_svptrue_pat_b8(31), (cvectorization_ops_sve_u8)rawMask, 0);
   const cvectorization_ops_vector_u8 compacted = (cvectorization_ops_vector_u8)cvectorization_ops_compressed_u8(rawA, rawMask);
-  
+
   __builtin_sve_svst1_u8(__builtin_sve_svptrue_pat_b8(31), to, (cvectorization_ops_sve_u8)compacted);
   return __builtin_sve_svcntp_b8(active, active);
 #elif CVECTORIZATION_OPS_NEON
@@ -34204,7 +34204,7 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_u16 cvectorization_ops_l
   __builtin_memcpy(&v, from, size);
   return (cvectorization_ops_raw_vector_u16)(v);
 #elif CVECTORIZATION_OPS_X86 >= 1 && CVECTORIZATION_OPS_X86 <= 3
-  
+
   return cvectorization_ops_selecting_u16(cvectorization_ops_first_lanes_u16(count), cvectorization_ops_load_first_u16(from, count), rawOtherwise);
 #else
   const size_t size = (count < 8 ? count : 8) * sizeof(uint16_t);
@@ -34385,19 +34385,19 @@ CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_store_compressed_u16(cvector
 #if CVECTORIZATION_OPS_NEON == 2
   const __SVBool_t active = __builtin_sve_svcmpne_n_u16(__builtin_sve_svptrue_pat_b16(31), (cvectorization_ops_sve_u16)rawMask, 0);
   const cvectorization_ops_vector_u16 compacted = (cvectorization_ops_vector_u16)cvectorization_ops_compressed_u16(rawA, rawMask);
-  
+
   __builtin_sve_svst1_u16(__builtin_sve_svptrue_pat_b16(31), to, (cvectorization_ops_sve_u16)compacted);
   return __builtin_sve_svcntp_b16(active, active);
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
   const __SVBool_t active = __builtin_sve_svcmpne_n_u16(__builtin_sve_svptrue_pat_b16(31), (cvectorization_ops_sve_u16)rawMask, 0);
   const cvectorization_ops_vector_u16 compacted = (cvectorization_ops_vector_u16)cvectorization_ops_compressed_u16(rawA, rawMask);
-  
+
   __builtin_sve_svst1_u16(__builtin_sve_svptrue_pat_b16(31), to, (cvectorization_ops_sve_u16)compacted);
   return __builtin_sve_svcntp_b16(active, active);
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
   const __SVBool_t active = __builtin_sve_svcmpne_n_u16(__builtin_sve_svptrue_pat_b16(31), (cvectorization_ops_sve_u16)rawMask, 0);
   const cvectorization_ops_vector_u16 compacted = (cvectorization_ops_vector_u16)cvectorization_ops_compressed_u16(rawA, rawMask);
-  
+
   __builtin_sve_svst1_u16(__builtin_sve_svptrue_pat_b16(31), to, (cvectorization_ops_sve_u16)compacted);
   return __builtin_sve_svcntp_b16(active, active);
 #elif CVECTORIZATION_OPS_NEON
@@ -34551,8 +34551,8 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_u16 cvectorization_ops_c
 #elif CVECTORIZATION_OPS_NEON
   typedef uint64_t cvectorization_ops_vector_u64 __attribute__((vector_size(CVECTORIZATION_OPS_VECTOR_BYTES)));
   uint64_t maskBits = bits[0];
-  
-  
+
+
   uint64_t row;
   __builtin_memcpy(&row, cvectorization_ops_neon_compress_table_16x8_u16() + 8 * maskBits, sizeof row);
   const cvectorization_ops_vector_u8 doubled = (cvectorization_ops_vector_u8)(cvectorization_ops_vector_u64){row, row};
@@ -34596,8 +34596,8 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_u16 cvectorization_ops_c
   return (cvectorization_ops_raw_vector_u16)((cvectorization_ops_vector_u16)__builtin_ia32_pblendvb256((cvectorization_ops_x86_i8)allFalseVector, (cvectorization_ops_x86_i8)allTrueVector, (cvectorization_ops_x86_i8)((cvectorization_ops_x86_i16)(cvectorization_ops_x86_i16){(int16_t)total, (int16_t)total, (int16_t)total, (int16_t)total, (int16_t)total, (int16_t)total, (int16_t)total, (int16_t)total, (int16_t)total, (int16_t)total, (int16_t)total, (int16_t)total, (int16_t)total, (int16_t)total, (int16_t)total, (int16_t)total} > positions)));
 #elif CVECTORIZATION_OPS_X86 >= 2 && CVECTORIZATION_OPS_X86 <= 3
   uint64_t maskBits = bits[0];
-  
-  
+
+
   uint64_t row;
   __builtin_memcpy(&row, cvectorization_ops_x86_compress_table_16x8_u16() + 8 * maskBits, sizeof row);
   const cvectorization_ops_x86_i8 rows = (cvectorization_ops_x86_i8)(cvectorization_ops_x86_i64){(long long)row, 0};
@@ -34607,8 +34607,8 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_u16 cvectorization_ops_c
   return (cvectorization_ops_raw_vector_u16)(compressed);
 #elif CVECTORIZATION_OPS_X86 == 1
   uint64_t maskBits = bits[0];
-  
-  
+
+
   uint64_t row;
   __builtin_memcpy(&row, cvectorization_ops_x86_compress_table_16x8_u16() + 8 * maskBits, sizeof row);
   const cvectorization_ops_x86_i8 rows = (cvectorization_ops_x86_i8)(cvectorization_ops_x86_i64){(long long)row, 0};
@@ -34659,8 +34659,8 @@ CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_store_compressed_bits_u16(cv
 #elif CVECTORIZATION_OPS_NEON
   typedef uint64_t cvectorization_ops_vector_u64 __attribute__((vector_size(CVECTORIZATION_OPS_VECTOR_BYTES)));
   uint64_t maskBits = bits[0];
-  
-  
+
+
   uint64_t row;
   __builtin_memcpy(&row, cvectorization_ops_neon_compress_table_16x8_u16() + 8 * maskBits, sizeof row);
   const cvectorization_ops_vector_u8 doubled = (cvectorization_ops_vector_u8)(cvectorization_ops_vector_u64){row, row};
@@ -34708,8 +34708,8 @@ CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_store_compressed_bits_u16(cv
   return __builtin_popcountll(selectedBits);
 #elif CVECTORIZATION_OPS_X86 >= 2 && CVECTORIZATION_OPS_X86 <= 3
   uint64_t maskBits = bits[0];
-  
-  
+
+
   uint64_t row;
   __builtin_memcpy(&row, cvectorization_ops_x86_compress_table_16x8_u16() + 8 * maskBits, sizeof row);
   const cvectorization_ops_x86_i8 rows = (cvectorization_ops_x86_i8)(cvectorization_ops_x86_i64){(long long)row, 0};
@@ -34720,8 +34720,8 @@ CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_store_compressed_bits_u16(cv
   return __builtin_popcountll(maskBits);
 #elif CVECTORIZATION_OPS_X86 == 1
   uint64_t maskBits = bits[0];
-  
-  
+
+
   uint64_t row;
   __builtin_memcpy(&row, cvectorization_ops_x86_compress_table_16x8_u16() + 8 * maskBits, sizeof row);
   const cvectorization_ops_x86_i8 rows = (cvectorization_ops_x86_i8)(cvectorization_ops_x86_i64){(long long)row, 0};
@@ -47207,7 +47207,7 @@ CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_store_compressed_u32(cvector
   __builtin_sve_svst1_u32(__builtin_sve_svptrue_pat_b32(31), to, compacted);
   return count;
 #elif CVECTORIZATION_OPS_NEON
-  
+
   const cvectorization_ops_vector_u32 weights = (cvectorization_ops_vector_u32){17, 18, 20, 24};
   const uint32_t sum = __builtin_reduce_add((cvectorization_ops_vector_u32)mask & weights);
   const uint64_t maskBits = (uint64_t)(sum & 15);
@@ -47264,7 +47264,7 @@ CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_store_compressed_blended_u32
   __builtin_sve_svst1_u32(__builtin_sve_svwhilelt_b32_u32(0, (uint32_t)(count)), to, compacted);
   return count;
 #elif CVECTORIZATION_OPS_NEON
-  
+
   const cvectorization_ops_vector_u32 weights = (cvectorization_ops_vector_u32){17, 18, 20, 24};
   const uint32_t sum = __builtin_reduce_add((cvectorization_ops_vector_u32)mask & weights);
   const uint64_t maskBits = (uint64_t)(sum & 15);
@@ -47323,9 +47323,9 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_u32 cvectorization_ops_c
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
   return cvectorization_ops_compressed_u32(rawA, cvectorization_ops_load_mask_u32(bits));
 #elif CVECTORIZATION_OPS_NEON
-  
+
   uint64_t maskBits = bits[0];
-  
+
   maskBits &= (1ull << 4) - 1;
   const cvectorization_ops_vector_u8 indices = *(const cvectorization_ops_vector_u8*)(cvectorization_ops_neon_compress_table_32x4_u32() + 16 * maskBits);
   return (cvectorization_ops_raw_vector_u32)((cvectorization_ops_vector_u32)__builtin_neon_vqtbl1q_v((cvectorization_ops_neon_i8)a, (cvectorization_ops_neon_i8)indices, 48));
@@ -47333,21 +47333,21 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_u32 cvectorization_ops_c
   return cvectorization_ops_compressed_u32(rawA, cvectorization_ops_load_mask_u32(bits));
 #elif CVECTORIZATION_OPS_X86 == 4
   uint64_t maskBits = bits[0];
-  
-  
+
+
   uint32_t packed;
   __builtin_memcpy(&packed, cvectorization_ops_x86_compress_table_32x8_u32() + 4 * maskBits, sizeof packed);
   return (cvectorization_ops_raw_vector_u32)((cvectorization_ops_vector_u32)__builtin_ia32_permvarsi256((cvectorization_ops_x86_i32)a, (cvectorization_ops_x86_i32)((cvectorization_ops_vector_u32)(cvectorization_ops_vector_u32)cvectorization_ops_repeating_u32(packed) >> (cvectorization_ops_vector_u32){0, 4, 8, 12, 16, 20, 24, 28})));
 #elif CVECTORIZATION_OPS_X86 >= 2 && CVECTORIZATION_OPS_X86 <= 3
   uint64_t maskBits = bits[0];
-  
+
   maskBits &= (1ull << 4) - 1;
   const cvectorization_ops_x86_i8 indices = *(const cvectorization_ops_x86_i8*)(cvectorization_ops_x86_compress_table_32x4_u32() + 16 * maskBits);
   const cvectorization_ops_vector_u32 compressed = (cvectorization_ops_vector_u32)__builtin_ia32_pshufb128((cvectorization_ops_x86_i8)a, (cvectorization_ops_x86_i8)indices);
   return (cvectorization_ops_raw_vector_u32)(compressed);
 #elif CVECTORIZATION_OPS_X86 == 1
   uint64_t maskBits = bits[0];
-  
+
   maskBits &= (1ull << 4) - 1;
   const cvectorization_ops_x86_i8 indices = *(const cvectorization_ops_x86_i8*)(cvectorization_ops_x86_compress_table_32x4_u32() + 16 * maskBits);
   cvectorization_ops_x86_i64 compressedLooked;
@@ -47393,9 +47393,9 @@ CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_store_compressed_bits_u32(cv
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
   return cvectorization_ops_store_compressed_u32(rawA, cvectorization_ops_load_mask_u32(bits), to);
 #elif CVECTORIZATION_OPS_NEON
-  
+
   uint64_t maskBits = bits[0];
-  
+
   maskBits &= (1ull << 4) - 1;
   const cvectorization_ops_vector_u8 indices = *(const cvectorization_ops_vector_u8*)(cvectorization_ops_neon_compress_table_32x4_u32() + 16 * maskBits);
   const cvectorization_ops_vector_u32 compressed = (cvectorization_ops_vector_u32)__builtin_neon_vqtbl1q_v((cvectorization_ops_neon_i8)a, (cvectorization_ops_neon_i8)indices, 48);
@@ -47405,8 +47405,8 @@ CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_store_compressed_bits_u32(cv
   return cvectorization_ops_store_compressed_u32(rawA, cvectorization_ops_load_mask_u32(bits), to);
 #elif CVECTORIZATION_OPS_X86 == 4
   uint64_t maskBits = bits[0];
-  
-  
+
+
   uint32_t packed;
   __builtin_memcpy(&packed, cvectorization_ops_x86_compress_table_32x8_u32() + 4 * maskBits, sizeof packed);
   const cvectorization_ops_vector_u32 compressed = (cvectorization_ops_vector_u32)__builtin_ia32_permvarsi256((cvectorization_ops_x86_i32)a, (cvectorization_ops_x86_i32)((cvectorization_ops_vector_u32)(cvectorization_ops_vector_u32)cvectorization_ops_repeating_u32(packed) >> (cvectorization_ops_vector_u32){0, 4, 8, 12, 16, 20, 24, 28}));
@@ -47414,7 +47414,7 @@ CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_store_compressed_bits_u32(cv
   return __builtin_popcountll(maskBits);
 #elif CVECTORIZATION_OPS_X86 >= 2 && CVECTORIZATION_OPS_X86 <= 3
   uint64_t maskBits = bits[0];
-  
+
   maskBits &= (1ull << 4) - 1;
   const cvectorization_ops_x86_i8 indices = *(const cvectorization_ops_x86_i8*)(cvectorization_ops_x86_compress_table_32x4_u32() + 16 * maskBits);
   const cvectorization_ops_vector_u32 compressed = (cvectorization_ops_vector_u32)__builtin_ia32_pshufb128((cvectorization_ops_x86_i8)a, (cvectorization_ops_x86_i8)indices);
@@ -47422,7 +47422,7 @@ CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_store_compressed_bits_u32(cv
   return __builtin_popcountll(maskBits);
 #elif CVECTORIZATION_OPS_X86 == 1
   uint64_t maskBits = bits[0];
-  
+
   maskBits &= (1ull << 4) - 1;
   const cvectorization_ops_x86_i8 indices = *(const cvectorization_ops_x86_i8*)(cvectorization_ops_x86_compress_table_32x4_u32() + 16 * maskBits);
   cvectorization_ops_x86_i64 compressedLooked;
@@ -60363,7 +60363,7 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_u64 cvectorization_ops_l
 #elif CVECTORIZATION_OPS_X86 == 4
   if (__builtin_constant_p(count) && count < 4) {
     typedef uint64_t half_vector __attribute__((vector_size(16)));
-    
+
   const half_vector lowerOtherwise = __builtin_shufflevector(otherwise, otherwise, 0, 1);
   const half_vector upperOtherwise = __builtin_shufflevector(otherwise, otherwise, 2, 3);
   half_vector lower;
@@ -60799,7 +60799,7 @@ CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_store_compressed_u64(cvector
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
   const __SVBool_t active = __builtin_sve_svcmpne_n_u64(__builtin_sve_svptrue_pat_b64(31), (cvectorization_ops_sve_u64)rawMask, 0);
   const cvectorization_ops_vector_u64 compacted = (cvectorization_ops_vector_u64)cvectorization_ops_compressed_u64(rawA, rawMask);
-  
+
   __builtin_sve_svst1_u64(__builtin_sve_svptrue_pat_b64(31), to, (cvectorization_ops_sve_u64)compacted);
   return __builtin_sve_svcntp_b64(active, active);
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
@@ -60809,7 +60809,7 @@ CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_store_compressed_u64(cvector
   __builtin_sve_svst1_u64(__builtin_sve_svptrue_pat_b64(31), to, compacted);
   return count;
 #elif CVECTORIZATION_OPS_NEON
-  
+
   const cvectorization_ops_vector_u64 weights = (cvectorization_ops_vector_u64){5, 6};
   const uint64_t sum = __builtin_reduce_add((cvectorization_ops_vector_u64)mask & weights);
   const uint64_t maskBits = (uint64_t)(sum & 3);
@@ -60866,7 +60866,7 @@ CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_store_compressed_blended_u64
   __builtin_sve_svst1_u64(__builtin_sve_svwhilelt_b64_u32(0, (uint32_t)(count)), to, compacted);
   return count;
 #elif CVECTORIZATION_OPS_NEON
-  
+
   const cvectorization_ops_vector_u64 weights = (cvectorization_ops_vector_u64){5, 6};
   const uint64_t sum = __builtin_reduce_add((cvectorization_ops_vector_u64)mask & weights);
   const uint64_t maskBits = (uint64_t)(sum & 3);
@@ -60919,9 +60919,9 @@ CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_store_compressed_blended_u64
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_u64 cvectorization_ops_compressed_bits_u64(cvectorization_ops_raw_vector_u64 rawA, const uint8_t* bits) {
   const cvectorization_ops_vector_u64 a = (cvectorization_ops_vector_u64)rawA;
 #if CVECTORIZATION_OPS_NEON == 2
-  
+
   uint64_t maskBits = bits[0];
-  
+
   maskBits &= (1ull << 2) - 1;
   const cvectorization_ops_vector_u8 indices = *(const cvectorization_ops_vector_u8*)(cvectorization_ops_neon_compress_table_64x2_u64() + 16 * maskBits);
   return (cvectorization_ops_raw_vector_u64)((cvectorization_ops_vector_u64)__builtin_neon_vqtbl1q_v((cvectorization_ops_neon_i8)a, (cvectorization_ops_neon_i8)indices, 48));
@@ -60930,9 +60930,9 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_u64 cvectorization_ops_c
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
   return cvectorization_ops_compressed_u64(rawA, cvectorization_ops_load_mask_u64(bits));
 #elif CVECTORIZATION_OPS_NEON
-  
+
   uint64_t maskBits = bits[0];
-  
+
   maskBits &= (1ull << 2) - 1;
   const cvectorization_ops_vector_u8 indices = *(const cvectorization_ops_vector_u8*)(cvectorization_ops_neon_compress_table_64x2_u64() + 16 * maskBits);
   return (cvectorization_ops_raw_vector_u64)((cvectorization_ops_vector_u64)__builtin_neon_vqtbl1q_v((cvectorization_ops_neon_i8)a, (cvectorization_ops_neon_i8)indices, 48));
@@ -60940,21 +60940,21 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_u64 cvectorization_ops_c
   return cvectorization_ops_compressed_u64(rawA, cvectorization_ops_load_mask_u64(bits));
 #elif CVECTORIZATION_OPS_X86 == 4
   uint64_t maskBits = bits[0];
-  
+
   maskBits &= (1ull << 4) - 1;
   cvectorization_ops_x86_i32 indices;
   __builtin_memcpy(&indices, cvectorization_ops_x86_compress_table_64x4_u64() + 32 * maskBits, sizeof indices);
   return (cvectorization_ops_raw_vector_u64)((cvectorization_ops_vector_u64)__builtin_ia32_permvarsi256((cvectorization_ops_x86_i32)a, (cvectorization_ops_x86_i32)indices));
 #elif CVECTORIZATION_OPS_X86 >= 2 && CVECTORIZATION_OPS_X86 <= 3
   uint64_t maskBits = bits[0];
-  
+
   maskBits &= (1ull << 2) - 1;
   const cvectorization_ops_x86_i8 indices = *(const cvectorization_ops_x86_i8*)(cvectorization_ops_x86_compress_table_64x2_u64() + 16 * maskBits);
   const cvectorization_ops_vector_u64 compressed = (cvectorization_ops_vector_u64)__builtin_ia32_pshufb128((cvectorization_ops_x86_i8)a, (cvectorization_ops_x86_i8)indices);
   return (cvectorization_ops_raw_vector_u64)(compressed);
 #elif CVECTORIZATION_OPS_X86 == 1
   uint64_t maskBits = bits[0];
-  
+
   maskBits &= (1ull << 2) - 1;
   const cvectorization_ops_vector_u64 swapped = __builtin_shufflevector(a, a, 1, 0);
   const cvectorization_ops_vector_u64 compressed = maskBits == 2 ? swapped : a;
@@ -60988,9 +60988,9 @@ CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_store_compressed_bits_u64(cv
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
   return cvectorization_ops_store_compressed_u64(rawA, cvectorization_ops_load_mask_u64(bits), to);
 #elif CVECTORIZATION_OPS_NEON
-  
+
   uint64_t maskBits = bits[0];
-  
+
   maskBits &= (1ull << 2) - 1;
   const cvectorization_ops_vector_u8 indices = *(const cvectorization_ops_vector_u8*)(cvectorization_ops_neon_compress_table_64x2_u64() + 16 * maskBits);
   const cvectorization_ops_vector_u64 compressed = (cvectorization_ops_vector_u64)__builtin_neon_vqtbl1q_v((cvectorization_ops_neon_i8)a, (cvectorization_ops_neon_i8)indices, 48);
@@ -61000,7 +61000,7 @@ CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_store_compressed_bits_u64(cv
   return cvectorization_ops_store_compressed_u64(rawA, cvectorization_ops_load_mask_u64(bits), to);
 #elif CVECTORIZATION_OPS_X86 == 4
   uint64_t maskBits = bits[0];
-  
+
   maskBits &= (1ull << 4) - 1;
   cvectorization_ops_x86_i32 indices;
   __builtin_memcpy(&indices, cvectorization_ops_x86_compress_table_64x4_u64() + 32 * maskBits, sizeof indices);
@@ -61009,7 +61009,7 @@ CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_store_compressed_bits_u64(cv
   return __builtin_popcountll(maskBits);
 #elif CVECTORIZATION_OPS_X86 >= 2 && CVECTORIZATION_OPS_X86 <= 3
   uint64_t maskBits = bits[0];
-  
+
   maskBits &= (1ull << 2) - 1;
   const cvectorization_ops_x86_i8 indices = *(const cvectorization_ops_x86_i8*)(cvectorization_ops_x86_compress_table_64x2_u64() + 16 * maskBits);
   const cvectorization_ops_vector_u64 compressed = (cvectorization_ops_vector_u64)__builtin_ia32_pshufb128((cvectorization_ops_x86_i8)a, (cvectorization_ops_x86_i8)indices);
@@ -61017,7 +61017,7 @@ CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_store_compressed_bits_u64(cv
   return __builtin_popcountll(maskBits);
 #elif CVECTORIZATION_OPS_X86 == 1
   uint64_t maskBits = bits[0];
-  
+
   maskBits &= (1ull << 2) - 1;
   const cvectorization_ops_vector_u64 swapped = __builtin_shufflevector(a, a, 1, 0);
   const cvectorization_ops_vector_u64 compressed = maskBits == 2 ? swapped : a;
@@ -78249,7 +78249,7 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_i8 cvectorization_ops_lo
   __builtin_memcpy(&v, from, size);
   return (cvectorization_ops_raw_vector_i8)(v);
 #elif CVECTORIZATION_OPS_X86 >= 1 && CVECTORIZATION_OPS_X86 <= 3
-  
+
   return cvectorization_ops_selecting_i8(cvectorization_ops_first_lanes_i8(count), cvectorization_ops_load_first_i8(from, count), rawOtherwise);
 #else
   const size_t size = (count < 16 ? count : 16) * sizeof(int8_t);
@@ -78494,19 +78494,19 @@ CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_store_compressed_i8(cvectori
 #if CVECTORIZATION_OPS_NEON == 2
   const __SVBool_t active = __builtin_sve_svcmpne_n_u8(__builtin_sve_svptrue_pat_b8(31), (cvectorization_ops_sve_u8)rawMask, 0);
   const cvectorization_ops_vector_i8 compacted = (cvectorization_ops_vector_i8)cvectorization_ops_compressed_i8(rawA, rawMask);
-  
+
   __builtin_sve_svst1_s8(__builtin_sve_svptrue_pat_b8(31), to, (cvectorization_ops_sve_i8)compacted);
   return __builtin_sve_svcntp_b8(active, active);
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
   const __SVBool_t active = __builtin_sve_svcmpne_n_u8(__builtin_sve_svptrue_pat_b8(31), (cvectorization_ops_sve_u8)rawMask, 0);
   const cvectorization_ops_vector_i8 compacted = (cvectorization_ops_vector_i8)cvectorization_ops_compressed_i8(rawA, rawMask);
-  
+
   __builtin_sve_svst1_s8(__builtin_sve_svptrue_pat_b8(31), to, (cvectorization_ops_sve_i8)compacted);
   return __builtin_sve_svcntp_b8(active, active);
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
   const __SVBool_t active = __builtin_sve_svcmpne_n_u8(__builtin_sve_svptrue_pat_b8(31), (cvectorization_ops_sve_u8)rawMask, 0);
   const cvectorization_ops_vector_i8 compacted = (cvectorization_ops_vector_i8)cvectorization_ops_compressed_i8(rawA, rawMask);
-  
+
   __builtin_sve_svst1_s8(__builtin_sve_svptrue_pat_b8(31), to, (cvectorization_ops_sve_i8)compacted);
   return __builtin_sve_svcntp_b8(active, active);
 #elif CVECTORIZATION_OPS_NEON
@@ -92592,7 +92592,7 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_i16 cvectorization_ops_l
   __builtin_memcpy(&v, from, size);
   return (cvectorization_ops_raw_vector_i16)(v);
 #elif CVECTORIZATION_OPS_X86 >= 1 && CVECTORIZATION_OPS_X86 <= 3
-  
+
   return cvectorization_ops_selecting_i16(cvectorization_ops_first_lanes_i16(count), cvectorization_ops_load_first_i16(from, count), rawOtherwise);
 #else
   const size_t size = (count < 8 ? count : 8) * sizeof(int16_t);
@@ -92773,19 +92773,19 @@ CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_store_compressed_i16(cvector
 #if CVECTORIZATION_OPS_NEON == 2
   const __SVBool_t active = __builtin_sve_svcmpne_n_u16(__builtin_sve_svptrue_pat_b16(31), (cvectorization_ops_sve_u16)rawMask, 0);
   const cvectorization_ops_vector_i16 compacted = (cvectorization_ops_vector_i16)cvectorization_ops_compressed_i16(rawA, rawMask);
-  
+
   __builtin_sve_svst1_s16(__builtin_sve_svptrue_pat_b16(31), to, (cvectorization_ops_sve_i16)compacted);
   return __builtin_sve_svcntp_b16(active, active);
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
   const __SVBool_t active = __builtin_sve_svcmpne_n_u16(__builtin_sve_svptrue_pat_b16(31), (cvectorization_ops_sve_u16)rawMask, 0);
   const cvectorization_ops_vector_i16 compacted = (cvectorization_ops_vector_i16)cvectorization_ops_compressed_i16(rawA, rawMask);
-  
+
   __builtin_sve_svst1_s16(__builtin_sve_svptrue_pat_b16(31), to, (cvectorization_ops_sve_i16)compacted);
   return __builtin_sve_svcntp_b16(active, active);
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
   const __SVBool_t active = __builtin_sve_svcmpne_n_u16(__builtin_sve_svptrue_pat_b16(31), (cvectorization_ops_sve_u16)rawMask, 0);
   const cvectorization_ops_vector_i16 compacted = (cvectorization_ops_vector_i16)cvectorization_ops_compressed_i16(rawA, rawMask);
-  
+
   __builtin_sve_svst1_s16(__builtin_sve_svptrue_pat_b16(31), to, (cvectorization_ops_sve_i16)compacted);
   return __builtin_sve_svcntp_b16(active, active);
 #elif CVECTORIZATION_OPS_NEON
@@ -92939,8 +92939,8 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_i16 cvectorization_ops_c
 #elif CVECTORIZATION_OPS_NEON
   typedef uint64_t cvectorization_ops_vector_u64 __attribute__((vector_size(CVECTORIZATION_OPS_VECTOR_BYTES)));
   uint64_t maskBits = bits[0];
-  
-  
+
+
   uint64_t row;
   __builtin_memcpy(&row, cvectorization_ops_neon_compress_table_16x8_i16() + 8 * maskBits, sizeof row);
   const cvectorization_ops_vector_u8 doubled = (cvectorization_ops_vector_u8)(cvectorization_ops_vector_u64){row, row};
@@ -92984,8 +92984,8 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_i16 cvectorization_ops_c
   return (cvectorization_ops_raw_vector_i16)((cvectorization_ops_vector_i16)__builtin_ia32_pblendvb256((cvectorization_ops_x86_i8)allFalseVector, (cvectorization_ops_x86_i8)allTrueVector, (cvectorization_ops_x86_i8)((cvectorization_ops_x86_i16)(cvectorization_ops_x86_i16){(int16_t)total, (int16_t)total, (int16_t)total, (int16_t)total, (int16_t)total, (int16_t)total, (int16_t)total, (int16_t)total, (int16_t)total, (int16_t)total, (int16_t)total, (int16_t)total, (int16_t)total, (int16_t)total, (int16_t)total, (int16_t)total} > positions)));
 #elif CVECTORIZATION_OPS_X86 >= 2 && CVECTORIZATION_OPS_X86 <= 3
   uint64_t maskBits = bits[0];
-  
-  
+
+
   uint64_t row;
   __builtin_memcpy(&row, cvectorization_ops_x86_compress_table_16x8_i16() + 8 * maskBits, sizeof row);
   const cvectorization_ops_x86_i8 rows = (cvectorization_ops_x86_i8)(cvectorization_ops_x86_i64){(long long)row, 0};
@@ -92995,8 +92995,8 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_i16 cvectorization_ops_c
   return (cvectorization_ops_raw_vector_i16)(compressed);
 #elif CVECTORIZATION_OPS_X86 == 1
   uint64_t maskBits = bits[0];
-  
-  
+
+
   uint64_t row;
   __builtin_memcpy(&row, cvectorization_ops_x86_compress_table_16x8_i16() + 8 * maskBits, sizeof row);
   const cvectorization_ops_x86_i8 rows = (cvectorization_ops_x86_i8)(cvectorization_ops_x86_i64){(long long)row, 0};
@@ -93047,8 +93047,8 @@ CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_store_compressed_bits_i16(cv
 #elif CVECTORIZATION_OPS_NEON
   typedef uint64_t cvectorization_ops_vector_u64 __attribute__((vector_size(CVECTORIZATION_OPS_VECTOR_BYTES)));
   uint64_t maskBits = bits[0];
-  
-  
+
+
   uint64_t row;
   __builtin_memcpy(&row, cvectorization_ops_neon_compress_table_16x8_i16() + 8 * maskBits, sizeof row);
   const cvectorization_ops_vector_u8 doubled = (cvectorization_ops_vector_u8)(cvectorization_ops_vector_u64){row, row};
@@ -93096,8 +93096,8 @@ CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_store_compressed_bits_i16(cv
   return __builtin_popcountll(selectedBits);
 #elif CVECTORIZATION_OPS_X86 >= 2 && CVECTORIZATION_OPS_X86 <= 3
   uint64_t maskBits = bits[0];
-  
-  
+
+
   uint64_t row;
   __builtin_memcpy(&row, cvectorization_ops_x86_compress_table_16x8_i16() + 8 * maskBits, sizeof row);
   const cvectorization_ops_x86_i8 rows = (cvectorization_ops_x86_i8)(cvectorization_ops_x86_i64){(long long)row, 0};
@@ -93108,8 +93108,8 @@ CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_store_compressed_bits_i16(cv
   return __builtin_popcountll(maskBits);
 #elif CVECTORIZATION_OPS_X86 == 1
   uint64_t maskBits = bits[0];
-  
-  
+
+
   uint64_t row;
   __builtin_memcpy(&row, cvectorization_ops_x86_compress_table_16x8_i16() + 8 * maskBits, sizeof row);
   const cvectorization_ops_x86_i8 rows = (cvectorization_ops_x86_i8)(cvectorization_ops_x86_i64){(long long)row, 0};
@@ -95879,10 +95879,10 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_i32 cvectorization_ops_s
 #elif CVECTORIZATION_OPS_NEON
   return (cvectorization_ops_raw_vector_i32)((cvectorization_ops_vector_i32)__builtin_neon_vshlq_v((cvectorization_ops_neon_i8)a, (cvectorization_ops_neon_i8)(-(cvectorization_ops_vector_u32)b), 34));
 #elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
-  
+
   return (cvectorization_ops_raw_vector_i32)((cvectorization_ops_vector_i32)__builtin_ia32_psrav16si((cvectorization_ops_x86_i32)a, (cvectorization_ops_x86_i32)b));
 #elif CVECTORIZATION_OPS_X86 == 4
-  
+
   return (cvectorization_ops_raw_vector_i32)((cvectorization_ops_vector_i32)__builtin_ia32_psrav8si((cvectorization_ops_x86_i32)a, (cvectorization_ops_x86_i32)b));
 #elif CVECTORIZATION_OPS_X86 >= 1 && CVECTORIZATION_OPS_X86 <= 3
   typedef uint32_t dwords_vector __attribute__((vector_size(16)));
@@ -105946,7 +105946,7 @@ CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_store_compressed_i32(cvector
   __builtin_sve_svst1_s32(__builtin_sve_svptrue_pat_b32(31), to, compacted);
   return count;
 #elif CVECTORIZATION_OPS_NEON
-  
+
   const cvectorization_ops_vector_u32 weights = (cvectorization_ops_vector_u32){17, 18, 20, 24};
   const uint32_t sum = __builtin_reduce_add((cvectorization_ops_vector_u32)mask & weights);
   const uint64_t maskBits = (uint64_t)(sum & 15);
@@ -106003,7 +106003,7 @@ CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_store_compressed_blended_i32
   __builtin_sve_svst1_s32(__builtin_sve_svwhilelt_b32_u32(0, (uint32_t)(count)), to, compacted);
   return count;
 #elif CVECTORIZATION_OPS_NEON
-  
+
   const cvectorization_ops_vector_u32 weights = (cvectorization_ops_vector_u32){17, 18, 20, 24};
   const uint32_t sum = __builtin_reduce_add((cvectorization_ops_vector_u32)mask & weights);
   const uint64_t maskBits = (uint64_t)(sum & 15);
@@ -106062,9 +106062,9 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_i32 cvectorization_ops_c
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
   return cvectorization_ops_compressed_i32(rawA, cvectorization_ops_load_mask_i32(bits));
 #elif CVECTORIZATION_OPS_NEON
-  
+
   uint64_t maskBits = bits[0];
-  
+
   maskBits &= (1ull << 4) - 1;
   const cvectorization_ops_vector_u8 indices = *(const cvectorization_ops_vector_u8*)(cvectorization_ops_neon_compress_table_32x4_i32() + 16 * maskBits);
   return (cvectorization_ops_raw_vector_i32)((cvectorization_ops_vector_i32)__builtin_neon_vqtbl1q_v((cvectorization_ops_neon_i8)a, (cvectorization_ops_neon_i8)indices, 48));
@@ -106072,21 +106072,21 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_i32 cvectorization_ops_c
   return cvectorization_ops_compressed_i32(rawA, cvectorization_ops_load_mask_i32(bits));
 #elif CVECTORIZATION_OPS_X86 == 4
   uint64_t maskBits = bits[0];
-  
-  
+
+
   uint32_t packed;
   __builtin_memcpy(&packed, cvectorization_ops_x86_compress_table_32x8_i32() + 4 * maskBits, sizeof packed);
   return (cvectorization_ops_raw_vector_i32)((cvectorization_ops_vector_i32)__builtin_ia32_permvarsi256((cvectorization_ops_x86_i32)a, (cvectorization_ops_x86_i32)((cvectorization_ops_vector_u32)(cvectorization_ops_vector_u32)cvectorization_ops_repeating_u32(packed) >> (cvectorization_ops_vector_u32){0, 4, 8, 12, 16, 20, 24, 28})));
 #elif CVECTORIZATION_OPS_X86 >= 2 && CVECTORIZATION_OPS_X86 <= 3
   uint64_t maskBits = bits[0];
-  
+
   maskBits &= (1ull << 4) - 1;
   const cvectorization_ops_x86_i8 indices = *(const cvectorization_ops_x86_i8*)(cvectorization_ops_x86_compress_table_32x4_i32() + 16 * maskBits);
   const cvectorization_ops_vector_i32 compressed = (cvectorization_ops_vector_i32)__builtin_ia32_pshufb128((cvectorization_ops_x86_i8)a, (cvectorization_ops_x86_i8)indices);
   return (cvectorization_ops_raw_vector_i32)(compressed);
 #elif CVECTORIZATION_OPS_X86 == 1
   uint64_t maskBits = bits[0];
-  
+
   maskBits &= (1ull << 4) - 1;
   const cvectorization_ops_x86_i8 indices = *(const cvectorization_ops_x86_i8*)(cvectorization_ops_x86_compress_table_32x4_i32() + 16 * maskBits);
   cvectorization_ops_x86_i64 compressedLooked;
@@ -106132,9 +106132,9 @@ CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_store_compressed_bits_i32(cv
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
   return cvectorization_ops_store_compressed_i32(rawA, cvectorization_ops_load_mask_i32(bits), to);
 #elif CVECTORIZATION_OPS_NEON
-  
+
   uint64_t maskBits = bits[0];
-  
+
   maskBits &= (1ull << 4) - 1;
   const cvectorization_ops_vector_u8 indices = *(const cvectorization_ops_vector_u8*)(cvectorization_ops_neon_compress_table_32x4_i32() + 16 * maskBits);
   const cvectorization_ops_vector_i32 compressed = (cvectorization_ops_vector_i32)__builtin_neon_vqtbl1q_v((cvectorization_ops_neon_i8)a, (cvectorization_ops_neon_i8)indices, 48);
@@ -106144,8 +106144,8 @@ CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_store_compressed_bits_i32(cv
   return cvectorization_ops_store_compressed_i32(rawA, cvectorization_ops_load_mask_i32(bits), to);
 #elif CVECTORIZATION_OPS_X86 == 4
   uint64_t maskBits = bits[0];
-  
-  
+
+
   uint32_t packed;
   __builtin_memcpy(&packed, cvectorization_ops_x86_compress_table_32x8_i32() + 4 * maskBits, sizeof packed);
   const cvectorization_ops_vector_i32 compressed = (cvectorization_ops_vector_i32)__builtin_ia32_permvarsi256((cvectorization_ops_x86_i32)a, (cvectorization_ops_x86_i32)((cvectorization_ops_vector_u32)(cvectorization_ops_vector_u32)cvectorization_ops_repeating_u32(packed) >> (cvectorization_ops_vector_u32){0, 4, 8, 12, 16, 20, 24, 28}));
@@ -106153,7 +106153,7 @@ CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_store_compressed_bits_i32(cv
   return __builtin_popcountll(maskBits);
 #elif CVECTORIZATION_OPS_X86 >= 2 && CVECTORIZATION_OPS_X86 <= 3
   uint64_t maskBits = bits[0];
-  
+
   maskBits &= (1ull << 4) - 1;
   const cvectorization_ops_x86_i8 indices = *(const cvectorization_ops_x86_i8*)(cvectorization_ops_x86_compress_table_32x4_i32() + 16 * maskBits);
   const cvectorization_ops_vector_i32 compressed = (cvectorization_ops_vector_i32)__builtin_ia32_pshufb128((cvectorization_ops_x86_i8)a, (cvectorization_ops_x86_i8)indices);
@@ -106161,7 +106161,7 @@ CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_store_compressed_bits_i32(cv
   return __builtin_popcountll(maskBits);
 #elif CVECTORIZATION_OPS_X86 == 1
   uint64_t maskBits = bits[0];
-  
+
   maskBits &= (1ull << 4) - 1;
   const cvectorization_ops_x86_i8 indices = *(const cvectorization_ops_x86_i8*)(cvectorization_ops_x86_compress_table_32x4_i32() + 16 * maskBits);
   cvectorization_ops_x86_i64 compressedLooked;
@@ -109283,7 +109283,7 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_i64 cvectorization_ops_s
 #elif CVECTORIZATION_OPS_NEON
   return (cvectorization_ops_raw_vector_i64)((cvectorization_ops_vector_i64)__builtin_neon_vshlq_v((cvectorization_ops_neon_i8)a, (cvectorization_ops_neon_i8)(-(cvectorization_ops_vector_u64)b), 35));
 #elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
-  
+
   return (cvectorization_ops_raw_vector_i64)((cvectorization_ops_vector_i64)__builtin_ia32_psrav8di((cvectorization_ops_x86_i64)a, (cvectorization_ops_x86_i64)b));
 #elif CVECTORIZATION_OPS_X86 == 4
   const cvectorization_ops_vector_i64 sign = (cvectorization_ops_vector_i64)cvectorization_ops_broadcasting_sign_bit_i64((cvectorization_ops_raw_vector_i64)a);
@@ -118549,7 +118549,7 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_i64 cvectorization_ops_l
 #elif CVECTORIZATION_OPS_X86 == 4
   if (__builtin_constant_p(count) && count < 4) {
     typedef int64_t half_vector __attribute__((vector_size(16)));
-    
+
   const half_vector lowerOtherwise = __builtin_shufflevector(otherwise, otherwise, 0, 1);
   const half_vector upperOtherwise = __builtin_shufflevector(otherwise, otherwise, 2, 3);
   half_vector lower;
@@ -118985,7 +118985,7 @@ CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_store_compressed_i64(cvector
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
   const __SVBool_t active = __builtin_sve_svcmpne_n_u64(__builtin_sve_svptrue_pat_b64(31), (cvectorization_ops_sve_u64)rawMask, 0);
   const cvectorization_ops_vector_i64 compacted = (cvectorization_ops_vector_i64)cvectorization_ops_compressed_i64(rawA, rawMask);
-  
+
   __builtin_sve_svst1_s64(__builtin_sve_svptrue_pat_b64(31), to, (cvectorization_ops_sve_i64)compacted);
   return __builtin_sve_svcntp_b64(active, active);
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
@@ -118995,7 +118995,7 @@ CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_store_compressed_i64(cvector
   __builtin_sve_svst1_s64(__builtin_sve_svptrue_pat_b64(31), to, compacted);
   return count;
 #elif CVECTORIZATION_OPS_NEON
-  
+
   const cvectorization_ops_vector_u64 weights = (cvectorization_ops_vector_u64){5, 6};
   const uint64_t sum = __builtin_reduce_add((cvectorization_ops_vector_u64)mask & weights);
   const uint64_t maskBits = (uint64_t)(sum & 3);
@@ -119052,7 +119052,7 @@ CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_store_compressed_blended_i64
   __builtin_sve_svst1_s64(__builtin_sve_svwhilelt_b64_u32(0, (uint32_t)(count)), to, compacted);
   return count;
 #elif CVECTORIZATION_OPS_NEON
-  
+
   const cvectorization_ops_vector_u64 weights = (cvectorization_ops_vector_u64){5, 6};
   const uint64_t sum = __builtin_reduce_add((cvectorization_ops_vector_u64)mask & weights);
   const uint64_t maskBits = (uint64_t)(sum & 3);
@@ -119105,9 +119105,9 @@ CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_store_compressed_blended_i64
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_i64 cvectorization_ops_compressed_bits_i64(cvectorization_ops_raw_vector_i64 rawA, const uint8_t* bits) {
   const cvectorization_ops_vector_i64 a = (cvectorization_ops_vector_i64)rawA;
 #if CVECTORIZATION_OPS_NEON == 2
-  
+
   uint64_t maskBits = bits[0];
-  
+
   maskBits &= (1ull << 2) - 1;
   const cvectorization_ops_vector_u8 indices = *(const cvectorization_ops_vector_u8*)(cvectorization_ops_neon_compress_table_64x2_i64() + 16 * maskBits);
   return (cvectorization_ops_raw_vector_i64)((cvectorization_ops_vector_i64)__builtin_neon_vqtbl1q_v((cvectorization_ops_neon_i8)a, (cvectorization_ops_neon_i8)indices, 48));
@@ -119116,9 +119116,9 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_i64 cvectorization_ops_c
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
   return cvectorization_ops_compressed_i64(rawA, cvectorization_ops_load_mask_i64(bits));
 #elif CVECTORIZATION_OPS_NEON
-  
+
   uint64_t maskBits = bits[0];
-  
+
   maskBits &= (1ull << 2) - 1;
   const cvectorization_ops_vector_u8 indices = *(const cvectorization_ops_vector_u8*)(cvectorization_ops_neon_compress_table_64x2_i64() + 16 * maskBits);
   return (cvectorization_ops_raw_vector_i64)((cvectorization_ops_vector_i64)__builtin_neon_vqtbl1q_v((cvectorization_ops_neon_i8)a, (cvectorization_ops_neon_i8)indices, 48));
@@ -119126,21 +119126,21 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_i64 cvectorization_ops_c
   return cvectorization_ops_compressed_i64(rawA, cvectorization_ops_load_mask_i64(bits));
 #elif CVECTORIZATION_OPS_X86 == 4
   uint64_t maskBits = bits[0];
-  
+
   maskBits &= (1ull << 4) - 1;
   cvectorization_ops_x86_i32 indices;
   __builtin_memcpy(&indices, cvectorization_ops_x86_compress_table_64x4_i64() + 32 * maskBits, sizeof indices);
   return (cvectorization_ops_raw_vector_i64)((cvectorization_ops_vector_i64)__builtin_ia32_permvarsi256((cvectorization_ops_x86_i32)a, (cvectorization_ops_x86_i32)indices));
 #elif CVECTORIZATION_OPS_X86 >= 2 && CVECTORIZATION_OPS_X86 <= 3
   uint64_t maskBits = bits[0];
-  
+
   maskBits &= (1ull << 2) - 1;
   const cvectorization_ops_x86_i8 indices = *(const cvectorization_ops_x86_i8*)(cvectorization_ops_x86_compress_table_64x2_i64() + 16 * maskBits);
   const cvectorization_ops_vector_i64 compressed = (cvectorization_ops_vector_i64)__builtin_ia32_pshufb128((cvectorization_ops_x86_i8)a, (cvectorization_ops_x86_i8)indices);
   return (cvectorization_ops_raw_vector_i64)(compressed);
 #elif CVECTORIZATION_OPS_X86 == 1
   uint64_t maskBits = bits[0];
-  
+
   maskBits &= (1ull << 2) - 1;
   const cvectorization_ops_vector_i64 swapped = __builtin_shufflevector(a, a, 1, 0);
   const cvectorization_ops_vector_i64 compressed = maskBits == 2 ? swapped : a;
@@ -119174,9 +119174,9 @@ CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_store_compressed_bits_i64(cv
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
   return cvectorization_ops_store_compressed_i64(rawA, cvectorization_ops_load_mask_i64(bits), to);
 #elif CVECTORIZATION_OPS_NEON
-  
+
   uint64_t maskBits = bits[0];
-  
+
   maskBits &= (1ull << 2) - 1;
   const cvectorization_ops_vector_u8 indices = *(const cvectorization_ops_vector_u8*)(cvectorization_ops_neon_compress_table_64x2_i64() + 16 * maskBits);
   const cvectorization_ops_vector_i64 compressed = (cvectorization_ops_vector_i64)__builtin_neon_vqtbl1q_v((cvectorization_ops_neon_i8)a, (cvectorization_ops_neon_i8)indices, 48);
@@ -119186,7 +119186,7 @@ CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_store_compressed_bits_i64(cv
   return cvectorization_ops_store_compressed_i64(rawA, cvectorization_ops_load_mask_i64(bits), to);
 #elif CVECTORIZATION_OPS_X86 == 4
   uint64_t maskBits = bits[0];
-  
+
   maskBits &= (1ull << 4) - 1;
   cvectorization_ops_x86_i32 indices;
   __builtin_memcpy(&indices, cvectorization_ops_x86_compress_table_64x4_i64() + 32 * maskBits, sizeof indices);
@@ -119195,7 +119195,7 @@ CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_store_compressed_bits_i64(cv
   return __builtin_popcountll(maskBits);
 #elif CVECTORIZATION_OPS_X86 >= 2 && CVECTORIZATION_OPS_X86 <= 3
   uint64_t maskBits = bits[0];
-  
+
   maskBits &= (1ull << 2) - 1;
   const cvectorization_ops_x86_i8 indices = *(const cvectorization_ops_x86_i8*)(cvectorization_ops_x86_compress_table_64x2_i64() + 16 * maskBits);
   const cvectorization_ops_vector_i64 compressed = (cvectorization_ops_vector_i64)__builtin_ia32_pshufb128((cvectorization_ops_x86_i8)a, (cvectorization_ops_x86_i8)indices);
@@ -119203,7 +119203,7 @@ CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_store_compressed_bits_i64(cv
   return __builtin_popcountll(maskBits);
 #elif CVECTORIZATION_OPS_X86 == 1
   uint64_t maskBits = bits[0];
-  
+
   maskBits &= (1ull << 2) - 1;
   const cvectorization_ops_vector_i64 swapped = __builtin_shufflevector(a, a, 1, 0);
   const cvectorization_ops_vector_i64 compressed = maskBits == 2 ? swapped : a;
@@ -131814,7 +131814,7 @@ CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_store_compressed_f32(cvector
   __builtin_sve_svst1_f32(__builtin_sve_svptrue_pat_b32(31), to, compacted);
   return count;
 #elif CVECTORIZATION_OPS_NEON
-  
+
   const cvectorization_ops_vector_u32 weights = (cvectorization_ops_vector_u32){17, 18, 20, 24};
   const uint32_t sum = __builtin_reduce_add((cvectorization_ops_vector_u32)mask & weights);
   const uint64_t maskBits = (uint64_t)(sum & 15);
@@ -131871,7 +131871,7 @@ CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_store_compressed_blended_f32
   __builtin_sve_svst1_f32(__builtin_sve_svwhilelt_b32_u32(0, (uint32_t)(count)), to, compacted);
   return count;
 #elif CVECTORIZATION_OPS_NEON
-  
+
   const cvectorization_ops_vector_u32 weights = (cvectorization_ops_vector_u32){17, 18, 20, 24};
   const uint32_t sum = __builtin_reduce_add((cvectorization_ops_vector_u32)mask & weights);
   const uint64_t maskBits = (uint64_t)(sum & 15);
@@ -131930,9 +131930,9 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_f32 cvectorization_ops_c
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
   return (cvectorization_ops_raw_vector_f32)cvectorization_ops_compressed_u32((cvectorization_ops_raw_vector_u32)rawA, cvectorization_ops_load_mask_u32(bits));
 #elif CVECTORIZATION_OPS_NEON
-  
+
   uint64_t maskBits = bits[0];
-  
+
   maskBits &= (1ull << 4) - 1;
   const cvectorization_ops_vector_u8 indices = *(const cvectorization_ops_vector_u8*)(cvectorization_ops_neon_compress_table_32x4_f32() + 16 * maskBits);
   return (cvectorization_ops_raw_vector_f32)((cvectorization_ops_vector_f32)__builtin_neon_vqtbl1q_v((cvectorization_ops_neon_i8)a, (cvectorization_ops_neon_i8)indices, 48));
@@ -131940,21 +131940,21 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_f32 cvectorization_ops_c
   return cvectorization_ops_compressed_f32(rawA, cvectorization_ops_load_mask_f32(bits));
 #elif CVECTORIZATION_OPS_X86 == 4
   uint64_t maskBits = bits[0];
-  
-  
+
+
   uint32_t packed;
   __builtin_memcpy(&packed, cvectorization_ops_x86_compress_table_32x8_f32() + 4 * maskBits, sizeof packed);
   return (cvectorization_ops_raw_vector_f32)((cvectorization_ops_vector_f32)__builtin_ia32_permvarsi256((cvectorization_ops_x86_i32)a, (cvectorization_ops_x86_i32)((cvectorization_ops_vector_u32)(cvectorization_ops_vector_u32)cvectorization_ops_repeating_u32(packed) >> (cvectorization_ops_vector_u32){0, 4, 8, 12, 16, 20, 24, 28})));
 #elif CVECTORIZATION_OPS_X86 >= 2 && CVECTORIZATION_OPS_X86 <= 3
   uint64_t maskBits = bits[0];
-  
+
   maskBits &= (1ull << 4) - 1;
   const cvectorization_ops_x86_i8 indices = *(const cvectorization_ops_x86_i8*)(cvectorization_ops_x86_compress_table_32x4_f32() + 16 * maskBits);
   const cvectorization_ops_vector_f32 compressed = (cvectorization_ops_vector_f32)__builtin_ia32_pshufb128((cvectorization_ops_x86_i8)a, (cvectorization_ops_x86_i8)indices);
   return (cvectorization_ops_raw_vector_f32)(compressed);
 #elif CVECTORIZATION_OPS_X86 == 1
   uint64_t maskBits = bits[0];
-  
+
   maskBits &= (1ull << 4) - 1;
   const cvectorization_ops_x86_i8 indices = *(const cvectorization_ops_x86_i8*)(cvectorization_ops_x86_compress_table_32x4_f32() + 16 * maskBits);
   cvectorization_ops_x86_i64 compressedLooked;
@@ -132000,9 +132000,9 @@ CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_store_compressed_bits_f32(cv
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
   return cvectorization_ops_store_compressed_u32((cvectorization_ops_raw_vector_u32)rawA, cvectorization_ops_load_mask_u32(bits), (uint32_t*)to);
 #elif CVECTORIZATION_OPS_NEON
-  
+
   uint64_t maskBits = bits[0];
-  
+
   maskBits &= (1ull << 4) - 1;
   const cvectorization_ops_vector_u8 indices = *(const cvectorization_ops_vector_u8*)(cvectorization_ops_neon_compress_table_32x4_f32() + 16 * maskBits);
   const cvectorization_ops_vector_f32 compressed = (cvectorization_ops_vector_f32)__builtin_neon_vqtbl1q_v((cvectorization_ops_neon_i8)a, (cvectorization_ops_neon_i8)indices, 48);
@@ -132012,8 +132012,8 @@ CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_store_compressed_bits_f32(cv
   return cvectorization_ops_store_compressed_f32(rawA, cvectorization_ops_load_mask_f32(bits), to);
 #elif CVECTORIZATION_OPS_X86 == 4
   uint64_t maskBits = bits[0];
-  
-  
+
+
   uint32_t packed;
   __builtin_memcpy(&packed, cvectorization_ops_x86_compress_table_32x8_f32() + 4 * maskBits, sizeof packed);
   const cvectorization_ops_vector_f32 compressed = (cvectorization_ops_vector_f32)__builtin_ia32_permvarsi256((cvectorization_ops_x86_i32)a, (cvectorization_ops_x86_i32)((cvectorization_ops_vector_u32)(cvectorization_ops_vector_u32)cvectorization_ops_repeating_u32(packed) >> (cvectorization_ops_vector_u32){0, 4, 8, 12, 16, 20, 24, 28}));
@@ -132021,7 +132021,7 @@ CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_store_compressed_bits_f32(cv
   return __builtin_popcountll(maskBits);
 #elif CVECTORIZATION_OPS_X86 >= 2 && CVECTORIZATION_OPS_X86 <= 3
   uint64_t maskBits = bits[0];
-  
+
   maskBits &= (1ull << 4) - 1;
   const cvectorization_ops_x86_i8 indices = *(const cvectorization_ops_x86_i8*)(cvectorization_ops_x86_compress_table_32x4_f32() + 16 * maskBits);
   const cvectorization_ops_vector_f32 compressed = (cvectorization_ops_vector_f32)__builtin_ia32_pshufb128((cvectorization_ops_x86_i8)a, (cvectorization_ops_x86_i8)indices);
@@ -132029,7 +132029,7 @@ CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_store_compressed_bits_f32(cv
   return __builtin_popcountll(maskBits);
 #elif CVECTORIZATION_OPS_X86 == 1
   uint64_t maskBits = bits[0];
-  
+
   maskBits &= (1ull << 4) - 1;
   const cvectorization_ops_x86_i8 indices = *(const cvectorization_ops_x86_i8*)(cvectorization_ops_x86_compress_table_32x4_f32() + 16 * maskBits);
   cvectorization_ops_x86_i64 compressedLooked;
@@ -142844,7 +142844,7 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_f64 cvectorization_ops_l
 #elif CVECTORIZATION_OPS_X86 == 4
   if (__builtin_constant_p(count) && count < 4) {
     typedef double half_vector __attribute__((vector_size(16)));
-    
+
   const half_vector lowerOtherwise = __builtin_shufflevector(otherwise, otherwise, 0, 1);
   const half_vector upperOtherwise = __builtin_shufflevector(otherwise, otherwise, 2, 3);
   half_vector lower;
@@ -143289,7 +143289,7 @@ CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_store_compressed_f64(cvector
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
   const __SVBool_t active = __builtin_sve_svcmpne_n_f64(__builtin_sve_svptrue_pat_b64(31), (cvectorization_ops_sve_f64)rawMask, 0);
   const cvectorization_ops_vector_f64 compacted = (cvectorization_ops_vector_f64)cvectorization_ops_compressed_f64(rawA, rawMask);
-  
+
   __builtin_sve_svst1_f64(__builtin_sve_svptrue_pat_b64(31), to, (cvectorization_ops_sve_f64)compacted);
   return __builtin_sve_svcntp_b64(active, active);
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
@@ -143299,7 +143299,7 @@ CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_store_compressed_f64(cvector
   __builtin_sve_svst1_f64(__builtin_sve_svptrue_pat_b64(31), to, compacted);
   return count;
 #elif CVECTORIZATION_OPS_NEON
-  
+
   const cvectorization_ops_vector_u64 weights = (cvectorization_ops_vector_u64){5, 6};
   const uint64_t sum = __builtin_reduce_add((cvectorization_ops_vector_u64)mask & weights);
   const uint64_t maskBits = (uint64_t)(sum & 3);
@@ -143356,7 +143356,7 @@ CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_store_compressed_blended_f64
   __builtin_sve_svst1_f64(__builtin_sve_svwhilelt_b64_u32(0, (uint32_t)(count)), to, compacted);
   return count;
 #elif CVECTORIZATION_OPS_NEON
-  
+
   const cvectorization_ops_vector_u64 weights = (cvectorization_ops_vector_u64){5, 6};
   const uint64_t sum = __builtin_reduce_add((cvectorization_ops_vector_u64)mask & weights);
   const uint64_t maskBits = (uint64_t)(sum & 3);
@@ -143409,9 +143409,9 @@ CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_store_compressed_blended_f64
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_f64 cvectorization_ops_compressed_bits_f64(cvectorization_ops_raw_vector_f64 rawA, const uint8_t* bits) {
   const cvectorization_ops_vector_f64 a = (cvectorization_ops_vector_f64)rawA;
 #if CVECTORIZATION_OPS_NEON == 2
-  
+
   uint64_t maskBits = bits[0];
-  
+
   maskBits &= (1ull << 2) - 1;
   const cvectorization_ops_vector_u8 indices = *(const cvectorization_ops_vector_u8*)(cvectorization_ops_neon_compress_table_64x2_f64() + 16 * maskBits);
   return (cvectorization_ops_raw_vector_f64)((cvectorization_ops_vector_f64)__builtin_neon_vqtbl1q_v((cvectorization_ops_neon_i8)a, (cvectorization_ops_neon_i8)indices, 48));
@@ -143420,9 +143420,9 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_f64 cvectorization_ops_c
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
   return (cvectorization_ops_raw_vector_f64)cvectorization_ops_compressed_u64((cvectorization_ops_raw_vector_u64)rawA, cvectorization_ops_load_mask_u64(bits));
 #elif CVECTORIZATION_OPS_NEON
-  
+
   uint64_t maskBits = bits[0];
-  
+
   maskBits &= (1ull << 2) - 1;
   const cvectorization_ops_vector_u8 indices = *(const cvectorization_ops_vector_u8*)(cvectorization_ops_neon_compress_table_64x2_f64() + 16 * maskBits);
   return (cvectorization_ops_raw_vector_f64)((cvectorization_ops_vector_f64)__builtin_neon_vqtbl1q_v((cvectorization_ops_neon_i8)a, (cvectorization_ops_neon_i8)indices, 48));
@@ -143430,21 +143430,21 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_f64 cvectorization_ops_c
   return cvectorization_ops_compressed_f64(rawA, cvectorization_ops_load_mask_f64(bits));
 #elif CVECTORIZATION_OPS_X86 == 4
   uint64_t maskBits = bits[0];
-  
+
   maskBits &= (1ull << 4) - 1;
   cvectorization_ops_x86_i32 indices;
   __builtin_memcpy(&indices, cvectorization_ops_x86_compress_table_64x4_f64() + 32 * maskBits, sizeof indices);
   return (cvectorization_ops_raw_vector_f64)((cvectorization_ops_vector_f64)__builtin_ia32_permvarsi256((cvectorization_ops_x86_i32)a, (cvectorization_ops_x86_i32)indices));
 #elif CVECTORIZATION_OPS_X86 >= 2 && CVECTORIZATION_OPS_X86 <= 3
   uint64_t maskBits = bits[0];
-  
+
   maskBits &= (1ull << 2) - 1;
   const cvectorization_ops_x86_i8 indices = *(const cvectorization_ops_x86_i8*)(cvectorization_ops_x86_compress_table_64x2_f64() + 16 * maskBits);
   const cvectorization_ops_vector_f64 compressed = (cvectorization_ops_vector_f64)__builtin_ia32_pshufb128((cvectorization_ops_x86_i8)a, (cvectorization_ops_x86_i8)indices);
   return (cvectorization_ops_raw_vector_f64)(compressed);
 #elif CVECTORIZATION_OPS_X86 == 1
   uint64_t maskBits = bits[0];
-  
+
   maskBits &= (1ull << 2) - 1;
   const cvectorization_ops_vector_f64 swapped = __builtin_shufflevector(a, a, 1, 0);
   const cvectorization_ops_vector_f64 compressed = maskBits == 2 ? swapped : a;
@@ -143478,9 +143478,9 @@ CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_store_compressed_bits_f64(cv
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
   return cvectorization_ops_store_compressed_u64((cvectorization_ops_raw_vector_u64)rawA, cvectorization_ops_load_mask_u64(bits), (uint64_t*)to);
 #elif CVECTORIZATION_OPS_NEON
-  
+
   uint64_t maskBits = bits[0];
-  
+
   maskBits &= (1ull << 2) - 1;
   const cvectorization_ops_vector_u8 indices = *(const cvectorization_ops_vector_u8*)(cvectorization_ops_neon_compress_table_64x2_f64() + 16 * maskBits);
   const cvectorization_ops_vector_f64 compressed = (cvectorization_ops_vector_f64)__builtin_neon_vqtbl1q_v((cvectorization_ops_neon_i8)a, (cvectorization_ops_neon_i8)indices, 48);
@@ -143490,7 +143490,7 @@ CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_store_compressed_bits_f64(cv
   return cvectorization_ops_store_compressed_f64(rawA, cvectorization_ops_load_mask_f64(bits), to);
 #elif CVECTORIZATION_OPS_X86 == 4
   uint64_t maskBits = bits[0];
-  
+
   maskBits &= (1ull << 4) - 1;
   cvectorization_ops_x86_i32 indices;
   __builtin_memcpy(&indices, cvectorization_ops_x86_compress_table_64x4_f64() + 32 * maskBits, sizeof indices);
@@ -143499,7 +143499,7 @@ CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_store_compressed_bits_f64(cv
   return __builtin_popcountll(maskBits);
 #elif CVECTORIZATION_OPS_X86 >= 2 && CVECTORIZATION_OPS_X86 <= 3
   uint64_t maskBits = bits[0];
-  
+
   maskBits &= (1ull << 2) - 1;
   const cvectorization_ops_x86_i8 indices = *(const cvectorization_ops_x86_i8*)(cvectorization_ops_x86_compress_table_64x2_f64() + 16 * maskBits);
   const cvectorization_ops_vector_f64 compressed = (cvectorization_ops_vector_f64)__builtin_ia32_pshufb128((cvectorization_ops_x86_i8)a, (cvectorization_ops_x86_i8)indices);
@@ -143507,7 +143507,7 @@ CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_store_compressed_bits_f64(cv
   return __builtin_popcountll(maskBits);
 #elif CVECTORIZATION_OPS_X86 == 1
   uint64_t maskBits = bits[0];
-  
+
   maskBits &= (1ull << 2) - 1;
   const cvectorization_ops_vector_f64 swapped = __builtin_shufflevector(a, a, 1, 0);
   const cvectorization_ops_vector_f64 compressed = maskBits == 2 ? swapped : a;
@@ -146061,7 +146061,7 @@ CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_store_compressed_f16(cvector
   const cvectorization_ops_mask_f16 mask = CVECTORIZATION_OPS_READ_MASK(cvectorization_ops_mask_f16, cvectorization_ops_read_mask_f16, rawMask);
   const __SVBool_t active = __builtin_sve_svcmpne_n_f16(__builtin_sve_svptrue_pat_b16(31), (cvectorization_ops_sve_f16)rawMask, 0);
   const cvectorization_ops_vector_f16 compacted = (cvectorization_ops_vector_f16)cvectorization_ops_compressed_f16(rawA, rawMask);
-  
+
   __builtin_sve_svst1_f16(__builtin_sve_svptrue_pat_b16(31), (__fp16*)to, (cvectorization_ops_sve_f16)compacted);
   return __builtin_sve_svcntp_b16(active, active);
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
@@ -166957,21 +166957,21 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_i32 cvectorization_ops_s
 #elif CVECTORIZATION_OPS_X86 == 6
   return (cvectorization_ops_raw_vector_i32)((cvectorization_ops_vector_i32)__builtin_ia32_vpdpwssds512((cvectorization_ops_x86_i32)c, (cvectorization_ops_x86_i32)a, (cvectorization_ops_x86_i32)b));
 #elif CVECTORIZATION_OPS_X86 == 5
-  
+
   const cvectorization_ops_vector_i32 product = (cvectorization_ops_vector_i32)__builtin_ia32_pmaddwd512((cvectorization_ops_x86_i16)a, (cvectorization_ops_x86_i16)b);
   const cvectorization_ops_vector_i32 overflow = (cvectorization_ops_vector_i32)(product == (cvectorization_ops_vector_i32){INT32_MIN, INT32_MIN, INT32_MIN, INT32_MIN, INT32_MIN, INT32_MIN, INT32_MIN, INT32_MIN, INT32_MIN, INT32_MIN, INT32_MIN, INT32_MIN, INT32_MIN, INT32_MIN, INT32_MIN, INT32_MIN});
   const cvectorization_ops_vector_i32 adjusted = (cvectorization_ops_vector_i32)((cvectorization_ops_vector_u32)c - (cvectorization_ops_vector_u32)((c >> 31) & overflow));
   const cvectorization_ops_vector_i32 bumped = (cvectorization_ops_vector_i32)((cvectorization_ops_vector_u32)product + (cvectorization_ops_vector_u32)overflow);
   return (cvectorization_ops_raw_vector_i32)(__builtin_elementwise_add_sat(adjusted, bumped));
 #elif CVECTORIZATION_OPS_X86 == 4
-  
+
   const cvectorization_ops_vector_i32 product = (cvectorization_ops_vector_i32)__builtin_ia32_pmaddwd256((cvectorization_ops_x86_i16)a, (cvectorization_ops_x86_i16)b);
   const cvectorization_ops_vector_i32 overflow = (cvectorization_ops_vector_i32)(product == (cvectorization_ops_vector_i32){INT32_MIN, INT32_MIN, INT32_MIN, INT32_MIN, INT32_MIN, INT32_MIN, INT32_MIN, INT32_MIN});
   const cvectorization_ops_vector_i32 adjusted = (cvectorization_ops_vector_i32)((cvectorization_ops_vector_u32)c - (cvectorization_ops_vector_u32)((c >> 31) & overflow));
   const cvectorization_ops_vector_i32 bumped = (cvectorization_ops_vector_i32)((cvectorization_ops_vector_u32)product + (cvectorization_ops_vector_u32)overflow);
   return (cvectorization_ops_raw_vector_i32)(__builtin_elementwise_add_sat(adjusted, bumped));
 #elif CVECTORIZATION_OPS_X86 == 3
-  
+
   const cvectorization_ops_vector_i32 product = (cvectorization_ops_vector_i32)__builtin_ia32_pmaddwd128((cvectorization_ops_x86_i16)a, (cvectorization_ops_x86_i16)b);
   const cvectorization_ops_vector_i32 overflow = (cvectorization_ops_vector_i32)(product == (cvectorization_ops_vector_i32){INT32_MIN, INT32_MIN, INT32_MIN, INT32_MIN});
   const cvectorization_ops_vector_i32 adjusted = (cvectorization_ops_vector_i32)((cvectorization_ops_vector_u32)c - (cvectorization_ops_vector_u32)((c >> 31) & overflow));
@@ -166981,7 +166981,7 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_i32 cvectorization_ops_s
   const cvectorization_ops_x86_i64 limits = (cvectorization_ops_x86_i64)(cvectorization_ops_vector_i32)__builtin_ia32_psradi128((cvectorization_ops_x86_i32)adjusted, (int)31) ^ (cvectorization_ops_x86_i64)(cvectorization_ops_vector_i32){INT32_MAX, INT32_MAX, INT32_MAX, INT32_MAX};
   return (cvectorization_ops_raw_vector_i32)((cvectorization_ops_vector_i32)__builtin_ia32_blendvps((cvectorization_ops_x86_f32)sum, (cvectorization_ops_x86_f32)limits, (cvectorization_ops_x86_f32)overflows));
 #elif CVECTORIZATION_OPS_X86 >= 1 && CVECTORIZATION_OPS_X86 <= 2
-  
+
   const cvectorization_ops_vector_i32 product = (cvectorization_ops_vector_i32)__builtin_ia32_pmaddwd128((cvectorization_ops_x86_i16)a, (cvectorization_ops_x86_i16)b);
   const cvectorization_ops_vector_i32 overflow = (cvectorization_ops_vector_i32)(product == (cvectorization_ops_vector_i32){INT32_MIN, INT32_MIN, INT32_MIN, INT32_MIN});
   const cvectorization_ops_vector_i32 adjusted = (cvectorization_ops_vector_i32)((cvectorization_ops_vector_u32)c - (cvectorization_ops_vector_u32)((c >> 31) & overflow));

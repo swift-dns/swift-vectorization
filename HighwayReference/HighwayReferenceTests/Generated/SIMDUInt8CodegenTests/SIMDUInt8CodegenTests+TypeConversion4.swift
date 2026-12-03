@@ -1260,9 +1260,7 @@ extension SIMDUInt8CodegenTests {
         }
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorZeroExtendingResizingFromFloat16ConstantA() {
         let mismatches = Mismatches("portVectorZeroExtendingResizingF16ToU8ConstantA")
         mismatches.check(
@@ -1272,9 +1270,7 @@ extension SIMDUInt8CodegenTests {
         )
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func halfVectorZeroExtendingResizingFromFloat16() {
         let mismatches = Mismatches("portHalfVectorZeroExtendingResizingF16ToU8")
         let aInputs = Inputs.conversions(SIMD<Float16>.self, seed: 0x281C_91F5_490A_B112)
@@ -1287,9 +1283,7 @@ extension SIMDUInt8CodegenTests {
         }
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func halfVectorZeroExtendingResizingFromFloat16ConstantA() {
         let mismatches = Mismatches("portHalfVectorZeroExtendingResizingF16ToU8ConstantA")
         mismatches.check(
@@ -1299,9 +1293,7 @@ extension SIMDUInt8CodegenTests {
         )
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func quarterVectorZeroExtendingResizingFromFloat16() {
         let mismatches = Mismatches("portQuarterVectorZeroExtendingResizingF16ToU8")
         let aInputs = Inputs.conversions(SIMD<Float16>.self, seed: 0x5F69_DA69_159B_28C1)
@@ -1314,9 +1306,7 @@ extension SIMDUInt8CodegenTests {
         }
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func quarterVectorZeroExtendingResizingFromFloat16ConstantA() {
         let mismatches = Mismatches("portQuarterVectorZeroExtendingResizingF16ToU8ConstantA")
         mismatches.check(
@@ -1326,9 +1316,7 @@ extension SIMDUInt8CodegenTests {
         )
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func eighthVectorZeroExtendingResizingFromFloat16() {
         let mismatches = Mismatches("portEighthVectorZeroExtendingResizingF16ToU8")
         let aInputs = Inputs.conversions(SIMD<Float16>.self, seed: 0x799D_3DA9_95E3_C86E)
@@ -1341,9 +1329,7 @@ extension SIMDUInt8CodegenTests {
         }
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func eighthVectorZeroExtendingResizingFromFloat16ConstantA() {
         let mismatches = Mismatches("portEighthVectorZeroExtendingResizingF16ToU8ConstantA")
         mismatches.check(
@@ -1353,9 +1339,7 @@ extension SIMDUInt8CodegenTests {
         )
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorZeroExtendingResizingFromHalfFloat16() {
         let mismatches = Mismatches("portVectorZeroExtendingResizingHalfF16ToU8")
         let aInputs = Inputs.conversions(SIMD<Float16>.HalfVector.self, seed: 0x6FB1_FA1B_6124_76B8)
@@ -1369,9 +1353,7 @@ extension SIMDUInt8CodegenTests {
         }
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func halfVectorZeroExtendingResizingFromHalfFloat16() {
         let mismatches = Mismatches("portHalfVectorZeroExtendingResizingHalfF16ToU8")
         let aInputs = Inputs.conversions(SIMD<Float16>.HalfVector.self, seed: 0x59A0_E9AB_3564_D90D)
@@ -1385,9 +1367,7 @@ extension SIMDUInt8CodegenTests {
         }
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func quarterVectorZeroExtendingResizingFromHalfFloat16() {
         let mismatches = Mismatches("portQuarterVectorZeroExtendingResizingHalfF16ToU8")
         let aInputs = Inputs.conversions(SIMD<Float16>.HalfVector.self, seed: 0x7042_D8CD_F607_A59E)
@@ -1401,9 +1381,7 @@ extension SIMDUInt8CodegenTests {
         }
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func eighthVectorZeroExtendingResizingFromHalfFloat16() {
         let mismatches = Mismatches("portEighthVectorZeroExtendingResizingHalfF16ToU8")
         let aInputs = Inputs.conversions(SIMD<Float16>.HalfVector.self, seed: 0x8BD1_9604_93FA_81E9)
@@ -1417,9 +1395,7 @@ extension SIMDUInt8CodegenTests {
         }
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorZeroExtendingResizingFromQuarterFloat16() {
         let mismatches = Mismatches("portVectorZeroExtendingResizingQuarterF16ToU8")
         let aInputs = Inputs.conversions(
@@ -1435,9 +1411,7 @@ extension SIMDUInt8CodegenTests {
         }
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func halfVectorZeroExtendingResizingFromQuarterFloat16() {
         let mismatches = Mismatches("portHalfVectorZeroExtendingResizingQuarterF16ToU8")
         let aInputs = Inputs.conversions(
@@ -1453,9 +1427,7 @@ extension SIMDUInt8CodegenTests {
         }
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func quarterVectorZeroExtendingResizingFromQuarterFloat16() {
         let mismatches = Mismatches("portQuarterVectorZeroExtendingResizingQuarterF16ToU8")
         let aInputs = Inputs.conversions(
@@ -1471,9 +1443,7 @@ extension SIMDUInt8CodegenTests {
         }
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func eighthVectorZeroExtendingResizingFromQuarterFloat16() {
         let mismatches = Mismatches("portEighthVectorZeroExtendingResizingQuarterF16ToU8")
         let aInputs = Inputs.conversions(

@@ -1234,17 +1234,13 @@ extension Double {
     public static func _vector(resizingOfFloat16 a: SIMD<Float16>) -> SIMD<Double> {
         SIMD<Double>.vector(resizing: a)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @available(SwiftStdlib 5.3, *)
     @export(implementation) @inline(always)
     public static func _vector(resizingOfHalfFloat16 a: SIMD<Float16>.HalfVector) -> SIMD<Double> {
         SIMD<Double>.vector(resizing: a)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @available(SwiftStdlib 5.3, *)
     @export(implementation) @inline(always)
     public static func _vector(
@@ -1456,9 +1452,7 @@ extension Double {
     public static func _vector(zeroExtendingResizingOfFloat16 a: SIMD<Float16>) -> SIMD<Double> {
         SIMD<Double>.vector(zeroExtendingResizing: a)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @available(SwiftStdlib 5.3, *)
     @export(implementation) @inline(always)
     public static func _vector(
@@ -1466,9 +1460,7 @@ extension Double {
     ) -> SIMD<Double> {
         SIMD<Double>.vector(zeroExtendingResizing: a)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @available(SwiftStdlib 5.3, *)
     @export(implementation) @inline(always)
     public static func _vector(
@@ -1681,9 +1673,7 @@ extension Double {
     public static func _halfVector(resizingOfFloat16 a: SIMD<Float16>) -> SIMD<Double>.HalfVector {
         SIMD<Double>.halfVector(resizing: a)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @available(SwiftStdlib 5.3, *)
     @export(implementation) @inline(always)
     public static func _halfVector(
@@ -1691,9 +1681,7 @@ extension Double {
     ) -> SIMD<Double>.HalfVector {
         SIMD<Double>.halfVector(resizing: a)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @available(SwiftStdlib 5.3, *)
     @export(implementation) @inline(always)
     public static func _halfVector(
@@ -1929,9 +1917,7 @@ extension Double {
     ) -> SIMD<Double>.HalfVector {
         SIMD<Double>.halfVector(zeroExtendingResizing: a)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @available(SwiftStdlib 5.3, *)
     @export(implementation) @inline(always)
     public static func _halfVector(
@@ -1939,9 +1925,7 @@ extension Double {
     ) -> SIMD<Double>.HalfVector {
         SIMD<Double>.halfVector(zeroExtendingResizing: a)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @available(SwiftStdlib 5.3, *)
     @export(implementation) @inline(always)
     public static func _halfVector(

@@ -23,117 +23,79 @@ extension SIMDUInt16ConstantTests {
         )
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func biasedExponentFromFloat16ConstantSplatZero() {
         checkBiasedExponentFromFloat16ConstantA(0.0)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func biasedExponentFromFloat16ConstantSplatNegativeZero() {
         checkBiasedExponentFromFloat16ConstantA(-0.0)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func biasedExponentFromFloat16ConstantSplatOne() {
         checkBiasedExponentFromFloat16ConstantA(1.0)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func biasedExponentFromFloat16ConstantSplatMinusOne() {
         checkBiasedExponentFromFloat16ConstantA(-1.0)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func biasedExponentFromFloat16ConstantSplatTwo() {
         checkBiasedExponentFromFloat16ConstantA(2.0)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func biasedExponentFromFloat16ConstantSplatHalf() {
         checkBiasedExponentFromFloat16ConstantA(0.5)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func biasedExponentFromFloat16ConstantSplatFour() {
         checkBiasedExponentFromFloat16ConstantA(4.0)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func biasedExponentFromFloat16ConstantSplatQuarter() {
         checkBiasedExponentFromFloat16ConstantA(0.25)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func biasedExponentFromFloat16ConstantSplatOnePointFive() {
         checkBiasedExponentFromFloat16ConstantA(1.5)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func biasedExponentFromFloat16ConstantSplatMinusTwoPointFive() {
         checkBiasedExponentFromFloat16ConstantA(-2.5)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func biasedExponentFromFloat16ConstantSplatInfinity() {
         checkBiasedExponentFromFloat16ConstantA(.infinity)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func biasedExponentFromFloat16ConstantSplatMinusInfinity() {
         checkBiasedExponentFromFloat16ConstantA(-.infinity)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func biasedExponentFromFloat16ConstantSplatNaN() {
         checkBiasedExponentFromFloat16ConstantA(.nan)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func biasedExponentFromFloat16ConstantSplatMinusNaN() {
         checkBiasedExponentFromFloat16ConstantA(-.nan)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func biasedExponentFromFloat16ConstantSplatPayloadNaN() {
         checkBiasedExponentFromFloat16ConstantA(Float16(nan: 1, signaling: false))
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func biasedExponentFromFloat16ConstantSplatSignalingNaN() {
         checkBiasedExponentFromFloat16ConstantA(.signalingNaN)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func biasedExponentFromFloat16ConstantSplatMinusSignalingNaN() {
         checkBiasedExponentFromFloat16ConstantA(-.signalingNaN)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func biasedExponentFromFloat16ConstantSplatLeastNonzero() {
         checkBiasedExponentFromFloat16ConstantA(.leastNonzeroMagnitude)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func biasedExponentFromFloat16ConstantSplatGreatest() {
         checkBiasedExponentFromFloat16ConstantA(.greatestFiniteMagnitude)
     }

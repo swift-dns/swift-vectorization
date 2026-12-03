@@ -1412,7 +1412,7 @@ extension SIMD where Lane == Int8 {
         where mask: Mask,
         to: UnsafeMutablePointer<Lane>
     ) -> Int {
-        Int(unsafe cvectorization_ops_store_compressed_i8(a.raw, mask.raw, to))
+        unsafe cvectorization_ops_store_compressed_i8(a.raw, mask.raw, to)
     }
 
     @available(SwiftStdlib 5.1, *)
@@ -1435,12 +1435,10 @@ extension SIMD where Lane == Int8 {
     ) -> Int {
         assert(span.count >= laneCount, "Span has fewer elements than a vector has lanes")
         return span.withUnsafeMutableBufferPointer {
-            Int(
-                unsafe cvectorization_ops_store_compressed_i8(
-                    a.raw,
-                    mask.raw,
-                    $0.baseAddress.unsafelyUnwrapped
-                )
+            unsafe cvectorization_ops_store_compressed_i8(
+                a.raw,
+                mask.raw,
+                $0.baseAddress.unsafelyUnwrapped
             )
         }
     }
@@ -1451,7 +1449,7 @@ extension SIMD where Lane == Int8 {
         where mask: Mask,
         to: UnsafeMutablePointer<Lane>
     ) -> Int {
-        Int(unsafe cvectorization_ops_store_compressed_blended_i8(a.raw, mask.raw, to))
+        unsafe cvectorization_ops_store_compressed_blended_i8(a.raw, mask.raw, to)
     }
 
     @available(SwiftStdlib 5.1, *)
@@ -1474,12 +1472,10 @@ extension SIMD where Lane == Int8 {
     ) -> Int {
         assert(span.count >= laneCount, "Span has fewer elements than a vector has lanes")
         return span.withUnsafeMutableBufferPointer {
-            Int(
-                unsafe cvectorization_ops_store_compressed_blended_i8(
-                    a.raw,
-                    mask.raw,
-                    $0.baseAddress.unsafelyUnwrapped
-                )
+            unsafe cvectorization_ops_store_compressed_blended_i8(
+                a.raw,
+                mask.raw,
+                $0.baseAddress.unsafelyUnwrapped
             )
         }
     }
@@ -1516,7 +1512,7 @@ extension SIMD where Lane == Int8 {
         bits: UnsafePointer<UInt8>,
         to: UnsafeMutablePointer<Lane>
     ) -> Int {
-        Int(unsafe cvectorization_ops_store_compressed_bits_i8(a.raw, bits, to))
+        unsafe cvectorization_ops_store_compressed_bits_i8(a.raw, bits, to)
     }
 
     @available(SwiftStdlib 5.1, *)
@@ -1542,12 +1538,10 @@ extension SIMD where Lane == Int8 {
         assert(to.count >= laneCount, "Span has fewer elements than a vector has lanes")
         return bits.withUnsafeBufferPointer { bitsBuffer in
             to.withUnsafeMutableBufferPointer { toBuffer in
-                Int(
-                    unsafe cvectorization_ops_store_compressed_bits_i8(
-                        a.raw,
-                        bitsBuffer.baseAddress.unsafelyUnwrapped,
-                        toBuffer.baseAddress.unsafelyUnwrapped
-                    )
+                unsafe cvectorization_ops_store_compressed_bits_i8(
+                    a.raw,
+                    bitsBuffer.baseAddress.unsafelyUnwrapped,
+                    toBuffer.baseAddress.unsafelyUnwrapped
                 )
             }
         }
@@ -1836,7 +1830,6 @@ extension SIMD where Lane == Int8 {
     public static func vector(bitPattern a: SIMD<Float16>) -> SIMD {
         SIMD(raw: cvectorization_ops_vector_bit_pattern_f16_to_i8(a.raw))
     }
-
     #endif
 
     @export(implementation) @inline(always)
@@ -2072,5 +2065,4 @@ extension SIMD where Lane == Int8 {
     public static func halfVector(resizing a: SIMD<Int8>) -> HalfVector {
         HalfVector(raw: cvectorization_ops_half_vector_resizing_i8_to_i8(a.raw))
     }
-
 }

@@ -615,12 +615,8 @@ public protocol SIMDElement {
     #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @available(SwiftStdlib 5.3, *)
     static func _vector(resizingOfFloat16 a: SIMD<Float16>) -> SIMD<Self>
-    #endif
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @available(SwiftStdlib 5.3, *)
     static func _vector(resizingOfHalfFloat16 a: SIMD<Float16>.HalfVector) -> SIMD<Self>
-    #endif
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @available(SwiftStdlib 5.3, *)
     static func _vector(resizingOfQuarterFloat16 a: SIMD<Float16>.QuarterVector) -> SIMD<Self>
     #endif
@@ -674,14 +670,10 @@ public protocol SIMDElement {
     #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @available(SwiftStdlib 5.3, *)
     static func _vector(zeroExtendingResizingOfFloat16 a: SIMD<Float16>) -> SIMD<Self>
-    #endif
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @available(SwiftStdlib 5.3, *)
     static func _vector(
         zeroExtendingResizingOfHalfFloat16 a: SIMD<Float16>.HalfVector
     ) -> SIMD<Self>
-    #endif
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @available(SwiftStdlib 5.3, *)
     static func _vector(
         zeroExtendingResizingOfQuarterFloat16 a: SIMD<Float16>.QuarterVector
@@ -751,14 +743,10 @@ public protocol SIMDElement {
     #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @available(SwiftStdlib 5.3, *)
     static func _halfVector(resizingOfFloat16 a: SIMD<Float16>) -> SIMD<Self>.HalfVector
-    #endif
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @available(SwiftStdlib 5.3, *)
     static func _halfVector(
         resizingOfHalfFloat16 a: SIMD<Float16>.HalfVector
     ) -> SIMD<Self>.HalfVector
-    #endif
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @available(SwiftStdlib 5.3, *)
     static func _halfVector(
         resizingOfQuarterFloat16 a: SIMD<Float16>.QuarterVector
@@ -842,14 +830,10 @@ public protocol SIMDElement {
     static func _halfVector(
         zeroExtendingResizingOfFloat16 a: SIMD<Float16>
     ) -> SIMD<Self>.HalfVector
-    #endif
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @available(SwiftStdlib 5.3, *)
     static func _halfVector(
         zeroExtendingResizingOfHalfFloat16 a: SIMD<Float16>.HalfVector
     ) -> SIMD<Self>.HalfVector
-    #endif
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @available(SwiftStdlib 5.3, *)
     static func _halfVector(
         zeroExtendingResizingOfQuarterFloat16 a: SIMD<Float16>.QuarterVector
@@ -911,7 +895,6 @@ public protocol SIMDElement {
 /// The lane types that have numeric ops, which are all but `BFloat16`, and the ops only
 /// they have.
 public protocol SIMDNumericElement: SIMDElement {
-
     static func _iota(_ value: Self) -> SIMD<Self>
     static func _adding(_ a: SIMD<Self>, _ b: SIMD<Self>) -> SIMD<Self>
     static func _subtracting(_ a: SIMD<Self>, _ b: SIMD<Self>) -> SIMD<Self>
@@ -1362,7 +1345,6 @@ public protocol SIMDNumericElement: SIMDElement {
 
 /// The ops that only the integer lane types have.
 public protocol SIMDIntegerElement: SIMDNumericElement {
-
     static func _remainder(_ a: SIMD<Self>, _ b: SIMD<Self>) -> SIMD<Self>
     static func _saturatingAdding(_ a: SIMD<Self>, _ b: SIMD<Self>) -> SIMD<Self>
     static func _saturatingSubtracting(_ a: SIMD<Self>, _ b: SIMD<Self>) -> SIMD<Self>
@@ -1439,13 +1421,11 @@ public protocol SIMDIntegerElement: SIMDNumericElement {
 
 /// The ops that only the unsigned integer lane types have.
 public protocol SIMDUnsignedIntegerElement: SIMDIntegerElement where UnsignedLane == Self {
-
     static func _nonzeroBitCount(_ a: SIMD<Self>) -> SIMD<Self>
 }
 
 /// The ops that only the signed integer and floating point lane types have.
 public protocol SIMDSignedElement: SIMDNumericElement {
-
     static func _negated(_ a: SIMD<Self>) -> SIMD<Self>
     static func _magnitude(_ a: SIMD<Self>) -> SIMD<Self>
     static func _complexConjugate(_ a: SIMD<Self>) -> SIMD<Self>
@@ -1464,7 +1444,6 @@ public protocol SIMDSignedElement: SIMDNumericElement {
 /// The ops that only the signed integer lane types have.
 public protocol SIMDSignedIntegerElement: SIMDIntegerElement, SIMDSignedElement
 where SignedLane == Self {
-
     static func _saturatingNegated(_ a: SIMD<Self>) -> SIMD<Self>
     static func _saturatingMagnitude(_ a: SIMD<Self>) -> SIMD<Self>
     static func _broadcastingSignBit(_ a: SIMD<Self>) -> SIMD<Self>
@@ -1484,7 +1463,6 @@ where
     SignedLane.FloatLane == Self,
     UnsignedLane.FloatLane == Self
 {
-
     static func _copyingSign(_ a: SIMD<Self>, from b: SIMD<Self>) -> SIMD<Self>
     static func _copyingSignToMagnitude(_ a: SIMD<Self>, from b: SIMD<Self>) -> SIMD<Self>
     static func _squareRoot(_ a: SIMD<Self>) -> SIMD<Self>
@@ -1631,14 +1609,10 @@ public protocol SIMDQuarterVectorElement: SIMDElement {
     #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @available(SwiftStdlib 5.3, *)
     static func _quarterVector(resizingOfFloat16 a: SIMD<Float16>) -> SIMD<Self>.QuarterVector
-    #endif
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @available(SwiftStdlib 5.3, *)
     static func _quarterVector(
         resizingOfHalfFloat16 a: SIMD<Float16>.HalfVector
     ) -> SIMD<Self>.QuarterVector
-    #endif
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @available(SwiftStdlib 5.3, *)
     static func _quarterVector(
         resizingOfQuarterFloat16 a: SIMD<Float16>.QuarterVector
@@ -1738,14 +1712,10 @@ public protocol SIMDQuarterVectorElement: SIMDElement {
     static func _quarterVector(
         zeroExtendingResizingOfFloat16 a: SIMD<Float16>
     ) -> SIMD<Self>.QuarterVector
-    #endif
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @available(SwiftStdlib 5.3, *)
     static func _quarterVector(
         zeroExtendingResizingOfHalfFloat16 a: SIMD<Float16>.HalfVector
     ) -> SIMD<Self>.QuarterVector
-    #endif
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @available(SwiftStdlib 5.3, *)
     static func _quarterVector(
         zeroExtendingResizingOfQuarterFloat16 a: SIMD<Float16>.QuarterVector
@@ -1887,14 +1857,10 @@ public protocol SIMDEighthVectorElement: SIMDQuarterVectorElement {
     #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @available(SwiftStdlib 5.3, *)
     static func _eighthVector(resizingOfFloat16 a: SIMD<Float16>) -> SIMD<Self>.EighthVector
-    #endif
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @available(SwiftStdlib 5.3, *)
     static func _eighthVector(
         resizingOfHalfFloat16 a: SIMD<Float16>.HalfVector
     ) -> SIMD<Self>.EighthVector
-    #endif
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @available(SwiftStdlib 5.3, *)
     static func _eighthVector(
         resizingOfQuarterFloat16 a: SIMD<Float16>.QuarterVector
@@ -1992,14 +1958,10 @@ public protocol SIMDEighthVectorElement: SIMDQuarterVectorElement {
     static func _eighthVector(
         zeroExtendingResizingOfFloat16 a: SIMD<Float16>
     ) -> SIMD<Self>.EighthVector
-    #endif
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @available(SwiftStdlib 5.3, *)
     static func _eighthVector(
         zeroExtendingResizingOfHalfFloat16 a: SIMD<Float16>.HalfVector
     ) -> SIMD<Self>.EighthVector
-    #endif
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @available(SwiftStdlib 5.3, *)
     static func _eighthVector(
         zeroExtendingResizingOfQuarterFloat16 a: SIMD<Float16>.QuarterVector
@@ -2065,7 +2027,6 @@ public protocol SIMDFloatConvertibleElement: SIMDIntegerElement {
 /// one twice as wide.
 public protocol SIMDWideIntegerElement: SIMDIntegerElement, SIMDNarrowableElement
 where NarrowLane: SIMDWidenableIntegerElement, UnsignedLane: SIMDWideIntegerElement {
-
     static func _multiplyingEven(_ a: SIMD<NarrowLane>, _ b: SIMD<NarrowLane>) -> SIMD<Self>
     static func _multiplyingOdd(_ a: SIMD<NarrowLane>, _ b: SIMD<NarrowLane>) -> SIMD<Self>
     static func _multiplyAccumulating(
@@ -2220,12 +2181,10 @@ where NarrowLane: SIMDWidenableIntegerElement, UnsignedLane: SIMDWideIntegerElem
 
 /// The integer lane types that have an integer lane type twice as wide.
 public protocol SIMDWidenableIntegerElement: SIMDIntegerElement, SIMDWidenableElement
-where WideLane: SIMDWideIntegerElement {
-}
+where WideLane: SIMDWideIntegerElement {}
 
 /// The lane types that `gather` and `scatter` work on.
 public protocol SIMDGatherableElement: SIMDNumericElement {
-
     static func _gather(from: UnsafePointer<Self>, indices: SIMD<SignedLane>) -> SIMD<Self>
     @available(SwiftStdlib 5.1, *)
     static func _gather(from span: Span<Self>, indices: SIMD<SignedLane>) -> SIMD<Self>

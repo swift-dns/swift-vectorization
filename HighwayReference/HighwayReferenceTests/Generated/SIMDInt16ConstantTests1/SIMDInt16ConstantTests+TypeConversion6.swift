@@ -316,123 +316,83 @@ extension SIMDInt16ConstantTests {
         )
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorConvertingFromFloat16ConstantSplatZero() {
         checkVectorConvertingFromFloat16ConstantA(0.0)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorConvertingFromFloat16ConstantSplatNegativeZero() {
         checkVectorConvertingFromFloat16ConstantA(-0.0)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorConvertingFromFloat16ConstantSplatOne() {
         checkVectorConvertingFromFloat16ConstantA(1.0)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorConvertingFromFloat16ConstantSplatMinusOne() {
         checkVectorConvertingFromFloat16ConstantA(-1.0)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorConvertingFromFloat16ConstantSplatTwo() {
         checkVectorConvertingFromFloat16ConstantA(2.0)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorConvertingFromFloat16ConstantSplatHalf() {
         checkVectorConvertingFromFloat16ConstantA(0.5)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorConvertingFromFloat16ConstantSplatFour() {
         checkVectorConvertingFromFloat16ConstantA(4.0)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorConvertingFromFloat16ConstantSplatQuarter() {
         checkVectorConvertingFromFloat16ConstantA(0.25)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorConvertingFromFloat16ConstantSplatOnePointFive() {
         checkVectorConvertingFromFloat16ConstantA(1.5)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorConvertingFromFloat16ConstantSplatMinusTwoPointFive() {
         checkVectorConvertingFromFloat16ConstantA(-2.5)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorConvertingFromFloat16ConstantSplatInfinity() {
         checkVectorConvertingFromFloat16ConstantA(.infinity)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorConvertingFromFloat16ConstantSplatMinusInfinity() {
         checkVectorConvertingFromFloat16ConstantA(-.infinity)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorConvertingFromFloat16ConstantSplatNaN() {
         checkVectorConvertingFromFloat16ConstantA(.nan)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorConvertingFromFloat16ConstantSplatMinusNaN() {
         checkVectorConvertingFromFloat16ConstantA(-.nan)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorConvertingFromFloat16ConstantSplatPayloadNaN() {
         checkVectorConvertingFromFloat16ConstantA(Float16(nan: 1, signaling: false))
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorConvertingFromFloat16ConstantSplatSignalingNaN() {
         checkVectorConvertingFromFloat16ConstantA(.signalingNaN)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorConvertingFromFloat16ConstantSplatMinusSignalingNaN() {
         checkVectorConvertingFromFloat16ConstantA(-.signalingNaN)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorConvertingFromFloat16ConstantSplatLeastNonzero() {
         checkVectorConvertingFromFloat16ConstantA(.leastNonzeroMagnitude)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorConvertingFromFloat16ConstantSplatGreatest() {
         checkVectorConvertingFromFloat16ConstantA(.greatestFiniteMagnitude)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @inline(__always)
     private func checkVectorConvertingInRangeFromFloat16ConstantA(_ value: Float16) {
         let mismatches = Mismatches(
@@ -454,123 +414,83 @@ extension SIMDInt16ConstantTests {
         )
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorConvertingInRangeFromFloat16ConstantSplatZero() {
         checkVectorConvertingInRangeFromFloat16ConstantA(0.0)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorConvertingInRangeFromFloat16ConstantSplatNegativeZero() {
         checkVectorConvertingInRangeFromFloat16ConstantA(-0.0)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorConvertingInRangeFromFloat16ConstantSplatOne() {
         checkVectorConvertingInRangeFromFloat16ConstantA(1.0)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorConvertingInRangeFromFloat16ConstantSplatMinusOne() {
         checkVectorConvertingInRangeFromFloat16ConstantA(-1.0)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorConvertingInRangeFromFloat16ConstantSplatTwo() {
         checkVectorConvertingInRangeFromFloat16ConstantA(2.0)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorConvertingInRangeFromFloat16ConstantSplatHalf() {
         checkVectorConvertingInRangeFromFloat16ConstantA(0.5)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorConvertingInRangeFromFloat16ConstantSplatFour() {
         checkVectorConvertingInRangeFromFloat16ConstantA(4.0)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorConvertingInRangeFromFloat16ConstantSplatQuarter() {
         checkVectorConvertingInRangeFromFloat16ConstantA(0.25)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorConvertingInRangeFromFloat16ConstantSplatOnePointFive() {
         checkVectorConvertingInRangeFromFloat16ConstantA(1.5)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorConvertingInRangeFromFloat16ConstantSplatMinusTwoPointFive() {
         checkVectorConvertingInRangeFromFloat16ConstantA(-2.5)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorConvertingInRangeFromFloat16ConstantSplatInfinity() {
         checkVectorConvertingInRangeFromFloat16ConstantA(.infinity)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorConvertingInRangeFromFloat16ConstantSplatMinusInfinity() {
         checkVectorConvertingInRangeFromFloat16ConstantA(-.infinity)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorConvertingInRangeFromFloat16ConstantSplatNaN() {
         checkVectorConvertingInRangeFromFloat16ConstantA(.nan)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorConvertingInRangeFromFloat16ConstantSplatMinusNaN() {
         checkVectorConvertingInRangeFromFloat16ConstantA(-.nan)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorConvertingInRangeFromFloat16ConstantSplatPayloadNaN() {
         checkVectorConvertingInRangeFromFloat16ConstantA(Float16(nan: 1, signaling: false))
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorConvertingInRangeFromFloat16ConstantSplatSignalingNaN() {
         checkVectorConvertingInRangeFromFloat16ConstantA(.signalingNaN)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorConvertingInRangeFromFloat16ConstantSplatMinusSignalingNaN() {
         checkVectorConvertingInRangeFromFloat16ConstantA(-.signalingNaN)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorConvertingInRangeFromFloat16ConstantSplatLeastNonzero() {
         checkVectorConvertingInRangeFromFloat16ConstantA(.leastNonzeroMagnitude)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorConvertingInRangeFromFloat16ConstantSplatGreatest() {
         checkVectorConvertingInRangeFromFloat16ConstantA(.greatestFiniteMagnitude)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @inline(__always)
     private func checkVectorRoundingToNearestOrEvenFromFloat16ConstantA(_ value: Float16) {
         let mismatches = Mismatches(
@@ -592,123 +512,83 @@ extension SIMDInt16ConstantTests {
         )
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorRoundingToNearestOrEvenFromFloat16ConstantSplatZero() {
         checkVectorRoundingToNearestOrEvenFromFloat16ConstantA(0.0)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorRoundingToNearestOrEvenFromFloat16ConstantSplatNegativeZero() {
         checkVectorRoundingToNearestOrEvenFromFloat16ConstantA(-0.0)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorRoundingToNearestOrEvenFromFloat16ConstantSplatOne() {
         checkVectorRoundingToNearestOrEvenFromFloat16ConstantA(1.0)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorRoundingToNearestOrEvenFromFloat16ConstantSplatMinusOne() {
         checkVectorRoundingToNearestOrEvenFromFloat16ConstantA(-1.0)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorRoundingToNearestOrEvenFromFloat16ConstantSplatTwo() {
         checkVectorRoundingToNearestOrEvenFromFloat16ConstantA(2.0)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorRoundingToNearestOrEvenFromFloat16ConstantSplatHalf() {
         checkVectorRoundingToNearestOrEvenFromFloat16ConstantA(0.5)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorRoundingToNearestOrEvenFromFloat16ConstantSplatFour() {
         checkVectorRoundingToNearestOrEvenFromFloat16ConstantA(4.0)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorRoundingToNearestOrEvenFromFloat16ConstantSplatQuarter() {
         checkVectorRoundingToNearestOrEvenFromFloat16ConstantA(0.25)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorRoundingToNearestOrEvenFromFloat16ConstantSplatOnePointFive() {
         checkVectorRoundingToNearestOrEvenFromFloat16ConstantA(1.5)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorRoundingToNearestOrEvenFromFloat16ConstantSplatMinusTwoPointFive() {
         checkVectorRoundingToNearestOrEvenFromFloat16ConstantA(-2.5)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorRoundingToNearestOrEvenFromFloat16ConstantSplatInfinity() {
         checkVectorRoundingToNearestOrEvenFromFloat16ConstantA(.infinity)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorRoundingToNearestOrEvenFromFloat16ConstantSplatMinusInfinity() {
         checkVectorRoundingToNearestOrEvenFromFloat16ConstantA(-.infinity)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorRoundingToNearestOrEvenFromFloat16ConstantSplatNaN() {
         checkVectorRoundingToNearestOrEvenFromFloat16ConstantA(.nan)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorRoundingToNearestOrEvenFromFloat16ConstantSplatMinusNaN() {
         checkVectorRoundingToNearestOrEvenFromFloat16ConstantA(-.nan)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorRoundingToNearestOrEvenFromFloat16ConstantSplatPayloadNaN() {
         checkVectorRoundingToNearestOrEvenFromFloat16ConstantA(Float16(nan: 1, signaling: false))
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorRoundingToNearestOrEvenFromFloat16ConstantSplatSignalingNaN() {
         checkVectorRoundingToNearestOrEvenFromFloat16ConstantA(.signalingNaN)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorRoundingToNearestOrEvenFromFloat16ConstantSplatMinusSignalingNaN() {
         checkVectorRoundingToNearestOrEvenFromFloat16ConstantA(-.signalingNaN)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorRoundingToNearestOrEvenFromFloat16ConstantSplatLeastNonzero() {
         checkVectorRoundingToNearestOrEvenFromFloat16ConstantA(.leastNonzeroMagnitude)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorRoundingToNearestOrEvenFromFloat16ConstantSplatGreatest() {
         checkVectorRoundingToNearestOrEvenFromFloat16ConstantA(.greatestFiniteMagnitude)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @inline(__always)
     private func checkVectorRoundingUpFromFloat16ConstantA(_ value: Float16) {
         let mismatches = Mismatches("vectorRoundingUpFromFloat16 with a repeating \(hex(value))")
@@ -724,123 +604,83 @@ extension SIMDInt16ConstantTests {
         )
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorRoundingUpFromFloat16ConstantSplatZero() {
         checkVectorRoundingUpFromFloat16ConstantA(0.0)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorRoundingUpFromFloat16ConstantSplatNegativeZero() {
         checkVectorRoundingUpFromFloat16ConstantA(-0.0)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorRoundingUpFromFloat16ConstantSplatOne() {
         checkVectorRoundingUpFromFloat16ConstantA(1.0)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorRoundingUpFromFloat16ConstantSplatMinusOne() {
         checkVectorRoundingUpFromFloat16ConstantA(-1.0)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorRoundingUpFromFloat16ConstantSplatTwo() {
         checkVectorRoundingUpFromFloat16ConstantA(2.0)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorRoundingUpFromFloat16ConstantSplatHalf() {
         checkVectorRoundingUpFromFloat16ConstantA(0.5)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorRoundingUpFromFloat16ConstantSplatFour() {
         checkVectorRoundingUpFromFloat16ConstantA(4.0)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorRoundingUpFromFloat16ConstantSplatQuarter() {
         checkVectorRoundingUpFromFloat16ConstantA(0.25)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorRoundingUpFromFloat16ConstantSplatOnePointFive() {
         checkVectorRoundingUpFromFloat16ConstantA(1.5)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorRoundingUpFromFloat16ConstantSplatMinusTwoPointFive() {
         checkVectorRoundingUpFromFloat16ConstantA(-2.5)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorRoundingUpFromFloat16ConstantSplatInfinity() {
         checkVectorRoundingUpFromFloat16ConstantA(.infinity)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorRoundingUpFromFloat16ConstantSplatMinusInfinity() {
         checkVectorRoundingUpFromFloat16ConstantA(-.infinity)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorRoundingUpFromFloat16ConstantSplatNaN() {
         checkVectorRoundingUpFromFloat16ConstantA(.nan)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorRoundingUpFromFloat16ConstantSplatMinusNaN() {
         checkVectorRoundingUpFromFloat16ConstantA(-.nan)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorRoundingUpFromFloat16ConstantSplatPayloadNaN() {
         checkVectorRoundingUpFromFloat16ConstantA(Float16(nan: 1, signaling: false))
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorRoundingUpFromFloat16ConstantSplatSignalingNaN() {
         checkVectorRoundingUpFromFloat16ConstantA(.signalingNaN)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorRoundingUpFromFloat16ConstantSplatMinusSignalingNaN() {
         checkVectorRoundingUpFromFloat16ConstantA(-.signalingNaN)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorRoundingUpFromFloat16ConstantSplatLeastNonzero() {
         checkVectorRoundingUpFromFloat16ConstantA(.leastNonzeroMagnitude)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorRoundingUpFromFloat16ConstantSplatGreatest() {
         checkVectorRoundingUpFromFloat16ConstantA(.greatestFiniteMagnitude)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @inline(__always)
     private func checkVectorRoundingDownFromFloat16ConstantA(_ value: Float16) {
         let mismatches = Mismatches("vectorRoundingDownFromFloat16 with a repeating \(hex(value))")
@@ -856,117 +696,79 @@ extension SIMDInt16ConstantTests {
         )
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorRoundingDownFromFloat16ConstantSplatZero() {
         checkVectorRoundingDownFromFloat16ConstantA(0.0)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorRoundingDownFromFloat16ConstantSplatNegativeZero() {
         checkVectorRoundingDownFromFloat16ConstantA(-0.0)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorRoundingDownFromFloat16ConstantSplatOne() {
         checkVectorRoundingDownFromFloat16ConstantA(1.0)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorRoundingDownFromFloat16ConstantSplatMinusOne() {
         checkVectorRoundingDownFromFloat16ConstantA(-1.0)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorRoundingDownFromFloat16ConstantSplatTwo() {
         checkVectorRoundingDownFromFloat16ConstantA(2.0)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorRoundingDownFromFloat16ConstantSplatHalf() {
         checkVectorRoundingDownFromFloat16ConstantA(0.5)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorRoundingDownFromFloat16ConstantSplatFour() {
         checkVectorRoundingDownFromFloat16ConstantA(4.0)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorRoundingDownFromFloat16ConstantSplatQuarter() {
         checkVectorRoundingDownFromFloat16ConstantA(0.25)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorRoundingDownFromFloat16ConstantSplatOnePointFive() {
         checkVectorRoundingDownFromFloat16ConstantA(1.5)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorRoundingDownFromFloat16ConstantSplatMinusTwoPointFive() {
         checkVectorRoundingDownFromFloat16ConstantA(-2.5)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorRoundingDownFromFloat16ConstantSplatInfinity() {
         checkVectorRoundingDownFromFloat16ConstantA(.infinity)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorRoundingDownFromFloat16ConstantSplatMinusInfinity() {
         checkVectorRoundingDownFromFloat16ConstantA(-.infinity)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorRoundingDownFromFloat16ConstantSplatNaN() {
         checkVectorRoundingDownFromFloat16ConstantA(.nan)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorRoundingDownFromFloat16ConstantSplatMinusNaN() {
         checkVectorRoundingDownFromFloat16ConstantA(-.nan)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorRoundingDownFromFloat16ConstantSplatPayloadNaN() {
         checkVectorRoundingDownFromFloat16ConstantA(Float16(nan: 1, signaling: false))
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorRoundingDownFromFloat16ConstantSplatSignalingNaN() {
         checkVectorRoundingDownFromFloat16ConstantA(.signalingNaN)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorRoundingDownFromFloat16ConstantSplatMinusSignalingNaN() {
         checkVectorRoundingDownFromFloat16ConstantA(-.signalingNaN)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorRoundingDownFromFloat16ConstantSplatLeastNonzero() {
         checkVectorRoundingDownFromFloat16ConstantA(.leastNonzeroMagnitude)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorRoundingDownFromFloat16ConstantSplatGreatest() {
         checkVectorRoundingDownFromFloat16ConstantA(.greatestFiniteMagnitude)
     }

@@ -337,9 +337,7 @@ public func highwayVectorWideningQuarterF16ToF64(
 ) -> SIMD<Double> {
     SIMD<Double>(raw: HighwayReference.Nothrow.vectorWideningQuarterF16ToF64(a.raw))
 }
-#endif
 
-#if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
 @available(SwiftStdlib 5.3, *)
 @inline(never)
 public func portVectorWideningLowerHalfF16ToF64(

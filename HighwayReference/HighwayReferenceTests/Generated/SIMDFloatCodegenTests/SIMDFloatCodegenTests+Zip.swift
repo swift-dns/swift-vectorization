@@ -22,9 +22,7 @@ extension SIMDFloatCodegenTests {
         }
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func zippingLowerFromFloat16ConstantA() {
         let mismatches = Mismatches("portZippingLowerF16ToF32ConstantA")
         let bInputs = Inputs.conversions(SIMD<Float16>.self, seed: 0x3A2A_8A4F_D127_C30D)
@@ -37,9 +35,7 @@ extension SIMDFloatCodegenTests {
         }
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func zippingLowerFromFloat16ConstantB() {
         let mismatches = Mismatches("portZippingLowerF16ToF32ConstantB")
         let aInputs = Inputs.conversions(SIMD<Float16>.self, seed: 0x1F25_044F_C18E_8EDB)

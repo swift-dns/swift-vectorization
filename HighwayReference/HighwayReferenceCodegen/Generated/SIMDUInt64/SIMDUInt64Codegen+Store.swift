@@ -262,7 +262,6 @@ extension HighwayReferenceUInt64 {
             )
         }
     }
-
 }
 
 @inline(never)

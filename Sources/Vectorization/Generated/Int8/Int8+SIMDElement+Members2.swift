@@ -536,17 +536,13 @@ extension Int8 {
     public static func _vector(resizingOfFloat16 a: SIMD<Float16>) -> SIMD<Int8> {
         SIMD<Int8>.vector(resizing: a)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @available(SwiftStdlib 5.3, *)
     @export(implementation) @inline(always)
     public static func _vector(resizingOfHalfFloat16 a: SIMD<Float16>.HalfVector) -> SIMD<Int8> {
         SIMD<Int8>.vector(resizing: a)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @available(SwiftStdlib 5.3, *)
     @export(implementation) @inline(always)
     public static func _vector(
@@ -773,9 +769,7 @@ extension Int8 {
     public static func _vector(zeroExtendingResizingOfFloat16 a: SIMD<Float16>) -> SIMD<Int8> {
         SIMD<Int8>.vector(zeroExtendingResizing: a)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @available(SwiftStdlib 5.3, *)
     @export(implementation) @inline(always)
     public static func _vector(
@@ -783,9 +777,7 @@ extension Int8 {
     ) -> SIMD<Int8> {
         SIMD<Int8>.vector(zeroExtendingResizing: a)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @available(SwiftStdlib 5.3, *)
     @export(implementation) @inline(always)
     public static func _vector(
@@ -1014,9 +1006,7 @@ extension Int8 {
     public static func _halfVector(resizingOfFloat16 a: SIMD<Float16>) -> SIMD<Int8>.HalfVector {
         SIMD<Int8>.halfVector(resizing: a)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @available(SwiftStdlib 5.3, *)
     @export(implementation) @inline(always)
     public static func _halfVector(
@@ -1024,9 +1014,7 @@ extension Int8 {
     ) -> SIMD<Int8>.HalfVector {
         SIMD<Int8>.halfVector(resizing: a)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @available(SwiftStdlib 5.3, *)
     @export(implementation) @inline(always)
     public static func _halfVector(
@@ -1277,9 +1265,7 @@ extension Int8 {
     ) -> SIMD<Int8>.HalfVector {
         SIMD<Int8>.halfVector(zeroExtendingResizing: a)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @available(SwiftStdlib 5.3, *)
     @export(implementation) @inline(always)
     public static func _halfVector(
@@ -1287,9 +1273,7 @@ extension Int8 {
     ) -> SIMD<Int8>.HalfVector {
         SIMD<Int8>.halfVector(zeroExtendingResizing: a)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @available(SwiftStdlib 5.3, *)
     @export(implementation) @inline(always)
     public static func _halfVector(
@@ -1526,9 +1510,7 @@ extension Int8 {
     ) -> SIMD<Int8>.QuarterVector {
         SIMD<Int8>.quarterVector(resizing: a)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @available(SwiftStdlib 5.3, *)
     @export(implementation) @inline(always)
     public static func _quarterVector(
@@ -1536,9 +1518,7 @@ extension Int8 {
     ) -> SIMD<Int8>.QuarterVector {
         SIMD<Int8>.quarterVector(resizing: a)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @available(SwiftStdlib 5.3, *)
     @export(implementation) @inline(always)
     public static func _quarterVector(
@@ -1791,9 +1771,7 @@ extension Int8 {
     ) -> SIMD<Int8>.QuarterVector {
         SIMD<Int8>.quarterVector(zeroExtendingResizing: a)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @available(SwiftStdlib 5.3, *)
     @export(implementation) @inline(always)
     public static func _quarterVector(
@@ -1801,9 +1779,7 @@ extension Int8 {
     ) -> SIMD<Int8>.QuarterVector {
         SIMD<Int8>.quarterVector(zeroExtendingResizing: a)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @available(SwiftStdlib 5.3, *)
     @export(implementation) @inline(always)
     public static func _quarterVector(
@@ -2035,9 +2011,7 @@ extension Int8 {
     {
         SIMD<Int8>.eighthVector(resizing: a)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @available(SwiftStdlib 5.3, *)
     @export(implementation) @inline(always)
     public static func _eighthVector(
@@ -2045,9 +2019,7 @@ extension Int8 {
     ) -> SIMD<Int8>.EighthVector {
         SIMD<Int8>.eighthVector(resizing: a)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @available(SwiftStdlib 5.3, *)
     @export(implementation) @inline(always)
     public static func _eighthVector(
@@ -2300,9 +2272,7 @@ extension Int8 {
     ) -> SIMD<Int8>.EighthVector {
         SIMD<Int8>.eighthVector(zeroExtendingResizing: a)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @available(SwiftStdlib 5.3, *)
     @export(implementation) @inline(always)
     public static func _eighthVector(
@@ -2310,9 +2280,7 @@ extension Int8 {
     ) -> SIMD<Int8>.EighthVector {
         SIMD<Int8>.eighthVector(zeroExtendingResizing: a)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @available(SwiftStdlib 5.3, *)
     @export(implementation) @inline(always)
     public static func _eighthVector(

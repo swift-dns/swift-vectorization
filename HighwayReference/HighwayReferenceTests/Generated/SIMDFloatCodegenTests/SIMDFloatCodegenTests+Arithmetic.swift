@@ -477,9 +477,7 @@ extension SIMDFloatCodegenTests {
         }
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func sumsOf2FromFloat16ConstantA() {
         let mismatches = Mismatches("portSumsOf2F16ToF32ConstantA")
         mismatches.check(portSumsOf2F16ToF32ConstantA(), highwaySumsOf2F16ToF32ConstantA(), "")

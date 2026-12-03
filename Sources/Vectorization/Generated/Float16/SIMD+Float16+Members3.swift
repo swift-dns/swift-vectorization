@@ -1463,6 +1463,5 @@ extension SIMD where Lane == Float16 {
     public static func quarterVector(converting a: SIMD<Double>) -> QuarterVector {
         QuarterVector(raw: cvectorization_ops_quarter_vector_converting_f64_to_f16(a.raw))
     }
-
 }
 #endif

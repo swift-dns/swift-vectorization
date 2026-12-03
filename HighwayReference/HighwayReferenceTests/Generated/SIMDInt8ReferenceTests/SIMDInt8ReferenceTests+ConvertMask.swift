@@ -302,9 +302,7 @@ extension SIMDInt8ReferenceTests {
         }
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func maskNarrowingFromFloat16NonCanonical() {
         let mismatches = Mismatches("maskNarrowingFromFloat16 with masks from arbitrary vectors")
         let aInputs = Inputs.nonCanonicalMasks(SIMD<Float16>.Mask.self, seed: 0x4752_371A_BBA9_36B7)
@@ -425,9 +423,7 @@ extension SIMDInt8ReferenceTests {
         }
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func halfMaskNarrowingFromFloat16NonCanonical() {
         let mismatches = Mismatches(
             "halfMaskNarrowingFromFloat16 with masks from arbitrary vectors"

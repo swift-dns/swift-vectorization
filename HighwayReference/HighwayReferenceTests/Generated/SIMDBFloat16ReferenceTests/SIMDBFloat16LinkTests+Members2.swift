@@ -433,9 +433,7 @@ extension SIMDBFloat16LinkTests {
         }
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func halfVectorZeroExtendingResizingFromHalfFloat16ThroughPair() {
         let mismatches = Mismatches(
             "halfVectorZeroExtendingResizingFromHalfFloat16 through GenericAnySourcePair<BFloat16, Float16>"
@@ -451,9 +449,7 @@ extension SIMDBFloat16LinkTests {
         }
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func halfVectorZeroExtendingResizingFromQuarterFloat16ThroughPair() {
         let mismatches = Mismatches(
             "halfVectorZeroExtendingResizingFromQuarterFloat16 through GenericAnySourcePair<BFloat16, Float16>"
@@ -1311,9 +1307,7 @@ extension SIMDBFloat16LinkTests {
         }
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func quarterVectorResizingFromHalfFloat16ThroughPair() {
         let mismatches = Mismatches(
             "quarterVectorResizingFromHalfFloat16 through GenericAnySourcePair<BFloat16, Float16>"
@@ -1343,9 +1337,7 @@ extension SIMDBFloat16LinkTests {
         }
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func quarterVectorResizingFromQuarterFloat16ThroughPair() {
         let mismatches = Mismatches(
             "quarterVectorResizingFromQuarterFloat16 through GenericAnySourcePair<BFloat16, Float16>"
@@ -1867,9 +1859,7 @@ extension SIMDBFloat16LinkTests {
         }
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func quarterVectorZeroExtendingResizingFromHalfFloat16ThroughPair() {
         let mismatches = Mismatches(
             "quarterVectorZeroExtendingResizingFromHalfFloat16 through GenericAnySourcePair<BFloat16, Float16>"
@@ -1885,9 +1875,7 @@ extension SIMDBFloat16LinkTests {
         }
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func quarterVectorZeroExtendingResizingFromQuarterFloat16ThroughPair() {
         let mismatches = Mismatches(
             "quarterVectorZeroExtendingResizingFromQuarterFloat16 through GenericAnySourcePair<BFloat16, Float16>"

@@ -697,7 +697,7 @@ extension SIMD where Lane == Int16 {
 
     @export(implementation) @inline(always)
     public static func storeMask(_ mask: Mask, to: UnsafeMutablePointer<UInt8>) -> Int {
-        Int(unsafe cvectorization_ops_store_mask_i16(mask.raw, to))
+        unsafe cvectorization_ops_store_mask_i16(mask.raw, to)
     }
 
     @available(SwiftStdlib 5.1, *)
@@ -712,9 +712,7 @@ extension SIMD where Lane == Int16 {
     public static func storeMask(_ mask: Mask, toUnchecked span: inout MutableSpan<UInt8>) -> Int {
         assert(span.count >= (laneCount + 7) / 8, "Span has fewer bytes than a mask has bits")
         return span.withUnsafeMutableBufferPointer {
-            Int(
-                unsafe cvectorization_ops_store_mask_i16(mask.raw, $0.baseAddress.unsafelyUnwrapped)
-            )
+            unsafe cvectorization_ops_store_mask_i16(mask.raw, $0.baseAddress.unsafelyUnwrapped)
         }
     }
 
@@ -736,11 +734,9 @@ extension SIMD where Lane == Int16 {
             "OutputSpan has less free capacity than a mask has bytes"
         )
         unsafe output.withUnsafeMutableBufferPointer { buffer, initializedCount in
-            _ = Int(
-                unsafe cvectorization_ops_store_mask_i16(
-                    mask.raw,
-                    buffer.baseAddress.unsafelyUnwrapped + initializedCount
-                )
+            unsafe cvectorization_ops_store_mask_i16(
+                mask.raw,
+                buffer.baseAddress.unsafelyUnwrapped + initializedCount
             )
             initializedCount &+= (laneCount + 7) / 8
         }
@@ -812,7 +808,6 @@ extension SIMD where Lane == Int16 {
     public static func mask(rebinding mask: SIMD<Float16>.Mask) -> Mask {
         Mask(raw: cvectorization_ops_mask_rebinding_f16_to_i16(mask.raw))
     }
-
     #endif
 
     @export(implementation) @inline(always)
@@ -893,27 +888,27 @@ extension SIMD where Lane == Int16 {
 
     @export(implementation) @inline(always)
     public static func trueCount(_ mask: Mask) -> Int {
-        Int(cvectorization_ops_true_count_i16(mask.raw))
+        cvectorization_ops_true_count_i16(mask.raw)
     }
 
     @export(implementation) @inline(always)
     public static func firstTrueIndex(_ mask: Mask) -> Int {
-        Int(cvectorization_ops_first_true_index_i16(mask.raw))
+        cvectorization_ops_first_true_index_i16(mask.raw)
     }
 
     @export(implementation) @inline(always)
     public static func lastTrueIndex(_ mask: Mask) -> Int {
-        Int(cvectorization_ops_last_true_index_i16(mask.raw))
+        cvectorization_ops_last_true_index_i16(mask.raw)
     }
 
     @export(implementation) @inline(always)
     public static func knownFirstTrueIndex(_ mask: Mask) -> Int {
-        Int(cvectorization_ops_known_first_true_index_i16(mask.raw))
+        cvectorization_ops_known_first_true_index_i16(mask.raw)
     }
 
     @export(implementation) @inline(always)
     public static func knownLastTrueIndex(_ mask: Mask) -> Int {
-        Int(cvectorization_ops_known_last_true_index_i16(mask.raw))
+        cvectorization_ops_known_last_true_index_i16(mask.raw)
     }
 
     @export(implementation) @inline(always)
@@ -1827,4 +1822,47 @@ extension SIMD where Lane == Int16 {
         }
     }
 
+    @export(implementation) @inline(always)
+    public static func loadInterleaved3(
+        from: UnsafePointer<Lane>,
+        _ v0: inout SIMD,
+        _ v1: inout SIMD,
+        _ v2: inout SIMD
+    ) {
+        unsafe cvectorization_ops_load_interleaved3_i16(from, &v0.raw, &v1.raw, &v2.raw)
+    }
+
+    @available(SwiftStdlib 5.1, *)
+    @export(implementation) @inline(always)
+    public static func loadInterleaved3(
+        from span: Span<Lane>,
+        _ v0: inout SIMD,
+        _ v1: inout SIMD,
+        _ v2: inout SIMD
+    ) {
+        precondition(
+            span.count >= 3 * laneCount,
+            "Span has fewer elements than 3 vectors have lanes"
+        )
+        unsafe loadInterleaved3(fromUnchecked: span, &v0, &v1, &v2)
+    }
+
+    @available(SwiftStdlib 5.1, *)
+    @unsafe @export(implementation) @inline(always)
+    public static func loadInterleaved3(
+        fromUnchecked span: Span<Lane>,
+        _ v0: inout SIMD,
+        _ v1: inout SIMD,
+        _ v2: inout SIMD
+    ) {
+        assert(span.count >= 3 * laneCount, "Span has fewer elements than 3 vectors have lanes")
+        span.withUnsafeBufferPointer {
+            unsafe cvectorization_ops_load_interleaved3_i16(
+                $0.baseAddress.unsafelyUnwrapped,
+                &v0.raw,
+                &v1.raw,
+                &v2.raw
+            )
+        }
+    }
 }

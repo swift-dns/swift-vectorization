@@ -415,9 +415,7 @@ extension SIMDUInt8LinkTests {
         }
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func quarterVectorZeroExtendingResizingFromHalfFloat16ThroughPair() {
         let mismatches = Mismatches(
             "quarterVectorZeroExtendingResizingFromHalfFloat16 through GenericAnySourcePair<UInt8, Float16>"
@@ -433,9 +431,7 @@ extension SIMDUInt8LinkTests {
         }
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func quarterVectorZeroExtendingResizingFromQuarterFloat16ThroughPair() {
         let mismatches = Mismatches(
             "quarterVectorZeroExtendingResizingFromQuarterFloat16 through GenericAnySourcePair<UInt8, Float16>"
@@ -1281,9 +1277,7 @@ extension SIMDUInt8LinkTests {
         }
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func eighthVectorResizingFromHalfFloat16ThroughPair() {
         let mismatches = Mismatches(
             "eighthVectorResizingFromHalfFloat16 through GenericAnySourcePair<UInt8, Float16>"
@@ -1313,9 +1307,7 @@ extension SIMDUInt8LinkTests {
         }
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func eighthVectorResizingFromQuarterFloat16ThroughPair() {
         let mismatches = Mismatches(
             "eighthVectorResizingFromQuarterFloat16 through GenericAnySourcePair<UInt8, Float16>"
@@ -1854,9 +1846,7 @@ extension SIMDUInt8LinkTests {
         }
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func eighthVectorZeroExtendingResizingFromHalfFloat16ThroughPair() {
         let mismatches = Mismatches(
             "eighthVectorZeroExtendingResizingFromHalfFloat16 through GenericAnySourcePair<UInt8, Float16>"
@@ -1872,9 +1862,7 @@ extension SIMDUInt8LinkTests {
         }
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func eighthVectorZeroExtendingResizingFromQuarterFloat16ThroughPair() {
         let mismatches = Mismatches(
             "eighthVectorZeroExtendingResizingFromQuarterFloat16 through GenericAnySourcePair<UInt8, Float16>"

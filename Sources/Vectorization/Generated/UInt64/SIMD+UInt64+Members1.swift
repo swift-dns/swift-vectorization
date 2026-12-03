@@ -630,7 +630,7 @@ extension SIMD where Lane == UInt64 {
 
     @export(implementation) @inline(always)
     public static func storeMask(_ mask: Mask, to: UnsafeMutablePointer<UInt8>) -> Int {
-        Int(unsafe cvectorization_ops_store_mask_u64(mask.raw, to))
+        unsafe cvectorization_ops_store_mask_u64(mask.raw, to)
     }
 
     @available(SwiftStdlib 5.1, *)
@@ -645,9 +645,7 @@ extension SIMD where Lane == UInt64 {
     public static func storeMask(_ mask: Mask, toUnchecked span: inout MutableSpan<UInt8>) -> Int {
         assert(span.count >= (laneCount + 7) / 8, "Span has fewer bytes than a mask has bits")
         return span.withUnsafeMutableBufferPointer {
-            Int(
-                unsafe cvectorization_ops_store_mask_u64(mask.raw, $0.baseAddress.unsafelyUnwrapped)
-            )
+            unsafe cvectorization_ops_store_mask_u64(mask.raw, $0.baseAddress.unsafelyUnwrapped)
         }
     }
 
@@ -669,11 +667,9 @@ extension SIMD where Lane == UInt64 {
             "OutputSpan has less free capacity than a mask has bytes"
         )
         unsafe output.withUnsafeMutableBufferPointer { buffer, initializedCount in
-            _ = Int(
-                unsafe cvectorization_ops_store_mask_u64(
-                    mask.raw,
-                    buffer.baseAddress.unsafelyUnwrapped + initializedCount
-                )
+            unsafe cvectorization_ops_store_mask_u64(
+                mask.raw,
+                buffer.baseAddress.unsafelyUnwrapped + initializedCount
             )
             initializedCount &+= (laneCount + 7) / 8
         }
@@ -710,7 +706,6 @@ extension SIMD where Lane == UInt64 {
     public static func mask(widening mask: SIMD<Float16>.QuarterMask) -> Mask {
         Mask(raw: cvectorization_ops_mask_widening_quarter_vector_f16_to_u64(mask.raw))
     }
-
     #endif
 
     @export(implementation) @inline(always)
@@ -811,27 +806,27 @@ extension SIMD where Lane == UInt64 {
 
     @export(implementation) @inline(always)
     public static func trueCount(_ mask: Mask) -> Int {
-        Int(cvectorization_ops_true_count_u64(mask.raw))
+        cvectorization_ops_true_count_u64(mask.raw)
     }
 
     @export(implementation) @inline(always)
     public static func firstTrueIndex(_ mask: Mask) -> Int {
-        Int(cvectorization_ops_first_true_index_u64(mask.raw))
+        cvectorization_ops_first_true_index_u64(mask.raw)
     }
 
     @export(implementation) @inline(always)
     public static func lastTrueIndex(_ mask: Mask) -> Int {
-        Int(cvectorization_ops_last_true_index_u64(mask.raw))
+        cvectorization_ops_last_true_index_u64(mask.raw)
     }
 
     @export(implementation) @inline(always)
     public static func knownFirstTrueIndex(_ mask: Mask) -> Int {
-        Int(cvectorization_ops_known_first_true_index_u64(mask.raw))
+        cvectorization_ops_known_first_true_index_u64(mask.raw)
     }
 
     @export(implementation) @inline(always)
     public static func knownLastTrueIndex(_ mask: Mask) -> Int {
-        Int(cvectorization_ops_known_last_true_index_u64(mask.raw))
+        cvectorization_ops_known_last_true_index_u64(mask.raw)
     }
 
     @export(implementation) @inline(always)
@@ -1658,5 +1653,4 @@ extension SIMD where Lane == UInt64 {
             )
         }
     }
-
 }

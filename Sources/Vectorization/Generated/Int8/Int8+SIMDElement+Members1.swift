@@ -4,10 +4,10 @@ public import CVectorizationOps
 
 extension Int8 {
     @export(implementation) @inline(always)
-    public static var _laneCount: Int { Int(cvectorization_ops_lane_count_i8()) }
+    public static var _laneCount: Int { cvectorization_ops_lane_count_i8() }
 
     @export(implementation) @inline(always)
-    public static var _blockCount: Int { Int(cvectorization_ops_block_count_i8()) }
+    public static var _blockCount: Int { cvectorization_ops_block_count_i8() }
 
     @export(implementation) @inline(always)
     public static var _canLookup8: Bool { cvectorization_ops_can_lookup8_i8() }

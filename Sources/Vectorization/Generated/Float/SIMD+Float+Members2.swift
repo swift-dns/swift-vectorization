@@ -1846,5 +1846,4 @@ extension SIMD where Lane == Float {
             unsafe cvectorization_ops_scatter_f32(a.raw, $0.baseAddress, indices.raw)
         }
     }
-
 }

@@ -161,7 +161,6 @@ extension HighwayReferenceFloat16 {
             )
         }
     }
-
 }
 
 @inline(never)

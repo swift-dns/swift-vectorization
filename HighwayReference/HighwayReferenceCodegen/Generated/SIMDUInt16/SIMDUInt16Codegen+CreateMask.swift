@@ -21,7 +21,6 @@ extension HighwayReferenceUInt16 {
             )
         }
     }
-
 }
 
 @inline(never)

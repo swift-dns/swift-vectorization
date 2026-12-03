@@ -38,14 +38,13 @@ extension HighwayReferenceUInt8 {
             "OutputSpan has less free capacity than a mask has bytes"
         )
         unsafe output.withUnsafeMutableBufferPointer { buffer, initializedCount in
-            _ = unsafe HighwayReference.Nothrow.storeMaskU8(
+            unsafe HighwayReference.Nothrow.storeMaskU8(
                 mask.raw,
                 buffer.baseAddress.unsafelyUnwrapped + initializedCount
             )
             initializedCount &+= (laneCount + 7) / 8
         }
     }
-
 }
 
 @inline(never)

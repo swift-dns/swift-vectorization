@@ -779,9 +779,7 @@ extension SIMDInt16LinkTests {
         }
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func quarterVectorResizingFromHalfFloat16ThroughPair() {
         let mismatches = Mismatches(
             "quarterVectorResizingFromHalfFloat16 through GenericAnySourcePair<Int16, Float16>"
@@ -811,9 +809,7 @@ extension SIMDInt16LinkTests {
         }
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func quarterVectorResizingFromQuarterFloat16ThroughPair() {
         let mismatches = Mismatches(
             "quarterVectorResizingFromQuarterFloat16 through GenericAnySourcePair<Int16, Float16>"
@@ -1350,9 +1346,7 @@ extension SIMDInt16LinkTests {
         }
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func quarterVectorZeroExtendingResizingFromHalfFloat16ThroughPair() {
         let mismatches = Mismatches(
             "quarterVectorZeroExtendingResizingFromHalfFloat16 through GenericAnySourcePair<Int16, Float16>"
@@ -1368,9 +1362,7 @@ extension SIMDInt16LinkTests {
         }
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func quarterVectorZeroExtendingResizingFromQuarterFloat16ThroughPair() {
         let mismatches = Mismatches(
             "quarterVectorZeroExtendingResizingFromQuarterFloat16 through GenericAnySourcePair<Int16, Float16>"
@@ -1456,9 +1448,7 @@ extension SIMDInt16LinkTests {
         }
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorConvertingWhereFromFloat16ThroughByLane() {
         let mismatches = Mismatches(
             "vectorConvertingWhereFromFloat16 through GenericConvertingFromFloatByLane<Int16>"
@@ -1474,9 +1464,7 @@ extension SIMDInt16LinkTests {
         }
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorConvertingInRangeFromFloat16ThroughByLane() {
         let mismatches = Mismatches(
             "vectorConvertingInRangeFromFloat16 through GenericConvertingFromFloatByLane<Int16>"
@@ -1491,9 +1479,7 @@ extension SIMDInt16LinkTests {
         }
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorRoundingToNearestOrEvenFromFloat16ThroughPair() {
         let mismatches = Mismatches(
             "vectorRoundingToNearestOrEvenFromFloat16 through GenericRoundingPair<Int16, Float16>"
@@ -1508,9 +1494,7 @@ extension SIMDInt16LinkTests {
         }
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorRoundingToNearestOrEvenFromFloat16ThroughBySource() {
         let mismatches = Mismatches(
             "vectorRoundingToNearestOrEvenFromFloat16 through GenericRoundingBySource<Float16>"
@@ -1525,9 +1509,7 @@ extension SIMDInt16LinkTests {
         }
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorRoundingUpFromFloat16ThroughPair() {
         let mismatches = Mismatches(
             "vectorRoundingUpFromFloat16 through GenericRoundingPair<Int16, Float16>"
@@ -1542,9 +1524,7 @@ extension SIMDInt16LinkTests {
         }
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorRoundingUpFromFloat16ThroughBySource() {
         let mismatches = Mismatches(
             "vectorRoundingUpFromFloat16 through GenericRoundingBySource<Float16>"
@@ -1559,9 +1539,7 @@ extension SIMDInt16LinkTests {
         }
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorRoundingDownFromFloat16ThroughPair() {
         let mismatches = Mismatches(
             "vectorRoundingDownFromFloat16 through GenericRoundingPair<Int16, Float16>"
@@ -1576,9 +1554,7 @@ extension SIMDInt16LinkTests {
         }
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorRoundingDownFromFloat16ThroughBySource() {
         let mismatches = Mismatches(
             "vectorRoundingDownFromFloat16 through GenericRoundingBySource<Float16>"

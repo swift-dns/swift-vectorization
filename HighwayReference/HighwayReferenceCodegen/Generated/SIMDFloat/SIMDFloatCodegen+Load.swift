@@ -173,7 +173,6 @@ extension HighwayReferenceFloat {
             )
         }
     }
-
 }
 
 @inline(never)

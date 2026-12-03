@@ -26,123 +26,83 @@ extension SIMDFloatConstantTests {
         )
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorWideningLowerFromFloat16ConstantSplatZero() {
         checkVectorWideningLowerFromFloat16ConstantA(0.0)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorWideningLowerFromFloat16ConstantSplatNegativeZero() {
         checkVectorWideningLowerFromFloat16ConstantA(-0.0)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorWideningLowerFromFloat16ConstantSplatOne() {
         checkVectorWideningLowerFromFloat16ConstantA(1.0)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorWideningLowerFromFloat16ConstantSplatMinusOne() {
         checkVectorWideningLowerFromFloat16ConstantA(-1.0)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorWideningLowerFromFloat16ConstantSplatTwo() {
         checkVectorWideningLowerFromFloat16ConstantA(2.0)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorWideningLowerFromFloat16ConstantSplatHalf() {
         checkVectorWideningLowerFromFloat16ConstantA(0.5)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorWideningLowerFromFloat16ConstantSplatFour() {
         checkVectorWideningLowerFromFloat16ConstantA(4.0)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorWideningLowerFromFloat16ConstantSplatQuarter() {
         checkVectorWideningLowerFromFloat16ConstantA(0.25)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorWideningLowerFromFloat16ConstantSplatOnePointFive() {
         checkVectorWideningLowerFromFloat16ConstantA(1.5)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorWideningLowerFromFloat16ConstantSplatMinusTwoPointFive() {
         checkVectorWideningLowerFromFloat16ConstantA(-2.5)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorWideningLowerFromFloat16ConstantSplatInfinity() {
         checkVectorWideningLowerFromFloat16ConstantA(.infinity)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorWideningLowerFromFloat16ConstantSplatMinusInfinity() {
         checkVectorWideningLowerFromFloat16ConstantA(-.infinity)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorWideningLowerFromFloat16ConstantSplatNaN() {
         checkVectorWideningLowerFromFloat16ConstantA(.nan)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorWideningLowerFromFloat16ConstantSplatMinusNaN() {
         checkVectorWideningLowerFromFloat16ConstantA(-.nan)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorWideningLowerFromFloat16ConstantSplatPayloadNaN() {
         checkVectorWideningLowerFromFloat16ConstantA(Float16(nan: 1, signaling: false))
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorWideningLowerFromFloat16ConstantSplatSignalingNaN() {
         checkVectorWideningLowerFromFloat16ConstantA(.signalingNaN)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorWideningLowerFromFloat16ConstantSplatMinusSignalingNaN() {
         checkVectorWideningLowerFromFloat16ConstantA(-.signalingNaN)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorWideningLowerFromFloat16ConstantSplatLeastNonzero() {
         checkVectorWideningLowerFromFloat16ConstantA(.leastNonzeroMagnitude)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorWideningLowerFromFloat16ConstantSplatGreatest() {
         checkVectorWideningLowerFromFloat16ConstantA(.greatestFiniteMagnitude)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @inline(__always)
     private func checkVectorWideningUpperFromFloat16ConstantA(_ value: Float16) {
         let mismatches = Mismatches("vectorWideningUpperFromFloat16 with a repeating \(hex(value))")
@@ -162,123 +122,83 @@ extension SIMDFloatConstantTests {
         )
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorWideningUpperFromFloat16ConstantSplatZero() {
         checkVectorWideningUpperFromFloat16ConstantA(0.0)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorWideningUpperFromFloat16ConstantSplatNegativeZero() {
         checkVectorWideningUpperFromFloat16ConstantA(-0.0)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorWideningUpperFromFloat16ConstantSplatOne() {
         checkVectorWideningUpperFromFloat16ConstantA(1.0)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorWideningUpperFromFloat16ConstantSplatMinusOne() {
         checkVectorWideningUpperFromFloat16ConstantA(-1.0)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorWideningUpperFromFloat16ConstantSplatTwo() {
         checkVectorWideningUpperFromFloat16ConstantA(2.0)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorWideningUpperFromFloat16ConstantSplatHalf() {
         checkVectorWideningUpperFromFloat16ConstantA(0.5)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorWideningUpperFromFloat16ConstantSplatFour() {
         checkVectorWideningUpperFromFloat16ConstantA(4.0)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorWideningUpperFromFloat16ConstantSplatQuarter() {
         checkVectorWideningUpperFromFloat16ConstantA(0.25)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorWideningUpperFromFloat16ConstantSplatOnePointFive() {
         checkVectorWideningUpperFromFloat16ConstantA(1.5)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorWideningUpperFromFloat16ConstantSplatMinusTwoPointFive() {
         checkVectorWideningUpperFromFloat16ConstantA(-2.5)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorWideningUpperFromFloat16ConstantSplatInfinity() {
         checkVectorWideningUpperFromFloat16ConstantA(.infinity)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorWideningUpperFromFloat16ConstantSplatMinusInfinity() {
         checkVectorWideningUpperFromFloat16ConstantA(-.infinity)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorWideningUpperFromFloat16ConstantSplatNaN() {
         checkVectorWideningUpperFromFloat16ConstantA(.nan)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorWideningUpperFromFloat16ConstantSplatMinusNaN() {
         checkVectorWideningUpperFromFloat16ConstantA(-.nan)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorWideningUpperFromFloat16ConstantSplatPayloadNaN() {
         checkVectorWideningUpperFromFloat16ConstantA(Float16(nan: 1, signaling: false))
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorWideningUpperFromFloat16ConstantSplatSignalingNaN() {
         checkVectorWideningUpperFromFloat16ConstantA(.signalingNaN)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorWideningUpperFromFloat16ConstantSplatMinusSignalingNaN() {
         checkVectorWideningUpperFromFloat16ConstantA(-.signalingNaN)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorWideningUpperFromFloat16ConstantSplatLeastNonzero() {
         checkVectorWideningUpperFromFloat16ConstantA(.leastNonzeroMagnitude)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorWideningUpperFromFloat16ConstantSplatGreatest() {
         checkVectorWideningUpperFromFloat16ConstantA(.greatestFiniteMagnitude)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @inline(__always)
     private func checkVectorWideningEvenFromFloat16ConstantA(_ value: Float16) {
         let mismatches = Mismatches("vectorWideningEvenFromFloat16 with a repeating \(hex(value))")
@@ -294,123 +214,83 @@ extension SIMDFloatConstantTests {
         )
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorWideningEvenFromFloat16ConstantSplatZero() {
         checkVectorWideningEvenFromFloat16ConstantA(0.0)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorWideningEvenFromFloat16ConstantSplatNegativeZero() {
         checkVectorWideningEvenFromFloat16ConstantA(-0.0)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorWideningEvenFromFloat16ConstantSplatOne() {
         checkVectorWideningEvenFromFloat16ConstantA(1.0)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorWideningEvenFromFloat16ConstantSplatMinusOne() {
         checkVectorWideningEvenFromFloat16ConstantA(-1.0)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorWideningEvenFromFloat16ConstantSplatTwo() {
         checkVectorWideningEvenFromFloat16ConstantA(2.0)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorWideningEvenFromFloat16ConstantSplatHalf() {
         checkVectorWideningEvenFromFloat16ConstantA(0.5)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorWideningEvenFromFloat16ConstantSplatFour() {
         checkVectorWideningEvenFromFloat16ConstantA(4.0)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorWideningEvenFromFloat16ConstantSplatQuarter() {
         checkVectorWideningEvenFromFloat16ConstantA(0.25)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorWideningEvenFromFloat16ConstantSplatOnePointFive() {
         checkVectorWideningEvenFromFloat16ConstantA(1.5)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorWideningEvenFromFloat16ConstantSplatMinusTwoPointFive() {
         checkVectorWideningEvenFromFloat16ConstantA(-2.5)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorWideningEvenFromFloat16ConstantSplatInfinity() {
         checkVectorWideningEvenFromFloat16ConstantA(.infinity)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorWideningEvenFromFloat16ConstantSplatMinusInfinity() {
         checkVectorWideningEvenFromFloat16ConstantA(-.infinity)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorWideningEvenFromFloat16ConstantSplatNaN() {
         checkVectorWideningEvenFromFloat16ConstantA(.nan)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorWideningEvenFromFloat16ConstantSplatMinusNaN() {
         checkVectorWideningEvenFromFloat16ConstantA(-.nan)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorWideningEvenFromFloat16ConstantSplatPayloadNaN() {
         checkVectorWideningEvenFromFloat16ConstantA(Float16(nan: 1, signaling: false))
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorWideningEvenFromFloat16ConstantSplatSignalingNaN() {
         checkVectorWideningEvenFromFloat16ConstantA(.signalingNaN)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorWideningEvenFromFloat16ConstantSplatMinusSignalingNaN() {
         checkVectorWideningEvenFromFloat16ConstantA(-.signalingNaN)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorWideningEvenFromFloat16ConstantSplatLeastNonzero() {
         checkVectorWideningEvenFromFloat16ConstantA(.leastNonzeroMagnitude)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorWideningEvenFromFloat16ConstantSplatGreatest() {
         checkVectorWideningEvenFromFloat16ConstantA(.greatestFiniteMagnitude)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @inline(__always)
     private func checkVectorWideningOddFromFloat16ConstantA(_ value: Float16) {
         let mismatches = Mismatches("vectorWideningOddFromFloat16 with a repeating \(hex(value))")
@@ -426,117 +306,79 @@ extension SIMDFloatConstantTests {
         )
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorWideningOddFromFloat16ConstantSplatZero() {
         checkVectorWideningOddFromFloat16ConstantA(0.0)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorWideningOddFromFloat16ConstantSplatNegativeZero() {
         checkVectorWideningOddFromFloat16ConstantA(-0.0)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorWideningOddFromFloat16ConstantSplatOne() {
         checkVectorWideningOddFromFloat16ConstantA(1.0)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorWideningOddFromFloat16ConstantSplatMinusOne() {
         checkVectorWideningOddFromFloat16ConstantA(-1.0)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorWideningOddFromFloat16ConstantSplatTwo() {
         checkVectorWideningOddFromFloat16ConstantA(2.0)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorWideningOddFromFloat16ConstantSplatHalf() {
         checkVectorWideningOddFromFloat16ConstantA(0.5)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorWideningOddFromFloat16ConstantSplatFour() {
         checkVectorWideningOddFromFloat16ConstantA(4.0)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorWideningOddFromFloat16ConstantSplatQuarter() {
         checkVectorWideningOddFromFloat16ConstantA(0.25)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorWideningOddFromFloat16ConstantSplatOnePointFive() {
         checkVectorWideningOddFromFloat16ConstantA(1.5)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorWideningOddFromFloat16ConstantSplatMinusTwoPointFive() {
         checkVectorWideningOddFromFloat16ConstantA(-2.5)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorWideningOddFromFloat16ConstantSplatInfinity() {
         checkVectorWideningOddFromFloat16ConstantA(.infinity)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorWideningOddFromFloat16ConstantSplatMinusInfinity() {
         checkVectorWideningOddFromFloat16ConstantA(-.infinity)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorWideningOddFromFloat16ConstantSplatNaN() {
         checkVectorWideningOddFromFloat16ConstantA(.nan)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorWideningOddFromFloat16ConstantSplatMinusNaN() {
         checkVectorWideningOddFromFloat16ConstantA(-.nan)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorWideningOddFromFloat16ConstantSplatPayloadNaN() {
         checkVectorWideningOddFromFloat16ConstantA(Float16(nan: 1, signaling: false))
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorWideningOddFromFloat16ConstantSplatSignalingNaN() {
         checkVectorWideningOddFromFloat16ConstantA(.signalingNaN)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorWideningOddFromFloat16ConstantSplatMinusSignalingNaN() {
         checkVectorWideningOddFromFloat16ConstantA(-.signalingNaN)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorWideningOddFromFloat16ConstantSplatLeastNonzero() {
         checkVectorWideningOddFromFloat16ConstantA(.leastNonzeroMagnitude)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorWideningOddFromFloat16ConstantSplatGreatest() {
         checkVectorWideningOddFromFloat16ConstantA(.greatestFiniteMagnitude)
     }

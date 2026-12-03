@@ -4,50 +4,6 @@ public import CVectorizationOps
 
 extension SIMD where Lane == Int16 {
     @export(implementation) @inline(always)
-    public static func loadInterleaved3(
-        from: UnsafePointer<Lane>,
-        _ v0: inout SIMD,
-        _ v1: inout SIMD,
-        _ v2: inout SIMD
-    ) {
-        unsafe cvectorization_ops_load_interleaved3_i16(from, &v0.raw, &v1.raw, &v2.raw)
-    }
-
-    @available(SwiftStdlib 5.1, *)
-    @export(implementation) @inline(always)
-    public static func loadInterleaved3(
-        from span: Span<Lane>,
-        _ v0: inout SIMD,
-        _ v1: inout SIMD,
-        _ v2: inout SIMD
-    ) {
-        precondition(
-            span.count >= 3 * laneCount,
-            "Span has fewer elements than 3 vectors have lanes"
-        )
-        unsafe loadInterleaved3(fromUnchecked: span, &v0, &v1, &v2)
-    }
-
-    @available(SwiftStdlib 5.1, *)
-    @unsafe @export(implementation) @inline(always)
-    public static func loadInterleaved3(
-        fromUnchecked span: Span<Lane>,
-        _ v0: inout SIMD,
-        _ v1: inout SIMD,
-        _ v2: inout SIMD
-    ) {
-        assert(span.count >= 3 * laneCount, "Span has fewer elements than 3 vectors have lanes")
-        span.withUnsafeBufferPointer {
-            unsafe cvectorization_ops_load_interleaved3_i16(
-                $0.baseAddress.unsafelyUnwrapped,
-                &v0.raw,
-                &v1.raw,
-                &v2.raw
-            )
-        }
-    }
-
-    @export(implementation) @inline(always)
     public static func loadInterleaved4(
         from: UnsafePointer<Lane>,
         _ v0: inout SIMD,
@@ -1667,7 +1623,7 @@ extension SIMD where Lane == Int16 {
         where mask: Mask,
         to: UnsafeMutablePointer<Lane>
     ) -> Int {
-        Int(unsafe cvectorization_ops_store_compressed_i16(a.raw, mask.raw, to))
+        unsafe cvectorization_ops_store_compressed_i16(a.raw, mask.raw, to)
     }
 
     @available(SwiftStdlib 5.1, *)
@@ -1690,12 +1646,10 @@ extension SIMD where Lane == Int16 {
     ) -> Int {
         assert(span.count >= laneCount, "Span has fewer elements than a vector has lanes")
         return span.withUnsafeMutableBufferPointer {
-            Int(
-                unsafe cvectorization_ops_store_compressed_i16(
-                    a.raw,
-                    mask.raw,
-                    $0.baseAddress.unsafelyUnwrapped
-                )
+            unsafe cvectorization_ops_store_compressed_i16(
+                a.raw,
+                mask.raw,
+                $0.baseAddress.unsafelyUnwrapped
             )
         }
     }
@@ -1706,7 +1660,7 @@ extension SIMD where Lane == Int16 {
         where mask: Mask,
         to: UnsafeMutablePointer<Lane>
     ) -> Int {
-        Int(unsafe cvectorization_ops_store_compressed_blended_i16(a.raw, mask.raw, to))
+        unsafe cvectorization_ops_store_compressed_blended_i16(a.raw, mask.raw, to)
     }
 
     @available(SwiftStdlib 5.1, *)
@@ -1729,12 +1683,10 @@ extension SIMD where Lane == Int16 {
     ) -> Int {
         assert(span.count >= laneCount, "Span has fewer elements than a vector has lanes")
         return span.withUnsafeMutableBufferPointer {
-            Int(
-                unsafe cvectorization_ops_store_compressed_blended_i16(
-                    a.raw,
-                    mask.raw,
-                    $0.baseAddress.unsafelyUnwrapped
-                )
+            unsafe cvectorization_ops_store_compressed_blended_i16(
+                a.raw,
+                mask.raw,
+                $0.baseAddress.unsafelyUnwrapped
             )
         }
     }
@@ -1771,7 +1723,7 @@ extension SIMD where Lane == Int16 {
         bits: UnsafePointer<UInt8>,
         to: UnsafeMutablePointer<Lane>
     ) -> Int {
-        Int(unsafe cvectorization_ops_store_compressed_bits_i16(a.raw, bits, to))
+        unsafe cvectorization_ops_store_compressed_bits_i16(a.raw, bits, to)
     }
 
     @available(SwiftStdlib 5.1, *)
@@ -1797,12 +1749,10 @@ extension SIMD where Lane == Int16 {
         assert(to.count >= laneCount, "Span has fewer elements than a vector has lanes")
         return bits.withUnsafeBufferPointer { bitsBuffer in
             to.withUnsafeMutableBufferPointer { toBuffer in
-                Int(
-                    unsafe cvectorization_ops_store_compressed_bits_i16(
-                        a.raw,
-                        bitsBuffer.baseAddress.unsafelyUnwrapped,
-                        toBuffer.baseAddress.unsafelyUnwrapped
-                    )
+                unsafe cvectorization_ops_store_compressed_bits_i16(
+                    a.raw,
+                    bitsBuffer.baseAddress.unsafelyUnwrapped,
+                    toBuffer.baseAddress.unsafelyUnwrapped
                 )
             }
         }
@@ -2091,12 +2041,10 @@ extension SIMD where Lane == Int16 {
     public static func vector(bitPattern a: SIMD<Float16>) -> SIMD {
         SIMD(raw: cvectorization_ops_vector_bit_pattern_f16_to_i16(a.raw))
     }
-
     #endif
 
     @export(implementation) @inline(always)
     public static func vector(bitPattern a: SIMD<BFloat16>) -> SIMD {
         SIMD(raw: cvectorization_ops_vector_bit_pattern_bf16_to_i16(a.raw))
     }
-
 }

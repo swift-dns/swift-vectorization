@@ -781,9 +781,7 @@ extension SIMDFloatLinkTests {
         }
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func halfVectorResizingFromHalfFloat16ThroughPair() {
         let mismatches = Mismatches(
             "halfVectorResizingFromHalfFloat16 through GenericAnySourcePair<Float, Float16>"
@@ -813,9 +811,7 @@ extension SIMDFloatLinkTests {
         }
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func halfVectorResizingFromQuarterFloat16ThroughPair() {
         let mismatches = Mismatches(
             "halfVectorResizingFromQuarterFloat16 through GenericAnySourcePair<Float, Float16>"
@@ -1354,9 +1350,7 @@ extension SIMDFloatLinkTests {
         }
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func halfVectorZeroExtendingResizingFromHalfFloat16ThroughPair() {
         let mismatches = Mismatches(
             "halfVectorZeroExtendingResizingFromHalfFloat16 through GenericAnySourcePair<Float, Float16>"
@@ -1372,9 +1366,7 @@ extension SIMDFloatLinkTests {
         }
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func halfVectorZeroExtendingResizingFromQuarterFloat16ThroughPair() {
         let mismatches = Mismatches(
             "halfVectorZeroExtendingResizingFromQuarterFloat16 through GenericAnySourcePair<Float, Float16>"
@@ -1585,9 +1577,7 @@ extension SIMDFloatLinkTests {
         }
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorWideningFromHalfFloat16ThroughBySource() {
         let mismatches = Mismatches(
             "vectorWideningFromHalfFloat16 through GenericWideningBySource<Float16>"
@@ -1603,9 +1593,7 @@ extension SIMDFloatLinkTests {
         }
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorWideningFromHalfFloat16ThroughByLane() {
         let mismatches = Mismatches(
             "vectorWideningFromHalfFloat16 through GenericWideningByLane<Float>"
@@ -1621,9 +1609,7 @@ extension SIMDFloatLinkTests {
         }
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorWideningLowerFromFloat16ThroughPair() {
         let mismatches = Mismatches(
             "vectorWideningLowerFromFloat16 through GenericWideningPair<Float, Float16>"
@@ -1638,9 +1624,7 @@ extension SIMDFloatLinkTests {
         }
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorWideningLowerFromFloat16ThroughBySource() {
         let mismatches = Mismatches(
             "vectorWideningLowerFromFloat16 through GenericWideningBySource<Float16>"
@@ -1655,9 +1639,7 @@ extension SIMDFloatLinkTests {
         }
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorWideningLowerFromFloat16ThroughByLane() {
         let mismatches = Mismatches(
             "vectorWideningLowerFromFloat16 through GenericWideningByLane<Float>"
@@ -1672,9 +1654,7 @@ extension SIMDFloatLinkTests {
         }
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorWideningUpperFromFloat16ThroughPair() {
         let mismatches = Mismatches(
             "vectorWideningUpperFromFloat16 through GenericWideningPair<Float, Float16>"
@@ -1689,9 +1669,7 @@ extension SIMDFloatLinkTests {
         }
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorWideningUpperFromFloat16ThroughBySource() {
         let mismatches = Mismatches(
             "vectorWideningUpperFromFloat16 through GenericWideningBySource<Float16>"
@@ -1706,9 +1684,7 @@ extension SIMDFloatLinkTests {
         }
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorWideningUpperFromFloat16ThroughByLane() {
         let mismatches = Mismatches(
             "vectorWideningUpperFromFloat16 through GenericWideningByLane<Float>"
@@ -1723,9 +1699,7 @@ extension SIMDFloatLinkTests {
         }
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorWideningEvenFromFloat16ThroughPair() {
         let mismatches = Mismatches(
             "vectorWideningEvenFromFloat16 through GenericWideningPair<Float, Float16>"
@@ -1740,9 +1714,7 @@ extension SIMDFloatLinkTests {
         }
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorWideningEvenFromFloat16ThroughBySource() {
         let mismatches = Mismatches(
             "vectorWideningEvenFromFloat16 through GenericWideningBySource<Float16>"
@@ -1757,9 +1729,7 @@ extension SIMDFloatLinkTests {
         }
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorWideningEvenFromFloat16ThroughByLane() {
         let mismatches = Mismatches(
             "vectorWideningEvenFromFloat16 through GenericWideningByLane<Float>"
@@ -1774,9 +1744,7 @@ extension SIMDFloatLinkTests {
         }
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorWideningOddFromFloat16ThroughPair() {
         let mismatches = Mismatches(
             "vectorWideningOddFromFloat16 through GenericWideningPair<Float, Float16>"
@@ -1791,9 +1759,7 @@ extension SIMDFloatLinkTests {
         }
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorWideningOddFromFloat16ThroughBySource() {
         let mismatches = Mismatches(
             "vectorWideningOddFromFloat16 through GenericWideningBySource<Float16>"
@@ -1808,9 +1774,7 @@ extension SIMDFloatLinkTests {
         }
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorWideningOddFromFloat16ThroughByLane() {
         let mismatches = Mismatches(
             "vectorWideningOddFromFloat16 through GenericWideningByLane<Float>"
@@ -1825,9 +1789,7 @@ extension SIMDFloatLinkTests {
         }
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func sumsOf2FromFloat16ThroughPair() {
         let mismatches = Mismatches(
             "sumsOf2FromFloat16 through GenericWideningPair<Float, Float16>"
@@ -1842,9 +1804,7 @@ extension SIMDFloatLinkTests {
         }
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func sumsOf2FromFloat16ThroughBySource() {
         let mismatches = Mismatches("sumsOf2FromFloat16 through GenericWideningBySource<Float16>")
         let aInputs = Inputs.conversions(SIMD<Float16>.self, seed: 0x0380_63E8_3CF6_92DB)
@@ -1857,9 +1817,7 @@ extension SIMDFloatLinkTests {
         }
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func sumsOf2FromFloat16ThroughByLane() {
         let mismatches = Mismatches("sumsOf2FromFloat16 through GenericWideningByLane<Float>")
         let aInputs = Inputs.conversions(SIMD<Float16>.self, seed: 0x4069_E685_4C07_39AC)
@@ -1872,9 +1830,7 @@ extension SIMDFloatLinkTests {
         }
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func zippingLowerFromFloat16ThroughPair() {
         let mismatches = Mismatches(
             "zippingLowerFromFloat16 through GenericWideningPair<Float, Float16>"
@@ -1890,9 +1846,7 @@ extension SIMDFloatLinkTests {
         }
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func zippingLowerFromFloat16ThroughBySource() {
         let mismatches = Mismatches(
             "zippingLowerFromFloat16 through GenericWideningBySource<Float16>"
@@ -1908,9 +1862,7 @@ extension SIMDFloatLinkTests {
         }
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func zippingLowerFromFloat16ThroughByLane() {
         let mismatches = Mismatches("zippingLowerFromFloat16 through GenericWideningByLane<Float>")
         let aInputs = Inputs.conversions(SIMD<Float16>.self, seed: 0xC253_72FD_2A9D_0787)

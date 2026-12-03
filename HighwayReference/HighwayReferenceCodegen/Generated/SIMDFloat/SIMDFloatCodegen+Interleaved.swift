@@ -309,7 +309,6 @@ extension HighwayReferenceFloat {
             initializedCount &+= 4 * laneCount
         }
     }
-
 }
 
 @inline(never)
