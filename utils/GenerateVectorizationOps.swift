@@ -934,10 +934,11 @@ struct Op {
         }
         if storesThroughSpanElementAddress {
             guard case .vectors(1, aligned: false)? = span,
-                parameters.filter(\.isPointer) == [.lanePointer]
+                parameters.filter(\.isPointer) == [.lanePointer],
+                spanTargets.isEmpty
             else {
                 fatalError(
-                    "\(swiftName) stores through a span element address but does not store one unaligned vector through one lane pointer"
+                    "\(swiftName) stores through a span element address but does not store one unaligned vector through one lane pointer without span targets"
                 )
             }
         }
@@ -43111,6 +43112,10 @@ func cFunctionName(of op: Op, for element: Element) -> String {
         "cvectorization_ops_\(snakeCased(op.identifier))_\(shape)\(source.cSuffix)_to_\(element.cSuffix)"
 }
 
+func nonNullFunctionName(of op: Op, for element: Element) -> String {
+    cFunctionName(op.identifier + "NonNull", element)
+}
+
 func referenceFunctionName(of op: Op, for element: Element) -> String {
     guard let source = op.source else { return referenceFunctionName(op.identifier, element) }
     return "\(op.identifier)\(op.sourceShape.prefix)\(source.suffix)To\(element.suffix)"
@@ -45210,24 +45215,6 @@ func indicesWithinWhereFunction(gathering: Bool, for element: Element) -> String
     )
 }
 
-func nonNullPointerName(for element: Element) -> String {
-    cFunctionName("nonNull", element)
-}
-
-func nonNullPointerFunction(for element: Element) -> String {
-    guard ops.contains(where: { $0.storesThroughSpanElementAddress && $0.applies.matches(element) })
-    else { return "" }
-    return cFunction(
-        returns: "\(element.cPointee)*",
-        name: nonNullPointerName(for: element),
-        parameters: ["\(element.cPointee)* pointer"],
-        body: """
-            __builtin_assume(pointer != 0);
-            return pointer;
-            """
-    )
-}
-
 func rawVectorDeclarations() -> String {
     let groups = [
         (neonCondition, neonVectors),
@@ -47049,10 +47036,13 @@ func halfPrecisionDelegation(
 
 func cOpFunctions(of op: Op, for element: Element) -> String {
     var output = ""
+    let parameterBindings = bindings(of: op, for: element)
     let parameters =
-        bindings(of: op, for: element)
+        parameterBindings
         .filter { !$0.cDeclaration.isEmpty }
         .map(\.cDeclaration)
+    let arguments = parameters.map { String($0.split(separator: " ").last ?? "") }
+    let call = "\(cFunctionName(of: op, for: element))(\(arguments.joined(separator: ", ")))"
     let delegation = halfPrecisionDelegation(of: op, for: element)
     if delegation == nil {
         output += cHelpers(of: op, for: element)
@@ -47066,10 +47056,21 @@ func cOpFunctions(of op: Op, for element: Element) -> String {
             ?? cBody(of: op, for: element),
         for: element
     )
+    if op.storesThroughSpanElementAddress {
+        let pointer =
+            zip(parameterBindings, op.parameters).first { $0.1.isPointer }?.0.swiftName ?? ""
+        output += cOpFunction(
+            returns: op.returns,
+            name: nonNullFunctionName(of: op, for: element),
+            parameters: parameters,
+            body: """
+                __builtin_assume(\(pointer) != 0);
+                \(call);
+                """,
+            for: element
+        )
+    }
     if !op.spanTargets.isEmpty {
-        let arguments = parameters.map { String($0.split(separator: " ").last ?? "") }
-        let call =
-            "\(cFunctionName(of: op, for: element))(\(arguments.joined(separator: ", ")))"
         output += cOpFunction(
             returns: op.returns,
             name: cFunctionName(op.identifier + "Span", element),
@@ -47209,7 +47210,6 @@ func generateHeader() -> String {
             output += constantLaneFunction(for: element)
         }
         output += sveSplatFunction(for: element)
-        output += nonNullPointerFunction(for: element)
 
         for op in ops
         where op.source == nil && op.applies.matches(element)
@@ -47423,12 +47423,22 @@ func isUnsafe(_ op: Op) -> Bool {
     op.parameters.contains(where: \.isPointer)
 }
 
-func swiftBody(of op: Op, for element: Element, arguments: String, spanned: Bool = false) -> String
-{
+func swiftBody(
+    of op: Op,
+    for element: Element,
+    arguments: String,
+    spanned: Bool = false,
+    nonNull: Bool = false
+) -> String {
     let keyword = isUnsafe(op) || op.parameters.contains(.outVector) ? "unsafe " : ""
     let function =
-        spanned && !op.spanTargets.isEmpty
-        ? cFunctionName(op.identifier + "Span", element) : cFunctionName(of: op, for: element)
+        if nonNull {
+            nonNullFunctionName(of: op, for: element)
+        } else if spanned && !op.spanTargets.isEmpty {
+            cFunctionName(op.identifier + "Span", element)
+        } else {
+            cFunctionName(of: op, for: element)
+        }
     let call = "\(keyword)\(function)(\(arguments))"
     switch op.returns {
     case .count, .index: return "Int(\(call))"
@@ -47475,7 +47485,7 @@ struct SpanForms {
     var count: (_ buffers: [String]) -> String = { "\($0[0]).count" }
     var checks: [Check] = []
     var appendsToOutput = true
-    var nonNullFunction: String?
+    var nonNullBridgeCall: ((_ pointers: [String], _ count: String) -> String)?
     var bridgeCall: (_ pointers: [String], _ count: String) -> String
 
     var spans: [SpanArgument] {
@@ -47551,36 +47561,39 @@ func spanForms(of op: Op, for element: Element, scope: String? = nil) -> SpanFor
         }
     }
 
+    func bridge(_ pointers: [String], _ count: String, nonNull: Bool) -> String {
+        var remaining = pointers.makeIterator()
+        var arguments: [String] = []
+        for (binding, parameter) in zip(parameterBindings, op.parameters) {
+            switch parameter {
+            case .tag, .sourceTag, .narrowTag, .sourceNarrowTag:
+                continue
+            case .count where takesCountFromSpan:
+                arguments.append(count)
+            case _ where parameter.isPointer:
+                arguments.append(remaining.next() ?? "")
+            default:
+                arguments.append(swiftArgument(binding, parameter, for: element))
+            }
+        }
+        return swiftBody(
+            of: op,
+            for: element,
+            arguments: arguments.joined(separator: ", "),
+            spanned: true,
+            nonNull: nonNull
+        )
+    }
+
     var forms = SpanForms(
         name: op.swiftName,
         parameters: op.swiftOrdered(parameters).compactMap { $0 },
         returns: op.returns,
         checks: spanOpChecks(of: op, for: element),
         appendsToOutput: op.appendsToOutputSpan,
-        nonNullFunction: op.storesThroughSpanElementAddress
-            ? nonNullPointerName(for: element) : nil,
-        bridgeCall: { pointers, count in
-            var remaining = pointers.makeIterator()
-            var arguments: [String] = []
-            for (binding, parameter) in zip(parameterBindings, op.parameters) {
-                switch parameter {
-                case .tag, .sourceTag, .narrowTag, .sourceNarrowTag:
-                    continue
-                case .count where takesCountFromSpan:
-                    arguments.append(count)
-                case _ where parameter.isPointer:
-                    arguments.append(remaining.next() ?? "")
-                default:
-                    arguments.append(swiftArgument(binding, parameter, for: element))
-                }
-            }
-            return swiftBody(
-                of: op,
-                for: element,
-                arguments: arguments.joined(separator: ", "),
-                spanned: true
-            )
-        }
+        nonNullBridgeCall: op.storesThroughSpanElementAddress
+            ? { pointers, count in bridge(pointers, count, nonNull: true) } : nil,
+        bridgeCall: { pointers, count in bridge(pointers, count, nonNull: false) }
     )
     if op.clampsSpanCount || (hasSeveralSpans && takesCountFromSpan) {
         forms.count = { buffers in
@@ -47829,12 +47842,9 @@ func spanMembers(_ forms: SpanForms) -> String {
         return forms.bridgeCall(pointers, forms.count(buffers))
     }
     let body: String
-    if let nonNullFunction = forms.nonNullFunction {
+    if let nonNullBridgeCall = forms.nonNullBridgeCall {
         let span = forms.spans[0].name
-        let address = forms.bridgeCall(
-            ["\(nonNullFunction)(&\(span)[unchecked: 0]).unsafelyUnwrapped"],
-            forms.count([span])
-        )
+        let address = nonNullBridgeCall(["&\(span)[unchecked: 0]"], forms.count([span]))
         body = """
             #if compiler(>=6.4)
             \(returnKeyword)\(address)
@@ -52651,7 +52661,7 @@ func referenceNamespace(of element: Element) -> String {
 
 func referenceSpanForms(of op: Op, for element: Element) -> SpanForms? {
     guard var forms = spanForms(of: op, for: element) else { return nil }
-    forms.nonNullFunction = nil
+    forms.nonNullBridgeCall = nil
     if !op.clampsSpanCount {
         forms.count = { "\(referenceNothrowNamespace).spanCount(\($0[0]).count, laneCount)" }
     }

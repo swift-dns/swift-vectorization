@@ -1678,10 +1678,6 @@ CVECTORIZATION_OPS_INLINE bool cvectorization_ops_sve_splat_u8(cvectorization_op
   return __builtin_constant_p(splat) && splat;
 }
 #endif
-CVECTORIZATION_OPS_INLINE uint8_t* cvectorization_ops_non_null_u8(uint8_t* pointer) {
-  __builtin_assume(pointer != 0);
-  return pointer;
-}
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_u8 cvectorization_ops_zero_u8(void) {
   return (cvectorization_ops_raw_vector_u8)((cvectorization_ops_vector_u8){0});
 }
@@ -2020,6 +2016,10 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_u8 cvectorization_ops_lo
 CVECTORIZATION_OPS_INLINE void cvectorization_ops_store_u8(cvectorization_ops_raw_vector_u8 rawA, uint8_t* to) {
   const cvectorization_ops_vector_u8 a = (cvectorization_ops_vector_u8)rawA;
   __builtin_memcpy(to, &a, sizeof a);
+}
+CVECTORIZATION_OPS_INLINE void cvectorization_ops_store_non_null_u8(cvectorization_ops_raw_vector_u8 rawA, uint8_t* to) {
+  __builtin_assume(to != 0);
+  cvectorization_ops_store_u8(rawA, to);
 }
 CVECTORIZATION_OPS_INLINE void cvectorization_ops_store_aligned_u8(cvectorization_ops_raw_vector_u8 rawA, uint8_t* to) {
   const cvectorization_ops_vector_u8 a = (cvectorization_ops_vector_u8)rawA;
@@ -20334,6 +20334,10 @@ CVECTORIZATION_OPS_INLINE void cvectorization_ops_store_where_u8(cvectorization_
   }
 #endif
 }
+CVECTORIZATION_OPS_INLINE void cvectorization_ops_store_where_non_null_u8(cvectorization_ops_raw_vector_u8 rawA, cvectorization_ops_raw_mask_u8 rawMask, uint8_t* to) {
+  __builtin_assume(to != 0);
+  cvectorization_ops_store_where_u8(rawA, rawMask, to);
+}
 CVECTORIZATION_OPS_INLINE void cvectorization_ops_store_repeating_u8(size_t count, uint8_t value, uint8_t* to) {
 #if CVECTORIZATION_OPS_NEON == 2
   __builtin_sve_svst1_u8(__builtin_sve_svwhilelt_b8_u32(0, (uint32_t)(count)), to, __builtin_sve_svdup_n_u8(value));
@@ -21787,10 +21791,6 @@ CVECTORIZATION_OPS_INLINE bool cvectorization_ops_sve_splat_u16(cvectorization_o
   return __builtin_constant_p(splat) && splat;
 }
 #endif
-CVECTORIZATION_OPS_INLINE uint16_t* cvectorization_ops_non_null_u16(uint16_t* pointer) {
-  __builtin_assume(pointer != 0);
-  return pointer;
-}
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_u16 cvectorization_ops_zero_u16(void) {
   return (cvectorization_ops_raw_vector_u16)((cvectorization_ops_vector_u16){0});
 }
@@ -22036,6 +22036,10 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_u16 cvectorization_ops_l
 CVECTORIZATION_OPS_INLINE void cvectorization_ops_store_u16(cvectorization_ops_raw_vector_u16 rawA, uint16_t* to) {
   const cvectorization_ops_vector_u16 a = (cvectorization_ops_vector_u16)rawA;
   __builtin_memcpy(to, &a, sizeof a);
+}
+CVECTORIZATION_OPS_INLINE void cvectorization_ops_store_non_null_u16(cvectorization_ops_raw_vector_u16 rawA, uint16_t* to) {
+  __builtin_assume(to != 0);
+  cvectorization_ops_store_u16(rawA, to);
 }
 CVECTORIZATION_OPS_INLINE void cvectorization_ops_store_aligned_u16(cvectorization_ops_raw_vector_u16 rawA, uint16_t* to) {
   const cvectorization_ops_vector_u16 a = (cvectorization_ops_vector_u16)rawA;
@@ -34337,6 +34341,10 @@ CVECTORIZATION_OPS_INLINE void cvectorization_ops_store_where_u16(cvectorization
   }
 #endif
 }
+CVECTORIZATION_OPS_INLINE void cvectorization_ops_store_where_non_null_u16(cvectorization_ops_raw_vector_u16 rawA, cvectorization_ops_raw_mask_u16 rawMask, uint16_t* to) {
+  __builtin_assume(to != 0);
+  cvectorization_ops_store_where_u16(rawA, rawMask, to);
+}
 CVECTORIZATION_OPS_INLINE void cvectorization_ops_store_repeating_u16(size_t count, uint16_t value, uint16_t* to) {
 #if CVECTORIZATION_OPS_NEON == 2
   __builtin_sve_svst1_u16(__builtin_sve_svwhilelt_b16_u32(0, (uint32_t)(count)), to, __builtin_sve_svdup_n_u16(value));
@@ -35669,10 +35677,6 @@ CVECTORIZATION_OPS_INLINE bool cvectorization_ops_sve_splat_u32(cvectorization_o
   return __builtin_constant_p(splat) && splat;
 }
 #endif
-CVECTORIZATION_OPS_INLINE uint32_t* cvectorization_ops_non_null_u32(uint32_t* pointer) {
-  __builtin_assume(pointer != 0);
-  return pointer;
-}
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_u32 cvectorization_ops_zero_u32(void) {
   return (cvectorization_ops_raw_vector_u32)((cvectorization_ops_vector_u32){0});
 }
@@ -35881,6 +35885,10 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_u32 cvectorization_ops_l
 CVECTORIZATION_OPS_INLINE void cvectorization_ops_store_u32(cvectorization_ops_raw_vector_u32 rawA, uint32_t* to) {
   const cvectorization_ops_vector_u32 a = (cvectorization_ops_vector_u32)rawA;
   __builtin_memcpy(to, &a, sizeof a);
+}
+CVECTORIZATION_OPS_INLINE void cvectorization_ops_store_non_null_u32(cvectorization_ops_raw_vector_u32 rawA, uint32_t* to) {
+  __builtin_assume(to != 0);
+  cvectorization_ops_store_u32(rawA, to);
 }
 CVECTORIZATION_OPS_INLINE void cvectorization_ops_store_aligned_u32(cvectorization_ops_raw_vector_u32 rawA, uint32_t* to) {
   const cvectorization_ops_vector_u32 a = (cvectorization_ops_vector_u32)rawA;
@@ -46740,6 +46748,10 @@ CVECTORIZATION_OPS_INLINE void cvectorization_ops_store_where_u32(cvectorization
   }
 #endif
 }
+CVECTORIZATION_OPS_INLINE void cvectorization_ops_store_where_non_null_u32(cvectorization_ops_raw_vector_u32 rawA, cvectorization_ops_raw_mask_u32 rawMask, uint32_t* to) {
+  __builtin_assume(to != 0);
+  cvectorization_ops_store_where_u32(rawA, rawMask, to);
+}
 CVECTORIZATION_OPS_INLINE void cvectorization_ops_store_repeating_u32(size_t count, uint32_t value, uint32_t* to) {
 #if CVECTORIZATION_OPS_NEON == 2
   __builtin_sve_svst1_u32(__builtin_sve_svwhilelt_b32_u32(0, (uint32_t)(count)), to, __builtin_sve_svdup_n_u32(value));
@@ -48448,10 +48460,6 @@ CVECTORIZATION_OPS_INLINE bool cvectorization_ops_sve_splat_u64(cvectorization_o
   return __builtin_constant_p(splat) && splat;
 }
 #endif
-CVECTORIZATION_OPS_INLINE uint64_t* cvectorization_ops_non_null_u64(uint64_t* pointer) {
-  __builtin_assume(pointer != 0);
-  return pointer;
-}
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_u64 cvectorization_ops_zero_u64(void) {
   return (cvectorization_ops_raw_vector_u64)((cvectorization_ops_vector_u64){0});
 }
@@ -48602,6 +48610,10 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_u64 cvectorization_ops_l
 CVECTORIZATION_OPS_INLINE void cvectorization_ops_store_u64(cvectorization_ops_raw_vector_u64 rawA, uint64_t* to) {
   const cvectorization_ops_vector_u64 a = (cvectorization_ops_vector_u64)rawA;
   __builtin_memcpy(to, &a, sizeof a);
+}
+CVECTORIZATION_OPS_INLINE void cvectorization_ops_store_non_null_u64(cvectorization_ops_raw_vector_u64 rawA, uint64_t* to) {
+  __builtin_assume(to != 0);
+  cvectorization_ops_store_u64(rawA, to);
 }
 CVECTORIZATION_OPS_INLINE void cvectorization_ops_store_aligned_u64(cvectorization_ops_raw_vector_u64 rawA, uint64_t* to) {
   const cvectorization_ops_vector_u64 a = (cvectorization_ops_vector_u64)rawA;
@@ -60465,6 +60477,10 @@ CVECTORIZATION_OPS_INLINE void cvectorization_ops_store_where_u64(cvectorization
   }
 #endif
 }
+CVECTORIZATION_OPS_INLINE void cvectorization_ops_store_where_non_null_u64(cvectorization_ops_raw_vector_u64 rawA, cvectorization_ops_raw_mask_u64 rawMask, uint64_t* to) {
+  __builtin_assume(to != 0);
+  cvectorization_ops_store_where_u64(rawA, rawMask, to);
+}
 CVECTORIZATION_OPS_INLINE void cvectorization_ops_store_repeating_u64(size_t count, uint64_t value, uint64_t* to) {
 #if CVECTORIZATION_OPS_NEON == 2
   __builtin_sve_svst1_u64(__builtin_sve_svwhilelt_b64_u32(0, (uint32_t)(count)), to, __builtin_sve_svdup_n_u64(value));
@@ -62367,10 +62383,6 @@ CVECTORIZATION_OPS_INLINE bool cvectorization_ops_sve_splat_i8(cvectorization_op
   return __builtin_constant_p(splat) && splat;
 }
 #endif
-CVECTORIZATION_OPS_INLINE int8_t* cvectorization_ops_non_null_i8(int8_t* pointer) {
-  __builtin_assume(pointer != 0);
-  return pointer;
-}
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_i8 cvectorization_ops_zero_i8(void) {
   return (cvectorization_ops_raw_vector_i8)((cvectorization_ops_vector_i8){0});
 }
@@ -62709,6 +62721,10 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_i8 cvectorization_ops_lo
 CVECTORIZATION_OPS_INLINE void cvectorization_ops_store_i8(cvectorization_ops_raw_vector_i8 rawA, int8_t* to) {
   const cvectorization_ops_vector_i8 a = (cvectorization_ops_vector_i8)rawA;
   __builtin_memcpy(to, &a, sizeof a);
+}
+CVECTORIZATION_OPS_INLINE void cvectorization_ops_store_non_null_i8(cvectorization_ops_raw_vector_i8 rawA, int8_t* to) {
+  __builtin_assume(to != 0);
+  cvectorization_ops_store_i8(rawA, to);
 }
 CVECTORIZATION_OPS_INLINE void cvectorization_ops_store_aligned_i8(cvectorization_ops_raw_vector_i8 rawA, int8_t* to) {
   const cvectorization_ops_vector_i8 a = (cvectorization_ops_vector_i8)rawA;
@@ -78434,6 +78450,10 @@ CVECTORIZATION_OPS_INLINE void cvectorization_ops_store_where_i8(cvectorization_
   }
 #endif
 }
+CVECTORIZATION_OPS_INLINE void cvectorization_ops_store_where_non_null_i8(cvectorization_ops_raw_vector_i8 rawA, cvectorization_ops_raw_mask_i8 rawMask, int8_t* to) {
+  __builtin_assume(to != 0);
+  cvectorization_ops_store_where_i8(rawA, rawMask, to);
+}
 CVECTORIZATION_OPS_INLINE void cvectorization_ops_store_repeating_i8(size_t count, int8_t value, int8_t* to) {
 #if CVECTORIZATION_OPS_NEON == 2
   __builtin_sve_svst1_s8(__builtin_sve_svwhilelt_b8_u32(0, (uint32_t)(count)), to, __builtin_sve_svdup_n_s8(value));
@@ -79893,10 +79913,6 @@ CVECTORIZATION_OPS_INLINE bool cvectorization_ops_sve_splat_i16(cvectorization_o
   return __builtin_constant_p(splat) && splat;
 }
 #endif
-CVECTORIZATION_OPS_INLINE int16_t* cvectorization_ops_non_null_i16(int16_t* pointer) {
-  __builtin_assume(pointer != 0);
-  return pointer;
-}
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_i16 cvectorization_ops_zero_i16(void) {
   return (cvectorization_ops_raw_vector_i16)((cvectorization_ops_vector_i16){0});
 }
@@ -80142,6 +80158,10 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_i16 cvectorization_ops_l
 CVECTORIZATION_OPS_INLINE void cvectorization_ops_store_i16(cvectorization_ops_raw_vector_i16 rawA, int16_t* to) {
   const cvectorization_ops_vector_i16 a = (cvectorization_ops_vector_i16)rawA;
   __builtin_memcpy(to, &a, sizeof a);
+}
+CVECTORIZATION_OPS_INLINE void cvectorization_ops_store_non_null_i16(cvectorization_ops_raw_vector_i16 rawA, int16_t* to) {
+  __builtin_assume(to != 0);
+  cvectorization_ops_store_i16(rawA, to);
 }
 CVECTORIZATION_OPS_INLINE void cvectorization_ops_store_aligned_i16(cvectorization_ops_raw_vector_i16 rawA, int16_t* to) {
   const cvectorization_ops_vector_i16 a = (cvectorization_ops_vector_i16)rawA;
@@ -92709,6 +92729,10 @@ CVECTORIZATION_OPS_INLINE void cvectorization_ops_store_where_i16(cvectorization
   }
 #endif
 }
+CVECTORIZATION_OPS_INLINE void cvectorization_ops_store_where_non_null_i16(cvectorization_ops_raw_vector_i16 rawA, cvectorization_ops_raw_mask_i16 rawMask, int16_t* to) {
+  __builtin_assume(to != 0);
+  cvectorization_ops_store_where_i16(rawA, rawMask, to);
+}
 CVECTORIZATION_OPS_INLINE void cvectorization_ops_store_repeating_i16(size_t count, int16_t value, int16_t* to) {
 #if CVECTORIZATION_OPS_NEON == 2
   __builtin_sve_svst1_s16(__builtin_sve_svwhilelt_b16_u32(0, (uint32_t)(count)), to, __builtin_sve_svdup_n_s16(value));
@@ -94151,10 +94175,6 @@ CVECTORIZATION_OPS_INLINE bool cvectorization_ops_sve_splat_i32(cvectorization_o
   return __builtin_constant_p(splat) && splat;
 }
 #endif
-CVECTORIZATION_OPS_INLINE int32_t* cvectorization_ops_non_null_i32(int32_t* pointer) {
-  __builtin_assume(pointer != 0);
-  return pointer;
-}
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_i32 cvectorization_ops_zero_i32(void) {
   return (cvectorization_ops_raw_vector_i32)((cvectorization_ops_vector_i32){0});
 }
@@ -94363,6 +94383,10 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_i32 cvectorization_ops_l
 CVECTORIZATION_OPS_INLINE void cvectorization_ops_store_i32(cvectorization_ops_raw_vector_i32 rawA, int32_t* to) {
   const cvectorization_ops_vector_i32 a = (cvectorization_ops_vector_i32)rawA;
   __builtin_memcpy(to, &a, sizeof a);
+}
+CVECTORIZATION_OPS_INLINE void cvectorization_ops_store_non_null_i32(cvectorization_ops_raw_vector_i32 rawA, int32_t* to) {
+  __builtin_assume(to != 0);
+  cvectorization_ops_store_i32(rawA, to);
 }
 CVECTORIZATION_OPS_INLINE void cvectorization_ops_store_aligned_i32(cvectorization_ops_raw_vector_i32 rawA, int32_t* to) {
   const cvectorization_ops_vector_i32 a = (cvectorization_ops_vector_i32)rawA;
@@ -105463,6 +105487,10 @@ CVECTORIZATION_OPS_INLINE void cvectorization_ops_store_where_i32(cvectorization
   }
 #endif
 }
+CVECTORIZATION_OPS_INLINE void cvectorization_ops_store_where_non_null_i32(cvectorization_ops_raw_vector_i32 rawA, cvectorization_ops_raw_mask_i32 rawMask, int32_t* to) {
+  __builtin_assume(to != 0);
+  cvectorization_ops_store_where_i32(rawA, rawMask, to);
+}
 CVECTORIZATION_OPS_INLINE void cvectorization_ops_store_repeating_i32(size_t count, int32_t value, int32_t* to) {
 #if CVECTORIZATION_OPS_NEON == 2
   __builtin_sve_svst1_s32(__builtin_sve_svwhilelt_b32_u32(0, (uint32_t)(count)), to, __builtin_sve_svdup_n_s32(value));
@@ -107342,10 +107370,6 @@ CVECTORIZATION_OPS_INLINE bool cvectorization_ops_sve_splat_i64(cvectorization_o
   return __builtin_constant_p(splat) && splat;
 }
 #endif
-CVECTORIZATION_OPS_INLINE int64_t* cvectorization_ops_non_null_i64(int64_t* pointer) {
-  __builtin_assume(pointer != 0);
-  return pointer;
-}
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_i64 cvectorization_ops_zero_i64(void) {
   return (cvectorization_ops_raw_vector_i64)((cvectorization_ops_vector_i64){0});
 }
@@ -107496,6 +107520,10 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_i64 cvectorization_ops_l
 CVECTORIZATION_OPS_INLINE void cvectorization_ops_store_i64(cvectorization_ops_raw_vector_i64 rawA, int64_t* to) {
   const cvectorization_ops_vector_i64 a = (cvectorization_ops_vector_i64)rawA;
   __builtin_memcpy(to, &a, sizeof a);
+}
+CVECTORIZATION_OPS_INLINE void cvectorization_ops_store_non_null_i64(cvectorization_ops_raw_vector_i64 rawA, int64_t* to) {
+  __builtin_assume(to != 0);
+  cvectorization_ops_store_i64(rawA, to);
 }
 CVECTORIZATION_OPS_INLINE void cvectorization_ops_store_aligned_i64(cvectorization_ops_raw_vector_i64 rawA, int64_t* to) {
   const cvectorization_ops_vector_i64 a = (cvectorization_ops_vector_i64)rawA;
@@ -118635,6 +118663,10 @@ CVECTORIZATION_OPS_INLINE void cvectorization_ops_store_where_i64(cvectorization
   }
 #endif
 }
+CVECTORIZATION_OPS_INLINE void cvectorization_ops_store_where_non_null_i64(cvectorization_ops_raw_vector_i64 rawA, cvectorization_ops_raw_mask_i64 rawMask, int64_t* to) {
+  __builtin_assume(to != 0);
+  cvectorization_ops_store_where_i64(rawA, rawMask, to);
+}
 CVECTORIZATION_OPS_INLINE void cvectorization_ops_store_repeating_i64(size_t count, int64_t value, int64_t* to) {
 #if CVECTORIZATION_OPS_NEON == 2
   __builtin_sve_svst1_s64(__builtin_sve_svwhilelt_b64_u32(0, (uint32_t)(count)), to, __builtin_sve_svdup_n_s64(value));
@@ -120654,10 +120686,6 @@ CVECTORIZATION_OPS_INLINE bool cvectorization_ops_sve_splat_f32(cvectorization_o
   return __builtin_constant_p(splat) && splat;
 }
 #endif
-CVECTORIZATION_OPS_INLINE float* cvectorization_ops_non_null_f32(float* pointer) {
-  __builtin_assume(pointer != 0);
-  return pointer;
-}
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_f32 cvectorization_ops_zero_f32(void) {
   return (cvectorization_ops_raw_vector_f32)((cvectorization_ops_vector_f32){0});
 }
@@ -120835,6 +120863,10 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_f32 cvectorization_ops_l
 CVECTORIZATION_OPS_INLINE void cvectorization_ops_store_f32(cvectorization_ops_raw_vector_f32 rawA, float* to) {
   const cvectorization_ops_vector_f32 a = (cvectorization_ops_vector_f32)rawA;
   __builtin_memcpy(to, &a, sizeof a);
+}
+CVECTORIZATION_OPS_INLINE void cvectorization_ops_store_non_null_f32(cvectorization_ops_raw_vector_f32 rawA, float* to) {
+  __builtin_assume(to != 0);
+  cvectorization_ops_store_f32(rawA, to);
 }
 CVECTORIZATION_OPS_INLINE void cvectorization_ops_store_aligned_f32(cvectorization_ops_raw_vector_f32 rawA, float* to) {
   const cvectorization_ops_vector_f32 a = (cvectorization_ops_vector_f32)rawA;
@@ -131342,6 +131374,10 @@ CVECTORIZATION_OPS_INLINE void cvectorization_ops_store_where_f32(cvectorization
   }
 #endif
 }
+CVECTORIZATION_OPS_INLINE void cvectorization_ops_store_where_non_null_f32(cvectorization_ops_raw_vector_f32 rawA, cvectorization_ops_raw_mask_f32 rawMask, float* to) {
+  __builtin_assume(to != 0);
+  cvectorization_ops_store_where_f32(rawA, rawMask, to);
+}
 CVECTORIZATION_OPS_INLINE void cvectorization_ops_store_repeating_f32(size_t count, float value, float* to) {
 #if CVECTORIZATION_OPS_NEON == 2
   __builtin_sve_svst1_f32(__builtin_sve_svwhilelt_b32_u32(0, (uint32_t)(count)), to, __builtin_sve_svdup_n_f32(value));
@@ -133098,10 +133134,6 @@ CVECTORIZATION_OPS_INLINE bool cvectorization_ops_sve_splat_f64(cvectorization_o
   return __builtin_constant_p(splat) && splat;
 }
 #endif
-CVECTORIZATION_OPS_INLINE double* cvectorization_ops_non_null_f64(double* pointer) {
-  __builtin_assume(pointer != 0);
-  return pointer;
-}
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_f64 cvectorization_ops_zero_f64(void) {
   return (cvectorization_ops_raw_vector_f64)((cvectorization_ops_vector_f64){0});
 }
@@ -133250,6 +133282,10 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_f64 cvectorization_ops_l
 CVECTORIZATION_OPS_INLINE void cvectorization_ops_store_f64(cvectorization_ops_raw_vector_f64 rawA, double* to) {
   const cvectorization_ops_vector_f64 a = (cvectorization_ops_vector_f64)rawA;
   __builtin_memcpy(to, &a, sizeof a);
+}
+CVECTORIZATION_OPS_INLINE void cvectorization_ops_store_non_null_f64(cvectorization_ops_raw_vector_f64 rawA, double* to) {
+  __builtin_assume(to != 0);
+  cvectorization_ops_store_f64(rawA, to);
 }
 CVECTORIZATION_OPS_INLINE void cvectorization_ops_store_aligned_f64(cvectorization_ops_raw_vector_f64 rawA, double* to) {
   const cvectorization_ops_vector_f64 a = (cvectorization_ops_vector_f64)rawA;
@@ -142919,6 +142955,10 @@ CVECTORIZATION_OPS_INLINE void cvectorization_ops_store_where_f64(cvectorization
   }
 #endif
 }
+CVECTORIZATION_OPS_INLINE void cvectorization_ops_store_where_non_null_f64(cvectorization_ops_raw_vector_f64 rawA, cvectorization_ops_raw_mask_f64 rawMask, double* to) {
+  __builtin_assume(to != 0);
+  cvectorization_ops_store_where_f64(rawA, rawMask, to);
+}
 CVECTORIZATION_OPS_INLINE void cvectorization_ops_store_repeating_f64(size_t count, double value, double* to) {
 #if CVECTORIZATION_OPS_NEON == 2
   __builtin_sve_svst1_f64(__builtin_sve_svwhilelt_b64_u32(0, (uint32_t)(count)), to, __builtin_sve_svdup_n_f64(value));
@@ -144621,10 +144661,6 @@ CVECTORIZATION_OPS_INLINE bool cvectorization_ops_sve_splat_f16(cvectorization_o
   return __builtin_constant_p(splat) && splat;
 }
 #endif
-CVECTORIZATION_OPS_INLINE void* cvectorization_ops_non_null_f16(void* pointer) {
-  __builtin_assume(pointer != 0);
-  return pointer;
-}
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_f16 cvectorization_ops_zero_f16(void) {
   return (cvectorization_ops_raw_vector_f16)cvectorization_ops_zero_u16();
 }
@@ -144655,6 +144691,10 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_f16 cvectorization_ops_l
 }
 CVECTORIZATION_OPS_INLINE void cvectorization_ops_store_f16(cvectorization_ops_raw_vector_f16 rawA, void* to) {
   cvectorization_ops_store_u16((cvectorization_ops_raw_vector_u16)rawA, (uint16_t*)to);
+}
+CVECTORIZATION_OPS_INLINE void cvectorization_ops_store_non_null_f16(cvectorization_ops_raw_vector_f16 rawA, void* to) {
+  __builtin_assume(to != 0);
+  cvectorization_ops_store_f16(rawA, to);
 }
 CVECTORIZATION_OPS_INLINE void cvectorization_ops_store_aligned_f16(cvectorization_ops_raw_vector_f16 rawA, void* to) {
   cvectorization_ops_store_aligned_u16((cvectorization_ops_raw_vector_u16)rawA, (uint16_t*)to);
@@ -146066,6 +146106,10 @@ CVECTORIZATION_OPS_INLINE void cvectorization_ops_store_where_f16(cvectorization
   cvectorization_ops_store_where_u16((cvectorization_ops_raw_vector_u16)rawA, (cvectorization_ops_raw_mask_u16)rawMask, (uint16_t*)to);
 #endif
 }
+CVECTORIZATION_OPS_INLINE void cvectorization_ops_store_where_non_null_f16(cvectorization_ops_raw_vector_f16 rawA, cvectorization_ops_raw_mask_f16 rawMask, void* to) {
+  __builtin_assume(to != 0);
+  cvectorization_ops_store_where_f16(rawA, rawMask, to);
+}
 CVECTORIZATION_OPS_INLINE void cvectorization_ops_store_repeating_f16(size_t count, uint16_t value, void* to) {
   cvectorization_ops_store_repeating_u16(count, value, (uint16_t*)to);
 }
@@ -146530,10 +146574,6 @@ CVECTORIZATION_OPS_INLINE bool cvectorization_ops_sve_splat_bf16(cvectorization_
   return __builtin_constant_p(splat) && splat;
 }
 #endif
-CVECTORIZATION_OPS_INLINE void* cvectorization_ops_non_null_bf16(void* pointer) {
-  __builtin_assume(pointer != 0);
-  return pointer;
-}
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_bf16 cvectorization_ops_zero_bf16(void) {
   return (cvectorization_ops_raw_vector_bf16)cvectorization_ops_zero_u16();
 }
@@ -146564,6 +146604,10 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_bf16 cvectorization_ops_
 }
 CVECTORIZATION_OPS_INLINE void cvectorization_ops_store_bf16(cvectorization_ops_raw_vector_bf16 rawA, void* to) {
   cvectorization_ops_store_u16((cvectorization_ops_raw_vector_u16)rawA, (uint16_t*)to);
+}
+CVECTORIZATION_OPS_INLINE void cvectorization_ops_store_non_null_bf16(cvectorization_ops_raw_vector_bf16 rawA, void* to) {
+  __builtin_assume(to != 0);
+  cvectorization_ops_store_bf16(rawA, to);
 }
 CVECTORIZATION_OPS_INLINE void cvectorization_ops_store_aligned_bf16(cvectorization_ops_raw_vector_bf16 rawA, void* to) {
   cvectorization_ops_store_aligned_u16((cvectorization_ops_raw_vector_u16)rawA, (uint16_t*)to);
@@ -146952,6 +146996,10 @@ CVECTORIZATION_OPS_INLINE void cvectorization_ops_store_where_bf16(cvectorizatio
   const cvectorization_ops_vector_bf16 a = (cvectorization_ops_vector_bf16)rawA;
   const cvectorization_ops_mask_bf16 mask = CVECTORIZATION_OPS_READ_MASK(cvectorization_ops_mask_bf16, cvectorization_ops_read_mask_bf16, rawMask);
   cvectorization_ops_store_where_u16((cvectorization_ops_raw_vector_u16)rawA, (cvectorization_ops_raw_mask_u16)rawMask, (uint16_t*)to);
+}
+CVECTORIZATION_OPS_INLINE void cvectorization_ops_store_where_non_null_bf16(cvectorization_ops_raw_vector_bf16 rawA, cvectorization_ops_raw_mask_bf16 rawMask, void* to) {
+  __builtin_assume(to != 0);
+  cvectorization_ops_store_where_bf16(rawA, rawMask, to);
 }
 CVECTORIZATION_OPS_INLINE void cvectorization_ops_store_repeating_bf16(size_t count, uint16_t value, void* to) {
   cvectorization_ops_store_repeating_u16(count, value, (uint16_t*)to);
