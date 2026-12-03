@@ -1,6 +1,6 @@
 /// A 16-bit floating point number with the range of `Float` and 8 bits of precision.
 ///
-/// Its conversions to and from `Float` are those of highway's `F32FromBF16` and `BF16FromF32`.
+/// Its conversions to and from `Float` are those of Highway's `F32FromBF16` and `BF16FromF32`.
 public struct BFloat16: Sendable, Hashable {
     /// The bits of the number: the upper 16 bits of the `Float` it equals.
     public var bitPattern: UInt16

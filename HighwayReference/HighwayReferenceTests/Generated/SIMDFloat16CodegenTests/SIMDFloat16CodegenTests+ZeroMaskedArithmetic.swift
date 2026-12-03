@@ -467,7 +467,7 @@ extension SIMDFloat16CodegenTests {
 
     @Test func negatedMultiplySubtractingWhere() {
         withKnownIssue(
-            "Under Linux on EMU128 on arm64 the compiler negates the product of highway's scalar lanes after multiplying, which gives the NaN of an invalid product the opposite sign to the port's lanes, whose multiplicand is negated first"
+            "Under Linux on EMU128 on arm64 the compiler negates the product of Highway's scalar lanes after multiplying, which gives the NaN of an invalid product the opposite sign to the port's lanes, whose multiplicand is negated first"
         ) {
             let mismatches = Mismatches("portNegatedMultiplySubtractingWhereF16")
             let maskInputs = Inputs.masks(H.Mask.self, seed: 0xF204_69E2_D8A5_6C93)

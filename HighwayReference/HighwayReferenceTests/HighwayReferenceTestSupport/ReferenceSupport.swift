@@ -1140,7 +1140,7 @@ package final class Mismatches {
     private var count = 0
     private var examples: [String] = []
 
-    package init(_ operation: String, first: String = "port", second: String = "highway") {
+    package init(_ operation: String, first: String = "port", second: String = "Highway") {
         self.operation = operation
         self.first = first
         self.second = second

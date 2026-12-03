@@ -218,7 +218,7 @@ struct Float16ElementTests {
     }
 
     @Test(
-        "allBitsClear compares Float16 lanes with zero where highway does, so -0.0 counts as zero"
+        "allBitsClear compares Float16 lanes with zero where Highway does, so -0.0 counts as zero"
     )
     func allBitsClearOfNegativeZero() {
         typealias H = SIMD<Float16>

@@ -3,14 +3,14 @@
 public import CVectorizationOps
 
 extension SIMDTarget {
-    /// The target the ops were compiled for, highway's `HWY_STATIC_TARGET`.
+    /// The target the ops were compiled for, Highway's `HWY_STATIC_TARGET`.
     @export(implementation) @inline(always)
     public static var target: SIMDTargetSet { SIMDTargetSet(rawValue: cvectorization_ops_target()) }
 
-    /// The targets the CPU supports, as highway's `SupportedTargets()` detects them.
+    /// The targets the CPU supports, as Highway's `SupportedTargets()` detects them.
     ///
     /// Each call detects them anew, which on x86 runs the slow CPUID instruction. On architectures
-    /// other than x86 and arm, where highway also detects the CPU's targets, they are the targets
+    /// other than x86 and arm, where Highway also detects the CPU's targets, they are the targets
     /// the compiler flags enable.
     @export(implementation) @inline(always)
     public static var supportedTargets: SIMDTargetSet {

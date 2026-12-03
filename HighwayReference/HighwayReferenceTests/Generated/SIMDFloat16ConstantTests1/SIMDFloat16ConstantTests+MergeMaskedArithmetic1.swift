@@ -728,7 +728,7 @@ extension SIMDFloat16ConstantTests {
 
     @Test func subtractingWhereOtherwiseConstantSplatNegativeZero() {
         withKnownIssue(
-            "Highway's emulated Set is opaque to the optimizer on Darwin, so highway computes a constant operand at run time where the port folds it, which differs in the sign and payload of a NaN and in the sign of a zero that a minimum, a maximum or a clamp picks"
+            "Highway's emulated Set is opaque to the optimizer on Darwin, so Highway computes a constant operand at run time where the port folds it, which differs in the sign and payload of a NaN and in the sign of a zero that a minimum, a maximum or a clamp picks"
         ) {
             checkSubtractingWhereOtherwiseConstantOtherwise(-0.0)
             checkSubtractingWhereOtherwiseConstantA(-0.0)
@@ -800,7 +800,7 @@ extension SIMDFloat16ConstantTests {
 
     @Test func subtractingWhereOtherwiseConstantSplatNaN() {
         withKnownIssue(
-            "Highway's emulated Set is opaque to the optimizer on Darwin, so highway computes a constant operand at run time where the port folds it, which differs in the sign and payload of a NaN and in the sign of a zero that a minimum, a maximum or a clamp picks"
+            "Highway's emulated Set is opaque to the optimizer on Darwin, so Highway computes a constant operand at run time where the port folds it, which differs in the sign and payload of a NaN and in the sign of a zero that a minimum, a maximum or a clamp picks"
         ) {
             checkSubtractingWhereOtherwiseConstantOtherwise(.nan)
             checkSubtractingWhereOtherwiseConstantA(.nan)
@@ -812,7 +812,7 @@ extension SIMDFloat16ConstantTests {
 
     @Test func subtractingWhereOtherwiseConstantSplatMinusNaN() {
         withKnownIssue(
-            "Highway's emulated Set is opaque to the optimizer on Darwin, so highway computes a constant operand at run time where the port folds it, which differs in the sign and payload of a NaN and in the sign of a zero that a minimum, a maximum or a clamp picks"
+            "Highway's emulated Set is opaque to the optimizer on Darwin, so Highway computes a constant operand at run time where the port folds it, which differs in the sign and payload of a NaN and in the sign of a zero that a minimum, a maximum or a clamp picks"
         ) {
             checkSubtractingWhereOtherwiseConstantOtherwise(-.nan)
             checkSubtractingWhereOtherwiseConstantA(-.nan)
@@ -824,7 +824,7 @@ extension SIMDFloat16ConstantTests {
 
     @Test func subtractingWhereOtherwiseConstantSplatPayloadNaN() {
         withKnownIssue(
-            "Highway's emulated Set is opaque to the optimizer on Darwin, so highway computes a constant operand at run time where the port folds it, which differs in the sign and payload of a NaN and in the sign of a zero that a minimum, a maximum or a clamp picks"
+            "Highway's emulated Set is opaque to the optimizer on Darwin, so Highway computes a constant operand at run time where the port folds it, which differs in the sign and payload of a NaN and in the sign of a zero that a minimum, a maximum or a clamp picks"
         ) {
             checkSubtractingWhereOtherwiseConstantOtherwise(Lane(nan: 1, signaling: false))
             checkSubtractingWhereOtherwiseConstantA(Lane(nan: 1, signaling: false))
@@ -836,7 +836,7 @@ extension SIMDFloat16ConstantTests {
 
     @Test func subtractingWhereOtherwiseConstantSplatSignalingNaN() {
         withKnownIssue(
-            "Highway's emulated Set is opaque to the optimizer on Darwin, so highway computes a constant operand at run time where the port folds it, which differs in the sign and payload of a NaN and in the sign of a zero that a minimum, a maximum or a clamp picks"
+            "Highway's emulated Set is opaque to the optimizer on Darwin, so Highway computes a constant operand at run time where the port folds it, which differs in the sign and payload of a NaN and in the sign of a zero that a minimum, a maximum or a clamp picks"
         ) {
             checkSubtractingWhereOtherwiseConstantOtherwise(.signalingNaN)
             checkSubtractingWhereOtherwiseConstantA(.signalingNaN)
@@ -848,7 +848,7 @@ extension SIMDFloat16ConstantTests {
 
     @Test func subtractingWhereOtherwiseConstantSplatMinusSignalingNaN() {
         withKnownIssue(
-            "Highway's emulated Set is opaque to the optimizer on Darwin, so highway computes a constant operand at run time where the port folds it, which differs in the sign and payload of a NaN and in the sign of a zero that a minimum, a maximum or a clamp picks"
+            "Highway's emulated Set is opaque to the optimizer on Darwin, so Highway computes a constant operand at run time where the port folds it, which differs in the sign and payload of a NaN and in the sign of a zero that a minimum, a maximum or a clamp picks"
         ) {
             checkSubtractingWhereOtherwiseConstantOtherwise(-.signalingNaN)
             checkSubtractingWhereOtherwiseConstantA(-.signalingNaN)
@@ -1113,7 +1113,7 @@ extension SIMDFloat16ConstantTests {
 
     @Test func multiplyingWhereOtherwiseConstantSplatMinusOne() {
         withKnownIssue(
-            "Highway's emulated Set is opaque to the optimizer on Darwin, so highway computes a constant operand at run time where the port folds it, which differs in the sign and payload of a NaN and in the sign of a zero that a minimum, a maximum or a clamp picks"
+            "Highway's emulated Set is opaque to the optimizer on Darwin, so Highway computes a constant operand at run time where the port folds it, which differs in the sign and payload of a NaN and in the sign of a zero that a minimum, a maximum or a clamp picks"
         ) {
             checkMultiplyingWhereOtherwiseConstantOtherwise(-1.0)
             checkMultiplyingWhereOtherwiseConstantA(-1.0)
@@ -1516,7 +1516,7 @@ extension SIMDFloat16ConstantTests {
 
     @Test func dividingWhereOtherwiseConstantSplatNaN() {
         withKnownIssue(
-            "Highway's emulated Set is opaque to the optimizer on Darwin, so highway computes a constant operand at run time where the port folds it, which differs in the sign and payload of a NaN and in the sign of a zero that a minimum, a maximum or a clamp picks"
+            "Highway's emulated Set is opaque to the optimizer on Darwin, so Highway computes a constant operand at run time where the port folds it, which differs in the sign and payload of a NaN and in the sign of a zero that a minimum, a maximum or a clamp picks"
         ) {
             checkDividingWhereOtherwiseConstantOtherwise(.nan)
             checkDividingWhereOtherwiseConstantA(.nan)
@@ -1528,7 +1528,7 @@ extension SIMDFloat16ConstantTests {
 
     @Test func dividingWhereOtherwiseConstantSplatMinusNaN() {
         withKnownIssue(
-            "Highway's emulated Set is opaque to the optimizer on Darwin, so highway computes a constant operand at run time where the port folds it, which differs in the sign and payload of a NaN and in the sign of a zero that a minimum, a maximum or a clamp picks"
+            "Highway's emulated Set is opaque to the optimizer on Darwin, so Highway computes a constant operand at run time where the port folds it, which differs in the sign and payload of a NaN and in the sign of a zero that a minimum, a maximum or a clamp picks"
         ) {
             checkDividingWhereOtherwiseConstantOtherwise(-.nan)
             checkDividingWhereOtherwiseConstantA(-.nan)
@@ -1540,7 +1540,7 @@ extension SIMDFloat16ConstantTests {
 
     @Test func dividingWhereOtherwiseConstantSplatPayloadNaN() {
         withKnownIssue(
-            "Highway's emulated Set is opaque to the optimizer on Darwin, so highway computes a constant operand at run time where the port folds it, which differs in the sign and payload of a NaN and in the sign of a zero that a minimum, a maximum or a clamp picks"
+            "Highway's emulated Set is opaque to the optimizer on Darwin, so Highway computes a constant operand at run time where the port folds it, which differs in the sign and payload of a NaN and in the sign of a zero that a minimum, a maximum or a clamp picks"
         ) {
             checkDividingWhereOtherwiseConstantOtherwise(Lane(nan: 1, signaling: false))
             checkDividingWhereOtherwiseConstantA(Lane(nan: 1, signaling: false))

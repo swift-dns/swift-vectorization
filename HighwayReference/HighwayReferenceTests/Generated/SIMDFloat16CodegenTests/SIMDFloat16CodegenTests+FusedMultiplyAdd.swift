@@ -186,7 +186,7 @@ extension SIMDFloat16CodegenTests {
 
     @Test func negatedMultiplySubtracting() {
         withKnownIssue(
-            "Under Linux on EMU128 on arm64 the compiler negates the product of highway's scalar lanes after multiplying, which gives the NaN of an invalid product the opposite sign to the port's lanes, whose multiplicand is negated first"
+            "Under Linux on EMU128 on arm64 the compiler negates the product of Highway's scalar lanes after multiplying, which gives the NaN of an invalid product the opposite sign to the port's lanes, whose multiplicand is negated first"
         ) {
             let mismatches = Mismatches("portNegatedMultiplySubtractingF16")
             let aInputs = Inputs.vectors(H.self, seed: 0x2AF4_63E8_FE98_242E)
@@ -250,7 +250,7 @@ extension SIMDFloat16CodegenTests {
 
     @Test func multiplyAddingSubtracting() {
         withKnownIssue(
-            "Under Linux on EMU128 the compiler folds the negated addend of highway's unrolled lanes into a subtraction, which returns a NaN addend with its sign, where the port's vector negation returns it with the opposite sign"
+            "Under Linux on EMU128 the compiler folds the negated addend of Highway's unrolled lanes into a subtraction, which returns a NaN addend with its sign, where the port's vector negation returns it with the opposite sign"
         ) {
             let mismatches = Mismatches("portMultiplyAddingSubtractingF16")
             let aInputs = Inputs.vectors(H.self, seed: 0xB1D3_B710_29FA_31B9)
@@ -272,7 +272,7 @@ extension SIMDFloat16CodegenTests {
 
     @Test func multiplyAddingSubtractingConstantA() {
         withKnownIssue(
-            "Under Linux on EMU128 the compiler folds the negated addend of highway's unrolled lanes into a subtraction, which returns a NaN addend with its sign, where the port's vector negation returns it with the opposite sign"
+            "Under Linux on EMU128 the compiler folds the negated addend of Highway's unrolled lanes into a subtraction, which returns a NaN addend with its sign, where the port's vector negation returns it with the opposite sign"
         ) {
             let mismatches = Mismatches("portMultiplyAddingSubtractingF16ConstantA")
             let bInputs = Inputs.vectors(H.self, seed: 0xE7E6_E81E_A33A_CE6D)
@@ -293,7 +293,7 @@ extension SIMDFloat16CodegenTests {
 
     @Test func multiplyAddingSubtractingConstantB() {
         withKnownIssue(
-            "Under Linux on EMU128 the compiler folds the negated addend of highway's unrolled lanes into a subtraction, which returns a NaN addend with its sign, where the port's vector negation returns it with the opposite sign"
+            "Under Linux on EMU128 the compiler folds the negated addend of Highway's unrolled lanes into a subtraction, which returns a NaN addend with its sign, where the port's vector negation returns it with the opposite sign"
         ) {
             let mismatches = Mismatches("portMultiplyAddingSubtractingF16ConstantB")
             let aInputs = Inputs.vectors(H.self, seed: 0xCE94_621E_9513_2EBB)
@@ -328,7 +328,7 @@ extension SIMDFloat16CodegenTests {
 
     @Test func multiplySubtractingAdding() {
         withKnownIssue(
-            "Under Linux on EMU128 the compiler folds the negated addend of highway's unrolled lanes into a subtraction, which returns a NaN addend with its sign, where the port's vector negation returns it with the opposite sign"
+            "Under Linux on EMU128 the compiler folds the negated addend of Highway's unrolled lanes into a subtraction, which returns a NaN addend with its sign, where the port's vector negation returns it with the opposite sign"
         ) {
             let mismatches = Mismatches("portMultiplySubtractingAddingF16")
             let aInputs = Inputs.vectors(H.self, seed: 0xA465_836B_8052_C45B)
@@ -350,7 +350,7 @@ extension SIMDFloat16CodegenTests {
 
     @Test func multiplySubtractingAddingConstantA() {
         withKnownIssue(
-            "Under Linux on EMU128 the compiler folds the negated addend of highway's unrolled lanes into a subtraction, which returns a NaN addend with its sign, where the port's vector negation returns it with the opposite sign"
+            "Under Linux on EMU128 the compiler folds the negated addend of Highway's unrolled lanes into a subtraction, which returns a NaN addend with its sign, where the port's vector negation returns it with the opposite sign"
         ) {
             let mismatches = Mismatches("portMultiplySubtractingAddingF16ConstantA")
             let bInputs = Inputs.vectors(H.self, seed: 0xECC9_2CEB_726E_5D57)
@@ -371,7 +371,7 @@ extension SIMDFloat16CodegenTests {
 
     @Test func multiplySubtractingAddingConstantB() {
         withKnownIssue(
-            "Under Linux on EMU128 the compiler folds the negated addend of highway's unrolled lanes into a subtraction, which returns a NaN addend with its sign, where the port's vector negation returns it with the opposite sign"
+            "Under Linux on EMU128 the compiler folds the negated addend of Highway's unrolled lanes into a subtraction, which returns a NaN addend with its sign, where the port's vector negation returns it with the opposite sign"
         ) {
             let mismatches = Mismatches("portMultiplySubtractingAddingF16ConstantB")
             let aInputs = Inputs.vectors(H.self, seed: 0xF55E_42EB_7745_0759)

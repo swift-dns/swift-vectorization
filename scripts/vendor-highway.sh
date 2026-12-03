@@ -23,7 +23,7 @@ readonly -a module_seed_headers=(
   hwy/highway.h
 )
 
-# The headers the product itself includes to pick its target the way highway does, by their
+# The headers the product itself includes to pick its target the way Highway does, by their
 # path upstream and their path under the vendor root of the product.
 readonly -A port_headers=(
   ["hwy/detect_targets.h"]="detect_targets.h"
@@ -322,7 +322,7 @@ apply_patches() {
   for patch_path in "${patch_paths[@]}"; do
     if ! git -C "${repository_root}" "${apply_arguments[@]}" -- "${patch_path}"; then
       fatal "Failed to apply '${patch_path#"${repository_root}/"}' to the vendored tree." \
-        "Rebase it onto highway ${ref} (${commit:0:7}), or drop it if upstream has taken it."
+        "Rebase it onto Highway ${ref} (${commit:0:7}), or drop it if upstream has taken it."
     fi
   done
   return 0
@@ -463,7 +463,7 @@ main() {
   apply_patches "${ref}" "${commit}"
   generate_module_map
 
-  log "✅ Vendored highway ${ref} (${commit:0:7})."
+  log "✅ Vendored Highway ${ref} (${commit:0:7})."
   return 0
 }
 

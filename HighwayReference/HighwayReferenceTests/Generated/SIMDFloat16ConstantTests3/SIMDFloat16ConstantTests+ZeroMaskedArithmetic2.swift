@@ -56,7 +56,7 @@ extension SIMDFloat16ConstantTests {
 
     @Test func maximumWhereConstantSplatNegativeZero() {
         withKnownIssue(
-            "Highway's emulated Set is opaque to the optimizer on Darwin, so highway computes a constant operand at run time where the port folds it, which differs in the sign and payload of a NaN and in the sign of a zero that a minimum, a maximum or a clamp picks"
+            "Highway's emulated Set is opaque to the optimizer on Darwin, so Highway computes a constant operand at run time where the port folds it, which differs in the sign and payload of a NaN and in the sign of a zero that a minimum, a maximum or a clamp picks"
         ) {
             checkMaximumWhereConstantA(-0.0)
             checkMaximumWhereConstantB(-0.0)
@@ -572,7 +572,7 @@ extension SIMDFloat16ConstantTests {
 
     @Test func multiplySubtractingWhereConstantSplatMinusOne() {
         withKnownIssue(
-            "Highway's emulated Set is opaque to the optimizer on Darwin, so highway computes a constant operand at run time where the port folds it, which differs in the sign and payload of a NaN and in the sign of a zero that a minimum, a maximum or a clamp picks"
+            "Highway's emulated Set is opaque to the optimizer on Darwin, so Highway computes a constant operand at run time where the port folds it, which differs in the sign and payload of a NaN and in the sign of a zero that a minimum, a maximum or a clamp picks"
         ) {
             checkMultiplySubtractingWhereConstantA(-1.0)
             checkMultiplySubtractingWhereConstantB(-1.0)

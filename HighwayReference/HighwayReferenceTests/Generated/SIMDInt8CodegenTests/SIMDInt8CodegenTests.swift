@@ -6,7 +6,7 @@ import HighwayReferenceTestSupport
 import Testing
 import Vectorization
 
-@Suite("SIMDInt8 codegen against highway")
+@Suite("SIMDInt8 codegen against Highway")
 struct SIMDInt8CodegenTests {
     typealias H = SIMD<Int8>
     typealias Lane = Int8

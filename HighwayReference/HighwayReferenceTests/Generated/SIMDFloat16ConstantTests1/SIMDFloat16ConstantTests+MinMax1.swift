@@ -47,7 +47,7 @@ extension SIMDFloat16ConstantTests {
 
     @Test func minimumConstantSplatZero() {
         withKnownIssue(
-            "Highway's emulated Set is opaque to the optimizer on Darwin, so highway computes a constant operand at run time where the port folds it, which differs in the sign and payload of a NaN and in the sign of a zero that a minimum, a maximum or a clamp picks"
+            "Highway's emulated Set is opaque to the optimizer on Darwin, so Highway computes a constant operand at run time where the port folds it, which differs in the sign and payload of a NaN and in the sign of a zero that a minimum, a maximum or a clamp picks"
         ) {
             checkMinimumConstantA(0.0)
             checkMinimumConstantB(0.0)
@@ -113,7 +113,7 @@ extension SIMDFloat16ConstantTests {
 
     @Test func minimumConstantSplatNaN() {
         withKnownIssue(
-            "On SVE with a constant operand the compiler orders the operands of the destructive minimum or maximum instruction differently for the port and for highway, so where both operands are NaN with different payloads the port returns the NaN that highway does not"
+            "On SVE with a constant operand the compiler orders the operands of the destructive minimum or maximum instruction differently for the port and for Highway, so where both operands are NaN with different payloads the port returns the NaN that Highway does not"
         ) {
             checkMinimumConstantA(.nan)
             checkMinimumConstantB(.nan)
@@ -126,7 +126,7 @@ extension SIMDFloat16ConstantTests {
 
     @Test func minimumConstantSplatMinusNaN() {
         withKnownIssue(
-            "On SVE with a constant operand the compiler orders the operands of the destructive minimum or maximum instruction differently for the port and for highway, so where both operands are NaN with different payloads the port returns the NaN that highway does not"
+            "On SVE with a constant operand the compiler orders the operands of the destructive minimum or maximum instruction differently for the port and for Highway, so where both operands are NaN with different payloads the port returns the NaN that Highway does not"
         ) {
             checkMinimumConstantA(-.nan)
             checkMinimumConstantB(-.nan)
@@ -139,7 +139,7 @@ extension SIMDFloat16ConstantTests {
 
     @Test func minimumConstantSplatPayloadNaN() {
         withKnownIssue(
-            "On SVE with a constant operand the compiler orders the operands of the destructive minimum or maximum instruction differently for the port and for highway, so where both operands are NaN with different payloads the port returns the NaN that highway does not"
+            "On SVE with a constant operand the compiler orders the operands of the destructive minimum or maximum instruction differently for the port and for Highway, so where both operands are NaN with different payloads the port returns the NaN that Highway does not"
         ) {
             checkMinimumConstantA(Lane(nan: 1, signaling: false))
             checkMinimumConstantB(Lane(nan: 1, signaling: false))
@@ -152,7 +152,7 @@ extension SIMDFloat16ConstantTests {
 
     @Test func minimumConstantSplatSignalingNaN() {
         withKnownIssue(
-            "On SVE with a constant operand the compiler orders the operands of the destructive minimum or maximum instruction differently for the port and for highway, so where both operands are NaN with different payloads the port returns the NaN that highway does not"
+            "On SVE with a constant operand the compiler orders the operands of the destructive minimum or maximum instruction differently for the port and for Highway, so where both operands are NaN with different payloads the port returns the NaN that Highway does not"
         ) {
             checkMinimumConstantA(.signalingNaN)
             checkMinimumConstantB(.signalingNaN)
@@ -165,7 +165,7 @@ extension SIMDFloat16ConstantTests {
 
     @Test func minimumConstantSplatMinusSignalingNaN() {
         withKnownIssue(
-            "On SVE with a constant operand the compiler orders the operands of the destructive minimum or maximum instruction differently for the port and for highway, so where both operands are NaN with different payloads the port returns the NaN that highway does not"
+            "On SVE with a constant operand the compiler orders the operands of the destructive minimum or maximum instruction differently for the port and for Highway, so where both operands are NaN with different payloads the port returns the NaN that Highway does not"
         ) {
             checkMinimumConstantA(-.signalingNaN)
             checkMinimumConstantB(-.signalingNaN)
@@ -325,7 +325,7 @@ extension SIMDFloat16ConstantTests {
 
     @Test func maximumConstantSplatNegativeZero() {
         withKnownIssue(
-            "Highway's emulated Set is opaque to the optimizer on Darwin, so highway computes a constant operand at run time where the port folds it, which differs in the sign and payload of a NaN and in the sign of a zero that a minimum, a maximum or a clamp picks"
+            "Highway's emulated Set is opaque to the optimizer on Darwin, so Highway computes a constant operand at run time where the port folds it, which differs in the sign and payload of a NaN and in the sign of a zero that a minimum, a maximum or a clamp picks"
         ) {
             checkMaximumConstantA(-0.0)
             checkMaximumConstantB(-0.0)
@@ -386,7 +386,7 @@ extension SIMDFloat16ConstantTests {
 
     @Test func maximumConstantSplatNaN() {
         withKnownIssue(
-            "On SVE with a constant operand the compiler orders the operands of the destructive minimum or maximum instruction differently for the port and for highway, so where both operands are NaN with different payloads the port returns the NaN that highway does not"
+            "On SVE with a constant operand the compiler orders the operands of the destructive minimum or maximum instruction differently for the port and for Highway, so where both operands are NaN with different payloads the port returns the NaN that Highway does not"
         ) {
             checkMaximumConstantA(.nan)
             checkMaximumConstantB(.nan)
@@ -399,7 +399,7 @@ extension SIMDFloat16ConstantTests {
 
     @Test func maximumConstantSplatMinusNaN() {
         withKnownIssue(
-            "On SVE with a constant operand the compiler orders the operands of the destructive minimum or maximum instruction differently for the port and for highway, so where both operands are NaN with different payloads the port returns the NaN that highway does not"
+            "On SVE with a constant operand the compiler orders the operands of the destructive minimum or maximum instruction differently for the port and for Highway, so where both operands are NaN with different payloads the port returns the NaN that Highway does not"
         ) {
             checkMaximumConstantA(-.nan)
             checkMaximumConstantB(-.nan)
@@ -412,7 +412,7 @@ extension SIMDFloat16ConstantTests {
 
     @Test func maximumConstantSplatPayloadNaN() {
         withKnownIssue(
-            "On SVE with a constant operand the compiler orders the operands of the destructive minimum or maximum instruction differently for the port and for highway, so where both operands are NaN with different payloads the port returns the NaN that highway does not"
+            "On SVE with a constant operand the compiler orders the operands of the destructive minimum or maximum instruction differently for the port and for Highway, so where both operands are NaN with different payloads the port returns the NaN that Highway does not"
         ) {
             checkMaximumConstantA(Lane(nan: 1, signaling: false))
             checkMaximumConstantB(Lane(nan: 1, signaling: false))
@@ -425,7 +425,7 @@ extension SIMDFloat16ConstantTests {
 
     @Test func maximumConstantSplatSignalingNaN() {
         withKnownIssue(
-            "On SVE with a constant operand the compiler orders the operands of the destructive minimum or maximum instruction differently for the port and for highway, so where both operands are NaN with different payloads the port returns the NaN that highway does not"
+            "On SVE with a constant operand the compiler orders the operands of the destructive minimum or maximum instruction differently for the port and for Highway, so where both operands are NaN with different payloads the port returns the NaN that Highway does not"
         ) {
             checkMaximumConstantA(.signalingNaN)
             checkMaximumConstantB(.signalingNaN)
@@ -438,7 +438,7 @@ extension SIMDFloat16ConstantTests {
 
     @Test func maximumConstantSplatMinusSignalingNaN() {
         withKnownIssue(
-            "On SVE with a constant operand the compiler orders the operands of the destructive minimum or maximum instruction differently for the port and for highway, so where both operands are NaN with different payloads the port returns the NaN that highway does not"
+            "On SVE with a constant operand the compiler orders the operands of the destructive minimum or maximum instruction differently for the port and for Highway, so where both operands are NaN with different payloads the port returns the NaN that Highway does not"
         ) {
             checkMaximumConstantA(-.signalingNaN)
             checkMaximumConstantB(-.signalingNaN)
@@ -593,7 +593,7 @@ extension SIMDFloat16ConstantTests {
 
     @Test func minimumNumberConstantSplatZero() {
         withKnownIssue(
-            "Highway's emulated Set is opaque to the optimizer on Darwin, so highway computes a constant operand at run time where the port folds it, which differs in the sign and payload of a NaN and in the sign of a zero that a minimum, a maximum or a clamp picks"
+            "Highway's emulated Set is opaque to the optimizer on Darwin, so Highway computes a constant operand at run time where the port folds it, which differs in the sign and payload of a NaN and in the sign of a zero that a minimum, a maximum or a clamp picks"
         ) {
             checkMinimumNumberConstantA(0.0)
             checkMinimumNumberConstantB(0.0)
@@ -659,7 +659,7 @@ extension SIMDFloat16ConstantTests {
 
     @Test func minimumNumberConstantSplatNaN() {
         withKnownIssue(
-            "On SVE with a constant operand the compiler orders the operands of the destructive minimum or maximum instruction differently for the port and for highway, so where both operands are NaN with different payloads the port returns the NaN that highway does not"
+            "On SVE with a constant operand the compiler orders the operands of the destructive minimum or maximum instruction differently for the port and for Highway, so where both operands are NaN with different payloads the port returns the NaN that Highway does not"
         ) {
             checkMinimumNumberConstantA(.nan)
             checkMinimumNumberConstantB(.nan)
@@ -672,7 +672,7 @@ extension SIMDFloat16ConstantTests {
 
     @Test func minimumNumberConstantSplatMinusNaN() {
         withKnownIssue(
-            "On SVE with a constant operand the compiler orders the operands of the destructive minimum or maximum instruction differently for the port and for highway, so where both operands are NaN with different payloads the port returns the NaN that highway does not"
+            "On SVE with a constant operand the compiler orders the operands of the destructive minimum or maximum instruction differently for the port and for Highway, so where both operands are NaN with different payloads the port returns the NaN that Highway does not"
         ) {
             checkMinimumNumberConstantA(-.nan)
             checkMinimumNumberConstantB(-.nan)
@@ -685,7 +685,7 @@ extension SIMDFloat16ConstantTests {
 
     @Test func minimumNumberConstantSplatPayloadNaN() {
         withKnownIssue(
-            "On SVE with a constant operand the compiler orders the operands of the destructive minimum or maximum instruction differently for the port and for highway, so where both operands are NaN with different payloads the port returns the NaN that highway does not"
+            "On SVE with a constant operand the compiler orders the operands of the destructive minimum or maximum instruction differently for the port and for Highway, so where both operands are NaN with different payloads the port returns the NaN that Highway does not"
         ) {
             checkMinimumNumberConstantA(Lane(nan: 1, signaling: false))
             checkMinimumNumberConstantB(Lane(nan: 1, signaling: false))
@@ -698,7 +698,7 @@ extension SIMDFloat16ConstantTests {
 
     @Test func minimumNumberConstantSplatSignalingNaN() {
         withKnownIssue(
-            "On SVE with a constant operand the compiler orders the operands of the destructive minimum or maximum instruction differently for the port and for highway, so where both operands are NaN with different payloads the port returns the NaN that highway does not"
+            "On SVE with a constant operand the compiler orders the operands of the destructive minimum or maximum instruction differently for the port and for Highway, so where both operands are NaN with different payloads the port returns the NaN that Highway does not"
         ) {
             checkMinimumNumberConstantA(.signalingNaN)
             checkMinimumNumberConstantB(.signalingNaN)
@@ -711,7 +711,7 @@ extension SIMDFloat16ConstantTests {
 
     @Test func minimumNumberConstantSplatMinusSignalingNaN() {
         withKnownIssue(
-            "On SVE with a constant operand the compiler orders the operands of the destructive minimum or maximum instruction differently for the port and for highway, so where both operands are NaN with different payloads the port returns the NaN that highway does not"
+            "On SVE with a constant operand the compiler orders the operands of the destructive minimum or maximum instruction differently for the port and for Highway, so where both operands are NaN with different payloads the port returns the NaN that Highway does not"
         ) {
             checkMinimumNumberConstantA(-.signalingNaN)
             checkMinimumNumberConstantB(-.signalingNaN)
@@ -777,7 +777,7 @@ extension SIMDFloat16ConstantTests {
 
     @Test func maximumNumberConstantSplatNegativeZero() {
         withKnownIssue(
-            "Highway's emulated Set is opaque to the optimizer on Darwin, so highway computes a constant operand at run time where the port folds it, which differs in the sign and payload of a NaN and in the sign of a zero that a minimum, a maximum or a clamp picks"
+            "Highway's emulated Set is opaque to the optimizer on Darwin, so Highway computes a constant operand at run time where the port folds it, which differs in the sign and payload of a NaN and in the sign of a zero that a minimum, a maximum or a clamp picks"
         ) {
             checkMaximumNumberConstantA(-0.0)
             checkMaximumNumberConstantB(-0.0)
@@ -838,7 +838,7 @@ extension SIMDFloat16ConstantTests {
 
     @Test func maximumNumberConstantSplatNaN() {
         withKnownIssue(
-            "On SVE with a constant operand the compiler orders the operands of the destructive minimum or maximum instruction differently for the port and for highway, so where both operands are NaN with different payloads the port returns the NaN that highway does not"
+            "On SVE with a constant operand the compiler orders the operands of the destructive minimum or maximum instruction differently for the port and for Highway, so where both operands are NaN with different payloads the port returns the NaN that Highway does not"
         ) {
             checkMaximumNumberConstantA(.nan)
             checkMaximumNumberConstantB(.nan)
@@ -851,7 +851,7 @@ extension SIMDFloat16ConstantTests {
 
     @Test func maximumNumberConstantSplatMinusNaN() {
         withKnownIssue(
-            "On SVE with a constant operand the compiler orders the operands of the destructive minimum or maximum instruction differently for the port and for highway, so where both operands are NaN with different payloads the port returns the NaN that highway does not"
+            "On SVE with a constant operand the compiler orders the operands of the destructive minimum or maximum instruction differently for the port and for Highway, so where both operands are NaN with different payloads the port returns the NaN that Highway does not"
         ) {
             checkMaximumNumberConstantA(-.nan)
             checkMaximumNumberConstantB(-.nan)
@@ -864,7 +864,7 @@ extension SIMDFloat16ConstantTests {
 
     @Test func maximumNumberConstantSplatPayloadNaN() {
         withKnownIssue(
-            "On SVE with a constant operand the compiler orders the operands of the destructive minimum or maximum instruction differently for the port and for highway, so where both operands are NaN with different payloads the port returns the NaN that highway does not"
+            "On SVE with a constant operand the compiler orders the operands of the destructive minimum or maximum instruction differently for the port and for Highway, so where both operands are NaN with different payloads the port returns the NaN that Highway does not"
         ) {
             checkMaximumNumberConstantA(Lane(nan: 1, signaling: false))
             checkMaximumNumberConstantB(Lane(nan: 1, signaling: false))
@@ -877,7 +877,7 @@ extension SIMDFloat16ConstantTests {
 
     @Test func maximumNumberConstantSplatSignalingNaN() {
         withKnownIssue(
-            "On SVE with a constant operand the compiler orders the operands of the destructive minimum or maximum instruction differently for the port and for highway, so where both operands are NaN with different payloads the port returns the NaN that highway does not"
+            "On SVE with a constant operand the compiler orders the operands of the destructive minimum or maximum instruction differently for the port and for Highway, so where both operands are NaN with different payloads the port returns the NaN that Highway does not"
         ) {
             checkMaximumNumberConstantA(.signalingNaN)
             checkMaximumNumberConstantB(.signalingNaN)
@@ -890,7 +890,7 @@ extension SIMDFloat16ConstantTests {
 
     @Test func maximumNumberConstantSplatMinusSignalingNaN() {
         withKnownIssue(
-            "On SVE with a constant operand the compiler orders the operands of the destructive minimum or maximum instruction differently for the port and for highway, so where both operands are NaN with different payloads the port returns the NaN that highway does not"
+            "On SVE with a constant operand the compiler orders the operands of the destructive minimum or maximum instruction differently for the port and for Highway, so where both operands are NaN with different payloads the port returns the NaN that Highway does not"
         ) {
             checkMaximumNumberConstantA(-.signalingNaN)
             checkMaximumNumberConstantB(-.signalingNaN)

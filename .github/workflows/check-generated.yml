@@ -39,7 +39,7 @@ jobs:
       - name: Configure git
         run: git config --global --add safe.directory "${GITHUB_WORKSPACE}"
 
-      - name: Re-vendor highway
+      - name: Re-vendor Highway
         run: ./scripts/vendor-highway.sh
 
       - name: Re-generate the ops
@@ -61,7 +61,7 @@ jobs:
           {
             printf '%s\n' "## Generated Files Check Failed ❌"
             printf '%s\n' ""
-            printf '%s\n' "**The vendored highway tree or the generated ops are out of date.**"
+            printf '%s\n' "**The vendored Highway tree or the generated ops are out of date.**"
             printf '%s\n' "Run \`./scripts/vendor-highway.sh\` and"
             printf '%s\n' "\`swift utils/GenerateVectorizationOps.swift\`, then commit the result."
             printf '%s\n' ""

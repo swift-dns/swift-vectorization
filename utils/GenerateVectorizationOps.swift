@@ -1,4 +1,4 @@
-// Generates the C header of the ops, the Swift layer over it, the C++ header of the highway ops
+// Generates the C header of the ops, the Swift layer over it, the C++ header of the Highway ops
 // they are tested against, the tests that compare the two, and the functions that put both of
 // them into machine code to be compared, from the op list below.
 //
@@ -349,7 +349,7 @@ struct Applies {
     }
 }
 
-// A `tag` is not a parameter of the generated functions; it marks where highway wants the tag
+// A `tag` is not a parameter of the generated functions; it marks where Highway wants the tag
 // in its own argument list.
 enum Parameter: Equatable {
     case tag
@@ -793,7 +793,7 @@ let codegenCountAlternatives = [
     ),
 ]
 
-// A constant that an op takes as a template argument in highway, and as an `Int` that is checked
+// A constant that an op takes as a template argument in Highway, and as an `Int` that is checked
 // to be within its bounds in Swift. An `…Unchecked` form takes it without the check.
 struct ImmediateArgument {
     let name: String
@@ -825,9 +825,9 @@ struct ImmediateArgument {
     }
 }
 
-// The template op of highway that takes the shift amount of an op as a template argument, which a
+// The template op of Highway that takes the shift amount of an op as a template argument, which a
 // literal amount within `range` takes the code of. The amounts outside of it, and those that are
-// not known, are those of the op, and highway's reference of it is `fallback` over its arguments.
+// not known, are those of the op, and Highway's reference of it is `fallback` over its arguments.
 struct ImmediateTemplate {
     let name: String
     var range: (Element) -> ClosedRange<Int>
@@ -1006,12 +1006,12 @@ struct Op {
         }
     }
 
-    /// `values`, one per operand in highway's order, in the order Swift declares them.
+    /// `values`, one per operand in Highway's order, in the order Swift declares them.
     func swiftOrdered<Value>(_ values: [Value]) -> [Value] {
         swiftOrder.map { values[$0] }
     }
 
-    /// `values`, one per operand in Swift's order, in the order highway takes them.
+    /// `values`, one per operand in Swift's order, in the order Highway takes them.
     func highwayOrdered<Value>(_ values: [Value]) -> [Value] {
         var ordered = values
         for (position, index) in swiftOrder.enumerated() {
@@ -10800,8 +10800,8 @@ func x86LoadFirstHelpers(for element: Element) -> String? {
     return helpers.isEmpty ? nil : helpers.joined().trimmingCharacters(in: .newlines)
 }
 
-/// Highway's `LoadN`, with a call wherever highway calls an op, so that LLVM simplifies each part
-/// before inlining it the way it does highway's. `StoreN`s follow the same structure.
+/// Highway's `LoadN`, with a call wherever Highway calls an op, so that LLVM simplifies each part
+/// before inlining it the way it does Highway's. `StoreN`s follow the same structure.
 func x86LoadFirstWide(for element: Element) -> String {
     let lanes = element.laneCount
     let halfLanes = element.blockLaneCount
@@ -29506,7 +29506,7 @@ enum LoadFirstStyle {
     case adaptive
 }
 
-/// With `wrapping`, a count above the signed maximum of a lane selects no lanes, like highway's
+/// With `wrapping`, a count above the signed maximum of a lane selects no lanes, like Highway's
 /// NEON `FirstN`.
 func vectorLoadFirstOtherwise(
     wrapping: Bool = false,
@@ -42974,7 +42974,7 @@ let ops =
     .map(extendedToHalfPrecision).map(extendedToFloat)
 
 // A widening load reads lanes of a narrower element type and promotes each of them to the
-// element type of the vector it returns. It is two highway ops rather than one, and its pointer
+// element type of the vector it returns. It is two Highway ops rather than one, and its pointer
 // is not a `Lane` pointer, so it does not fit `Op` and is generated on its own below.
 struct WideningOp {
     let swiftName: String
@@ -43016,7 +43016,7 @@ let wideningOps: [WideningOp] = [
     ),
 ]
 
-/// Whether highway promotes `narrow` lanes to `wide` ones: every narrower element of the same
+/// Whether Highway promotes `narrow` lanes to `wide` ones: every narrower element of the same
 /// category, an unsigned integer to a wider signed one, and a 32-bit float to a 64-bit integer or
 /// a 32-bit integer to a 64-bit float.
 func promotes(_ narrow: Element, to wide: Element) -> Bool {
@@ -44415,11 +44415,11 @@ func generateReferenceHeader() -> String {
         /// scripts/compare-codegen.sh reads the target from.
         using Target = hn::ReferenceTarget;
 
-        /// Lets highway write an out-parameter in place, so that its stores happen where the
+        /// Lets Highway write an out-parameter in place, so that its stores happen where the
         /// port's do, rather than all at once as a copy of a local would have them.
         template <typename Highway, typename Port>
         HWY_INLINE Highway& inPlace(Port& port) {
-          static_assert(sizeof(Highway) == sizeof(Port), "the port's vector has highway's size");
+          static_assert(sizeof(Highway) == sizeof(Port), "the port's vector has Highway's size");
           static_assert(alignof(Highway) <= 16, "Swift aligns the port's vector to at most 16 bytes");
           return *new (&port) Highway;
         }
@@ -44445,7 +44445,7 @@ func generateReferenceHeader() -> String {
               narrow, std::make_index_sequence<__builtin_vectorelements(Wide)>());
         }
 
-        /// The same with zeros after the first `kKeptBytes` bytes, which is what highway's masked
+        /// The same with zeros after the first `kKeptBytes` bytes, which is what Highway's masked
         /// load of a narrow vector leaves in the register. A shuffle with zeros costs nothing where
         /// the register goes straight back to the port.
         template <typename Wide, size_t kKeptBytes, typename Narrow, size_t... kLanes>
@@ -44464,7 +44464,7 @@ func generateReferenceHeader() -> String {
               narrow, std::make_index_sequence<__builtin_vectorelements(Wide)>());
         }
 
-        /// The same with a select, which costs less where highway reads the register.
+        /// The same with a select, which costs less where Highway reads the register.
         template <typename Wide, size_t kKeptBytes, typename Narrow>
         HWY_INLINE Wide maskedZeroExtended(Narrow narrow) {
           const hn::ScalableTag<uint8_t> d;
@@ -44506,13 +44506,13 @@ func generateReferenceHeader() -> String {
 
         \(targetSetReferenceFunctions())
 
-        /// Whether highway's debug assertions are on, which abort on indices that its lookups
+        /// Whether Highway's debug assertions are on, which abort on indices that its lookups
         /// do not accept.
         HWY_INLINE bool hasDebugAssertions() { return HWY_IS_DEBUG_BUILD; }
 
         \(targetCapabilityReferenceFunctions())
 
-        /// Whether the lanes that highway's Compress ops return after the selected ones are the
+        /// Whether the lanes that Highway's Compress ops return after the selected ones are the
         /// same on every run. They are not where an op goes through a local array that it only
         /// partly writes, as it does for 8-bit lanes before AVX3_DL and for 16-bit lanes on AVX3.
         template <typename T>
@@ -44526,7 +44526,7 @@ func generateReferenceHeader() -> String {
         #endif
         }
 
-        /// How many of the bytes after the first `kept` of a resized vector highway gives
+        /// How many of the bytes after the first `kept` of a resized vector Highway gives
         /// deterministically when it grows them to `grown` bytes out of a register of
         /// `sourceRegister` bytes. EMU128 zeroes every new byte. NEON carries the register and
         /// zeroes the rest of a 16-byte result. x86 carries the register and leaves the bytes
@@ -44547,7 +44547,7 @@ func generateReferenceHeader() -> String {
         /// Highway's SVE ops overwrite one operand, so the compiler may swap a commutative op's
         /// operands to save a move, which decides whose NaN comes out when both are NaN. Out of
         /// line, the first operand is already in the register the op overwrites, which is the
-        /// order highway's call has.
+        /// order Highway's call has.
         #if HWY_TARGET_IS_SVE
         #define SWIFT_HIGHWAY_REFERENCE_OPERAND_ORDERED inline HWY_NOINLINE
         #else
@@ -45343,7 +45343,7 @@ let staticTargetRules: [StaticTargetRule] = [
         names: ["SVE2_128"],
         condition: "(!defined(__ARM_FEATURE_SVE_BF16) || !defined(__ARM_FEATURE_SVE_MATMUL_INT8))",
         support: .unsupported(
-            "highway's SVE2_128 target needs BF16 and I8MM: add +bf16+i8mm to -march, "
+            "Highway's SVE2_128 target needs BF16 and I8MM: add +bf16+i8mm to -march, "
                 + "as in -march=armv9-a+bf16+i8mm"
         )
     ),
@@ -45372,12 +45372,12 @@ let staticTargetRules: [StaticTargetRule] = [
     ),
     StaticTargetRule(
         names: ["AVX10_2"],
-        support: .unsupported("the port does not support highway's AVX10_2 target yet")
+        support: .unsupported("the port does not support Highway's AVX10_2 target yet")
     ),
     StaticTargetRule(
         names: ["SVE", "SVE2"],
         condition: "!defined(__ARM_FEATURE_SVE_BITS)",
-        support: .unsupported("highway sizes SVE vectors at run time: \(sveRemedy)")
+        support: .unsupported("Highway sizes SVE vectors at run time: \(sveRemedy)")
     ),
     StaticTargetRule(
         names: ["SVE", "SVE2"],
@@ -45390,32 +45390,32 @@ let staticTargetRules: [StaticTargetRule] = [
     StaticTargetRule(
         names: ["SVE", "SVE2"],
         support: .unsupported(
-            "the port does not support highway's SVE and SVE2 targets at this vector length: "
+            "the port does not support Highway's SVE and SVE2 targets at this vector length: "
                 + sveRemedy
         )
     ),
     StaticTargetRule(
         names: ["RVV"],
         support: .unsupported(
-            "highway sizes RVV vectors at run time: use \(disablingFlag("HWY_RVV"))"
+            "Highway sizes RVV vectors at run time: use \(disablingFlag("HWY_RVV"))"
         )
     ),
     StaticTargetRule(
         names: ["LASX"],
         support: .unsupported(
-            "the port does not support highway's LASX target: use \(disablingFlag("HWY_LASX"))"
+            "the port does not support Highway's LASX target: use \(disablingFlag("HWY_LASX"))"
         )
     ),
     StaticTargetRule(
         names: ["WASM_EMU256"],
         support: .unsupported(
-            "the port does not support highway's WASM_EMU256 target: do not define HWY_WANT_WASM2"
+            "the port does not support Highway's WASM_EMU256 target: do not define HWY_WANT_WASM2"
         )
     ),
     StaticTargetRule(
         names: ["SCALAR"],
         support: .unsupported(
-            "the port needs highway's EMU128 target: "
+            "the port needs Highway's EMU128 target: "
                 + "do not define HWY_COMPILE_ONLY_SCALAR or HWY_NO_LIBCXX"
         )
     ),
@@ -45465,7 +45465,7 @@ func staticTargetSelection() -> String {
         let condition = rule.condition.map { "(\(selected)) && \($0)" } ?? selected
         return ["#\(index == 0 ? "if" : "elif") \(condition)"] + rule.support.selection
     }
-    return (chain + ["#else", "#error \"unknown highway static target\"", "#endif"])
+    return (chain + ["#else", "#error \"unknown Highway static target\"", "#endif"])
         .joined(separator: "\n")
 }
 
@@ -45894,7 +45894,7 @@ func generateTargetSet() -> String {
     return """
         \(generationNotice)
 
-        /// A set of highway's targets, with highway's bit for each of them.
+        /// A set of Highway's targets, with Highway's bit for each of them.
         public struct SIMDTargetSet: OptionSet, Sendable, Hashable {
         public let rawValue: Int64
 
@@ -45951,14 +45951,14 @@ func generateSupportedTargets() -> String {
     \(elementImports)
 
     extension SIMDTarget {
-    /// The target the ops were compiled for, highway's `HWY_STATIC_TARGET`.
+    /// The target the ops were compiled for, Highway's `HWY_STATIC_TARGET`.
     @export(implementation) @inline(always)
     public static var target: SIMDTargetSet { SIMDTargetSet(rawValue: \(targetFunctionName)()) }
 
-    /// The targets the CPU supports, as highway's `SupportedTargets()` detects them.
+    /// The targets the CPU supports, as Highway's `SupportedTargets()` detects them.
     ///
     /// Each call detects them anew, which on x86 runs the slow CPUID instruction. On architectures
-    /// other than x86 and arm, where highway also detects the CPU's targets, they are the targets
+    /// other than x86 and arm, where Highway also detects the CPU's targets, they are the targets
     /// the compiler flags enable.
     @export(implementation) @inline(always)
     public static var supportedTargets: SIMDTargetSet {
@@ -46004,7 +46004,7 @@ func targetSetReferenceTests() -> [String] {
 func targetSetAssertions() -> String {
     targetSetMembers.map {
         "_Static_assert(\($0.macro) == (1LL << \($0.bit)), "
-            + "\"SIMDTargetSet.\($0.swiftName) is not highway's \($0.macro)\");"
+            + "\"SIMDTargetSet.\($0.swiftName) is not Highway's \($0.macro)\");"
     }.joined(separator: "\n")
 }
 
@@ -51976,7 +51976,7 @@ func generateReferenceTests(_ element: Element) -> String {
 
         \(referenceTestImports)
 
-        @Suite("\(element.namespace) against highway")
+        @Suite("\(element.namespace) against Highway")
         struct \(element.namespace)ReferenceTests {
             typealias H = \(element.vectorType)
             typealias Lane = \(element.swiftType)
@@ -52038,7 +52038,7 @@ func generateReferenceTargetTests() -> String {
         import Vectorization
         import Testing
 
-        @Suite("HighwayTarget against highway")
+        @Suite("HighwayTarget against Highway")
         struct HighwayTargetReferenceTests {
         \(tests.joined(separator: "\n\n"))
         }
@@ -54269,7 +54269,7 @@ func generateCodegenTests(_ element: Element) -> String {
 
     \(codegenTestImports)
 
-    @Suite("\(element.namespace) codegen against highway")
+    @Suite("\(element.namespace) codegen against Highway")
     struct \(element.namespace)CodegenTests {
         typealias H = \(element.vectorType)
         typealias Lane = \(element.swiftType)
@@ -54583,7 +54583,7 @@ func constantSplats(for element: Element) -> [ConstantValue] {
 let adjacentLaneArithmeticOps: [String: KnownIssue] = [
     "pairwiseAddingBlocks": KnownIssue(
         comment:
-            "The port adds a constant +inf and -inf pair in a vector, which the hardware does with the opposite NaN sign to highway's folded scalar lanes",
+            "The port adds a constant +inf and -inf pair in a vector, which the hardware does with the opposite NaN sign to Highway's folded scalar lanes",
         condition: "isAmd64 && SIMDTarget.targetName == \"EMU128\" && !assertionsAreEnabled"
     )
 ]
@@ -54606,7 +54606,7 @@ struct KnownIssue {
 
 let linuxAvx2AndAvx512NaNSign = KnownIssue(
     comment:
-        "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and highway differ in the sign of a NaN addend that a negated fused multiply-add flips, the cause of which is not known yet",
+        "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN addend that a negated fused multiply-add flips, the cause of which is not known yet",
     condition:
         "isAmd64 && !isDarwin && (SIMDTarget.targetName == \"AVX2\" || SIMDTarget.targetName.hasPrefix(\"AVX3\")) && assertionsAreEnabled",
     isIntermittent: "SIMDTarget.targetName != \"AVX2\""
@@ -54614,7 +54614,7 @@ let linuxAvx2AndAvx512NaNSign = KnownIssue(
 
 let linuxAvx2AndAvx512IntermittentNaNSign = KnownIssue(
     comment:
-        "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+        "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
     condition: linuxAvx2AndAvx512NaNSign.condition,
     isIntermittent: "true",
     marksTestsByPrefix: true
@@ -54649,7 +54649,7 @@ let intermittentNaNSignTests: [String: [String]] = [
 
 let linuxAvx512MaskedZeroSign = KnownIssue(
     comment:
-        "Under Linux on the AVX-512 targets in Intel SDE highway's zero-masked negated multiply-subtract sometimes gives -0.0 in the masked-off lanes where the port gives the +0.0 that the instruction set specifies, which is not confirmed on hardware",
+        "Under Linux on the AVX-512 targets in Intel SDE Highway's zero-masked negated multiply-subtract sometimes gives -0.0 in the masked-off lanes where the port gives the +0.0 that the instruction set specifies, which is not confirmed on hardware",
     condition: "isAmd64 && !isDarwin && SIMDTarget.targetName.hasPrefix(\"AVX3\")",
     isIntermittent: "true"
 )
@@ -54691,7 +54691,7 @@ let maskedZeroSignTests: [String: [String]] = [
 
 let emu128Float16NaNSign = KnownIssue(
     comment:
-        "Under Linux on EMU128 the compiler folds the negated addend of highway's unrolled lanes into a subtraction, which returns a NaN addend with its sign, where the port's vector negation returns it with the opposite sign",
+        "Under Linux on EMU128 the compiler folds the negated addend of Highway's unrolled lanes into a subtraction, which returns a NaN addend with its sign, where the port's vector negation returns it with the opposite sign",
     condition: "!isDarwin && SIMDTarget.targetName == \"EMU128\""
 )
 
@@ -54705,7 +54705,7 @@ let emu128Float16NaNSignTests: [String: [String]] = [
 
 let emu128Arm64Float16NaNSign = KnownIssue(
     comment:
-        "Under Linux on EMU128 on arm64 the compiler negates the product of highway's scalar lanes after multiplying, which gives the NaN of an invalid product the opposite sign to the port's lanes, whose multiplicand is negated first",
+        "Under Linux on EMU128 on arm64 the compiler negates the product of Highway's scalar lanes after multiplying, which gives the NaN of an invalid product the opposite sign to the port's lanes, whose multiplicand is negated first",
     condition: "!isAmd64 && !isDarwin && SIMDTarget.targetName == \"EMU128\""
 )
 
@@ -54715,7 +54715,7 @@ let emu128Arm64Float16NaNSignTests: [String: [String]] = [
 
 let linuxAvx3SprFloat16OrderedComparison = KnownIssue(
     comment:
-        "Under Linux in release builds on AVX3_SPR in Intel SDE highway's Float16 masked ordered comparisons with a constant operand sometimes give the result of the reversed comparison, depending on how the compiler inlines them, where the port gives the correct one",
+        "Under Linux in release builds on AVX3_SPR in Intel SDE Highway's Float16 masked ordered comparisons with a constant operand sometimes give the result of the reversed comparison, depending on how the compiler inlines them, where the port gives the correct one",
     condition:
         "isAmd64 && !isDarwin && SIMDTarget.targetName == \"AVX3_SPR\" && !assertionsAreEnabled",
     isIntermittent: "true"
@@ -54751,7 +54751,7 @@ let float16OrderedComparisonTests: [String: [String]] = [
 
 let darwinEmu128Folding = KnownIssue(
     comment:
-        "Highway's emulated Set is opaque to the optimizer on Darwin, so highway computes a constant operand at run time where the port folds it, which differs in the sign and payload of a NaN and in the sign of a zero that a minimum, a maximum or a clamp picks",
+        "Highway's emulated Set is opaque to the optimizer on Darwin, so Highway computes a constant operand at run time where the port folds it, which differs in the sign and payload of a NaN and in the sign of a zero that a minimum, a maximum or a clamp picks",
     condition: "isDarwin && SIMDTarget.targetName == \"EMU128\" && !assertionsAreEnabled"
 )
 
@@ -54812,7 +54812,7 @@ let emu128FoldedConstantTests: [String: [String]] = [
 
 let emu128FoldedOneLanes = KnownIssue(
     comment:
-        "In release builds on EMU128 highway multiplies and divides lane by lane, so the compiler folds the lanes where a constant operand is one and returns a signaling NaN of the other operand as it is, which the port's vector operation quiets",
+        "In release builds on EMU128 Highway multiplies and divides lane by lane, so the compiler folds the lanes where a constant operand is one and returns a signaling NaN of the other operand as it is, which the port's vector operation quiets",
     condition: "SIMDTarget.targetName == \"EMU128\" && !assertionsAreEnabled"
 )
 
@@ -54868,7 +54868,7 @@ let sveFirstTrueSettingGaps = [
 }
 
 let sveNaNOperandOrderComment =
-    "On SVE with a constant operand the compiler orders the operands of the destructive minimum or maximum instruction differently for the port and for highway, so where both operands are NaN with different payloads the port returns the NaN that highway does not"
+    "On SVE with a constant operand the compiler orders the operands of the destructive minimum or maximum instruction differently for the port and for Highway, so where both operands are NaN with different payloads the port returns the NaN that Highway does not"
 
 let sveAt512Condition =
     "(SIMDTarget.targetName == \"SVE\" || SIMDTarget.targetName == \"SVE2\") && H.laneCount * MemoryLayout<Lane>.stride == 64"
@@ -55513,7 +55513,7 @@ func jointConstantTests(
 
 /// A helper that takes the bytes of a mask load by value, whose load only folds into the constant
 /// path of the op when they are constants, and the tests that call it with every byte pattern. The
-/// port reads only the bytes of its lanes of the eight, and highway is given eight more.
+/// port reads only the bytes of its lanes of the eight, and Highway is given eight more.
 func maskBytesConstantTests(of op: Op, for element: Element, parameter index: Int) -> [String] {
     let binding = bindings(of: op, for: element)[index]
     let name = constantHelperName(of: op, parameter: binding, guarded: false)
@@ -55886,7 +55886,7 @@ func generateConstantTests(_ element: Element) -> String {
 
     \(constantTestImports)
 
-    @Suite("\(element.namespace) constants against highway")
+    @Suite("\(element.namespace) constants against Highway")
     struct \(element.namespace)ConstantTests {
         typealias H = \(element.vectorType)
         typealias Lane = \(element.swiftType)

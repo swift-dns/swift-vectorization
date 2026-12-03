@@ -716,7 +716,7 @@ extension SIMDDoubleConstantTests {
 
     @Test func dividingConstantBAlternatingOneAndMinusTwoPointFive() {
         withKnownIssue(
-            "In release builds on EMU128 highway multiplies and divides lane by lane, so the compiler folds the lanes where a constant operand is one and returns a signaling NaN of the other operand as it is, which the port's vector operation quiets"
+            "In release builds on EMU128 Highway multiplies and divides lane by lane, so the compiler folds the lanes where a constant operand is one and returns a signaling NaN of the other operand as it is, which the port's vector operation quiets"
         ) {
             checkDividingConstantBAlternating(1.0, -2.5)
         } when: {
@@ -730,7 +730,7 @@ extension SIMDDoubleConstantTests {
 
     @Test func dividingConstantBAlternatingHalfAndOne() {
         withKnownIssue(
-            "In release builds on EMU128 highway multiplies and divides lane by lane, so the compiler folds the lanes where a constant operand is one and returns a signaling NaN of the other operand as it is, which the port's vector operation quiets"
+            "In release builds on EMU128 Highway multiplies and divides lane by lane, so the compiler folds the lanes where a constant operand is one and returns a signaling NaN of the other operand as it is, which the port's vector operation quiets"
         ) {
             checkDividingConstantBAlternating(0.5, 1.0)
         } when: {

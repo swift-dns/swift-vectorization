@@ -61,7 +61,7 @@ extension SIMDFloat16ConstantTests {
 
     @Test func greaterThanOrEqualToWhereConstantSplatZero() {
         withKnownIssue(
-            "Under Linux in release builds on AVX3_SPR in Intel SDE highway's Float16 masked ordered comparisons with a constant operand sometimes give the result of the reversed comparison, depending on how the compiler inlines them, where the port gives the correct one",
+            "Under Linux in release builds on AVX3_SPR in Intel SDE Highway's Float16 masked ordered comparisons with a constant operand sometimes give the result of the reversed comparison, depending on how the compiler inlines them, where the port gives the correct one",
             isIntermittent: true
         ) {
             checkGreaterThanOrEqualToWhereConstantA(0.0)
@@ -73,7 +73,7 @@ extension SIMDFloat16ConstantTests {
 
     @Test func greaterThanOrEqualToWhereConstantSplatNegativeZero() {
         withKnownIssue(
-            "Under Linux in release builds on AVX3_SPR in Intel SDE highway's Float16 masked ordered comparisons with a constant operand sometimes give the result of the reversed comparison, depending on how the compiler inlines them, where the port gives the correct one",
+            "Under Linux in release builds on AVX3_SPR in Intel SDE Highway's Float16 masked ordered comparisons with a constant operand sometimes give the result of the reversed comparison, depending on how the compiler inlines them, where the port gives the correct one",
             isIntermittent: true
         ) {
             checkGreaterThanOrEqualToWhereConstantA(-0.0)
@@ -85,7 +85,7 @@ extension SIMDFloat16ConstantTests {
 
     @Test func greaterThanOrEqualToWhereConstantSplatOne() {
         withKnownIssue(
-            "Under Linux in release builds on AVX3_SPR in Intel SDE highway's Float16 masked ordered comparisons with a constant operand sometimes give the result of the reversed comparison, depending on how the compiler inlines them, where the port gives the correct one",
+            "Under Linux in release builds on AVX3_SPR in Intel SDE Highway's Float16 masked ordered comparisons with a constant operand sometimes give the result of the reversed comparison, depending on how the compiler inlines them, where the port gives the correct one",
             isIntermittent: true
         ) {
             checkGreaterThanOrEqualToWhereConstantA(1.0)
@@ -97,7 +97,7 @@ extension SIMDFloat16ConstantTests {
 
     @Test func greaterThanOrEqualToWhereConstantSplatMinusOne() {
         withKnownIssue(
-            "Under Linux in release builds on AVX3_SPR in Intel SDE highway's Float16 masked ordered comparisons with a constant operand sometimes give the result of the reversed comparison, depending on how the compiler inlines them, where the port gives the correct one",
+            "Under Linux in release builds on AVX3_SPR in Intel SDE Highway's Float16 masked ordered comparisons with a constant operand sometimes give the result of the reversed comparison, depending on how the compiler inlines them, where the port gives the correct one",
             isIntermittent: true
         ) {
             checkGreaterThanOrEqualToWhereConstantA(-1.0)
@@ -109,7 +109,7 @@ extension SIMDFloat16ConstantTests {
 
     @Test func greaterThanOrEqualToWhereConstantSplatTwo() {
         withKnownIssue(
-            "Under Linux in release builds on AVX3_SPR in Intel SDE highway's Float16 masked ordered comparisons with a constant operand sometimes give the result of the reversed comparison, depending on how the compiler inlines them, where the port gives the correct one",
+            "Under Linux in release builds on AVX3_SPR in Intel SDE Highway's Float16 masked ordered comparisons with a constant operand sometimes give the result of the reversed comparison, depending on how the compiler inlines them, where the port gives the correct one",
             isIntermittent: true
         ) {
             checkGreaterThanOrEqualToWhereConstantA(2.0)
@@ -121,7 +121,7 @@ extension SIMDFloat16ConstantTests {
 
     @Test func greaterThanOrEqualToWhereConstantSplatHalf() {
         withKnownIssue(
-            "Under Linux in release builds on AVX3_SPR in Intel SDE highway's Float16 masked ordered comparisons with a constant operand sometimes give the result of the reversed comparison, depending on how the compiler inlines them, where the port gives the correct one",
+            "Under Linux in release builds on AVX3_SPR in Intel SDE Highway's Float16 masked ordered comparisons with a constant operand sometimes give the result of the reversed comparison, depending on how the compiler inlines them, where the port gives the correct one",
             isIntermittent: true
         ) {
             checkGreaterThanOrEqualToWhereConstantA(0.5)
@@ -133,7 +133,7 @@ extension SIMDFloat16ConstantTests {
 
     @Test func greaterThanOrEqualToWhereConstantSplatFour() {
         withKnownIssue(
-            "Under Linux in release builds on AVX3_SPR in Intel SDE highway's Float16 masked ordered comparisons with a constant operand sometimes give the result of the reversed comparison, depending on how the compiler inlines them, where the port gives the correct one",
+            "Under Linux in release builds on AVX3_SPR in Intel SDE Highway's Float16 masked ordered comparisons with a constant operand sometimes give the result of the reversed comparison, depending on how the compiler inlines them, where the port gives the correct one",
             isIntermittent: true
         ) {
             checkGreaterThanOrEqualToWhereConstantA(4.0)
@@ -145,7 +145,7 @@ extension SIMDFloat16ConstantTests {
 
     @Test func greaterThanOrEqualToWhereConstantSplatQuarter() {
         withKnownIssue(
-            "Under Linux in release builds on AVX3_SPR in Intel SDE highway's Float16 masked ordered comparisons with a constant operand sometimes give the result of the reversed comparison, depending on how the compiler inlines them, where the port gives the correct one",
+            "Under Linux in release builds on AVX3_SPR in Intel SDE Highway's Float16 masked ordered comparisons with a constant operand sometimes give the result of the reversed comparison, depending on how the compiler inlines them, where the port gives the correct one",
             isIntermittent: true
         ) {
             checkGreaterThanOrEqualToWhereConstantA(0.25)
@@ -157,7 +157,7 @@ extension SIMDFloat16ConstantTests {
 
     @Test func greaterThanOrEqualToWhereConstantSplatOnePointFive() {
         withKnownIssue(
-            "Under Linux in release builds on AVX3_SPR in Intel SDE highway's Float16 masked ordered comparisons with a constant operand sometimes give the result of the reversed comparison, depending on how the compiler inlines them, where the port gives the correct one",
+            "Under Linux in release builds on AVX3_SPR in Intel SDE Highway's Float16 masked ordered comparisons with a constant operand sometimes give the result of the reversed comparison, depending on how the compiler inlines them, where the port gives the correct one",
             isIntermittent: true
         ) {
             checkGreaterThanOrEqualToWhereConstantA(1.5)
@@ -169,7 +169,7 @@ extension SIMDFloat16ConstantTests {
 
     @Test func greaterThanOrEqualToWhereConstantSplatMinusTwoPointFive() {
         withKnownIssue(
-            "Under Linux in release builds on AVX3_SPR in Intel SDE highway's Float16 masked ordered comparisons with a constant operand sometimes give the result of the reversed comparison, depending on how the compiler inlines them, where the port gives the correct one",
+            "Under Linux in release builds on AVX3_SPR in Intel SDE Highway's Float16 masked ordered comparisons with a constant operand sometimes give the result of the reversed comparison, depending on how the compiler inlines them, where the port gives the correct one",
             isIntermittent: true
         ) {
             checkGreaterThanOrEqualToWhereConstantA(-2.5)
@@ -181,7 +181,7 @@ extension SIMDFloat16ConstantTests {
 
     @Test func greaterThanOrEqualToWhereConstantSplatInfinity() {
         withKnownIssue(
-            "Under Linux in release builds on AVX3_SPR in Intel SDE highway's Float16 masked ordered comparisons with a constant operand sometimes give the result of the reversed comparison, depending on how the compiler inlines them, where the port gives the correct one",
+            "Under Linux in release builds on AVX3_SPR in Intel SDE Highway's Float16 masked ordered comparisons with a constant operand sometimes give the result of the reversed comparison, depending on how the compiler inlines them, where the port gives the correct one",
             isIntermittent: true
         ) {
             checkGreaterThanOrEqualToWhereConstantA(.infinity)
@@ -193,7 +193,7 @@ extension SIMDFloat16ConstantTests {
 
     @Test func greaterThanOrEqualToWhereConstantSplatMinusInfinity() {
         withKnownIssue(
-            "Under Linux in release builds on AVX3_SPR in Intel SDE highway's Float16 masked ordered comparisons with a constant operand sometimes give the result of the reversed comparison, depending on how the compiler inlines them, where the port gives the correct one",
+            "Under Linux in release builds on AVX3_SPR in Intel SDE Highway's Float16 masked ordered comparisons with a constant operand sometimes give the result of the reversed comparison, depending on how the compiler inlines them, where the port gives the correct one",
             isIntermittent: true
         ) {
             checkGreaterThanOrEqualToWhereConstantA(-.infinity)
@@ -205,7 +205,7 @@ extension SIMDFloat16ConstantTests {
 
     @Test func greaterThanOrEqualToWhereConstantSplatNaN() {
         withKnownIssue(
-            "Under Linux in release builds on AVX3_SPR in Intel SDE highway's Float16 masked ordered comparisons with a constant operand sometimes give the result of the reversed comparison, depending on how the compiler inlines them, where the port gives the correct one",
+            "Under Linux in release builds on AVX3_SPR in Intel SDE Highway's Float16 masked ordered comparisons with a constant operand sometimes give the result of the reversed comparison, depending on how the compiler inlines them, where the port gives the correct one",
             isIntermittent: true
         ) {
             checkGreaterThanOrEqualToWhereConstantA(.nan)
@@ -217,7 +217,7 @@ extension SIMDFloat16ConstantTests {
 
     @Test func greaterThanOrEqualToWhereConstantSplatMinusNaN() {
         withKnownIssue(
-            "Under Linux in release builds on AVX3_SPR in Intel SDE highway's Float16 masked ordered comparisons with a constant operand sometimes give the result of the reversed comparison, depending on how the compiler inlines them, where the port gives the correct one",
+            "Under Linux in release builds on AVX3_SPR in Intel SDE Highway's Float16 masked ordered comparisons with a constant operand sometimes give the result of the reversed comparison, depending on how the compiler inlines them, where the port gives the correct one",
             isIntermittent: true
         ) {
             checkGreaterThanOrEqualToWhereConstantA(-.nan)
@@ -229,7 +229,7 @@ extension SIMDFloat16ConstantTests {
 
     @Test func greaterThanOrEqualToWhereConstantSplatPayloadNaN() {
         withKnownIssue(
-            "Under Linux in release builds on AVX3_SPR in Intel SDE highway's Float16 masked ordered comparisons with a constant operand sometimes give the result of the reversed comparison, depending on how the compiler inlines them, where the port gives the correct one",
+            "Under Linux in release builds on AVX3_SPR in Intel SDE Highway's Float16 masked ordered comparisons with a constant operand sometimes give the result of the reversed comparison, depending on how the compiler inlines them, where the port gives the correct one",
             isIntermittent: true
         ) {
             checkGreaterThanOrEqualToWhereConstantA(Lane(nan: 1, signaling: false))
@@ -241,7 +241,7 @@ extension SIMDFloat16ConstantTests {
 
     @Test func greaterThanOrEqualToWhereConstantSplatSignalingNaN() {
         withKnownIssue(
-            "Under Linux in release builds on AVX3_SPR in Intel SDE highway's Float16 masked ordered comparisons with a constant operand sometimes give the result of the reversed comparison, depending on how the compiler inlines them, where the port gives the correct one",
+            "Under Linux in release builds on AVX3_SPR in Intel SDE Highway's Float16 masked ordered comparisons with a constant operand sometimes give the result of the reversed comparison, depending on how the compiler inlines them, where the port gives the correct one",
             isIntermittent: true
         ) {
             checkGreaterThanOrEqualToWhereConstantA(.signalingNaN)
@@ -253,7 +253,7 @@ extension SIMDFloat16ConstantTests {
 
     @Test func greaterThanOrEqualToWhereConstantSplatMinusSignalingNaN() {
         withKnownIssue(
-            "Under Linux in release builds on AVX3_SPR in Intel SDE highway's Float16 masked ordered comparisons with a constant operand sometimes give the result of the reversed comparison, depending on how the compiler inlines them, where the port gives the correct one",
+            "Under Linux in release builds on AVX3_SPR in Intel SDE Highway's Float16 masked ordered comparisons with a constant operand sometimes give the result of the reversed comparison, depending on how the compiler inlines them, where the port gives the correct one",
             isIntermittent: true
         ) {
             checkGreaterThanOrEqualToWhereConstantA(-.signalingNaN)
@@ -265,7 +265,7 @@ extension SIMDFloat16ConstantTests {
 
     @Test func greaterThanOrEqualToWhereConstantSplatLeastNonzero() {
         withKnownIssue(
-            "Under Linux in release builds on AVX3_SPR in Intel SDE highway's Float16 masked ordered comparisons with a constant operand sometimes give the result of the reversed comparison, depending on how the compiler inlines them, where the port gives the correct one",
+            "Under Linux in release builds on AVX3_SPR in Intel SDE Highway's Float16 masked ordered comparisons with a constant operand sometimes give the result of the reversed comparison, depending on how the compiler inlines them, where the port gives the correct one",
             isIntermittent: true
         ) {
             checkGreaterThanOrEqualToWhereConstantA(.leastNonzeroMagnitude)
@@ -277,7 +277,7 @@ extension SIMDFloat16ConstantTests {
 
     @Test func greaterThanOrEqualToWhereConstantSplatGreatest() {
         withKnownIssue(
-            "Under Linux in release builds on AVX3_SPR in Intel SDE highway's Float16 masked ordered comparisons with a constant operand sometimes give the result of the reversed comparison, depending on how the compiler inlines them, where the port gives the correct one",
+            "Under Linux in release builds on AVX3_SPR in Intel SDE Highway's Float16 masked ordered comparisons with a constant operand sometimes give the result of the reversed comparison, depending on how the compiler inlines them, where the port gives the correct one",
             isIntermittent: true
         ) {
             checkGreaterThanOrEqualToWhereConstantA(.greatestFiniteMagnitude)

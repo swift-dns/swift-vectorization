@@ -26,7 +26,7 @@ extern "C" {
 #define CVECTORIZATION_OPS_X86 0
 #define CVECTORIZATION_OPS_VECTOR_BYTES 16
 #elif (HWY_STATIC_TARGET == HWY_SVE2_128) && (!defined(__ARM_FEATURE_SVE_BF16) || !defined(__ARM_FEATURE_SVE_MATMUL_INT8))
-#error "highway's SVE2_128 target needs BF16 and I8MM: add +bf16+i8mm to -march, as in -march=armv9-a+bf16+i8mm"
+#error "Highway's SVE2_128 target needs BF16 and I8MM: add +bf16+i8mm to -march, as in -march=armv9-a+bf16+i8mm"
 #elif HWY_STATIC_TARGET == HWY_SVE2_128
 #define CVECTORIZATION_OPS_NEON 2
 #define CVECTORIZATION_OPS_SVE 2
@@ -88,23 +88,23 @@ extern "C" {
 #define CVECTORIZATION_OPS_X86 0
 #define CVECTORIZATION_OPS_VECTOR_BYTES 16
 #elif HWY_STATIC_TARGET == HWY_AVX10_2
-#error "the port does not support highway's AVX10_2 target yet"
+#error "the port does not support Highway's AVX10_2 target yet"
 #elif (HWY_STATIC_TARGET & (HWY_SVE | HWY_SVE2)) && !defined(__ARM_FEATURE_SVE_BITS)
-#error "highway sizes SVE vectors at run time: use -msve-vector-bits=256 or 512, -msve-vector-bits=128 with SVE2, or -DHWY_DISABLED_TARGETS=HWY_ALL_SVE"
+#error "Highway sizes SVE vectors at run time: use -msve-vector-bits=256 or 512, -msve-vector-bits=128 with SVE2, or -DHWY_DISABLED_TARGETS=HWY_ALL_SVE"
 #elif (HWY_STATIC_TARGET & (HWY_SVE | HWY_SVE2)) && __ARM_FEATURE_SVE_BITS > 512
 #error "Swift has no SIMD type of 128 or 256 lanes, which SVE vectors of 1024 or 2048 bits need: use -msve-vector-bits=256 or 512, -msve-vector-bits=128 with SVE2, or -DHWY_DISABLED_TARGETS=HWY_ALL_SVE"
 #elif HWY_STATIC_TARGET & (HWY_SVE | HWY_SVE2)
-#error "the port does not support highway's SVE and SVE2 targets at this vector length: use -msve-vector-bits=256 or 512, -msve-vector-bits=128 with SVE2, or -DHWY_DISABLED_TARGETS=HWY_ALL_SVE"
+#error "the port does not support Highway's SVE and SVE2 targets at this vector length: use -msve-vector-bits=256 or 512, -msve-vector-bits=128 with SVE2, or -DHWY_DISABLED_TARGETS=HWY_ALL_SVE"
 #elif HWY_STATIC_TARGET == HWY_RVV
-#error "highway sizes RVV vectors at run time: use -DHWY_DISABLED_TARGETS=HWY_RVV"
+#error "Highway sizes RVV vectors at run time: use -DHWY_DISABLED_TARGETS=HWY_RVV"
 #elif HWY_STATIC_TARGET == HWY_LASX
-#error "the port does not support highway's LASX target: use -DHWY_DISABLED_TARGETS=HWY_LASX"
+#error "the port does not support Highway's LASX target: use -DHWY_DISABLED_TARGETS=HWY_LASX"
 #elif HWY_STATIC_TARGET == HWY_WASM_EMU256
-#error "the port does not support highway's WASM_EMU256 target: do not define HWY_WANT_WASM2"
+#error "the port does not support Highway's WASM_EMU256 target: do not define HWY_WANT_WASM2"
 #elif HWY_STATIC_TARGET == HWY_SCALAR
-#error "the port needs highway's EMU128 target: do not define HWY_COMPILE_ONLY_SCALAR or HWY_NO_LIBCXX"
+#error "the port needs Highway's EMU128 target: do not define HWY_COMPILE_ONLY_SCALAR or HWY_NO_LIBCXX"
 #else
-#error "unknown highway static target"
+#error "unknown Highway static target"
 #endif
 
 #if CVECTORIZATION_OPS_X86 && CVECTORIZATION_OPS_VECTOR_BYTES == 64

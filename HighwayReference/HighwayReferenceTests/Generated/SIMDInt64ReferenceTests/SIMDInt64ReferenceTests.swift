@@ -5,7 +5,7 @@ import HighwayReferenceTestSupport
 import Testing
 import Vectorization
 
-@Suite("SIMDInt64 against highway")
+@Suite("SIMDInt64 against Highway")
 struct SIMDInt64ReferenceTests {
     typealias H = SIMD<Int64>
     typealias Lane = Int64
