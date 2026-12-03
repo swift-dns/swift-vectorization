@@ -10,52 +10,33 @@ struct ResizeTests {
     var source: ContiguousArray<UInt8> { ContiguousArray((0..<lanes).map { UInt8($0) + 1 }) }
 
     func bytes(of vector: H) -> [UInt8] {
-        var output = ContiguousArray<UInt8>(repeating: 0xFF, count: lanes)
-        var destination = output.mutableSpan
-        H.store(vector, to: &destination)
-        return Array(output)
+        storedLanes(count: lanes, filledWith: 0xFF) { H.store(vector, to: &$0) }
     }
 
     func bytes(of vector: W) -> [UInt8] {
-        var output = ContiguousArray<UInt32>(repeating: 0xFFFF_FFFF, count: W.laneCount)
-        var destination = output.mutableSpan
-        W.store(vector, to: &destination)
-        return output.withUnsafeBytes { unsafe Array($0) }
+        storedLanes(count: W.laneCount, filledWith: 0xFFFF_FFFF) { W.store(vector, to: &$0) }
+            .withUnsafeBytes { unsafe Array($0) }
     }
 
     func bytes(of vector: W.HalfVector) -> [UInt8] {
-        var output = ContiguousArray<UInt32>(repeating: 0xFFFF_FFFF, count: W.laneCount / 2)
-        var destination = output.mutableSpan
-        W.store(vector, to: &destination)
-        return output.withUnsafeBytes { unsafe Array($0) }
+        storedLanes(count: W.laneCount / 2, filledWith: 0xFFFF_FFFF) { W.store(vector, to: &$0) }
+            .withUnsafeBytes { unsafe Array($0) }
     }
 
     func bytes(of vector: H.HalfVector) -> [UInt8] {
-        var output = ContiguousArray<UInt8>(repeating: 0xFF, count: lanes / 2)
-        var destination = output.mutableSpan
-        H.store(vector, to: &destination)
-        return Array(output)
+        storedLanes(count: lanes / 2, filledWith: 0xFF) { H.store(vector, to: &$0) }
     }
 
     func bytes(of vector: H.QuarterVector) -> [UInt8] {
-        var output = ContiguousArray<UInt8>(repeating: 0xFF, count: lanes / 4)
-        var destination = output.mutableSpan
-        H.store(vector, to: &destination)
-        return Array(output)
+        storedLanes(count: lanes / 4, filledWith: 0xFF) { H.store(vector, to: &$0) }
     }
 
     func bytes(of vector: H.EighthVector) -> [UInt8] {
-        var output = ContiguousArray<UInt8>(repeating: 0xFF, count: lanes / 8)
-        var destination = output.mutableSpan
-        H.store(vector, to: &destination)
-        return Array(output)
+        storedLanes(count: lanes / 8, filledWith: 0xFF) { H.store(vector, to: &$0) }
     }
 
     func bytes(of vector: H.BlockVector) -> [UInt8] {
-        var output = ContiguousArray<UInt8>(repeating: 0xFF, count: 16)
-        var destination = output.mutableSpan
-        H.store(vector, to: &destination)
-        return Array(output)
+        storedLanes(count: 16, filledWith: 0xFF) { H.store(vector, to: &$0) }
     }
 
     func poisoningUpperBytes(of vector: H.QuarterVector) -> H.QuarterVector {

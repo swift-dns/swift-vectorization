@@ -65,11 +65,6 @@ struct TargetTests {
         "AVX3_SPR": 64,
     ]
 
-    @Test("Reports the target it was compiled for")
-    func reportsTarget() {
-        #expect(!SIMDTarget.targetName.isEmpty)
-    }
-
     @Test("Compiles for exactly one target, the one it names")
     func compilesForOneTarget() {
         #expect(SIMDTarget.target.rawValue.nonzeroBitCount == 1)

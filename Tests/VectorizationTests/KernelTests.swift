@@ -1,7 +1,7 @@
 import Testing
 import Vectorization
 
-func maskHighNibbles(
+private func extractBits2To5(
     _ input: UnsafePointer<UInt8>,
     _ count: Int,
     _ output: UnsafeMutablePointer<UInt8>
@@ -19,7 +19,7 @@ func maskHighNibbles(
     }
 }
 
-func sum<Lane: SIMDIntegerElement>(
+private func sum<Lane: SIMDIntegerElement>(
     _ input: UnsafePointer<Lane>,
     _ count: Int
 ) -> SIMD<Lane> {
@@ -32,7 +32,7 @@ func sum<Lane: SIMDIntegerElement>(
     return total
 }
 
-func sum<Lane: SIMDIntegerElement>(_ input: Span<Lane>) -> SIMD<Lane> {
+private func sum<Lane: SIMDIntegerElement>(_ input: Span<Lane>) -> SIMD<Lane> {
     var total = SIMD<Lane>.zero()
     var rest = input
     while rest.count >= SIMD<Lane>.laneCount {
@@ -44,7 +44,7 @@ func sum<Lane: SIMDIntegerElement>(_ input: Span<Lane>) -> SIMD<Lane> {
 
 @Suite("Kernels")
 struct KernelTests {
-    @Test("A hand-written kernel masks high nibbles")
+    @Test("A hand-written kernel extracts bits 2 to 5 of every byte")
     func kernelExample() {
         let lanes = SIMD<UInt8>.laneCount
         let input = (0..<(lanes * 2)).map { UInt8(truncatingIfNeeded: $0 &* 7) }
@@ -52,7 +52,7 @@ struct KernelTests {
 
         input.withUnsafeBufferPointer { source in
             output.withUnsafeMutableBufferPointer { destination in
-                unsafe maskHighNibbles(source.baseAddress!, input.count, destination.baseAddress!)
+                unsafe extractBits2To5(source.baseAddress!, input.count, destination.baseAddress!)
             }
         }
 

@@ -8,15 +8,6 @@ private struct ComplexProducts<Lane> {
     let accumulated: [Lane]
 }
 
-private func lanes<Lane: SIMDElement>(_ vector: SIMD<Lane>) -> [Lane] {
-    typealias H = SIMD<Lane>
-
-    let output = ContiguousArray<Lane>(capacity: H.laneCount) { output in
-        H.append(vector, to: &output)
-    }
-    return Array(output)
-}
-
 private func maskedComplexProducts<Lane: SIMDNumericElement>(
     _ a: ContiguousArray<Lane>,
     _ b: ContiguousArray<Lane>,
@@ -232,12 +223,9 @@ struct Float16ElementTests {
     func allBitsClearOfNegativeZero() {
         typealias H = SIMD<Float16>
         let comparesAsFloat16 =
-            SIMDTarget.hasNativeFloat16Arithmetic || SIMDTarget.targetName == "EMU128"
-        let negativeZeros = ContiguousArray<Float16>(repeating: -0.0, count: H.laneCount)
-        let oneNegativeZero = ContiguousArray((0..<H.laneCount).map { $0 == 1 ? -0.0 : Float16(0) })
+            SIMDTarget.hasNativeFloat16Arithmetic || SIMDTarget.target == .emu128
 
-        #expect(H.allBitsClear(H.load(from: negativeZeros.span)) == comparesAsFloat16)
-        #expect(H.allBitsClear(H.load(from: oneNegativeZero.span)) == comparesAsFloat16)
+        expectAllBitsClearOfNegativeZero(Float16.self, isClear: comparesAsFloat16)
         #expect(H.allBitsClear(H.zero()))
     }
 

@@ -274,14 +274,3 @@ struct LaneOrderTests {
         #expect(lanes(converted) == (a + b).map(BFloat16.init))
     }
 }
-
-private func load<Lane: SIMDElement>(_ lanes: [Lane]) -> SIMD<Lane> {
-    SIMD<Lane>.load(from: ContiguousArray(lanes).span)
-}
-
-private func lanes<Lane: SIMDElement>(_ vector: SIMD<Lane>) -> [Lane] {
-    let output = ContiguousArray<Lane>(capacity: SIMD<Lane>.laneCount) { output in
-        SIMD<Lane>.append(vector, to: &output)
-    }
-    return Array(output)
-}
