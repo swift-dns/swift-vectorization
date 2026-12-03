@@ -32,7 +32,7 @@ extension SIMDDoubleConstantTests {
 
     @Test func negatedMultiplyAddingWhereConstantMaskAllFalse() {
         withKnownIssue(
-            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
             isIntermittent: true
         ) {
             checkNegatedMultiplyAddingWhereConstantMask(H.Mask(H.Mask.SIMDType(repeating: false)))
@@ -45,7 +45,7 @@ extension SIMDDoubleConstantTests {
 
     @Test func negatedMultiplyAddingWhereConstantMaskAllTrue() {
         withKnownIssue(
-            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
             isIntermittent: true
         ) {
             checkNegatedMultiplyAddingWhereConstantMask(H.Mask(H.Mask.SIMDType(repeating: true)))
@@ -58,7 +58,7 @@ extension SIMDDoubleConstantTests {
 
     @Test func negatedMultiplyAddingWhereConstantMaskOnlyFirst() {
         withKnownIssue(
-            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
             isIntermittent: true
         ) {
             checkNegatedMultiplyAddingWhereConstantMask(
@@ -77,7 +77,7 @@ extension SIMDDoubleConstantTests {
 
     @Test func negatedMultiplyAddingWhereConstantMaskOnlyLast() {
         withKnownIssue(
-            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
             isIntermittent: true
         ) {
             checkNegatedMultiplyAddingWhereConstantMask(
@@ -96,7 +96,7 @@ extension SIMDDoubleConstantTests {
 
     @Test func negatedMultiplyAddingWhereConstantMaskAllButFirst() {
         withKnownIssue(
-            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
             isIntermittent: true
         ) {
             checkNegatedMultiplyAddingWhereConstantMask(
@@ -115,7 +115,7 @@ extension SIMDDoubleConstantTests {
 
     @Test func negatedMultiplyAddingWhereConstantMaskAllButLast() {
         withKnownIssue(
-            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
             isIntermittent: true
         ) {
             checkNegatedMultiplyAddingWhereConstantMask(
@@ -221,7 +221,7 @@ extension SIMDDoubleConstantTests {
 
     @Test func negatedMultiplyAddingWhereConstantSplatZero() {
         withKnownIssue(
-            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
             isIntermittent: true
         ) {
             checkNegatedMultiplyAddingWhereConstantA(0.0)
@@ -236,7 +236,7 @@ extension SIMDDoubleConstantTests {
 
     @Test func negatedMultiplyAddingWhereConstantSplatNegativeZero() {
         withKnownIssue(
-            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
             isIntermittent: true
         ) {
             checkNegatedMultiplyAddingWhereConstantA(-0.0)
@@ -251,7 +251,7 @@ extension SIMDDoubleConstantTests {
 
     @Test func negatedMultiplyAddingWhereConstantSplatOne() {
         withKnownIssue(
-            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
             isIntermittent: true
         ) {
             checkNegatedMultiplyAddingWhereConstantA(1.0)
@@ -266,7 +266,7 @@ extension SIMDDoubleConstantTests {
 
     @Test func negatedMultiplyAddingWhereConstantSplatMinusOne() {
         withKnownIssue(
-            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
             isIntermittent: true
         ) {
             checkNegatedMultiplyAddingWhereConstantA(-1.0)
@@ -281,7 +281,7 @@ extension SIMDDoubleConstantTests {
 
     @Test func negatedMultiplyAddingWhereConstantSplatTwo() {
         withKnownIssue(
-            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
             isIntermittent: true
         ) {
             checkNegatedMultiplyAddingWhereConstantA(2.0)
@@ -296,7 +296,7 @@ extension SIMDDoubleConstantTests {
 
     @Test func negatedMultiplyAddingWhereConstantSplatHalf() {
         withKnownIssue(
-            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
             isIntermittent: true
         ) {
             checkNegatedMultiplyAddingWhereConstantA(0.5)
@@ -311,7 +311,7 @@ extension SIMDDoubleConstantTests {
 
     @Test func negatedMultiplyAddingWhereConstantSplatFour() {
         withKnownIssue(
-            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
             isIntermittent: true
         ) {
             checkNegatedMultiplyAddingWhereConstantA(4.0)
@@ -326,7 +326,7 @@ extension SIMDDoubleConstantTests {
 
     @Test func negatedMultiplyAddingWhereConstantSplatQuarter() {
         withKnownIssue(
-            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
             isIntermittent: true
         ) {
             checkNegatedMultiplyAddingWhereConstantA(0.25)
@@ -341,7 +341,7 @@ extension SIMDDoubleConstantTests {
 
     @Test func negatedMultiplyAddingWhereConstantSplatOnePointFive() {
         withKnownIssue(
-            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
             isIntermittent: true
         ) {
             checkNegatedMultiplyAddingWhereConstantA(1.5)
@@ -356,7 +356,7 @@ extension SIMDDoubleConstantTests {
 
     @Test func negatedMultiplyAddingWhereConstantSplatMinusTwoPointFive() {
         withKnownIssue(
-            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
             isIntermittent: true
         ) {
             checkNegatedMultiplyAddingWhereConstantA(-2.5)
@@ -371,7 +371,7 @@ extension SIMDDoubleConstantTests {
 
     @Test func negatedMultiplyAddingWhereConstantSplatInfinity() {
         withKnownIssue(
-            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
             isIntermittent: true
         ) {
             checkNegatedMultiplyAddingWhereConstantA(.infinity)
@@ -386,7 +386,7 @@ extension SIMDDoubleConstantTests {
 
     @Test func negatedMultiplyAddingWhereConstantSplatMinusInfinity() {
         withKnownIssue(
-            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
             isIntermittent: true
         ) {
             checkNegatedMultiplyAddingWhereConstantA(-.infinity)
@@ -401,7 +401,7 @@ extension SIMDDoubleConstantTests {
 
     @Test func negatedMultiplyAddingWhereConstantSplatNaN() {
         withKnownIssue(
-            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
             isIntermittent: true
         ) {
             checkNegatedMultiplyAddingWhereConstantA(.nan)
@@ -416,7 +416,7 @@ extension SIMDDoubleConstantTests {
 
     @Test func negatedMultiplyAddingWhereConstantSplatMinusNaN() {
         withKnownIssue(
-            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
             isIntermittent: true
         ) {
             checkNegatedMultiplyAddingWhereConstantA(-.nan)
@@ -431,7 +431,7 @@ extension SIMDDoubleConstantTests {
 
     @Test func negatedMultiplyAddingWhereConstantSplatPayloadNaN() {
         withKnownIssue(
-            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
             isIntermittent: true
         ) {
             checkNegatedMultiplyAddingWhereConstantA(Lane(nan: 1, signaling: false))
@@ -446,7 +446,7 @@ extension SIMDDoubleConstantTests {
 
     @Test func negatedMultiplyAddingWhereConstantSplatSignalingNaN() {
         withKnownIssue(
-            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
             isIntermittent: true
         ) {
             checkNegatedMultiplyAddingWhereConstantA(.signalingNaN)
@@ -461,7 +461,7 @@ extension SIMDDoubleConstantTests {
 
     @Test func negatedMultiplyAddingWhereConstantSplatMinusSignalingNaN() {
         withKnownIssue(
-            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
             isIntermittent: true
         ) {
             checkNegatedMultiplyAddingWhereConstantA(-.signalingNaN)
@@ -476,7 +476,7 @@ extension SIMDDoubleConstantTests {
 
     @Test func negatedMultiplyAddingWhereConstantSplatLeastNonzero() {
         withKnownIssue(
-            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
             isIntermittent: true
         ) {
             checkNegatedMultiplyAddingWhereConstantA(.leastNonzeroMagnitude)
@@ -491,7 +491,7 @@ extension SIMDDoubleConstantTests {
 
     @Test func negatedMultiplyAddingWhereConstantSplatGreatest() {
         withKnownIssue(
-            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
             isIntermittent: true
         ) {
             checkNegatedMultiplyAddingWhereConstantA(.greatestFiniteMagnitude)
@@ -538,7 +538,7 @@ extension SIMDDoubleConstantTests {
 
     @Test func negatedMultiplyAddingWhereConstantAAlternatingOneAndMinusTwoPointFive() {
         withKnownIssue(
-            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
             isIntermittent: true
         ) {
             checkNegatedMultiplyAddingWhereConstantAAlternating(1.0, -2.5)
@@ -551,7 +551,7 @@ extension SIMDDoubleConstantTests {
 
     @Test func negatedMultiplyAddingWhereConstantAAlternatingMinusTwoPointFiveAndHalf() {
         withKnownIssue(
-            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
             isIntermittent: true
         ) {
             checkNegatedMultiplyAddingWhereConstantAAlternating(-2.5, 0.5)
@@ -564,7 +564,7 @@ extension SIMDDoubleConstantTests {
 
     @Test func negatedMultiplyAddingWhereConstantAAlternatingHalfAndOne() {
         withKnownIssue(
-            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
             isIntermittent: true
         ) {
             checkNegatedMultiplyAddingWhereConstantAAlternating(0.5, 1.0)
@@ -609,7 +609,7 @@ extension SIMDDoubleConstantTests {
 
     @Test func negatedMultiplyAddingWhereConstantCAlternatingOneAndMinusTwoPointFive() {
         withKnownIssue(
-            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
             isIntermittent: true
         ) {
             checkNegatedMultiplyAddingWhereConstantCAlternating(1.0, -2.5)
@@ -622,7 +622,7 @@ extension SIMDDoubleConstantTests {
 
     @Test func negatedMultiplyAddingWhereConstantCAlternatingMinusTwoPointFiveAndHalf() {
         withKnownIssue(
-            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
             isIntermittent: true
         ) {
             checkNegatedMultiplyAddingWhereConstantCAlternating(-2.5, 0.5)
@@ -635,7 +635,7 @@ extension SIMDDoubleConstantTests {
 
     @Test func negatedMultiplyAddingWhereConstantCAlternatingHalfAndOne() {
         withKnownIssue(
-            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
             isIntermittent: true
         ) {
             checkNegatedMultiplyAddingWhereConstantCAlternating(0.5, 1.0)

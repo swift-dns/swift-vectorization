@@ -376,7 +376,7 @@ extension SIMDFloatConstantTests {
         }
         mismatches.record(
             knownIssue:
-                "The port adds a constant +inf and -inf pair in a vector, which the hardware does with the opposite NaN sign to Highway's folded scalar lanes",
+                "The port adds a constant +inf and -inf pair in a vector, which the hardware does with the opposite NaN sign to highway's folded scalar lanes",
             when: isAmd64 && SIMDTarget.targetName == "EMU128" && !assertionsAreEnabled
         )
     }
@@ -418,7 +418,7 @@ extension SIMDFloatConstantTests {
         }
         mismatches.record(
             knownIssue:
-                "The port adds a constant +inf and -inf pair in a vector, which the hardware does with the opposite NaN sign to Highway's folded scalar lanes",
+                "The port adds a constant +inf and -inf pair in a vector, which the hardware does with the opposite NaN sign to highway's folded scalar lanes",
             when: isAmd64 && SIMDTarget.targetName == "EMU128" && !assertionsAreEnabled
         )
     }

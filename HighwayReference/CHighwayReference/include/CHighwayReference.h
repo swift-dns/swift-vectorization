@@ -29,11 +29,11 @@ namespace hn = hwy::HWY_NAMESPACE;
 /// scripts/compare-codegen.sh reads the target from.
 using Target = hn::ReferenceTarget;
 
-/// Lets Highway write an out-parameter in place, so that its stores happen where the
+/// Lets highway write an out-parameter in place, so that its stores happen where the
 /// port's do, rather than all at once as a copy of a local would have them.
 template <typename Highway, typename Port>
 HWY_INLINE Highway& inPlace(Port& port) {
-  static_assert(sizeof(Highway) == sizeof(Port), "the port's vector has Highway's size");
+  static_assert(sizeof(Highway) == sizeof(Port), "the port's vector has highway's size");
   static_assert(alignof(Highway) <= 16, "Swift aligns the port's vector to at most 16 bytes");
   return *new (&port) Highway;
 }
@@ -59,7 +59,7 @@ HWY_INLINE Wide widened(Narrow narrow) {
       narrow, std::make_index_sequence<__builtin_vectorelements(Wide)>());
 }
 
-/// The same with zeros after the first `kKeptBytes` bytes, which is what Highway's masked
+/// The same with zeros after the first `kKeptBytes` bytes, which is what highway's masked
 /// load of a narrow vector leaves in the register. A shuffle with zeros costs nothing where
 /// the register goes straight back to the port.
 template <typename Wide, size_t kKeptBytes, typename Narrow, size_t... kLanes>
@@ -78,7 +78,7 @@ HWY_INLINE Wide zeroExtended(Narrow narrow) {
       narrow, std::make_index_sequence<__builtin_vectorelements(Wide)>());
 }
 
-/// The same with a select, which costs less where Highway reads the register.
+/// The same with a select, which costs less where highway reads the register.
 template <typename Wide, size_t kKeptBytes, typename Narrow>
 HWY_INLINE Wide maskedZeroExtended(Narrow narrow) {
   const hn::ScalableTag<uint8_t> d;
@@ -162,7 +162,7 @@ HWY_INLINE bool hasNativeMultiplyByPowerOf2() { return HWY_NATIVE_MUL_BY_POW2; }
 HWY_INLINE bool hasNativeFloat16Arithmetic() { return HWY_HAVE_FLOAT16; }
 HWY_INLINE size_t registerCount() { return HWY_REGISTERS; }
 
-/// Whether the lanes that Highway's Compress ops return after the selected ones are the
+/// Whether the lanes that highway's Compress ops return after the selected ones are the
 /// same on every run. They are not where an op goes through a local array that it only
 /// partly writes, as it does for 8-bit lanes before AVX3_DL and for 16-bit lanes on AVX3.
 template <typename T>
@@ -176,7 +176,7 @@ HWY_INLINE bool compressTailIsDeterministic() {
 #endif
 }
 
-/// How many of the bytes after the first `kept` of a resized vector Highway gives
+/// How many of the bytes after the first `kept` of a resized vector highway gives
 /// deterministically when it grows them to `grown` bytes out of a register of
 /// `sourceRegister` bytes. EMU128 zeroes every new byte. NEON carries the register and
 /// zeroes the rest of a 16-byte result. x86 carries the register and leaves the bytes
@@ -201,7 +201,7 @@ HWY_INLINE void pause() { hwy::Pause(); }
 /// Highway's SVE ops overwrite one operand, so the compiler may swap a commutative op's
 /// operands to save a move, which decides whose NaN comes out when both are NaN. Out of
 /// line, the first operand is already in the register the op overwrites, which is the
-/// order Highway's call has.
+/// order highway's call has.
 #if HWY_TARGET_IS_SVE
 #define SWIFT_HIGHWAY_REFERENCE_OPERAND_ORDERED inline HWY_NOINLINE
 #else

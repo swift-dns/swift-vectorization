@@ -1434,7 +1434,10 @@ extension SIMD where Lane == UInt16 {
     @available(SwiftStdlib 5.1, *)
     @export(implementation) @inline(always)
     public static func append(_ a: SIMD, addingCount: Int, to output: inout OutputSpan<Lane>) {
-        precondition(addingCount >= 0 && addingCount <= laneCount, "Count out of bounds")
+        precondition(
+            addingCount >= 0 && addingCount <= laneCount,
+            "Count is negative or more than a vector has lanes"
+        )
         precondition(
             addingCount <= output.freeCapacity,
             "OutputSpan has less free capacity than the count"
@@ -1449,7 +1452,10 @@ extension SIMD where Lane == UInt16 {
         addingCount: Int,
         toUnchecked output: inout OutputSpan<Lane>
     ) {
-        assert(addingCount >= 0 && addingCount <= laneCount, "Count out of bounds")
+        assert(
+            addingCount >= 0 && addingCount <= laneCount,
+            "Count is negative or more than a vector has lanes"
+        )
         assert(
             addingCount <= output.freeCapacity,
             "OutputSpan has less free capacity than the count"
@@ -1786,54 +1792,6 @@ extension SIMD where Lane == UInt16 {
                 &v0.raw,
                 &v1.raw,
                 &v2.raw
-            )
-        }
-    }
-
-    @export(implementation) @inline(always)
-    public static func loadInterleaved4(
-        from: UnsafePointer<Lane>,
-        _ v0: inout SIMD,
-        _ v1: inout SIMD,
-        _ v2: inout SIMD,
-        _ v3: inout SIMD
-    ) {
-        unsafe cvectorization_ops_load_interleaved4_u16(from, &v0.raw, &v1.raw, &v2.raw, &v3.raw)
-    }
-
-    @available(SwiftStdlib 5.1, *)
-    @export(implementation) @inline(always)
-    public static func loadInterleaved4(
-        from span: Span<Lane>,
-        _ v0: inout SIMD,
-        _ v1: inout SIMD,
-        _ v2: inout SIMD,
-        _ v3: inout SIMD
-    ) {
-        precondition(
-            span.count >= 4 * laneCount,
-            "Span has fewer elements than 4 vectors have lanes"
-        )
-        unsafe loadInterleaved4(fromUnchecked: span, &v0, &v1, &v2, &v3)
-    }
-
-    @available(SwiftStdlib 5.1, *)
-    @unsafe @export(implementation) @inline(always)
-    public static func loadInterleaved4(
-        fromUnchecked span: Span<Lane>,
-        _ v0: inout SIMD,
-        _ v1: inout SIMD,
-        _ v2: inout SIMD,
-        _ v3: inout SIMD
-    ) {
-        assert(span.count >= 4 * laneCount, "Span has fewer elements than 4 vectors have lanes")
-        span.withUnsafeBufferPointer {
-            unsafe cvectorization_ops_load_interleaved4_u16(
-                $0.baseAddress.unsafelyUnwrapped,
-                &v0.raw,
-                &v1.raw,
-                &v2.raw,
-                &v3.raw
             )
         }
     }

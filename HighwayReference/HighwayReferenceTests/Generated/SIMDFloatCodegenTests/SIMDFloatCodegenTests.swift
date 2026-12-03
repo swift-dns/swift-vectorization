@@ -6,7 +6,7 @@ import HighwayReferenceTestSupport
 import Testing
 import Vectorization
 
-@Suite("SIMDFloat codegen against Highway")
+@Suite("SIMDFloat codegen against highway")
 struct SIMDFloatCodegenTests {
     typealias H = SIMD<Float>
     typealias Lane = Float

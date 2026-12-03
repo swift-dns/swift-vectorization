@@ -32,7 +32,7 @@ extension SIMDDoubleConstantTests {
 
     @Test func negatedMultiplySubtractingWhereConstantMaskAllFalse() {
         withKnownIssue(
-            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
             isIntermittent: true
         ) {
             checkNegatedMultiplySubtractingWhereConstantMask(
@@ -47,7 +47,7 @@ extension SIMDDoubleConstantTests {
 
     @Test func negatedMultiplySubtractingWhereConstantMaskAllTrue() {
         withKnownIssue(
-            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
             isIntermittent: true
         ) {
             checkNegatedMultiplySubtractingWhereConstantMask(
@@ -62,7 +62,7 @@ extension SIMDDoubleConstantTests {
 
     @Test func negatedMultiplySubtractingWhereConstantMaskOnlyFirst() {
         withKnownIssue(
-            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
             isIntermittent: true
         ) {
             checkNegatedMultiplySubtractingWhereConstantMask(
@@ -81,7 +81,7 @@ extension SIMDDoubleConstantTests {
 
     @Test func negatedMultiplySubtractingWhereConstantMaskOnlyLast() {
         withKnownIssue(
-            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
             isIntermittent: true
         ) {
             checkNegatedMultiplySubtractingWhereConstantMask(
@@ -100,7 +100,7 @@ extension SIMDDoubleConstantTests {
 
     @Test func negatedMultiplySubtractingWhereConstantMaskAllButFirst() {
         withKnownIssue(
-            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
             isIntermittent: true
         ) {
             checkNegatedMultiplySubtractingWhereConstantMask(
@@ -119,7 +119,7 @@ extension SIMDDoubleConstantTests {
 
     @Test func negatedMultiplySubtractingWhereConstantMaskAllButLast() {
         withKnownIssue(
-            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
             isIntermittent: true
         ) {
             checkNegatedMultiplySubtractingWhereConstantMask(
@@ -231,11 +231,11 @@ extension SIMDDoubleConstantTests {
 
     @Test func negatedMultiplySubtractingWhereConstantSplatZero() {
         withKnownIssue(
-            "Under Linux on the AVX-512 targets in Intel SDE Highway's zero-masked negated multiply-subtract sometimes gives -0.0 in the masked-off lanes where the port gives the +0.0 that the instruction set specifies, which is not confirmed on hardware",
+            "Under Linux on the AVX-512 targets in Intel SDE highway's zero-masked negated multiply-subtract sometimes gives -0.0 in the masked-off lanes where the port gives the +0.0 that the instruction set specifies, which is not confirmed on hardware",
             isIntermittent: true
         ) {
             withKnownIssue(
-                "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+                "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
                 isIntermittent: true
             ) {
                 checkNegatedMultiplySubtractingWhereConstantA(0.0)
@@ -253,11 +253,11 @@ extension SIMDDoubleConstantTests {
 
     @Test func negatedMultiplySubtractingWhereConstantSplatNegativeZero() {
         withKnownIssue(
-            "Under Linux on the AVX-512 targets in Intel SDE Highway's zero-masked negated multiply-subtract sometimes gives -0.0 in the masked-off lanes where the port gives the +0.0 that the instruction set specifies, which is not confirmed on hardware",
+            "Under Linux on the AVX-512 targets in Intel SDE highway's zero-masked negated multiply-subtract sometimes gives -0.0 in the masked-off lanes where the port gives the +0.0 that the instruction set specifies, which is not confirmed on hardware",
             isIntermittent: true
         ) {
             withKnownIssue(
-                "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+                "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
                 isIntermittent: true
             ) {
                 checkNegatedMultiplySubtractingWhereConstantA(-0.0)
@@ -275,11 +275,11 @@ extension SIMDDoubleConstantTests {
 
     @Test func negatedMultiplySubtractingWhereConstantSplatOne() {
         withKnownIssue(
-            "Under Linux on the AVX-512 targets in Intel SDE Highway's zero-masked negated multiply-subtract sometimes gives -0.0 in the masked-off lanes where the port gives the +0.0 that the instruction set specifies, which is not confirmed on hardware",
+            "Under Linux on the AVX-512 targets in Intel SDE highway's zero-masked negated multiply-subtract sometimes gives -0.0 in the masked-off lanes where the port gives the +0.0 that the instruction set specifies, which is not confirmed on hardware",
             isIntermittent: true
         ) {
             withKnownIssue(
-                "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+                "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
                 isIntermittent: true
             ) {
                 checkNegatedMultiplySubtractingWhereConstantA(1.0)
@@ -297,11 +297,11 @@ extension SIMDDoubleConstantTests {
 
     @Test func negatedMultiplySubtractingWhereConstantSplatMinusOne() {
         withKnownIssue(
-            "Under Linux on the AVX-512 targets in Intel SDE Highway's zero-masked negated multiply-subtract sometimes gives -0.0 in the masked-off lanes where the port gives the +0.0 that the instruction set specifies, which is not confirmed on hardware",
+            "Under Linux on the AVX-512 targets in Intel SDE highway's zero-masked negated multiply-subtract sometimes gives -0.0 in the masked-off lanes where the port gives the +0.0 that the instruction set specifies, which is not confirmed on hardware",
             isIntermittent: true
         ) {
             withKnownIssue(
-                "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+                "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
                 isIntermittent: true
             ) {
                 checkNegatedMultiplySubtractingWhereConstantA(-1.0)
@@ -319,11 +319,11 @@ extension SIMDDoubleConstantTests {
 
     @Test func negatedMultiplySubtractingWhereConstantSplatTwo() {
         withKnownIssue(
-            "Under Linux on the AVX-512 targets in Intel SDE Highway's zero-masked negated multiply-subtract sometimes gives -0.0 in the masked-off lanes where the port gives the +0.0 that the instruction set specifies, which is not confirmed on hardware",
+            "Under Linux on the AVX-512 targets in Intel SDE highway's zero-masked negated multiply-subtract sometimes gives -0.0 in the masked-off lanes where the port gives the +0.0 that the instruction set specifies, which is not confirmed on hardware",
             isIntermittent: true
         ) {
             withKnownIssue(
-                "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+                "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
                 isIntermittent: true
             ) {
                 checkNegatedMultiplySubtractingWhereConstantA(2.0)
@@ -341,11 +341,11 @@ extension SIMDDoubleConstantTests {
 
     @Test func negatedMultiplySubtractingWhereConstantSplatHalf() {
         withKnownIssue(
-            "Under Linux on the AVX-512 targets in Intel SDE Highway's zero-masked negated multiply-subtract sometimes gives -0.0 in the masked-off lanes where the port gives the +0.0 that the instruction set specifies, which is not confirmed on hardware",
+            "Under Linux on the AVX-512 targets in Intel SDE highway's zero-masked negated multiply-subtract sometimes gives -0.0 in the masked-off lanes where the port gives the +0.0 that the instruction set specifies, which is not confirmed on hardware",
             isIntermittent: true
         ) {
             withKnownIssue(
-                "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+                "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
                 isIntermittent: true
             ) {
                 checkNegatedMultiplySubtractingWhereConstantA(0.5)
@@ -363,11 +363,11 @@ extension SIMDDoubleConstantTests {
 
     @Test func negatedMultiplySubtractingWhereConstantSplatFour() {
         withKnownIssue(
-            "Under Linux on the AVX-512 targets in Intel SDE Highway's zero-masked negated multiply-subtract sometimes gives -0.0 in the masked-off lanes where the port gives the +0.0 that the instruction set specifies, which is not confirmed on hardware",
+            "Under Linux on the AVX-512 targets in Intel SDE highway's zero-masked negated multiply-subtract sometimes gives -0.0 in the masked-off lanes where the port gives the +0.0 that the instruction set specifies, which is not confirmed on hardware",
             isIntermittent: true
         ) {
             withKnownIssue(
-                "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+                "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
                 isIntermittent: true
             ) {
                 checkNegatedMultiplySubtractingWhereConstantA(4.0)
@@ -385,11 +385,11 @@ extension SIMDDoubleConstantTests {
 
     @Test func negatedMultiplySubtractingWhereConstantSplatQuarter() {
         withKnownIssue(
-            "Under Linux on the AVX-512 targets in Intel SDE Highway's zero-masked negated multiply-subtract sometimes gives -0.0 in the masked-off lanes where the port gives the +0.0 that the instruction set specifies, which is not confirmed on hardware",
+            "Under Linux on the AVX-512 targets in Intel SDE highway's zero-masked negated multiply-subtract sometimes gives -0.0 in the masked-off lanes where the port gives the +0.0 that the instruction set specifies, which is not confirmed on hardware",
             isIntermittent: true
         ) {
             withKnownIssue(
-                "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+                "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
                 isIntermittent: true
             ) {
                 checkNegatedMultiplySubtractingWhereConstantA(0.25)
@@ -407,11 +407,11 @@ extension SIMDDoubleConstantTests {
 
     @Test func negatedMultiplySubtractingWhereConstantSplatOnePointFive() {
         withKnownIssue(
-            "Under Linux on the AVX-512 targets in Intel SDE Highway's zero-masked negated multiply-subtract sometimes gives -0.0 in the masked-off lanes where the port gives the +0.0 that the instruction set specifies, which is not confirmed on hardware",
+            "Under Linux on the AVX-512 targets in Intel SDE highway's zero-masked negated multiply-subtract sometimes gives -0.0 in the masked-off lanes where the port gives the +0.0 that the instruction set specifies, which is not confirmed on hardware",
             isIntermittent: true
         ) {
             withKnownIssue(
-                "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+                "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
                 isIntermittent: true
             ) {
                 checkNegatedMultiplySubtractingWhereConstantA(1.5)
@@ -429,11 +429,11 @@ extension SIMDDoubleConstantTests {
 
     @Test func negatedMultiplySubtractingWhereConstantSplatMinusTwoPointFive() {
         withKnownIssue(
-            "Under Linux on the AVX-512 targets in Intel SDE Highway's zero-masked negated multiply-subtract sometimes gives -0.0 in the masked-off lanes where the port gives the +0.0 that the instruction set specifies, which is not confirmed on hardware",
+            "Under Linux on the AVX-512 targets in Intel SDE highway's zero-masked negated multiply-subtract sometimes gives -0.0 in the masked-off lanes where the port gives the +0.0 that the instruction set specifies, which is not confirmed on hardware",
             isIntermittent: true
         ) {
             withKnownIssue(
-                "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+                "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
                 isIntermittent: true
             ) {
                 checkNegatedMultiplySubtractingWhereConstantA(-2.5)
@@ -451,11 +451,11 @@ extension SIMDDoubleConstantTests {
 
     @Test func negatedMultiplySubtractingWhereConstantSplatInfinity() {
         withKnownIssue(
-            "Under Linux on the AVX-512 targets in Intel SDE Highway's zero-masked negated multiply-subtract sometimes gives -0.0 in the masked-off lanes where the port gives the +0.0 that the instruction set specifies, which is not confirmed on hardware",
+            "Under Linux on the AVX-512 targets in Intel SDE highway's zero-masked negated multiply-subtract sometimes gives -0.0 in the masked-off lanes where the port gives the +0.0 that the instruction set specifies, which is not confirmed on hardware",
             isIntermittent: true
         ) {
             withKnownIssue(
-                "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+                "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
                 isIntermittent: true
             ) {
                 checkNegatedMultiplySubtractingWhereConstantA(.infinity)
@@ -473,11 +473,11 @@ extension SIMDDoubleConstantTests {
 
     @Test func negatedMultiplySubtractingWhereConstantSplatMinusInfinity() {
         withKnownIssue(
-            "Under Linux on the AVX-512 targets in Intel SDE Highway's zero-masked negated multiply-subtract sometimes gives -0.0 in the masked-off lanes where the port gives the +0.0 that the instruction set specifies, which is not confirmed on hardware",
+            "Under Linux on the AVX-512 targets in Intel SDE highway's zero-masked negated multiply-subtract sometimes gives -0.0 in the masked-off lanes where the port gives the +0.0 that the instruction set specifies, which is not confirmed on hardware",
             isIntermittent: true
         ) {
             withKnownIssue(
-                "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+                "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
                 isIntermittent: true
             ) {
                 checkNegatedMultiplySubtractingWhereConstantA(-.infinity)
@@ -495,11 +495,11 @@ extension SIMDDoubleConstantTests {
 
     @Test func negatedMultiplySubtractingWhereConstantSplatNaN() {
         withKnownIssue(
-            "Under Linux on the AVX-512 targets in Intel SDE Highway's zero-masked negated multiply-subtract sometimes gives -0.0 in the masked-off lanes where the port gives the +0.0 that the instruction set specifies, which is not confirmed on hardware",
+            "Under Linux on the AVX-512 targets in Intel SDE highway's zero-masked negated multiply-subtract sometimes gives -0.0 in the masked-off lanes where the port gives the +0.0 that the instruction set specifies, which is not confirmed on hardware",
             isIntermittent: true
         ) {
             withKnownIssue(
-                "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+                "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
                 isIntermittent: true
             ) {
                 checkNegatedMultiplySubtractingWhereConstantA(.nan)
@@ -517,11 +517,11 @@ extension SIMDDoubleConstantTests {
 
     @Test func negatedMultiplySubtractingWhereConstantSplatMinusNaN() {
         withKnownIssue(
-            "Under Linux on the AVX-512 targets in Intel SDE Highway's zero-masked negated multiply-subtract sometimes gives -0.0 in the masked-off lanes where the port gives the +0.0 that the instruction set specifies, which is not confirmed on hardware",
+            "Under Linux on the AVX-512 targets in Intel SDE highway's zero-masked negated multiply-subtract sometimes gives -0.0 in the masked-off lanes where the port gives the +0.0 that the instruction set specifies, which is not confirmed on hardware",
             isIntermittent: true
         ) {
             withKnownIssue(
-                "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+                "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
                 isIntermittent: true
             ) {
                 checkNegatedMultiplySubtractingWhereConstantA(-.nan)
@@ -539,11 +539,11 @@ extension SIMDDoubleConstantTests {
 
     @Test func negatedMultiplySubtractingWhereConstantSplatPayloadNaN() {
         withKnownIssue(
-            "Under Linux on the AVX-512 targets in Intel SDE Highway's zero-masked negated multiply-subtract sometimes gives -0.0 in the masked-off lanes where the port gives the +0.0 that the instruction set specifies, which is not confirmed on hardware",
+            "Under Linux on the AVX-512 targets in Intel SDE highway's zero-masked negated multiply-subtract sometimes gives -0.0 in the masked-off lanes where the port gives the +0.0 that the instruction set specifies, which is not confirmed on hardware",
             isIntermittent: true
         ) {
             withKnownIssue(
-                "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+                "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
                 isIntermittent: true
             ) {
                 checkNegatedMultiplySubtractingWhereConstantA(Lane(nan: 1, signaling: false))
@@ -561,11 +561,11 @@ extension SIMDDoubleConstantTests {
 
     @Test func negatedMultiplySubtractingWhereConstantSplatSignalingNaN() {
         withKnownIssue(
-            "Under Linux on the AVX-512 targets in Intel SDE Highway's zero-masked negated multiply-subtract sometimes gives -0.0 in the masked-off lanes where the port gives the +0.0 that the instruction set specifies, which is not confirmed on hardware",
+            "Under Linux on the AVX-512 targets in Intel SDE highway's zero-masked negated multiply-subtract sometimes gives -0.0 in the masked-off lanes where the port gives the +0.0 that the instruction set specifies, which is not confirmed on hardware",
             isIntermittent: true
         ) {
             withKnownIssue(
-                "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+                "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
                 isIntermittent: true
             ) {
                 checkNegatedMultiplySubtractingWhereConstantA(.signalingNaN)
@@ -583,11 +583,11 @@ extension SIMDDoubleConstantTests {
 
     @Test func negatedMultiplySubtractingWhereConstantSplatMinusSignalingNaN() {
         withKnownIssue(
-            "Under Linux on the AVX-512 targets in Intel SDE Highway's zero-masked negated multiply-subtract sometimes gives -0.0 in the masked-off lanes where the port gives the +0.0 that the instruction set specifies, which is not confirmed on hardware",
+            "Under Linux on the AVX-512 targets in Intel SDE highway's zero-masked negated multiply-subtract sometimes gives -0.0 in the masked-off lanes where the port gives the +0.0 that the instruction set specifies, which is not confirmed on hardware",
             isIntermittent: true
         ) {
             withKnownIssue(
-                "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+                "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
                 isIntermittent: true
             ) {
                 checkNegatedMultiplySubtractingWhereConstantA(-.signalingNaN)
@@ -605,11 +605,11 @@ extension SIMDDoubleConstantTests {
 
     @Test func negatedMultiplySubtractingWhereConstantSplatLeastNonzero() {
         withKnownIssue(
-            "Under Linux on the AVX-512 targets in Intel SDE Highway's zero-masked negated multiply-subtract sometimes gives -0.0 in the masked-off lanes where the port gives the +0.0 that the instruction set specifies, which is not confirmed on hardware",
+            "Under Linux on the AVX-512 targets in Intel SDE highway's zero-masked negated multiply-subtract sometimes gives -0.0 in the masked-off lanes where the port gives the +0.0 that the instruction set specifies, which is not confirmed on hardware",
             isIntermittent: true
         ) {
             withKnownIssue(
-                "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+                "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
                 isIntermittent: true
             ) {
                 checkNegatedMultiplySubtractingWhereConstantA(.leastNonzeroMagnitude)
@@ -627,11 +627,11 @@ extension SIMDDoubleConstantTests {
 
     @Test func negatedMultiplySubtractingWhereConstantSplatGreatest() {
         withKnownIssue(
-            "Under Linux on the AVX-512 targets in Intel SDE Highway's zero-masked negated multiply-subtract sometimes gives -0.0 in the masked-off lanes where the port gives the +0.0 that the instruction set specifies, which is not confirmed on hardware",
+            "Under Linux on the AVX-512 targets in Intel SDE highway's zero-masked negated multiply-subtract sometimes gives -0.0 in the masked-off lanes where the port gives the +0.0 that the instruction set specifies, which is not confirmed on hardware",
             isIntermittent: true
         ) {
             withKnownIssue(
-                "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+                "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
                 isIntermittent: true
             ) {
                 checkNegatedMultiplySubtractingWhereConstantA(.greatestFiniteMagnitude)
@@ -682,7 +682,7 @@ extension SIMDDoubleConstantTests {
 
     @Test func negatedMultiplySubtractingWhereConstantAAlternatingOneAndMinusTwoPointFive() {
         withKnownIssue(
-            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
             isIntermittent: true
         ) {
             checkNegatedMultiplySubtractingWhereConstantAAlternating(1.0, -2.5)
@@ -695,7 +695,7 @@ extension SIMDDoubleConstantTests {
 
     @Test func negatedMultiplySubtractingWhereConstantAAlternatingMinusTwoPointFiveAndHalf() {
         withKnownIssue(
-            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
             isIntermittent: true
         ) {
             checkNegatedMultiplySubtractingWhereConstantAAlternating(-2.5, 0.5)
@@ -708,7 +708,7 @@ extension SIMDDoubleConstantTests {
 
     @Test func negatedMultiplySubtractingWhereConstantAAlternatingHalfAndOne() {
         withKnownIssue(
-            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
             isIntermittent: true
         ) {
             checkNegatedMultiplySubtractingWhereConstantAAlternating(0.5, 1.0)
@@ -754,7 +754,7 @@ extension SIMDDoubleConstantTests {
 
     @Test func negatedMultiplySubtractingWhereConstantCAlternatingOneAndMinusTwoPointFive() {
         withKnownIssue(
-            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
             isIntermittent: true
         ) {
             checkNegatedMultiplySubtractingWhereConstantCAlternating(1.0, -2.5)
@@ -767,7 +767,7 @@ extension SIMDDoubleConstantTests {
 
     @Test func negatedMultiplySubtractingWhereConstantCAlternatingMinusTwoPointFiveAndHalf() {
         withKnownIssue(
-            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
             isIntermittent: true
         ) {
             checkNegatedMultiplySubtractingWhereConstantCAlternating(-2.5, 0.5)
@@ -780,7 +780,7 @@ extension SIMDDoubleConstantTests {
 
     @Test func negatedMultiplySubtractingWhereConstantCAlternatingHalfAndOne() {
         withKnownIssue(
-            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
             isIntermittent: true
         ) {
             checkNegatedMultiplySubtractingWhereConstantCAlternating(0.5, 1.0)

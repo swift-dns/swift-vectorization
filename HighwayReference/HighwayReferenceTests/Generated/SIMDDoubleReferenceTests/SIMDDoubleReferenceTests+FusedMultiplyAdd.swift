@@ -87,7 +87,7 @@ extension SIMDDoubleReferenceTests {
 
     @Test func multiplySubtractingAdding() {
         withKnownIssue(
-            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN addend that a negated fused multiply-add flips, the cause of which is not known yet",
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and highway differ in the sign of a NaN addend that a negated fused multiply-add flips, the cause of which is not known yet",
             isIntermittent: SIMDTarget.targetName != "AVX2"
         ) {
             let mismatches = Mismatches("multiplySubtractingAdding")

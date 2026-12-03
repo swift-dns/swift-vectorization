@@ -247,16 +247,13 @@ extension SIMD where Lane == BFloat16 {
 
     @export(implementation) @inline(always)
     public static func broadcasting(_ a: SIMD, block: Int) -> SIMD {
-        precondition(
-            block >= 0 && block <= laneCount / 8 - 1,
-            "Block is negative or not in the vector"
-        )
+        precondition(block >= 0 && block < blockCount, "Block is negative or not in the vector")
         return unsafe broadcasting(a, blockUnchecked: block)
     }
 
     @unsafe @export(implementation) @inline(always)
     public static func broadcasting(_ a: SIMD, blockUnchecked block: Int) -> SIMD {
-        assert(block >= 0 && block <= laneCount / 8 - 1, "Block is negative or not in the vector")
+        assert(block >= 0 && block < blockCount, "Block is negative or not in the vector")
         return SIMD(
             raw: cvectorization_ops_broadcasting_block_bf16(a.raw, Int32(truncatingIfNeeded: block))
         )

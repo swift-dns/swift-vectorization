@@ -5,7 +5,7 @@ import HighwayReferenceTestSupport
 import Testing
 import Vectorization
 
-@Suite("SIMDUInt32 constants against Highway")
+@Suite("SIMDUInt32 constants against highway")
 struct SIMDUInt32ConstantTests {
     typealias H = SIMD<UInt32>
     typealias Lane = UInt32

@@ -222,6 +222,6 @@ These differences are deliberate:
 Every op in highway's quick reference is wrapped except `Print` and `MaskFalse`, which is
 `repeatingMask(false)`.
 
-swift-vectorization wraps Highway's SIMD ops only. The libraries Highway builds on top of them, such as
+swift-vectorization wraps highway's SIMD ops only. The libraries highway builds on top of them, such as
 `vqsort`, `thread_pool`, `image`, `matvec`, `bit_pack`, `btree`, `unroller`, the `iguana` and
 `range_coder` codecs, `profiler` and `nanobenchmark`, are out of scope.

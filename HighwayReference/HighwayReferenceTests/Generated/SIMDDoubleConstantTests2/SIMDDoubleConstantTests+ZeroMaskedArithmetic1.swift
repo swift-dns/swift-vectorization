@@ -1183,7 +1183,7 @@ extension SIMDDoubleConstantTests {
 
     @Test func multiplyingWhereConstantAAlternatingOneAndMinusTwoPointFive() {
         withKnownIssue(
-            "In release builds on EMU128 Highway multiplies and divides lane by lane, so the compiler folds the lanes where a constant operand is one and returns a signaling NaN of the other operand as it is, which the port's vector operation quiets"
+            "In release builds on EMU128 highway multiplies and divides lane by lane, so the compiler folds the lanes where a constant operand is one and returns a signaling NaN of the other operand as it is, which the port's vector operation quiets"
         ) {
             checkMultiplyingWhereConstantAAlternating(1.0, -2.5)
         } when: {
@@ -1197,7 +1197,7 @@ extension SIMDDoubleConstantTests {
 
     @Test func multiplyingWhereConstantAAlternatingHalfAndOne() {
         withKnownIssue(
-            "In release builds on EMU128 Highway multiplies and divides lane by lane, so the compiler folds the lanes where a constant operand is one and returns a signaling NaN of the other operand as it is, which the port's vector operation quiets"
+            "In release builds on EMU128 highway multiplies and divides lane by lane, so the compiler folds the lanes where a constant operand is one and returns a signaling NaN of the other operand as it is, which the port's vector operation quiets"
         ) {
             checkMultiplyingWhereConstantAAlternating(0.5, 1.0)
         } when: {
@@ -1234,7 +1234,7 @@ extension SIMDDoubleConstantTests {
 
     @Test func multiplyingWhereConstantBAlternatingOneAndMinusTwoPointFive() {
         withKnownIssue(
-            "In release builds on EMU128 Highway multiplies and divides lane by lane, so the compiler folds the lanes where a constant operand is one and returns a signaling NaN of the other operand as it is, which the port's vector operation quiets"
+            "In release builds on EMU128 highway multiplies and divides lane by lane, so the compiler folds the lanes where a constant operand is one and returns a signaling NaN of the other operand as it is, which the port's vector operation quiets"
         ) {
             checkMultiplyingWhereConstantBAlternating(1.0, -2.5)
         } when: {
@@ -1248,7 +1248,7 @@ extension SIMDDoubleConstantTests {
 
     @Test func multiplyingWhereConstantBAlternatingHalfAndOne() {
         withKnownIssue(
-            "In release builds on EMU128 Highway multiplies and divides lane by lane, so the compiler folds the lanes where a constant operand is one and returns a signaling NaN of the other operand as it is, which the port's vector operation quiets"
+            "In release builds on EMU128 highway multiplies and divides lane by lane, so the compiler folds the lanes where a constant operand is one and returns a signaling NaN of the other operand as it is, which the port's vector operation quiets"
         ) {
             checkMultiplyingWhereConstantBAlternating(0.5, 1.0)
         } when: {

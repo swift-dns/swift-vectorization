@@ -342,7 +342,7 @@ extension SIMDDoubleReferenceTests {
 
     @Test func negatedMultiplySubtractingWhere() {
         withKnownIssue(
-            "Under Linux on the AVX-512 targets in Intel SDE Highway's zero-masked negated multiply-subtract sometimes gives -0.0 in the masked-off lanes where the port gives the +0.0 that the instruction set specifies, which is not confirmed on hardware",
+            "Under Linux on the AVX-512 targets in Intel SDE highway's zero-masked negated multiply-subtract sometimes gives -0.0 in the masked-off lanes where the port gives the +0.0 that the instruction set specifies, which is not confirmed on hardware",
             isIntermittent: true
         ) {
             let mismatches = Mismatches("negatedMultiplySubtractingWhere")

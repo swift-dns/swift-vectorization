@@ -5,7 +5,7 @@ import HighwayReferenceTestSupport
 import Testing
 import Vectorization
 
-@Suite("HighwayTarget against Highway")
+@Suite("HighwayTarget against highway")
 struct HighwayTargetReferenceTests {
     @Test func targetName() {
         let mismatches = Mismatches("targetName")

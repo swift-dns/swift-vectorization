@@ -5,7 +5,7 @@ import HighwayReferenceTestSupport
 import Testing
 import Vectorization
 
-@Suite("SIMDBFloat16 against Highway")
+@Suite("SIMDBFloat16 against highway")
 struct SIMDBFloat16ReferenceTests {
     typealias H = SIMD<BFloat16>
     typealias Lane = BFloat16
