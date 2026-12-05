@@ -77,7 +77,11 @@ extension SIMDFloat16ReferenceTests {
     }
 
     @Test func loadInterleaved2UncheckedSpan() {
-        let mismatches = Mismatches("loadInterleaved2 unchecked span")
+        let mismatches = Mismatches(
+            "loadInterleaved2 unchecked span",
+            first: "unchecked form",
+            second: "checked form"
+        )
         let fromInputs = Inputs.buffers(
             Lane.self,
             count: 2 * H.laneCount,
@@ -105,7 +109,11 @@ extension SIMDFloat16ReferenceTests {
     }
 
     @Test func loadInterleaved2UncheckedSpanMisaligned() {
-        let mismatches = Mismatches("loadInterleaved2 unchecked span on misaligned memory")
+        let mismatches = Mismatches(
+            "loadInterleaved2 unchecked span on misaligned memory",
+            first: "unchecked form",
+            second: "checked form"
+        )
         let fromInputs = Inputs.buffers(
             Lane.self,
             count: 2 * H.laneCount,
@@ -223,7 +231,11 @@ extension SIMDFloat16ReferenceTests {
     }
 
     @Test func loadInterleaved3UncheckedSpan() {
-        let mismatches = Mismatches("loadInterleaved3 unchecked span")
+        let mismatches = Mismatches(
+            "loadInterleaved3 unchecked span",
+            first: "unchecked form",
+            second: "checked form"
+        )
         let fromInputs = Inputs.buffers(
             Lane.self,
             count: 3 * H.laneCount,
@@ -254,7 +266,11 @@ extension SIMDFloat16ReferenceTests {
     }
 
     @Test func loadInterleaved3UncheckedSpanMisaligned() {
-        let mismatches = Mismatches("loadInterleaved3 unchecked span on misaligned memory")
+        let mismatches = Mismatches(
+            "loadInterleaved3 unchecked span on misaligned memory",
+            first: "unchecked form",
+            second: "checked form"
+        )
         let fromInputs = Inputs.buffers(
             Lane.self,
             count: 3 * H.laneCount,
@@ -397,7 +413,11 @@ extension SIMDFloat16ReferenceTests {
     }
 
     @Test func loadInterleaved4UncheckedSpan() {
-        let mismatches = Mismatches("loadInterleaved4 unchecked span")
+        let mismatches = Mismatches(
+            "loadInterleaved4 unchecked span",
+            first: "unchecked form",
+            second: "checked form"
+        )
         let fromInputs = Inputs.buffers(
             Lane.self,
             count: 4 * H.laneCount,
@@ -431,7 +451,11 @@ extension SIMDFloat16ReferenceTests {
     }
 
     @Test func loadInterleaved4UncheckedSpanMisaligned() {
-        let mismatches = Mismatches("loadInterleaved4 unchecked span on misaligned memory")
+        let mismatches = Mismatches(
+            "loadInterleaved4 unchecked span on misaligned memory",
+            first: "unchecked form",
+            second: "checked form"
+        )
         let fromInputs = Inputs.buffers(
             Lane.self,
             count: 4 * H.laneCount,
@@ -529,7 +553,11 @@ extension SIMDFloat16ReferenceTests {
     }
 
     @Test func storeInterleaved2UncheckedSpan() {
-        let mismatches = Mismatches("storeInterleaved2 unchecked span")
+        let mismatches = Mismatches(
+            "storeInterleaved2 unchecked span",
+            first: "unchecked form",
+            second: "checked form"
+        )
         let aInputs = Inputs.vectors(H.self, seed: 0x2A1E_FBA8_BC6A_B3D2)
         let bInputs = Inputs.vectors(H.self, seed: 0x2A1E_FCA8_BC6A_B585)
         let sentinel = Inputs.sentinel(Lane.self, count: 2 * H.laneCount + 4)
@@ -554,7 +582,11 @@ extension SIMDFloat16ReferenceTests {
     }
 
     @Test func storeInterleaved2UncheckedOutputSpan() {
-        let mismatches = Mismatches("storeInterleaved2 unchecked output span")
+        let mismatches = Mismatches(
+            "storeInterleaved2 unchecked output span",
+            first: "unchecked form",
+            second: "checked form"
+        )
         let aInputs = Inputs.vectors(H.self, seed: 0x7486_985A_8EA2_0C97)
         let bInputs = Inputs.vectors(H.self, seed: 0x7486_975A_8EA2_0AE4)
         for (a, b) in everyPair(aInputs, bInputs) {
@@ -570,7 +602,11 @@ extension SIMDFloat16ReferenceTests {
     }
 
     @Test func storeInterleaved2UncheckedSpanMisaligned() {
-        let mismatches = Mismatches("storeInterleaved2 unchecked span on misaligned memory")
+        let mismatches = Mismatches(
+            "storeInterleaved2 unchecked span on misaligned memory",
+            first: "unchecked form",
+            second: "checked form"
+        )
         let aInputs = Inputs.vectors(H.self, seed: 0x105F_D260_DBC3_39CB)
         let bInputs = Inputs.vectors(H.self, seed: 0x105F_D160_DBC3_3818)
         let sentinel = Inputs.sentinel(Lane.self, count: 2 * H.laneCount + 4)
@@ -609,7 +645,11 @@ extension SIMDFloat16ReferenceTests {
     }
 
     @Test func storeInterleaved2UncheckedOutputSpanMisaligned() {
-        let mismatches = Mismatches("storeInterleaved2 unchecked output span on misaligned memory")
+        let mismatches = Mismatches(
+            "storeInterleaved2 unchecked output span on misaligned memory",
+            first: "unchecked form",
+            second: "checked form"
+        )
         let aInputs = Inputs.vectors(H.self, seed: 0x33DF_8133_E07A_DDFE)
         let bInputs = Inputs.vectors(H.self, seed: 0x33DF_8233_E07A_DFB1)
         for (a, b) in everyPair(aInputs, bInputs) {
@@ -708,7 +748,11 @@ extension SIMDFloat16ReferenceTests {
     }
 
     @Test func storeInterleaved3UncheckedSpan() {
-        let mismatches = Mismatches("storeInterleaved3 unchecked span")
+        let mismatches = Mismatches(
+            "storeInterleaved3 unchecked span",
+            first: "unchecked form",
+            second: "checked form"
+        )
         let aInputs = Inputs.vectors(H.self, seed: 0x6F09_51D7_61E7_720F)
         let bInputs = Inputs.vectors(H.self, seed: 0x6F09_50D7_61E7_705C)
         let cInputs = Inputs.vectors(H.self, seed: 0x6F09_53D7_61E7_7575)
@@ -738,7 +782,11 @@ extension SIMDFloat16ReferenceTests {
     }
 
     @Test func storeInterleaved3UncheckedOutputSpan() {
-        let mismatches = Mismatches("storeInterleaved3 unchecked output span")
+        let mismatches = Mismatches(
+            "storeInterleaved3 unchecked output span",
+            first: "unchecked form",
+            second: "checked form"
+        )
         let aInputs = Inputs.vectors(H.self, seed: 0x9D8E_1B93_6AFB_F79E)
         let bInputs = Inputs.vectors(H.self, seed: 0x9D8E_1C93_6AFB_F951)
         let cInputs = Inputs.vectors(H.self, seed: 0x9D8E_1993_6AFB_F438)
@@ -759,7 +807,11 @@ extension SIMDFloat16ReferenceTests {
     }
 
     @Test func storeInterleaved3UncheckedSpanMisaligned() {
-        let mismatches = Mismatches("storeInterleaved3 unchecked span on misaligned memory")
+        let mismatches = Mismatches(
+            "storeInterleaved3 unchecked span on misaligned memory",
+            first: "unchecked form",
+            second: "checked form"
+        )
         let aInputs = Inputs.vectors(H.self, seed: 0x4A35_CA92_51A0_0246)
         let bInputs = Inputs.vectors(H.self, seed: 0x4A35_CB92_51A0_03F9)
         let cInputs = Inputs.vectors(H.self, seed: 0x4A35_C892_519F_FEE0)
@@ -803,7 +855,11 @@ extension SIMDFloat16ReferenceTests {
     }
 
     @Test func storeInterleaved3UncheckedOutputSpanMisaligned() {
-        let mismatches = Mismatches("storeInterleaved3 unchecked output span on misaligned memory")
+        let mismatches = Mismatches(
+            "storeInterleaved3 unchecked output span on misaligned memory",
+            first: "unchecked form",
+            second: "checked form"
+        )
         let aInputs = Inputs.vectors(H.self, seed: 0x2893_A0E2_6E4E_AB57)
         let bInputs = Inputs.vectors(H.self, seed: 0x2893_9FE2_6E4E_A9A4)
         let cInputs = Inputs.vectors(H.self, seed: 0x2893_A2E2_6E4E_AEBD)
@@ -941,7 +997,11 @@ extension SIMDFloat16ReferenceTests {
     }
 
     @Test func storeInterleaved4UncheckedSpan() {
-        let mismatches = Mismatches("storeInterleaved4 unchecked span")
+        let mismatches = Mismatches(
+            "storeInterleaved4 unchecked span",
+            first: "unchecked form",
+            second: "checked form"
+        )
         let aInputs = Inputs.vectors(H.self, seed: 0x70BD_397F_0542_3024)
         let bInputs = Inputs.vectors(H.self, seed: 0x70BD_3A7F_0542_31D7)
         let cInputs = Inputs.vectors(H.self, seed: 0x70BD_3B7F_0542_338A)
@@ -978,7 +1038,11 @@ extension SIMDFloat16ReferenceTests {
     }
 
     @Test func storeInterleaved4UncheckedOutputSpan() {
-        let mismatches = Mismatches("storeInterleaved4 unchecked output span")
+        let mismatches = Mismatches(
+            "storeInterleaved4 unchecked output span",
+            first: "unchecked form",
+            second: "checked form"
+        )
         let aInputs = Inputs.vectors(H.self, seed: 0x60A2_268E_B200_4765)
         let bInputs = Inputs.vectors(H.self, seed: 0x60A2_258E_B200_45B2)
         let cInputs = Inputs.vectors(H.self, seed: 0x60A2_248E_B200_43FF)
@@ -1006,7 +1070,11 @@ extension SIMDFloat16ReferenceTests {
     }
 
     @Test func storeInterleaved4UncheckedSpanMisaligned() {
-        let mismatches = Mismatches("storeInterleaved4 unchecked span on misaligned memory")
+        let mismatches = Mismatches(
+            "storeInterleaved4 unchecked span on misaligned memory",
+            first: "unchecked form",
+            second: "checked form"
+        )
         let aInputs = Inputs.vectors(H.self, seed: 0xE21A_D4B1_3DEC_7A21)
         let bInputs = Inputs.vectors(H.self, seed: 0xE21A_D3B1_3DEC_786E)
         let cInputs = Inputs.vectors(H.self, seed: 0xE21A_D2B1_3DEC_76BB)
@@ -1057,7 +1125,11 @@ extension SIMDFloat16ReferenceTests {
     }
 
     @Test func storeInterleaved4UncheckedOutputSpanMisaligned() {
-        let mismatches = Mismatches("storeInterleaved4 unchecked output span on misaligned memory")
+        let mismatches = Mismatches(
+            "storeInterleaved4 unchecked output span on misaligned memory",
+            first: "unchecked form",
+            second: "checked form"
+        )
         let aInputs = Inputs.vectors(H.self, seed: 0x17DD_5E03_8A0B_7008)
         let bInputs = Inputs.vectors(H.self, seed: 0x17DD_5F03_8A0B_71BB)
         let cInputs = Inputs.vectors(H.self, seed: 0x17DD_6003_8A0B_736E)

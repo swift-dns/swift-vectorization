@@ -28,34 +28,34 @@
 #include <sys/utsname.h>
 #endif
 
-_Static_assert(HWY_SSE2 == (1LL << 14), "SIMDTargetSet.sse2 is not highway's HWY_SSE2");
-_Static_assert(HWY_SSSE3 == (1LL << 12), "SIMDTargetSet.ssse3 is not highway's HWY_SSSE3");
-_Static_assert(HWY_SSE4 == (1LL << 11), "SIMDTargetSet.sse4 is not highway's HWY_SSE4");
-_Static_assert(HWY_AVX2 == (1LL << 9), "SIMDTargetSet.avx2 is not highway's HWY_AVX2");
-_Static_assert(HWY_AVX3 == (1LL << 8), "SIMDTargetSet.avx3 is not highway's HWY_AVX3");
-_Static_assert(HWY_AVX3_DL == (1LL << 7), "SIMDTargetSet.avx3DL is not highway's HWY_AVX3_DL");
-_Static_assert(HWY_AVX3_ZEN4 == (1LL << 6), "SIMDTargetSet.avx3ZEN4 is not highway's HWY_AVX3_ZEN4");
-_Static_assert(HWY_AVX3_SPR == (1LL << 4), "SIMDTargetSet.avx3SPR is not highway's HWY_AVX3_SPR");
-_Static_assert(HWY_AVX10_2 == (1LL << 3), "SIMDTargetSet.avx10Version2 is not highway's HWY_AVX10_2");
-_Static_assert(HWY_NEON_WITHOUT_AES == (1LL << 29), "SIMDTargetSet.neonWithoutAES is not highway's HWY_NEON_WITHOUT_AES");
-_Static_assert(HWY_NEON == (1LL << 28), "SIMDTargetSet.neon is not highway's HWY_NEON");
-_Static_assert(HWY_NEON_BF16 == (1LL << 26), "SIMDTargetSet.neonBF16 is not highway's HWY_NEON_BF16");
-_Static_assert(HWY_SVE == (1LL << 24), "SIMDTargetSet.sve is not highway's HWY_SVE");
-_Static_assert(HWY_SVE2 == (1LL << 23), "SIMDTargetSet.sve2 is not highway's HWY_SVE2");
-_Static_assert(HWY_SVE_256 == (1LL << 19), "SIMDTargetSet.sveFixed256 is not highway's HWY_SVE_256");
-_Static_assert(HWY_SVE2_128 == (1LL << 18), "SIMDTargetSet.sve2Fixed128 is not highway's HWY_SVE2_128");
-_Static_assert(HWY_RVV == (1LL << 37), "SIMDTargetSet.rvv is not highway's HWY_RVV");
-_Static_assert(HWY_LSX == (1LL << 41), "SIMDTargetSet.lsx is not highway's HWY_LSX");
-_Static_assert(HWY_LASX == (1LL << 40), "SIMDTargetSet.lasx is not highway's HWY_LASX");
-_Static_assert(HWY_PPC8 == (1LL << 49), "SIMDTargetSet.ppc8 is not highway's HWY_PPC8");
-_Static_assert(HWY_PPC9 == (1LL << 48), "SIMDTargetSet.ppc9 is not highway's HWY_PPC9");
-_Static_assert(HWY_PPC10 == (1LL << 47), "SIMDTargetSet.ppc10 is not highway's HWY_PPC10");
-_Static_assert(HWY_Z14 == (1LL << 51), "SIMDTargetSet.z14 is not highway's HWY_Z14");
-_Static_assert(HWY_Z15 == (1LL << 50), "SIMDTargetSet.z15 is not highway's HWY_Z15");
-_Static_assert(HWY_WASM == (1LL << 59), "SIMDTargetSet.wasm is not highway's HWY_WASM");
-_Static_assert(HWY_WASM_EMU256 == (1LL << 58), "SIMDTargetSet.wasmEMU256 is not highway's HWY_WASM_EMU256");
-_Static_assert(HWY_EMU128 == (1LL << 61), "SIMDTargetSet.emu128 is not highway's HWY_EMU128");
-_Static_assert(HWY_SCALAR == (1LL << 62), "SIMDTargetSet.scalar is not highway's HWY_SCALAR");
+_Static_assert(HWY_SSE2 == (1LL << 14), "SIMDTargetSet.sse2 is not Highway's HWY_SSE2");
+_Static_assert(HWY_SSSE3 == (1LL << 12), "SIMDTargetSet.ssse3 is not Highway's HWY_SSSE3");
+_Static_assert(HWY_SSE4 == (1LL << 11), "SIMDTargetSet.sse4 is not Highway's HWY_SSE4");
+_Static_assert(HWY_AVX2 == (1LL << 9), "SIMDTargetSet.avx2 is not Highway's HWY_AVX2");
+_Static_assert(HWY_AVX3 == (1LL << 8), "SIMDTargetSet.avx3 is not Highway's HWY_AVX3");
+_Static_assert(HWY_AVX3_DL == (1LL << 7), "SIMDTargetSet.avx3DL is not Highway's HWY_AVX3_DL");
+_Static_assert(HWY_AVX3_ZEN4 == (1LL << 6), "SIMDTargetSet.avx3ZEN4 is not Highway's HWY_AVX3_ZEN4");
+_Static_assert(HWY_AVX3_SPR == (1LL << 4), "SIMDTargetSet.avx3SPR is not Highway's HWY_AVX3_SPR");
+_Static_assert(HWY_AVX10_2 == (1LL << 3), "SIMDTargetSet.avx10Version2 is not Highway's HWY_AVX10_2");
+_Static_assert(HWY_NEON_WITHOUT_AES == (1LL << 29), "SIMDTargetSet.neonWithoutAES is not Highway's HWY_NEON_WITHOUT_AES");
+_Static_assert(HWY_NEON == (1LL << 28), "SIMDTargetSet.neon is not Highway's HWY_NEON");
+_Static_assert(HWY_NEON_BF16 == (1LL << 26), "SIMDTargetSet.neonBF16 is not Highway's HWY_NEON_BF16");
+_Static_assert(HWY_SVE == (1LL << 24), "SIMDTargetSet.sve is not Highway's HWY_SVE");
+_Static_assert(HWY_SVE2 == (1LL << 23), "SIMDTargetSet.sve2 is not Highway's HWY_SVE2");
+_Static_assert(HWY_SVE_256 == (1LL << 19), "SIMDTargetSet.sveFixed256 is not Highway's HWY_SVE_256");
+_Static_assert(HWY_SVE2_128 == (1LL << 18), "SIMDTargetSet.sve2Fixed128 is not Highway's HWY_SVE2_128");
+_Static_assert(HWY_RVV == (1LL << 37), "SIMDTargetSet.rvv is not Highway's HWY_RVV");
+_Static_assert(HWY_LSX == (1LL << 41), "SIMDTargetSet.lsx is not Highway's HWY_LSX");
+_Static_assert(HWY_LASX == (1LL << 40), "SIMDTargetSet.lasx is not Highway's HWY_LASX");
+_Static_assert(HWY_PPC8 == (1LL << 49), "SIMDTargetSet.ppc8 is not Highway's HWY_PPC8");
+_Static_assert(HWY_PPC9 == (1LL << 48), "SIMDTargetSet.ppc9 is not Highway's HWY_PPC9");
+_Static_assert(HWY_PPC10 == (1LL << 47), "SIMDTargetSet.ppc10 is not Highway's HWY_PPC10");
+_Static_assert(HWY_Z14 == (1LL << 51), "SIMDTargetSet.z14 is not Highway's HWY_Z14");
+_Static_assert(HWY_Z15 == (1LL << 50), "SIMDTargetSet.z15 is not Highway's HWY_Z15");
+_Static_assert(HWY_WASM == (1LL << 59), "SIMDTargetSet.wasm is not Highway's HWY_WASM");
+_Static_assert(HWY_WASM_EMU256 == (1LL << 58), "SIMDTargetSet.wasmEMU256 is not Highway's HWY_WASM_EMU256");
+_Static_assert(HWY_EMU128 == (1LL << 61), "SIMDTargetSet.emu128 is not Highway's HWY_EMU128");
+_Static_assert(HWY_SCALAR == (1LL << 62), "SIMDTargetSet.scalar is not Highway's HWY_SCALAR");
 
 #if HWY_OS_APPLE && HWY_HAVE_RUNTIME_DISPATCH && (HWY_ARCH_X86 || HWY_ARCH_ARM_A64)
 static bool cvectorization_ops_has_cpu_feature(const char* feature_name) {

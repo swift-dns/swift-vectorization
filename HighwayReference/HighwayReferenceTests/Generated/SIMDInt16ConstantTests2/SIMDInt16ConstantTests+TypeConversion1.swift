@@ -698,117 +698,79 @@ extension SIMDInt16ConstantTests {
         )
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorBitPatternFromFloat16ConstantSplatZero() {
         checkVectorBitPatternFromFloat16ConstantA(0.0)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorBitPatternFromFloat16ConstantSplatNegativeZero() {
         checkVectorBitPatternFromFloat16ConstantA(-0.0)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorBitPatternFromFloat16ConstantSplatOne() {
         checkVectorBitPatternFromFloat16ConstantA(1.0)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorBitPatternFromFloat16ConstantSplatMinusOne() {
         checkVectorBitPatternFromFloat16ConstantA(-1.0)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorBitPatternFromFloat16ConstantSplatTwo() {
         checkVectorBitPatternFromFloat16ConstantA(2.0)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorBitPatternFromFloat16ConstantSplatHalf() {
         checkVectorBitPatternFromFloat16ConstantA(0.5)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorBitPatternFromFloat16ConstantSplatFour() {
         checkVectorBitPatternFromFloat16ConstantA(4.0)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorBitPatternFromFloat16ConstantSplatQuarter() {
         checkVectorBitPatternFromFloat16ConstantA(0.25)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorBitPatternFromFloat16ConstantSplatOnePointFive() {
         checkVectorBitPatternFromFloat16ConstantA(1.5)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorBitPatternFromFloat16ConstantSplatMinusTwoPointFive() {
         checkVectorBitPatternFromFloat16ConstantA(-2.5)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorBitPatternFromFloat16ConstantSplatInfinity() {
         checkVectorBitPatternFromFloat16ConstantA(.infinity)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorBitPatternFromFloat16ConstantSplatMinusInfinity() {
         checkVectorBitPatternFromFloat16ConstantA(-.infinity)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorBitPatternFromFloat16ConstantSplatNaN() {
         checkVectorBitPatternFromFloat16ConstantA(.nan)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorBitPatternFromFloat16ConstantSplatMinusNaN() {
         checkVectorBitPatternFromFloat16ConstantA(-.nan)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorBitPatternFromFloat16ConstantSplatPayloadNaN() {
         checkVectorBitPatternFromFloat16ConstantA(Float16(nan: 1, signaling: false))
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorBitPatternFromFloat16ConstantSplatSignalingNaN() {
         checkVectorBitPatternFromFloat16ConstantA(.signalingNaN)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorBitPatternFromFloat16ConstantSplatMinusSignalingNaN() {
         checkVectorBitPatternFromFloat16ConstantA(-.signalingNaN)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorBitPatternFromFloat16ConstantSplatLeastNonzero() {
         checkVectorBitPatternFromFloat16ConstantA(.leastNonzeroMagnitude)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorBitPatternFromFloat16ConstantSplatGreatest() {
         checkVectorBitPatternFromFloat16ConstantA(.greatestFiniteMagnitude)
     }

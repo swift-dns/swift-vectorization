@@ -227,9 +227,7 @@ extension SIMDUInt64CodegenTests {
         }
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorBitPatternFromFloat16ConstantA() {
         let mismatches = Mismatches("portVectorBitPatternF16ToU64ConstantA")
         mismatches.check(

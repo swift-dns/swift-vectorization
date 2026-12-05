@@ -813,9 +813,15 @@ struct ImmediateArgument {
         checked ? label : uncheckedLabel ?? checkedLabel(label, checked: false)
     }
 
-    func check(for element: Element, laneCount: String = "laneCount") -> Check {
-        let upper = upperBound.expression(for: element, laneCount: laneCount)
-        return ("\(name) >= \(lowerBound) && \(name) <= \(upper)", message)
+    func check(for element: Element) -> Check {
+        let lower = "\(name) >= \(lowerBound)"
+        switch upperBound {
+        case .lanes(offset: -1): return ("\(lower) && \(name) < laneCount", message)
+        case .blocks(offset: -1): return ("\(lower) && \(name) < blockCount", message)
+        default:
+            let upper = upperBound.expression(for: element, laneCount: "laneCount")
+            return ("\(lower) && \(name) <= \(upper)", message)
+        }
     }
 }
 
@@ -10986,7 +10992,8 @@ func neonStoreFirstTree(lanes: Int, of vector: String, for element: Element) -> 
     }
 }
 
-func neonStoreFirstHelpers(for element: Element) -> String {
+func neonStoreFirstHelpers(for element: Element) -> String? {
+    guard element.category != .bfloat16 else { return nil }
     let vector = element.cVector
     let half = neonHalfVector(of: element)
     let size = element.bits / 8
@@ -11183,6 +11190,7 @@ func x86StoreFirstTree(lanes: Int, of vector: String, for element: Element) -> S
 }
 
 func x86StoreFirstHelpers(for element: Element) -> String? {
+    guard !element.isHalfPrecision else { return nil }
     let raw = x86RawBlockType(of: element)
     let helpers = [4, 8].filter { $0 < element.laneCount }.map { lanes in
         cFunction(
@@ -17739,9 +17747,9 @@ let basicOps: [Op] = [
     },
 ]
 
-func negativeLanes(of operand: String = "a", for element: Element) -> String {
+func negativeLanes(for element: Element) -> String {
     let signed = signedElement(of: element)
-    return "(\(element.cUnsignedVector))((\(signed.cVector))\(operand) >> \(element.bits - 1))"
+    return "(\(element.cUnsignedVector))((\(signed.cVector))a >> \(element.bits - 1))"
 }
 
 struct SveZeroed {
@@ -25291,7 +25299,7 @@ func neonCompressedLookup(
 
 let neonHalfVectorTypedef = "typedef uint8_t half_vector __attribute__((vector_size(8)));"
 
-func neonQuadsTypedef(for element: Element) -> String {
+func neonQuadsTypedef() -> String {
     vectorTypedef(of: unsignedElement(bits: 64).at(width: 16))
 }
 
@@ -25350,7 +25358,7 @@ func neonCompressedParts(
         let lookup = neonCompressedBytesLookup(low: "low", high: "high", not: not, for: element)
         return (
             """
-            \(neonQuadsTypedef(for: element))
+            \(neonQuadsTypedef())
             \(neonHalfVectorTypedef)
             const \(bytes) values = (\(bytes))mask & \(weights);
             const uint64_t low = __builtin_reduce_add((half_vector)__builtin_shufflevector(values, values, 0, 1, 2, 3, 4, 5, 6, 7));
@@ -25434,7 +25442,7 @@ func neonCompressedBytesStore(blended: Bool, for element: Element) -> String {
     }
     let lookup = neonCompressedBytesLookup(low: "low", high: "high", not: false, for: element)
     return """
-        \(neonQuadsTypedef(for: element))
+        \(neonQuadsTypedef())
         const uint64_t maskBits = \(maskBits);
         const size_t count = __builtin_popcountll(maskBits);
         const uint64_t low = maskBits & 255;
@@ -25462,7 +25470,7 @@ func neonCompressedBytesBitsStore(for element: Element) -> String {
 func neonCompressedBytesBits(for element: Element) -> String {
     let lookup = neonCompressedBytesLookup(low: "low", high: "high", not: false, for: element)
     return """
-        \(neonQuadsTypedef(for: element))
+        \(neonQuadsTypedef())
         const uint64_t low = bits[0];
         const uint64_t high = bits[1];
         \(lookup.statements)
@@ -27964,18 +27972,6 @@ func constantSwitch(
         """
 }
 
-func shuffleResult(
-    _ first: String,
-    _ second: String,
-    _ indices: [Int],
-    for element: Element
-) -> String {
-    vectorResult(
-        "__builtin_shufflevector(\(first), \(second), \(laneIndices(indices)))",
-        for: element
-    )
-}
-
 func laneLoop(
     _ lane: String = "i",
     _ statement: String,
@@ -28007,7 +28003,7 @@ func broadcastCases(count: Int, for element: Element) -> [(amount: Int, body: St
     (0..<count).map { lane in
         (
             amount: lane,
-            body: shuffleResult("a", "a", broadcastIndices(lane: lane, for: element), for: element)
+            body: shuffled("a", "a", broadcastIndices(lane: lane, for: element), for: element)
         )
     }
 }
@@ -28160,7 +28156,7 @@ func broadcastLaneCases(for element: Element) -> [(amount: Int, body: String)] {
     (0..<element.laneCount).map { lane in
         (
             amount: lane,
-            body: shuffleResult(
+            body: shuffled(
                 "a",
                 "a",
                 Array(repeating: lane, count: element.laneCount),
@@ -28185,7 +28181,7 @@ func broadcastBlockCases(for element: Element) -> [(amount: Int, body: String)] 
     let block = element.blockLaneCount
     return (0..<element.laneCount / block).map { index in
         let indices = (0..<element.laneCount).map { index * block + $0 % block }
-        return (amount: index, body: shuffleResult("a", "a", indices, for: element))
+        return (amount: index, body: shuffled("a", "a", indices, for: element))
     }
 }
 
@@ -28222,7 +28218,7 @@ func combineSlideDownCases(for element: Element) -> [(amount: Int, body: String)
     return (1..<lanes).map { amount in
         (
             amount: amount,
-            body: shuffleResult("b", "a", Array(amount..<lanes + amount), for: element)
+            body: shuffled("b", "a", Array(amount..<lanes + amount), for: element)
         )
     }
 }
@@ -28272,7 +28268,7 @@ func per4Shuffle(
         let key = per4Key(tuple)
         return (
             amount: key,
-            body: override(key, element) ?? shuffleResult("a", "a", indices, for: element)
+            body: override(key, element) ?? shuffled("a", "a", indices, for: element)
         )
     }
     let known = constantSwitch(
@@ -28692,10 +28688,10 @@ let immediateOps: [Op] =
         blockCombineOp("combinedShiftedRightLanes", "CombineShiftRightLanes", bytewise: false),
     ] + shuffleOps + immediateMaskedOps
 
-func loadedDeclaration(from pointer: String = "from", for element: Element) -> String {
+func loadedDeclaration(for element: Element) -> String {
     """
     \(element.cVector) v;
-    __builtin_memcpy(&v, \(pointer), sizeof v);
+    __builtin_memcpy(&v, from, sizeof v);
     """
 }
 
@@ -29091,6 +29087,7 @@ func loadedIndices(for element: Element) -> String {
 struct CacheControlOp {
     let swiftName: String
     let highwayName: String
+    let summary: String
     let pointerLabel: String?
     let body: String
 
@@ -29105,6 +29102,8 @@ let cacheControlOps = [
     CacheControlOp(
         swiftName: "flushStreams",
         highwayName: "FlushStream",
+        summary: "Makes the values written by earlier `storeStreaming` calls visible on the "
+            + "current core.",
         pointerLabel: nil,
         body: """
             #if HWY_ARCH_X86 && !defined(HWY_DISABLE_CACHE_CONTROL)
@@ -29115,6 +29114,7 @@ let cacheControlOps = [
     CacheControlOp(
         swiftName: "flushCacheLine",
         highwayName: "FlushCacheline",
+        summary: "Invalidates and flushes the cache line containing `pointer`, if possible.",
         pointerLabel: "containing",
         body: """
             #if HWY_ARCH_X86 && !defined(HWY_DISABLE_CACHE_CONTROL)
@@ -29127,6 +29127,8 @@ let cacheControlOps = [
     CacheControlOp(
         swiftName: "prefetch",
         highwayName: "Prefetch",
+        summary: "Optionally begins loading the cache line containing `pointer`, to speed up "
+            + "later loads.",
         pointerLabel: "_",
         body: """
             #ifndef HWY_DISABLE_CACHE_CONTROL
@@ -29139,6 +29141,7 @@ let cacheControlOps = [
     CacheControlOp(
         swiftName: "pause",
         highwayName: "Pause",
+        summary: "May reduce power consumption when called inside a spin loop.",
         pointerLabel: nil,
         body: """
             #ifndef HWY_DISABLE_CACHE_CONTROL
@@ -29184,6 +29187,7 @@ func cacheControlMembers() -> String {
         let call =
             "\(op.takesPointer ? "unsafe " : "")\(op.cName)(\(op.takesPointer ? "pointer" : ""))"
         return """
+            /// \(op.summary)
             @export(implementation) @inline(always)
             public static func \(op.swiftName)(\(parameter ?? "")) {
                 \(call)
@@ -31113,15 +31117,11 @@ func floatToIntX86Signed(
         + ["const \(result.cVector) \(name) = \(selected);"]
 }
 
-func floatToIntX86NonNegative(
-    of operand: String = "a",
-    level: X86Level,
-    from source: Element
-) -> [String] {
+func floatToIntX86NonNegative(level: X86Level, from source: Element) -> [String] {
     if source.bits == 64 && level == .sse4 {
         let zeroed = x86Builtin(
             "blendvpd",
-            [operand, compoundLiteral("float_vector", ["0"]), operand],
+            ["a", compoundLiteral("float_vector", ["0"]), "a"],
             as: "f64",
             returning: "float_vector"
         )
@@ -31131,16 +31131,16 @@ func floatToIntX86NonNegative(
     if source.bits == 64 && level < .sse4 {
         let duplicated = (0..<source.laneCount).flatMap { [2 * $0 + 1, 2 * $0 + 1] }
         signs = [
-            "const words_vector signWords = (words_vector)\(operand) >> 31;",
+            "const words_vector signWords = (words_vector)a >> 31;",
             "const unsigned_vector negative = (unsigned_vector)__builtin_shufflevector(signWords, signWords, \(duplicated.map(String.init).joined(separator: ", ")));",
         ]
     } else {
         signs = [
-            "const unsigned_vector negative = (unsigned_vector)((signed_vector)\(operand) >> \(source.bits - 1));"
+            "const unsigned_vector negative = (unsigned_vector)((signed_vector)a >> \(source.bits - 1));"
         ]
     }
     return signs + [
-        "const float_vector nonNegative = (float_vector)((unsigned_vector)\(operand) & ~negative);"
+        "const float_vector nonNegative = (float_vector)((unsigned_vector)a & ~negative);"
     ]
 }
 
@@ -31927,7 +31927,7 @@ func promoteEvenOddSve(parity: Int, from source: Element, to result: Element) ->
     }
 }
 
-func promoteEvenOddX86Avx2SignedOdd(from source: Element, to result: Element) -> String {
+func promoteEvenOddX86Avx2SignedOdd(to result: Element) -> String {
     let unsigned = unsignedElement(of: result).at(width: result.width).cVector
     let signs = splat("0xFFFFFFFF00000000ull", as: unsigned, lanes: result.laneCount)
     let widened = "((\(unsigned))wide >> 32) | ((\(unsigned))(wide >> 31) & \(signs))"
@@ -31956,7 +31956,7 @@ func promoteEvenOddX86(
     if level == .avx2, parity == 1, source.category == .signedInteger, source.bits == 32,
         result.category == .signedInteger
     {
-        return promoteEvenOddX86Avx2SignedOdd(from: source, to: result)
+        return promoteEvenOddX86Avx2SignedOdd(to: result)
     }
     guard level < .avx2, source.category == .signedInteger, source.bits == 32,
         result.category != .float
@@ -32357,7 +32357,7 @@ func demoteNeonNarrowed(_ operand: String, from source: Element, to result: Elem
     return "(\(halves))__builtin_neon_\(instruction)((\(neonVector("i8")))\(operand), \(code))"
 }
 
-func demoteNeonConcatenated(_ halves: [String], for result: Element) -> String {
+func demoteNeonConcatenated(_ halves: [String]) -> String {
     "__builtin_shufflevector(\(halves[0]), \(halves[1]), \(laneIndices(0..<16)))"
 }
 
@@ -32368,7 +32368,7 @@ func demoteNeonKernel(
     to result: Element
 ) -> DemoteKernel {
     let narrowed = [first, second].map { demoteNeonNarrowed($0, from: source, to: result) }
-    let combined = demoteNeonConcatenated(narrowed, for: result)
+    let combined = demoteNeonConcatenated(narrowed)
     return DemoteKernel(value: demoteClampedToSigned(combined, from: source, to: result))
 }
 
@@ -32385,7 +32385,7 @@ func demoteNeonFused(
     let narrowed = ["a", "b"].map {
         "(\(halves))__builtin_neon_vq\(rounding)shr\(suffix)_n_v((\(neonVector("i8")))\($0), \(bits), \(code))"
     }
-    return vectorResult(demoteNeonConcatenated(narrowed, for: result), for: result)
+    return vectorResult(demoteNeonConcatenated(narrowed), for: result)
 }
 
 func demoteNeonBody(
@@ -33268,7 +33268,7 @@ func sumsOfAbsoluteDifferencesPortable(from source: Element, to result: Element)
         """
 }
 
-func sumsAdjacentQuadPortable(from source: Element, to result: Element) -> String {
+func sumsAdjacentQuadPortable(to result: Element) -> String {
     """
     const int aStart = (aOffset & 1) * 4;
     const int bStart = (bOffset & 3) * 4;
@@ -33287,7 +33287,7 @@ func sumsAdjacentQuadPortable(from source: Element, to result: Element) -> Strin
     """
 }
 
-func sumsShuffledQuadPortable(from source: Element, to result: Element) -> String {
+func sumsShuffledQuadPortable(to result: Element) -> String {
     """
     const size_t selections[4] = {(size_t)(i0 & 3), (size_t)(i1 & 3), (size_t)(i2 & 3), (size_t)(i3 & 3)};
     \(result.cVector) result;
@@ -33353,7 +33353,7 @@ func sumsAdjacentQuadTarget(
         return sumsImmediatesBody(
             operands: operands,
             cases: cases,
-            runtime: sumsAdjacentQuadPortable(from: source, to: result)
+            runtime: sumsAdjacentQuadPortable(to: result)
         )
     }
 }
@@ -33373,7 +33373,7 @@ func sumsShuffledQuadTarget(
         return sumsImmediatesBody(
             operands: operands,
             cases: cases,
-            runtime: sumsShuffledQuadPortable(from: source, to: result)
+            runtime: sumsShuffledQuadPortable(to: result)
         )
     }
 }
@@ -33429,7 +33429,7 @@ func sumsSveAdjacentQuadTarget(from source: Element) -> (Element) -> String {
         return sumsImmediatesBody(
             operands: operands,
             cases: switches.joined(separator: "\n"),
-            runtime: sumsAdjacentQuadPortable(from: source, to: result)
+            runtime: sumsAdjacentQuadPortable(to: result)
         )
     }
 }
@@ -33460,7 +33460,7 @@ func sumsSveShuffledQuadTarget(from source: Element) -> (Element) -> String {
         return sumsImmediatesBody(
             operands: operands,
             cases: switches.joined(separator: "\n"),
-            runtime: sumsShuffledQuadPortable(from: source, to: result)
+            runtime: sumsShuffledQuadPortable(to: result)
         )
     }
 }
@@ -34050,8 +34050,8 @@ let sumsAdjacentQuadOps = sourcedOps(accepting: sumsAccepts(bits: [8], factor: 2
             sse4: mpsadbw,
             sse2: vectors(biasing: true, pairs: sumsBitwisePairs)
         ),
-        portable: sourced(source) { source, result in
-            sumsAdjacentQuadPortable(from: source, to: result)
+        portable: sourced(source) { _, result in
+            sumsAdjacentQuadPortable(to: result)
         }
     )
 }
@@ -34101,8 +34101,8 @@ let sumsShuffledQuadOps = sourcedOps(accepting: sumsAccepts(bits: [8], factor: 2
             sse4: sums(biasing: false, quadSum: sumsX86QuadSum),
             sse2: sums(biasing: true, quadSum: sumsX86QuadSum)
         ),
-        portable: sourced(source) { source, result in
-            sumsShuffledQuadPortable(from: source, to: result)
+        portable: sourced(source) { _, result in
+            sumsShuffledQuadPortable(to: result)
         }
     )
 }
@@ -34364,7 +34364,7 @@ func mulBitsMultiplying(odd: Bool, from source: Element, to result: Element) -> 
     return vectorResult("\(first) * \(second)", for: result)
 }
 
-func mulBitsMultiplyingEmulated(odd: Bool, from source: Element, to result: Element) -> String {
+func mulBitsMultiplyingEmulated(odd: Bool, to result: Element) -> String {
     let (first, second) = (
         mulBitsConvertedLanes("a", odd: odd, to: result),
         mulBitsConvertedLanes("b", odd: odd, to: result)
@@ -34545,8 +34545,8 @@ func mulBitsMultiplyingOps(
                 avx2: x86(.avx2),
                 sse4: x86(.sse4),
                 sse2: x86(.sse2),
-                emu128: sourced(source) { source, result in
-                    mulBitsMultiplyingEmulated(odd: odd, from: source, to: result)
+                emu128: sourced(source) { _, result in
+                    mulBitsMultiplyingEmulated(odd: odd, to: result)
                 }
             ),
             portable: sourced(source) { source, result in
@@ -36292,6 +36292,7 @@ func reorderMulPairingTest(of reorder: Op, from source: Element, to element: Ele
         ["referenceSum0.raw", "referenceSum1.raw"]
     )
     let declarations = [
+        "let productMismatches = Mismatches(\"\(test) products\"\(ReferenceSides.scalarModel.arguments))",
         "let aInputs = \(operands[0])",
         "let bInputs = \(operands[1])",
         "let pairs = everyPair(aInputs, bInputs)",
@@ -36320,7 +36321,7 @@ func reorderMulPairingTest(of reorder: Op, from source: Element, to element: Ele
         mismatches.check(portSum0, referenceSum0, "steps: \\(described()), sum0")
         mismatches.check(portSum1, referenceSum1, "steps: \\(described()), sum1")
         mismatches.check(rearranged, referenceRearranged, "steps: \\(described()), rearranged")
-        mismatches.check(rearranged, H(H.SIMDType(products)), "steps: \\(described()), products")
+        productMismatches.check(rearranged, H(H.SIMDType(products)), "steps: \\(described()), products")
         }
         """
     return referenceTestFunction(
@@ -36329,6 +36330,7 @@ func reorderMulPairingTest(of reorder: Op, from source: Element, to element: Ele
         for: element,
         inputs: [],
         declarations: declarations,
+        recording: "mismatches.record()\nproductMismatches.record()",
         statements: statements
     )
 }
@@ -38367,7 +38369,7 @@ func ssse3PromotedMask(from source: Element, to result: Element) -> String? {
         """
 }
 
-func demotedMask(from source: Element, to result: Element, shape: Shape) -> String {
+func demotedMask(to result: Element, shape: Shape) -> String {
     let lanes = result.laneCount(of: shape)
     let register = partialRegisterLanes(of: shape, for: result, arm: false)
     let narrowed = "__builtin_convertvector(mask, \(result.cMask(of: shape)))"
@@ -38610,8 +38612,8 @@ let narrowMaskDemotionOps: [Op] = Shape.allCases.filter { $0 != .full && $0.hasM
                 sve: sourced(source) { source, result in
                     sveDemotedMask(from: source, to: result, shape: shape)
                 },
-                avx3: sourced(source) { source, result in
-                    demotedMask(from: source, to: result, shape: shape)
+                avx3: sourced(source) { _, result in
+                    demotedMask(to: result, shape: shape)
                 },
                 avx2: x86Demoted(.avx2),
                 sse4: x86Demoted(.sse4),
@@ -40998,7 +41000,7 @@ func bfloat16DemoteHalf(
         """
 }
 
-func bfloat16DemoteLanes(from source: Element, to result: Element) -> String {
+func bfloat16DemoteLanes(to result: Element) -> String {
     vectorTypedef("narrow_lanes", lane: result.cType, bits: result.bits, lanes: result.laneCount)
 }
 
@@ -41009,7 +41011,7 @@ func bfloat16DemoteOrdered(
 ) -> String {
     let odds = laneIndices(Array(stride(from: 1, to: 4 * source.laneCount, by: 2)))
     return """
-        \(bfloat16DemoteLanes(from: source, to: result))
+        \(bfloat16DemoteLanes(to: result))
         \(bfloat16DemoteRounded("a", from: source, using: rounding))
         \(bfloat16DemoteRounded("b", from: source, using: rounding))
         \(vectorResult("__builtin_shufflevector((narrow_lanes)aRounded, (narrow_lanes)bRounded, \(odds))", for: result))
@@ -41035,7 +41037,7 @@ func bfloat16DemoteReordered(
 ) -> String {
     let words = bfloat16PromoteWords(for: source).cVector
     return """
-        \(bfloat16DemoteLanes(from: source, to: result))
+        \(bfloat16DemoteLanes(to: result))
         \(bfloat16DemoteRounded("a", from: source, using: rounding))
         \(bfloat16DemoteRounded("b", from: source, using: rounding))
         \(vectorResult("(narrow_lanes)((aRounded & \(splat("0xFFFF0000u", as: words, lanes: source.laneCount))) | (bRounded >> 16))", for: result))
@@ -41088,18 +41090,14 @@ func bfloat16DemoteAvx3TwoVectors(
     )
 }
 
-func bfloat16DemoteX86Reordered(
-    using rounding: Bfloat16Rounding = .statements,
-    from source: Element,
-    to result: Element
-) -> String {
+func bfloat16DemoteX86Reordered(from source: Element, to result: Element) -> String {
     let words = bfloat16PromoteWords(for: source).cVector
     let lanes = result.laneCount
     let blended = laneIndices((0..<lanes).map { $0 % 2 == 0 ? $0 : lanes + $0 })
     return """
-        \(bfloat16DemoteLanes(from: source, to: result))
-        \(bfloat16DemoteRounded("a", from: source, using: rounding))
-        \(bfloat16DemoteRounded("b", from: source, using: rounding))
+        \(bfloat16DemoteLanes(to: result))
+        \(bfloat16DemoteRounded("a", from: source))
+        \(bfloat16DemoteRounded("b", from: source))
         const \(words) bShifted = bRounded >> 16;
         \(vectorResult("__builtin_shufflevector((narrow_lanes)bShifted, (narrow_lanes)aRounded, \(blended))", for: result))
         """
@@ -41429,15 +41427,6 @@ func bfloat16Avx3Call(_ accumulator: String, for result: Element) -> WidenMulKer
         typedef,
         x86Builtin("dpbf16ps_\(x86Bits(result.width))", operands, returning: result.cVector)
     )
-}
-
-func bfloat16Natively(
-    if condition: String,
-    _ native: WidenMulKernel,
-    otherwise generic: WidenMulKernel,
-    finishing finish: (WidenMulKernel) -> String
-) -> String {
-    widenMulChoice([(condition, finish(native))], otherwise: finish(generic))
 }
 
 func bfloat16PairwiseOps(masked: Bool) -> [Op] {
@@ -42289,7 +42278,7 @@ func float16NativeComplex(conjugating: Bool, adding: Bool, for element: Element)
     return withoutContraction(body)
 }
 
-func float16NativeReduction(_ builtin: String, for element: Element) -> String {
+func float16NativeReduction(_ builtin: String) -> String {
     """
     const _Float16 reduced = __builtin_neon_\(builtin)((\(neonVector("i8")))a);
     return __builtin_bit_cast(uint16_t, reduced);
@@ -42392,8 +42381,8 @@ let float16NativeBodies: [String: (Element) -> String] = [
     "iota": { float16Iota(emulated: false, for: $0) },
     "multiplyingByFloorPowerOf2": { multiplyingByFloorPowerOf2(.neon, for: $0) },
     "sum": { float16NativeSum(for: $0) },
-    "smallest": { float16NativeReduction("vminvq_f16", for: $0) },
-    "largest": { float16NativeReduction("vmaxvq_f16", for: $0) },
+    "smallest": { _ in float16NativeReduction("vminvq_f16") },
+    "largest": { _ in float16NativeReduction("vmaxvq_f16") },
     "equalTo": { float16NativeMask("a == b", for: $0) },
     "notEqualTo": { float16NativeMask("a != b", for: $0) },
     "lessThan": { float16NativeMask("a < b", for: $0) },
@@ -42447,8 +42436,8 @@ let float16SveBodies: [String: (Element) -> String?] = [
     "minimumMagnitude": { sveConstantMagnitudeExtremum("minimum", for: $0) },
     "maximumMagnitude": { sveConstantMagnitudeExtremum("maximum", for: $0) },
     "clamped": { portableClamped(for: $0) },
-    "smallest": { float16NativeReduction("vminnmvq_f16", for: $0) },
-    "largest": { float16NativeReduction("vmaxnmvq_f16", for: $0) },
+    "smallest": { _ in float16NativeReduction("vminnmvq_f16") },
+    "largest": { _ in float16NativeReduction("vmaxnmvq_f16") },
     "smallestOrNaN": { $0.width > 16 ? sveReducedExtremumOrNaN("smallest", for: $0) : nil },
     "largestOrNaN": { $0.width > 16 ? sveReducedExtremumOrNaN("largest", for: $0) : nil },
     "isNaN": { $0.width > 16 ? sveIsNaN(for: $0) : nil },
@@ -42551,17 +42540,12 @@ func float16SveExtremum(
     }
 }
 
-func float16SveEstimate(_ name: String, for element: Element) -> String {
-    let estimate = sveBuiltin(name, [sveOperand("a", for: element)], for: element)
-    return vectorResult(sveResult(estimate, for: element), for: element)
-}
-
 let float16WideSveBodies: [String: (Element) -> String?] = [
     "absoluteDifference": {
         vectorResult(float16SvePredicated("abd", ["a", "b"], for: $0), for: $0)
     },
-    "approximateReciprocal": { float16SveEstimate("recpe", for: $0) },
-    "approximateReciprocalSquareRoot": { float16SveEstimate("rsqrte", for: $0) },
+    "approximateReciprocal": { sveApproximate("recpe", for: $0) },
+    "approximateReciprocalSquareRoot": { sveApproximate("rsqrte", for: $0) },
     "minimum": { float16SveExtremum("min", blocking: .minusInfinity, for: $0) },
     "maximum": { float16SveExtremum("max", blocking: .infinity, for: $0) },
     "maximumWhere": { element in
@@ -44291,6 +44275,10 @@ func portConversions(of element: Element) -> String {
     """
 }
 
+func spacedUnlessOnNewLine(_ fragment: String) -> String {
+    fragment.hasPrefix("\n") ? fragment : " \(fragment)"
+}
+
 typealias ReferenceFunctions = (functions: String, nothrow: String)
 
 func referenceOpFunctions(of op: Op, for element: Element) -> ReferenceFunctions {
@@ -44347,7 +44335,7 @@ func referenceOpFunctions(of op: Op, for element: Element) -> ReferenceFunctions
         )
         functions += " {\n\(immediatesBody)\n}\n"
     } else {
-        functions += " { \(body) }\n"
+        functions += " {\(spacedUnlessOnNewLine(body)) }\n"
     }
     nothrow += referenceNothrowWrapper(
         returning: cReturnType(op.returns, element),
@@ -44381,7 +44369,8 @@ func referenceOpFunctions(of op: Op, for element: Element) -> ReferenceFunctions
             ?? "hn::\(op.highwayName)(\(arguments))"
         let tag = "\(element.tag)()"
         let kept = "hn::FirstN(\(tag), hn::Lanes(\(element.tag(of: shape))()))"
-        let resized = "hn::IfThenElseZero(\(kept), hn::ResizeBitCast(\(tag), \(produced)))"
+        let resized =
+            "hn::IfThenElseZero(\(kept), hn::ResizeBitCast(\(tag),\(spacedUnlessOnNewLine(produced))))"
         let name = resizedReferenceName(of: op, for: element)
         functions += "HWY_INLINE \(element.cRawVector) \(name)(\(declarations))"
         functions += " { return \(referenceFunctionName("toPort", element))(\(resized)); }\n"
@@ -44531,7 +44520,7 @@ func generateReferenceHeader() -> String {
 
         \(targetSetReferenceFunctions())
 
-        /// Whether highway's debug assertions are on, which abort on indices that its lookups
+        /// Whether Highway's debug assertions are on, which abort on indices that its lookups
         /// do not accept.
         HWY_INLINE bool hasDebugAssertions() { return HWY_IS_DEBUG_BUILD; }
 
@@ -45032,7 +45021,9 @@ func cHelpers(of op: Op, for element: Element) -> String {
             for: element
         )
     }
-    if constantArgumentOf(op, for: element) != nil {
+    if constantArgumentOf(op, for: element) != nil,
+        halfPrecisionBody(of: op, for: element) == nil
+    {
         let parameters = bindings(of: op, for: element)
             .filter { !$0.cDeclaration.isEmpty }
             .map(\.cDeclaration)
@@ -45240,7 +45231,7 @@ func cFunction(
     let signature = parameters.isEmpty ? "void" : parameters.joined(separator: ", ")
     let declaration = [specifiers, returns, "\(name)(\(signature))"].filter { !$0.isEmpty }
     let lines = body.split(separator: "\n", omittingEmptySubsequences: false).map {
-        $0.hasPrefix("#") ? String($0) : "  \($0)"
+        $0.hasPrefix("#") ? String($0) : $0.allSatisfy(\.isWhitespace) ? "" : "  \($0)"
     }
     return """
         \(declaration.joined(separator: " ")) {
@@ -45366,7 +45357,7 @@ let staticTargetRules: [StaticTargetRule] = [
         names: ["SVE2_128"],
         condition: "(!defined(__ARM_FEATURE_SVE_BF16) || !defined(__ARM_FEATURE_SVE_MATMUL_INT8))",
         support: .unsupported(
-            "highway's SVE2_128 target needs BF16 and I8MM: add +bf16+i8mm to -march, "
+            "Highway's SVE2_128 target needs BF16 and I8MM: add +bf16+i8mm to -march, "
                 + "as in -march=armv9-a+bf16+i8mm"
         )
     ),
@@ -45395,12 +45386,12 @@ let staticTargetRules: [StaticTargetRule] = [
     ),
     StaticTargetRule(
         names: ["AVX10_2"],
-        support: .unsupported("the port does not support highway's AVX10_2 target yet")
+        support: .unsupported("the port does not support Highway's AVX10_2 target yet")
     ),
     StaticTargetRule(
         names: ["SVE", "SVE2"],
         condition: "!defined(__ARM_FEATURE_SVE_BITS)",
-        support: .unsupported("highway sizes SVE vectors at run time: \(sveRemedy)")
+        support: .unsupported("Highway sizes SVE vectors at run time: \(sveRemedy)")
     ),
     StaticTargetRule(
         names: ["SVE", "SVE2"],
@@ -45413,32 +45404,32 @@ let staticTargetRules: [StaticTargetRule] = [
     StaticTargetRule(
         names: ["SVE", "SVE2"],
         support: .unsupported(
-            "the port does not support highway's SVE and SVE2 targets at this vector length: "
+            "the port does not support Highway's SVE and SVE2 targets at this vector length: "
                 + sveRemedy
         )
     ),
     StaticTargetRule(
         names: ["RVV"],
         support: .unsupported(
-            "highway sizes RVV vectors at run time: use \(disablingFlag("HWY_RVV"))"
+            "Highway sizes RVV vectors at run time: use \(disablingFlag("HWY_RVV"))"
         )
     ),
     StaticTargetRule(
         names: ["LASX"],
         support: .unsupported(
-            "the port does not support highway's LASX target: use \(disablingFlag("HWY_LASX"))"
+            "the port does not support Highway's LASX target: use \(disablingFlag("HWY_LASX"))"
         )
     ),
     StaticTargetRule(
         names: ["WASM_EMU256"],
         support: .unsupported(
-            "the port does not support highway's WASM_EMU256 target: do not define HWY_WANT_WASM2"
+            "the port does not support Highway's WASM_EMU256 target: do not define HWY_WANT_WASM2"
         )
     ),
     StaticTargetRule(
         names: ["SCALAR"],
         support: .unsupported(
-            "the port needs highway's EMU128 target: "
+            "the port needs Highway's EMU128 target: "
                 + "do not define HWY_COMPILE_ONLY_SCALAR or HWY_NO_LIBCXX"
         )
     ),
@@ -45488,7 +45479,7 @@ func staticTargetSelection() -> String {
         let condition = rule.condition.map { "(\(selected)) && \($0)" } ?? selected
         return ["#\(index == 0 ? "if" : "elif") \(condition)"] + rule.support.selection
     }
-    return (chain + ["#else", "#error \"unknown highway static target\"", "#endif"])
+    return (chain + ["#else", "#error \"unknown Highway static target\"", "#endif"])
         .joined(separator: "\n")
 }
 
@@ -45544,7 +45535,6 @@ struct TargetCapability {
 
     var cName: String { "cvectorization_ops_\(snakeCased(swiftName))" }
     var cType: String { returns == .count ? "size_t" : "bool" }
-    var swiftValue: String { returns == .count ? "Int(\(cName)())" : "\(cName)()" }
 }
 
 let x86Avx3Condition = x86Condition(from: .avx3, through: .avx3dl)
@@ -45647,6 +45637,28 @@ let targetCapabilities = [
     ),
 ]
 
+struct TargetMember {
+    let swiftName: String
+    let swiftType: String
+    let summary: String
+    let swiftValue: String
+}
+
+let targetInformation = [
+    TargetMember(
+        swiftName: "targetName",
+        swiftType: "String",
+        summary: "The name of the target the ops were compiled for, such as `NEON` or `AVX2`.",
+        swiftValue: "unsafe String(cString: cvectorization_ops_target_name())"
+    ),
+    TargetMember(
+        swiftName: "isEmulated",
+        swiftType: "Bool",
+        summary: "Whether the target only emulates vectors, in which case scalar code is faster.",
+        swiftValue: "cvectorization_ops_is_emulated()"
+    ),
+]
+
 func targetCapabilityFunctions() -> String {
     targetCapabilities.map { capability in
         let chain = capability.values.enumerated().flatMap { index, branch in
@@ -45663,11 +45675,19 @@ func targetCapabilityFunctions() -> String {
 }
 
 func targetCapabilityMembers() -> String {
-    targetCapabilities.map { capability in
+    let capabilities = targetCapabilities.map {
+        TargetMember(
+            swiftName: $0.swiftName,
+            swiftType: swiftReturnType($0.returns),
+            summary: $0.summary,
+            swiftValue: "\($0.cName)()"
+        )
+    }
+    return (targetInformation + capabilities).map { member in
         """
-        /// \(capability.summary)
+        /// \(member.summary)
         @export(implementation) @inline(always)
-        public static var \(capability.swiftName): \(swiftReturnType(capability.returns)) { \(capability.swiftValue) }
+        public static var \(member.swiftName): \(member.swiftType) { \(member.swiftValue) }
         """
     }.joined(separator: "\n\n")
 }
@@ -45888,7 +45908,7 @@ func generateTargetSet() -> String {
     return """
         \(generationNotice)
 
-        /// A set of highway's targets, with highway's bit for each of them.
+        /// A set of Highway's targets, with Highway's bit for each of them.
         public struct SIMDTargetSet: OptionSet, Sendable, Hashable {
         public let rawValue: Int64
 
@@ -45945,14 +45965,14 @@ func generateSupportedTargets() -> String {
     \(elementImports)
 
     extension SIMDTarget {
-    /// The target the ops were compiled for, highway's `HWY_STATIC_TARGET`.
+    /// The target the ops were compiled for, Highway's `HWY_STATIC_TARGET`.
     @export(implementation) @inline(always)
     public static var target: SIMDTargetSet { SIMDTargetSet(rawValue: \(targetFunctionName)()) }
 
-    /// The targets the CPU supports, as highway's `SupportedTargets()` detects them.
+    /// The targets the CPU supports, as Highway's `SupportedTargets()` detects them.
     ///
     /// Each call detects them anew, which on x86 runs the slow CPUID instruction. On architectures
-    /// other than x86 and arm, where highway also detects the CPU's targets, they are the targets
+    /// other than x86 and arm, where Highway also detects the CPU's targets, they are the targets
     /// the compiler flags enable.
     @export(implementation) @inline(always)
     public static var supportedTargets: SIMDTargetSet {
@@ -45998,7 +46018,7 @@ func targetSetReferenceTests() -> [String] {
 func targetSetAssertions() -> String {
     targetSetMembers.map {
         "_Static_assert(\($0.macro) == (1LL << \($0.bit)), "
-            + "\"SIMDTargetSet.\($0.swiftName) is not highway's \($0.macro)\");"
+            + "\"SIMDTargetSet.\($0.swiftName) is not Highway's \($0.macro)\");"
     }.joined(separator: "\n")
 }
 
@@ -47193,7 +47213,7 @@ func generateHeader() -> String {
                 body: capability.body(for: element)
             )
         }
-        if element.category != .float {
+        if Applies.integer.matches(element) {
             output += indicesWithinFunction(perByte: false, for: element)
         }
         if element.bits > 8 {
@@ -47203,7 +47223,9 @@ func generateHeader() -> String {
             output += indicesWithinWhereFunction(gathering: true, for: element)
             output += indicesWithinWhereFunction(gathering: false, for: element)
         }
-        output += sveConstantFunction(for: element)
+        if element.category != .bfloat16 {
+            output += sveConstantFunction(for: element)
+        }
         if element.category == .float || element.category == .float16 {
             output += constantNaNFunction(for: element)
             output += sveConstantNumbersFunction(for: element)
@@ -47441,7 +47463,6 @@ func swiftBody(
         }
     let call = "\(keyword)\(function)(\(arguments))"
     switch op.returns {
-    case .count, .index: return "Int(\(call))"
     case .vector: return vectorFromRaw(call)
     case .laneIndices: return "Indices(raw: \(call))"
     case .mask: return "Mask(raw: \(call))"
@@ -48025,7 +48046,10 @@ func outputSpanChecks(_ extent: SpanExtent) -> [Check] {
     }
     guard case .vectors(let count, let aligned) = extent else {
         return [
-            ("addingCount >= 0 && addingCount <= laneCount", "Count out of bounds"),
+            (
+                "addingCount >= 0 && addingCount <= laneCount",
+                "Count is negative or more than a vector has lanes"
+            ),
             (
                 "addingCount <= output.freeCapacity",
                 "OutputSpan has less free capacity than the count"
@@ -48089,7 +48113,6 @@ func outputSpanMembers(_ forms: SpanForms) -> String {
         case .maskBytes:
             ("buffer.baseAddress.unsafelyUnwrapped + initializedCount", "(laneCount + 7) / 8")
         }
-    let discarding = forms.returns == .void ? "" : "_ = "
     return checkedMembers(
         name,
         availability: spanAvailability,
@@ -48099,7 +48122,7 @@ func outputSpanMembers(_ forms: SpanForms) -> String {
         checks: outputSpanChecks(forms.extent),
         uncheckedBody: """
             unsafe output.withUnsafeMutableBufferPointer { buffer, initializedCount in
-                \(discarding)\(forms.bridgeCall([pointer], "addingCount"))
+                \(forms.bridgeCall([pointer], "addingCount"))
                 initializedCount &+= \(appendedCount)
             }
             """
@@ -48414,8 +48437,8 @@ func simdTypeDocumentation(of name: String, shape: Shape, isMask: Bool = false) 
         case .eighth: "an eighth of the target's width"
         case .block: "128 bits wide"
         }
-    let subject = shape != .full ? "SIMD type that" : isMask ? "SIMD mask type a" : "SIMD type a"
-    return "/// The \(subject) `\(name)` converts to and from, \(width)."
+    let subject = shape == .full && isMask ? "SIMD mask type" : "SIMD type"
+    return "/// The \(subject) that `\(name)` converts to and from, \(width)."
 }
 
 struct StaticRequirement {
@@ -48462,8 +48485,7 @@ func staticRequirements(of elementProtocol: ElementProtocol) -> [StaticRequireme
 }
 
 func staticWitnessBody(of requirement: StaticRequirement, for element: Element) -> String {
-    let call = "\(cFunctionName(requirement.name, element))()"
-    return requirement.type == "Int" ? "Int(\(call))" : call
+    "\(cFunctionName(requirement.name, element))()"
 }
 
 func staticRequirementNames(of element: Element) -> Set<String> {
@@ -48604,29 +48626,29 @@ func protocolDeclaration(_ elementProtocol: ElementProtocol) -> String {
     }
     let statics = staticRequirements(of: elementProtocol)
     if !statics.isEmpty {
-        members += "\n"
+        members += members.isEmpty ? "" : "\n"
         members += statics.map { "    static var _\($0.name): \($0.type) { get }\n" }.joined()
     }
     let forms = (protocolRequirementOps[elementProtocol.name] ?? []).flatMap {
         requirementForms(of: $0, scope: "Self")
     }
     if !forms.isEmpty {
-        members += "\n"
+        members += members.isEmpty ? "" : "\n"
         members += forms.map { requirementDeclaration($0) }.joined()
     }
     let links = linkRequirements[elementProtocol.name] ?? []
     if !links.isEmpty {
-        members += "\n"
+        members += members.isEmpty ? "" : "\n"
         members += links.joined()
     }
     let parents = elementProtocol.parents.joined(separator: ", ")
     let inheritance = parents.isEmpty ? "" : ": \(parents)"
     let constraints =
         elementProtocol.constraints.isEmpty ? "" : " where \(elementProtocol.constraints)"
+    let body = members.isEmpty ? "" : "\n\(members)"
     return """
         \(elementProtocol.documentation)
-        public protocol \(elementProtocol.name)\(inheritance)\(constraints) {
-        \(members)}
+        public protocol \(elementProtocol.name)\(inheritance)\(constraints) {\(body)}
         """
 }
 
@@ -49841,6 +49863,7 @@ func linkTest(
     return referenceTestFunction(
         test,
         label: "\(op.testIdentifier) through \(wrapper)",
+        sides: .genericAndConcrete,
         for: element,
         inputs: inputs,
         declarations: declarations,
@@ -49947,6 +49970,7 @@ func linkRebindingTest(_ op: RebindingOp, from source: Element, to target: Eleme
     return referenceTestFunction(
         test,
         label: "\(op.swiftName) \(op.label) from \(source.swiftType) through \(wrapper)",
+        sides: .genericAndConcrete,
         for: target,
         inputs: inputs,
         statements:
@@ -50815,9 +50839,26 @@ func testAttribute(disabling: [Disabling]) -> String {
     return "@Test(\(traits.joined(separator: ", ")))"
 }
 
+enum ReferenceSides {
+    case highway
+    case genericAndConcrete
+    case uncheckedAndChecked
+    case scalarModel
+
+    var arguments: String {
+        switch self {
+        case .highway: return ""
+        case .genericAndConcrete: return ", first: \"generic op\", second: \"concrete op\""
+        case .uncheckedAndChecked: return ", first: \"unchecked form\", second: \"checked form\""
+        case .scalarModel: return ", second: \"scalar model\""
+        }
+    }
+}
+
 func referenceTestFunction(
     _ test: String,
     label: String,
+    sides: ReferenceSides = .highway,
     for element: Element,
     inputs: [ReferenceInput],
     declarations: [String] = [],
@@ -50832,7 +50873,7 @@ func referenceTestFunction(
         ?? (disabling.isEmpty
             ? "@Test func \(test)() {"
             : "\(testAttribute(disabling: disabling))\nfunc \(test)() {")
-    var lines = ["let mismatches = Mismatches(\"\(label)\")"]
+    var lines = ["let mismatches = Mismatches(\"\(label)\"\(sides.arguments))"]
     lines += inputs.map { "let \($0.name)Inputs = \($0.values)" }
     lines += declarations
     if let loop = referenceLoop(
@@ -51763,6 +51804,7 @@ func uncheckedSpanTest(
     return referenceTestFunction(
         test,
         label: "\(op.testIdentifier) unchecked span\(misaligned ? " on misaligned memory" : "")",
+        sides: .uncheckedAndChecked,
         for: element,
         inputs: inputs,
         declarations: declarations,
@@ -51815,6 +51857,7 @@ func uncheckedOutputSpanTest(
         test,
         label:
             "\(op.testIdentifier) unchecked output span\(misaligned ? " on misaligned memory" : "")",
+        sides: .uncheckedAndChecked,
         for: element,
         inputs: inputs,
         statements: (stores + [comparison]).joined(separator: "\n")
@@ -55958,13 +56001,56 @@ func generateCodegenTarget() -> String {
     """
 }
 
+func withoutStrayBlankLinesAndSplitBlocks(_ source: String) -> String {
+    var lines: [String] = []
+    var openBlocks: [(condition: String, hasElse: Bool)] = []
+    var closedBlock: (condition: String, hasElse: Bool, line: Int)?
+    for line in source.components(separatedBy: "\n") {
+        let text = line.trimmingCharacters(in: .whitespaces)
+        if text == "#endif" || text == "}" {
+            while lines.last?.trimmingCharacters(in: .whitespaces) == "" {
+                lines.removeLast()
+            }
+        }
+        if text.isEmpty {
+            lines.append(line)
+            continue
+        }
+        let closed = closedBlock
+        closedBlock = nil
+        if text.hasPrefix("#if ") {
+            if let closed, closed.condition == text, !closed.hasElse {
+                lines.remove(at: closed.line)
+            } else {
+                lines.append(line)
+            }
+            openBlocks.append((text, false))
+            continue
+        }
+        if text == "#endif", let block = openBlocks.popLast() {
+            closedBlock = (block.condition, block.hasElse, lines.count)
+        } else if text.hasPrefix("#else"), !openBlocks.isEmpty {
+            openBlocks[openBlocks.count - 1].hasElse = true
+        }
+        lines.append(line)
+    }
+    return lines.joined(separator: "\n")
+}
+
 func write(_ contents: String, to path: String) throws {
+    let isSwift = path.hasSuffix(".swift")
+    if isSwift && (contents.contains("\"\"\"") || contents.contains("/*")) {
+        fatalError(
+            "\(path) has a multi-line string literal or a block comment, whose text withoutStrayBlankLinesAndSplitBlocks cannot tell from code"
+        )
+    }
     let url = URL(fileURLWithPath: path)
     try FileManager.default.createDirectory(
         at: url.deletingLastPathComponent(),
         withIntermediateDirectories: true
     )
-    try contents.write(to: url, atomically: true, encoding: .utf8)
+    let text = isSwift ? withoutStrayBlankLinesAndSplitBlocks(contents) : contents
+    try text.write(to: url, atomically: true, encoding: .utf8)
     FileHandle.standardError.write(Data("** Wrote \(path)\n".utf8))
 }
 

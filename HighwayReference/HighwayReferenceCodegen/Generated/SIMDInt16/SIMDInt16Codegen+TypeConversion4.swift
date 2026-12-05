@@ -34,9 +34,7 @@ public func highwayVectorRoundingDownF16ToI16ConstantA() -> SIMD<Int16> {
         )
     )
 }
-#endif
 
-#if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
 @available(SwiftStdlib 5.3, *)
 @inline(never)
 public func portVectorConvertingWhereF16ToI16(

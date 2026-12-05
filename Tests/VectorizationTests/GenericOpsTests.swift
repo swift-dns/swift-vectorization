@@ -6,10 +6,7 @@ private func elementOps<Lane: SIMDElement>(
 ) -> (laneCount: Int, copy: [Lane], zero: SIMD<Lane>) {
     typealias H = SIMD<Lane>
 
-    let copy = ContiguousArray<Lane>(capacity: H.laneCount) { output in
-        H.append(H.load(from: input.span), to: &output)
-    }
-    return (H.laneCount, Array(copy), H.zero())
+    return (H.laneCount, lanes(H.load(from: input.span)), H.zero())
 }
 
 private func expectHalfAndBlockOps<Lane: SIMDElement & Equatable>(

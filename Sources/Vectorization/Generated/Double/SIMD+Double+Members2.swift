@@ -4,6 +4,59 @@ public import CVectorizationOps
 
 extension SIMD where Lane == Double {
     @export(implementation) @inline(always)
+    public static func store(_ a: BlockVector, to: UnsafeMutablePointer<Lane>) {
+        unsafe cvectorization_ops_store_block_f64(a.raw, to)
+    }
+
+    @available(SwiftStdlib 5.1, *)
+    @export(implementation) @inline(always)
+    public static func store(_ a: BlockVector, to span: inout MutableSpan<Lane>) {
+        precondition(
+            span.count >= 16 / MemoryLayout<Lane>.stride,
+            "Span has fewer elements than a block has lanes"
+        )
+        unsafe store(a, toUnchecked: &span)
+    }
+
+    @available(SwiftStdlib 5.1, *)
+    @unsafe @export(implementation) @inline(always)
+    public static func store(_ a: BlockVector, toUnchecked span: inout MutableSpan<Lane>) {
+        assert(
+            span.count >= 16 / MemoryLayout<Lane>.stride,
+            "Span has fewer elements than a block has lanes"
+        )
+        span.withUnsafeMutableBufferPointer {
+            unsafe cvectorization_ops_store_block_f64(a.raw, $0.baseAddress.unsafelyUnwrapped)
+        }
+    }
+
+    @available(SwiftStdlib 5.1, *)
+    @export(implementation) @inline(always)
+    public static func append(_ a: BlockVector, to output: inout OutputSpan<Lane>) {
+        precondition(
+            output.freeCapacity >= 16 / MemoryLayout<Lane>.stride,
+            "OutputSpan has less free capacity than a block has lanes"
+        )
+        unsafe append(a, toUnchecked: &output)
+    }
+
+    @available(SwiftStdlib 5.1, *)
+    @unsafe @export(implementation) @inline(always)
+    public static func append(_ a: BlockVector, toUnchecked output: inout OutputSpan<Lane>) {
+        assert(
+            output.freeCapacity >= 16 / MemoryLayout<Lane>.stride,
+            "OutputSpan has less free capacity than a block has lanes"
+        )
+        unsafe output.withUnsafeMutableBufferPointer { buffer, initializedCount in
+            unsafe cvectorization_ops_store_block_f64(
+                a.raw,
+                buffer.baseAddress.unsafelyUnwrapped + initializedCount
+            )
+            initializedCount &+= 16 / MemoryLayout<Lane>.stride
+        }
+    }
+
+    @export(implementation) @inline(always)
     public static func loadInterleaved2(
         from: UnsafePointer<Lane>,
         _ v0: inout SIMD,
@@ -928,7 +981,7 @@ extension SIMD where Lane == Double {
     @export(implementation) @inline(always)
     public static func slideUpBlocks(_ a: SIMD, by blocks: Int) -> SIMD {
         precondition(
-            blocks >= 0 && blocks <= laneCount / 2 - 1,
+            blocks >= 0 && blocks < blockCount,
             "Block count is negative or not less than the number of blocks of a vector"
         )
         return unsafe slideUpBlocks(a, byUnchecked: blocks)
@@ -937,7 +990,7 @@ extension SIMD where Lane == Double {
     @unsafe @export(implementation) @inline(always)
     public static func slideUpBlocks(_ a: SIMD, byUnchecked blocks: Int) -> SIMD {
         assert(
-            blocks >= 0 && blocks <= laneCount / 2 - 1,
+            blocks >= 0 && blocks < blockCount,
             "Block count is negative or not less than the number of blocks of a vector"
         )
         return SIMD(
@@ -948,7 +1001,7 @@ extension SIMD where Lane == Double {
     @export(implementation) @inline(always)
     public static func slideDownBlocks(_ a: SIMD, by blocks: Int) -> SIMD {
         precondition(
-            blocks >= 0 && blocks <= laneCount / 2 - 1,
+            blocks >= 0 && blocks < blockCount,
             "Block count is negative or not less than the number of blocks of a vector"
         )
         return unsafe slideDownBlocks(a, byUnchecked: blocks)
@@ -957,7 +1010,7 @@ extension SIMD where Lane == Double {
     @unsafe @export(implementation) @inline(always)
     public static func slideDownBlocks(_ a: SIMD, byUnchecked blocks: Int) -> SIMD {
         assert(
-            blocks >= 0 && blocks <= laneCount / 2 - 1,
+            blocks >= 0 && blocks < blockCount,
             "Block count is negative or not less than the number of blocks of a vector"
         )
         return SIMD(
@@ -968,7 +1021,7 @@ extension SIMD where Lane == Double {
     @export(implementation) @inline(always)
     public static func combinedSlideDownLanes(_ a: SIMD, _ b: SIMD, by lanes: Int) -> SIMD {
         precondition(
-            lanes >= 1 && lanes <= laneCount - 1,
+            lanes >= 1 && lanes < laneCount,
             "Lane count is not between 1 and one less than a vector has lanes"
         )
         return unsafe combinedSlideDownLanes(a, b, byUnchecked: lanes)
@@ -978,7 +1031,7 @@ extension SIMD where Lane == Double {
     public static func combinedSlideDownLanes(_ a: SIMD, _ b: SIMD, byUnchecked lanes: Int) -> SIMD
     {
         assert(
-            lanes >= 1 && lanes <= laneCount - 1,
+            lanes >= 1 && lanes < laneCount,
             "Lane count is not between 1 and one less than a vector has lanes"
         )
         return SIMD(
@@ -1323,16 +1376,13 @@ extension SIMD where Lane == Double {
 
     @export(implementation) @inline(always)
     public static func block(_ a: SIMD, at index: Int) -> BlockVector {
-        precondition(
-            index >= 0 && index <= laneCount / 2 - 1,
-            "Block is negative or not in the vector"
-        )
+        precondition(index >= 0 && index < blockCount, "Block is negative or not in the vector")
         return unsafe block(a, atUnchecked: index)
     }
 
     @unsafe @export(implementation) @inline(always)
     public static func block(_ a: SIMD, atUnchecked index: Int) -> BlockVector {
-        assert(index >= 0 && index <= laneCount / 2 - 1, "Block is negative or not in the vector")
+        assert(index >= 0 && index < blockCount, "Block is negative or not in the vector")
         return BlockVector(
             raw: cvectorization_ops_extracting_block_f64(a.raw, Int32(truncatingIfNeeded: index))
         )
@@ -1340,10 +1390,7 @@ extension SIMD where Lane == Double {
 
     @export(implementation) @inline(always)
     public static func replacingBlock(_ a: SIMD, at index: Int, with b: BlockVector) -> SIMD {
-        precondition(
-            index >= 0 && index <= laneCount / 2 - 1,
-            "Block is negative or not in the vector"
-        )
+        precondition(index >= 0 && index < blockCount, "Block is negative or not in the vector")
         return unsafe replacingBlock(a, atUnchecked: index, with: b)
     }
 
@@ -1353,7 +1400,7 @@ extension SIMD where Lane == Double {
         atUnchecked index: Int,
         with b: BlockVector
     ) -> SIMD {
-        assert(index >= 0 && index <= laneCount / 2 - 1, "Block is negative or not in the vector")
+        assert(index >= 0 && index < blockCount, "Block is negative or not in the vector")
         return SIMD(
             raw: cvectorization_ops_replacing_block_f64(
                 a.raw,
@@ -1868,5 +1915,4 @@ extension SIMD where Lane == Double {
             unsafe cvectorization_ops_scatter_f64(a.raw, $0.baseAddress, indices.raw)
         }
     }
-
 }

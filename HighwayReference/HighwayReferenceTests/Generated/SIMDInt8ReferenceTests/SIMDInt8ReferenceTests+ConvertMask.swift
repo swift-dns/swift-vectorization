@@ -133,7 +133,11 @@ extension SIMDInt8ReferenceTests {
     }
 
     @Test func storeMaskUncheckedSpan() {
-        let mismatches = Mismatches("storeMask unchecked span")
+        let mismatches = Mismatches(
+            "storeMask unchecked span",
+            first: "unchecked form",
+            second: "checked form"
+        )
         let maskInputs = Inputs.masks(H.Mask.self, seed: 0x18AF_9452_3259_DD05)
         let sentinel = Inputs.sentinel(UInt8.self, count: (H.laneCount + 7) / 8 + 4)
         for mask in maskInputs {
@@ -158,7 +162,11 @@ extension SIMDInt8ReferenceTests {
     }
 
     @Test func storeMaskUncheckedOutputSpan() {
-        let mismatches = Mismatches("storeMask unchecked output span")
+        let mismatches = Mismatches(
+            "storeMask unchecked output span",
+            first: "unchecked form",
+            second: "checked form"
+        )
         let maskInputs = Inputs.masks(H.Mask.self, seed: 0xE527_7EE7_290C_D998)
         for mask in maskInputs {
             let (_, portLanes) = withOutputSpan(capacity: (H.laneCount + 7) / 8) { output in
@@ -173,7 +181,11 @@ extension SIMDInt8ReferenceTests {
     }
 
     @Test func storeMaskUncheckedSpanMisaligned() {
-        let mismatches = Mismatches("storeMask unchecked span on misaligned memory")
+        let mismatches = Mismatches(
+            "storeMask unchecked span on misaligned memory",
+            first: "unchecked form",
+            second: "checked form"
+        )
         let maskInputs = Inputs.masks(H.Mask.self, seed: 0x184C_6BD9_324A_5468)
         let sentinel = Inputs.sentinel(UInt8.self, count: (H.laneCount + 7) / 8 + 4)
         for mask in maskInputs {
@@ -212,7 +224,11 @@ extension SIMDInt8ReferenceTests {
     }
 
     @Test func storeMaskUncheckedOutputSpanMisaligned() {
-        let mismatches = Mismatches("storeMask unchecked output span on misaligned memory")
+        let mismatches = Mismatches(
+            "storeMask unchecked output span on misaligned memory",
+            first: "unchecked form",
+            second: "checked form"
+        )
         let maskInputs = Inputs.masks(H.Mask.self, seed: 0x8410_B79A_306E_A505)
         for mask in maskInputs {
             let (_, portLanes) = withMisalignedOutputSpan(
@@ -302,9 +318,7 @@ extension SIMDInt8ReferenceTests {
         }
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func maskNarrowingFromFloat16NonCanonical() {
         let mismatches = Mismatches("maskNarrowingFromFloat16 with masks from arbitrary vectors")
         let aInputs = Inputs.nonCanonicalMasks(SIMD<Float16>.Mask.self, seed: 0x4752_371A_BBA9_36B7)
@@ -425,9 +439,7 @@ extension SIMDInt8ReferenceTests {
         }
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func halfMaskNarrowingFromFloat16NonCanonical() {
         let mismatches = Mismatches(
             "halfMaskNarrowingFromFloat16 with masks from arbitrary vectors"

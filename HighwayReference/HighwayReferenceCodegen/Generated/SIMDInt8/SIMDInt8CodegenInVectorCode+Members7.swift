@@ -166,9 +166,7 @@ public func highwayVectorResizingF16ToI8ConstantAInVectorCode(
         )
     )
 }
-#endif
 
-#if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
 @available(SwiftStdlib 5.3, *)
 @inline(never)
 public func portHalfVectorResizingF16ToI8InVectorCode(
@@ -214,9 +212,7 @@ public func highwayHalfVectorResizingF16ToI8ConstantAInVectorCode(
         )
     )
 }
-#endif
 
-#if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
 @available(SwiftStdlib 5.3, *)
 @inline(never)
 public func portQuarterVectorResizingF16ToI8InVectorCode(
@@ -262,9 +258,7 @@ public func highwayQuarterVectorResizingF16ToI8ConstantAInVectorCode(
         )
     )
 }
-#endif
 
-#if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
 @available(SwiftStdlib 5.3, *)
 @inline(never)
 public func portEighthVectorResizingF16ToI8InVectorCode(
@@ -310,9 +304,7 @@ public func highwayEighthVectorResizingF16ToI8ConstantAInVectorCode(
         )
     )
 }
-#endif
 
-#if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
 @available(SwiftStdlib 5.3, *)
 @inline(never)
 public func portVectorResizingHalfF16ToI8InVectorCode(
@@ -334,9 +326,7 @@ public func highwayVectorResizingHalfF16ToI8InVectorCode(
         raw: HighwayReference.Nothrow.vectorResizingHalfF16ToI8(a.raw)
     )
 }
-#endif
 
-#if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
 @available(SwiftStdlib 5.3, *)
 @inline(never)
 public func portHalfVectorResizingHalfF16ToI8InVectorCode(
@@ -358,9 +348,7 @@ public func highwayHalfVectorResizingHalfF16ToI8InVectorCode(
         raw: HighwayReference.Nothrow.halfVectorResizingHalfF16ToI8(a.raw)
     )
 }
-#endif
 
-#if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
 @available(SwiftStdlib 5.3, *)
 @inline(never)
 public func portQuarterVectorResizingHalfF16ToI8InVectorCode(
@@ -382,9 +370,7 @@ public func highwayQuarterVectorResizingHalfF16ToI8InVectorCode(
         raw: HighwayReference.Nothrow.quarterVectorResizingHalfF16ToI8(a.raw)
     )
 }
-#endif
 
-#if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
 @available(SwiftStdlib 5.3, *)
 @inline(never)
 public func portEighthVectorResizingHalfF16ToI8InVectorCode(
@@ -406,9 +392,7 @@ public func highwayEighthVectorResizingHalfF16ToI8InVectorCode(
         raw: HighwayReference.Nothrow.eighthVectorResizingHalfF16ToI8(a.raw)
     )
 }
-#endif
 
-#if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
 @available(SwiftStdlib 5.3, *)
 @inline(never)
 public func portVectorResizingQuarterF16ToI8InVectorCode(
@@ -430,9 +414,7 @@ public func highwayVectorResizingQuarterF16ToI8InVectorCode(
         raw: HighwayReference.Nothrow.vectorResizingQuarterF16ToI8(a.raw)
     )
 }
-#endif
 
-#if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
 @available(SwiftStdlib 5.3, *)
 @inline(never)
 public func portHalfVectorResizingQuarterF16ToI8InVectorCode(
@@ -454,9 +436,7 @@ public func highwayHalfVectorResizingQuarterF16ToI8InVectorCode(
         raw: HighwayReference.Nothrow.halfVectorResizingQuarterF16ToI8(a.raw)
     )
 }
-#endif
 
-#if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
 @available(SwiftStdlib 5.3, *)
 @inline(never)
 public func portQuarterVectorResizingQuarterF16ToI8InVectorCode(
@@ -478,9 +458,7 @@ public func highwayQuarterVectorResizingQuarterF16ToI8InVectorCode(
         raw: HighwayReference.Nothrow.quarterVectorResizingQuarterF16ToI8(a.raw)
     )
 }
-#endif
 
-#if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
 @available(SwiftStdlib 5.3, *)
 @inline(never)
 public func portEighthVectorResizingQuarterF16ToI8InVectorCode(

@@ -103,7 +103,11 @@ extension SIMDBFloat16ReferenceTests {
     }
 
     @Test func loadIndicesUncheckedSpan() {
-        let mismatches = Mismatches("loadIndices unchecked span")
+        let mismatches = Mismatches(
+            "loadIndices unchecked span",
+            first: "unchecked form",
+            second: "checked form"
+        )
         let fromInputs = Inputs.indexBuffers(
             Int16.self,
             lanes: H.laneCount,
@@ -128,7 +132,11 @@ extension SIMDBFloat16ReferenceTests {
     }
 
     @Test func loadIndicesUncheckedSpanMisaligned() {
-        let mismatches = Mismatches("loadIndices unchecked span on misaligned memory")
+        let mismatches = Mismatches(
+            "loadIndices unchecked span on misaligned memory",
+            first: "unchecked form",
+            second: "checked form"
+        )
         let fromInputs = Inputs.indexBuffers(
             Int16.self,
             lanes: H.laneCount,

@@ -91,7 +91,8 @@ struct Float16FusedTests {
         }
     }
 
-    @Test func roundsOnce() {
+    @Test("A fused multiply-add rounds once on the hard triples")
+    func roundsOnce() {
         verify(
             Self.hardTriples.map {
                 (Float16(bitPattern: $0), Float16(bitPattern: $1), Float16(bitPattern: $2))
@@ -99,7 +100,8 @@ struct Float16FusedTests {
         )
     }
 
-    @Test func roundsOnceAtHalfAUnitOfSinglePrecision() {
+    @Test("A fused multiply-add rounds once with an addend at half a unit of single precision")
+    func roundsOnceAtHalfAUnitOfSinglePrecision() {
         var triples: [(Float16, Float16, Float16)] = []
         for pattern in stride(from: 0, to: 0x10000, by: 7) {
             let a = Float16(bitPattern: UInt16(pattern))

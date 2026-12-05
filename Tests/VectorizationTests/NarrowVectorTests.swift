@@ -8,50 +8,39 @@ struct NarrowVectorTests {
     var lanes: Int { H.laneCount }
 
     func stored(_ vector: H) -> [UInt8] {
-        var output = ContiguousArray<UInt8>(repeating: 0xFF, count: lanes)
-        var destination = output.mutableSpan
-        H.store(vector, to: &destination)
-        return Array(output)
+        storedLanes(count: lanes, filledWith: 0xFF) { H.store(vector, to: &$0) }
     }
 
     func stored(_ vector: H.HalfVector) -> [UInt8] {
-        var output = ContiguousArray<UInt8>(repeating: 0xFF, count: lanes / 2)
-        var destination = output.mutableSpan
-        H.store(vector, to: &destination)
-        return Array(output)
+        storedLanes(count: lanes / 2, filledWith: 0xFF) { H.store(vector, to: &$0) }
+    }
+
+    func expectStoresOnlyItsLanes(
+        _ count: Int,
+        of source: ContiguousArray<UInt8>,
+        _ store: (inout MutableSpan<UInt8>) -> Void
+    ) {
+        let output = storedLanes(count: lanes, filledWith: 0xFF, store)
+        #expect(Array(output.prefix(count)) == Array(source.prefix(count)), "\(count) lanes")
+        #expect(output.dropFirst(count).allSatisfy { $0 == 0xFF }, "\(count) lanes")
     }
 
     @Test("A narrow vector loads and stores exactly its own lanes")
     func loadsAndStores() {
         let source = ContiguousArray((0..<lanes).map { UInt8($0) + 1 })
-        let half = H.loadHalf(from: source.span)
-        let quarter = H.loadQuarter(from: source.span)
-        let eighth = H.loadEighth(from: source.span)
-        let block = H.loadBlock(from: source.span)
 
-        var output = ContiguousArray<UInt8>(repeating: 0xFF, count: lanes)
-        var destination = output.mutableSpan
-        H.store(half, to: &destination)
-        #expect(Array(output.prefix(lanes / 2)) == Array(source.prefix(lanes / 2)))
-        #expect(output.dropFirst(lanes / 2).allSatisfy { $0 == 0xFF })
-
-        output = ContiguousArray(repeating: 0xFF, count: lanes)
-        destination = output.mutableSpan
-        H.store(quarter, to: &destination)
-        #expect(Array(output.prefix(lanes / 4)) == Array(source.prefix(lanes / 4)))
-        #expect(output.dropFirst(lanes / 4).allSatisfy { $0 == 0xFF })
-
-        output = ContiguousArray(repeating: 0xFF, count: lanes)
-        destination = output.mutableSpan
-        H.store(eighth, to: &destination)
-        #expect(Array(output.prefix(lanes / 8)) == Array(source.prefix(lanes / 8)))
-        #expect(output.dropFirst(lanes / 8).allSatisfy { $0 == 0xFF })
-
-        output = ContiguousArray(repeating: 0xFF, count: lanes)
-        destination = output.mutableSpan
-        H.store(block, to: &destination)
-        #expect(Array(output.prefix(16)) == Array(source.prefix(16)))
-        #expect(output.dropFirst(16).allSatisfy { $0 == 0xFF })
+        expectStoresOnlyItsLanes(lanes / 2, of: source) {
+            H.store(H.loadHalf(from: source.span), to: &$0)
+        }
+        expectStoresOnlyItsLanes(lanes / 4, of: source) {
+            H.store(H.loadQuarter(from: source.span), to: &$0)
+        }
+        expectStoresOnlyItsLanes(lanes / 8, of: source) {
+            H.store(H.loadEighth(from: source.span), to: &$0)
+        }
+        expectStoresOnlyItsLanes(16, of: source) {
+            H.store(H.loadBlock(from: source.span), to: &$0)
+        }
     }
 
     @Test("A half vector converts to and from its SIMD type")

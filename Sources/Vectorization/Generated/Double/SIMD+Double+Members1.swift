@@ -180,7 +180,6 @@ extension SIMD where Lane == Double {
     public static func sumsOf4(_ a: SIMD<Float16>) -> SIMD {
         SIMD(raw: cvectorization_ops_sums_of4_f16_to_f64(a.raw))
     }
-
     #endif
 
     @export(implementation) @inline(always)
@@ -573,7 +572,7 @@ extension SIMD where Lane == Double {
 
     @export(implementation) @inline(always)
     public static func storeMask(_ mask: Mask, to: UnsafeMutablePointer<UInt8>) -> Int {
-        Int(unsafe cvectorization_ops_store_mask_f64(mask.raw, to))
+        unsafe cvectorization_ops_store_mask_f64(mask.raw, to)
     }
 
     @available(SwiftStdlib 5.1, *)
@@ -588,9 +587,7 @@ extension SIMD where Lane == Double {
     public static func storeMask(_ mask: Mask, toUnchecked span: inout MutableSpan<UInt8>) -> Int {
         assert(span.count >= (laneCount + 7) / 8, "Span has fewer bytes than a mask has bits")
         return span.withUnsafeMutableBufferPointer {
-            Int(
-                unsafe cvectorization_ops_store_mask_f64(mask.raw, $0.baseAddress.unsafelyUnwrapped)
-            )
+            unsafe cvectorization_ops_store_mask_f64(mask.raw, $0.baseAddress.unsafelyUnwrapped)
         }
     }
 
@@ -612,11 +609,9 @@ extension SIMD where Lane == Double {
             "OutputSpan has less free capacity than a mask has bytes"
         )
         unsafe output.withUnsafeMutableBufferPointer { buffer, initializedCount in
-            _ = Int(
-                unsafe cvectorization_ops_store_mask_f64(
-                    mask.raw,
-                    buffer.baseAddress.unsafelyUnwrapped + initializedCount
-                )
+            unsafe cvectorization_ops_store_mask_f64(
+                mask.raw,
+                buffer.baseAddress.unsafelyUnwrapped + initializedCount
             )
             initializedCount &+= (laneCount + 7) / 8
         }
@@ -653,7 +648,6 @@ extension SIMD where Lane == Double {
     public static func mask(widening mask: SIMD<Float16>.QuarterMask) -> Mask {
         Mask(raw: cvectorization_ops_mask_widening_quarter_vector_f16_to_f64(mask.raw))
     }
-
     #endif
 
     @export(implementation) @inline(always)
@@ -754,27 +748,27 @@ extension SIMD where Lane == Double {
 
     @export(implementation) @inline(always)
     public static func trueCount(_ mask: Mask) -> Int {
-        Int(cvectorization_ops_true_count_f64(mask.raw))
+        cvectorization_ops_true_count_f64(mask.raw)
     }
 
     @export(implementation) @inline(always)
     public static func firstTrueIndex(_ mask: Mask) -> Int {
-        Int(cvectorization_ops_first_true_index_f64(mask.raw))
+        cvectorization_ops_first_true_index_f64(mask.raw)
     }
 
     @export(implementation) @inline(always)
     public static func lastTrueIndex(_ mask: Mask) -> Int {
-        Int(cvectorization_ops_last_true_index_f64(mask.raw))
+        cvectorization_ops_last_true_index_f64(mask.raw)
     }
 
     @export(implementation) @inline(always)
     public static func knownFirstTrueIndex(_ mask: Mask) -> Int {
-        Int(cvectorization_ops_known_first_true_index_f64(mask.raw))
+        cvectorization_ops_known_first_true_index_f64(mask.raw)
     }
 
     @export(implementation) @inline(always)
     public static func knownLastTrueIndex(_ mask: Mask) -> Int {
-        Int(cvectorization_ops_known_last_true_index_f64(mask.raw))
+        cvectorization_ops_known_last_true_index_f64(mask.raw)
     }
 
     @export(implementation) @inline(always)
@@ -1409,7 +1403,10 @@ extension SIMD where Lane == Double {
     @available(SwiftStdlib 5.1, *)
     @export(implementation) @inline(always)
     public static func append(_ a: SIMD, addingCount: Int, to output: inout OutputSpan<Lane>) {
-        precondition(addingCount >= 0 && addingCount <= laneCount, "Count out of bounds")
+        precondition(
+            addingCount >= 0 && addingCount <= laneCount,
+            "Count is negative or more than a vector has lanes"
+        )
         precondition(
             addingCount <= output.freeCapacity,
             "OutputSpan has less free capacity than the count"
@@ -1424,7 +1421,10 @@ extension SIMD where Lane == Double {
         addingCount: Int,
         toUnchecked output: inout OutputSpan<Lane>
     ) {
-        assert(addingCount >= 0 && addingCount <= laneCount, "Count out of bounds")
+        assert(
+            addingCount >= 0 && addingCount <= laneCount,
+            "Count is negative or more than a vector has lanes"
+        )
         assert(
             addingCount <= output.freeCapacity,
             "OutputSpan has less free capacity than the count"
@@ -1554,58 +1554,4 @@ extension SIMD where Lane == Double {
             initializedCount &+= laneCount / 2
         }
     }
-
-    @export(implementation) @inline(always)
-    public static func store(_ a: BlockVector, to: UnsafeMutablePointer<Lane>) {
-        unsafe cvectorization_ops_store_block_f64(a.raw, to)
-    }
-
-    @available(SwiftStdlib 5.1, *)
-    @export(implementation) @inline(always)
-    public static func store(_ a: BlockVector, to span: inout MutableSpan<Lane>) {
-        precondition(
-            span.count >= 16 / MemoryLayout<Lane>.stride,
-            "Span has fewer elements than a block has lanes"
-        )
-        unsafe store(a, toUnchecked: &span)
-    }
-
-    @available(SwiftStdlib 5.1, *)
-    @unsafe @export(implementation) @inline(always)
-    public static func store(_ a: BlockVector, toUnchecked span: inout MutableSpan<Lane>) {
-        assert(
-            span.count >= 16 / MemoryLayout<Lane>.stride,
-            "Span has fewer elements than a block has lanes"
-        )
-        span.withUnsafeMutableBufferPointer {
-            unsafe cvectorization_ops_store_block_f64(a.raw, $0.baseAddress.unsafelyUnwrapped)
-        }
-    }
-
-    @available(SwiftStdlib 5.1, *)
-    @export(implementation) @inline(always)
-    public static func append(_ a: BlockVector, to output: inout OutputSpan<Lane>) {
-        precondition(
-            output.freeCapacity >= 16 / MemoryLayout<Lane>.stride,
-            "OutputSpan has less free capacity than a block has lanes"
-        )
-        unsafe append(a, toUnchecked: &output)
-    }
-
-    @available(SwiftStdlib 5.1, *)
-    @unsafe @export(implementation) @inline(always)
-    public static func append(_ a: BlockVector, toUnchecked output: inout OutputSpan<Lane>) {
-        assert(
-            output.freeCapacity >= 16 / MemoryLayout<Lane>.stride,
-            "OutputSpan has less free capacity than a block has lanes"
-        )
-        unsafe output.withUnsafeMutableBufferPointer { buffer, initializedCount in
-            unsafe cvectorization_ops_store_block_f64(
-                a.raw,
-                buffer.baseAddress.unsafelyUnwrapped + initializedCount
-            )
-            initializedCount &+= 16 / MemoryLayout<Lane>.stride
-        }
-    }
-
 }

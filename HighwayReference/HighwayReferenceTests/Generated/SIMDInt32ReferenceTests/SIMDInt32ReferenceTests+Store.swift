@@ -59,7 +59,11 @@ extension SIMDInt32ReferenceTests {
     }
 
     @Test func storeUncheckedSpan() {
-        let mismatches = Mismatches("store unchecked span")
+        let mismatches = Mismatches(
+            "store unchecked span",
+            first: "unchecked form",
+            second: "checked form"
+        )
         let aInputs = Inputs.vectors(H.self, seed: 0x61A6_A52F_F8AD_A3A2)
         let sentinel = Inputs.sentinel(Lane.self, count: H.laneCount + 4)
         for a in aInputs {
@@ -83,7 +87,11 @@ extension SIMDInt32ReferenceTests {
     }
 
     @Test func storeUncheckedOutputSpan() {
-        let mismatches = Mismatches("store unchecked output span")
+        let mismatches = Mismatches(
+            "store unchecked output span",
+            first: "unchecked form",
+            second: "checked form"
+        )
         let aInputs = Inputs.vectors(H.self, seed: 0xE586_4DBA_86E8_6587)
         for a in aInputs {
             let (_, portLanes) = withOutputSpan(capacity: H.laneCount) { output in
@@ -98,7 +106,11 @@ extension SIMDInt32ReferenceTests {
     }
 
     @Test func storeUncheckedSpanMisaligned() {
-        let mismatches = Mismatches("store unchecked span on misaligned memory")
+        let mismatches = Mismatches(
+            "store unchecked span on misaligned memory",
+            first: "unchecked form",
+            second: "checked form"
+        )
         let aInputs = Inputs.vectors(H.self, seed: 0xCC61_3BD9_6FB3_29BB)
         let sentinel = Inputs.sentinel(Lane.self, count: H.laneCount + 4)
         for a in aInputs {
@@ -136,7 +148,11 @@ extension SIMDInt32ReferenceTests {
     }
 
     @Test func storeUncheckedOutputSpanMisaligned() {
-        let mismatches = Mismatches("store unchecked output span on misaligned memory")
+        let mismatches = Mismatches(
+            "store unchecked output span on misaligned memory",
+            first: "unchecked form",
+            second: "checked form"
+        )
         let aInputs = Inputs.vectors(H.self, seed: 0xDD25_DC66_AA08_94CE)
         for a in aInputs {
             let (_, portLanes) = withMisalignedOutputSpan(
@@ -189,7 +205,11 @@ extension SIMDInt32ReferenceTests {
     }
 
     @Test func storeAlignedUncheckedSpan() {
-        let mismatches = Mismatches("storeAligned unchecked span")
+        let mismatches = Mismatches(
+            "storeAligned unchecked span",
+            first: "unchecked form",
+            second: "checked form"
+        )
         let aInputs = Inputs.vectors(H.self, seed: 0x61E4_5030_38FF_B3F0)
         let sentinel = Inputs.sentinel(Lane.self, count: H.laneCount + 4)
         for a in aInputs {
@@ -223,7 +243,11 @@ extension SIMDInt32ReferenceTests {
     }
 
     @Test func storeAlignedUncheckedOutputSpan() {
-        let mismatches = Mismatches("storeAligned unchecked output span")
+        let mismatches = Mismatches(
+            "storeAligned unchecked output span",
+            first: "unchecked form",
+            second: "checked form"
+        )
         let aInputs = Inputs.vectors(H.self, seed: 0x1560_A1EE_6147_FD69)
         for a in aInputs {
             let (_, portLanes) = withOutputSpan(
@@ -299,7 +323,11 @@ extension SIMDInt32ReferenceTests {
     }
 
     @Test func storeFirstUncheckedOutputSpan() {
-        let mismatches = Mismatches("storeFirst unchecked output span")
+        let mismatches = Mismatches(
+            "storeFirst unchecked output span",
+            first: "unchecked form",
+            second: "checked form"
+        )
         let aInputs = Inputs.vectors(H.self, seed: 0x4EE5_EB3B_04FD_EE5B)
         let countInputs = Inputs.counts(through: H.laneCount)
         for (a, count) in everyPair(aInputs, countInputs) {
@@ -315,7 +343,11 @@ extension SIMDInt32ReferenceTests {
     }
 
     @Test func storeFirstUncheckedOutputSpanMisaligned() {
-        let mismatches = Mismatches("storeFirst unchecked output span on misaligned memory")
+        let mismatches = Mismatches(
+            "storeFirst unchecked output span on misaligned memory",
+            first: "unchecked form",
+            second: "checked form"
+        )
         let aInputs = Inputs.vectors(H.self, seed: 0xFB04_AC65_92FF_E3A2)
         let countInputs = Inputs.counts(through: H.laneCount)
         for (a, count) in everyPair(aInputs, countInputs) {
@@ -456,7 +488,11 @@ extension SIMDInt32ReferenceTests {
     }
 
     @Test func storeWhereUncheckedSpan() {
-        let mismatches = Mismatches("storeWhere unchecked span")
+        let mismatches = Mismatches(
+            "storeWhere unchecked span",
+            first: "unchecked form",
+            second: "checked form"
+        )
         let aInputs = Inputs.vectors(H.self, seed: 0x0C3D_CD96_D01B_63F9)
         let maskInputs = Inputs.masks(H.Mask.self, seed: 0x0C3D_CC96_D01B_6246)
         let sentinel = Inputs.sentinel(Lane.self, count: H.laneCount + 4)
@@ -485,7 +521,11 @@ extension SIMDInt32ReferenceTests {
     }
 
     @Test func storeWhereUncheckedSpanMisaligned() {
-        let mismatches = Mismatches("storeWhere unchecked span on misaligned memory")
+        let mismatches = Mismatches(
+            "storeWhere unchecked span on misaligned memory",
+            first: "unchecked form",
+            second: "checked form"
+        )
         let aInputs = Inputs.vectors(H.self, seed: 0xCDAE_1E8E_0FE2_F8BC)
         let maskInputs = Inputs.masks(H.Mask.self, seed: 0xCDAE_1F8E_0FE2_FA6F)
         let sentinel = Inputs.sentinel(Lane.self, count: H.laneCount + 4)
@@ -731,7 +771,11 @@ extension SIMDInt32ReferenceTests {
     }
 
     @Test func storeHalfUncheckedSpan() {
-        let mismatches = Mismatches("storeHalf unchecked span")
+        let mismatches = Mismatches(
+            "storeHalf unchecked span",
+            first: "unchecked form",
+            second: "checked form"
+        )
         let aInputs = Inputs.vectors(H.HalfVector.self, seed: 0xA37F_9FA6_7E54_77D5).map(
             poisoningUpperBytes
         )
@@ -757,7 +801,11 @@ extension SIMDInt32ReferenceTests {
     }
 
     @Test func storeHalfUncheckedOutputSpan() {
-        let mismatches = Mismatches("storeHalf unchecked output span")
+        let mismatches = Mismatches(
+            "storeHalf unchecked output span",
+            first: "unchecked form",
+            second: "checked form"
+        )
         let aInputs = Inputs.vectors(H.HalfVector.self, seed: 0x30A6_CC0B_958E_AA48).map(
             poisoningUpperBytes
         )
@@ -774,7 +822,11 @@ extension SIMDInt32ReferenceTests {
     }
 
     @Test func storeHalfUncheckedSpanMisaligned() {
-        let mismatches = Mismatches("storeHalf unchecked span on misaligned memory")
+        let mismatches = Mismatches(
+            "storeHalf unchecked span on misaligned memory",
+            first: "unchecked form",
+            second: "checked form"
+        )
         let aInputs = Inputs.vectors(H.HalfVector.self, seed: 0xF70E_EE3E_B3CE_1718).map(
             poisoningUpperBytes
         )
@@ -814,7 +866,11 @@ extension SIMDInt32ReferenceTests {
     }
 
     @Test func storeHalfUncheckedOutputSpanMisaligned() {
-        let mismatches = Mismatches("storeHalf unchecked output span on misaligned memory")
+        let mismatches = Mismatches(
+            "storeHalf unchecked output span on misaligned memory",
+            first: "unchecked form",
+            second: "checked form"
+        )
         let aInputs = Inputs.vectors(H.HalfVector.self, seed: 0xE0C0_6147_5AC7_2B55).map(
             poisoningUpperBytes
         )
@@ -895,7 +951,11 @@ extension SIMDInt32ReferenceTests {
     }
 
     @Test func storeBlockUncheckedSpan() {
-        let mismatches = Mismatches("storeBlock unchecked span")
+        let mismatches = Mismatches(
+            "storeBlock unchecked span",
+            first: "unchecked form",
+            second: "checked form"
+        )
         let aInputs = Inputs.vectors(H.BlockVector.self, seed: 0x7340_2962_62C4_A093).map(
             poisoningUpperBytes
         )
@@ -921,7 +981,11 @@ extension SIMDInt32ReferenceTests {
     }
 
     @Test func storeBlockUncheckedOutputSpan() {
-        let mismatches = Mismatches("storeBlock unchecked output span")
+        let mismatches = Mismatches(
+            "storeBlock unchecked output span",
+            first: "unchecked form",
+            second: "checked form"
+        )
         let aInputs = Inputs.vectors(H.BlockVector.self, seed: 0x6489_10AE_1592_F03A).map(
             poisoningUpperBytes
         )
@@ -939,7 +1003,11 @@ extension SIMDInt32ReferenceTests {
     }
 
     @Test func storeBlockUncheckedSpanMisaligned() {
-        let mismatches = Mismatches("storeBlock unchecked span on misaligned memory")
+        let mismatches = Mismatches(
+            "storeBlock unchecked span on misaligned memory",
+            first: "unchecked form",
+            second: "checked form"
+        )
         let aInputs = Inputs.vectors(H.BlockVector.self, seed: 0x905C_5B49_57F5_29AA).map(
             poisoningUpperBytes
         )
@@ -979,7 +1047,11 @@ extension SIMDInt32ReferenceTests {
     }
 
     @Test func storeBlockUncheckedOutputSpanMisaligned() {
-        let mismatches = Mismatches("storeBlock unchecked output span on misaligned memory")
+        let mismatches = Mismatches(
+            "storeBlock unchecked output span on misaligned memory",
+            first: "unchecked form",
+            second: "checked form"
+        )
         let aInputs = Inputs.vectors(H.BlockVector.self, seed: 0x3F80_43B6_341E_C2A3).map(
             poisoningUpperBytes
         )

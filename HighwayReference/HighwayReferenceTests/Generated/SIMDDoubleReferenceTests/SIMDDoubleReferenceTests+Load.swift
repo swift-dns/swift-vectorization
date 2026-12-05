@@ -49,7 +49,11 @@ extension SIMDDoubleReferenceTests {
     }
 
     @Test func loadUncheckedSpan() {
-        let mismatches = Mismatches("load unchecked span")
+        let mismatches = Mismatches(
+            "load unchecked span",
+            first: "unchecked form",
+            second: "checked form"
+        )
         let fromInputs = Inputs.buffers(Lane.self, count: H.laneCount, seed: 0x3D94_414A_AB8B_BCA3)
         for from in fromInputs {
             let (portResult, referenceResult) = from.withUnsafeBufferPointer { source in
@@ -70,7 +74,11 @@ extension SIMDDoubleReferenceTests {
     }
 
     @Test func loadUncheckedSpanMisaligned() {
-        let mismatches = Mismatches("load unchecked span on misaligned memory")
+        let mismatches = Mismatches(
+            "load unchecked span on misaligned memory",
+            first: "unchecked form",
+            second: "checked form"
+        )
         let fromInputs = Inputs.buffers(Lane.self, count: H.laneCount, seed: 0x60D2_36FA_2FC2_5A1A)
         for from in fromInputs {
             let (portResult, referenceResult) = unsafe withMisalignedLanes(
@@ -131,7 +139,11 @@ extension SIMDDoubleReferenceTests {
     }
 
     @Test func loadAlignedUncheckedSpan() {
-        let mismatches = Mismatches("loadAligned unchecked span")
+        let mismatches = Mismatches(
+            "loadAligned unchecked span",
+            first: "unchecked form",
+            second: "checked form"
+        )
         let fromInputs = Inputs.buffers(Lane.self, count: H.laneCount, seed: 0xCA3D_1E15_B86A_3347)
         for from in fromInputs {
             let (portResult, referenceResult) = unsafe withAlignedLanes(
@@ -283,7 +295,11 @@ extension SIMDDoubleReferenceTests {
     }
 
     @Test func loadRepeatingBlockUncheckedSpan() {
-        let mismatches = Mismatches("loadRepeatingBlock unchecked span")
+        let mismatches = Mismatches(
+            "loadRepeatingBlock unchecked span",
+            first: "unchecked form",
+            second: "checked form"
+        )
         let fromInputs = Inputs.buffers(
             Lane.self,
             count: 16 / MemoryLayout<Lane>.size,
@@ -308,7 +324,11 @@ extension SIMDDoubleReferenceTests {
     }
 
     @Test func loadRepeatingBlockUncheckedSpanMisaligned() {
-        let mismatches = Mismatches("loadRepeatingBlock unchecked span on misaligned memory")
+        let mismatches = Mismatches(
+            "loadRepeatingBlock unchecked span on misaligned memory",
+            first: "unchecked form",
+            second: "checked form"
+        )
         let fromInputs = Inputs.buffers(
             Lane.self,
             count: 16 / MemoryLayout<Lane>.size,
@@ -459,7 +479,11 @@ extension SIMDDoubleReferenceTests {
     }
 
     @Test func loadWhereUncheckedSpan() {
-        let mismatches = Mismatches("loadWhere unchecked span")
+        let mismatches = Mismatches(
+            "loadWhere unchecked span",
+            first: "unchecked form",
+            second: "checked form"
+        )
         let maskInputs = Inputs.masks(H.Mask.self, seed: 0xF2F3_E2B4_944E_7AAE)
         let fromInputs = Inputs.buffers(Lane.self, count: H.laneCount, seed: 0xF2F3_E3B4_944E_7C61)
         for (mask, from) in everyPair(maskInputs, fromInputs) {
@@ -485,7 +509,11 @@ extension SIMDDoubleReferenceTests {
     }
 
     @Test func loadWhereUncheckedSpanMisaligned() {
-        let mismatches = Mismatches("loadWhere unchecked span on misaligned memory")
+        let mismatches = Mismatches(
+            "loadWhere unchecked span on misaligned memory",
+            first: "unchecked form",
+            second: "checked form"
+        )
         let maskInputs = Inputs.masks(H.Mask.self, seed: 0x144B_266E_49A4_D447)
         let fromInputs = Inputs.buffers(Lane.self, count: H.laneCount, seed: 0x144B_256E_49A4_D294)
         for (mask, from) in everyPair(maskInputs, fromInputs) {
@@ -679,7 +707,11 @@ extension SIMDDoubleReferenceTests {
     }
 
     @Test func loadWhereOtherwiseUncheckedSpan() {
-        let mismatches = Mismatches("loadWhereOtherwise unchecked span")
+        let mismatches = Mismatches(
+            "loadWhereOtherwise unchecked span",
+            first: "unchecked form",
+            second: "checked form"
+        )
         let otherwiseInputs = Inputs.vectors(H.self, seed: 0xE1B2_3E37_3302_016A)
         let maskInputs = Inputs.masks(H.Mask.self, seed: 0xE1B2_3F37_3302_031D)
         let fromInputs = Inputs.buffers(Lane.self, count: H.laneCount, seed: 0xE1B2_3C37_3301_FE04)
@@ -711,7 +743,11 @@ extension SIMDDoubleReferenceTests {
     }
 
     @Test func loadWhereOtherwiseUncheckedSpanMisaligned() {
-        let mismatches = Mismatches("loadWhereOtherwise unchecked span on misaligned memory")
+        let mismatches = Mismatches(
+            "loadWhereOtherwise unchecked span on misaligned memory",
+            first: "unchecked form",
+            second: "checked form"
+        )
         let otherwiseInputs = Inputs.vectors(H.self, seed: 0xEABC_89B9_04F7_D6F3)
         let maskInputs = Inputs.masks(H.Mask.self, seed: 0xEABC_88B9_04F7_D540)
         let fromInputs = Inputs.buffers(Lane.self, count: H.laneCount, seed: 0xEABC_8BB9_04F7_DA59)
@@ -921,7 +957,11 @@ extension SIMDDoubleReferenceTests {
     }
 
     @Test func loadingUpperHalfUncheckedSpan() {
-        let mismatches = Mismatches("loadingUpperHalf unchecked span")
+        let mismatches = Mismatches(
+            "loadingUpperHalf unchecked span",
+            first: "unchecked form",
+            second: "checked form"
+        )
         let fromInputs = Inputs.buffers(
             Lane.self,
             count: H.laneCount / 2,
@@ -951,7 +991,11 @@ extension SIMDDoubleReferenceTests {
     }
 
     @Test func loadingUpperHalfUncheckedSpanMisaligned() {
-        let mismatches = Mismatches("loadingUpperHalf unchecked span on misaligned memory")
+        let mismatches = Mismatches(
+            "loadingUpperHalf unchecked span on misaligned memory",
+            first: "unchecked form",
+            second: "checked form"
+        )
         let fromInputs = Inputs.buffers(
             Lane.self,
             count: H.laneCount / 2,
@@ -1075,7 +1119,11 @@ extension SIMDDoubleReferenceTests {
     }
 
     @Test func loadHalfUncheckedSpan() {
-        let mismatches = Mismatches("loadHalf unchecked span")
+        let mismatches = Mismatches(
+            "loadHalf unchecked span",
+            first: "unchecked form",
+            second: "checked form"
+        )
         let fromInputs = Inputs.buffers(
             Lane.self,
             count: H.laneCount / 2,
@@ -1100,7 +1148,11 @@ extension SIMDDoubleReferenceTests {
     }
 
     @Test func loadHalfUncheckedSpanMisaligned() {
-        let mismatches = Mismatches("loadHalf unchecked span on misaligned memory")
+        let mismatches = Mismatches(
+            "loadHalf unchecked span on misaligned memory",
+            first: "unchecked form",
+            second: "checked form"
+        )
         let fromInputs = Inputs.buffers(
             Lane.self,
             count: H.laneCount / 2,
@@ -1198,7 +1250,11 @@ extension SIMDDoubleReferenceTests {
     }
 
     @Test func loadBlockUncheckedSpan() {
-        let mismatches = Mismatches("loadBlock unchecked span")
+        let mismatches = Mismatches(
+            "loadBlock unchecked span",
+            first: "unchecked form",
+            second: "checked form"
+        )
         let fromInputs = Inputs.buffers(
             Lane.self,
             count: 16 / MemoryLayout<Lane>.size,
@@ -1223,7 +1279,11 @@ extension SIMDDoubleReferenceTests {
     }
 
     @Test func loadBlockUncheckedSpanMisaligned() {
-        let mismatches = Mismatches("loadBlock unchecked span on misaligned memory")
+        let mismatches = Mismatches(
+            "loadBlock unchecked span on misaligned memory",
+            first: "unchecked form",
+            second: "checked form"
+        )
         let fromInputs = Inputs.buffers(
             Lane.self,
             count: 16 / MemoryLayout<Lane>.size,

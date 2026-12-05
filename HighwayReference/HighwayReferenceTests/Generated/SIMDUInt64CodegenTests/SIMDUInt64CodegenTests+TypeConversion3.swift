@@ -34,9 +34,7 @@ extension SIMDUInt64CodegenTests {
         }
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorZeroExtendingResizingFromFloat16ConstantA() {
         let mismatches = Mismatches("portVectorZeroExtendingResizingF16ToU64ConstantA")
         mismatches.check(
@@ -46,9 +44,7 @@ extension SIMDUInt64CodegenTests {
         )
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func halfVectorZeroExtendingResizingFromFloat16() {
         let mismatches = Mismatches("portHalfVectorZeroExtendingResizingF16ToU64")
         let aInputs = Inputs.conversions(SIMD<Float16>.self, seed: 0xFA03_2E0B_F69D_9AB8)
@@ -61,9 +57,7 @@ extension SIMDUInt64CodegenTests {
         }
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func halfVectorZeroExtendingResizingFromFloat16ConstantA() {
         let mismatches = Mismatches("portHalfVectorZeroExtendingResizingF16ToU64ConstantA")
         mismatches.check(
@@ -73,9 +67,7 @@ extension SIMDUInt64CodegenTests {
         )
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorZeroExtendingResizingFromHalfFloat16() {
         let mismatches = Mismatches("portVectorZeroExtendingResizingHalfF16ToU64")
         let aInputs = Inputs.conversions(SIMD<Float16>.HalfVector.self, seed: 0x0DDF_EFC1_6979_562E)
@@ -89,9 +81,7 @@ extension SIMDUInt64CodegenTests {
         }
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func halfVectorZeroExtendingResizingFromHalfFloat16() {
         let mismatches = Mismatches("portHalfVectorZeroExtendingResizingHalfF16ToU64")
         let aInputs = Inputs.conversions(SIMD<Float16>.HalfVector.self, seed: 0x651F_CA52_7212_53C7)
@@ -105,9 +95,7 @@ extension SIMDUInt64CodegenTests {
         }
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorZeroExtendingResizingFromQuarterFloat16() {
         let mismatches = Mismatches("portVectorZeroExtendingResizingQuarterF16ToU64")
         let aInputs = Inputs.conversions(
@@ -123,9 +111,7 @@ extension SIMDUInt64CodegenTests {
         }
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func halfVectorZeroExtendingResizingFromQuarterFloat16() {
         let mismatches = Mismatches("portHalfVectorZeroExtendingResizingQuarterF16ToU64")
         let aInputs = Inputs.conversions(

@@ -847,9 +847,7 @@ public func highwayVectorResizingF16ToU8ConstantA() -> SIMD<UInt8> {
         )
     )
 }
-#endif
 
-#if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
 @available(SwiftStdlib 5.3, *)
 @inline(never)
 public func portHalfVectorResizingF16ToU8(resizing a: SIMD<Float16>) -> SIMD<UInt8>.HalfVector {
@@ -879,9 +877,7 @@ public func highwayHalfVectorResizingF16ToU8ConstantA() -> SIMD<UInt8>.HalfVecto
         )
     )
 }
-#endif
 
-#if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
 @available(SwiftStdlib 5.3, *)
 @inline(never)
 public func portQuarterVectorResizingF16ToU8(resizing a: SIMD<Float16>) -> SIMD<UInt8>.QuarterVector
@@ -914,9 +910,7 @@ public func highwayQuarterVectorResizingF16ToU8ConstantA() -> SIMD<UInt8>.Quarte
         )
     )
 }
-#endif
 
-#if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
 @available(SwiftStdlib 5.3, *)
 @inline(never)
 public func portEighthVectorResizingF16ToU8(resizing a: SIMD<Float16>) -> SIMD<UInt8>.EighthVector {
@@ -948,9 +942,7 @@ public func highwayEighthVectorResizingF16ToU8ConstantA() -> SIMD<UInt8>.EighthV
         )
     )
 }
-#endif
 
-#if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
 @available(SwiftStdlib 5.3, *)
 @inline(never)
 public func portVectorResizingHalfF16ToU8(resizing a: SIMD<Float16>.HalfVector) -> SIMD<UInt8> {
@@ -962,9 +954,7 @@ public func portVectorResizingHalfF16ToU8(resizing a: SIMD<Float16>.HalfVector) 
 public func highwayVectorResizingHalfF16ToU8(resizing a: SIMD<Float16>.HalfVector) -> SIMD<UInt8> {
     SIMD<UInt8>(raw: HighwayReference.Nothrow.vectorResizingHalfF16ToU8(a.raw))
 }
-#endif
 
-#if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
 @available(SwiftStdlib 5.3, *)
 @inline(never)
 public func portHalfVectorResizingHalfF16ToU8(
@@ -980,9 +970,7 @@ public func highwayHalfVectorResizingHalfF16ToU8(
 ) -> SIMD<UInt8>.HalfVector {
     SIMD<UInt8>.HalfVector(raw: HighwayReference.Nothrow.halfVectorResizingHalfF16ToU8(a.raw))
 }
-#endif
 
-#if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
 @available(SwiftStdlib 5.3, *)
 @inline(never)
 public func portQuarterVectorResizingHalfF16ToU8(
@@ -998,9 +986,7 @@ public func highwayQuarterVectorResizingHalfF16ToU8(
 ) -> SIMD<UInt8>.QuarterVector {
     SIMD<UInt8>.QuarterVector(raw: HighwayReference.Nothrow.quarterVectorResizingHalfF16ToU8(a.raw))
 }
-#endif
 
-#if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
 @available(SwiftStdlib 5.3, *)
 @inline(never)
 public func portEighthVectorResizingHalfF16ToU8(
@@ -1016,9 +1002,7 @@ public func highwayEighthVectorResizingHalfF16ToU8(
 ) -> SIMD<UInt8>.EighthVector {
     SIMD<UInt8>.EighthVector(raw: HighwayReference.Nothrow.eighthVectorResizingHalfF16ToU8(a.raw))
 }
-#endif
 
-#if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
 @available(SwiftStdlib 5.3, *)
 @inline(never)
 public func portVectorResizingQuarterF16ToU8(resizing a: SIMD<Float16>.QuarterVector) -> SIMD<UInt8>
@@ -1033,9 +1017,7 @@ public func highwayVectorResizingQuarterF16ToU8(
 ) -> SIMD<UInt8> {
     SIMD<UInt8>(raw: HighwayReference.Nothrow.vectorResizingQuarterF16ToU8(a.raw))
 }
-#endif
 
-#if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
 @available(SwiftStdlib 5.3, *)
 @inline(never)
 public func portHalfVectorResizingQuarterF16ToU8(
@@ -1051,9 +1033,7 @@ public func highwayHalfVectorResizingQuarterF16ToU8(
 ) -> SIMD<UInt8>.HalfVector {
     SIMD<UInt8>.HalfVector(raw: HighwayReference.Nothrow.halfVectorResizingQuarterF16ToU8(a.raw))
 }
-#endif
 
-#if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
 @available(SwiftStdlib 5.3, *)
 @inline(never)
 public func portQuarterVectorResizingQuarterF16ToU8(
@@ -1071,9 +1051,7 @@ public func highwayQuarterVectorResizingQuarterF16ToU8(
         raw: HighwayReference.Nothrow.quarterVectorResizingQuarterF16ToU8(a.raw)
     )
 }
-#endif
 
-#if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
 @available(SwiftStdlib 5.3, *)
 @inline(never)
 public func portEighthVectorResizingQuarterF16ToU8(

@@ -27,9 +27,9 @@ struct CarrylessMultiplyTests {
         ]
     }
 
-    static let targetsWithEmulatedCarrylessMultiply = [
-        "SSE2", "SSSE3", "NEON_WITHOUT_AES", "SVE2_128", "SVE_256", "SVE", "SVE2", "EMU128",
-        "WASM", "PPC8", "PPC9", "PPC10", "Z14", "Z15", "LSX",
+    static let targetsWithEmulatedCarrylessMultiply: SIMDTargetSet = [
+        .sse2, .ssse3, .neonWithoutAES, .sve2Fixed128, .sveFixed256, .sve, .sve2, .emu128, .wasm,
+        .ppc8, .ppc9, .ppc10, .z14, .z15, .lsx,
     ]
 
     static let ordinary: [Operands] = [
@@ -111,7 +111,7 @@ struct CarrylessMultiplyTests {
                 ) {
                     verify(operation, [operands]) { !$0.isMultiple(of: 2) }
                 } when: {
-                    Self.targetsWithEmulatedCarrylessMultiply.contains(SIMDTarget.targetName)
+                    Self.targetsWithEmulatedCarrylessMultiply.contains(SIMDTarget.target)
                 }
             }
         }

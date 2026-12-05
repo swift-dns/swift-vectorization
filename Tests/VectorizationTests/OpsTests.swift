@@ -368,8 +368,9 @@ struct OpsTests {
 
     @Test("A zero-masked maximum of a NaN is NaN on SVE2_128 and the other operand on NEON")
     func maskedMaximumOfNaN() {
-        let isSVE = SIMDTarget.targetName == "SVE2_128"
-        let isNEON = SIMDTarget.targetName.hasPrefix("NEON")
+        let neonTargets: SIMDTargetSet = [.neonWithoutAES, .neon, .neonBF16]
+        let isSVE = SIMDTarget.target == .sve2Fixed128
+        let isNEON = neonTargets.contains(SIMDTarget.target)
         expectMaskedMaximumOfNaN(Float.self, isNaN: isSVE, isNumber: isNEON)
         expectMaskedMaximumOfNaN(Double.self, isNaN: isSVE, isNumber: isNEON)
         #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
@@ -383,7 +384,7 @@ struct OpsTests {
 
     @Test("All bits clear counts a negative zero as clear, except on the AVX-512 targets")
     func allBitsClearOfNegativeZero() {
-        let isClear = !SIMDTarget.targetName.hasPrefix("AVX3")
+        let isClear = !SIMDTargetSet.avx3Targets.contains(SIMDTarget.target)
         expectAllBitsClearOfNegativeZero(Float.self, isClear: isClear)
         expectAllBitsClearOfNegativeZero(Double.self, isClear: isClear)
     }
@@ -432,17 +433,12 @@ struct OpsTests {
         let vector = H.load(from: input.span)
 
         for amount in 0..<lanes {
-            var output = ContiguousArray<UInt8>(repeating: 0xEE, count: lanes)
-            var destination = output.mutableSpan
-            H.store(H.slideUpLanes(vector, by: amount), to: &destination)
+            let output = stored(H.slideUpLanes(vector, by: amount))
             #expect(Array(output.prefix(amount)) == [UInt8](repeating: 0, count: amount))
             #expect(Array(output.dropFirst(amount)) == Array(input.prefix(lanes - amount)))
         }
 
-        var output = ContiguousArray<UInt8>(repeating: 0xEE, count: lanes)
-        var destination = output.mutableSpan
-        H.store(H.slide1Up(vector), to: &destination)
-        #expect(Array(output) == [0] + Array(input.prefix(lanes - 1)))
+        #expect(stored(H.slide1Up(vector)) == [0] + Array(input.prefix(lanes - 1)))
     }
 
     @Test("A slide down moves the lanes down and zeroes the lanes it leaves behind")
@@ -453,17 +449,12 @@ struct OpsTests {
         let vector = H.load(from: input.span)
 
         for amount in 0..<lanes {
-            var output = ContiguousArray<UInt8>(repeating: 0xEE, count: lanes)
-            var destination = output.mutableSpan
-            H.store(H.slideDownLanes(vector, by: amount), to: &destination)
+            let output = stored(H.slideDownLanes(vector, by: amount))
             #expect(Array(output.prefix(lanes - amount)) == Array(input.dropFirst(amount)))
             #expect(Array(output.suffix(amount)) == [UInt8](repeating: 0, count: amount))
         }
 
-        var output = ContiguousArray<UInt8>(repeating: 0xEE, count: lanes)
-        var destination = output.mutableSpan
-        H.store(H.slide1Down(vector), to: &destination)
-        #expect(Array(output) == Array(input.dropFirst()) + [0])
+        #expect(stored(H.slide1Down(vector)) == Array(input.dropFirst()) + [0])
     }
 
     @Test("A slide up with a fill takes the lanes it leaves behind from the fill")
@@ -476,17 +467,14 @@ struct OpsTests {
         let fill = H.load(from: filler.span)
 
         for amount in 0..<lanes {
-            var output = ContiguousArray<UInt8>(repeating: 0xEE, count: lanes)
-            var destination = output.mutableSpan
-            H.store(H.slideUpLanes(vector, by: amount, fillingWith: fill), to: &destination)
+            let output = stored(H.slideUpLanes(vector, by: amount, fillingWith: fill))
             #expect(Array(output.prefix(amount)) == Array(filler.prefix(amount)))
             #expect(Array(output.dropFirst(amount)) == Array(input.prefix(lanes - amount)))
         }
 
-        var output = ContiguousArray<UInt8>(repeating: 0xEE, count: lanes)
-        var destination = output.mutableSpan
-        H.store(H.slide1Up(vector, fillingWith: 0x7F), to: &destination)
-        #expect(Array(output) == [0x7F] + Array(input.prefix(lanes - 1)))
+        #expect(
+            stored(H.slide1Up(vector, fillingWith: 0x7F)) == [0x7F] + Array(input.prefix(lanes - 1))
+        )
     }
 
     @Test("A slide down with a fill takes the lanes it leaves behind from the fill")
@@ -499,17 +487,14 @@ struct OpsTests {
         let fill = H.load(from: filler.span)
 
         for amount in 0..<lanes {
-            var output = ContiguousArray<UInt8>(repeating: 0xEE, count: lanes)
-            var destination = output.mutableSpan
-            H.store(H.slideDownLanes(vector, by: amount, fillingWith: fill), to: &destination)
+            let output = stored(H.slideDownLanes(vector, by: amount, fillingWith: fill))
             #expect(Array(output.prefix(lanes - amount)) == Array(input.dropFirst(amount)))
             #expect(Array(output.suffix(amount)) == Array(filler.suffix(amount)))
         }
 
-        var output = ContiguousArray<UInt8>(repeating: 0xEE, count: lanes)
-        var destination = output.mutableSpan
-        H.store(H.slide1Down(vector, fillingWith: 0x7F), to: &destination)
-        #expect(Array(output) == Array(input.dropFirst()) + [0x7F])
+        #expect(
+            stored(H.slide1Down(vector, fillingWith: 0x7F)) == Array(input.dropFirst()) + [0x7F]
+        )
     }
 
     @Test("An unchecked slide gives the lanes the checked one does")
@@ -520,15 +505,11 @@ struct OpsTests {
         let vector = H.load(from: input.span)
 
         for amount in 0..<lanes {
-            var up = ContiguousArray<UInt8>(repeating: 0xEE, count: lanes)
-            var down = ContiguousArray<UInt8>(repeating: 0xEE, count: lanes)
-            var upDestination = up.mutableSpan
-            var downDestination = down.mutableSpan
-            H.store(unsafe H.slideUpLanes(vector, byUnchecked: amount), to: &upDestination)
-            H.store(unsafe H.slideDownLanes(vector, byUnchecked: amount), to: &downDestination)
+            let up = stored(unsafe H.slideUpLanes(vector, byUnchecked: amount))
+            let down = stored(unsafe H.slideDownLanes(vector, byUnchecked: amount))
             let zeros = [UInt8](repeating: 0, count: amount)
-            #expect(Array(up) == zeros + Array(input.prefix(lanes - amount)))
-            #expect(Array(down) == Array(input.dropFirst(amount)) + zeros)
+            #expect(up == zeros + Array(input.prefix(lanes - amount)))
+            #expect(down == Array(input.dropFirst(amount)) + zeros)
         }
     }
 
@@ -542,22 +523,12 @@ struct OpsTests {
         let fill = H.load(from: filler.span)
 
         for amount in 0..<lanes {
-            var up = ContiguousArray<UInt8>(repeating: 0xEE, count: lanes)
-            var down = ContiguousArray<UInt8>(repeating: 0xEE, count: lanes)
-            var upDestination = up.mutableSpan
-            var downDestination = down.mutableSpan
-            H.store(
-                unsafe H.slideUpLanes(vector, byUnchecked: amount, fillingWith: fill),
-                to: &upDestination
+            let up = stored(unsafe H.slideUpLanes(vector, byUnchecked: amount, fillingWith: fill))
+            let down = stored(
+                unsafe H.slideDownLanes(vector, byUnchecked: amount, fillingWith: fill)
             )
-            H.store(
-                unsafe H.slideDownLanes(vector, byUnchecked: amount, fillingWith: fill),
-                to: &downDestination
-            )
-            #expect(Array(up) == Array(filler.prefix(amount)) + Array(input.prefix(lanes - amount)))
-            #expect(
-                Array(down) == Array(input.dropFirst(amount)) + Array(filler.suffix(amount))
-            )
+            #expect(up == Array(filler.prefix(amount)) + Array(input.prefix(lanes - amount)))
+            #expect(down == Array(input.dropFirst(amount)) + Array(filler.suffix(amount)))
         }
     }
 
@@ -565,7 +536,6 @@ struct OpsTests {
     func partialLoad() {
         typealias H = SIMD<UInt8>
         let lanes = H.laneCount
-        guard lanes > 3 else { return }
         let input = (0..<lanes).map { UInt8($0 &+ 1) }
         var output = [UInt8](repeating: 0xEE, count: lanes)
 
@@ -610,7 +580,6 @@ struct OpsTests {
     func partialWideningLoad() {
         typealias H = SIMD<Double>
         let lanes = H.laneCount
-        guard lanes > 1 else { return }
         let input = (0..<lanes).map { Float($0) + 0.5 }
         var output = [Double](repeating: -1, count: lanes)
 
@@ -725,7 +694,6 @@ struct OpsTests {
     func partialSpanLoadStore() {
         typealias H = SIMD<UInt8>
         let lanes = H.laneCount
-        guard lanes > 3 else { return }
         let input = ContiguousArray((0..<lanes).map { UInt8($0 &+ 1) })
         var loaded = ContiguousArray<UInt8>(repeating: 0xEE, count: lanes)
         var output = ContiguousArray<UInt8>(repeating: 0xEE, count: lanes)
@@ -760,9 +728,14 @@ struct OpsTests {
     }
 
     #if (os(Linux) || os(Android)) && _pointerBitWidth(_64)
-    @Test("A partial span load and store of a span of 2^32 or more elements use a whole vector")
-    func hugeSpanLoadStore() {
-        guard SIMDTarget.targetName == "SVE2_128" else { return }
+    @Test(
+        "A partial span load and store of a span of 2^32 or more elements use a whole vector",
+        .enabled(
+            if: SIMDTarget.target == .sve2Fixed128,
+            "The test is for the 32-bit count of the SVE ops and runs on SVE2_128 only"
+        )
+    )
+    func hugeSpanLoadStore() throws {
         typealias H = SIMD<UInt8>
         typealias W = SIMD<UInt16>
         let lanes = H.laneCount
@@ -777,7 +750,7 @@ struct OpsTests {
             0
         )
         guard let mapped = unsafe mapped, unsafe mapped != UnsafeMutableRawPointer(bitPattern: -1)
-        else { return }
+        else { try Test.cancel("Mapping 4 GiB failed") }
         defer { unsafe _ = munmap(mapped, byteCount) }
         let bytes = unsafe mapped.bindMemory(to: UInt8.self, capacity: byteCount)
         let input = ContiguousArray((0..<lanes).map { UInt8($0 &+ 1) })
@@ -832,7 +805,6 @@ struct OpsTests {
     func partialSpanWideningLoad() {
         typealias H = SIMD<Double>
         let lanes = H.laneCount
-        guard lanes > 1 else { return }
         let input = ContiguousArray((0..<lanes).map { Float($0) + 0.5 })
         var output = ContiguousArray<Double>(repeating: -1, count: lanes)
 
@@ -894,7 +866,6 @@ struct OpsTests {
     func partialOutputSpanAppend() {
         typealias H = SIMD<UInt8>
         let lanes = H.laneCount
-        guard lanes > 3 else { return }
         let input = ContiguousArray((0..<lanes).map { UInt8($0 &+ 1) })
         let buffer = UnsafeMutableBufferPointer<UInt8>.allocate(capacity: lanes * 2)
         unsafe buffer.initialize(repeating: 0xEE)
@@ -979,107 +950,192 @@ struct OpsTests {
         #expect(output == input)
     }
 
-    @Test("A 4-lane reversal reverses every group of 4 lanes of 64 bits")
+    @Test(
+        "A 4-lane reversal reverses every group of 4 lanes of 64 bits",
+        .disabled(
+            if: !SIMD<UInt64>.canReverse4 || !SIMD<Int64>.canReverse4 || !SIMD<Double>.canReverse4,
+            "Highway's reversal needs more lanes than this target has"
+        )
+    )
     func reversed4Of64BitLanes() {
-        typealias U = SIMD<UInt64>
-        typealias I = SIMD<Int64>
-        typealias D = SIMD<Double>
-        guard U.canReverse4, I.canReverse4, D.canReverse4 else { return }
-        let unsigned = ContiguousArray(
-            (0..<U.laneCount).map { UInt64($0) &* 0x0101_0101_0101_0101 }
-        )
-        let signed = ContiguousArray((0..<I.laneCount).map { Int64($0) - 3 })
-        let doubles = ContiguousArray((0..<D.laneCount).map { Double($0) - 2.5 })
-
-        #expect(
-            lanes(U.reversed4(U.load(from: unsigned.span)))
-                == unsigned.indices.map { unsigned[$0 ^ 3] }
-        )
-        #expect(
-            lanes(I.reversed4(I.load(from: signed.span)))
-                == signed.indices.map { signed[$0 ^ 3] }
-        )
-        #expect(
-            lanes(D.reversed4(D.load(from: doubles.span)))
-                == doubles.indices.map { doubles[$0 ^ 3] }
-        )
+        expectReversal(groupSize: 4, SIMD<UInt64>.reversed4) { UInt64($0) &* 0x0101_0101_0101_0101 }
+        expectReversal(groupSize: 4, SIMD<Int64>.reversed4) { Int64($0) - 3 }
+        expectReversal(groupSize: 4, SIMD<Double>.reversed4) { Double($0) - 2.5 }
     }
 
-    @Test("An 8-lane reversal reverses every group of 8 lanes of 32 bits")
+    @Test(
+        "An 8-lane reversal reverses every group of 8 lanes of 32 bits",
+        .disabled(
+            if: !SIMD<UInt32>.canReverse8 || !SIMD<Int32>.canReverse8 || !SIMD<Float>.canReverse8,
+            "Highway's reversal needs more lanes than this target has"
+        )
+    )
     func reversed8Of32BitLanes() {
-        typealias U = SIMD<UInt32>
-        typealias I = SIMD<Int32>
-        typealias F = SIMD<Float>
-        guard U.canReverse8, I.canReverse8, F.canReverse8 else { return }
-        let unsigned = ContiguousArray((0..<U.laneCount).map { UInt32($0) &* 0x0101_0101 })
-        let signed = ContiguousArray((0..<I.laneCount).map { Int32($0) - 5 })
-        let floats = ContiguousArray((0..<F.laneCount).map { Float($0) * 0.5 - 3 })
-
-        #expect(
-            lanes(U.reversed8(U.load(from: unsigned.span)))
-                == unsigned.indices.map { unsigned[$0 ^ 7] }
-        )
-        #expect(
-            lanes(I.reversed8(I.load(from: signed.span)))
-                == signed.indices.map { signed[$0 ^ 7] }
-        )
-        #expect(
-            lanes(F.reversed8(F.load(from: floats.span)))
-                == floats.indices.map { floats[$0 ^ 7] }
-        )
+        expectReversal(groupSize: 8, SIMD<UInt32>.reversed8) { UInt32($0) &* 0x0101_0101 }
+        expectReversal(groupSize: 8, SIMD<Int32>.reversed8) { Int32($0) - 5 }
+        expectReversal(groupSize: 8, SIMD<Float>.reversed8) { Float($0) * 0.5 - 3 }
     }
 
-    @Test("An 8-lane reversal reverses every group of 8 lanes of 64 bits")
+    @Test(
+        "An 8-lane reversal reverses every group of 8 lanes of 64 bits",
+        .disabled(
+            if: !SIMD<UInt64>.canReverse8 || !SIMD<Int64>.canReverse8 || !SIMD<Double>.canReverse8,
+            "Highway's reversal needs more lanes than this target has"
+        )
+    )
     func reversed8Of64BitLanes() {
-        typealias U = SIMD<UInt64>
-        typealias I = SIMD<Int64>
-        typealias D = SIMD<Double>
-        guard U.canReverse8, I.canReverse8, D.canReverse8 else { return }
-        let unsigned = ContiguousArray(
-            (0..<U.laneCount).map { UInt64($0) &* 0x0101_0101_0101_0101 }
-        )
-        let signed = ContiguousArray((0..<I.laneCount).map { Int64($0) - 3 })
-        let doubles = ContiguousArray((0..<D.laneCount).map { Double($0) - 2.5 })
-
-        #expect(
-            lanes(U.reversed8(U.load(from: unsigned.span)))
-                == unsigned.indices.map { unsigned[$0 ^ 7] }
-        )
-        #expect(
-            lanes(I.reversed8(I.load(from: signed.span)))
-                == signed.indices.map { signed[$0 ^ 7] }
-        )
-        #expect(
-            lanes(D.reversed8(D.load(from: doubles.span)))
-                == doubles.indices.map { doubles[$0 ^ 7] }
-        )
+        expectReversal(groupSize: 8, SIMD<UInt64>.reversed8) { UInt64($0) &* 0x0101_0101_0101_0101 }
+        expectReversal(groupSize: 8, SIMD<Int64>.reversed8) { Int64($0) - 3 }
+        expectReversal(groupSize: 8, SIMD<Double>.reversed8) { Double($0) - 2.5 }
     }
 
-    @Test("An 8-lane reversal reverses every group of 8 bfloat16 lanes")
+    @Test(
+        "An 8-lane reversal reverses every group of 8 bfloat16 lanes",
+        .disabled(
+            if: !SIMD<BFloat16>.canReverse8,
+            "Highway's reversal needs more lanes than this target has"
+        )
+    )
     func reversed8OfBFloat16Lanes() {
-        typealias H = SIMD<BFloat16>
-        guard H.canReverse8 else { return }
-        let input = ContiguousArray((0..<H.laneCount).map { BFloat16(Float($0) - 2.5) })
-        let output = ContiguousArray<BFloat16>(capacity: H.laneCount) { output in
-            H.append(H.reversed8(H.load(from: input.span)), to: &output)
-        }
-
-        #expect(Array(output) == input.indices.map { input[$0 ^ 7] })
+        expectReversal(groupSize: 8, SIMD<BFloat16>.reversed8) { BFloat16(Float($0) - 2.5) }
     }
 
     #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
-    @Test("An 8-lane reversal reverses every group of 8 float16 lanes")
-    func reversed8OfFloat16Lanes() {
-        typealias H = SIMD<Float16>
-        guard H.canReverse8 else { return }
-        let input = ContiguousArray((0..<H.laneCount).map { Float16($0) - 2.5 })
-
-        #expect(
-            lanes(H.reversed8(H.load(from: input.span)))
-                == input.indices.map { input[$0 ^ 7] }
+    @Test(
+        "An 8-lane reversal reverses every group of 8 float16 lanes",
+        .disabled(
+            if: !SIMD<Float16>.canReverse8,
+            "Highway's reversal needs more lanes than this target has"
         )
+    )
+    func reversed8OfFloat16Lanes() {
+        expectReversal(groupSize: 8, SIMD<Float16>.reversed8) { Float16($0) - 2.5 }
     }
     #endif
+
+    @Test(
+        "A lookup reads the table at the indices through every form",
+        .disabled(
+            if: !SIMD<UInt32>.canLookup8,
+            "Highway's lookup needs more lanes than this target has"
+        )
+    )
+    func lookupReadsTable() {
+        typealias H = SIMD<UInt32>
+        let table = (0..<8).map { UInt32($0 &* 7) &+ 100 }
+        let indices = ContiguousArray((0..<H.laneCount).map { UInt32(($0 &* 3) % 8) })
+        let expected = indices.map { table[Int($0)] }
+        let vector = H.load(from: indices.span)
+
+        withAlignedTable(table) { span in
+            #expect(lanes(H.lookup8(at: vector, from: span)) == expected)
+            #expect(lanes(unsafe H.lookup8(at: vector, fromUnchecked: span)) == expected)
+            span.withUnsafeBufferPointer { pointer in
+                let result = unsafe H.lookup8(at: vector, from: pointer.baseAddress!)
+                #expect(lanes(result) == expected)
+            }
+        }
+    }
+
+    @Test(
+        "A 16-lane lookup reads the table at the indices through every form",
+        .disabled(
+            if: !SIMD<UInt16>.canLookup16,
+            "Highway's lookup needs more lanes than this target has"
+        )
+    )
+    func lookup16ReadsTable() {
+        typealias H = SIMD<UInt16>
+        let table = (0..<16).map { UInt16($0 &* 7) &+ 100 }
+        let indices = ContiguousArray((0..<H.laneCount).map { UInt16(($0 &* 5) % 16) })
+        let expected = indices.map { table[Int($0)] }
+        let vector = H.load(from: indices.span)
+
+        withAlignedTable(table) { span in
+            #expect(lanes(H.lookup16(at: vector, from: span)) == expected)
+            #expect(lanes(unsafe H.lookup16(at: vector, fromUnchecked: span)) == expected)
+            span.withUnsafeBufferPointer { pointer in
+                let result = unsafe H.lookup16(at: vector, from: pointer.baseAddress!)
+                #expect(lanes(result) == expected)
+            }
+        }
+    }
+
+    @Test(
+        "A 32-lane lookup reads the table at the indices through every form",
+        .disabled(
+            if: !SIMD<UInt8>.canLookup32,
+            "Highway's lookup needs more lanes than this target has"
+        )
+    )
+    func lookup32ReadsTable() {
+        typealias H = SIMD<UInt8>
+        let table = (0..<32).map { UInt8(truncatingIfNeeded: $0 &* 7) &+ 100 }
+        let indices = ContiguousArray((0..<H.laneCount).map { UInt8(($0 &* 5) % 32) })
+        let expected = indices.map { table[Int($0)] }
+        let vector = H.load(from: indices.span)
+
+        withAlignedTable(table) { span in
+            #expect(lanes(H.lookup32(at: vector, from: span)) == expected)
+            #expect(lanes(unsafe H.lookup32(at: vector, fromUnchecked: span)) == expected)
+            span.withUnsafeBufferPointer { pointer in
+                let result = unsafe H.lookup32(at: vector, from: pointer.baseAddress!)
+                #expect(lanes(result) == expected)
+            }
+        }
+    }
+
+    @Test(
+        "A 64-lane lookup reads the table at the indices through every form",
+        .disabled(
+            if: !SIMD<UInt8>.canLookup64,
+            "Highway's lookup needs more lanes than this target has"
+        )
+    )
+    func lookup64ReadsTable() {
+        typealias H = SIMD<UInt8>
+        let table = (0..<64).map { UInt8(truncatingIfNeeded: $0 &* 7) &+ 100 }
+        let indices = ContiguousArray((0..<H.laneCount).map { UInt8(($0 &* 5) % 64) })
+        let expected = indices.map { table[Int($0)] }
+        let vector = H.load(from: indices.span)
+
+        withAlignedTable(table) { span in
+            #expect(lanes(H.lookup64(at: vector, from: span)) == expected)
+            #expect(lanes(unsafe H.lookup64(at: vector, fromUnchecked: span)) == expected)
+            span.withUnsafeBufferPointer { pointer in
+                let result = unsafe H.lookup64(at: vector, from: pointer.baseAddress!)
+                #expect(lanes(result) == expected)
+            }
+        }
+    }
+
+    @Test("Loaded indices hold the lanes of the span through every form")
+    func loadIndicesReadsLanes() {
+        typealias H = SIMD<UInt32>
+        let indices = ContiguousArray((0..<H.laneCount).map { UInt32(H.laneCount - 1 - $0) })
+
+        #expect(lanes(H.loadIndices(from: indices.span)) == Array(indices))
+        #expect(
+            lanes(unsafe H.loadIndices(fromUnchecked: indices.span)) == Array(indices)
+        )
+        indices.withUnsafeBufferPointer { pointer in
+            let result = unsafe H.loadIndices(from: pointer.baseAddress!)
+            #expect(lanes(result) == Array(indices))
+        }
+    }
+
+    @Test("Loaded indices may select the lanes of a second table, below 2 * laneCount")
+    func loadIndicesSelectSecondTable() {
+        typealias H = SIMD<UInt32>
+        let last = ContiguousArray((0..<H.laneCount).map { UInt32(2 * H.laneCount - 1 - $0) })
+        let first = H.iota(0)
+        let second = H.iota(UInt32(H.laneCount))
+
+        #expect(
+            lanes(H.twoTablesLookupLanes(first, second, at: H.loadIndices(from: last.span)))
+                == Array(last)
+        )
+    }
 
     #if os(macOS) || os(Linux) || os(Windows) || os(FreeBSD) || os(OpenBSD)
     @Test("Checked span ops trap on a span that is too short")
@@ -1127,7 +1183,6 @@ struct OpsTests {
 
     @Test("Checked aligned span ops trap on a misaligned span")
     func checkedAlignedSpanOpsTrap() async {
-        guard SIMD<UInt8>.laneCount > 1 else { return }
         await #expect(processExitsWith: .failure) {
             let input = ContiguousArray<UInt8>(repeating: 0, count: SIMD<UInt8>.laneCount * 2)
             _ = SIMD<UInt8>.loadAligned(from: input.span.extracting(droppingFirst: 1))
@@ -1140,110 +1195,6 @@ struct OpsTests {
                 SIMD<UInt8>.storeAligned(SIMD<UInt8>.zero(), to: &destination)
             }
         }
-    }
-
-    @Test("A lookup reads the table at the indices through every form")
-    func lookupReadsTable() {
-        typealias H = SIMD<UInt32>
-        guard H.canLookup8 else { return }
-        let table = (0..<8).map { UInt32($0 &* 7) &+ 100 }
-        let indices = ContiguousArray((0..<H.laneCount).map { UInt32(($0 &* 3) % 8) })
-        let expected = indices.map { table[Int($0)] }
-        let vector = H.load(from: indices.span)
-
-        withAlignedTable(table) { span in
-            #expect(lanes(H.lookup8(at: vector, from: span)) == expected)
-            #expect(lanes(unsafe H.lookup8(at: vector, fromUnchecked: span)) == expected)
-            span.withUnsafeBufferPointer { pointer in
-                let result = unsafe H.lookup8(at: vector, from: pointer.baseAddress!)
-                #expect(lanes(result) == expected)
-            }
-        }
-    }
-
-    @Test("A 16-lane lookup reads the table at the indices through every form")
-    func lookup16ReadsTable() {
-        typealias H = SIMD<UInt16>
-        guard H.canLookup16 else { return }
-        let table = (0..<16).map { UInt16($0 &* 7) &+ 100 }
-        let indices = ContiguousArray((0..<H.laneCount).map { UInt16(($0 &* 5) % 16) })
-        let expected = indices.map { table[Int($0)] }
-        let vector = H.load(from: indices.span)
-
-        withAlignedTable(table) { span in
-            #expect(lanes(H.lookup16(at: vector, from: span)) == expected)
-            #expect(lanes(unsafe H.lookup16(at: vector, fromUnchecked: span)) == expected)
-            span.withUnsafeBufferPointer { pointer in
-                let result = unsafe H.lookup16(at: vector, from: pointer.baseAddress!)
-                #expect(lanes(result) == expected)
-            }
-        }
-    }
-
-    @Test("A 32-lane lookup reads the table at the indices through every form")
-    func lookup32ReadsTable() {
-        typealias H = SIMD<UInt8>
-        guard H.canLookup32 else { return }
-        let table = (0..<32).map { UInt8(truncatingIfNeeded: $0 &* 7) &+ 100 }
-        let indices = ContiguousArray((0..<H.laneCount).map { UInt8(($0 &* 5) % 32) })
-        let expected = indices.map { table[Int($0)] }
-        let vector = H.load(from: indices.span)
-
-        withAlignedTable(table) { span in
-            #expect(lanes(H.lookup32(at: vector, from: span)) == expected)
-            #expect(lanes(unsafe H.lookup32(at: vector, fromUnchecked: span)) == expected)
-            span.withUnsafeBufferPointer { pointer in
-                let result = unsafe H.lookup32(at: vector, from: pointer.baseAddress!)
-                #expect(lanes(result) == expected)
-            }
-        }
-    }
-
-    @Test("A 64-lane lookup reads the table at the indices through every form")
-    func lookup64ReadsTable() {
-        typealias H = SIMD<UInt8>
-        guard H.canLookup64 else { return }
-        let table = (0..<64).map { UInt8(truncatingIfNeeded: $0 &* 7) &+ 100 }
-        let indices = ContiguousArray((0..<H.laneCount).map { UInt8(($0 &* 5) % 64) })
-        let expected = indices.map { table[Int($0)] }
-        let vector = H.load(from: indices.span)
-
-        withAlignedTable(table) { span in
-            #expect(lanes(H.lookup64(at: vector, from: span)) == expected)
-            #expect(lanes(unsafe H.lookup64(at: vector, fromUnchecked: span)) == expected)
-            span.withUnsafeBufferPointer { pointer in
-                let result = unsafe H.lookup64(at: vector, from: pointer.baseAddress!)
-                #expect(lanes(result) == expected)
-            }
-        }
-    }
-
-    @Test("Loaded indices hold the lanes of the span through every form")
-    func loadIndicesReadsLanes() {
-        typealias H = SIMD<UInt32>
-        let indices = ContiguousArray((0..<H.laneCount).map { UInt32(H.laneCount - 1 - $0) })
-
-        #expect(lanes(H.loadIndices(from: indices.span)) == Array(indices))
-        #expect(
-            lanes(unsafe H.loadIndices(fromUnchecked: indices.span)) == Array(indices)
-        )
-        indices.withUnsafeBufferPointer { pointer in
-            let result = unsafe H.loadIndices(from: pointer.baseAddress!)
-            #expect(lanes(result) == Array(indices))
-        }
-    }
-
-    @Test("Loaded indices may select the lanes of a second table, below 2 * laneCount")
-    func loadIndicesSelectSecondTable() {
-        typealias H = SIMD<UInt32>
-        let last = ContiguousArray((0..<H.laneCount).map { UInt32(2 * H.laneCount - 1 - $0) })
-        let first = H.iota(0)
-        let second = H.iota(UInt32(H.laneCount))
-
-        #expect(
-            lanes(H.twoTablesLookupLanes(first, second, at: H.loadIndices(from: last.span)))
-                == Array(last)
-        )
     }
 
     @Test("Checked lookups trap on a short or misaligned table or an index outside it")
@@ -1267,17 +1218,29 @@ struct OpsTests {
         }
     }
 
-    @Test("Reversals trap where a vector has too few lanes for them")
-    func reversalsTrapWithTooFewLanes() async {
-        if !SIMD<UInt64>.canReverse4 {
-            await #expect(processExitsWith: .failure) {
-                _ = SIMD<UInt64>.reversed4(SIMD<UInt64>.zero())
-            }
+    @Test(
+        "A 4-lane reversal traps where a vector has too few lanes for it",
+        .disabled(
+            if: SIMD<UInt64>.canReverse4,
+            "This target has enough lanes for a 4-lane reversal"
+        )
+    )
+    func reversed4TrapsWithTooFewLanes() async {
+        await #expect(processExitsWith: .failure) {
+            _ = SIMD<UInt64>.reversed4(SIMD<UInt64>.zero())
         }
-        if !SIMD<UInt32>.canReverse8 {
-            await #expect(processExitsWith: .failure) {
-                _ = SIMD<UInt32>.reversed8(SIMD<UInt32>.zero())
-            }
+    }
+
+    @Test(
+        "An 8-lane reversal traps where a vector has too few lanes for it",
+        .disabled(
+            if: SIMD<UInt32>.canReverse8,
+            "This target has enough lanes for an 8-lane reversal"
+        )
+    )
+    func reversed8TrapsWithTooFewLanes() async {
+        await #expect(processExitsWith: .failure) {
+            _ = SIMD<UInt32>.reversed8(SIMD<UInt32>.zero())
         }
     }
 
@@ -1575,7 +1538,6 @@ struct OpsTests {
 
     @Test("Checked aligned appends trap on an output span that continues misaligned")
     func checkedAlignedOutputSpanAppendTraps() async {
-        guard SIMD<UInt8>.laneCount > 1 else { return }
         await #expect(processExitsWith: .failure) {
             let lanes = SIMD<UInt8>.laneCount
             let buffer =
@@ -1617,11 +1579,17 @@ private func verifyWrappingComplexProducts<Lane: SIMDIntegerElement & FixedWidth
     )
 }
 
-private func lanes<Lane: SIMDElement>(_ vector: SIMD<Lane>) -> [Lane] {
-    let output = ContiguousArray<Lane>(capacity: SIMD<Lane>.laneCount) { output in
-        SIMD<Lane>.append(vector, to: &output)
-    }
-    return Array(output)
+private func expectReversal<Lane: SIMDElement & Equatable>(
+    groupSize: Int,
+    _ reversal: (SIMD<Lane>) -> SIMD<Lane>,
+    _ lane: (Int) -> Lane
+) {
+    let input = ContiguousArray((0..<SIMD<Lane>.laneCount).map(lane))
+
+    #expect(
+        lanes(reversal(SIMD<Lane>.load(from: input.span)))
+            == input.indices.map { input[$0 ^ (groupSize - 1)] }
+    )
 }
 
 private func expectMaskedMaximumOfNaN<Lane: SIMDNumericElement & BinaryFloatingPoint>(
@@ -1650,20 +1618,9 @@ private func expectMaskedMaximumOfNaN<Lane: SIMDNumericElement & BinaryFloatingP
     }
 }
 
-private func expectAllBitsClearOfNegativeZero<Lane: SIMDNumericElement & BinaryFloatingPoint>(
-    _ type: Lane.Type,
-    isClear: Bool
-) {
-    typealias H = SIMD<Lane>
-
-    #expect(H.allBitsClear(H.repeating(-0.0)) == isClear, "\(H.self) of negative zeros")
-    for lane in 0..<H.laneCount {
-        var lanes = ContiguousArray(repeating: Lane(0), count: H.laneCount)
-        lanes[lane] = -0.0
-        #expect(
-            H.allBitsClear(H.load(from: lanes.span)) == isClear,
-            "\(H.self) with a negative zero in lane \(lane)"
-        )
+private func stored(_ vector: SIMD<UInt8>) -> [UInt8] {
+    storedLanes(count: SIMD<UInt8>.laneCount, filledWith: 0xEE) {
+        SIMD<UInt8>.store(vector, to: &$0)
     }
 }
 

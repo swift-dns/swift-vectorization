@@ -158,18 +158,14 @@ extension BFloat16 {
     public static func _vector(resizingOfFloat16 a: SIMD<Float16>) -> SIMD<BFloat16> {
         SIMD<BFloat16>.vector(resizing: a)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @available(SwiftStdlib 5.3, *)
     @export(implementation) @inline(always)
     public static func _vector(resizingOfHalfFloat16 a: SIMD<Float16>.HalfVector) -> SIMD<BFloat16>
     {
         SIMD<BFloat16>.vector(resizing: a)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @available(SwiftStdlib 5.3, *)
     @export(implementation) @inline(always)
     public static func _vector(
@@ -390,9 +386,7 @@ extension BFloat16 {
     public static func _vector(zeroExtendingResizingOfFloat16 a: SIMD<Float16>) -> SIMD<BFloat16> {
         SIMD<BFloat16>.vector(zeroExtendingResizing: a)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @available(SwiftStdlib 5.3, *)
     @export(implementation) @inline(always)
     public static func _vector(
@@ -400,9 +394,7 @@ extension BFloat16 {
     ) -> SIMD<BFloat16> {
         SIMD<BFloat16>.vector(zeroExtendingResizing: a)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @available(SwiftStdlib 5.3, *)
     @export(implementation) @inline(always)
     public static func _vector(
@@ -625,9 +617,7 @@ extension BFloat16 {
     {
         SIMD<BFloat16>.halfVector(resizing: a)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @available(SwiftStdlib 5.3, *)
     @export(implementation) @inline(always)
     public static func _halfVector(
@@ -635,9 +625,7 @@ extension BFloat16 {
     ) -> SIMD<BFloat16>.HalfVector {
         SIMD<BFloat16>.halfVector(resizing: a)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @available(SwiftStdlib 5.3, *)
     @export(implementation) @inline(always)
     public static func _halfVector(
@@ -882,9 +870,7 @@ extension BFloat16 {
     ) -> SIMD<BFloat16>.HalfVector {
         SIMD<BFloat16>.halfVector(zeroExtendingResizing: a)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @available(SwiftStdlib 5.3, *)
     @export(implementation) @inline(always)
     public static func _halfVector(
@@ -892,9 +878,7 @@ extension BFloat16 {
     ) -> SIMD<BFloat16>.HalfVector {
         SIMD<BFloat16>.halfVector(zeroExtendingResizing: a)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @available(SwiftStdlib 5.3, *)
     @export(implementation) @inline(always)
     public static func _halfVector(
@@ -1138,9 +1122,7 @@ extension BFloat16 {
     ) -> SIMD<BFloat16>.QuarterVector {
         SIMD<BFloat16>.quarterVector(resizing: a)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @available(SwiftStdlib 5.3, *)
     @export(implementation) @inline(always)
     public static func _quarterVector(
@@ -1148,9 +1130,7 @@ extension BFloat16 {
     ) -> SIMD<BFloat16>.QuarterVector {
         SIMD<BFloat16>.quarterVector(resizing: a)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @available(SwiftStdlib 5.3, *)
     @export(implementation) @inline(always)
     public static func _quarterVector(
@@ -1395,9 +1375,7 @@ extension BFloat16 {
     ) -> SIMD<BFloat16>.QuarterVector {
         SIMD<BFloat16>.quarterVector(zeroExtendingResizing: a)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @available(SwiftStdlib 5.3, *)
     @export(implementation) @inline(always)
     public static func _quarterVector(
@@ -1405,9 +1383,7 @@ extension BFloat16 {
     ) -> SIMD<BFloat16>.QuarterVector {
         SIMD<BFloat16>.quarterVector(zeroExtendingResizing: a)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @available(SwiftStdlib 5.3, *)
     @export(implementation) @inline(always)
     public static func _quarterVector(

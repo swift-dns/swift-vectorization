@@ -122,7 +122,11 @@ extension SIMDInt8ReferenceTests {
     }
 
     @Test func loadExpandedWhereUncheckedSpan() {
-        let mismatches = Mismatches("loadExpandedWhere unchecked span")
+        let mismatches = Mismatches(
+            "loadExpandedWhere unchecked span",
+            first: "unchecked form",
+            second: "checked form"
+        )
         let maskInputs = Inputs.masks(H.Mask.self, seed: 0xB7CE_8FF4_B55B_C0CE)
         let fromInputs = Inputs.buffers(Lane.self, count: H.laneCount, seed: 0xB7CE_90F4_B55B_C281)
         for (mask, from) in everyPair(maskInputs, fromInputs) {
@@ -148,7 +152,11 @@ extension SIMDInt8ReferenceTests {
     }
 
     @Test func loadExpandedWhereUncheckedSpanMisaligned() {
-        let mismatches = Mismatches("loadExpandedWhere unchecked span on misaligned memory")
+        let mismatches = Mismatches(
+            "loadExpandedWhere unchecked span on misaligned memory",
+            first: "unchecked form",
+            second: "checked form"
+        )
         let maskInputs = Inputs.masks(H.Mask.self, seed: 0x65B3_A229_3B4D_C2A7)
         let fromInputs = Inputs.buffers(Lane.self, count: H.laneCount, seed: 0x65B3_A129_3B4D_C0F4)
         for (mask, from) in everyPair(maskInputs, fromInputs) {
@@ -320,7 +328,11 @@ extension SIMDInt8ReferenceTests {
     }
 
     @Test func loadExpandedWhereOtherwiseUncheckedSpan() {
-        let mismatches = Mismatches("loadExpandedWhereOtherwise unchecked span")
+        let mismatches = Mismatches(
+            "loadExpandedWhereOtherwise unchecked span",
+            first: "unchecked form",
+            second: "checked form"
+        )
         let otherwiseInputs = Inputs.vectors(H.self, seed: 0xCA4B_08DF_D97C_61CA)
         let maskInputs = Inputs.masks(H.Mask.self, seed: 0xCA4B_09DF_D97C_637D)
         let fromInputs = Inputs.buffers(Lane.self, count: H.laneCount, seed: 0xCA4B_06DF_D97C_5E64)
@@ -357,7 +369,9 @@ extension SIMDInt8ReferenceTests {
 
     @Test func loadExpandedWhereOtherwiseUncheckedSpanMisaligned() {
         let mismatches = Mismatches(
-            "loadExpandedWhereOtherwise unchecked span on misaligned memory"
+            "loadExpandedWhereOtherwise unchecked span on misaligned memory",
+            first: "unchecked form",
+            second: "checked form"
         )
         let otherwiseInputs = Inputs.vectors(H.self, seed: 0xCAC2_E1FB_6E8B_7C13)
         let maskInputs = Inputs.masks(H.Mask.self, seed: 0xCAC2_E0FB_6E8B_7A60)

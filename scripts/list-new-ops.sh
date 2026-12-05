@@ -13,7 +13,7 @@ declare -a fingerprint_files=()
 usage() {
   printf -- 'Usage: %s <target fingerprints> <base fingerprints>...\n' \
     "$(basename -- "${BASH_SOURCE[0]}")"
-  printf -- 'Prints the keys of the target that no single base has both the port and the highway\n'
+  printf -- 'Prints the keys of the target that no single base has both the port and the Highway\n'
   printf -- 'fingerprint of, one per line and sorted. compare-codegen.sh --fingerprints writes the\n'
   printf -- 'fingerprint files.\n'
   return 0
@@ -100,7 +100,7 @@ list_new_keys() {
     {
       if (NF != 3 || $1 !~ /^[A-Za-z0-9_]+$/ || !is_fingerprint($2) || !is_fingerprint($3)) {
         description = "Line " FNR " of " quoted(FILENAME) " is malformed: " quoted($0)
-        description = description "\nIt must be a key, its port fingerprint and its highway"
+        description = description "\nIt must be a key, its port fingerprint and its Highway"
         description = description " fingerprint, split by tabs, where every fingerprint is a"
         description = description " SHA-256 digest or " quoted("unresolved")
         fatal(description)

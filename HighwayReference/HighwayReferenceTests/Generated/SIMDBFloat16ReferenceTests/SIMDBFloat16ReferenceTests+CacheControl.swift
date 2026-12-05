@@ -39,7 +39,11 @@ extension SIMDBFloat16ReferenceTests {
     }
 
     @Test func storeStreamingUncheckedSpan() {
-        let mismatches = Mismatches("storeStreaming unchecked span")
+        let mismatches = Mismatches(
+            "storeStreaming unchecked span",
+            first: "unchecked form",
+            second: "checked form"
+        )
         let aInputs = Inputs.vectors(H.self, seed: 0xD5F1_3B4E_E2CB_0B93)
         let sentinel = Inputs.sentinel(Lane.self, count: H.laneCount + 4)
         for a in aInputs {

@@ -8,7 +8,9 @@ import Vectorization
 extension SIMDUInt8LinkTests {
     @Test func maskRebindingFromInt8ThroughPair() {
         let mismatches = Mismatches(
-            "mask rebinding from Int8 through GenericSameWidthPair<UInt8, Int8>"
+            "mask rebinding from Int8 through GenericSameWidthPair<UInt8, Int8>",
+            first: "generic op",
+            second: "concrete op"
         )
         let maskInputs = Inputs.masks(SIMD<Int8>.Mask.self, seed: 0x8486_51B8_2808_6E14)
         for mask in maskInputs {
@@ -23,7 +25,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func maskNarrowingFromUInt16ThroughPair() {
         let mismatches = Mismatches(
-            "maskNarrowingFromUInt16 through GenericMaskNarrowingPair<UInt8, UInt16>"
+            "maskNarrowingFromUInt16 through GenericMaskNarrowingPair<UInt8, UInt16>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.masks(SIMD<UInt16>.Mask.self, seed: 0x1AF4_FF3E_CD20_82C5)
         let bInputs = Inputs.masks(SIMD<UInt16>.Mask.self, seed: 0x1AF4_FE3E_CD20_8112)
@@ -39,7 +43,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func maskNarrowingFromUInt16ThroughByLane() {
         let mismatches = Mismatches(
-            "maskNarrowingFromUInt16 through GenericMaskNarrowingByLane<UInt8>"
+            "maskNarrowingFromUInt16 through GenericMaskNarrowingByLane<UInt8>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.masks(SIMD<UInt16>.Mask.self, seed: 0x934A_F7D7_5E94_5B96)
         let bInputs = Inputs.masks(SIMD<UInt16>.Mask.self, seed: 0x934A_F8D7_5E94_5D49)
@@ -55,7 +61,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func maskNarrowingFromInt16ThroughPair() {
         let mismatches = Mismatches(
-            "maskNarrowingFromInt16 through GenericMaskNarrowingPair<UInt8, Int16>"
+            "maskNarrowingFromInt16 through GenericMaskNarrowingPair<UInt8, Int16>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.masks(SIMD<Int16>.Mask.self, seed: 0x64DD_9B03_A4BC_735E)
         let bInputs = Inputs.masks(SIMD<Int16>.Mask.self, seed: 0x64DD_9C03_A4BC_7511)
@@ -72,7 +80,9 @@ extension SIMDUInt8LinkTests {
     #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func maskNarrowingFromFloat16ThroughPair() {
         let mismatches = Mismatches(
-            "maskNarrowingFromFloat16 through GenericMaskNarrowingPair<UInt8, Float16>"
+            "maskNarrowingFromFloat16 through GenericMaskNarrowingPair<UInt8, Float16>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.masks(SIMD<Float16>.Mask.self, seed: 0xF436_FD86_67E5_E98B)
         let bInputs = Inputs.masks(SIMD<Float16>.Mask.self, seed: 0xF436_FC86_67E5_E7D8)
@@ -89,7 +99,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func maskNarrowingFromBFloat16ThroughPair() {
         let mismatches = Mismatches(
-            "maskNarrowingFromBFloat16 through GenericMaskNarrowingPair<UInt8, BFloat16>"
+            "maskNarrowingFromBFloat16 through GenericMaskNarrowingPair<UInt8, BFloat16>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.masks(SIMD<BFloat16>.Mask.self, seed: 0x05D3_3B5F_194D_47E1)
         let bInputs = Inputs.masks(SIMD<BFloat16>.Mask.self, seed: 0x05D3_3A5F_194D_462E)
@@ -105,7 +117,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func halfMaskNarrowingFromUInt16ThroughPair() {
         let mismatches = Mismatches(
-            "halfMaskNarrowingFromUInt16 through GenericMaskNarrowingPair<UInt8, UInt16>"
+            "halfMaskNarrowingFromUInt16 through GenericMaskNarrowingPair<UInt8, UInt16>",
+            first: "generic op",
+            second: "concrete op"
         )
         let maskInputs = Inputs.masks(SIMD<UInt16>.Mask.self, seed: 0x62EC_5308_598A_7124)
         for mask in maskInputs {
@@ -120,7 +134,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func halfMaskNarrowingFromUInt16ThroughByLane() {
         let mismatches = Mismatches(
-            "halfMaskNarrowingFromUInt16 through GenericMaskNarrowingByLane<UInt8>"
+            "halfMaskNarrowingFromUInt16 through GenericMaskNarrowingByLane<UInt8>",
+            first: "generic op",
+            second: "concrete op"
         )
         let maskInputs = Inputs.masks(SIMD<UInt16>.Mask.self, seed: 0x6124_8050_B2E3_73B3)
         for mask in maskInputs {
@@ -135,7 +151,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func halfMaskNarrowingFromInt16ThroughPair() {
         let mismatches = Mismatches(
-            "halfMaskNarrowingFromInt16 through GenericMaskNarrowingPair<UInt8, Int16>"
+            "halfMaskNarrowingFromInt16 through GenericMaskNarrowingPair<UInt8, Int16>",
+            first: "generic op",
+            second: "concrete op"
         )
         let maskInputs = Inputs.masks(SIMD<Int16>.Mask.self, seed: 0x2AD8_8237_7370_B799)
         for mask in maskInputs {
@@ -151,7 +169,9 @@ extension SIMDUInt8LinkTests {
     #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func halfMaskNarrowingFromFloat16ThroughPair() {
         let mismatches = Mismatches(
-            "halfMaskNarrowingFromFloat16 through GenericMaskNarrowingPair<UInt8, Float16>"
+            "halfMaskNarrowingFromFloat16 through GenericMaskNarrowingPair<UInt8, Float16>",
+            first: "generic op",
+            second: "concrete op"
         )
         let maskInputs = Inputs.masks(SIMD<Float16>.Mask.self, seed: 0xC98E_E382_2E6A_FCE0)
         for mask in maskInputs {
@@ -167,7 +187,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func halfMaskNarrowingFromBFloat16ThroughPair() {
         let mismatches = Mismatches(
-            "halfMaskNarrowingFromBFloat16 through GenericMaskNarrowingPair<UInt8, BFloat16>"
+            "halfMaskNarrowingFromBFloat16 through GenericMaskNarrowingPair<UInt8, BFloat16>",
+            first: "generic op",
+            second: "concrete op"
         )
         let maskInputs = Inputs.masks(SIMD<BFloat16>.Mask.self, seed: 0x7EB9_C2BB_4869_6E80)
         for mask in maskInputs {
@@ -182,7 +204,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func vectorBitPatternFromUInt16ThroughPair() {
         let mismatches = Mismatches(
-            "vectorBitPatternFromUInt16 through GenericAnySourcePair<UInt8, UInt16>"
+            "vectorBitPatternFromUInt16 through GenericAnySourcePair<UInt8, UInt16>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<UInt16>.self, seed: 0x4994_398C_4023_5B78)
         for a in aInputs {
@@ -197,7 +221,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func vectorBitPatternFromUInt32ThroughPair() {
         let mismatches = Mismatches(
-            "vectorBitPatternFromUInt32 through GenericAnySourcePair<UInt8, UInt32>"
+            "vectorBitPatternFromUInt32 through GenericAnySourcePair<UInt8, UInt32>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<UInt32>.self, seed: 0x4F5F_2157_CB84_B5A2)
         for a in aInputs {
@@ -212,7 +238,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func vectorBitPatternFromUInt64ThroughPair() {
         let mismatches = Mismatches(
-            "vectorBitPatternFromUInt64 through GenericAnySourcePair<UInt8, UInt64>"
+            "vectorBitPatternFromUInt64 through GenericAnySourcePair<UInt8, UInt64>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<UInt64>.self, seed: 0xFD58_B7FE_F33C_E69F)
         for a in aInputs {
@@ -227,7 +255,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func vectorBitPatternFromInt8ThroughPair() {
         let mismatches = Mismatches(
-            "vectorBitPatternFromInt8 through GenericAnySourcePair<UInt8, Int8>"
+            "vectorBitPatternFromInt8 through GenericAnySourcePair<UInt8, Int8>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<Int8>.self, seed: 0xDAAE_3CC4_9E65_E298)
         for a in aInputs {
@@ -242,7 +272,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func vectorBitPatternFromInt16ThroughPair() {
         let mismatches = Mismatches(
-            "vectorBitPatternFromInt16 through GenericAnySourcePair<UInt8, Int16>"
+            "vectorBitPatternFromInt16 through GenericAnySourcePair<UInt8, Int16>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<Int16>.self, seed: 0xE225_4FE8_BDFE_1C3D)
         for a in aInputs {
@@ -257,7 +289,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func vectorBitPatternFromInt32ThroughPair() {
         let mismatches = Mismatches(
-            "vectorBitPatternFromInt32 through GenericAnySourcePair<UInt8, Int32>"
+            "vectorBitPatternFromInt32 through GenericAnySourcePair<UInt8, Int32>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<Int32>.self, seed: 0xF3FF_DD72_241A_23CB)
         for a in aInputs {
@@ -272,7 +306,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func vectorBitPatternFromInt64ThroughPair() {
         let mismatches = Mismatches(
-            "vectorBitPatternFromInt64 through GenericAnySourcePair<UInt8, Int64>"
+            "vectorBitPatternFromInt64 through GenericAnySourcePair<UInt8, Int64>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<Int64>.self, seed: 0x3464_9320_04BD_1BDA)
         for a in aInputs {
@@ -287,7 +323,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func vectorBitPatternFromFloatThroughPair() {
         let mismatches = Mismatches(
-            "vectorBitPatternFromFloat through GenericAnySourcePair<UInt8, Float>"
+            "vectorBitPatternFromFloat through GenericAnySourcePair<UInt8, Float>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<Float>.self, seed: 0x4E03_E1EB_EF35_BCC9)
         for a in aInputs {
@@ -302,7 +340,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func vectorBitPatternFromDoubleThroughPair() {
         let mismatches = Mismatches(
-            "vectorBitPatternFromDouble through GenericAnySourcePair<UInt8, Double>"
+            "vectorBitPatternFromDouble through GenericAnySourcePair<UInt8, Double>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<Double>.self, seed: 0x281E_86D0_2D7C_3E4E)
         for a in aInputs {
@@ -318,7 +358,9 @@ extension SIMDUInt8LinkTests {
     #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorBitPatternFromFloat16ThroughPair() {
         let mismatches = Mismatches(
-            "vectorBitPatternFromFloat16 through GenericAnySourcePair<UInt8, Float16>"
+            "vectorBitPatternFromFloat16 through GenericAnySourcePair<UInt8, Float16>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<Float16>.self, seed: 0x2DE0_C6ED_EF9D_B364)
         for a in aInputs {
@@ -334,7 +376,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func vectorBitPatternFromBFloat16ThroughPair() {
         let mismatches = Mismatches(
-            "vectorBitPatternFromBFloat16 through GenericAnySourcePair<UInt8, BFloat16>"
+            "vectorBitPatternFromBFloat16 through GenericAnySourcePair<UInt8, BFloat16>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<BFloat16>.self, seed: 0xA6E4_7011_31C7_107C)
         for a in aInputs {
@@ -349,7 +393,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func vectorResizingFromHalfUInt8ThroughPair() {
         let mismatches = Mismatches(
-            "vectorResizingFromHalfUInt8 through GenericAnySourcePair<UInt8, UInt8>"
+            "vectorResizingFromHalfUInt8 through GenericAnySourcePair<UInt8, UInt8>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<UInt8>.HalfVector.self, seed: 0xCEDE_96D1_0C6D_9ECA)
             .map(poisoningUpperBytes)
@@ -379,7 +425,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func vectorResizingFromQuarterUInt8ThroughPair() {
         let mismatches = Mismatches(
-            "vectorResizingFromQuarterUInt8 through GenericAnySourcePair<UInt8, UInt8>"
+            "vectorResizingFromQuarterUInt8 through GenericAnySourcePair<UInt8, UInt8>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(
             SIMD<UInt8>.QuarterVector.self,
@@ -411,7 +459,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func vectorResizingFromEighthUInt8ThroughPair() {
         let mismatches = Mismatches(
-            "vectorResizingFromEighthUInt8 through GenericAnySourcePair<UInt8, UInt8>"
+            "vectorResizingFromEighthUInt8 through GenericAnySourcePair<UInt8, UInt8>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<UInt8>.EighthVector.self, seed: 0x92CF_DA4B_EDAD_F0B6)
             .map(poisoningUpperBytes)
@@ -441,7 +491,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func vectorResizingFromUInt16ThroughPair() {
         let mismatches = Mismatches(
-            "vectorResizingFromUInt16 through GenericAnySourcePair<UInt8, UInt16>"
+            "vectorResizingFromUInt16 through GenericAnySourcePair<UInt8, UInt16>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<UInt16>.self, seed: 0xD169_122A_E623_01F8)
         for a in aInputs {
@@ -470,7 +522,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func vectorResizingFromHalfUInt16ThroughPair() {
         let mismatches = Mismatches(
-            "vectorResizingFromHalfUInt16 through GenericAnySourcePair<UInt8, UInt16>"
+            "vectorResizingFromHalfUInt16 through GenericAnySourcePair<UInt8, UInt16>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<UInt16>.HalfVector.self, seed: 0x3B60_F4F7_17F0_5157)
             .map(poisoningUpperBytes)
@@ -500,7 +554,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func vectorResizingFromQuarterUInt16ThroughPair() {
         let mismatches = Mismatches(
-            "vectorResizingFromQuarterUInt16 through GenericAnySourcePair<UInt8, UInt16>"
+            "vectorResizingFromQuarterUInt16 through GenericAnySourcePair<UInt8, UInt16>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(
             SIMD<UInt16>.QuarterVector.self,
@@ -532,7 +588,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func vectorResizingFromUInt32ThroughPair() {
         let mismatches = Mismatches(
-            "vectorResizingFromUInt32 through GenericAnySourcePair<UInt8, UInt32>"
+            "vectorResizingFromUInt32 through GenericAnySourcePair<UInt8, UInt32>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<UInt32>.self, seed: 0xD733_F9F6_7184_5C22)
         for a in aInputs {
@@ -561,7 +619,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func vectorResizingFromHalfUInt32ThroughPair() {
         let mismatches = Mismatches(
-            "vectorResizingFromHalfUInt32 through GenericAnySourcePair<UInt8, UInt32>"
+            "vectorResizingFromHalfUInt32 through GenericAnySourcePair<UInt8, UInt32>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<UInt32>.HalfVector.self, seed: 0xE845_44D3_50AD_3F71)
             .map(poisoningUpperBytes)
@@ -591,7 +651,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func vectorResizingFromUInt64ThroughPair() {
         let mismatches = Mismatches(
-            "vectorResizingFromUInt64 through GenericAnySourcePair<UInt8, UInt64>"
+            "vectorResizingFromUInt64 through GenericAnySourcePair<UInt8, UInt64>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<UInt64>.self, seed: 0x852D_909D_993C_8D1F)
         for a in aInputs {
@@ -620,7 +682,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func vectorResizingFromHalfUInt64ThroughPair() {
         let mismatches = Mismatches(
-            "vectorResizingFromHalfUInt64 through GenericAnySourcePair<UInt8, UInt64>"
+            "vectorResizingFromHalfUInt64 through GenericAnySourcePair<UInt8, UInt64>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<UInt64>.HalfVector.self, seed: 0x0744_79A6_F4E0_F85C)
             .map(poisoningUpperBytes)
@@ -650,7 +714,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func vectorResizingFromInt8ThroughPair() {
         let mismatches = Mismatches(
-            "vectorResizingFromInt8 through GenericAnySourcePair<UInt8, Int8>"
+            "vectorResizingFromInt8 through GenericAnySourcePair<UInt8, Int8>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<Int8>.self, seed: 0xF560_3757_0DA7_A518)
         for a in aInputs {
@@ -679,7 +745,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func vectorResizingFromHalfInt8ThroughPair() {
         let mismatches = Mismatches(
-            "vectorResizingFromHalfInt8 through GenericAnySourcePair<UInt8, Int8>"
+            "vectorResizingFromHalfInt8 through GenericAnySourcePair<UInt8, Int8>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<Int8>.HalfVector.self, seed: 0x6727_F4FA_6313_72C3)
             .map(poisoningUpperBytes)
@@ -709,7 +777,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func vectorResizingFromQuarterInt8ThroughPair() {
         let mismatches = Mismatches(
-            "vectorResizingFromQuarterInt8 through GenericAnySourcePair<UInt8, Int8>"
+            "vectorResizingFromQuarterInt8 through GenericAnySourcePair<UInt8, Int8>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<Int8>.QuarterVector.self, seed: 0x046F_DE6D_C833_DA3E)
             .map(poisoningUpperBytes)
@@ -739,7 +809,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func vectorResizingFromEighthInt8ThroughPair() {
         let mismatches = Mismatches(
-            "vectorResizingFromEighthInt8 through GenericAnySourcePair<UInt8, Int8>"
+            "vectorResizingFromEighthInt8 through GenericAnySourcePair<UInt8, Int8>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<Int8>.EighthVector.self, seed: 0x49B9_D98E_939E_E75F)
             .map(poisoningUpperBytes)
@@ -769,7 +841,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func vectorResizingFromInt16ThroughPair() {
         let mismatches = Mismatches(
-            "vectorResizingFromInt16 through GenericAnySourcePair<UInt8, Int16>"
+            "vectorResizingFromInt16 through GenericAnySourcePair<UInt8, Int16>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<Int16>.self, seed: 0x8054_96BB_CABB_9BBD)
         for a in aInputs {
@@ -798,7 +872,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func vectorResizingFromHalfInt16ThroughPair() {
         let mismatches = Mismatches(
-            "vectorResizingFromHalfInt16 through GenericAnySourcePair<UInt8, Int16>"
+            "vectorResizingFromHalfInt16 through GenericAnySourcePair<UInt8, Int16>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<Int16>.HalfVector.self, seed: 0x5067_E394_114F_41AC)
             .map(poisoningUpperBytes)
@@ -828,7 +904,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func vectorResizingFromQuarterInt16ThroughPair() {
         let mismatches = Mismatches(
-            "vectorResizingFromQuarterInt16 through GenericAnySourcePair<UInt8, Int16>"
+            "vectorResizingFromQuarterInt16 through GenericAnySourcePair<UInt8, Int16>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(
             SIMD<Int16>.QuarterVector.self,
@@ -860,7 +938,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func vectorResizingFromInt32ThroughPair() {
         let mismatches = Mismatches(
-            "vectorResizingFromInt32 through GenericAnySourcePair<UInt8, Int32>"
+            "vectorResizingFromInt32 through GenericAnySourcePair<UInt8, Int32>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<Int32>.self, seed: 0x922F_2445_30D7_A34B)
         for a in aInputs {
@@ -889,7 +969,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func vectorResizingFromHalfInt32ThroughPair() {
         let mismatches = Mismatches(
-            "vectorResizingFromHalfInt32 through GenericAnySourcePair<UInt8, Int32>"
+            "vectorResizingFromHalfInt32 through GenericAnySourcePair<UInt8, Int32>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<Int32>.HalfVector.self, seed: 0x799B_865B_7E1C_BE4E)
             .map(poisoningUpperBytes)
@@ -919,7 +1001,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func vectorResizingFromInt64ThroughPair() {
         let mismatches = Mismatches(
-            "vectorResizingFromInt64 through GenericAnySourcePair<UInt8, Int64>"
+            "vectorResizingFromInt64 through GenericAnySourcePair<UInt8, Int64>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<Int64>.self, seed: 0xD293_D9F3_117A_9B5A)
         for a in aInputs {
@@ -948,7 +1032,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func vectorResizingFromHalfInt64ThroughPair() {
         let mismatches = Mismatches(
-            "vectorResizingFromHalfInt64 through GenericAnySourcePair<UInt8, Int64>"
+            "vectorResizingFromHalfInt64 through GenericAnySourcePair<UInt8, Int64>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<Int64>.HalfVector.self, seed: 0x8567_7AA2_F121_A53B)
             .map(poisoningUpperBytes)
@@ -978,7 +1064,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func vectorResizingFromFloatThroughPair() {
         let mismatches = Mismatches(
-            "vectorResizingFromFloat through GenericAnySourcePair<UInt8, Float>"
+            "vectorResizingFromFloat through GenericAnySourcePair<UInt8, Float>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<Float>.self, seed: 0xEC33_28BE_FBF3_3C49)
         for a in aInputs {
@@ -1007,7 +1095,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func vectorResizingFromHalfFloatThroughPair() {
         let mismatches = Mismatches(
-            "vectorResizingFromHalfFloat through GenericAnySourcePair<UInt8, Float>"
+            "vectorResizingFromHalfFloat through GenericAnySourcePair<UInt8, Float>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<Float>.HalfVector.self, seed: 0xF90D_FE84_D4BC_16C4)
             .map(poisoningUpperBytes)
@@ -1037,7 +1127,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func vectorResizingFromDoubleThroughPair() {
         let mismatches = Mismatches(
-            "vectorResizingFromDouble through GenericAnySourcePair<UInt8, Double>"
+            "vectorResizingFromDouble through GenericAnySourcePair<UInt8, Double>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<Double>.self, seed: 0xAFF3_5F6E_D37B_E4CE)
         for a in aInputs {
@@ -1066,7 +1158,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func vectorResizingFromHalfDoubleThroughPair() {
         let mismatches = Mismatches(
-            "vectorResizingFromHalfDouble through GenericAnySourcePair<UInt8, Double>"
+            "vectorResizingFromHalfDouble through GenericAnySourcePair<UInt8, Double>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<Double>.HalfVector.self, seed: 0x356B_C616_854D_681D)
             .map(poisoningUpperBytes)
@@ -1097,7 +1191,9 @@ extension SIMDUInt8LinkTests {
     #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorResizingFromFloat16ThroughPair() {
         let mismatches = Mismatches(
-            "vectorResizingFromFloat16 through GenericAnySourcePair<UInt8, Float16>"
+            "vectorResizingFromFloat16 through GenericAnySourcePair<UInt8, Float16>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<Float16>.self, seed: 0xFC33_5C82_0105_9EE4)
         for a in aInputs {
@@ -1123,12 +1219,12 @@ extension SIMDUInt8LinkTests {
         }
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorResizingFromHalfFloat16ThroughPair() {
         let mismatches = Mismatches(
-            "vectorResizingFromHalfFloat16 through GenericAnySourcePair<UInt8, Float16>"
+            "vectorResizingFromHalfFloat16 through GenericAnySourcePair<UInt8, Float16>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<Float16>.HalfVector.self, seed: 0xB709_7CF4_3A10_8945)
             .map(poisoningUpperBytes)
@@ -1155,12 +1251,12 @@ extension SIMDUInt8LinkTests {
         }
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorResizingFromQuarterFloat16ThroughPair() {
         let mismatches = Mismatches(
-            "vectorResizingFromQuarterFloat16 through GenericAnySourcePair<UInt8, Float16>"
+            "vectorResizingFromQuarterFloat16 through GenericAnySourcePair<UInt8, Float16>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(
             SIMD<Float16>.QuarterVector.self,
@@ -1193,7 +1289,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func vectorResizingFromBFloat16ThroughPair() {
         let mismatches = Mismatches(
-            "vectorResizingFromBFloat16 through GenericAnySourcePair<UInt8, BFloat16>"
+            "vectorResizingFromBFloat16 through GenericAnySourcePair<UInt8, BFloat16>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<BFloat16>.self, seed: 0xA524_1AAA_C55C_3AFC)
         for a in aInputs {
@@ -1222,7 +1320,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func vectorResizingFromHalfBFloat16ThroughPair() {
         let mismatches = Mismatches(
-            "vectorResizingFromHalfBFloat16 through GenericAnySourcePair<UInt8, BFloat16>"
+            "vectorResizingFromHalfBFloat16 through GenericAnySourcePair<UInt8, BFloat16>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(
             SIMD<BFloat16>.HalfVector.self,
@@ -1254,7 +1354,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func vectorResizingFromQuarterBFloat16ThroughPair() {
         let mismatches = Mismatches(
-            "vectorResizingFromQuarterBFloat16 through GenericAnySourcePair<UInt8, BFloat16>"
+            "vectorResizingFromQuarterBFloat16 through GenericAnySourcePair<UInt8, BFloat16>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(
             SIMD<BFloat16>.QuarterVector.self,
@@ -1287,7 +1389,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func vectorZeroExtendingResizingFromHalfUInt8ThroughPair() {
         let mismatches = Mismatches(
-            "vectorZeroExtendingResizingFromHalfUInt8 through GenericAnySourcePair<UInt8, UInt8>"
+            "vectorZeroExtendingResizingFromHalfUInt8 through GenericAnySourcePair<UInt8, UInt8>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<UInt8>.HalfVector.self, seed: 0xD833_4E43_7806_AD1C)
             .map(poisoningUpperBytes)
@@ -1303,7 +1407,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func vectorZeroExtendingResizingFromQuarterUInt8ThroughPair() {
         let mismatches = Mismatches(
-            "vectorZeroExtendingResizingFromQuarterUInt8 through GenericAnySourcePair<UInt8, UInt8>"
+            "vectorZeroExtendingResizingFromQuarterUInt8 through GenericAnySourcePair<UInt8, UInt8>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(
             SIMD<UInt8>.QuarterVector.self,
@@ -1321,7 +1427,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func vectorZeroExtendingResizingFromEighthUInt8ThroughPair() {
         let mismatches = Mismatches(
-            "vectorZeroExtendingResizingFromEighthUInt8 through GenericAnySourcePair<UInt8, UInt8>"
+            "vectorZeroExtendingResizingFromEighthUInt8 through GenericAnySourcePair<UInt8, UInt8>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<UInt8>.EighthVector.self, seed: 0xD0D2_89F0_DFD5_0ED0)
             .map(poisoningUpperBytes)
@@ -1337,7 +1445,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func vectorZeroExtendingResizingFromUInt16ThroughPair() {
         let mismatches = Mismatches(
-            "vectorZeroExtendingResizingFromUInt16 through GenericAnySourcePair<UInt8, UInt16>"
+            "vectorZeroExtendingResizingFromUInt16 through GenericAnySourcePair<UInt8, UInt16>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<UInt16>.self, seed: 0xC076_919A_41AF_0C86)
         for a in aInputs {
@@ -1352,7 +1462,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func vectorZeroExtendingResizingFromHalfUInt16ThroughPair() {
         let mismatches = Mismatches(
-            "vectorZeroExtendingResizingFromHalfUInt16 through GenericAnySourcePair<UInt8, UInt16>"
+            "vectorZeroExtendingResizingFromHalfUInt16 through GenericAnySourcePair<UInt8, UInt16>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<UInt16>.HalfVector.self, seed: 0x4978_CBFE_D1A5_AF71)
             .map(poisoningUpperBytes)
@@ -1368,7 +1480,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func vectorZeroExtendingResizingFromQuarterUInt16ThroughPair() {
         let mismatches = Mismatches(
-            "vectorZeroExtendingResizingFromQuarterUInt16 through GenericAnySourcePair<UInt8, UInt16>"
+            "vectorZeroExtendingResizingFromQuarterUInt16 through GenericAnySourcePair<UInt8, UInt16>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(
             SIMD<UInt16>.QuarterVector.self,
@@ -1386,7 +1500,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func vectorZeroExtendingResizingFromUInt32ThroughPair() {
         let mismatches = Mismatches(
-            "vectorZeroExtendingResizingFromUInt32 through GenericAnySourcePair<UInt8, UInt32>"
+            "vectorZeroExtendingResizingFromUInt32 through GenericAnySourcePair<UInt8, UInt32>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<UInt32>.self, seed: 0x2227_D71F_FCD3_906C)
         for a in aInputs {
@@ -1401,7 +1517,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func vectorZeroExtendingResizingFromHalfUInt32ThroughPair() {
         let mismatches = Mismatches(
-            "vectorZeroExtendingResizingFromHalfUInt32 through GenericAnySourcePair<UInt8, UInt32>"
+            "vectorZeroExtendingResizingFromHalfUInt32 through GenericAnySourcePair<UInt8, UInt32>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<UInt32>.HalfVector.self, seed: 0x9C94_7C22_98E8_C157)
             .map(poisoningUpperBytes)
@@ -1417,7 +1535,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func vectorZeroExtendingResizingFromUInt64ThroughPair() {
         let mismatches = Mismatches(
-            "vectorZeroExtendingResizingFromUInt64 through GenericAnySourcePair<UInt8, UInt64>"
+            "vectorZeroExtendingResizingFromUInt64 through GenericAnySourcePair<UInt8, UInt64>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<UInt64>.self, seed: 0x476C_EEAD_19A6_414D)
         for a in aInputs {
@@ -1432,7 +1552,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func vectorZeroExtendingResizingFromHalfUInt64ThroughPair() {
         let mismatches = Mismatches(
-            "vectorZeroExtendingResizingFromHalfUInt64 through GenericAnySourcePair<UInt8, UInt64>"
+            "vectorZeroExtendingResizingFromHalfUInt64 through GenericAnySourcePair<UInt8, UInt64>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<UInt64>.HalfVector.self, seed: 0x04BC_B61F_F492_77D6)
             .map(poisoningUpperBytes)
@@ -1448,7 +1570,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func vectorZeroExtendingResizingFromInt8ThroughPair() {
         let mismatches = Mismatches(
-            "vectorZeroExtendingResizingFromInt8 through GenericAnySourcePair<UInt8, Int8>"
+            "vectorZeroExtendingResizingFromInt8 through GenericAnySourcePair<UInt8, Int8>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<Int8>.self, seed: 0x210E_2AE1_73BB_E44A)
         for a in aInputs {
@@ -1463,7 +1587,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func vectorZeroExtendingResizingFromHalfInt8ThroughPair() {
         let mismatches = Mismatches(
-            "vectorZeroExtendingResizingFromHalfInt8 through GenericAnySourcePair<UInt8, Int8>"
+            "vectorZeroExtendingResizingFromHalfInt8 through GenericAnySourcePair<UInt8, Int8>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<Int8>.HalfVector.self, seed: 0x24D0_8761_B21E_1719)
             .map(poisoningUpperBytes)
@@ -1479,7 +1605,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func vectorZeroExtendingResizingFromQuarterInt8ThroughPair() {
         let mismatches = Mismatches(
-            "vectorZeroExtendingResizingFromQuarterInt8 through GenericAnySourcePair<UInt8, Int8>"
+            "vectorZeroExtendingResizingFromQuarterInt8 through GenericAnySourcePair<UInt8, Int8>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<Int8>.QuarterVector.self, seed: 0xD18B_22A2_576A_BB1C)
             .map(poisoningUpperBytes)
@@ -1495,7 +1623,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func vectorZeroExtendingResizingFromEighthInt8ThroughPair() {
         let mismatches = Mismatches(
-            "vectorZeroExtendingResizingFromEighthInt8 through GenericAnySourcePair<UInt8, Int8>"
+            "vectorZeroExtendingResizingFromEighthInt8 through GenericAnySourcePair<UInt8, Int8>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<Int8>.EighthVector.self, seed: 0xA52A_62FE_BAA0_092D)
             .map(poisoningUpperBytes)
@@ -1511,7 +1641,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func vectorZeroExtendingResizingFromInt16ThroughPair() {
         let mismatches = Mismatches(
-            "vectorZeroExtendingResizingFromInt16 through GenericAnySourcePair<UInt8, Int16>"
+            "vectorZeroExtendingResizingFromInt16 through GenericAnySourcePair<UInt8, Int16>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<Int16>.self, seed: 0x307F_0CD6_A1F0_69D7)
         for a in aInputs {
@@ -1526,7 +1658,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func vectorZeroExtendingResizingFromHalfInt16ThroughPair() {
         let mismatches = Mismatches(
-            "vectorZeroExtendingResizingFromHalfInt16 through GenericAnySourcePair<UInt8, Int16>"
+            "vectorZeroExtendingResizingFromHalfInt16 through GenericAnySourcePair<UInt8, Int16>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<Int16>.HalfVector.self, seed: 0xC6C9_9BB4_12D9_B52A)
             .map(poisoningUpperBytes)
@@ -1542,7 +1676,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func vectorZeroExtendingResizingFromQuarterInt16ThroughPair() {
         let mismatches = Mismatches(
-            "vectorZeroExtendingResizingFromQuarterInt16 through GenericAnySourcePair<UInt8, Int16>"
+            "vectorZeroExtendingResizingFromQuarterInt16 through GenericAnySourcePair<UInt8, Int16>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(
             SIMD<Int16>.QuarterVector.self,
@@ -1560,7 +1696,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func vectorZeroExtendingResizingFromInt32ThroughPair() {
         let mismatches = Mismatches(
-            "vectorZeroExtendingResizingFromInt32 through GenericAnySourcePair<UInt8, Int32>"
+            "vectorZeroExtendingResizingFromInt32 through GenericAnySourcePair<UInt8, Int32>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<Int32>.self, seed: 0xDD63_5CB2_DAAD_57F1)
         for a in aInputs {
@@ -1575,7 +1713,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func vectorZeroExtendingResizingFromHalfInt32ThroughPair() {
         let mismatches = Mismatches(
-            "vectorZeroExtendingResizingFromHalfInt32 through GenericAnySourcePair<UInt8, Int32>"
+            "vectorZeroExtendingResizingFromHalfInt32 through GenericAnySourcePair<UInt8, Int32>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<Int32>.HalfVector.self, seed: 0x17ED_4CE6_1CB5_AB98)
             .map(poisoningUpperBytes)
@@ -1591,7 +1731,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func vectorZeroExtendingResizingFromInt64ThroughPair() {
         let mismatches = Mismatches(
-            "vectorZeroExtendingResizingFromInt64 through GenericAnySourcePair<UInt8, Int64>"
+            "vectorZeroExtendingResizingFromInt64 through GenericAnySourcePair<UInt8, Int64>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<Int64>.self, seed: 0xFC62_9186_7EE1_10DC)
         for a in aInputs {
@@ -1606,7 +1748,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func vectorZeroExtendingResizingFromHalfInt64ThroughPair() {
         let mismatches = Mismatches(
-            "vectorZeroExtendingResizingFromHalfInt64 through GenericAnySourcePair<UInt8, Int64>"
+            "vectorZeroExtendingResizingFromHalfInt64 through GenericAnySourcePair<UInt8, Int64>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<Int64>.HalfVector.self, seed: 0xC638_8B32_027D_0FD9)
             .map(poisoningUpperBytes)
@@ -1622,7 +1766,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func vectorZeroExtendingResizingFromFloatThroughPair() {
         let mismatches = Mismatches(
-            "vectorZeroExtendingResizingFromFloat through GenericAnySourcePair<UInt8, Float>"
+            "vectorZeroExtendingResizingFromFloat through GenericAnySourcePair<UInt8, Float>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<Float>.self, seed: 0xC8CA_9CBD_7ABD_5DC3)
         for a in aInputs {
@@ -1637,7 +1783,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func vectorZeroExtendingResizingFromHalfFloatThroughPair() {
         let mismatches = Mismatches(
-            "vectorZeroExtendingResizingFromHalfFloat through GenericAnySourcePair<UInt8, Float>"
+            "vectorZeroExtendingResizingFromHalfFloat through GenericAnySourcePair<UInt8, Float>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<Float>.HalfVector.self, seed: 0x6A88_565A_39BF_9932)
             .map(poisoningUpperBytes)
@@ -1653,7 +1801,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func vectorZeroExtendingResizingFromDoubleThroughPair() {
         let mismatches = Mismatches(
-            "vectorZeroExtendingResizingFromDouble through GenericAnySourcePair<UInt8, Double>"
+            "vectorZeroExtendingResizingFromDouble through GenericAnySourcePair<UInt8, Double>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<Double>.self, seed: 0x03A4_E014_438C_9CEC)
         for a in aInputs {
@@ -1668,7 +1818,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func vectorZeroExtendingResizingFromHalfDoubleThroughPair() {
         let mismatches = Mismatches(
-            "vectorZeroExtendingResizingFromHalfDouble through GenericAnySourcePair<UInt8, Double>"
+            "vectorZeroExtendingResizingFromHalfDouble through GenericAnySourcePair<UInt8, Double>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<Double>.HalfVector.self, seed: 0xF92E_B94B_0287_BA57)
             .map(poisoningUpperBytes)
@@ -1685,7 +1837,9 @@ extension SIMDUInt8LinkTests {
     #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorZeroExtendingResizingFromFloat16ThroughPair() {
         let mismatches = Mismatches(
-            "vectorZeroExtendingResizingFromFloat16 through GenericAnySourcePair<UInt8, Float16>"
+            "vectorZeroExtendingResizingFromFloat16 through GenericAnySourcePair<UInt8, Float16>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<Float16>.self, seed: 0xA266_BD93_8098_E03A)
         for a in aInputs {
@@ -1697,12 +1851,12 @@ extension SIMDUInt8LinkTests {
         }
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorZeroExtendingResizingFromHalfFloat16ThroughPair() {
         let mismatches = Mismatches(
-            "vectorZeroExtendingResizingFromHalfFloat16 through GenericAnySourcePair<UInt8, Float16>"
+            "vectorZeroExtendingResizingFromHalfFloat16 through GenericAnySourcePair<UInt8, Float16>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<Float16>.HalfVector.self, seed: 0xB14E_30E9_A99A_6087)
             .map(poisoningUpperBytes)
@@ -1715,12 +1869,12 @@ extension SIMDUInt8LinkTests {
         }
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorZeroExtendingResizingFromQuarterFloat16ThroughPair() {
         let mismatches = Mismatches(
-            "vectorZeroExtendingResizingFromQuarterFloat16 through GenericAnySourcePair<UInt8, Float16>"
+            "vectorZeroExtendingResizingFromQuarterFloat16 through GenericAnySourcePair<UInt8, Float16>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(
             SIMD<Float16>.QuarterVector.self,
@@ -1739,7 +1893,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func vectorZeroExtendingResizingFromBFloat16ThroughPair() {
         let mismatches = Mismatches(
-            "vectorZeroExtendingResizingFromBFloat16 through GenericAnySourcePair<UInt8, BFloat16>"
+            "vectorZeroExtendingResizingFromBFloat16 through GenericAnySourcePair<UInt8, BFloat16>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<BFloat16>.self, seed: 0xAA5C_B984_DDCC_F322)
         for a in aInputs {
@@ -1754,7 +1910,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func vectorZeroExtendingResizingFromHalfBFloat16ThroughPair() {
         let mismatches = Mismatches(
-            "vectorZeroExtendingResizingFromHalfBFloat16 through GenericAnySourcePair<UInt8, BFloat16>"
+            "vectorZeroExtendingResizingFromHalfBFloat16 through GenericAnySourcePair<UInt8, BFloat16>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(
             SIMD<BFloat16>.HalfVector.self,
@@ -1772,7 +1930,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func vectorZeroExtendingResizingFromQuarterBFloat16ThroughPair() {
         let mismatches = Mismatches(
-            "vectorZeroExtendingResizingFromQuarterBFloat16 through GenericAnySourcePair<UInt8, BFloat16>"
+            "vectorZeroExtendingResizingFromQuarterBFloat16 through GenericAnySourcePair<UInt8, BFloat16>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(
             SIMD<BFloat16>.QuarterVector.self,
@@ -1790,7 +1950,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func halfVectorResizingFromUInt8ThroughPair() {
         let mismatches = Mismatches(
-            "halfVectorResizingFromUInt8 through GenericAnySourcePair<UInt8, UInt8>"
+            "halfVectorResizingFromUInt8 through GenericAnySourcePair<UInt8, UInt8>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<UInt8>.self, seed: 0xBAF6_E913_591D_D786)
         for a in aInputs {
@@ -1819,7 +1981,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func halfVectorResizingFromQuarterUInt8ThroughPair() {
         let mismatches = Mismatches(
-            "halfVectorResizingFromQuarterUInt8 through GenericAnySourcePair<UInt8, UInt8>"
+            "halfVectorResizingFromQuarterUInt8 through GenericAnySourcePair<UInt8, UInt8>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(
             SIMD<UInt8>.QuarterVector.self,
@@ -1851,7 +2015,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func halfVectorResizingFromEighthUInt8ThroughPair() {
         let mismatches = Mismatches(
-            "halfVectorResizingFromEighthUInt8 through GenericAnySourcePair<UInt8, UInt8>"
+            "halfVectorResizingFromEighthUInt8 through GenericAnySourcePair<UInt8, UInt8>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<UInt8>.EighthVector.self, seed: 0x1458_61ED_0EBD_8513)
             .map(poisoningUpperBytes)
@@ -1881,7 +2047,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func halfVectorResizingFromUInt16ThroughPair() {
         let mismatches = Mismatches(
-            "halfVectorResizingFromUInt16 through GenericAnySourcePair<UInt8, UInt16>"
+            "halfVectorResizingFromUInt16 through GenericAnySourcePair<UInt8, UInt16>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<UInt16>.self, seed: 0x77BD_12DA_56A9_9853)
         for a in aInputs {
@@ -1910,7 +2078,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func halfVectorResizingFromHalfUInt16ThroughPair() {
         let mismatches = Mismatches(
-            "halfVectorResizingFromHalfUInt16 through GenericAnySourcePair<UInt8, UInt16>"
+            "halfVectorResizingFromHalfUInt16 through GenericAnySourcePair<UInt8, UInt16>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<UInt16>.HalfVector.self, seed: 0x05EC_FD32_322F_748C)
             .map(poisoningUpperBytes)
@@ -1940,7 +2110,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func halfVectorResizingFromQuarterUInt16ThroughPair() {
         let mismatches = Mismatches(
-            "halfVectorResizingFromQuarterUInt16 through GenericAnySourcePair<UInt8, UInt16>"
+            "halfVectorResizingFromQuarterUInt16 through GenericAnySourcePair<UInt8, UInt16>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(
             SIMD<UInt16>.QuarterVector.self,
@@ -1972,7 +2144,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func halfVectorResizingFromUInt32ThroughPair() {
         let mismatches = Mismatches(
-            "halfVectorResizingFromUInt32 through GenericAnySourcePair<UInt8, UInt32>"
+            "halfVectorResizingFromUInt32 through GenericAnySourcePair<UInt8, UInt32>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<UInt32>.self, seed: 0x0A67_EBE4_94DE_5C65)
         for a in aInputs {
@@ -2001,7 +2175,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func halfVectorResizingFromHalfUInt32ThroughPair() {
         let mismatches = Mismatches(
-            "halfVectorResizingFromHalfUInt32 through GenericAnySourcePair<UInt8, UInt32>"
+            "halfVectorResizingFromHalfUInt32 through GenericAnySourcePair<UInt8, UInt32>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<UInt32>.HalfVector.self, seed: 0x24C4_AC7A_08F5_3B2E)
             .map(poisoningUpperBytes)
@@ -2031,7 +2207,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func halfVectorResizingFromUInt64ThroughPair() {
         let mismatches = Mismatches(
-            "halfVectorResizingFromUInt64 through GenericAnySourcePair<UInt8, UInt64>"
+            "halfVectorResizingFromUInt64 through GenericAnySourcePair<UInt8, UInt64>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<UInt64>.self, seed: 0x5F5D_4691_4EE1_2BA0)
         for a in aInputs {
@@ -2060,7 +2238,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func halfVectorResizingFromHalfUInt64ThroughPair() {
         let mismatches = Mismatches(
-            "halfVectorResizingFromHalfUInt64 through GenericAnySourcePair<UInt8, UInt64>"
+            "halfVectorResizingFromHalfUInt64 through GenericAnySourcePair<UInt8, UInt64>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<UInt64>.HalfVector.self, seed: 0xC384_0663_18D0_EA9B)
             .map(poisoningUpperBytes)
@@ -2090,7 +2270,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func halfVectorResizingFromInt8ThroughPair() {
         let mismatches = Mismatches(
-            "halfVectorResizingFromInt8 through GenericAnySourcePair<UInt8, Int8>"
+            "halfVectorResizingFromInt8 through GenericAnySourcePair<UInt8, Int8>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<Int8>.self, seed: 0xA261_C851_4CAA_E6EF)
         for a in aInputs {
@@ -2119,7 +2301,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func halfVectorResizingFromHalfInt8ThroughPair() {
         let mismatches = Mismatches(
-            "halfVectorResizingFromHalfInt8 through GenericAnySourcePair<UInt8, Int8>"
+            "halfVectorResizingFromHalfInt8 through GenericAnySourcePair<UInt8, Int8>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<Int8>.HalfVector.self, seed: 0x4B64_B508_7EAE_849C)
             .map(poisoningUpperBytes)
@@ -2149,7 +2333,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func halfVectorResizingFromQuarterInt8ThroughPair() {
         let mismatches = Mismatches(
-            "halfVectorResizingFromQuarterInt8 through GenericAnySourcePair<UInt8, Int8>"
+            "halfVectorResizingFromQuarterInt8 through GenericAnySourcePair<UInt8, Int8>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<Int8>.QuarterVector.self, seed: 0x20D2_B9B7_F863_D273)
             .map(poisoningUpperBytes)
@@ -2179,7 +2365,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func halfVectorResizingFromEighthInt8ThroughPair() {
         let mismatches = Mismatches(
-            "halfVectorResizingFromEighthInt8 through GenericAnySourcePair<UInt8, Int8>"
+            "halfVectorResizingFromEighthInt8 through GenericAnySourcePair<UInt8, Int8>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<Int8>.EighthVector.self, seed: 0x23BD_DBA7_80DC_1E0C)
             .map(poisoningUpperBytes)
@@ -2209,7 +2397,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func halfVectorResizingFromInt16ThroughPair() {
         let mismatches = Mismatches(
-            "halfVectorResizingFromInt16 through GenericAnySourcePair<UInt8, Int16>"
+            "halfVectorResizingFromInt16 through GenericAnySourcePair<UInt8, Int16>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<Int16>.self, seed: 0x8361_109E_D9E2_E088)
         for a in aInputs {
@@ -2238,7 +2428,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func halfVectorResizingFromHalfInt16ThroughPair() {
         let mismatches = Mismatches(
-            "halfVectorResizingFromHalfInt16 through GenericAnySourcePair<UInt8, Int16>"
+            "halfVectorResizingFromHalfInt16 through GenericAnySourcePair<UInt8, Int16>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<Int16>.HalfVector.self, seed: 0xAE41_ECC9_20D8_DDF1)
             .map(poisoningUpperBytes)
@@ -2268,7 +2460,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func halfVectorResizingFromQuarterInt16ThroughPair() {
         let mismatches = Mismatches(
-            "halfVectorResizingFromQuarterInt16 through GenericAnySourcePair<UInt8, Int16>"
+            "halfVectorResizingFromQuarterInt16 through GenericAnySourcePair<UInt8, Int16>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(
             SIMD<Int16>.QuarterVector.self,
@@ -2300,7 +2494,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func halfVectorResizingFromInt32ThroughPair() {
         let mismatches = Mismatches(
-            "halfVectorResizingFromInt32 through GenericAnySourcePair<UInt8, Int32>"
+            "halfVectorResizingFromInt32 through GenericAnySourcePair<UInt8, Int32>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<Int32>.self, seed: 0xC106_4DAE_E822_A372)
         for a in aInputs {
@@ -2329,7 +2525,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func halfVectorResizingFromHalfInt32ThroughPair() {
         let mismatches = Mismatches(
-            "halfVectorResizingFromHalfInt32 through GenericAnySourcePair<UInt8, Int32>"
+            "halfVectorResizingFromHalfInt32 through GenericAnySourcePair<UInt8, Int32>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<Int32>.HalfVector.self, seed: 0x015D_9CEC_E81B_EFD7)
             .map(poisoningUpperBytes)
@@ -2359,7 +2557,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func halfVectorResizingFromInt64ThroughPair() {
         let mismatches = Mismatches(
-            "halfVectorResizingFromInt64 through GenericAnySourcePair<UInt8, Int64>"
+            "halfVectorResizingFromInt64 through GenericAnySourcePair<UInt8, Int64>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<Int64>.self, seed: 0x7C41_65D9_B07C_582F)
         for a in aInputs {
@@ -2388,7 +2588,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func halfVectorResizingFromHalfInt64ThroughPair() {
         let mismatches = Mismatches(
-            "halfVectorResizingFromHalfInt64 through GenericAnySourcePair<UInt8, Int64>"
+            "halfVectorResizingFromHalfInt64 through GenericAnySourcePair<UInt8, Int64>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<Int64>.HalfVector.self, seed: 0x6985_D6EA_43C5_A656)
             .map(poisoningUpperBytes)
@@ -2418,7 +2620,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func halfVectorResizingFromFloatThroughPair() {
         let mismatches = Mismatches(
-            "halfVectorResizingFromFloat through GenericAnySourcePair<UInt8, Float>"
+            "halfVectorResizingFromFloat through GenericAnySourcePair<UInt8, Float>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<Float>.self, seed: 0x1077_B12A_58DC_3CA8)
         for a in aInputs {
@@ -2447,7 +2651,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func halfVectorResizingFromHalfFloatThroughPair() {
         let mismatches = Mismatches(
-            "halfVectorResizingFromHalfFloat through GenericAnySourcePair<UInt8, Float>"
+            "halfVectorResizingFromHalfFloat through GenericAnySourcePair<UInt8, Float>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<Float>.HalfVector.self, seed: 0x0769_0F85_0E6D_8F45)
             .map(poisoningUpperBytes)
@@ -2477,7 +2683,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func halfVectorResizingFromDoubleThroughPair() {
         let mismatches = Mismatches(
-            "halfVectorResizingFromDouble through GenericAnySourcePair<UInt8, Double>"
+            "halfVectorResizingFromDouble through GenericAnySourcePair<UInt8, Double>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<Double>.self, seed: 0xC478_1722_D5C0_1811)
         for a in aInputs {
@@ -2506,7 +2714,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func halfVectorResizingFromHalfDoubleThroughPair() {
         let mismatches = Mismatches(
-            "halfVectorResizingFromHalfDouble through GenericAnySourcePair<UInt8, Double>"
+            "halfVectorResizingFromHalfDouble through GenericAnySourcePair<UInt8, Double>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<Double>.HalfVector.self, seed: 0x3F44_696B_25CD_DBEA)
             .map(poisoningUpperBytes)
@@ -2537,7 +2747,9 @@ extension SIMDUInt8LinkTests {
     #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func halfVectorResizingFromFloat16ThroughPair() {
         let mismatches = Mismatches(
-            "halfVectorResizingFromFloat16 through GenericAnySourcePair<UInt8, Float16>"
+            "halfVectorResizingFromFloat16 through GenericAnySourcePair<UInt8, Float16>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<Float16>.self, seed: 0x3FBE_E47A_E770_B6A1)
         for a in aInputs {
@@ -2563,12 +2775,12 @@ extension SIMDUInt8LinkTests {
         }
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func halfVectorResizingFromHalfFloat16ThroughPair() {
         let mismatches = Mismatches(
-            "halfVectorResizingFromHalfFloat16 through GenericAnySourcePair<UInt8, Float16>"
+            "halfVectorResizingFromHalfFloat16 through GenericAnySourcePair<UInt8, Float16>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<Float16>.HalfVector.self, seed: 0x0B45_C15D_6B33_D418)
             .map(poisoningUpperBytes)
@@ -2595,12 +2807,12 @@ extension SIMDUInt8LinkTests {
         }
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func halfVectorResizingFromQuarterFloat16ThroughPair() {
         let mismatches = Mismatches(
-            "halfVectorResizingFromQuarterFloat16 through GenericAnySourcePair<UInt8, Float16>"
+            "halfVectorResizingFromQuarterFloat16 through GenericAnySourcePair<UInt8, Float16>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(
             SIMD<Float16>.QuarterVector.self,
@@ -2633,7 +2845,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func halfVectorResizingFromBFloat16ThroughPair() {
         let mismatches = Mismatches(
-            "halfVectorResizingFromBFloat16 through GenericAnySourcePair<UInt8, BFloat16>"
+            "halfVectorResizingFromBFloat16 through GenericAnySourcePair<UInt8, BFloat16>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<BFloat16>.self, seed: 0xAE97_D3D5_572F_F70F)
         for a in aInputs {
@@ -2662,7 +2876,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func halfVectorResizingFromHalfBFloat16ThroughPair() {
         let mismatches = Mismatches(
-            "halfVectorResizingFromHalfBFloat16 through GenericAnySourcePair<UInt8, BFloat16>"
+            "halfVectorResizingFromHalfBFloat16 through GenericAnySourcePair<UInt8, BFloat16>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(
             SIMD<BFloat16>.HalfVector.self,
@@ -2694,7 +2910,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func halfVectorResizingFromQuarterBFloat16ThroughPair() {
         let mismatches = Mismatches(
-            "halfVectorResizingFromQuarterBFloat16 through GenericAnySourcePair<UInt8, BFloat16>"
+            "halfVectorResizingFromQuarterBFloat16 through GenericAnySourcePair<UInt8, BFloat16>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(
             SIMD<BFloat16>.QuarterVector.self,
@@ -2727,7 +2945,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func halfVectorZeroExtendingResizingFromUInt8ThroughPair() {
         let mismatches = Mismatches(
-            "halfVectorZeroExtendingResizingFromUInt8 through GenericAnySourcePair<UInt8, UInt8>"
+            "halfVectorZeroExtendingResizingFromUInt8 through GenericAnySourcePair<UInt8, UInt8>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<UInt8>.self, seed: 0xE388_1D50_9829_618A)
         for a in aInputs {
@@ -2742,7 +2962,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func halfVectorZeroExtendingResizingFromQuarterUInt8ThroughPair() {
         let mismatches = Mismatches(
-            "halfVectorZeroExtendingResizingFromQuarterUInt8 through GenericAnySourcePair<UInt8, UInt8>"
+            "halfVectorZeroExtendingResizingFromQuarterUInt8 through GenericAnySourcePair<UInt8, UInt8>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(
             SIMD<UInt8>.QuarterVector.self,
@@ -2760,7 +2982,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func halfVectorZeroExtendingResizingFromEighthUInt8ThroughPair() {
         let mismatches = Mismatches(
-            "halfVectorZeroExtendingResizingFromEighthUInt8 through GenericAnySourcePair<UInt8, UInt8>"
+            "halfVectorZeroExtendingResizingFromEighthUInt8 through GenericAnySourcePair<UInt8, UInt8>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<UInt8>.EighthVector.self, seed: 0xAA1E_E205_37D2_48FF)
             .map(poisoningUpperBytes)
@@ -2776,7 +3000,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func halfVectorZeroExtendingResizingFromUInt16ThroughPair() {
         let mismatches = Mismatches(
-            "halfVectorZeroExtendingResizingFromUInt16 through GenericAnySourcePair<UInt8, UInt16>"
+            "halfVectorZeroExtendingResizingFromUInt16 through GenericAnySourcePair<UInt8, UInt16>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<UInt16>.self, seed: 0x6118_070D_8825_6297)
         for a in aInputs {
@@ -2791,7 +3017,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func halfVectorZeroExtendingResizingFromHalfUInt16ThroughPair() {
         let mismatches = Mismatches(
-            "halfVectorZeroExtendingResizingFromHalfUInt16 through GenericAnySourcePair<UInt8, UInt16>"
+            "halfVectorZeroExtendingResizingFromHalfUInt16 through GenericAnySourcePair<UInt8, UInt16>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<UInt16>.HalfVector.self, seed: 0xE5BD_7DD4_25C9_8AF0)
             .map(poisoningUpperBytes)
@@ -2807,7 +3035,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func halfVectorZeroExtendingResizingFromQuarterUInt16ThroughPair() {
         let mismatches = Mismatches(
-            "halfVectorZeroExtendingResizingFromQuarterUInt16 through GenericAnySourcePair<UInt8, UInt16>"
+            "halfVectorZeroExtendingResizingFromQuarterUInt16 through GenericAnySourcePair<UInt8, UInt16>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(
             SIMD<UInt16>.QuarterVector.self,
@@ -2825,7 +3055,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func halfVectorZeroExtendingResizingFromUInt32ThroughPair() {
         let mismatches = Mismatches(
-            "halfVectorZeroExtendingResizingFromUInt32 through GenericAnySourcePair<UInt8, UInt32>"
+            "halfVectorZeroExtendingResizingFromUInt32 through GenericAnySourcePair<UInt8, UInt32>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<UInt32>.self, seed: 0x1768_E5A8_45D7_AEB1)
         for a in aInputs {
@@ -2840,7 +3072,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func halfVectorZeroExtendingResizingFromHalfUInt32ThroughPair() {
         let mismatches = Mismatches(
-            "halfVectorZeroExtendingResizingFromHalfUInt32 through GenericAnySourcePair<UInt8, UInt32>"
+            "halfVectorZeroExtendingResizingFromHalfUInt32 through GenericAnySourcePair<UInt8, UInt32>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<UInt32>.HalfVector.self, seed: 0x989D_6A8F_D5BC_0C7A)
             .map(poisoningUpperBytes)
@@ -2856,7 +3090,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func halfVectorZeroExtendingResizingFromUInt64ThroughPair() {
         let mismatches = Mismatches(
-            "halfVectorZeroExtendingResizingFromUInt64 through GenericAnySourcePair<UInt8, UInt64>"
+            "halfVectorZeroExtendingResizingFromUInt64 through GenericAnySourcePair<UInt8, UInt64>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<UInt64>.self, seed: 0x039A_7036_9742_309C)
         for a in aInputs {
@@ -2871,7 +3107,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func halfVectorZeroExtendingResizingFromHalfUInt64ThroughPair() {
         let mismatches = Mismatches(
-            "halfVectorZeroExtendingResizingFromHalfUInt64 through GenericAnySourcePair<UInt8, UInt64>"
+            "halfVectorZeroExtendingResizingFromHalfUInt64 through GenericAnySourcePair<UInt8, UInt64>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<UInt64>.HalfVector.self, seed: 0x209D_55AB_2C81_DEF7)
             .map(poisoningUpperBytes)
@@ -2887,7 +3125,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func halfVectorZeroExtendingResizingFromInt8ThroughPair() {
         let mismatches = Mismatches(
-            "halfVectorZeroExtendingResizingFromInt8 through GenericAnySourcePair<UInt8, Int8>"
+            "halfVectorZeroExtendingResizingFromInt8 through GenericAnySourcePair<UInt8, Int8>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<Int8>.self, seed: 0x4439_2480_6665_C883)
         for a in aInputs {
@@ -2902,7 +3142,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func halfVectorZeroExtendingResizingFromHalfInt8ThroughPair() {
         let mismatches = Mismatches(
-            "halfVectorZeroExtendingResizingFromHalfInt8 through GenericAnySourcePair<UInt8, Int8>"
+            "halfVectorZeroExtendingResizingFromHalfInt8 through GenericAnySourcePair<UInt8, Int8>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<Int8>.HalfVector.self, seed: 0x8C16_EED3_9CC7_5880)
             .map(poisoningUpperBytes)
@@ -2918,7 +3160,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func halfVectorZeroExtendingResizingFromQuarterInt8ThroughPair() {
         let mismatches = Mismatches(
-            "halfVectorZeroExtendingResizingFromQuarterInt8 through GenericAnySourcePair<UInt8, Int8>"
+            "halfVectorZeroExtendingResizingFromQuarterInt8 through GenericAnySourcePair<UInt8, Int8>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<Int8>.QuarterVector.self, seed: 0x964E_5B57_A159_04D7)
             .map(poisoningUpperBytes)
@@ -2934,7 +3178,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func halfVectorZeroExtendingResizingFromEighthInt8ThroughPair() {
         let mismatches = Mismatches(
-            "halfVectorZeroExtendingResizingFromEighthInt8 through GenericAnySourcePair<UInt8, Int8>"
+            "halfVectorZeroExtendingResizingFromEighthInt8 through GenericAnySourcePair<UInt8, Int8>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<Int8>.EighthVector.self, seed: 0xF61A_C479_5A50_B038)
             .map(poisoningUpperBytes)
@@ -2950,7 +3196,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func halfVectorZeroExtendingResizingFromInt16ThroughPair() {
         let mismatches = Mismatches(
-            "halfVectorZeroExtendingResizingFromInt16 through GenericAnySourcePair<UInt8, Int16>"
+            "halfVectorZeroExtendingResizingFromInt16 through GenericAnySourcePair<UInt8, Int16>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<Int16>.self, seed: 0x9E35_001E_0913_0AEC)
         for a in aInputs {
@@ -2965,7 +3213,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func halfVectorZeroExtendingResizingFromHalfInt16ThroughPair() {
         let mismatches = Mismatches(
-            "halfVectorZeroExtendingResizingFromHalfInt16 through GenericAnySourcePair<UInt8, Int16>"
+            "halfVectorZeroExtendingResizingFromHalfInt16 through GenericAnySourcePair<UInt8, Int16>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<Int16>.HalfVector.self, seed: 0x3789_BCDF_6D29_DD25)
             .map(poisoningUpperBytes)
@@ -2981,7 +3231,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func halfVectorZeroExtendingResizingFromQuarterInt16ThroughPair() {
         let mismatches = Mismatches(
-            "halfVectorZeroExtendingResizingFromQuarterInt16 through GenericAnySourcePair<UInt8, Int16>"
+            "halfVectorZeroExtendingResizingFromQuarterInt16 through GenericAnySourcePair<UInt8, Int16>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(
             SIMD<Int16>.QuarterVector.self,
@@ -2999,7 +3251,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func halfVectorZeroExtendingResizingFromInt32ThroughPair() {
         let mismatches = Mismatches(
-            "halfVectorZeroExtendingResizingFromInt32 through GenericAnySourcePair<UInt8, Int32>"
+            "halfVectorZeroExtendingResizingFromInt32 through GenericAnySourcePair<UInt8, Int32>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<Int32>.self, seed: 0x6B7A_3DC9_E72B_F58E)
         for a in aInputs {
@@ -3014,7 +3268,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func halfVectorZeroExtendingResizingFromHalfInt32ThroughPair() {
         let mismatches = Mismatches(
-            "halfVectorZeroExtendingResizingFromHalfInt32 through GenericAnySourcePair<UInt8, Int32>"
+            "halfVectorZeroExtendingResizingFromHalfInt32 through GenericAnySourcePair<UInt8, Int32>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<Int32>.HalfVector.self, seed: 0x979E_5D10_15BE_2B13)
             .map(poisoningUpperBytes)
@@ -3030,7 +3286,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func halfVectorZeroExtendingResizingFromInt64ThroughPair() {
         let mismatches = Mismatches(
-            "halfVectorZeroExtendingResizingFromInt64 through GenericAnySourcePair<UInt8, Int64>"
+            "halfVectorZeroExtendingResizingFromInt64 through GenericAnySourcePair<UInt8, Int64>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<Int64>.self, seed: 0x8F95_F61D_611F_2D7B)
         for a in aInputs {
@@ -3045,7 +3303,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func halfVectorZeroExtendingResizingFromHalfInt64ThroughPair() {
         let mismatches = Mismatches(
-            "halfVectorZeroExtendingResizingFromHalfInt64 through GenericAnySourcePair<UInt8, Int64>"
+            "halfVectorZeroExtendingResizingFromHalfInt64 through GenericAnySourcePair<UInt8, Int64>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<Int64>.HalfVector.self, seed: 0xD15C_63EF_F2A0_D982)
             .map(poisoningUpperBytes)
@@ -3061,7 +3321,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func halfVectorZeroExtendingResizingFromFloatThroughPair() {
         let mismatches = Mismatches(
-            "halfVectorZeroExtendingResizingFromFloat through GenericAnySourcePair<UInt8, Float>"
+            "halfVectorZeroExtendingResizingFromFloat through GenericAnySourcePair<UInt8, Float>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<Float>.self, seed: 0x62E5_EA7B_6623_D504)
         for a in aInputs {
@@ -3076,7 +3338,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func halfVectorZeroExtendingResizingFromHalfFloatThroughPair() {
         let mismatches = Mismatches(
-            "halfVectorZeroExtendingResizingFromHalfFloat through GenericAnySourcePair<UInt8, Float>"
+            "halfVectorZeroExtendingResizingFromHalfFloat through GenericAnySourcePair<UInt8, Float>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<Float>.HalfVector.self, seed: 0xDF47_3618_7C02_BF11)
             .map(poisoningUpperBytes)
@@ -3092,7 +3356,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func halfVectorZeroExtendingResizingFromDoubleThroughPair() {
         let mismatches = Mismatches(
-            "halfVectorZeroExtendingResizingFromDouble through GenericAnySourcePair<UInt8, Double>"
+            "halfVectorZeroExtendingResizingFromDouble through GenericAnySourcePair<UInt8, Double>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<Double>.self, seed: 0x32A9_2BD7_E8B5_7C5D)
         for a in aInputs {
@@ -3107,7 +3373,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func halfVectorZeroExtendingResizingFromHalfDoubleThroughPair() {
         let mismatches = Mismatches(
-            "halfVectorZeroExtendingResizingFromHalfDouble through GenericAnySourcePair<UInt8, Double>"
+            "halfVectorZeroExtendingResizingFromHalfDouble through GenericAnySourcePair<UInt8, Double>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<Double>.HalfVector.self, seed: 0xFBE8_F92F_A3E2_65C6)
             .map(poisoningUpperBytes)
@@ -3124,7 +3392,9 @@ extension SIMDUInt8LinkTests {
     #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func halfVectorZeroExtendingResizingFromFloat16ThroughPair() {
         let mismatches = Mismatches(
-            "halfVectorZeroExtendingResizingFromFloat16 through GenericAnySourcePair<UInt8, Float16>"
+            "halfVectorZeroExtendingResizingFromFloat16 through GenericAnySourcePair<UInt8, Float16>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<Float16>.self, seed: 0x76B7_EC01_E490_0085)
         for a in aInputs {
@@ -3136,12 +3406,12 @@ extension SIMDUInt8LinkTests {
         }
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func halfVectorZeroExtendingResizingFromHalfFloat16ThroughPair() {
         let mismatches = Mismatches(
-            "halfVectorZeroExtendingResizingFromHalfFloat16 through GenericAnySourcePair<UInt8, Float16>"
+            "halfVectorZeroExtendingResizingFromHalfFloat16 through GenericAnySourcePair<UInt8, Float16>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<Float16>.HalfVector.self, seed: 0x7AE4_13A8_0756_9B0C)
             .map(poisoningUpperBytes)
@@ -3154,12 +3424,12 @@ extension SIMDUInt8LinkTests {
         }
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func halfVectorZeroExtendingResizingFromQuarterFloat16ThroughPair() {
         let mismatches = Mismatches(
-            "halfVectorZeroExtendingResizingFromQuarterFloat16 through GenericAnySourcePair<UInt8, Float16>"
+            "halfVectorZeroExtendingResizingFromQuarterFloat16 through GenericAnySourcePair<UInt8, Float16>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(
             SIMD<Float16>.QuarterVector.self,
@@ -3178,7 +3448,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func halfVectorZeroExtendingResizingFromBFloat16ThroughPair() {
         let mismatches = Mismatches(
-            "halfVectorZeroExtendingResizingFromBFloat16 through GenericAnySourcePair<UInt8, BFloat16>"
+            "halfVectorZeroExtendingResizingFromBFloat16 through GenericAnySourcePair<UInt8, BFloat16>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<BFloat16>.self, seed: 0x3424_3724_F10E_AA2B)
         for a in aInputs {
@@ -3193,7 +3465,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func halfVectorZeroExtendingResizingFromHalfBFloat16ThroughPair() {
         let mismatches = Mismatches(
-            "halfVectorZeroExtendingResizingFromHalfBFloat16 through GenericAnySourcePair<UInt8, BFloat16>"
+            "halfVectorZeroExtendingResizingFromHalfBFloat16 through GenericAnySourcePair<UInt8, BFloat16>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(
             SIMD<BFloat16>.HalfVector.self,
@@ -3211,7 +3485,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func halfVectorZeroExtendingResizingFromQuarterBFloat16ThroughPair() {
         let mismatches = Mismatches(
-            "halfVectorZeroExtendingResizingFromQuarterBFloat16 through GenericAnySourcePair<UInt8, BFloat16>"
+            "halfVectorZeroExtendingResizingFromQuarterBFloat16 through GenericAnySourcePair<UInt8, BFloat16>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(
             SIMD<BFloat16>.QuarterVector.self,
@@ -3229,7 +3505,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func quarterVectorResizingFromUInt8ThroughPair() {
         let mismatches = Mismatches(
-            "quarterVectorResizingFromUInt8 through GenericAnySourcePair<UInt8, UInt8>"
+            "quarterVectorResizingFromUInt8 through GenericAnySourcePair<UInt8, UInt8>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<UInt8>.self, seed: 0x2D3C_4DE7_FE2F_62E1)
         for a in aInputs {
@@ -3258,7 +3536,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func quarterVectorResizingFromHalfUInt8ThroughPair() {
         let mismatches = Mismatches(
-            "quarterVectorResizingFromHalfUInt8 through GenericAnySourcePair<UInt8, UInt8>"
+            "quarterVectorResizingFromHalfUInt8 through GenericAnySourcePair<UInt8, UInt8>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<UInt8>.HalfVector.self, seed: 0xA00B_5371_2CE7_63B8)
             .map(poisoningUpperBytes)
@@ -3288,7 +3568,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func quarterVectorResizingFromEighthUInt8ThroughPair() {
         let mismatches = Mismatches(
-            "quarterVectorResizingFromEighthUInt8 through GenericAnySourcePair<UInt8, UInt8>"
+            "quarterVectorResizingFromEighthUInt8 through GenericAnySourcePair<UInt8, UInt8>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<UInt8>.EighthVector.self, seed: 0x230E_F30B_01A7_0544)
             .map(poisoningUpperBytes)
@@ -3318,7 +3600,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func quarterVectorResizingFromUInt16ThroughPair() {
         let mismatches = Mismatches(
-            "quarterVectorResizingFromUInt16 through GenericAnySourcePair<UInt8, UInt16>"
+            "quarterVectorResizingFromUInt16 through GenericAnySourcePair<UInt8, UInt16>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<UInt16>.self, seed: 0x9772_DB0F_7E64_B752)
         for a in aInputs {
@@ -3347,7 +3631,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func quarterVectorResizingFromHalfUInt16ThroughPair() {
         let mismatches = Mismatches(
-            "quarterVectorResizingFromHalfUInt16 through GenericAnySourcePair<UInt8, UInt16>"
+            "quarterVectorResizingFromHalfUInt16 through GenericAnySourcePair<UInt8, UInt16>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<UInt16>.HalfVector.self, seed: 0x3ECC_5053_2EB9_B3DD)
             .map(poisoningUpperBytes)
@@ -3377,7 +3663,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func quarterVectorResizingFromQuarterUInt16ThroughPair() {
         let mismatches = Mismatches(
-            "quarterVectorResizingFromQuarterUInt16 through GenericAnySourcePair<UInt8, UInt16>"
+            "quarterVectorResizingFromQuarterUInt16 through GenericAnySourcePair<UInt8, UInt16>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(
             SIMD<UInt16>.QuarterVector.self,
@@ -3409,7 +3697,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func quarterVectorResizingFromUInt32ThroughPair() {
         let mismatches = Mismatches(
-            "quarterVectorResizingFromUInt32 through GenericAnySourcePair<UInt8, UInt32>"
+            "quarterVectorResizingFromUInt32 through GenericAnySourcePair<UInt8, UInt32>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<UInt32>.self, seed: 0x0146_2380_D1C7_1360)
         for a in aInputs {
@@ -3438,7 +3728,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func quarterVectorResizingFromHalfUInt32ThroughPair() {
         let mismatches = Mismatches(
-            "quarterVectorResizingFromHalfUInt32 through GenericAnySourcePair<UInt8, UInt32>"
+            "quarterVectorResizingFromHalfUInt32 through GenericAnySourcePair<UInt8, UInt32>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<UInt32>.HalfVector.self, seed: 0xAD3C_C46A_827F_B56B)
             .map(poisoningUpperBytes)
@@ -3468,7 +3760,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func quarterVectorResizingFromUInt64ThroughPair() {
         let mismatches = Mismatches(
-            "quarterVectorResizingFromUInt64 through GenericAnySourcePair<UInt8, UInt64>"
+            "quarterVectorResizingFromUInt64 through GenericAnySourcePair<UInt8, UInt64>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<UInt64>.self, seed: 0xFCC4_8031_C6BD_06C1)
         for a in aInputs {
@@ -3497,7 +3791,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func quarterVectorResizingFromHalfUInt64ThroughPair() {
         let mismatches = Mismatches(
-            "quarterVectorResizingFromHalfUInt64 through GenericAnySourcePair<UInt8, UInt64>"
+            "quarterVectorResizingFromHalfUInt64 through GenericAnySourcePair<UInt8, UInt64>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<UInt64>.HalfVector.self, seed: 0xCD5A_DB2B_C727_62FA)
             .map(poisoningUpperBytes)
@@ -3527,7 +3823,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func quarterVectorResizingFromInt8ThroughPair() {
         let mismatches = Mismatches(
-            "quarterVectorResizingFromInt8 through GenericAnySourcePair<UInt8, Int8>"
+            "quarterVectorResizingFromInt8 through GenericAnySourcePair<UInt8, Int8>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<Int8>.self, seed: 0xC5AB_BB1A_9585_7F76)
         for a in aInputs {
@@ -3556,7 +3854,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func quarterVectorResizingFromHalfInt8ThroughPair() {
         let mismatches = Mismatches(
-            "quarterVectorResizingFromHalfInt8 through GenericAnySourcePair<UInt8, Int8>"
+            "quarterVectorResizingFromHalfInt8 through GenericAnySourcePair<UInt8, Int8>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<Int8>.HalfVector.self, seed: 0xE157_149B_180D_E605)
             .map(poisoningUpperBytes)
@@ -3586,7 +3886,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func quarterVectorResizingFromQuarterInt8ThroughPair() {
         let mismatches = Mismatches(
-            "quarterVectorResizingFromQuarterInt8 through GenericAnySourcePair<UInt8, Int8>"
+            "quarterVectorResizingFromQuarterInt8 through GenericAnySourcePair<UInt8, Int8>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<Int8>.QuarterVector.self, seed: 0xC86A_7B2B_EB3E_31B8)
             .map(poisoningUpperBytes)
@@ -3616,7 +3918,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func quarterVectorResizingFromEighthInt8ThroughPair() {
         let mismatches = Mismatches(
-            "quarterVectorResizingFromEighthInt8 through GenericAnySourcePair<UInt8, Int8>"
+            "quarterVectorResizingFromEighthInt8 through GenericAnySourcePair<UInt8, Int8>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<Int8>.EighthVector.self, seed: 0x94D1_FDBF_8381_1951)
             .map(poisoningUpperBytes)
@@ -3646,7 +3950,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func quarterVectorResizingFromInt16ThroughPair() {
         let mismatches = Mismatches(
-            "quarterVectorResizingFromInt16 through GenericAnySourcePair<UInt8, Int16>"
+            "quarterVectorResizingFromInt16 through GenericAnySourcePair<UInt8, Int16>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<Int16>.self, seed: 0x81DA_5EBF_CA17_6143)
         for a in aInputs {
@@ -3675,7 +3981,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func quarterVectorResizingFromHalfInt16ThroughPair() {
         let mismatches = Mismatches(
-            "quarterVectorResizingFromHalfInt16 through GenericAnySourcePair<UInt8, Int16>"
+            "quarterVectorResizingFromHalfInt16 through GenericAnySourcePair<UInt8, Int16>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<Int16>.HalfVector.self, seed: 0x3379_AF93_34CC_8AE6)
             .map(poisoningUpperBytes)
@@ -3705,7 +4013,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func quarterVectorResizingFromQuarterInt16ThroughPair() {
         let mismatches = Mismatches(
-            "quarterVectorResizingFromQuarterInt16 through GenericAnySourcePair<UInt8, Int16>"
+            "quarterVectorResizingFromQuarterInt16 through GenericAnySourcePair<UInt8, Int16>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(
             SIMD<Int16>.QuarterVector.self,
@@ -3737,7 +4047,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func quarterVectorResizingFromInt32ThroughPair() {
         let mismatches = Mismatches(
-            "quarterVectorResizingFromInt32 through GenericAnySourcePair<UInt8, Int32>"
+            "quarterVectorResizingFromInt32 through GenericAnySourcePair<UInt8, Int32>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<Int32>.self, seed: 0x3C0A_8986_3673_1A55)
         for a in aInputs {
@@ -3766,7 +4078,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func quarterVectorResizingFromHalfInt32ThroughPair() {
         let mismatches = Mismatches(
-            "quarterVectorResizingFromHalfInt32 through GenericAnySourcePair<UInt8, Int32>"
+            "quarterVectorResizingFromHalfInt32 through GenericAnySourcePair<UInt8, Int32>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<Int32>.HalfVector.self, seed: 0x1205_78B6_31E0_1F4C)
             .map(poisoningUpperBytes)
@@ -3796,7 +4110,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func quarterVectorResizingFromInt64ThroughPair() {
         let mismatches = Mismatches(
-            "quarterVectorResizingFromInt64 through GenericAnySourcePair<UInt8, Int64>"
+            "quarterVectorResizingFromInt64 through GenericAnySourcePair<UInt8, Int64>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<Int64>.self, seed: 0x05AB_9086_8F63_2550)
         for a in aInputs {
@@ -3825,7 +4141,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func quarterVectorResizingFromHalfInt64ThroughPair() {
         let mismatches = Mismatches(
-            "quarterVectorResizingFromHalfInt64 through GenericAnySourcePair<UInt8, Int64>"
+            "quarterVectorResizingFromHalfInt64 through GenericAnySourcePair<UInt8, Int64>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<Int64>.HalfVector.self, seed: 0x62B2_3960_3855_25AD)
             .map(poisoningUpperBytes)
@@ -3855,7 +4173,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func quarterVectorResizingFromFloatThroughPair() {
         let mismatches = Mismatches(
-            "quarterVectorResizingFromFloat through GenericAnySourcePair<UInt8, Float>"
+            "quarterVectorResizingFromFloat through GenericAnySourcePair<UInt8, Float>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<Float>.self, seed: 0x419B_B17E_6853_8107)
         for a in aInputs {
@@ -3884,7 +4204,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func quarterVectorResizingFromHalfFloatThroughPair() {
         let mismatches = Mismatches(
-            "quarterVectorResizingFromHalfFloat through GenericAnySourcePair<UInt8, Float>"
+            "quarterVectorResizingFromHalfFloat through GenericAnySourcePair<UInt8, Float>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<Float>.HalfVector.self, seed: 0x0549_B4DB_A507_FBF6)
             .map(poisoningUpperBytes)
@@ -3914,7 +4236,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func quarterVectorResizingFromDoubleThroughPair() {
         let mismatches = Mismatches(
-            "quarterVectorResizingFromDouble through GenericAnySourcePair<UInt8, Double>"
+            "quarterVectorResizingFromDouble through GenericAnySourcePair<UInt8, Double>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<Double>.self, seed: 0x85F0_3102_1E34_FF10)
         for a in aInputs {
@@ -3943,7 +4267,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func quarterVectorResizingFromHalfDoubleThroughPair() {
         let mismatches = Mismatches(
-            "quarterVectorResizingFromHalfDouble through GenericAnySourcePair<UInt8, Double>"
+            "quarterVectorResizingFromHalfDouble through GenericAnySourcePair<UInt8, Double>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<Double>.HalfVector.self, seed: 0x8D96_D9B1_6CD7_6FBB)
             .map(poisoningUpperBytes)
@@ -3974,7 +4300,9 @@ extension SIMDUInt8LinkTests {
     #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func quarterVectorResizingFromFloat16ThroughPair() {
         let mismatches = Mismatches(
-            "quarterVectorResizingFromFloat16 through GenericAnySourcePair<UInt8, Float16>"
+            "quarterVectorResizingFromFloat16 through GenericAnySourcePair<UInt8, Float16>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<Float16>.self, seed: 0x4AA6_810E_4D4C_46F6)
         for a in aInputs {
@@ -4000,12 +4328,12 @@ extension SIMDUInt8LinkTests {
         }
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func quarterVectorResizingFromHalfFloat16ThroughPair() {
         let mismatches = Mismatches(
-            "quarterVectorResizingFromHalfFloat16 through GenericAnySourcePair<UInt8, Float16>"
+            "quarterVectorResizingFromHalfFloat16 through GenericAnySourcePair<UInt8, Float16>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<Float16>.HalfVector.self, seed: 0x6852_F173_01CB_A833)
             .map(poisoningUpperBytes)
@@ -4032,12 +4360,12 @@ extension SIMDUInt8LinkTests {
         }
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func quarterVectorResizingFromQuarterFloat16ThroughPair() {
         let mismatches = Mismatches(
-            "quarterVectorResizingFromQuarterFloat16 through GenericAnySourcePair<UInt8, Float16>"
+            "quarterVectorResizingFromQuarterFloat16 through GenericAnySourcePair<UInt8, Float16>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(
             SIMD<Float16>.QuarterVector.self,
@@ -4070,7 +4398,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func quarterVectorResizingFromBFloat16ThroughPair() {
         let mismatches = Mismatches(
-            "quarterVectorResizingFromBFloat16 through GenericAnySourcePair<UInt8, BFloat16>"
+            "quarterVectorResizingFromBFloat16 through GenericAnySourcePair<UInt8, BFloat16>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(SIMD<BFloat16>.self, seed: 0x5364_6A98_067C_6D06)
         for a in aInputs {
@@ -4099,7 +4429,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func quarterVectorResizingFromHalfBFloat16ThroughPair() {
         let mismatches = Mismatches(
-            "quarterVectorResizingFromHalfBFloat16 through GenericAnySourcePair<UInt8, BFloat16>"
+            "quarterVectorResizingFromHalfBFloat16 through GenericAnySourcePair<UInt8, BFloat16>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(
             SIMD<BFloat16>.HalfVector.self,
@@ -4131,7 +4463,9 @@ extension SIMDUInt8LinkTests {
 
     @Test func quarterVectorResizingFromQuarterBFloat16ThroughPair() {
         let mismatches = Mismatches(
-            "quarterVectorResizingFromQuarterBFloat16 through GenericAnySourcePair<UInt8, BFloat16>"
+            "quarterVectorResizingFromQuarterBFloat16 through GenericAnySourcePair<UInt8, BFloat16>",
+            first: "generic op",
+            second: "concrete op"
         )
         let aInputs = Inputs.conversions(
             SIMD<BFloat16>.QuarterVector.self,

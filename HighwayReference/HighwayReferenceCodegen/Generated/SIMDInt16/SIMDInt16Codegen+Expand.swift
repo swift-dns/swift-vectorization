@@ -54,7 +54,6 @@ extension HighwayReferenceInt16 {
             )
         }
     }
-
 }
 
 @inline(never)

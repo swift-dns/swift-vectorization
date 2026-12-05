@@ -185,9 +185,7 @@ extension SIMDInt16CodegenTests {
         }
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorConvertingFromFloat16ConstantA() {
         let mismatches = Mismatches("portVectorConvertingF16ToI16ConstantA")
         mismatches.check(
@@ -197,9 +195,7 @@ extension SIMDInt16CodegenTests {
         )
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorConvertingInRangeFromFloat16() {
         let mismatches = Mismatches("portVectorConvertingInRangeF16ToI16")
         let aInputs = Inputs.conversions(SIMD<Float16>.self, seed: 0x4C2F_938E_B337_50CC)
@@ -212,9 +208,7 @@ extension SIMDInt16CodegenTests {
         }
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorConvertingInRangeFromFloat16ConstantA() {
         let mismatches = Mismatches("portVectorConvertingInRangeF16ToI16ConstantA")
         mismatches.check(
@@ -224,9 +218,7 @@ extension SIMDInt16CodegenTests {
         )
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorRoundingToNearestOrEvenFromFloat16() {
         let mismatches = Mismatches("portVectorRoundingToNearestOrEvenF16ToI16")
         let aInputs = Inputs.conversions(SIMD<Float16>.self, seed: 0x4E8E_5D26_715A_E051)
@@ -239,9 +231,7 @@ extension SIMDInt16CodegenTests {
         }
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorRoundingToNearestOrEvenFromFloat16ConstantA() {
         let mismatches = Mismatches("portVectorRoundingToNearestOrEvenF16ToI16ConstantA")
         mismatches.check(
@@ -251,9 +241,7 @@ extension SIMDInt16CodegenTests {
         )
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorRoundingUpFromFloat16() {
         let mismatches = Mismatches("portVectorRoundingUpF16ToI16")
         let aInputs = Inputs.conversions(SIMD<Float16>.self, seed: 0x9AE9_8A06_5207_97E4)
@@ -266,9 +254,7 @@ extension SIMDInt16CodegenTests {
         }
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorRoundingUpFromFloat16ConstantA() {
         let mismatches = Mismatches("portVectorRoundingUpF16ToI16ConstantA")
         mismatches.check(
@@ -278,9 +264,7 @@ extension SIMDInt16CodegenTests {
         )
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorRoundingDownFromFloat16() {
         let mismatches = Mismatches("portVectorRoundingDownF16ToI16")
         let aInputs = Inputs.conversions(SIMD<Float16>.self, seed: 0xEA63_E2C0_D6D3_3457)
@@ -293,9 +277,7 @@ extension SIMDInt16CodegenTests {
         }
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorRoundingDownFromFloat16ConstantA() {
         let mismatches = Mismatches("portVectorRoundingDownF16ToI16ConstantA")
         mismatches.check(
@@ -305,9 +287,7 @@ extension SIMDInt16CodegenTests {
         )
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorConvertingWhereFromFloat16() {
         let mismatches = Mismatches("portVectorConvertingWhereF16ToI16")
         let maskInputs = Inputs.masks(H.Mask.self, seed: 0xC2F6_9F92_24EE_2D55)
@@ -321,9 +301,7 @@ extension SIMDInt16CodegenTests {
         }
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorConvertingWhereFromFloat16ConstantA() {
         let mismatches = Mismatches("portVectorConvertingWhereF16ToI16ConstantA")
         let maskInputs = Inputs.masks(H.Mask.self, seed: 0xC7D8_078F_1789_32C6)

@@ -143,5 +143,4 @@ extension SIMD where Lane == Int8 {
 
     @export(implementation) @inline(always)
     public static var canLookup64: Bool { cvectorization_ops_can_lookup64_i8() }
-
 }

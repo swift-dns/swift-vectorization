@@ -492,9 +492,7 @@ extension SIMDDoubleCodegenTests {
         }
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func sumsOf4FromFloat16ConstantA() {
         let mismatches = Mismatches("portSumsOf4F16ToF64ConstantA")
         mismatches.check(portSumsOf4F16ToF64ConstantA(), highwaySumsOf4F16ToF64ConstantA(), "")

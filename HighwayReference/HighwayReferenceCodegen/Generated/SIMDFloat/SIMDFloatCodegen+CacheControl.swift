@@ -34,7 +34,6 @@ extension HighwayReferenceFloat {
             )
         }
     }
-
 }
 
 @inline(never)

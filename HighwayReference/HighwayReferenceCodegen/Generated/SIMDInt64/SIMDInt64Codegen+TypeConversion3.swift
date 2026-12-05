@@ -19,9 +19,7 @@ public func highwayVectorZeroExtendingResizingQuarterF16ToI64(
 ) -> SIMD<Int64> {
     SIMD<Int64>(raw: HighwayReference.Nothrow.vectorZeroExtendingResizingQuarterF16ToI64(a.raw))
 }
-#endif
 
-#if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
 @available(SwiftStdlib 5.3, *)
 @inline(never)
 public func portHalfVectorZeroExtendingResizingQuarterF16ToI64(

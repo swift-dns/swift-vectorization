@@ -45,18 +45,23 @@ cleanup() {
 }
 
 usage() {
-  printf -- 'Usage: %s [--arch <arch>] [--in-vector-code] [--verbose | --fingerprints <file>]\n' \
+  printf -- 'Usage: %s [--arch <arch>] [[--in-vector-code] [--verbose] | --fingerprints <file>]\n' \
     "$(basename -- "${BASH_SOURCE[0]}")"
   printf -- '       [-- <extra swift build arguments>]\n'
+  printf -- '  --arch <arch>         build for <arch>, e.g. x86_64, instead of the host, and take\n'
+  printf -- '                        the EMU128 allowlist entries of that architecture\n'
   printf -- '  --in-vector-code      also compare the <Function>InVectorCode kernels, which load\n'
   printf -- '                        their vectors from memory and store their result; without it\n'
   printf -- '                        their allowlist entries are not checked\n'
-  printf -- '  --fingerprints <file> write the fingerprint of every port and highway function to the\n'
+  printf -- '  --verbose             print the listings of all functions that differ from Highway,\n'
+  printf -- '                        not only of the first %d that fail\n' "${listing_limit_on_failure}"
+  printf -- '  --fingerprints <file> write the fingerprint of every port and Highway function to the\n'
   printf -- '                        file instead of comparing them, for list-new-ops.sh to read\n'
-  printf -- "A function that is not the same as highway's fails unless %s\n" \
+  printf -- '  -h | --help           print this text and exit\n'
+  printf -- "A function that is not the same as Highway's fails unless %s\n" \
     "${allowlist_path#"${repository_root}/"}"
   printf -- 'gives the reason, or, if only the order of its instructions differs, unless\n'
-  printf -- "%s lists it. A function longer than highway's also fails\n" \
+  printf -- "%s lists it. A function longer than Highway's also fails\n" \
     "${reorder_allowlist_path#"${repository_root}/"}"
   printf -- 'unless %s lists it, and a listed function fails if it\n' \
     "${longer_allowlist_path#"${repository_root}/"}"
@@ -245,7 +250,18 @@ demangle_symbols() {
   if ! swift demangle --simplified < "${symbols_file}" > "${demangled_file}"; then
     fatal "Failed to demangle the symbols of '${listing_file}'"
   fi
-  paste "${symbols_file}" "${demangled_file}"
+
+  local symbol_count demangled_count
+  symbol_count="$(wc -l < "${symbols_file}" | tr -d '[:space:]')"
+  demangled_count="$(wc -l < "${demangled_file}" | tr -d '[:space:]')"
+  if [[ "${symbol_count}" != "${demangled_count}" ]]; then
+    fatal "'swift demangle' returned ${demangled_count} names for ${symbol_count} symbols" \
+      "They are the symbols of '${listing_file}'"
+  fi
+
+  if ! paste "${symbols_file}" "${demangled_file}"; then
+    fatal "Failed to pair the symbols of '${listing_file}' with their demangled names"
+  fi
   return 0
 }
 
@@ -424,7 +440,7 @@ compare_functions() {
         key = substr(port_name, 5)
         highway_name = "highway" key
         if (!(highway_name in instruction_count)) {
-          printf "** ERROR: %s has no highway counterpart\n", port_name > "/dev/stderr"
+          printf "** ERROR: %s has no Highway counterpart\n", port_name > "/dev/stderr"
           failed = 1
           continue
         }
@@ -531,7 +547,7 @@ compare_functions() {
           listed_as = "longer-allowlisted"
         }
         if (!(listed_function in verdict_of)) {
-          printf "** ERROR: %s:%d: %s %s is %s but has no port and highway pair\n",
+          printf "** ERROR: %s:%d: %s %s is %s but has no port and Highway pair\n",
             allowlist_name_of(entry), allowlist_line[entry], highway_target, listed_function,
             listed_as > "/dev/stderr"
           failed = 1
@@ -564,7 +580,7 @@ compare_functions() {
         failed = 1
       }
       if (unlisted_longer_count > 0) {
-        printf "** ERROR: %d functions are longer than highway\047s and are not in %s\n",
+        printf "** ERROR: %d functions are longer than Highway\047s and are not in %s\n",
           unlisted_longer_count, longer_allowlist_name > "/dev/stderr"
         failed = 1
       }
@@ -947,7 +963,7 @@ serialize_closures() {
         port_name = port_order[rank]
         key = substr(port_name, 5)
         if (!(("highway" key) in block_of_function)) {
-          fatal(port_name " has no highway counterpart")
+          fatal(port_name " has no Highway counterpart")
         }
         port_state = closure_state(port_name)
         highway_state = closure_state("highway" key)

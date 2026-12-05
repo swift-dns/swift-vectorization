@@ -9,10 +9,7 @@ struct MemoryOpsTests {
     var lanes: Int { H.laneCount }
 
     func stored(_ vector: H) -> [Int32] {
-        var output = ContiguousArray<Int32>(repeating: -1, count: lanes)
-        var destination = output.mutableSpan
-        H.store(vector, to: &destination)
-        return Array(output)
+        storedLanes(count: lanes, filledWith: -1) { H.store(vector, to: &$0) }
     }
 
     @Test("A masked load takes the lanes of the mask from memory and the others from otherwise")
@@ -107,8 +104,8 @@ struct MemoryOpsTests {
     func maskedIndexChecksOfNonCanonicalMasks() {
         typealias U = SIMD<UInt32>
         typealias D = SIMD<Double>
-        let scattersBySignBit = SIMDTarget.targetName.hasPrefix("AVX3")
-        let gathersBySignBit = scattersBySignBit || SIMDTarget.targetName == "AVX2"
+        let scattersBySignBit = SIMDTargetSet.avx3Targets.contains(SIMDTarget.target)
+        let gathersBySignBit = scattersBySignBit || SIMDTarget.target == .avx2
         let indices32 = SIMD<Int32>.load(
             from: ContiguousArray((0..<U.laneCount).map { $0 == U.laneCount - 1 ? 64 : 0 }).span
         )

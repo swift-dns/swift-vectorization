@@ -19,7 +19,7 @@ extension SIMD where Lane == UInt32 {
         where mask: Mask,
         to: UnsafeMutablePointer<Lane>
     ) -> Int {
-        Int(unsafe cvectorization_ops_store_compressed_u32(a.raw, mask.raw, to))
+        unsafe cvectorization_ops_store_compressed_u32(a.raw, mask.raw, to)
     }
 
     @available(SwiftStdlib 5.1, *)
@@ -42,12 +42,10 @@ extension SIMD where Lane == UInt32 {
     ) -> Int {
         assert(span.count >= laneCount, "Span has fewer elements than a vector has lanes")
         return span.withUnsafeMutableBufferPointer {
-            Int(
-                unsafe cvectorization_ops_store_compressed_u32(
-                    a.raw,
-                    mask.raw,
-                    $0.baseAddress.unsafelyUnwrapped
-                )
+            unsafe cvectorization_ops_store_compressed_u32(
+                a.raw,
+                mask.raw,
+                $0.baseAddress.unsafelyUnwrapped
             )
         }
     }
@@ -58,7 +56,7 @@ extension SIMD where Lane == UInt32 {
         where mask: Mask,
         to: UnsafeMutablePointer<Lane>
     ) -> Int {
-        Int(unsafe cvectorization_ops_store_compressed_blended_u32(a.raw, mask.raw, to))
+        unsafe cvectorization_ops_store_compressed_blended_u32(a.raw, mask.raw, to)
     }
 
     @available(SwiftStdlib 5.1, *)
@@ -81,12 +79,10 @@ extension SIMD where Lane == UInt32 {
     ) -> Int {
         assert(span.count >= laneCount, "Span has fewer elements than a vector has lanes")
         return span.withUnsafeMutableBufferPointer {
-            Int(
-                unsafe cvectorization_ops_store_compressed_blended_u32(
-                    a.raw,
-                    mask.raw,
-                    $0.baseAddress.unsafelyUnwrapped
-                )
+            unsafe cvectorization_ops_store_compressed_blended_u32(
+                a.raw,
+                mask.raw,
+                $0.baseAddress.unsafelyUnwrapped
             )
         }
     }
@@ -123,7 +119,7 @@ extension SIMD where Lane == UInt32 {
         bits: UnsafePointer<UInt8>,
         to: UnsafeMutablePointer<Lane>
     ) -> Int {
-        Int(unsafe cvectorization_ops_store_compressed_bits_u32(a.raw, bits, to))
+        unsafe cvectorization_ops_store_compressed_bits_u32(a.raw, bits, to)
     }
 
     @available(SwiftStdlib 5.1, *)
@@ -149,12 +145,10 @@ extension SIMD where Lane == UInt32 {
         assert(to.count >= laneCount, "Span has fewer elements than a vector has lanes")
         return bits.withUnsafeBufferPointer { bitsBuffer in
             to.withUnsafeMutableBufferPointer { toBuffer in
-                Int(
-                    unsafe cvectorization_ops_store_compressed_bits_u32(
-                        a.raw,
-                        bitsBuffer.baseAddress.unsafelyUnwrapped,
-                        toBuffer.baseAddress.unsafelyUnwrapped
-                    )
+                unsafe cvectorization_ops_store_compressed_bits_u32(
+                    a.raw,
+                    bitsBuffer.baseAddress.unsafelyUnwrapped,
+                    toBuffer.baseAddress.unsafelyUnwrapped
                 )
             }
         }
@@ -328,13 +322,13 @@ extension SIMD where Lane == UInt32 {
 
     @export(implementation) @inline(always)
     public static func broadcasting(_ a: SIMD, lane: Int) -> SIMD {
-        precondition(lane >= 0 && lane <= laneCount - 1, "Lane is negative or not in the vector")
+        precondition(lane >= 0 && lane < laneCount, "Lane is negative or not in the vector")
         return unsafe broadcasting(a, laneUnchecked: lane)
     }
 
     @unsafe @export(implementation) @inline(always)
     public static func broadcasting(_ a: SIMD, laneUnchecked lane: Int) -> SIMD {
-        assert(lane >= 0 && lane <= laneCount - 1, "Lane is negative or not in the vector")
+        assert(lane >= 0 && lane < laneCount, "Lane is negative or not in the vector")
         return SIMD(
             raw: cvectorization_ops_broadcasting_lane_u32(a.raw, Int32(truncatingIfNeeded: lane))
         )
@@ -342,16 +336,13 @@ extension SIMD where Lane == UInt32 {
 
     @export(implementation) @inline(always)
     public static func broadcasting(_ a: SIMD, block: Int) -> SIMD {
-        precondition(
-            block >= 0 && block <= laneCount / 4 - 1,
-            "Block is negative or not in the vector"
-        )
+        precondition(block >= 0 && block < blockCount, "Block is negative or not in the vector")
         return unsafe broadcasting(a, blockUnchecked: block)
     }
 
     @unsafe @export(implementation) @inline(always)
     public static func broadcasting(_ a: SIMD, blockUnchecked block: Int) -> SIMD {
-        assert(block >= 0 && block <= laneCount / 4 - 1, "Block is negative or not in the vector")
+        assert(block >= 0 && block < blockCount, "Block is negative or not in the vector")
         return SIMD(
             raw: cvectorization_ops_broadcasting_block_u32(a.raw, Int32(truncatingIfNeeded: block))
         )
@@ -468,7 +459,6 @@ extension SIMD where Lane == UInt32 {
     public static func vector(bitPattern a: SIMD<Float16>) -> SIMD {
         SIMD(raw: cvectorization_ops_vector_bit_pattern_f16_to_u32(a.raw))
     }
-
     #endif
 
     @export(implementation) @inline(always)
@@ -748,51 +738,35 @@ extension SIMD where Lane == UInt32 {
         SIMD(raw: cvectorization_ops_vector_resizing_f16_to_u32(a.raw))
     }
 
-    #endif
-
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @available(SwiftStdlib 5.3, *)
     @export(implementation) @inline(always)
     public static func halfVector(resizing a: SIMD<Float16>) -> HalfVector {
         HalfVector(raw: cvectorization_ops_half_vector_resizing_f16_to_u32(a.raw))
     }
 
-    #endif
-
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @available(SwiftStdlib 5.3, *)
     @export(implementation) @inline(always)
     public static func vector(resizing a: SIMD<Float16>.HalfVector) -> SIMD {
         SIMD(raw: cvectorization_ops_vector_resizing_half_vector_f16_to_u32(a.raw))
     }
 
-    #endif
-
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @available(SwiftStdlib 5.3, *)
     @export(implementation) @inline(always)
     public static func halfVector(resizing a: SIMD<Float16>.HalfVector) -> HalfVector {
         HalfVector(raw: cvectorization_ops_half_vector_resizing_half_vector_f16_to_u32(a.raw))
     }
 
-    #endif
-
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @available(SwiftStdlib 5.3, *)
     @export(implementation) @inline(always)
     public static func vector(resizing a: SIMD<Float16>.QuarterVector) -> SIMD {
         SIMD(raw: cvectorization_ops_vector_resizing_quarter_vector_f16_to_u32(a.raw))
     }
 
-    #endif
-
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @available(SwiftStdlib 5.3, *)
     @export(implementation) @inline(always)
     public static func halfVector(resizing a: SIMD<Float16>.QuarterVector) -> HalfVector {
         HalfVector(raw: cvectorization_ops_half_vector_resizing_quarter_vector_f16_to_u32(a.raw))
     }
-
     #endif
 
     @export(implementation) @inline(always)
@@ -1145,27 +1119,18 @@ extension SIMD where Lane == UInt32 {
         SIMD(raw: cvectorization_ops_vector_zero_extending_resizing_f16_to_u32(a.raw))
     }
 
-    #endif
-
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @available(SwiftStdlib 5.3, *)
     @export(implementation) @inline(always)
     public static func halfVector(zeroExtendingResizing a: SIMD<Float16>) -> HalfVector {
         HalfVector(raw: cvectorization_ops_half_vector_zero_extending_resizing_f16_to_u32(a.raw))
     }
 
-    #endif
-
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @available(SwiftStdlib 5.3, *)
     @export(implementation) @inline(always)
     public static func vector(zeroExtendingResizing a: SIMD<Float16>.HalfVector) -> SIMD {
         SIMD(raw: cvectorization_ops_vector_zero_extending_resizing_half_vector_f16_to_u32(a.raw))
     }
 
-    #endif
-
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @available(SwiftStdlib 5.3, *)
     @export(implementation) @inline(always)
     public static func halfVector(zeroExtendingResizing a: SIMD<Float16>.HalfVector) -> HalfVector {
@@ -1176,9 +1141,6 @@ extension SIMD where Lane == UInt32 {
         )
     }
 
-    #endif
-
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @available(SwiftStdlib 5.3, *)
     @export(implementation) @inline(always)
     public static func vector(zeroExtendingResizing a: SIMD<Float16>.QuarterVector) -> SIMD {
@@ -1187,9 +1149,6 @@ extension SIMD where Lane == UInt32 {
         )
     }
 
-    #endif
-
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @available(SwiftStdlib 5.3, *)
     @export(implementation) @inline(always)
     public static func halfVector(
@@ -1201,7 +1160,6 @@ extension SIMD where Lane == UInt32 {
             )
         )
     }
-
     #endif
 
     @export(implementation) @inline(always)
@@ -1710,5 +1668,4 @@ extension SIMD where Lane == UInt32 {
     public static func zippingUpper(_ a: SIMD<UInt16>, _ b: SIMD<UInt16>) -> SIMD {
         SIMD(raw: cvectorization_ops_zipping_upper_u16_to_u32(a.raw, b.raw))
     }
-
 }

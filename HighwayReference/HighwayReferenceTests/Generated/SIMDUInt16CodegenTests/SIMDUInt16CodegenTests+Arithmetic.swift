@@ -634,9 +634,7 @@ extension SIMDUInt16CodegenTests {
         }
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func biasedExponentFromFloat16ConstantA() {
         let mismatches = Mismatches("portBiasedExponentF16ToU16ConstantA")
         mismatches.check(

@@ -395,72 +395,48 @@ extension SIMD where Lane == Int16 {
         SIMD(raw: cvectorization_ops_vector_resizing_f16_to_i16(a.raw))
     }
 
-    #endif
-
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @available(SwiftStdlib 5.3, *)
     @export(implementation) @inline(always)
     public static func halfVector(resizing a: SIMD<Float16>) -> HalfVector {
         HalfVector(raw: cvectorization_ops_half_vector_resizing_f16_to_i16(a.raw))
     }
 
-    #endif
-
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @available(SwiftStdlib 5.3, *)
     @export(implementation) @inline(always)
     public static func quarterVector(resizing a: SIMD<Float16>) -> QuarterVector {
         QuarterVector(raw: cvectorization_ops_quarter_vector_resizing_f16_to_i16(a.raw))
     }
 
-    #endif
-
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @available(SwiftStdlib 5.3, *)
     @export(implementation) @inline(always)
     public static func vector(resizing a: SIMD<Float16>.HalfVector) -> SIMD {
         SIMD(raw: cvectorization_ops_vector_resizing_half_vector_f16_to_i16(a.raw))
     }
 
-    #endif
-
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @available(SwiftStdlib 5.3, *)
     @export(implementation) @inline(always)
     public static func halfVector(resizing a: SIMD<Float16>.HalfVector) -> HalfVector {
         HalfVector(raw: cvectorization_ops_half_vector_resizing_half_vector_f16_to_i16(a.raw))
     }
 
-    #endif
-
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @available(SwiftStdlib 5.3, *)
     @export(implementation) @inline(always)
     public static func quarterVector(resizing a: SIMD<Float16>.HalfVector) -> QuarterVector {
         QuarterVector(raw: cvectorization_ops_quarter_vector_resizing_half_vector_f16_to_i16(a.raw))
     }
 
-    #endif
-
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @available(SwiftStdlib 5.3, *)
     @export(implementation) @inline(always)
     public static func vector(resizing a: SIMD<Float16>.QuarterVector) -> SIMD {
         SIMD(raw: cvectorization_ops_vector_resizing_quarter_vector_f16_to_i16(a.raw))
     }
 
-    #endif
-
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @available(SwiftStdlib 5.3, *)
     @export(implementation) @inline(always)
     public static func halfVector(resizing a: SIMD<Float16>.QuarterVector) -> HalfVector {
         HalfVector(raw: cvectorization_ops_half_vector_resizing_quarter_vector_f16_to_i16(a.raw))
     }
 
-    #endif
-
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @available(SwiftStdlib 5.3, *)
     @export(implementation) @inline(always)
     public static func quarterVector(resizing a: SIMD<Float16>.QuarterVector) -> QuarterVector {
@@ -468,7 +444,6 @@ extension SIMD where Lane == Int16 {
             raw: cvectorization_ops_quarter_vector_resizing_quarter_vector_f16_to_i16(a.raw)
         )
     }
-
     #endif
 
     @export(implementation) @inline(always)
@@ -1076,18 +1051,12 @@ extension SIMD where Lane == Int16 {
         SIMD(raw: cvectorization_ops_vector_zero_extending_resizing_f16_to_i16(a.raw))
     }
 
-    #endif
-
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @available(SwiftStdlib 5.3, *)
     @export(implementation) @inline(always)
     public static func halfVector(zeroExtendingResizing a: SIMD<Float16>) -> HalfVector {
         HalfVector(raw: cvectorization_ops_half_vector_zero_extending_resizing_f16_to_i16(a.raw))
     }
 
-    #endif
-
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @available(SwiftStdlib 5.3, *)
     @export(implementation) @inline(always)
     public static func quarterVector(zeroExtendingResizing a: SIMD<Float16>) -> QuarterVector {
@@ -1096,18 +1065,12 @@ extension SIMD where Lane == Int16 {
         )
     }
 
-    #endif
-
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @available(SwiftStdlib 5.3, *)
     @export(implementation) @inline(always)
     public static func vector(zeroExtendingResizing a: SIMD<Float16>.HalfVector) -> SIMD {
         SIMD(raw: cvectorization_ops_vector_zero_extending_resizing_half_vector_f16_to_i16(a.raw))
     }
 
-    #endif
-
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @available(SwiftStdlib 5.3, *)
     @export(implementation) @inline(always)
     public static func halfVector(zeroExtendingResizing a: SIMD<Float16>.HalfVector) -> HalfVector {
@@ -1118,9 +1081,6 @@ extension SIMD where Lane == Int16 {
         )
     }
 
-    #endif
-
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @available(SwiftStdlib 5.3, *)
     @export(implementation) @inline(always)
     public static func quarterVector(
@@ -1133,9 +1093,6 @@ extension SIMD where Lane == Int16 {
         )
     }
 
-    #endif
-
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @available(SwiftStdlib 5.3, *)
     @export(implementation) @inline(always)
     public static func vector(zeroExtendingResizing a: SIMD<Float16>.QuarterVector) -> SIMD {
@@ -1144,9 +1101,6 @@ extension SIMD where Lane == Int16 {
         )
     }
 
-    #endif
-
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @available(SwiftStdlib 5.3, *)
     @export(implementation) @inline(always)
     public static func halfVector(
@@ -1159,9 +1113,6 @@ extension SIMD where Lane == Int16 {
         )
     }
 
-    #endif
-
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @available(SwiftStdlib 5.3, *)
     @export(implementation) @inline(always)
     public static func quarterVector(
@@ -1174,7 +1125,6 @@ extension SIMD where Lane == Int16 {
                 )
         )
     }
-
     #endif
 
     @export(implementation) @inline(always)
@@ -1257,51 +1207,35 @@ extension SIMD where Lane == Int16 {
         SIMD(raw: cvectorization_ops_vector_converting_f16_to_i16(a.raw))
     }
 
-    #endif
-
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @available(SwiftStdlib 5.3, *)
     @export(implementation) @inline(always)
     public static func vector(convertingInRange a: SIMD<Float16>) -> SIMD {
         SIMD(raw: cvectorization_ops_vector_converting_in_range_f16_to_i16(a.raw))
     }
 
-    #endif
-
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @available(SwiftStdlib 5.3, *)
     @export(implementation) @inline(always)
     public static func vector(roundingToNearestOrEven a: SIMD<Float16>) -> SIMD {
         SIMD(raw: cvectorization_ops_vector_rounding_to_nearest_or_even_f16_to_i16(a.raw))
     }
 
-    #endif
-
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @available(SwiftStdlib 5.3, *)
     @export(implementation) @inline(always)
     public static func vector(roundingUp a: SIMD<Float16>) -> SIMD {
         SIMD(raw: cvectorization_ops_vector_rounding_up_f16_to_i16(a.raw))
     }
 
-    #endif
-
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @available(SwiftStdlib 5.3, *)
     @export(implementation) @inline(always)
     public static func vector(roundingDown a: SIMD<Float16>) -> SIMD {
         SIMD(raw: cvectorization_ops_vector_rounding_down_f16_to_i16(a.raw))
     }
 
-    #endif
-
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @available(SwiftStdlib 5.3, *)
     @export(implementation) @inline(always)
     public static func vector(converting a: SIMD<Float16>, where mask: Mask) -> SIMD {
         SIMD(raw: cvectorization_ops_vector_converting_where_f16_to_i16(mask.raw, a.raw))
     }
-
     #endif
 
     @export(implementation) @inline(always)
@@ -1888,5 +1822,4 @@ extension SIMD where Lane == Int16 {
     public static func zippingUpper(_ a: SIMD<Int8>, _ b: SIMD<Int8>) -> SIMD {
         SIMD(raw: cvectorization_ops_zipping_upper_i8_to_i16(a.raw, b.raw))
     }
-
 }

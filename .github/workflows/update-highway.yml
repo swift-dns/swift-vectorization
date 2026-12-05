@@ -61,11 +61,11 @@ jobs:
           TAG: ${{ steps.upstream.outputs.tag }}
           COMMIT: ${{ steps.upstream.outputs.commit }}
         run: |
-          jq --arg tag "${TAG}" --arg commit "${COMMIT}" \
+          jq --indent 4 --arg tag "${TAG}" --arg commit "${COMMIT}" \
             '.ref = $tag | .commit = $commit' highway-version.json > highway-version.json.new
           mv highway-version.json.new highway-version.json
 
-      - name: Re-vendor highway
+      - name: Re-vendor Highway
         if: steps.upstream.outputs.is-outdated == 'true'
         run: ./scripts/vendor-highway.sh
 
@@ -73,7 +73,7 @@ jobs:
         if: steps.upstream.outputs.is-outdated == 'true'
         run: swift utils/GenerateVectorizationOps.swift
 
-      - name: Compare the codegen of the ops with highway's
+      - name: Compare the codegen of the ops with Highway's
         if: steps.upstream.outputs.is-outdated == 'true'
         run: |
           # The x86 targets of reference-tests, with the same flags.
@@ -118,7 +118,7 @@ jobs:
           BASE_SHA="$(git rev-parse HEAD)"
           COMMIT_MESSAGE="$(
             printf -- '%s\n\n%s\n' \
-              "Update of vendored highway to ${TAG}" \
+              "Update of vendored Highway to ${TAG}" \
               "Committed to ${NEW_BRANCH} by ${RUN_LINK}"
           )"
           BRANCH="${NEW_BRANCH}"
@@ -134,12 +134,14 @@ jobs:
           NEW_BRANCH: ${{ steps.commit-update.outputs.new-branch }}
         run: |
           if [[ "${IS_OUTDATED}" == 'true' ]]; then
-            printf '%s\n' "## Vendored highway updated to ${TAG} ✅" >> "${GITHUB_STEP_SUMMARY}"
-            printf '%s\n' "" >> "${GITHUB_STEP_SUMMARY}"
-            printf '%s\n' "Committed to \`${NEW_BRANCH}\`." >> "${GITHUB_STEP_SUMMARY}"
-            printf '%s\n' "A pull request from it runs reference-tests against the new version." >> "${GITHUB_STEP_SUMMARY}"
-            printf '%s\n' "" >> "${GITHUB_STEP_SUMMARY}"
-            cat "${RUNNER_TEMP}/upstream-report.md" >> "${GITHUB_STEP_SUMMARY}"
+            {
+              printf '%s\n' "## Vendored Highway updated to ${TAG} ✅"
+              printf '%s\n' ""
+              printf '%s\n' "Committed to \`${NEW_BRANCH}\`."
+              printf '%s\n' "A pull request from it runs reference-tests against the new version."
+              printf '%s\n' ""
+              cat "${RUNNER_TEMP}/upstream-report.md"
+            } >> "${GITHUB_STEP_SUMMARY}"
           else
-            printf '%s\n' "## Vendored highway is already at or past ${TAG} ✅" >> "${GITHUB_STEP_SUMMARY}"
+            printf '%s\n' "## Vendored Highway is already at or past ${TAG} ✅" >> "${GITHUB_STEP_SUMMARY}"
           fi

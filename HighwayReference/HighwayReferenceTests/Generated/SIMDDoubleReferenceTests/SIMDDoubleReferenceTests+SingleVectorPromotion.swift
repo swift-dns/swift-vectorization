@@ -220,9 +220,7 @@ extension SIMDDoubleReferenceTests {
         }
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorWideningLowerFromHalfFloat16() {
         let mismatches = Mismatches("vectorWideningLowerFromHalfFloat16")
         let aInputs = Inputs.conversions(SIMD<Float16>.HalfVector.self, seed: 0xB409_89A5_F802_4A7C)

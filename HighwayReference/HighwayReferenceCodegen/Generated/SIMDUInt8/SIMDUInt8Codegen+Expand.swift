@@ -54,7 +54,6 @@ extension HighwayReferenceUInt8 {
             )
         }
     }
-
 }
 
 @inline(never)

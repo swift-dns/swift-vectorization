@@ -2,7 +2,7 @@
 
 /// A vector of `Lane` values as wide as the target's vectors, and the ops over such vectors.
 public struct SIMD<Lane: SIMDElement>: Sendable {
-    /// The SIMD type a `SIMD` converts to and from, whose width is the target's.
+    /// The SIMD type that `SIMD` converts to and from, whose width is the target's.
     public typealias SIMDType = Lane._SIMDVector
 
     public var raw: Lane._RawVector
@@ -13,7 +13,7 @@ public struct SIMD<Lane: SIMDElement>: Sendable {
     }
 
     public struct Mask: Sendable {
-        /// The SIMD mask type a `Mask` converts to and from, whose width is the target's.
+        /// The SIMD mask type that `Mask` converts to and from, whose width is the target's.
         public typealias SIMDType = Lane._SIMDMask
 
         public var raw: Lane._RawMask

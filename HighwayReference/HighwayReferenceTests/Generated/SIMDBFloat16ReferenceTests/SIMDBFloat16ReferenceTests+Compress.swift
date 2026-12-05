@@ -185,7 +185,11 @@ extension SIMDBFloat16ReferenceTests {
     }
 
     @Test func compressedBitsUncheckedSpan() {
-        let mismatches = Mismatches("compressedBits unchecked span")
+        let mismatches = Mismatches(
+            "compressedBits unchecked span",
+            first: "unchecked form",
+            second: "checked form"
+        )
         let aInputs = Inputs.vectors(H.self, seed: 0xAA21_FAE6_A0C7_9745)
         let bitsInputs = Inputs.buffers(
             UInt8.self,
@@ -222,7 +226,11 @@ extension SIMDBFloat16ReferenceTests {
     }
 
     @Test func compressedBitsUncheckedSpanMisaligned() {
-        let mismatches = Mismatches("compressedBits unchecked span on misaligned memory")
+        let mismatches = Mismatches(
+            "compressedBits unchecked span on misaligned memory",
+            first: "unchecked form",
+            second: "checked form"
+        )
         let aInputs = Inputs.vectors(H.self, seed: 0x7A13_8DC5_5A33_0EA8)
         let bitsInputs = Inputs.buffers(
             UInt8.self,

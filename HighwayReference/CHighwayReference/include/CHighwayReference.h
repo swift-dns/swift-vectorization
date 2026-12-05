@@ -147,7 +147,7 @@ HWY_INLINE int64_t wasmEMU256Target() { return HWY_WASM_EMU256; }
 HWY_INLINE int64_t emu128Target() { return HWY_EMU128; }
 HWY_INLINE int64_t scalarTarget() { return HWY_SCALAR; }
 
-/// Whether highway's debug assertions are on, which abort on indices that its lookups
+/// Whether Highway's debug assertions are on, which abort on indices that its lookups
 /// do not accept.
 HWY_INLINE bool hasDebugAssertions() { return HWY_IS_DEBUG_BUILD; }
 
@@ -16329,7 +16329,7 @@ HWY_INLINE cvectorization_ops_raw_vector_i16 loadIndicesBF16(const int16_t* from
 #else
 HWY_INLINE cvectorization_ops_raw_vector_i16 loadIndicesBF16(const int16_t* from) { return (cvectorization_ops_raw_vector_i16)loadIndicesU16((const uint16_t*)from); }
 #endif
-HWY_INLINE void storeStreamingBF16(cvectorization_ops_raw_vector_bf16 a, void* to) { 
+HWY_INLINE void storeStreamingBF16(cvectorization_ops_raw_vector_bf16 a, void* to) {
 #if HWY_TARGET_IS_SVE && !HWY_SVE_HAVE_BF16_FEATURE
 hn::Stream(hn::BitCast(hn::RebindToUnsigned<TagBF16>(), fromPortBF16(a)), hn::RebindToUnsigned<TagBF16>(), reinterpret_cast<uint16_t*>(to))
 #else
@@ -23415,7 +23415,7 @@ hn::ResizeBitCast(HalfTagBF16(), fromPortU16((cvectorization_ops_raw_vector_u16)
 hn::ResizeBitCast(HalfTagBF16(), fromPortF16(a))
 #endif
 ); }
-HWY_INLINE cvectorization_ops_raw_vector_bf16 resizedHalfVectorResizingF16ToBF16(cvectorization_ops_raw_vector_f16 a) { return toPortBF16(hn::IfThenElseZero(hn::FirstN(TagBF16(), hn::Lanes(HalfTagBF16())), hn::ResizeBitCast(TagBF16(), 
+HWY_INLINE cvectorization_ops_raw_vector_bf16 resizedHalfVectorResizingF16ToBF16(cvectorization_ops_raw_vector_f16 a) { return toPortBF16(hn::IfThenElseZero(hn::FirstN(TagBF16(), hn::Lanes(HalfTagBF16())), hn::ResizeBitCast(TagBF16(),
 #if HWY_TARGET_IS_SVE
 hn::ResizeBitCast(HalfTagBF16(), fromPortU16((cvectorization_ops_raw_vector_u16)a))
 #else
@@ -23439,7 +23439,7 @@ hn::ResizeBitCast(QuarterTagBF16(), fromPortU16((cvectorization_ops_raw_vector_u
 hn::ResizeBitCast(QuarterTagBF16(), fromPortF16(a))
 #endif
 ); }
-HWY_INLINE cvectorization_ops_raw_vector_bf16 resizedQuarterVectorResizingF16ToBF16(cvectorization_ops_raw_vector_f16 a) { return toPortBF16(hn::IfThenElseZero(hn::FirstN(TagBF16(), hn::Lanes(QuarterTagBF16())), hn::ResizeBitCast(TagBF16(), 
+HWY_INLINE cvectorization_ops_raw_vector_bf16 resizedQuarterVectorResizingF16ToBF16(cvectorization_ops_raw_vector_f16 a) { return toPortBF16(hn::IfThenElseZero(hn::FirstN(TagBF16(), hn::Lanes(QuarterTagBF16())), hn::ResizeBitCast(TagBF16(),
 #if HWY_TARGET_IS_SVE
 hn::ResizeBitCast(QuarterTagBF16(), fromPortU16((cvectorization_ops_raw_vector_u16)a))
 #else
@@ -23495,7 +23495,7 @@ hn::ResizeBitCast(HalfTagBF16(), halfRegisterFromPortU16((cvectorization_ops_raw
 hn::ResizeBitCast(HalfTagBF16(), halfRegisterFromPortF16(a))
 #endif
 ); }
-HWY_INLINE cvectorization_ops_raw_vector_bf16 resizedHalfVectorResizingHalfF16ToBF16(cvectorization_ops_raw_half_vector_f16 a) { return toPortBF16(hn::IfThenElseZero(hn::FirstN(TagBF16(), hn::Lanes(HalfTagBF16())), hn::ResizeBitCast(TagBF16(), 
+HWY_INLINE cvectorization_ops_raw_vector_bf16 resizedHalfVectorResizingHalfF16ToBF16(cvectorization_ops_raw_half_vector_f16 a) { return toPortBF16(hn::IfThenElseZero(hn::FirstN(TagBF16(), hn::Lanes(HalfTagBF16())), hn::ResizeBitCast(TagBF16(),
 #if HWY_TARGET_IS_SVE
 hn::ResizeBitCast(HalfTagBF16(), halfRegisterFromPortU16((cvectorization_ops_raw_half_vector_u16)a))
 #else
@@ -23519,7 +23519,7 @@ hn::ResizeBitCast(QuarterTagBF16(), halfRegisterFromPortU16((cvectorization_ops_
 hn::ResizeBitCast(QuarterTagBF16(), halfRegisterFromPortF16(a))
 #endif
 ); }
-HWY_INLINE cvectorization_ops_raw_vector_bf16 resizedQuarterVectorResizingHalfF16ToBF16(cvectorization_ops_raw_half_vector_f16 a) { return toPortBF16(hn::IfThenElseZero(hn::FirstN(TagBF16(), hn::Lanes(QuarterTagBF16())), hn::ResizeBitCast(TagBF16(), 
+HWY_INLINE cvectorization_ops_raw_vector_bf16 resizedQuarterVectorResizingHalfF16ToBF16(cvectorization_ops_raw_half_vector_f16 a) { return toPortBF16(hn::IfThenElseZero(hn::FirstN(TagBF16(), hn::Lanes(QuarterTagBF16())), hn::ResizeBitCast(TagBF16(),
 #if HWY_TARGET_IS_SVE
 hn::ResizeBitCast(QuarterTagBF16(), halfRegisterFromPortU16((cvectorization_ops_raw_half_vector_u16)a))
 #else
@@ -23577,7 +23577,7 @@ hn::ResizeBitCast(HalfTagBF16(), quarterRegisterFromPortU16((cvectorization_ops_
 hn::ResizeBitCast(HalfTagBF16(), quarterRegisterFromPortF16(a))
 #endif
 ); }
-HWY_INLINE cvectorization_ops_raw_vector_bf16 resizedHalfVectorResizingQuarterF16ToBF16(cvectorization_ops_raw_quarter_vector_f16 a) { return toPortBF16(hn::IfThenElseZero(hn::FirstN(TagBF16(), hn::Lanes(HalfTagBF16())), hn::ResizeBitCast(TagBF16(), 
+HWY_INLINE cvectorization_ops_raw_vector_bf16 resizedHalfVectorResizingQuarterF16ToBF16(cvectorization_ops_raw_quarter_vector_f16 a) { return toPortBF16(hn::IfThenElseZero(hn::FirstN(TagBF16(), hn::Lanes(HalfTagBF16())), hn::ResizeBitCast(TagBF16(),
 #if HWY_TARGET_IS_SVE
 hn::ResizeBitCast(HalfTagBF16(), quarterRegisterFromPortU16((cvectorization_ops_raw_quarter_vector_u16)a))
 #else
@@ -23599,7 +23599,7 @@ hn::ResizeBitCast(QuarterTagBF16(), quarterRegisterFromPortU16((cvectorization_o
 hn::ResizeBitCast(QuarterTagBF16(), quarterRegisterFromPortF16(a))
 #endif
 ); }
-HWY_INLINE cvectorization_ops_raw_vector_bf16 resizedQuarterVectorResizingQuarterF16ToBF16(cvectorization_ops_raw_quarter_vector_f16 a) { return toPortBF16(hn::IfThenElseZero(hn::FirstN(TagBF16(), hn::Lanes(QuarterTagBF16())), hn::ResizeBitCast(TagBF16(), 
+HWY_INLINE cvectorization_ops_raw_vector_bf16 resizedQuarterVectorResizingQuarterF16ToBF16(cvectorization_ops_raw_quarter_vector_f16 a) { return toPortBF16(hn::IfThenElseZero(hn::FirstN(TagBF16(), hn::Lanes(QuarterTagBF16())), hn::ResizeBitCast(TagBF16(),
 #if HWY_TARGET_IS_SVE
 hn::ResizeBitCast(QuarterTagBF16(), quarterRegisterFromPortU16((cvectorization_ops_raw_quarter_vector_u16)a))
 #else
@@ -23654,7 +23654,7 @@ hn::ResizeBitCast(HalfTagF16(), fromPortU16((cvectorization_ops_raw_vector_u16)a
 hn::ResizeBitCast(HalfTagF16(), fromPortBF16(a))
 #endif
 ); }
-HWY_INLINE cvectorization_ops_raw_vector_f16 resizedHalfVectorResizingBF16ToF16(cvectorization_ops_raw_vector_bf16 a) { return toPortF16(hn::IfThenElseZero(hn::FirstN(TagF16(), hn::Lanes(HalfTagF16())), hn::ResizeBitCast(TagF16(), 
+HWY_INLINE cvectorization_ops_raw_vector_f16 resizedHalfVectorResizingBF16ToF16(cvectorization_ops_raw_vector_bf16 a) { return toPortF16(hn::IfThenElseZero(hn::FirstN(TagF16(), hn::Lanes(HalfTagF16())), hn::ResizeBitCast(TagF16(),
 #if HWY_TARGET_IS_SVE
 hn::ResizeBitCast(HalfTagF16(), fromPortU16((cvectorization_ops_raw_vector_u16)a))
 #else
@@ -23678,7 +23678,7 @@ hn::ResizeBitCast(QuarterTagF16(), fromPortU16((cvectorization_ops_raw_vector_u1
 hn::ResizeBitCast(QuarterTagF16(), fromPortBF16(a))
 #endif
 ); }
-HWY_INLINE cvectorization_ops_raw_vector_f16 resizedQuarterVectorResizingBF16ToF16(cvectorization_ops_raw_vector_bf16 a) { return toPortF16(hn::IfThenElseZero(hn::FirstN(TagF16(), hn::Lanes(QuarterTagF16())), hn::ResizeBitCast(TagF16(), 
+HWY_INLINE cvectorization_ops_raw_vector_f16 resizedQuarterVectorResizingBF16ToF16(cvectorization_ops_raw_vector_bf16 a) { return toPortF16(hn::IfThenElseZero(hn::FirstN(TagF16(), hn::Lanes(QuarterTagF16())), hn::ResizeBitCast(TagF16(),
 #if HWY_TARGET_IS_SVE
 hn::ResizeBitCast(QuarterTagF16(), fromPortU16((cvectorization_ops_raw_vector_u16)a))
 #else
@@ -23736,7 +23736,7 @@ hn::ResizeBitCast(HalfTagF16(), halfRegisterFromPortU16((cvectorization_ops_raw_
 hn::ResizeBitCast(HalfTagF16(), halfRegisterFromPortBF16(a))
 #endif
 ); }
-HWY_INLINE cvectorization_ops_raw_vector_f16 resizedHalfVectorResizingHalfBF16ToF16(cvectorization_ops_raw_half_vector_bf16 a) { return toPortF16(hn::IfThenElseZero(hn::FirstN(TagF16(), hn::Lanes(HalfTagF16())), hn::ResizeBitCast(TagF16(), 
+HWY_INLINE cvectorization_ops_raw_vector_f16 resizedHalfVectorResizingHalfBF16ToF16(cvectorization_ops_raw_half_vector_bf16 a) { return toPortF16(hn::IfThenElseZero(hn::FirstN(TagF16(), hn::Lanes(HalfTagF16())), hn::ResizeBitCast(TagF16(),
 #if HWY_TARGET_IS_SVE
 hn::ResizeBitCast(HalfTagF16(), halfRegisterFromPortU16((cvectorization_ops_raw_half_vector_u16)a))
 #else
@@ -23758,7 +23758,7 @@ hn::ResizeBitCast(QuarterTagF16(), halfRegisterFromPortU16((cvectorization_ops_r
 hn::ResizeBitCast(QuarterTagF16(), halfRegisterFromPortBF16(a))
 #endif
 ); }
-HWY_INLINE cvectorization_ops_raw_vector_f16 resizedQuarterVectorResizingHalfBF16ToF16(cvectorization_ops_raw_half_vector_bf16 a) { return toPortF16(hn::IfThenElseZero(hn::FirstN(TagF16(), hn::Lanes(QuarterTagF16())), hn::ResizeBitCast(TagF16(), 
+HWY_INLINE cvectorization_ops_raw_vector_f16 resizedQuarterVectorResizingHalfBF16ToF16(cvectorization_ops_raw_half_vector_bf16 a) { return toPortF16(hn::IfThenElseZero(hn::FirstN(TagF16(), hn::Lanes(QuarterTagF16())), hn::ResizeBitCast(TagF16(),
 #if HWY_TARGET_IS_SVE
 hn::ResizeBitCast(QuarterTagF16(), halfRegisterFromPortU16((cvectorization_ops_raw_half_vector_u16)a))
 #else
@@ -23816,7 +23816,7 @@ hn::ResizeBitCast(HalfTagF16(), quarterRegisterFromPortU16((cvectorization_ops_r
 hn::ResizeBitCast(HalfTagF16(), quarterRegisterFromPortBF16(a))
 #endif
 ); }
-HWY_INLINE cvectorization_ops_raw_vector_f16 resizedHalfVectorResizingQuarterBF16ToF16(cvectorization_ops_raw_quarter_vector_bf16 a) { return toPortF16(hn::IfThenElseZero(hn::FirstN(TagF16(), hn::Lanes(HalfTagF16())), hn::ResizeBitCast(TagF16(), 
+HWY_INLINE cvectorization_ops_raw_vector_f16 resizedHalfVectorResizingQuarterBF16ToF16(cvectorization_ops_raw_quarter_vector_bf16 a) { return toPortF16(hn::IfThenElseZero(hn::FirstN(TagF16(), hn::Lanes(HalfTagF16())), hn::ResizeBitCast(TagF16(),
 #if HWY_TARGET_IS_SVE
 hn::ResizeBitCast(HalfTagF16(), quarterRegisterFromPortU16((cvectorization_ops_raw_quarter_vector_u16)a))
 #else
@@ -23840,7 +23840,7 @@ hn::ResizeBitCast(QuarterTagF16(), quarterRegisterFromPortU16((cvectorization_op
 hn::ResizeBitCast(QuarterTagF16(), quarterRegisterFromPortBF16(a))
 #endif
 ); }
-HWY_INLINE cvectorization_ops_raw_vector_f16 resizedQuarterVectorResizingQuarterBF16ToF16(cvectorization_ops_raw_quarter_vector_bf16 a) { return toPortF16(hn::IfThenElseZero(hn::FirstN(TagF16(), hn::Lanes(QuarterTagF16())), hn::ResizeBitCast(TagF16(), 
+HWY_INLINE cvectorization_ops_raw_vector_f16 resizedQuarterVectorResizingQuarterBF16ToF16(cvectorization_ops_raw_quarter_vector_bf16 a) { return toPortF16(hn::IfThenElseZero(hn::FirstN(TagF16(), hn::Lanes(QuarterTagF16())), hn::ResizeBitCast(TagF16(),
 #if HWY_TARGET_IS_SVE
 hn::ResizeBitCast(QuarterTagF16(), quarterRegisterFromPortU16((cvectorization_ops_raw_quarter_vector_u16)a))
 #else
@@ -25207,7 +25207,7 @@ hn::ZeroExtendResizeBitCast(HalfTagBF16(), hn::RebindToUnsigned<TagF16>(), fromP
 hn::ZeroExtendResizeBitCast(HalfTagBF16(), TagF16(), fromPortF16(a))
 #endif
 ); }
-HWY_INLINE cvectorization_ops_raw_vector_bf16 resizedHalfVectorZeroExtendingResizingF16ToBF16(cvectorization_ops_raw_vector_f16 a) { return toPortBF16(hn::IfThenElseZero(hn::FirstN(TagBF16(), hn::Lanes(HalfTagBF16())), hn::ResizeBitCast(TagBF16(), 
+HWY_INLINE cvectorization_ops_raw_vector_bf16 resizedHalfVectorZeroExtendingResizingF16ToBF16(cvectorization_ops_raw_vector_f16 a) { return toPortBF16(hn::IfThenElseZero(hn::FirstN(TagBF16(), hn::Lanes(HalfTagBF16())), hn::ResizeBitCast(TagBF16(),
 #if HWY_TARGET_IS_SVE
 hn::ZeroExtendResizeBitCast(HalfTagBF16(), hn::RebindToUnsigned<TagF16>(), fromPortU16((cvectorization_ops_raw_vector_u16)a))
 #else
@@ -25231,7 +25231,7 @@ hn::ZeroExtendResizeBitCast(QuarterTagBF16(), hn::RebindToUnsigned<TagF16>(), fr
 hn::ZeroExtendResizeBitCast(QuarterTagBF16(), TagF16(), fromPortF16(a))
 #endif
 ); }
-HWY_INLINE cvectorization_ops_raw_vector_bf16 resizedQuarterVectorZeroExtendingResizingF16ToBF16(cvectorization_ops_raw_vector_f16 a) { return toPortBF16(hn::IfThenElseZero(hn::FirstN(TagBF16(), hn::Lanes(QuarterTagBF16())), hn::ResizeBitCast(TagBF16(), 
+HWY_INLINE cvectorization_ops_raw_vector_bf16 resizedQuarterVectorZeroExtendingResizingF16ToBF16(cvectorization_ops_raw_vector_f16 a) { return toPortBF16(hn::IfThenElseZero(hn::FirstN(TagBF16(), hn::Lanes(QuarterTagBF16())), hn::ResizeBitCast(TagBF16(),
 #if HWY_TARGET_IS_SVE
 hn::ZeroExtendResizeBitCast(QuarterTagBF16(), hn::RebindToUnsigned<TagF16>(), fromPortU16((cvectorization_ops_raw_vector_u16)a))
 #else
@@ -25287,7 +25287,7 @@ hn::ZeroExtendResizeBitCast(HalfTagBF16(), hn::RebindToUnsigned<HalfTagF16>(), h
 hn::ZeroExtendResizeBitCast(HalfTagBF16(), HalfTagF16(), halfFromPortF16(a))
 #endif
 ); }
-HWY_INLINE cvectorization_ops_raw_vector_bf16 resizedHalfVectorZeroExtendingResizingHalfF16ToBF16(cvectorization_ops_raw_half_vector_f16 a) { return toPortBF16(hn::IfThenElseZero(hn::FirstN(TagBF16(), hn::Lanes(HalfTagBF16())), hn::ResizeBitCast(TagBF16(), 
+HWY_INLINE cvectorization_ops_raw_vector_bf16 resizedHalfVectorZeroExtendingResizingHalfF16ToBF16(cvectorization_ops_raw_half_vector_f16 a) { return toPortBF16(hn::IfThenElseZero(hn::FirstN(TagBF16(), hn::Lanes(HalfTagBF16())), hn::ResizeBitCast(TagBF16(),
 #if HWY_TARGET_IS_SVE
 hn::ZeroExtendResizeBitCast(HalfTagBF16(), hn::RebindToUnsigned<HalfTagF16>(), halfFromPortU16((cvectorization_ops_raw_half_vector_u16)a))
 #else
@@ -25311,7 +25311,7 @@ hn::ZeroExtendResizeBitCast(QuarterTagBF16(), hn::RebindToUnsigned<HalfTagF16>()
 hn::ZeroExtendResizeBitCast(QuarterTagBF16(), HalfTagF16(), halfFromPortF16(a))
 #endif
 ); }
-HWY_INLINE cvectorization_ops_raw_vector_bf16 resizedQuarterVectorZeroExtendingResizingHalfF16ToBF16(cvectorization_ops_raw_half_vector_f16 a) { return toPortBF16(hn::IfThenElseZero(hn::FirstN(TagBF16(), hn::Lanes(QuarterTagBF16())), hn::ResizeBitCast(TagBF16(), 
+HWY_INLINE cvectorization_ops_raw_vector_bf16 resizedQuarterVectorZeroExtendingResizingHalfF16ToBF16(cvectorization_ops_raw_half_vector_f16 a) { return toPortBF16(hn::IfThenElseZero(hn::FirstN(TagBF16(), hn::Lanes(QuarterTagBF16())), hn::ResizeBitCast(TagBF16(),
 #if HWY_TARGET_IS_SVE
 hn::ZeroExtendResizeBitCast(QuarterTagBF16(), hn::RebindToUnsigned<HalfTagF16>(), halfFromPortU16((cvectorization_ops_raw_half_vector_u16)a))
 #else
@@ -25369,7 +25369,7 @@ hn::ZeroExtendResizeBitCast(HalfTagBF16(), hn::RebindToUnsigned<QuarterTagF16>()
 hn::ZeroExtendResizeBitCast(HalfTagBF16(), QuarterTagF16(), quarterFromPortF16(a))
 #endif
 ); }
-HWY_INLINE cvectorization_ops_raw_vector_bf16 resizedHalfVectorZeroExtendingResizingQuarterF16ToBF16(cvectorization_ops_raw_quarter_vector_f16 a) { return toPortBF16(hn::IfThenElseZero(hn::FirstN(TagBF16(), hn::Lanes(HalfTagBF16())), hn::ResizeBitCast(TagBF16(), 
+HWY_INLINE cvectorization_ops_raw_vector_bf16 resizedHalfVectorZeroExtendingResizingQuarterF16ToBF16(cvectorization_ops_raw_quarter_vector_f16 a) { return toPortBF16(hn::IfThenElseZero(hn::FirstN(TagBF16(), hn::Lanes(HalfTagBF16())), hn::ResizeBitCast(TagBF16(),
 #if HWY_TARGET_IS_SVE
 hn::ZeroExtendResizeBitCast(HalfTagBF16(), hn::RebindToUnsigned<QuarterTagF16>(), quarterFromPortU16((cvectorization_ops_raw_quarter_vector_u16)a))
 #else
@@ -25391,7 +25391,7 @@ hn::ZeroExtendResizeBitCast(QuarterTagBF16(), hn::RebindToUnsigned<QuarterTagF16
 hn::ZeroExtendResizeBitCast(QuarterTagBF16(), QuarterTagF16(), quarterFromPortF16(a))
 #endif
 ); }
-HWY_INLINE cvectorization_ops_raw_vector_bf16 resizedQuarterVectorZeroExtendingResizingQuarterF16ToBF16(cvectorization_ops_raw_quarter_vector_f16 a) { return toPortBF16(hn::IfThenElseZero(hn::FirstN(TagBF16(), hn::Lanes(QuarterTagBF16())), hn::ResizeBitCast(TagBF16(), 
+HWY_INLINE cvectorization_ops_raw_vector_bf16 resizedQuarterVectorZeroExtendingResizingQuarterF16ToBF16(cvectorization_ops_raw_quarter_vector_f16 a) { return toPortBF16(hn::IfThenElseZero(hn::FirstN(TagBF16(), hn::Lanes(QuarterTagBF16())), hn::ResizeBitCast(TagBF16(),
 #if HWY_TARGET_IS_SVE
 hn::ZeroExtendResizeBitCast(QuarterTagBF16(), hn::RebindToUnsigned<QuarterTagF16>(), quarterFromPortU16((cvectorization_ops_raw_quarter_vector_u16)a))
 #else
@@ -25446,7 +25446,7 @@ hn::ZeroExtendResizeBitCast(HalfTagF16(), hn::RebindToUnsigned<TagBF16>(), fromP
 hn::ZeroExtendResizeBitCast(HalfTagF16(), TagBF16(), fromPortBF16(a))
 #endif
 ); }
-HWY_INLINE cvectorization_ops_raw_vector_f16 resizedHalfVectorZeroExtendingResizingBF16ToF16(cvectorization_ops_raw_vector_bf16 a) { return toPortF16(hn::IfThenElseZero(hn::FirstN(TagF16(), hn::Lanes(HalfTagF16())), hn::ResizeBitCast(TagF16(), 
+HWY_INLINE cvectorization_ops_raw_vector_f16 resizedHalfVectorZeroExtendingResizingBF16ToF16(cvectorization_ops_raw_vector_bf16 a) { return toPortF16(hn::IfThenElseZero(hn::FirstN(TagF16(), hn::Lanes(HalfTagF16())), hn::ResizeBitCast(TagF16(),
 #if HWY_TARGET_IS_SVE
 hn::ZeroExtendResizeBitCast(HalfTagF16(), hn::RebindToUnsigned<TagBF16>(), fromPortU16((cvectorization_ops_raw_vector_u16)a))
 #else
@@ -25470,7 +25470,7 @@ hn::ZeroExtendResizeBitCast(QuarterTagF16(), hn::RebindToUnsigned<TagBF16>(), fr
 hn::ZeroExtendResizeBitCast(QuarterTagF16(), TagBF16(), fromPortBF16(a))
 #endif
 ); }
-HWY_INLINE cvectorization_ops_raw_vector_f16 resizedQuarterVectorZeroExtendingResizingBF16ToF16(cvectorization_ops_raw_vector_bf16 a) { return toPortF16(hn::IfThenElseZero(hn::FirstN(TagF16(), hn::Lanes(QuarterTagF16())), hn::ResizeBitCast(TagF16(), 
+HWY_INLINE cvectorization_ops_raw_vector_f16 resizedQuarterVectorZeroExtendingResizingBF16ToF16(cvectorization_ops_raw_vector_bf16 a) { return toPortF16(hn::IfThenElseZero(hn::FirstN(TagF16(), hn::Lanes(QuarterTagF16())), hn::ResizeBitCast(TagF16(),
 #if HWY_TARGET_IS_SVE
 hn::ZeroExtendResizeBitCast(QuarterTagF16(), hn::RebindToUnsigned<TagBF16>(), fromPortU16((cvectorization_ops_raw_vector_u16)a))
 #else
@@ -25528,7 +25528,7 @@ hn::ZeroExtendResizeBitCast(HalfTagF16(), hn::RebindToUnsigned<HalfTagBF16>(), h
 hn::ZeroExtendResizeBitCast(HalfTagF16(), HalfTagBF16(), halfFromPortBF16(a))
 #endif
 ); }
-HWY_INLINE cvectorization_ops_raw_vector_f16 resizedHalfVectorZeroExtendingResizingHalfBF16ToF16(cvectorization_ops_raw_half_vector_bf16 a) { return toPortF16(hn::IfThenElseZero(hn::FirstN(TagF16(), hn::Lanes(HalfTagF16())), hn::ResizeBitCast(TagF16(), 
+HWY_INLINE cvectorization_ops_raw_vector_f16 resizedHalfVectorZeroExtendingResizingHalfBF16ToF16(cvectorization_ops_raw_half_vector_bf16 a) { return toPortF16(hn::IfThenElseZero(hn::FirstN(TagF16(), hn::Lanes(HalfTagF16())), hn::ResizeBitCast(TagF16(),
 #if HWY_TARGET_IS_SVE
 hn::ZeroExtendResizeBitCast(HalfTagF16(), hn::RebindToUnsigned<HalfTagBF16>(), halfFromPortU16((cvectorization_ops_raw_half_vector_u16)a))
 #else
@@ -25550,7 +25550,7 @@ hn::ZeroExtendResizeBitCast(QuarterTagF16(), hn::RebindToUnsigned<HalfTagBF16>()
 hn::ZeroExtendResizeBitCast(QuarterTagF16(), HalfTagBF16(), halfFromPortBF16(a))
 #endif
 ); }
-HWY_INLINE cvectorization_ops_raw_vector_f16 resizedQuarterVectorZeroExtendingResizingHalfBF16ToF16(cvectorization_ops_raw_half_vector_bf16 a) { return toPortF16(hn::IfThenElseZero(hn::FirstN(TagF16(), hn::Lanes(QuarterTagF16())), hn::ResizeBitCast(TagF16(), 
+HWY_INLINE cvectorization_ops_raw_vector_f16 resizedQuarterVectorZeroExtendingResizingHalfBF16ToF16(cvectorization_ops_raw_half_vector_bf16 a) { return toPortF16(hn::IfThenElseZero(hn::FirstN(TagF16(), hn::Lanes(QuarterTagF16())), hn::ResizeBitCast(TagF16(),
 #if HWY_TARGET_IS_SVE
 hn::ZeroExtendResizeBitCast(QuarterTagF16(), hn::RebindToUnsigned<HalfTagBF16>(), halfFromPortU16((cvectorization_ops_raw_half_vector_u16)a))
 #else
@@ -25608,7 +25608,7 @@ hn::ZeroExtendResizeBitCast(HalfTagF16(), hn::RebindToUnsigned<QuarterTagBF16>()
 hn::ZeroExtendResizeBitCast(HalfTagF16(), QuarterTagBF16(), quarterFromPortBF16(a))
 #endif
 ); }
-HWY_INLINE cvectorization_ops_raw_vector_f16 resizedHalfVectorZeroExtendingResizingQuarterBF16ToF16(cvectorization_ops_raw_quarter_vector_bf16 a) { return toPortF16(hn::IfThenElseZero(hn::FirstN(TagF16(), hn::Lanes(HalfTagF16())), hn::ResizeBitCast(TagF16(), 
+HWY_INLINE cvectorization_ops_raw_vector_f16 resizedHalfVectorZeroExtendingResizingQuarterBF16ToF16(cvectorization_ops_raw_quarter_vector_bf16 a) { return toPortF16(hn::IfThenElseZero(hn::FirstN(TagF16(), hn::Lanes(HalfTagF16())), hn::ResizeBitCast(TagF16(),
 #if HWY_TARGET_IS_SVE
 hn::ZeroExtendResizeBitCast(HalfTagF16(), hn::RebindToUnsigned<QuarterTagBF16>(), quarterFromPortU16((cvectorization_ops_raw_quarter_vector_u16)a))
 #else
@@ -25632,7 +25632,7 @@ hn::ZeroExtendResizeBitCast(QuarterTagF16(), hn::RebindToUnsigned<QuarterTagBF16
 hn::ZeroExtendResizeBitCast(QuarterTagF16(), QuarterTagBF16(), quarterFromPortBF16(a))
 #endif
 ); }
-HWY_INLINE cvectorization_ops_raw_vector_f16 resizedQuarterVectorZeroExtendingResizingQuarterBF16ToF16(cvectorization_ops_raw_quarter_vector_bf16 a) { return toPortF16(hn::IfThenElseZero(hn::FirstN(TagF16(), hn::Lanes(QuarterTagF16())), hn::ResizeBitCast(TagF16(), 
+HWY_INLINE cvectorization_ops_raw_vector_f16 resizedQuarterVectorZeroExtendingResizingQuarterBF16ToF16(cvectorization_ops_raw_quarter_vector_bf16 a) { return toPortF16(hn::IfThenElseZero(hn::FirstN(TagF16(), hn::Lanes(QuarterTagF16())), hn::ResizeBitCast(TagF16(),
 #if HWY_TARGET_IS_SVE
 hn::ZeroExtendResizeBitCast(QuarterTagF16(), hn::RebindToUnsigned<QuarterTagBF16>(), quarterFromPortU16((cvectorization_ops_raw_quarter_vector_u16)a))
 #else

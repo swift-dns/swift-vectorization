@@ -3,21 +3,25 @@
 public import CVectorizationOps
 
 extension SIMDTarget {
+    /// Makes the values written by earlier `storeStreaming` calls visible on the current core.
     @export(implementation) @inline(always)
     public static func flushStreams() {
         cvectorization_ops_flush_streams()
     }
 
+    /// Invalidates and flushes the cache line containing `pointer`, if possible.
     @export(implementation) @inline(always)
     public static func flushCacheLine(containing pointer: UnsafeRawPointer) {
         unsafe cvectorization_ops_flush_cache_line(pointer)
     }
 
+    /// Optionally begins loading the cache line containing `pointer`, to speed up later loads.
     @export(implementation) @inline(always)
     public static func prefetch(_ pointer: UnsafeRawPointer) {
         unsafe cvectorization_ops_prefetch(pointer)
     }
 
+    /// May reduce power consumption when called inside a spin loop.
     @export(implementation) @inline(always)
     public static func pause() {
         cvectorization_ops_pause()

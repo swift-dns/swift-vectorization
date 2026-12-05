@@ -21,21 +21,15 @@ extension SIMDInt16ConstantTests {
         }
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorConvertingWhereFromFloat16ConstantMaskAllFalse() {
         checkVectorConvertingWhereFromFloat16ConstantMask(H.Mask(H.Mask.SIMDType(repeating: false)))
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorConvertingWhereFromFloat16ConstantMaskAllTrue() {
         checkVectorConvertingWhereFromFloat16ConstantMask(H.Mask(H.Mask.SIMDType(repeating: true)))
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorConvertingWhereFromFloat16ConstantMaskOnlyFirst() {
         checkVectorConvertingWhereFromFloat16ConstantMask(
             {
@@ -45,9 +39,7 @@ extension SIMDInt16ConstantTests {
             }()
         )
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorConvertingWhereFromFloat16ConstantMaskOnlyLast() {
         checkVectorConvertingWhereFromFloat16ConstantMask(
             {
@@ -57,9 +49,7 @@ extension SIMDInt16ConstantTests {
             }()
         )
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorConvertingWhereFromFloat16ConstantMaskAllButFirst() {
         checkVectorConvertingWhereFromFloat16ConstantMask(
             {
@@ -69,9 +59,7 @@ extension SIMDInt16ConstantTests {
             }()
         )
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorConvertingWhereFromFloat16ConstantMaskAllButLast() {
         checkVectorConvertingWhereFromFloat16ConstantMask(
             {
@@ -81,9 +69,7 @@ extension SIMDInt16ConstantTests {
             }()
         )
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @inline(__always)
     private func checkVectorConvertingWhereFromFloat16ConstantA(_ value: Float16) {
         let mismatches = Mismatches(
@@ -109,117 +95,79 @@ extension SIMDInt16ConstantTests {
         }
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorConvertingWhereFromFloat16ConstantSplatZero() {
         checkVectorConvertingWhereFromFloat16ConstantA(0.0)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorConvertingWhereFromFloat16ConstantSplatNegativeZero() {
         checkVectorConvertingWhereFromFloat16ConstantA(-0.0)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorConvertingWhereFromFloat16ConstantSplatOne() {
         checkVectorConvertingWhereFromFloat16ConstantA(1.0)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorConvertingWhereFromFloat16ConstantSplatMinusOne() {
         checkVectorConvertingWhereFromFloat16ConstantA(-1.0)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorConvertingWhereFromFloat16ConstantSplatTwo() {
         checkVectorConvertingWhereFromFloat16ConstantA(2.0)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorConvertingWhereFromFloat16ConstantSplatHalf() {
         checkVectorConvertingWhereFromFloat16ConstantA(0.5)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorConvertingWhereFromFloat16ConstantSplatFour() {
         checkVectorConvertingWhereFromFloat16ConstantA(4.0)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorConvertingWhereFromFloat16ConstantSplatQuarter() {
         checkVectorConvertingWhereFromFloat16ConstantA(0.25)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorConvertingWhereFromFloat16ConstantSplatOnePointFive() {
         checkVectorConvertingWhereFromFloat16ConstantA(1.5)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorConvertingWhereFromFloat16ConstantSplatMinusTwoPointFive() {
         checkVectorConvertingWhereFromFloat16ConstantA(-2.5)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorConvertingWhereFromFloat16ConstantSplatInfinity() {
         checkVectorConvertingWhereFromFloat16ConstantA(.infinity)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorConvertingWhereFromFloat16ConstantSplatMinusInfinity() {
         checkVectorConvertingWhereFromFloat16ConstantA(-.infinity)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorConvertingWhereFromFloat16ConstantSplatNaN() {
         checkVectorConvertingWhereFromFloat16ConstantA(.nan)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorConvertingWhereFromFloat16ConstantSplatMinusNaN() {
         checkVectorConvertingWhereFromFloat16ConstantA(-.nan)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorConvertingWhereFromFloat16ConstantSplatPayloadNaN() {
         checkVectorConvertingWhereFromFloat16ConstantA(Float16(nan: 1, signaling: false))
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorConvertingWhereFromFloat16ConstantSplatSignalingNaN() {
         checkVectorConvertingWhereFromFloat16ConstantA(.signalingNaN)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorConvertingWhereFromFloat16ConstantSplatMinusSignalingNaN() {
         checkVectorConvertingWhereFromFloat16ConstantA(-.signalingNaN)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorConvertingWhereFromFloat16ConstantSplatLeastNonzero() {
         checkVectorConvertingWhereFromFloat16ConstantA(.leastNonzeroMagnitude)
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorConvertingWhereFromFloat16ConstantSplatGreatest() {
         checkVectorConvertingWhereFromFloat16ConstantA(.greatestFiniteMagnitude)
     }

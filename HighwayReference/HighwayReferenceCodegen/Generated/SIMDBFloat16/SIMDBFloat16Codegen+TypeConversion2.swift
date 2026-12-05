@@ -466,9 +466,7 @@ public func highwayVectorResizingF16ToBF16ConstantA() -> SIMD<BFloat16> {
         )
     )
 }
-#endif
 
-#if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
 @available(SwiftStdlib 5.3, *)
 @inline(never)
 public func portHalfVectorResizingF16ToBF16(resizing a: SIMD<Float16>) -> SIMD<BFloat16>.HalfVector
@@ -501,9 +499,7 @@ public func highwayHalfVectorResizingF16ToBF16ConstantA() -> SIMD<BFloat16>.Half
         )
     )
 }
-#endif
 
-#if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
 @available(SwiftStdlib 5.3, *)
 @inline(never)
 public func portQuarterVectorResizingF16ToBF16(
@@ -539,9 +535,7 @@ public func highwayQuarterVectorResizingF16ToBF16ConstantA() -> SIMD<BFloat16>.Q
         )
     )
 }
-#endif
 
-#if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
 @available(SwiftStdlib 5.3, *)
 @inline(never)
 public func portVectorResizingHalfF16ToBF16(resizing a: SIMD<Float16>.HalfVector) -> SIMD<BFloat16>
@@ -556,9 +550,7 @@ public func highwayVectorResizingHalfF16ToBF16(
 ) -> SIMD<BFloat16> {
     SIMD<BFloat16>(raw: HighwayReference.Nothrow.vectorResizingHalfF16ToBF16(a.raw))
 }
-#endif
 
-#if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
 @available(SwiftStdlib 5.3, *)
 @inline(never)
 public func portHalfVectorResizingHalfF16ToBF16(
@@ -574,9 +566,7 @@ public func highwayHalfVectorResizingHalfF16ToBF16(
 ) -> SIMD<BFloat16>.HalfVector {
     SIMD<BFloat16>.HalfVector(raw: HighwayReference.Nothrow.halfVectorResizingHalfF16ToBF16(a.raw))
 }
-#endif
 
-#if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
 @available(SwiftStdlib 5.3, *)
 @inline(never)
 public func portQuarterVectorResizingHalfF16ToBF16(
@@ -594,9 +584,7 @@ public func highwayQuarterVectorResizingHalfF16ToBF16(
         raw: HighwayReference.Nothrow.quarterVectorResizingHalfF16ToBF16(a.raw)
     )
 }
-#endif
 
-#if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
 @available(SwiftStdlib 5.3, *)
 @inline(never)
 public func portVectorResizingQuarterF16ToBF16(
@@ -612,9 +600,7 @@ public func highwayVectorResizingQuarterF16ToBF16(
 ) -> SIMD<BFloat16> {
     SIMD<BFloat16>(raw: HighwayReference.Nothrow.vectorResizingQuarterF16ToBF16(a.raw))
 }
-#endif
 
-#if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
 @available(SwiftStdlib 5.3, *)
 @inline(never)
 public func portHalfVectorResizingQuarterF16ToBF16(
@@ -632,9 +618,7 @@ public func highwayHalfVectorResizingQuarterF16ToBF16(
         raw: HighwayReference.Nothrow.halfVectorResizingQuarterF16ToBF16(a.raw)
     )
 }
-#endif
 
-#if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
 @available(SwiftStdlib 5.3, *)
 @inline(never)
 public func portQuarterVectorResizingQuarterF16ToBF16(

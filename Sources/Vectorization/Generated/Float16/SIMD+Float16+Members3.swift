@@ -115,13 +115,13 @@ extension SIMD where Lane == Float16 {
 
     @export(implementation) @inline(always)
     public static func broadcasting(_ a: SIMD, lane: Int) -> SIMD {
-        precondition(lane >= 0 && lane <= laneCount - 1, "Lane is negative or not in the vector")
+        precondition(lane >= 0 && lane < laneCount, "Lane is negative or not in the vector")
         return unsafe broadcasting(a, laneUnchecked: lane)
     }
 
     @unsafe @export(implementation) @inline(always)
     public static func broadcasting(_ a: SIMD, laneUnchecked lane: Int) -> SIMD {
-        assert(lane >= 0 && lane <= laneCount - 1, "Lane is negative or not in the vector")
+        assert(lane >= 0 && lane < laneCount, "Lane is negative or not in the vector")
         return SIMD(
             raw: cvectorization_ops_broadcasting_lane_f16(a.raw, Int32(truncatingIfNeeded: lane))
         )
@@ -129,16 +129,13 @@ extension SIMD where Lane == Float16 {
 
     @export(implementation) @inline(always)
     public static func broadcasting(_ a: SIMD, block: Int) -> SIMD {
-        precondition(
-            block >= 0 && block <= laneCount / 8 - 1,
-            "Block is negative or not in the vector"
-        )
+        precondition(block >= 0 && block < blockCount, "Block is negative or not in the vector")
         return unsafe broadcasting(a, blockUnchecked: block)
     }
 
     @unsafe @export(implementation) @inline(always)
     public static func broadcasting(_ a: SIMD, blockUnchecked block: Int) -> SIMD {
-        assert(block >= 0 && block <= laneCount / 8 - 1, "Block is negative or not in the vector")
+        assert(block >= 0 && block < blockCount, "Block is negative or not in the vector")
         return SIMD(
             raw: cvectorization_ops_broadcasting_block_f16(a.raw, Int32(truncatingIfNeeded: block))
         )
@@ -1463,6 +1460,5 @@ extension SIMD where Lane == Float16 {
     public static func quarterVector(converting a: SIMD<Double>) -> QuarterVector {
         QuarterVector(raw: cvectorization_ops_quarter_vector_converting_f64_to_f16(a.raw))
     }
-
 }
 #endif

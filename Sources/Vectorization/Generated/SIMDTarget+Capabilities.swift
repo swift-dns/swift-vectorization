@@ -3,6 +3,16 @@
 public import CVectorizationOps
 
 extension SIMDTarget {
+    /// The name of the target the ops were compiled for, such as `NEON` or `AVX2`.
+    @export(implementation) @inline(always)
+    public static var targetName: String {
+        unsafe String(cString: cvectorization_ops_target_name())
+    }
+
+    /// Whether the target only emulates vectors, in which case scalar code is faster.
+    @export(implementation) @inline(always)
+    public static var isEmulated: Bool { cvectorization_ops_is_emulated() }
+
     /// Whether `load(from:where:)` can fault on unmapped memory in lanes the mask leaves out.
     @export(implementation) @inline(always)
     public static var memoryOpsMightFault: Bool { cvectorization_ops_memory_ops_might_fault() }
@@ -53,5 +63,5 @@ extension SIMDTarget {
 
     /// How many vector registers the architecture has: 32, or 16 on x86 below AVX-512.
     @export(implementation) @inline(always)
-    public static var registerCount: Int { Int(cvectorization_ops_register_count()) }
+    public static var registerCount: Int { cvectorization_ops_register_count() }
 }

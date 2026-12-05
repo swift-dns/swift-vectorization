@@ -20,9 +20,7 @@ extension SIMDFloatReferenceTests {
         }
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorWideningLowerFromFloat16() {
         let mismatches = Mismatches("vectorWideningLowerFromFloat16")
         let aInputs = Inputs.conversions(SIMD<Float16>.self, seed: 0xC966_97F8_B58B_AA72)
@@ -35,9 +33,7 @@ extension SIMDFloatReferenceTests {
         }
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorWideningUpperFromFloat16() {
         let mismatches = Mismatches("vectorWideningUpperFromFloat16")
         let aInputs = Inputs.conversions(SIMD<Float16>.self, seed: 0xE0E1_E212_5C4F_EDE1)
@@ -50,9 +46,7 @@ extension SIMDFloatReferenceTests {
         }
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorWideningEvenFromFloat16() {
         let mismatches = Mismatches("vectorWideningEvenFromFloat16")
         let aInputs = Inputs.conversions(SIMD<Float16>.self, seed: 0xB24D_9B4F_C0C3_8BF3)
@@ -65,9 +59,7 @@ extension SIMDFloatReferenceTests {
         }
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorWideningOddFromFloat16() {
         let mismatches = Mismatches("vectorWideningOddFromFloat16")
         let aInputs = Inputs.conversions(SIMD<Float16>.self, seed: 0xC35D_15D6_B962_642E)

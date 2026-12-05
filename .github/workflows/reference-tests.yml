@@ -319,7 +319,7 @@ jobs:
         if: ${{ matrix.mode == 'release' && matrix.target.base && env.TEST_ONLY_NEW_OPS == 'true' }}
         run: swift utils/GenerateVectorizationOps.swift --only-tests-of "${RUNNER_TEMP}/new-ops.txt"
 
-      - name: Test the ops against highway
+      - name: Test the ops against Highway
         if: ${{ matrix.mode == 'debug' && !matrix.target.sde-cpu && !matrix.target.qemu-cpu }}
         env:
           FLAGS: ${{ matrix.target.flags }}
@@ -328,7 +328,7 @@ jobs:
           read -r -a flags <<< "${FLAGS}"
           swift test --package-path HighwayReference "${flags[@]}"
 
-      - name: Test the ops against highway in release
+      - name: Test the ops against Highway in release
         if: ${{ matrix.mode == 'release' && !matrix.target.sde-cpu && !matrix.target.qemu-cpu }}
         env:
           FLAGS: ${{ matrix.target.flags }}
@@ -337,7 +337,7 @@ jobs:
           read -r -a flags <<< "${FLAGS}"
           swift test -c release --jobs 2 --package-path HighwayReference "${flags[@]}"
 
-      - name: Build the tests of the ops against highway in release
+      - name: Build the tests of the ops against Highway in release
         if: ${{ matrix.mode == 'release' && (matrix.target.sde-cpu || matrix.target.qemu-cpu) }}
         env:
           FLAGS: ${{ matrix.target.flags }}
@@ -345,7 +345,7 @@ jobs:
           read -r -a flags <<< "${FLAGS}"
           swift build -c release --jobs 2 --package-path HighwayReference --build-tests "${flags[@]}"
 
-      - name: Test the ops against highway in release under Intel SDE
+      - name: Test the ops against Highway in release under Intel SDE
         if: ${{ matrix.mode == 'release' && matrix.target.sde-cpu }}
         env:
           SDE_CPU: ${{ matrix.target.sde-cpu }}
@@ -365,7 +365,7 @@ jobs:
             sde64 "-${SDE_CPU}" -- "${runner}" --testing-library swift-testing
           done
 
-      - name: Test the ops against highway in release under QEMU
+      - name: Test the ops against Highway in release under QEMU
         if: ${{ matrix.mode == 'release' && matrix.target.qemu-cpu }}
         env:
           QEMU_CPU: ${{ matrix.target.qemu-cpu }}
@@ -390,7 +390,7 @@ jobs:
             exit 1
           fi
 
-      - name: Compare the codegen of the ops with highway's
+      - name: Compare the codegen of the ops with Highway's
         if: ${{ matrix.mode == 'codegen' && matrix.target.compare-codegen }}
         env:
           FLAGS: ${{ matrix.target.flags }}
@@ -434,7 +434,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Test the ops against highway under the sanitizers
+      - name: Test the ops against Highway under the sanitizers
         env:
           FLAGS: ${{ matrix.target.flags }}
           SIMD_EXPECTED_TARGET: ${{ matrix.target.expected-target }}
@@ -579,12 +579,12 @@ jobs:
         if: ${{ matrix.mode == 'release' && env.TEST_ONLY_NEW_OPS == 'true' }}
         run: swift utils/GenerateVectorizationOps.swift --only-tests-of "${RUNNER_TEMP}/new-ops.txt"
 
-      - name: Test the ops against highway in release
+      - name: Test the ops against Highway in release
         if: ${{ matrix.mode == 'release' }}
         env:
           SIMD_EXPECTED_TARGET: NEON
         run: swift test -c release --jobs 2 --package-path HighwayReference
 
-      - name: Compare the codegen of the ops with highway's
+      - name: Compare the codegen of the ops with Highway's
         if: ${{ matrix.mode == 'codegen' }}
         run: scripts/compare-codegen.sh

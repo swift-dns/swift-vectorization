@@ -28,10 +28,10 @@ readonly -a followed_implementations=(
 
 # Highway's quick reference writes the name of every op it documents in bold.
 documented_names() {
-  local quick_reference="${1:?documented_names requires the path of a highway quick_reference.md}"
+  local quick_reference="${1:?documented_names requires the path of a Highway quick_reference.md}"
 
   if [[ ! -f "${quick_reference}" ]]; then
-    fatal "There is no '${quick_reference}' to read highway's ops from"
+    fatal "There is no '${quick_reference}' to read Highway's ops from"
   fi
 
   local bold_names
@@ -82,7 +82,7 @@ print_implementation_changes() {
 print_codegen_comparisons() {
   local reports_directory="${1:?print_codegen_comparisons requires the directory of the reports}"
 
-  printf -- '\n### %s\n\n' "Codegen of the ops against highway's"
+  printf -- '\n### %s\n\n' "Codegen of the ops against Highway's"
 
   local -a report_files=()
   local report_file
@@ -103,17 +103,24 @@ print_codegen_comparisons() {
     status="$(< "${status_file}")"
 
     if [[ "${status}" == "0" ]]; then
-      printf -- '%s\n' "- ${target}: every op compiles to the same code as highway's ✅"
+      printf -- '%s\n' "- ${target}: no op differs from Highway's beyond the allowlists ✅"
     elif grep -q '^Summary of ' "${report_file}"; then
-      printf -- '%s\n' "- ${target}: some ops no longer compile to the same code as highway's ❌"
+      printf -- '%s\n' "- ${target}: some ops no longer compile to the same code as Highway's ❌"
     else
       printf -- '%s\n' "- ${target}: the comparison failed with status ${status} 🛑"
       continue
     fi
 
     printf -- '%s\n' '```'
-    grep -E '^[A-Za-z0-9_]+ +port=[0-9]+ +highway=[0-9]+ +(shorter|longer|reordered|different)' \
-      "${report_file}" || true
+    awk '
+      /^[A-Za-z0-9_]+ +port=[0-9]+ +highway=[0-9]+ +(shorter|longer|reordered|different)/ {
+        listed = $0 ~ / \[allowlisted\]/ || ($4 == "reordered" && $0 ~ / \[reorder-allowlisted\]/)
+        longer_listed = $0 ~ / \[longer-allowlisted\]/
+        if (!listed || longer_listed != ($4 == "longer")) {
+          print
+        }
+      }
+    ' "${report_file}"
     sed -n '/^Summary of /,$p' "${report_file}"
     printf -- '%s\n' '```'
   done
@@ -133,8 +140,8 @@ main() {
   added="$(comm -13 <(printf -- '%s\n' "${previous_names}") <(printf -- '%s\n' "${current_names}"))"
   removed="$(comm -23 <(printf -- '%s\n' "${previous_names}") <(printf -- '%s\n' "${current_names}"))"
 
-  print_names "Ops highway added" "${added}"
-  print_names "Ops highway removed" "${removed}"
+  print_names "Ops Highway added" "${added}"
+  print_names "Ops Highway removed" "${removed}"
   print_implementation_changes
   print_codegen_comparisons "${codegen_reports_directory}"
   return 0

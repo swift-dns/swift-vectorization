@@ -71,9 +71,7 @@ extension SIMDDoubleCodegenTests {
         }
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorZeroExtendingResizingFromFloat16ConstantA() {
         let mismatches = Mismatches("portVectorZeroExtendingResizingF16ToF64ConstantA")
         mismatches.check(
@@ -83,9 +81,7 @@ extension SIMDDoubleCodegenTests {
         )
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func halfVectorZeroExtendingResizingFromFloat16() {
         let mismatches = Mismatches("portHalfVectorZeroExtendingResizingF16ToF64")
         let aInputs = Inputs.conversions(SIMD<Float16>.self, seed: 0xB08E_AAEF_728E_2207)
@@ -98,9 +94,7 @@ extension SIMDDoubleCodegenTests {
         }
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func halfVectorZeroExtendingResizingFromFloat16ConstantA() {
         let mismatches = Mismatches("portHalfVectorZeroExtendingResizingF16ToF64ConstantA")
         mismatches.check(
@@ -110,9 +104,7 @@ extension SIMDDoubleCodegenTests {
         )
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorZeroExtendingResizingFromHalfFloat16() {
         let mismatches = Mismatches("portVectorZeroExtendingResizingHalfF16ToF64")
         let aInputs = Inputs.conversions(SIMD<Float16>.HalfVector.self, seed: 0x0AB7_A96E_996F_9B25)
@@ -126,9 +118,7 @@ extension SIMDDoubleCodegenTests {
         }
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func halfVectorZeroExtendingResizingFromHalfFloat16() {
         let mismatches = Mismatches("portHalfVectorZeroExtendingResizingHalfF16ToF64")
         let aInputs = Inputs.conversions(SIMD<Float16>.HalfVector.self, seed: 0x1BF5_920A_4624_3A48)
@@ -142,9 +132,7 @@ extension SIMDDoubleCodegenTests {
         }
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func vectorZeroExtendingResizingFromQuarterFloat16() {
         let mismatches = Mismatches("portVectorZeroExtendingResizingQuarterF16ToF64")
         let aInputs = Inputs.conversions(
@@ -160,9 +148,7 @@ extension SIMDDoubleCodegenTests {
         }
         mismatches.record()
     }
-    #endif
 
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @Test func halfVectorZeroExtendingResizingFromQuarterFloat16() {
         let mismatches = Mismatches("portHalfVectorZeroExtendingResizingQuarterF16ToF64")
         let aInputs = Inputs.conversions(

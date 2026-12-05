@@ -15,9 +15,7 @@ public func portVectorWideningHalfF16ToF32(widening a: SIMD<Float16>.HalfVector)
 public func highwayVectorWideningHalfF16ToF32(widening a: SIMD<Float16>.HalfVector) -> SIMD<Float> {
     SIMD<Float>(raw: HighwayReference.Nothrow.vectorWideningHalfF16ToF32(a.raw))
 }
-#endif
 
-#if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
 @available(SwiftStdlib 5.3, *)
 @inline(never)
 public func portVectorWideningLowerF16ToF32(wideningLower a: SIMD<Float16>) -> SIMD<Float> {
@@ -47,9 +45,7 @@ public func highwayVectorWideningLowerF16ToF32ConstantA() -> SIMD<Float> {
         )
     )
 }
-#endif
 
-#if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
 @available(SwiftStdlib 5.3, *)
 @inline(never)
 public func portVectorWideningUpperF16ToF32(wideningUpper a: SIMD<Float16>) -> SIMD<Float> {
@@ -79,9 +75,7 @@ public func highwayVectorWideningUpperF16ToF32ConstantA() -> SIMD<Float> {
         )
     )
 }
-#endif
 
-#if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
 @available(SwiftStdlib 5.3, *)
 @inline(never)
 public func portVectorWideningEvenF16ToF32(wideningEven a: SIMD<Float16>) -> SIMD<Float> {
@@ -111,9 +105,7 @@ public func highwayVectorWideningEvenF16ToF32ConstantA() -> SIMD<Float> {
         )
     )
 }
-#endif
 
-#if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
 @available(SwiftStdlib 5.3, *)
 @inline(never)
 public func portVectorWideningOddF16ToF32(wideningOdd a: SIMD<Float16>) -> SIMD<Float> {

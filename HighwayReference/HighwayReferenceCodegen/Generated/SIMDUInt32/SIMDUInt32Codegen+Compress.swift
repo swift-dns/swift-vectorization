@@ -112,7 +112,6 @@ extension HighwayReferenceUInt32 {
             }
         }
     }
-
 }
 
 @inline(never)

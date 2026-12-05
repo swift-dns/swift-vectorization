@@ -121,7 +121,10 @@ extension HighwayReferenceFloat16 {
 
     @export(implementation) @inline(always)
     public static func append(_ a: SIMD, addingCount: Int, to output: inout OutputSpan<Lane>) {
-        precondition(addingCount >= 0 && addingCount <= laneCount, "Count out of bounds")
+        precondition(
+            addingCount >= 0 && addingCount <= laneCount,
+            "Count is negative or more than a vector has lanes"
+        )
         precondition(
             addingCount <= output.freeCapacity,
             "OutputSpan has less free capacity than the count"
@@ -135,7 +138,10 @@ extension HighwayReferenceFloat16 {
         addingCount: Int,
         toUnchecked output: inout OutputSpan<Lane>
     ) {
-        assert(addingCount >= 0 && addingCount <= laneCount, "Count out of bounds")
+        assert(
+            addingCount >= 0 && addingCount <= laneCount,
+            "Count is negative or more than a vector has lanes"
+        )
         assert(
             addingCount <= output.freeCapacity,
             "OutputSpan has less free capacity than the count"
@@ -192,7 +198,6 @@ extension HighwayReferenceFloat16 {
             }
         }
     }
-
 }
 
 @inline(never)
