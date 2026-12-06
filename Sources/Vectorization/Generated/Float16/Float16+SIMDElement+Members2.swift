@@ -5,6 +5,16 @@
 @available(SwiftStdlib 5.3, *)
 extension Float16 {
     @export(implementation) @inline(always)
+    public static func _negatedMultiplySubtracting(
+        _ a: SIMD<Float16>,
+        _ b: SIMD<Float16>,
+        _ c: SIMD<Float16>,
+        where mask: SIMD<Float16>.Mask
+    ) -> SIMD<Float16> {
+        SIMD<Float16>.negatedMultiplySubtracting(a, b, c, where: mask)
+    }
+
+    @export(implementation) @inline(always)
     public static func _squareRoot(
         _ a: SIMD<Float16>,
         where mask: SIMD<Float16>.Mask

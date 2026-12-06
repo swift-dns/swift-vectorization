@@ -2077,9 +2077,4 @@ extension SIMD where Lane == Int16 {
         SIMD(raw: cvectorization_ops_vector_bit_pattern_f16_to_i16(a.raw))
     }
     #endif
-
-    @export(implementation) @inline(always)
-    public static func vector(bitPattern a: SIMD<BFloat16>) -> SIMD {
-        SIMD(raw: cvectorization_ops_vector_bit_pattern_bf16_to_i16(a.raw))
-    }
 }

@@ -45536,6 +45536,7 @@ struct TargetCapability {
     var returns = ReturnType.boolean
     let values: [(condition: String, value: String)]
     var otherwise = "false"
+    var highwayDefinesOnlyWhenTrue = false
 
     var cName: String { "cvectorization_ops_\(snakeCased(swiftName))" }
     var cType: String { returns == .count ? "size_t" : "bool" }
@@ -45646,6 +45647,23 @@ let targetCapabilities = [
             + "low byte first.",
         values: [("HWY_IS_LITTLE_ENDIAN", "true")]
     ),
+    TargetCapability(
+        swiftName: "hasNative52BitMultiplyAdd",
+        highwayName: "HWY_NATIVE_MULADD52",
+        summary: "Whether `multiplyAddingLow52Bits` and `multiplyAddingHigh52Bits` are native "
+            + "instructions.",
+        values: [(x86Condition(from: .avx3dl, through: .avx3dl), "true")],
+        highwayDefinesOnlyWhenTrue: true
+    ),
+    TargetCapability(
+        swiftName: "streamMultiple",
+        highwayName: "HWY_STREAM_MULTIPLE",
+        summary: "The size in bytes that every `storeStreaming` writes a multiple of: 16 on every "
+            + "target.",
+        returns: .count,
+        values: [],
+        otherwise: "16"
+    ),
 ]
 
 struct TargetMember {
@@ -45675,12 +45693,13 @@ func targetCapabilityFunctions() -> String {
         let chain = capability.values.enumerated().flatMap { index, branch in
             ["#\(index == 0 ? "if" : "elif") \(branch.condition)", "return \(branch.value);"]
         }
-        let otherwise = ["#else", "return \(capability.otherwise);", "#endif"]
+        let otherwise = "return \(capability.otherwise);"
         return cFunction(
             returns: capability.cType,
             name: capability.cName,
             parameters: [],
-            body: (chain + otherwise).joined(separator: "\n")
+            body: capability.values.isEmpty
+                ? otherwise : (chain + ["#else", otherwise, "#endif"]).joined(separator: "\n")
         )
     }.joined()
 }
@@ -45716,10 +45735,24 @@ func generateTargetCapabilities() -> String {
     """
 }
 
+func targetCapabilityReferenceFunction(_ capability: TargetCapability) -> String {
+    let signature = "HWY_INLINE \(capability.cType) \(capability.swiftName)()"
+    guard capability.highwayDefinesOnlyWhenTrue else {
+        return "\(signature) { return \(capability.highwayName); }"
+    }
+    return """
+        \(signature) {
+        #ifdef \(capability.highwayName)
+          return \(capability.highwayName);
+        #else
+          return false;
+        #endif
+        }
+        """
+}
+
 func targetCapabilityReferenceFunctions() -> String {
-    targetCapabilities.map {
-        "HWY_INLINE \($0.cType) \($0.swiftName)() { return \($0.highwayName); }"
-    }.joined(separator: "\n")
+    targetCapabilities.map(targetCapabilityReferenceFunction).joined(separator: "\n")
 }
 
 struct TargetSetMember {
@@ -47213,6 +47246,12 @@ func generateHeader() -> String {
             parameters: [],
             body: "return sizeof(\(element.cVector)) / 16;"
         )
+        output += cFunction(
+            returns: "size_t",
+            name: cFunctionName("alignment", element),
+            parameters: [],
+            body: "return CVECTORIZATION_OPS_VECTOR_BYTES;"
+        )
         output += cRawConversions(of: element)
         output += cNarrowRawConversions(of: element)
         output += cMaskReads(of: element)
@@ -47689,6 +47728,16 @@ func spanSignature(_ forms: SpanForms, checked: Bool) -> (parameters: String, ar
 
 typealias Check = (condition: String, message: String)
 
+let vectorSizeInBytes = "laneCount * MemoryLayout<Lane>.stride"
+
+func alignedAddressCondition(_ address: String, to bytes: String) -> String {
+    "UInt(bitPattern: \(address)) % UInt(\(bytes)) == 0"
+}
+
+func alignedSpanCondition(of span: String, to bytes: String) -> String {
+    "\(span).withUnsafeBufferPointer { \(alignedAddressCondition("$0.baseAddress", to: bytes)) }"
+}
+
 /// What a span form checks before it touches `count` vectors' worth of lanes, each as a Swift
 /// condition and the message for when it fails.
 func spanChecks(vectors count: Int, aligned: Bool, of span: String = "span") -> [Check] {
@@ -47703,8 +47752,7 @@ func spanChecks(vectors count: Int, aligned: Bool, of span: String = "span") -> 
     if aligned {
         checks.append(
             (
-                "\(span).withUnsafeBufferPointer { UInt(bitPattern: $0.baseAddress) "
-                    + "% UInt(laneCount * MemoryLayout<Lane>.stride) == 0 }",
+                alignedSpanCondition(of: span, to: vectorSizeInBytes),
                 "Span does not start at an address aligned to the vector size"
             )
         )
@@ -47718,8 +47766,7 @@ func spanChecks(table lanes: Int, of span: String = "span") -> [Check] {
     [
         ("\(span).count >= \(lanes)", "Span has fewer elements than the table has lanes"),
         (
-            "\(span).withUnsafeBufferPointer { UInt(bitPattern: $0.baseAddress) "
-                + "% UInt(\(lanes) * MemoryLayout<Lane>.stride) == 0 }",
+            alignedSpanCondition(of: span, to: "\(lanes) * MemoryLayout<Lane>.stride"),
             "Span does not start at an address aligned to the table size"
         ),
     ]
@@ -48475,6 +48522,12 @@ func staticRequirements(of elementProtocol: ElementProtocol) -> [StaticRequireme
                 documentation:
                     "How many 16-byte blocks a `SIMD<Lane>` holds on the target this was compiled for."
             ),
+            StaticRequirement(
+                name: "alignment",
+                type: "Int",
+                documentation:
+                    "The alignment in bytes that the aligned memory ops require: the size of a `SIMD<Lane>`."
+            ),
         ]
     }
     for capability in laneCapabilities
@@ -48493,6 +48546,52 @@ func staticRequirements(of elementProtocol: ElementProtocol) -> [StaticRequireme
         )
     }
     return requirements
+}
+
+func isAlignedForms(
+    of elementProtocol: ElementProtocol,
+    scope: String?
+) -> [(form: RequirementForm, condition: String)] {
+    guard staticRequirements(of: elementProtocol).contains(where: { $0.name == "alignment" })
+    else { return [] }
+    let lane = swiftLaneType(scope: scope)
+    let returnClause = " -> \(swiftReturnType(.boolean))"
+    return [
+        (
+            RequirementForm(
+                name: "isAligned",
+                parameters: "_ pointer: UnsafePointer<\(lane)>",
+                returnClause: returnClause,
+                arguments: "pointer",
+                takesPointers: true
+            ),
+            alignedAddressCondition("pointer", to: vectorSizeInBytes)
+        ),
+        (
+            RequirementForm(
+                name: "isAligned",
+                parameters: "_ span: Span<\(lane)>",
+                returnClause: returnClause,
+                arguments: "span",
+                hasSpanAvailability: true
+            ),
+            alignedSpanCondition(of: "span", to: vectorSizeInBytes)
+        ),
+    ]
+}
+
+func isAlignedMembers(for element: Element) -> String {
+    elementProtocols.filter { $0.isConformed(by: element) }
+        .flatMap { isAlignedForms(of: $0, scope: nil) }
+        .map { form, condition in
+            """
+                \(form.availability)@export(implementation) @inline(always)
+                public static func \(form.name)(\(form.parameters))\(form.returnClause) {
+                    \(condition)
+                }
+
+            """
+        }.joined(separator: "\n")
 }
 
 func staticWitnessBody(of requirement: StaticRequirement, for element: Element) -> String {
@@ -48640,9 +48739,11 @@ func protocolDeclaration(_ elementProtocol: ElementProtocol) -> String {
         members += members.isEmpty ? "" : "\n"
         members += statics.map { "    static var _\($0.name): \($0.type) { get }\n" }.joined()
     }
-    let forms = (protocolRequirementOps[elementProtocol.name] ?? []).flatMap {
-        requirementForms(of: $0, scope: "Self")
-    }
+    let forms =
+        isAlignedForms(of: elementProtocol, scope: "Self").map(\.form)
+        + (protocolRequirementOps[elementProtocol.name] ?? []).flatMap {
+            requirementForms(of: $0, scope: "Self")
+        }
     if !forms.isEmpty {
         members += members.isEmpty ? "" : "\n"
         members += forms.map { requirementDeclaration($0) }.joined()
@@ -50019,6 +50120,19 @@ func generateGenericMembers(of elementProtocol: ElementProtocol) -> [SectionMemb
             ]
         )
     }
+    members += isAlignedForms(of: elementProtocol, scope: nil).map {
+        SectionMember(
+            section: .load,
+            inside: [
+                forwardingMember(
+                    $0.form,
+                    named: $0.form.name,
+                    calling: "Lane._\($0.form.name)",
+                    disfavored: true
+                )
+            ]
+        )
+    }
     members += (protocolRequirementOps[elementProtocol.name] ?? []).map { op in
         SectionMember(
             section: op.section,
@@ -50047,6 +50161,19 @@ func generateElementWitnesses(_ element: Element) -> [SectionMember] {
                         named: "_\(requirement.name)",
                         calling: staticWitnessBody(of: requirement, for: element),
                         documented: false,
+                        disfavored: false
+                    )
+                ]
+            )
+        }
+        members += isAlignedForms(of: elementProtocol, scope: element.swiftType).map {
+            SectionMember(
+                section: .load,
+                inside: [
+                    forwardingMember(
+                        $0.form,
+                        named: "_\($0.form.name)",
+                        calling: "\(element.vectorType).\($0.form.name)",
                         disfavored: false
                     )
                 ]
@@ -50375,6 +50502,9 @@ func generateElementMembers(_ element: Element) -> [SectionMember] {
     }
     members.append(
         SectionMember(section: .initialization, inside: [repeatingBlockMembers(for: element)])
+    )
+    members.append(
+        SectionMember(section: .load, inside: [isAlignedMembers(for: element)])
     )
     return members
 }

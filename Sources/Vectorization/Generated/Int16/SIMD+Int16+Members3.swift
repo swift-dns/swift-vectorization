@@ -4,6 +4,11 @@ public import CVectorizationOps
 
 extension SIMD where Lane == Int16 {
     @export(implementation) @inline(always)
+    public static func vector(bitPattern a: SIMD<BFloat16>) -> SIMD {
+        SIMD(raw: cvectorization_ops_vector_bit_pattern_bf16_to_i16(a.raw))
+    }
+
+    @export(implementation) @inline(always)
     public static func vector(resizing a: SIMD<UInt8>) -> SIMD {
         SIMD(raw: cvectorization_ops_vector_resizing_u8_to_i16(a.raw))
     }

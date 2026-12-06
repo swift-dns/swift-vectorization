@@ -162,6 +162,14 @@ HWY_INLINE bool hasNativeMultiplyByPowerOf2() { return HWY_NATIVE_MUL_BY_POW2; }
 HWY_INLINE bool hasNativeFloat16Arithmetic() { return HWY_HAVE_FLOAT16; }
 HWY_INLINE size_t registerCount() { return HWY_REGISTERS; }
 HWY_INLINE bool isLittleEndian() { return HWY_IS_LITTLE_ENDIAN; }
+HWY_INLINE bool hasNative52BitMultiplyAdd() {
+#ifdef HWY_NATIVE_MULADD52
+  return HWY_NATIVE_MULADD52;
+#else
+  return false;
+#endif
+}
+HWY_INLINE size_t streamMultiple() { return HWY_STREAM_MULTIPLE; }
 
 /// Whether the lanes that Highway's Compress ops return after the selected ones are the
 /// same on every run. They are not where an op goes through a local array that it only

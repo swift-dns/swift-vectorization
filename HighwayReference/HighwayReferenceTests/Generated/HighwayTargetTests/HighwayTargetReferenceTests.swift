@@ -113,6 +113,22 @@ struct HighwayTargetReferenceTests {
         mismatches.record()
     }
 
+    @Test func hasNative52BitMultiplyAdd() {
+        let mismatches = Mismatches("hasNative52BitMultiplyAdd")
+        mismatches.check(
+            SIMDTarget.hasNative52BitMultiplyAdd,
+            HighwayReference.hasNative52BitMultiplyAdd(),
+            ""
+        )
+        mismatches.record()
+    }
+
+    @Test func streamMultiple() {
+        let mismatches = Mismatches("streamMultiple")
+        mismatches.check(SIMDTarget.streamMultiple, HighwayReference.streamMultiple(), "")
+        mismatches.record()
+    }
+
     @Test func target() {
         let mismatches = Mismatches("target")
         mismatches.check(SIMDTarget.target.rawValue, HighwayReference.staticTarget(), "")

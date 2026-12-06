@@ -10,6 +10,9 @@ extension UInt8 {
     public static var _blockCount: Int { cvectorization_ops_block_count_u8() }
 
     @export(implementation) @inline(always)
+    public static var _alignment: Int { cvectorization_ops_alignment_u8() }
+
+    @export(implementation) @inline(always)
     public static var _canLookup8: Bool { cvectorization_ops_can_lookup8_u8() }
 
     @export(implementation) @inline(always)
@@ -870,6 +873,17 @@ extension UInt8 {
     @export(implementation) @inline(always)
     public static func _testingBit(_ a: SIMD<UInt8>, _ b: SIMD<UInt8>) -> SIMD<UInt8>.Mask {
         SIMD<UInt8>.testingBit(a, b)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _isAligned(_ pointer: UnsafePointer<UInt8>) -> Bool {
+        unsafe SIMD<UInt8>.isAligned(pointer)
+    }
+
+    @available(SwiftStdlib 5.1, *)
+    @export(implementation) @inline(always)
+    public static func _isAligned(_ span: Span<UInt8>) -> Bool {
+        SIMD<UInt8>.isAligned(span)
     }
 
     @export(implementation) @inline(always)
@@ -2579,23 +2593,5 @@ extension UInt8 {
     public static func _compressedNot(_ a: SIMD<UInt8>, where mask: SIMD<UInt8>.Mask) -> SIMD<UInt8>
     {
         SIMD<UInt8>.compressedNot(a, where: mask)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _compressed(_ a: SIMD<UInt8>, bits: UnsafePointer<UInt8>) -> SIMD<UInt8> {
-        unsafe SIMD<UInt8>.compressed(a, bits: bits)
-    }
-
-    @available(SwiftStdlib 5.1, *)
-    @export(implementation) @inline(always)
-    public static func _compressed(_ a: SIMD<UInt8>, bits span: Span<UInt8>) -> SIMD<UInt8> {
-        SIMD<UInt8>.compressed(a, bits: span)
-    }
-
-    @available(SwiftStdlib 5.1, *)
-    @unsafe @export(implementation) @inline(always)
-    public static func _compressed(_ a: SIMD<UInt8>, bitsUnchecked span: Span<UInt8>) -> SIMD<UInt8>
-    {
-        unsafe SIMD<UInt8>.compressed(a, bitsUnchecked: span)
     }
 }

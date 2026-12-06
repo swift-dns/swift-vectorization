@@ -10,6 +10,9 @@ extension BFloat16 {
     public static var _blockCount: Int { cvectorization_ops_block_count_bf16() }
 
     @export(implementation) @inline(always)
+    public static var _alignment: Int { cvectorization_ops_alignment_bf16() }
+
+    @export(implementation) @inline(always)
     public static var _canLookup8: Bool { cvectorization_ops_can_lookup8_bf16() }
 
     @export(implementation) @inline(always)
@@ -248,6 +251,17 @@ extension BFloat16 {
     @export(implementation) @inline(always)
     public static func _atOrAfterFirstTrue(_ mask: SIMD<BFloat16>.Mask) -> SIMD<BFloat16>.Mask {
         SIMD<BFloat16>.atOrAfterFirstTrue(mask)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _isAligned(_ pointer: UnsafePointer<BFloat16>) -> Bool {
+        unsafe SIMD<BFloat16>.isAligned(pointer)
+    }
+
+    @available(SwiftStdlib 5.1, *)
+    @export(implementation) @inline(always)
+    public static func _isAligned(_ span: Span<BFloat16>) -> Bool {
+        SIMD<BFloat16>.isAligned(span)
     }
 
     @export(implementation) @inline(always)
@@ -1616,12 +1630,4 @@ extension BFloat16 {
     public static func _vector(bitPatternOfDouble a: SIMD<Double>) -> SIMD<BFloat16> {
         SIMD<BFloat16>.vector(bitPattern: a)
     }
-
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
-    @available(SwiftStdlib 5.3, *)
-    @export(implementation) @inline(always)
-    public static func _vector(bitPatternOfFloat16 a: SIMD<Float16>) -> SIMD<BFloat16> {
-        SIMD<BFloat16>.vector(bitPattern: a)
-    }
-    #endif
 }

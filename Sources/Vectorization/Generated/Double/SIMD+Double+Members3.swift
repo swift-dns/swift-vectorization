@@ -4,6 +4,45 @@ public import CVectorizationOps
 
 extension SIMD where Lane == Double {
     @export(implementation) @inline(always)
+    public static func scatter(_ a: SIMD, to: UnsafeMutablePointer<Lane>, indices: SIMD<Int64>) {
+        unsafe cvectorization_ops_scatter_f64(a.raw, to, indices.raw)
+    }
+
+    @available(SwiftStdlib 5.1, *)
+    @export(implementation) @inline(always)
+    public static func scatter(_ a: SIMD, to span: inout MutableSpan<Lane>, indices: SIMD<Int64>) {
+        precondition(
+            cvectorization_ops_indices_within_i64(
+                indices.raw,
+                0,
+                SIMD<Int64>.indexLimit(count: span.count, stride: 1)
+            ),
+            "Index is negative or past the end of the span"
+        )
+        unsafe scatter(a, toUnchecked: &span, indices: indices)
+    }
+
+    @available(SwiftStdlib 5.1, *)
+    @unsafe @export(implementation) @inline(always)
+    public static func scatter(
+        _ a: SIMD,
+        toUnchecked span: inout MutableSpan<Lane>,
+        indices: SIMD<Int64>
+    ) {
+        assert(
+            cvectorization_ops_indices_within_i64(
+                indices.raw,
+                0,
+                SIMD<Int64>.indexLimit(count: span.count, stride: 1)
+            ),
+            "Index is negative or past the end of the span"
+        )
+        span.withUnsafeMutableBufferPointer {
+            unsafe cvectorization_ops_scatter_f64(a.raw, $0.baseAddress, indices.raw)
+        }
+    }
+
+    @export(implementation) @inline(always)
     public static func scatter(_ a: SIMD, to: UnsafeMutablePointer<Lane>, byteOffsets: SIMD<Int64>)
     {
         unsafe cvectorization_ops_scatter_byte_offsets_f64(a.raw, to, byteOffsets.raw)

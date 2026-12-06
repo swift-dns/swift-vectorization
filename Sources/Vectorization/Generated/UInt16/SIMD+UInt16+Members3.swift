@@ -4,6 +4,11 @@ public import CVectorizationOps
 
 extension SIMD where Lane == UInt16 {
     @export(implementation) @inline(always)
+    public static func halfVector(resizing a: SIMD<UInt8>) -> HalfVector {
+        HalfVector(raw: cvectorization_ops_half_vector_resizing_u8_to_u16(a.raw))
+    }
+
+    @export(implementation) @inline(always)
     public static func quarterVector(resizing a: SIMD<UInt8>) -> QuarterVector {
         QuarterVector(raw: cvectorization_ops_quarter_vector_resizing_u8_to_u16(a.raw))
     }

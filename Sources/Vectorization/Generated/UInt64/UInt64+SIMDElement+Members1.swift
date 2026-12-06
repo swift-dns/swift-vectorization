@@ -10,6 +10,9 @@ extension UInt64 {
     public static var _blockCount: Int { cvectorization_ops_block_count_u64() }
 
     @export(implementation) @inline(always)
+    public static var _alignment: Int { cvectorization_ops_alignment_u64() }
+
+    @export(implementation) @inline(always)
     public static var _canLookup8: Bool { cvectorization_ops_can_lookup8_u64() }
 
     @export(implementation) @inline(always)
@@ -887,6 +890,17 @@ extension UInt64 {
     @export(implementation) @inline(always)
     public static func _testingBit(_ a: SIMD<UInt64>, _ b: SIMD<UInt64>) -> SIMD<UInt64>.Mask {
         SIMD<UInt64>.testingBit(a, b)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _isAligned(_ pointer: UnsafePointer<UInt64>) -> Bool {
+        unsafe SIMD<UInt64>.isAligned(pointer)
+    }
+
+    @available(SwiftStdlib 5.1, *)
+    @export(implementation) @inline(always)
+    public static func _isAligned(_ span: Span<UInt64>) -> Bool {
+        SIMD<UInt64>.isAligned(span)
     }
 
     @export(implementation) @inline(always)
@@ -2291,14 +2305,5 @@ extension UInt64 {
         where mask: SIMD<UInt64>.Mask
     ) -> SIMD<UInt64>.Mask {
         SIMD<UInt64>.lessThan(a, b, where: mask)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _greaterThan(
-        _ a: SIMD<UInt64>,
-        _ b: SIMD<UInt64>,
-        where mask: SIMD<UInt64>.Mask
-    ) -> SIMD<UInt64>.Mask {
-        SIMD<UInt64>.greaterThan(a, b, where: mask)
     }
 }

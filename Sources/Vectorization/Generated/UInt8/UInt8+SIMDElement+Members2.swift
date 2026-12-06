@@ -2,6 +2,24 @@
 
 extension UInt8 {
     @export(implementation) @inline(always)
+    public static func _compressed(_ a: SIMD<UInt8>, bits: UnsafePointer<UInt8>) -> SIMD<UInt8> {
+        unsafe SIMD<UInt8>.compressed(a, bits: bits)
+    }
+
+    @available(SwiftStdlib 5.1, *)
+    @export(implementation) @inline(always)
+    public static func _compressed(_ a: SIMD<UInt8>, bits span: Span<UInt8>) -> SIMD<UInt8> {
+        SIMD<UInt8>.compressed(a, bits: span)
+    }
+
+    @available(SwiftStdlib 5.1, *)
+    @unsafe @export(implementation) @inline(always)
+    public static func _compressed(_ a: SIMD<UInt8>, bitsUnchecked span: Span<UInt8>) -> SIMD<UInt8>
+    {
+        unsafe SIMD<UInt8>.compressed(a, bitsUnchecked: span)
+    }
+
+    @export(implementation) @inline(always)
     public static func _partitioned(_ a: SIMD<UInt8>, where mask: SIMD<UInt8>.Mask) -> SIMD<UInt8> {
         SIMD<UInt8>.partitioned(a, where: mask)
     }

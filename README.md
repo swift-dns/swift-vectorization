@@ -149,10 +149,12 @@ EMU128, as Highway's is, where scalar code is faster.
 `hasNativeWholeInterleave` is `HWY_NATIVE_INTERLEAVE_WHOLE`, `hasNativeStoreFirst` is
 `HWY_NATIVE_STORE_N`, `hasNative64BitMultiply` is `HWY_NATIVE_MUL64`,
 `hasNativeMultiplyByPowerOf2` is `HWY_NATIVE_MUL_BY_POW2`, `hasNativeFloat16Arithmetic` is
-`HWY_HAVE_FLOAT16`, `registerCount` is `HWY_REGISTERS` and `isLittleEndian` is
-`HWY_IS_LITTLE_ENDIAN`. They describe the port's own ops, so on the portable C targets, whose ops
-follow Highway's EMU128, they take EMU128's values: `hasNativeFusedMultiplyAdd` is false on PPC8
-and Z14, for example, where Highway's own ops fuse.
+`HWY_HAVE_FLOAT16`, `registerCount` is `HWY_REGISTERS`, `isLittleEndian` is
+`HWY_IS_LITTLE_ENDIAN`, `hasNative52BitMultiplyAdd` is `HWY_NATIVE_MULADD52`, which Highway leaves
+undefined where it is false, and `streamMultiple` is `HWY_STREAM_MULTIPLE`. They describe the
+port's own ops, so on the portable C targets, whose ops follow Highway's EMU128, they take EMU128's
+values: `hasNativeFusedMultiplyAdd` is false on PPC8 and Z14, for example, where Highway's own ops
+fuse.
 
 `SIMDTarget.target` is the target the ops were compiled for, as a `SIMDTargetSet`, which has
 Highway's bit and name for each of Highway's targets. `SIMDTarget.supportedTargets` is Highway's

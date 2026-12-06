@@ -12,6 +12,9 @@ extension Float16 {
     public static var _blockCount: Int { cvectorization_ops_block_count_f16() }
 
     @export(implementation) @inline(always)
+    public static var _alignment: Int { cvectorization_ops_alignment_f16() }
+
+    @export(implementation) @inline(always)
     public static var _canLookup8: Bool { cvectorization_ops_can_lookup8_f16() }
 
     @export(implementation) @inline(always)
@@ -942,6 +945,16 @@ extension Float16 {
     @export(implementation) @inline(always)
     public static func _isNegative(_ a: SIMD<Float16>) -> SIMD<Float16>.Mask {
         SIMD<Float16>.isNegative(a)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _isAligned(_ pointer: UnsafePointer<Float16>) -> Bool {
+        unsafe SIMD<Float16>.isAligned(pointer)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _isAligned(_ span: Span<Float16>) -> Bool {
+        SIMD<Float16>.isAligned(span)
     }
 
     @export(implementation) @inline(always)
@@ -2260,16 +2273,6 @@ extension Float16 {
         where mask: SIMD<Float16>.Mask
     ) -> SIMD<Float16> {
         SIMD<Float16>.negatedMultiplyAdding(a, b, c, where: mask)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _negatedMultiplySubtracting(
-        _ a: SIMD<Float16>,
-        _ b: SIMD<Float16>,
-        _ c: SIMD<Float16>,
-        where mask: SIMD<Float16>.Mask
-    ) -> SIMD<Float16> {
-        SIMD<Float16>.negatedMultiplySubtracting(a, b, c, where: mask)
     }
 }
 #endif

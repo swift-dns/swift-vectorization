@@ -2,6 +2,17 @@
 
 extension Double {
     @export(implementation) @inline(always)
+    public static func _negatedMultiplySubtracting(
+        _ a: SIMD<Double>,
+        _ b: SIMD<Double>,
+        _ c: SIMD<Double>,
+        where mask: SIMD<Double>.Mask,
+        otherwise: SIMD<Double>
+    ) -> SIMD<Double> {
+        SIMD<Double>.negatedMultiplySubtracting(a, b, c, where: mask, otherwise: otherwise)
+    }
+
+    @export(implementation) @inline(always)
     public static func _squareRoot(
         _ a: SIMD<Double>,
         where mask: SIMD<Double>.Mask,

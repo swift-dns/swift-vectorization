@@ -2,6 +2,53 @@ import CVectorizationOps
 import Testing
 import Vectorization
 
+private func laneTypes() -> [any SIMDElement.Type] {
+    var types: [any SIMDElement.Type] = [
+        UInt8.self, UInt16.self, UInt32.self, UInt64.self, Int8.self, Int16.self, Int32.self,
+        Int64.self, Float.self, Double.self, BFloat16.self,
+    ]
+    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
+    types.append(Float16.self)
+    #endif
+    return types
+}
+
+private func expectAlignment<Lane: SIMDElement>(_ type: Lane.Type) {
+    typealias H = SIMD<Lane>
+
+    #expect(H.alignment == H.laneCount * MemoryLayout<Lane>.stride, "\(H.self)")
+}
+
+private func expectIsAligned<Lane: SIMDElement>(_ type: Lane.Type) {
+    typealias H = SIMD<Lane>
+
+    let lanes = H.laneCount
+    let memory = UnsafeMutableRawPointer.allocate(
+        byteCount: 2 * H.alignment,
+        alignment: H.alignment
+    )
+    defer { unsafe memory.deallocate() }
+    let pointer = unsafe UnsafePointer(memory.bindMemory(to: Lane.self, capacity: 2 * lanes))
+
+    #expect(unsafe H.isAligned(pointer), "\(H.self) at lane offset 0")
+    for offset in 1..<lanes {
+        #expect(unsafe !H.isAligned(pointer + offset), "\(H.self) at lane offset \(offset)")
+    }
+    #expect(unsafe H.isAligned(pointer + lanes), "\(H.self) at lane offset \(lanes)")
+
+    for offset in 0...lanes {
+        let buffer = unsafe UnsafeBufferPointer(start: pointer + offset, count: lanes)
+        let isSpanAligned = unsafe H.isAligned(buffer.span)
+        let isPointerAligned = unsafe H.isAligned(pointer + offset)
+
+        #expect(isSpanAligned == isPointerAligned, "\(H.self) span at lane offset \(offset)")
+    }
+
+    let isEmptySpanAligned = H.isAligned(Span<Lane>())
+
+    #expect(isEmptySpanAligned, "\(H.self) empty span")
+}
+
 @Suite("Memory ops")
 struct MemoryOpsTests {
     typealias H = SIMD<Int32>
@@ -10,6 +57,46 @@ struct MemoryOpsTests {
 
     func stored(_ vector: H) -> [Int32] {
         storedLanes(count: lanes, filledWith: -1) { H.store(vector, to: &$0) }
+    }
+
+    @Test("The alignment of the aligned memory ops is the size of a vector of every lane type")
+    func alignmentIsTheVectorSize() {
+        for type in laneTypes() {
+            expectAlignment(type)
+        }
+    }
+
+    @Test("A pointer or a span is aligned exactly where it starts on a vector boundary")
+    func isAlignedAtVectorBoundaries() {
+        for type in laneTypes() {
+            expectIsAligned(type)
+        }
+    }
+
+    @Test("An aligned load from a span that is aligned returns the stored lanes")
+    func alignedLoadFromAlignedSpan() {
+        let memory = UnsafeMutableRawPointer.allocate(
+            byteCount: 2 * H.alignment,
+            alignment: H.alignment
+        )
+        defer { unsafe memory.deallocate() }
+        let pointer = unsafe memory.bindMemory(to: Int32.self, capacity: 2 * lanes)
+        let source = (0..<2 * lanes).map { Int32($0) }
+        unsafe pointer.initialize(from: source, count: source.count)
+
+        let alignedOffsets = (0...lanes).filter { offset in
+            let buffer = unsafe UnsafeBufferPointer(start: pointer + offset, count: lanes)
+            return unsafe H.isAligned(buffer.span)
+        }
+
+        #expect(alignedOffsets == [0, lanes])
+
+        for offset in alignedOffsets {
+            let buffer = unsafe UnsafeBufferPointer(start: pointer + offset, count: lanes)
+            let loaded = unsafe H.loadAligned(from: buffer.span)
+
+            #expect(stored(loaded) == Array(source[offset..<offset + lanes]))
+        }
     }
 
     @Test("A masked load takes the lanes of the mask from memory and the others from otherwise")

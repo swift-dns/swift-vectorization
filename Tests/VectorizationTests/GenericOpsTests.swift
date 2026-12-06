@@ -135,6 +135,17 @@ private func eighthVectorOps<Lane: SIMDEighthVectorElement>(
     return (Array(eighth), Array(quarter))
 }
 
+private func alignmentOps<Lane: SIMDElement>(
+    _ span: Span<Lane>
+) -> (alignment: Int, spanIsAligned: Bool, pointerIsAligned: Bool) {
+    typealias H = SIMD<Lane>
+
+    let pointerIsAligned = span.withUnsafeBufferPointer {
+        unsafe H.isAligned($0.baseAddress.unsafelyUnwrapped)
+    }
+    return (H.alignment, H.isAligned(span), pointerIsAligned)
+}
+
 @Suite("Generic ops")
 struct GenericOpsTests {
     @Test("Ops of SIMDElement called through a generic lane type match the concrete ones")
@@ -176,6 +187,53 @@ struct GenericOpsTests {
         #expect(genericBrains.copy == Array(concreteBrains))
         #expect(genericBrains.copy == Array(brains))
         #expect(genericBrains.zero.simd == SIMD<BFloat16>.zero().simd)
+    }
+
+    @Test(
+        "Alignment queries of SIMDElement called through a generic lane type match the concrete ones"
+    )
+    func alignmentQueriesMatchConcreteOnes() {
+        let bytes = ContiguousArray<UInt8>(repeating: 0, count: 2 * SIMD<UInt8>.laneCount)
+        for offset in 0..<SIMD<UInt8>.laneCount {
+            let span = bytes.span.extracting(droppingFirst: offset)
+            let generic = alignmentOps(span)
+            let isPointerAligned = span.withUnsafeBufferPointer {
+                unsafe SIMD<UInt8>.isAligned($0.baseAddress.unsafelyUnwrapped)
+            }
+
+            #expect(generic.alignment == SIMD<UInt8>.alignment)
+            #expect(generic.spanIsAligned == SIMD<UInt8>.isAligned(span), "UInt8 span \(offset)")
+            #expect(generic.pointerIsAligned == isPointerAligned, "UInt8 pointer \(offset)")
+        }
+
+        let floats = ContiguousArray<Float>(repeating: 0, count: 2 * SIMD<Float>.laneCount)
+        for offset in 0..<SIMD<Float>.laneCount {
+            let span = floats.span.extracting(droppingFirst: offset)
+            let generic = alignmentOps(span)
+            let isPointerAligned = span.withUnsafeBufferPointer {
+                unsafe SIMD<Float>.isAligned($0.baseAddress.unsafelyUnwrapped)
+            }
+
+            #expect(generic.alignment == SIMD<Float>.alignment)
+            #expect(generic.spanIsAligned == SIMD<Float>.isAligned(span), "Float span \(offset)")
+            #expect(generic.pointerIsAligned == isPointerAligned, "Float pointer \(offset)")
+        }
+
+        let brains = ContiguousArray(repeating: BFloat16(0), count: 2 * SIMD<BFloat16>.laneCount)
+        for offset in 0..<SIMD<BFloat16>.laneCount {
+            let span = brains.span.extracting(droppingFirst: offset)
+            let generic = alignmentOps(span)
+            let isPointerAligned = span.withUnsafeBufferPointer {
+                unsafe SIMD<BFloat16>.isAligned($0.baseAddress.unsafelyUnwrapped)
+            }
+
+            #expect(generic.alignment == SIMD<BFloat16>.alignment)
+            #expect(
+                generic.spanIsAligned == SIMD<BFloat16>.isAligned(span),
+                "BFloat16 span \(offset)"
+            )
+            #expect(generic.pointerIsAligned == isPointerAligned, "BFloat16 pointer \(offset)")
+        }
     }
 
     @Test("Half and block ops of SIMDElement called through a generic lane type match the lanes")

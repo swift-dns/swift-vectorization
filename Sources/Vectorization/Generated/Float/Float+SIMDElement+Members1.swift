@@ -10,6 +10,9 @@ extension Float {
     public static var _blockCount: Int { cvectorization_ops_block_count_f32() }
 
     @export(implementation) @inline(always)
+    public static var _alignment: Int { cvectorization_ops_alignment_f32() }
+
+    @export(implementation) @inline(always)
     public static var _canLookup8: Bool { cvectorization_ops_can_lookup8_f32() }
 
     @export(implementation) @inline(always)
@@ -911,6 +914,17 @@ extension Float {
     @export(implementation) @inline(always)
     public static func _isNegative(_ a: SIMD<Float>) -> SIMD<Float>.Mask {
         SIMD<Float>.isNegative(a)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _isAligned(_ pointer: UnsafePointer<Float>) -> Bool {
+        unsafe SIMD<Float>.isAligned(pointer)
+    }
+
+    @available(SwiftStdlib 5.1, *)
+    @export(implementation) @inline(always)
+    public static func _isAligned(_ span: Span<Float>) -> Bool {
+        SIMD<Float>.isAligned(span)
     }
 
     @export(implementation) @inline(always)
@@ -2106,14 +2120,5 @@ extension Float {
         otherwise: SIMD<Float>
     ) -> SIMD<Float> {
         SIMD<Float>.negatedMultiplySubtracting(a, b, c, where: mask, otherwise: otherwise)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _squareRoot(
-        _ a: SIMD<Float>,
-        where mask: SIMD<Float>.Mask,
-        otherwise: SIMD<Float>
-    ) -> SIMD<Float> {
-        SIMD<Float>.squareRoot(a, where: mask, otherwise: otherwise)
     }
 }

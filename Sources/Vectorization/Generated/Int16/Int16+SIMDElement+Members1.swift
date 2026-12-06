@@ -10,6 +10,9 @@ extension Int16 {
     public static var _blockCount: Int { cvectorization_ops_block_count_i16() }
 
     @export(implementation) @inline(always)
+    public static var _alignment: Int { cvectorization_ops_alignment_i16() }
+
+    @export(implementation) @inline(always)
     public static var _canLookup8: Bool { cvectorization_ops_can_lookup8_i16() }
 
     @export(implementation) @inline(always)
@@ -950,6 +953,17 @@ extension Int16 {
     @export(implementation) @inline(always)
     public static func _isNegative(_ a: SIMD<Int16>) -> SIMD<Int16>.Mask {
         SIMD<Int16>.isNegative(a)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _isAligned(_ pointer: UnsafePointer<Int16>) -> Bool {
+        unsafe SIMD<Int16>.isAligned(pointer)
+    }
+
+    @available(SwiftStdlib 5.1, *)
+    @export(implementation) @inline(always)
+    public static func _isAligned(_ span: Span<Int16>) -> Bool {
+        SIMD<Int16>.isAligned(span)
     }
 
     @export(implementation) @inline(always)
@@ -2487,23 +2501,5 @@ extension Int16 {
         atUnchecked index: Int
     ) -> SIMD<Int16> {
         unsafe SIMD<Int16>.get2(tuple, atUnchecked: index)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _set2(
-        _ tuple: (SIMD<Int16>, SIMD<Int16>),
-        at index: Int,
-        to a: SIMD<Int16>
-    ) -> (SIMD<Int16>, SIMD<Int16>) {
-        SIMD<Int16>.set2(tuple, at: index, to: a)
-    }
-
-    @unsafe @export(implementation) @inline(always)
-    public static func _set2(
-        _ tuple: (SIMD<Int16>, SIMD<Int16>),
-        atUnchecked index: Int,
-        to a: SIMD<Int16>
-    ) -> (SIMD<Int16>, SIMD<Int16>) {
-        unsafe SIMD<Int16>.set2(tuple, atUnchecked: index, to: a)
     }
 }

@@ -2028,9 +2028,4 @@ extension SIMD where Lane == UInt16 {
     public static func vector(resizing a: SIMD<UInt8>) -> SIMD {
         SIMD(raw: cvectorization_ops_vector_resizing_u8_to_u16(a.raw))
     }
-
-    @export(implementation) @inline(always)
-    public static func halfVector(resizing a: SIMD<UInt8>) -> HalfVector {
-        HalfVector(raw: cvectorization_ops_half_vector_resizing_u8_to_u16(a.raw))
-    }
 }

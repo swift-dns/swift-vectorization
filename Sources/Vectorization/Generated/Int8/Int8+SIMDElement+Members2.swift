@@ -2,6 +2,23 @@
 
 extension Int8 {
     @export(implementation) @inline(always)
+    public static func _storeStreaming(_ a: SIMD<Int8>, to: UnsafeMutablePointer<Int8>) {
+        unsafe SIMD<Int8>.storeStreaming(a, to: to)
+    }
+
+    @available(SwiftStdlib 5.1, *)
+    @export(implementation) @inline(always)
+    public static func _storeStreaming(_ a: SIMD<Int8>, to span: inout MutableSpan<Int8>) {
+        SIMD<Int8>.storeStreaming(a, to: &span)
+    }
+
+    @available(SwiftStdlib 5.1, *)
+    @unsafe @export(implementation) @inline(always)
+    public static func _storeStreaming(_ a: SIMD<Int8>, toUnchecked span: inout MutableSpan<Int8>) {
+        unsafe SIMD<Int8>.storeStreaming(a, toUnchecked: &span)
+    }
+
+    @export(implementation) @inline(always)
     public static func _compressed(_ a: SIMD<Int8>, where mask: SIMD<Int8>.Mask) -> SIMD<Int8> {
         SIMD<Int8>.compressed(a, where: mask)
     }

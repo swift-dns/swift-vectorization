@@ -2,6 +2,15 @@
 
 extension UInt64 {
     @export(implementation) @inline(always)
+    public static func _greaterThan(
+        _ a: SIMD<UInt64>,
+        _ b: SIMD<UInt64>,
+        where mask: SIMD<UInt64>.Mask
+    ) -> SIMD<UInt64>.Mask {
+        SIMD<UInt64>.greaterThan(a, b, where: mask)
+    }
+
+    @export(implementation) @inline(always)
     public static func _lessThanOrEqualTo(
         _ a: SIMD<UInt64>,
         _ b: SIMD<UInt64>,

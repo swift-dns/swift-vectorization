@@ -2,6 +2,24 @@
 
 extension Int16 {
     @export(implementation) @inline(always)
+    public static func _set2(
+        _ tuple: (SIMD<Int16>, SIMD<Int16>),
+        at index: Int,
+        to a: SIMD<Int16>
+    ) -> (SIMD<Int16>, SIMD<Int16>) {
+        SIMD<Int16>.set2(tuple, at: index, to: a)
+    }
+
+    @unsafe @export(implementation) @inline(always)
+    public static func _set2(
+        _ tuple: (SIMD<Int16>, SIMD<Int16>),
+        atUnchecked index: Int,
+        to a: SIMD<Int16>
+    ) -> (SIMD<Int16>, SIMD<Int16>) {
+        unsafe SIMD<Int16>.set2(tuple, atUnchecked: index, to: a)
+    }
+
+    @export(implementation) @inline(always)
     public static func _create3(
         _ a: SIMD<Int16>,
         _ b: SIMD<Int16>,

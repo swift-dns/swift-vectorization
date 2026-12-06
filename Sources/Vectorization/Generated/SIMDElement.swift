@@ -22,11 +22,15 @@ public protocol SIMDElement {
 
     static var _laneCount: Int { get }
     static var _blockCount: Int { get }
+    static var _alignment: Int { get }
     static var _canLookup8: Bool { get }
     static var _canLookup16: Bool { get }
     static var _canReverse4: Bool { get }
     static var _canReverse8: Bool { get }
 
+    static func _isAligned(_ pointer: UnsafePointer<Self>) -> Bool
+    @available(SwiftStdlib 5.1, *)
+    static func _isAligned(_ span: Span<Self>) -> Bool
     static func _zero() -> SIMD<Self>
     static func _repeating(_ value: Self) -> SIMD<Self>
     static func _load(from: UnsafePointer<Self>) -> SIMD<Self>

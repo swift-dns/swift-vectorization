@@ -1202,6 +1202,19 @@ extension SIMD where Lane == UInt8 {
     }
 
     @export(implementation) @inline(always)
+    public static func isAligned(_ pointer: UnsafePointer<Lane>) -> Bool {
+        UInt(bitPattern: pointer) % UInt(laneCount * MemoryLayout<Lane>.stride) == 0
+    }
+
+    @available(SwiftStdlib 5.1, *)
+    @export(implementation) @inline(always)
+    public static func isAligned(_ span: Span<Lane>) -> Bool {
+        span.withUnsafeBufferPointer {
+            UInt(bitPattern: $0.baseAddress) % UInt(laneCount * MemoryLayout<Lane>.stride) == 0
+        }
+    }
+
+    @export(implementation) @inline(always)
     public static func store(_ a: SIMD, to: UnsafeMutablePointer<Lane>) {
         unsafe cvectorization_ops_store_u8(a.raw, to)
     }

@@ -10,6 +10,9 @@ extension Int64 {
     public static var _blockCount: Int { cvectorization_ops_block_count_i64() }
 
     @export(implementation) @inline(always)
+    public static var _alignment: Int { cvectorization_ops_alignment_i64() }
+
+    @export(implementation) @inline(always)
     public static var _canLookup8: Bool { cvectorization_ops_can_lookup8_i64() }
 
     @export(implementation) @inline(always)
@@ -927,6 +930,17 @@ extension Int64 {
     @export(implementation) @inline(always)
     public static func _isNegative(_ a: SIMD<Int64>) -> SIMD<Int64>.Mask {
         SIMD<Int64>.isNegative(a)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _isAligned(_ pointer: UnsafePointer<Int64>) -> Bool {
+        unsafe SIMD<Int64>.isAligned(pointer)
+    }
+
+    @available(SwiftStdlib 5.1, *)
+    @export(implementation) @inline(always)
+    public static func _isAligned(_ span: Span<Int64>) -> Bool {
+        SIMD<Int64>.isAligned(span)
     }
 
     @export(implementation) @inline(always)
@@ -2287,15 +2301,5 @@ extension Int64 {
         where mask: SIMD<Int64>.Mask
     ) -> SIMD<Int64> {
         SIMD<Int64>.shiftedRight(a, by: bits, where: mask)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _shiftedRight(
-        _ a: SIMD<Int64>,
-        by bits: Int,
-        where mask: SIMD<Int64>.Mask,
-        otherwise: SIMD<Int64>
-    ) -> SIMD<Int64> {
-        SIMD<Int64>.shiftedRight(a, by: bits, where: mask, otherwise: otherwise)
     }
 }

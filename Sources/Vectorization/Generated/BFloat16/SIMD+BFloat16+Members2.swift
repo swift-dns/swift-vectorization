@@ -4,6 +4,32 @@ public import CVectorizationOps
 
 extension SIMD where Lane == BFloat16 {
     @export(implementation) @inline(always)
+    public static func set3(
+        _ tuple: (SIMD, SIMD, SIMD),
+        at index: Int,
+        to a: SIMD
+    ) -> (SIMD, SIMD, SIMD) {
+        precondition(index >= 0 && index < 3, "Tuple index is negative or at least 3")
+        return unsafe set3(tuple, atUnchecked: index, to: a)
+    }
+
+    @unsafe @export(implementation) @inline(always)
+    public static func set3(
+        _ tuple: (SIMD, SIMD, SIMD),
+        atUnchecked index: Int,
+        to a: SIMD
+    ) -> (SIMD, SIMD, SIMD) {
+        assert(index >= 0 && index < 3, "Tuple index is negative or at least 3")
+        return { tuple in (SIMD(raw: tuple.v0), SIMD(raw: tuple.v1), SIMD(raw: tuple.v2)) }(
+            cvectorization_ops_set3_bf16(
+                cvectorization_ops_tuple3_bf16(v0: tuple.0.raw, v1: tuple.1.raw, v2: tuple.2.raw),
+                index,
+                a.raw
+            )
+        )
+    }
+
+    @export(implementation) @inline(always)
     public static func create4(
         _ a: SIMD,
         _ b: SIMD,
