@@ -2,6 +2,35 @@
 
 extension UInt8 {
     @export(implementation) @inline(always)
+    public static func _storeStreaming(_ a: SIMD<UInt8>, to: UnsafeMutablePointer<UInt8>) {
+        unsafe SIMD<UInt8>.storeStreaming(a, to: to)
+    }
+
+    @available(SwiftStdlib 5.1, *)
+    @export(implementation) @inline(always)
+    public static func _storeStreaming(_ a: SIMD<UInt8>, to span: inout MutableSpan<UInt8>) {
+        SIMD<UInt8>.storeStreaming(a, to: &span)
+    }
+
+    @available(SwiftStdlib 5.1, *)
+    @unsafe @export(implementation) @inline(always)
+    public static func _storeStreaming(_ a: SIMD<UInt8>, toUnchecked span: inout MutableSpan<UInt8>)
+    {
+        unsafe SIMD<UInt8>.storeStreaming(a, toUnchecked: &span)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _compressed(_ a: SIMD<UInt8>, where mask: SIMD<UInt8>.Mask) -> SIMD<UInt8> {
+        SIMD<UInt8>.compressed(a, where: mask)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _compressedNot(_ a: SIMD<UInt8>, where mask: SIMD<UInt8>.Mask) -> SIMD<UInt8>
+    {
+        SIMD<UInt8>.compressedNot(a, where: mask)
+    }
+
+    @export(implementation) @inline(always)
     public static func _compressed(_ a: SIMD<UInt8>, bits: UnsafePointer<UInt8>) -> SIMD<UInt8> {
         unsafe SIMD<UInt8>.compressed(a, bits: bits)
     }

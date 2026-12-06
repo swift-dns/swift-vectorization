@@ -2,6 +2,49 @@
 
 extension UInt16 {
     @export(implementation) @inline(always)
+    public static func _set2(
+        _ tuple: (SIMD<UInt16>, SIMD<UInt16>),
+        at index: Int,
+        to a: SIMD<UInt16>
+    ) -> (SIMD<UInt16>, SIMD<UInt16>) {
+        SIMD<UInt16>.set2(tuple, at: index, to: a)
+    }
+
+    @unsafe @export(implementation) @inline(always)
+    public static func _set2(
+        _ tuple: (SIMD<UInt16>, SIMD<UInt16>),
+        atUnchecked index: Int,
+        to a: SIMD<UInt16>
+    ) -> (SIMD<UInt16>, SIMD<UInt16>) {
+        unsafe SIMD<UInt16>.set2(tuple, atUnchecked: index, to: a)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _create3(
+        _ a: SIMD<UInt16>,
+        _ b: SIMD<UInt16>,
+        _ c: SIMD<UInt16>
+    ) -> (SIMD<UInt16>, SIMD<UInt16>, SIMD<UInt16>) {
+        SIMD<UInt16>.create3(a, b, c)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _get3(
+        _ tuple: (SIMD<UInt16>, SIMD<UInt16>, SIMD<UInt16>),
+        at index: Int
+    ) -> SIMD<UInt16> {
+        SIMD<UInt16>.get3(tuple, at: index)
+    }
+
+    @unsafe @export(implementation) @inline(always)
+    public static func _get3(
+        _ tuple: (SIMD<UInt16>, SIMD<UInt16>, SIMD<UInt16>),
+        atUnchecked index: Int
+    ) -> SIMD<UInt16> {
+        unsafe SIMD<UInt16>.get3(tuple, atUnchecked: index)
+    }
+
+    @export(implementation) @inline(always)
     public static func _set3(
         _ tuple: (SIMD<UInt16>, SIMD<UInt16>, SIMD<UInt16>),
         at index: Int,

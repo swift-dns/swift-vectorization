@@ -2,6 +2,28 @@
 
 extension Float {
     @export(implementation) @inline(always)
+    public static func _negatedMultiplyAdding(
+        _ a: SIMD<Float>,
+        _ b: SIMD<Float>,
+        _ c: SIMD<Float>,
+        where mask: SIMD<Float>.Mask,
+        otherwise: SIMD<Float>
+    ) -> SIMD<Float> {
+        SIMD<Float>.negatedMultiplyAdding(a, b, c, where: mask, otherwise: otherwise)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _negatedMultiplySubtracting(
+        _ a: SIMD<Float>,
+        _ b: SIMD<Float>,
+        _ c: SIMD<Float>,
+        where mask: SIMD<Float>.Mask,
+        otherwise: SIMD<Float>
+    ) -> SIMD<Float> {
+        SIMD<Float>.negatedMultiplySubtracting(a, b, c, where: mask, otherwise: otherwise)
+    }
+
+    @export(implementation) @inline(always)
     public static func _squareRoot(
         _ a: SIMD<Float>,
         where mask: SIMD<Float>.Mask,

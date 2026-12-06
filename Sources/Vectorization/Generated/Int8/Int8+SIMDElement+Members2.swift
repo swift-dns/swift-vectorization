@@ -2,6 +2,40 @@
 
 extension Int8 {
     @export(implementation) @inline(always)
+    public static func _get4(
+        _ tuple: (SIMD<Int8>, SIMD<Int8>, SIMD<Int8>, SIMD<Int8>),
+        at index: Int
+    ) -> SIMD<Int8> {
+        SIMD<Int8>.get4(tuple, at: index)
+    }
+
+    @unsafe @export(implementation) @inline(always)
+    public static func _get4(
+        _ tuple: (SIMD<Int8>, SIMD<Int8>, SIMD<Int8>, SIMD<Int8>),
+        atUnchecked index: Int
+    ) -> SIMD<Int8> {
+        unsafe SIMD<Int8>.get4(tuple, atUnchecked: index)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _set4(
+        _ tuple: (SIMD<Int8>, SIMD<Int8>, SIMD<Int8>, SIMD<Int8>),
+        at index: Int,
+        to a: SIMD<Int8>
+    ) -> (SIMD<Int8>, SIMD<Int8>, SIMD<Int8>, SIMD<Int8>) {
+        SIMD<Int8>.set4(tuple, at: index, to: a)
+    }
+
+    @unsafe @export(implementation) @inline(always)
+    public static func _set4(
+        _ tuple: (SIMD<Int8>, SIMD<Int8>, SIMD<Int8>, SIMD<Int8>),
+        atUnchecked index: Int,
+        to a: SIMD<Int8>
+    ) -> (SIMD<Int8>, SIMD<Int8>, SIMD<Int8>, SIMD<Int8>) {
+        unsafe SIMD<Int8>.set4(tuple, atUnchecked: index, to: a)
+    }
+
+    @export(implementation) @inline(always)
     public static func _storeStreaming(_ a: SIMD<Int8>, to: UnsafeMutablePointer<Int8>) {
         unsafe SIMD<Int8>.storeStreaming(a, to: to)
     }

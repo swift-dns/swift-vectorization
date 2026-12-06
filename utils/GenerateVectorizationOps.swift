@@ -48594,6 +48594,57 @@ func isAlignedMembers(for element: Element) -> String {
         }.joined(separator: "\n")
 }
 
+func descriptionForms(
+    of elementProtocol: ElementProtocol,
+    scope: String
+) -> [(form: RequirementForm, type: String, shape: Shape, isMask: Bool)] {
+    elementProtocol.shapes.flatMap { shape in
+        (shape.hasMask ? [false, true] : [false]).map { isMask in
+            let type =
+                isMask ? swiftMaskType(shape, scope: scope) : swiftVectorType(shape, scope: scope)
+            return (
+                RequirementForm(
+                    name: "description",
+                    parameters: "_ a: \(type)",
+                    returnClause: " -> String",
+                    arguments: "a"
+                ),
+                type, shape, isMask
+            )
+        }
+    }
+}
+
+func describedLane(of element: Element, shape: Shape, isMask: Bool, isWidened: Bool) -> String {
+    if isMask { return shape == .full || isWidened ? "lanes[$0]" : "lanes[$0] < 0" }
+    let lane = element.swiftLane(fromSimd: "lanes[$0]")
+    return element.category == .bfloat16 ? "Float(\(lane))" : lane
+}
+
+func descriptionWitness(
+    _ description: (form: RequirementForm, type: String, shape: Shape, isMask: Bool),
+    for element: Element
+) -> String {
+    let isWidened = element.laneCount(of: description.shape) == 1
+    let lanes = isWidened ? "\(element.vectorType).combining(a, a).simd" : "a.simd"
+    let count = isWidened ? "lanes.scalarCount / 2" : "lanes.scalarCount"
+    let lane = describedLane(
+        of: element,
+        shape: description.shape,
+        isMask: description.isMask,
+        isWidened: isWidened
+    )
+    let form = description.form
+    return """
+            @export(implementation) @inline(always)
+            public static func _\(form.name)(\(form.parameters))\(form.returnClause) {
+                let lanes = \(lanes)
+                let described = (0..<\(count)).map { "\\(\(lane))" }
+                return "\(description.type)(\\(described.joined(separator: ", ")))"
+            }
+        """
+}
+
 func staticWitnessBody(of requirement: StaticRequirement, for element: Element) -> String {
     "\(cFunctionName(requirement.name, element))()"
 }
@@ -48741,6 +48792,7 @@ func protocolDeclaration(_ elementProtocol: ElementProtocol) -> String {
     }
     let forms =
         isAlignedForms(of: elementProtocol, scope: "Self").map(\.form)
+        + descriptionForms(of: elementProtocol, scope: "Self").map(\.form)
         + (protocolRequirementOps[elementProtocol.name] ?? []).flatMap {
             requirementForms(of: $0, scope: "Self")
         }
@@ -48771,7 +48823,7 @@ func generateProtocols() -> String {
 
 func genericTypeDeclaration(named name: String, shape: Shape, isMask: Bool) -> String {
     """
-    public struct \(name): Sendable {
+    public struct \(name): Sendable, CustomStringConvertible {
         \(simdTypeDocumentation(of: name, shape: shape, isMask: isMask))
         public typealias SIMDType = Lane.\(simdTypeName(of: shape, isMask: isMask))
 
@@ -48781,6 +48833,10 @@ func genericTypeDeclaration(named name: String, shape: Shape, isMask: Bool) -> S
         public init(raw: Lane.\(rawTypeName(of: shape, isMask: isMask))) {
             self.raw = raw
         }
+
+        /// The name of the type and its lanes, as the standard library's SIMD types write them.
+        @export(implementation) @inline(always)
+        public var description: String { Lane._description(self) }
     }
     """
 }
@@ -48817,7 +48873,7 @@ func generateSIMD() -> String {
         \(generationNotice)
 
         /// A vector of `Lane` values as wide as the target's vectors, and the ops over such vectors.
-        public struct SIMD<Lane: SIMDElement>: Sendable {
+        public struct SIMD<Lane: SIMDElement>: Sendable, CustomStringConvertible {
             \(simdTypeDocumentation(of: "SIMD", shape: .full))
             public typealias SIMDType = Lane._SIMDVector
 
@@ -48827,6 +48883,10 @@ func generateSIMD() -> String {
             public init(raw: Lane._RawVector) {
                 self.raw = raw
             }
+
+            /// The name of the type and its lanes, as the standard library's SIMD types write them.
+            @export(implementation) @inline(always)
+            public var description: String { Lane._description(self) }
 
         \(nested)
         }
@@ -50164,6 +50224,12 @@ func generateElementWitnesses(_ element: Element) -> [SectionMember] {
                         disfavored: false
                     )
                 ]
+            )
+        }
+        members += descriptionForms(of: elementProtocol, scope: element.swiftType).map {
+            SectionMember(
+                section: .initialization,
+                inside: [descriptionWitness($0, for: element)]
             )
         }
         members += isAlignedForms(of: elementProtocol, scope: element.swiftType).map {

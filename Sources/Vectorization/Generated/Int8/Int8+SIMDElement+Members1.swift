@@ -25,6 +25,41 @@ extension Int8 {
     public static var _canReverse8: Bool { cvectorization_ops_can_reverse8_i8() }
 
     @export(implementation) @inline(always)
+    public static func _description(_ a: SIMD<Int8>) -> String {
+        let lanes = a.simd
+        let described = (0..<lanes.scalarCount).map { "\(lanes[$0])" }
+        return "SIMD<Int8>(\(described.joined(separator: ", ")))"
+    }
+
+    @export(implementation) @inline(always)
+    public static func _description(_ a: SIMD<Int8>.Mask) -> String {
+        let lanes = a.simd
+        let described = (0..<lanes.scalarCount).map { "\(lanes[$0])" }
+        return "SIMD<Int8>.Mask(\(described.joined(separator: ", ")))"
+    }
+
+    @export(implementation) @inline(always)
+    public static func _description(_ a: SIMD<Int8>.HalfVector) -> String {
+        let lanes = a.simd
+        let described = (0..<lanes.scalarCount).map { "\(lanes[$0])" }
+        return "SIMD<Int8>.HalfVector(\(described.joined(separator: ", ")))"
+    }
+
+    @export(implementation) @inline(always)
+    public static func _description(_ a: SIMD<Int8>.HalfMask) -> String {
+        let lanes = a.simd
+        let described = (0..<lanes.scalarCount).map { "\(lanes[$0] < 0)" }
+        return "SIMD<Int8>.HalfMask(\(described.joined(separator: ", ")))"
+    }
+
+    @export(implementation) @inline(always)
+    public static func _description(_ a: SIMD<Int8>.BlockVector) -> String {
+        let lanes = a.simd
+        let described = (0..<lanes.scalarCount).map { "\(lanes[$0])" }
+        return "SIMD<Int8>.BlockVector(\(described.joined(separator: ", ")))"
+    }
+
+    @export(implementation) @inline(always)
     public static func _zero() -> SIMD<Int8> {
         SIMD<Int8>.zero()
     }
@@ -61,6 +96,34 @@ extension Int8 {
     @export(implementation) @inline(always)
     public static func _iota(_ value: Int8) -> SIMD<Int8> {
         SIMD<Int8>.iota(value)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _description(_ a: SIMD<Int8>.QuarterVector) -> String {
+        let lanes = a.simd
+        let described = (0..<lanes.scalarCount).map { "\(lanes[$0])" }
+        return "SIMD<Int8>.QuarterVector(\(described.joined(separator: ", ")))"
+    }
+
+    @export(implementation) @inline(always)
+    public static func _description(_ a: SIMD<Int8>.QuarterMask) -> String {
+        let lanes = a.simd
+        let described = (0..<lanes.scalarCount).map { "\(lanes[$0] < 0)" }
+        return "SIMD<Int8>.QuarterMask(\(described.joined(separator: ", ")))"
+    }
+
+    @export(implementation) @inline(always)
+    public static func _description(_ a: SIMD<Int8>.EighthVector) -> String {
+        let lanes = a.simd
+        let described = (0..<lanes.scalarCount).map { "\(lanes[$0])" }
+        return "SIMD<Int8>.EighthVector(\(described.joined(separator: ", ")))"
+    }
+
+    @export(implementation) @inline(always)
+    public static func _description(_ a: SIMD<Int8>.EighthMask) -> String {
+        let lanes = a.simd
+        let described = (0..<lanes.scalarCount).map { "\(lanes[$0] < 0)" }
+        return "SIMD<Int8>.EighthMask(\(described.joined(separator: ", ")))"
     }
 
     @export(implementation) @inline(always)
@@ -2556,39 +2619,5 @@ extension Int8 {
         _ d: SIMD<Int8>
     ) -> (SIMD<Int8>, SIMD<Int8>, SIMD<Int8>, SIMD<Int8>) {
         SIMD<Int8>.create4(a, b, c, d)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _get4(
-        _ tuple: (SIMD<Int8>, SIMD<Int8>, SIMD<Int8>, SIMD<Int8>),
-        at index: Int
-    ) -> SIMD<Int8> {
-        SIMD<Int8>.get4(tuple, at: index)
-    }
-
-    @unsafe @export(implementation) @inline(always)
-    public static func _get4(
-        _ tuple: (SIMD<Int8>, SIMD<Int8>, SIMD<Int8>, SIMD<Int8>),
-        atUnchecked index: Int
-    ) -> SIMD<Int8> {
-        unsafe SIMD<Int8>.get4(tuple, atUnchecked: index)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _set4(
-        _ tuple: (SIMD<Int8>, SIMD<Int8>, SIMD<Int8>, SIMD<Int8>),
-        at index: Int,
-        to a: SIMD<Int8>
-    ) -> (SIMD<Int8>, SIMD<Int8>, SIMD<Int8>, SIMD<Int8>) {
-        SIMD<Int8>.set4(tuple, at: index, to: a)
-    }
-
-    @unsafe @export(implementation) @inline(always)
-    public static func _set4(
-        _ tuple: (SIMD<Int8>, SIMD<Int8>, SIMD<Int8>, SIMD<Int8>),
-        atUnchecked index: Int,
-        to a: SIMD<Int8>
-    ) -> (SIMD<Int8>, SIMD<Int8>, SIMD<Int8>, SIMD<Int8>) {
-        unsafe SIMD<Int8>.set4(tuple, atUnchecked: index, to: a)
     }
 }

@@ -25,6 +25,41 @@ extension Int32 {
     public static var _canReverse8: Bool { cvectorization_ops_can_reverse8_i32() }
 
     @export(implementation) @inline(always)
+    public static func _description(_ a: SIMD<Int32>) -> String {
+        let lanes = a.simd
+        let described = (0..<lanes.scalarCount).map { "\(lanes[$0])" }
+        return "SIMD<Int32>(\(described.joined(separator: ", ")))"
+    }
+
+    @export(implementation) @inline(always)
+    public static func _description(_ a: SIMD<Int32>.Mask) -> String {
+        let lanes = a.simd
+        let described = (0..<lanes.scalarCount).map { "\(lanes[$0])" }
+        return "SIMD<Int32>.Mask(\(described.joined(separator: ", ")))"
+    }
+
+    @export(implementation) @inline(always)
+    public static func _description(_ a: SIMD<Int32>.HalfVector) -> String {
+        let lanes = a.simd
+        let described = (0..<lanes.scalarCount).map { "\(lanes[$0])" }
+        return "SIMD<Int32>.HalfVector(\(described.joined(separator: ", ")))"
+    }
+
+    @export(implementation) @inline(always)
+    public static func _description(_ a: SIMD<Int32>.HalfMask) -> String {
+        let lanes = a.simd
+        let described = (0..<lanes.scalarCount).map { "\(lanes[$0] < 0)" }
+        return "SIMD<Int32>.HalfMask(\(described.joined(separator: ", ")))"
+    }
+
+    @export(implementation) @inline(always)
+    public static func _description(_ a: SIMD<Int32>.BlockVector) -> String {
+        let lanes = a.simd
+        let described = (0..<lanes.scalarCount).map { "\(lanes[$0])" }
+        return "SIMD<Int32>.BlockVector(\(described.joined(separator: ", ")))"
+    }
+
+    @export(implementation) @inline(always)
     public static func _zero() -> SIMD<Int32> {
         SIMD<Int32>.zero()
     }
@@ -2296,33 +2331,5 @@ extension Int32 {
         otherwise: SIMD<Int32>
     ) -> SIMD<Int32> {
         SIMD<Int32>.shiftedRight(a, by: b, where: mask, otherwise: otherwise)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _shiftedLeft(
-        _ a: SIMD<Int32>,
-        by bits: Int,
-        where mask: SIMD<Int32>.Mask
-    ) -> SIMD<Int32> {
-        SIMD<Int32>.shiftedLeft(a, by: bits, where: mask)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _shiftedLeft(
-        _ a: SIMD<Int32>,
-        by bits: Int,
-        where mask: SIMD<Int32>.Mask,
-        otherwise: SIMD<Int32>
-    ) -> SIMD<Int32> {
-        SIMD<Int32>.shiftedLeft(a, by: bits, where: mask, otherwise: otherwise)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _shiftedRight(
-        _ a: SIMD<Int32>,
-        by bits: Int,
-        where mask: SIMD<Int32>.Mask
-    ) -> SIMD<Int32> {
-        SIMD<Int32>.shiftedRight(a, by: bits, where: mask)
     }
 }

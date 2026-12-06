@@ -63,6 +63,8 @@ func count(of needle: UInt8, in bytes: Span<UInt8>) -> Int {
 
 `load(from:)` also takes an `UnsafePointer<UInt8>`. On Apple platforms the forms that take a span need macOS 10.15, iOS 13, watchOS 6 or tvOS 13.
 
+Vectors, masks and the narrow shapes print their lanes as the standard library's SIMD types do, so `print(SIMD<Int32>.iota(0))` prints `SIMD<Int32>(0, 1, 2, 3)` on a target with 16-byte vectors.
+
 Protocols on the lane types let a kernel be written once for several of them: `SIMDElement` for all
 twelve, `SIMDNumericElement` for all but `BFloat16`, and `SIMDIntegerElement` and `SIMDFloatElement`
 for the integer and the floating-point ones. Swift infers the lane type from a `SIMD<Lane>`

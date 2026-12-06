@@ -5,6 +5,45 @@
 @available(SwiftStdlib 5.3, *)
 extension Float16 {
     @export(implementation) @inline(always)
+    public static func _dividing(
+        _ a: SIMD<Float16>,
+        _ b: SIMD<Float16>,
+        where mask: SIMD<Float16>.Mask
+    ) -> SIMD<Float16> {
+        SIMD<Float16>.dividing(a, b, where: mask)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _multiplyAdding(
+        _ a: SIMD<Float16>,
+        _ b: SIMD<Float16>,
+        _ c: SIMD<Float16>,
+        where mask: SIMD<Float16>.Mask
+    ) -> SIMD<Float16> {
+        SIMD<Float16>.multiplyAdding(a, b, c, where: mask)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _multiplySubtracting(
+        _ a: SIMD<Float16>,
+        _ b: SIMD<Float16>,
+        _ c: SIMD<Float16>,
+        where mask: SIMD<Float16>.Mask
+    ) -> SIMD<Float16> {
+        SIMD<Float16>.multiplySubtracting(a, b, c, where: mask)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _negatedMultiplyAdding(
+        _ a: SIMD<Float16>,
+        _ b: SIMD<Float16>,
+        _ c: SIMD<Float16>,
+        where mask: SIMD<Float16>.Mask
+    ) -> SIMD<Float16> {
+        SIMD<Float16>.negatedMultiplyAdding(a, b, c, where: mask)
+    }
+
+    @export(implementation) @inline(always)
     public static func _negatedMultiplySubtracting(
         _ a: SIMD<Float16>,
         _ b: SIMD<Float16>,

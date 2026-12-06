@@ -25,6 +25,41 @@ extension Double {
     public static var _canReverse8: Bool { cvectorization_ops_can_reverse8_f64() }
 
     @export(implementation) @inline(always)
+    public static func _description(_ a: SIMD<Double>) -> String {
+        let lanes = a.simd
+        let described = (0..<lanes.scalarCount).map { "\(lanes[$0])" }
+        return "SIMD<Double>(\(described.joined(separator: ", ")))"
+    }
+
+    @export(implementation) @inline(always)
+    public static func _description(_ a: SIMD<Double>.Mask) -> String {
+        let lanes = a.simd
+        let described = (0..<lanes.scalarCount).map { "\(lanes[$0])" }
+        return "SIMD<Double>.Mask(\(described.joined(separator: ", ")))"
+    }
+
+    @export(implementation) @inline(always)
+    public static func _description(_ a: SIMD<Double>.HalfVector) -> String {
+        let lanes = SIMD<Double>.combining(a, a).simd
+        let described = (0..<lanes.scalarCount / 2).map { "\(lanes[$0])" }
+        return "SIMD<Double>.HalfVector(\(described.joined(separator: ", ")))"
+    }
+
+    @export(implementation) @inline(always)
+    public static func _description(_ a: SIMD<Double>.HalfMask) -> String {
+        let lanes = SIMD<Double>.combining(a, a).simd
+        let described = (0..<lanes.scalarCount / 2).map { "\(lanes[$0])" }
+        return "SIMD<Double>.HalfMask(\(described.joined(separator: ", ")))"
+    }
+
+    @export(implementation) @inline(always)
+    public static func _description(_ a: SIMD<Double>.BlockVector) -> String {
+        let lanes = a.simd
+        let described = (0..<lanes.scalarCount).map { "\(lanes[$0])" }
+        return "SIMD<Double>.BlockVector(\(described.joined(separator: ", ")))"
+    }
+
+    @export(implementation) @inline(always)
     public static func _zero() -> SIMD<Double> {
         SIMD<Double>.zero()
     }
@@ -2107,27 +2142,5 @@ extension Double {
         otherwise: SIMD<Double>
     ) -> SIMD<Double> {
         SIMD<Double>.multiplyAdding(a, b, c, where: mask, otherwise: otherwise)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _multiplySubtracting(
-        _ a: SIMD<Double>,
-        _ b: SIMD<Double>,
-        _ c: SIMD<Double>,
-        where mask: SIMD<Double>.Mask,
-        otherwise: SIMD<Double>
-    ) -> SIMD<Double> {
-        SIMD<Double>.multiplySubtracting(a, b, c, where: mask, otherwise: otherwise)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _negatedMultiplyAdding(
-        _ a: SIMD<Double>,
-        _ b: SIMD<Double>,
-        _ c: SIMD<Double>,
-        where mask: SIMD<Double>.Mask,
-        otherwise: SIMD<Double>
-    ) -> SIMD<Double> {
-        SIMD<Double>.negatedMultiplyAdding(a, b, c, where: mask, otherwise: otherwise)
     }
 }

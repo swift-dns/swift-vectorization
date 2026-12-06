@@ -25,6 +25,41 @@ extension BFloat16 {
     public static var _canReverse8: Bool { cvectorization_ops_can_reverse8_bf16() }
 
     @export(implementation) @inline(always)
+    public static func _description(_ a: SIMD<BFloat16>) -> String {
+        let lanes = a.simd
+        let described = (0..<lanes.scalarCount).map { "\(Float(BFloat16(bitPattern: lanes[$0])))" }
+        return "SIMD<BFloat16>(\(described.joined(separator: ", ")))"
+    }
+
+    @export(implementation) @inline(always)
+    public static func _description(_ a: SIMD<BFloat16>.Mask) -> String {
+        let lanes = a.simd
+        let described = (0..<lanes.scalarCount).map { "\(lanes[$0])" }
+        return "SIMD<BFloat16>.Mask(\(described.joined(separator: ", ")))"
+    }
+
+    @export(implementation) @inline(always)
+    public static func _description(_ a: SIMD<BFloat16>.HalfVector) -> String {
+        let lanes = a.simd
+        let described = (0..<lanes.scalarCount).map { "\(Float(BFloat16(bitPattern: lanes[$0])))" }
+        return "SIMD<BFloat16>.HalfVector(\(described.joined(separator: ", ")))"
+    }
+
+    @export(implementation) @inline(always)
+    public static func _description(_ a: SIMD<BFloat16>.HalfMask) -> String {
+        let lanes = a.simd
+        let described = (0..<lanes.scalarCount).map { "\(lanes[$0] < 0)" }
+        return "SIMD<BFloat16>.HalfMask(\(described.joined(separator: ", ")))"
+    }
+
+    @export(implementation) @inline(always)
+    public static func _description(_ a: SIMD<BFloat16>.BlockVector) -> String {
+        let lanes = a.simd
+        let described = (0..<lanes.scalarCount).map { "\(Float(BFloat16(bitPattern: lanes[$0])))" }
+        return "SIMD<BFloat16>.BlockVector(\(described.joined(separator: ", ")))"
+    }
+
+    @export(implementation) @inline(always)
     public static func _zero() -> SIMD<BFloat16> {
         SIMD<BFloat16>.zero()
     }
@@ -59,6 +94,20 @@ extension BFloat16 {
         otherwise: SIMD<BFloat16>
     ) -> SIMD<BFloat16> {
         SIMD<BFloat16>.repeating(value, where: mask, otherwise: otherwise)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _description(_ a: SIMD<BFloat16>.QuarterVector) -> String {
+        let lanes = a.simd
+        let described = (0..<lanes.scalarCount).map { "\(Float(BFloat16(bitPattern: lanes[$0])))" }
+        return "SIMD<BFloat16>.QuarterVector(\(described.joined(separator: ", ")))"
+    }
+
+    @export(implementation) @inline(always)
+    public static func _description(_ a: SIMD<BFloat16>.QuarterMask) -> String {
+        let lanes = a.simd
+        let described = (0..<lanes.scalarCount).map { "\(lanes[$0] < 0)" }
+        return "SIMD<BFloat16>.QuarterMask(\(described.joined(separator: ", ")))"
     }
 
     @export(implementation) @inline(always)
@@ -1593,41 +1642,6 @@ extension BFloat16 {
 
     @export(implementation) @inline(always)
     public static func _vector(bitPatternOfUInt32 a: SIMD<UInt32>) -> SIMD<BFloat16> {
-        SIMD<BFloat16>.vector(bitPattern: a)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _vector(bitPatternOfUInt64 a: SIMD<UInt64>) -> SIMD<BFloat16> {
-        SIMD<BFloat16>.vector(bitPattern: a)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _vector(bitPatternOfInt8 a: SIMD<Int8>) -> SIMD<BFloat16> {
-        SIMD<BFloat16>.vector(bitPattern: a)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _vector(bitPatternOfInt16 a: SIMD<Int16>) -> SIMD<BFloat16> {
-        SIMD<BFloat16>.vector(bitPattern: a)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _vector(bitPatternOfInt32 a: SIMD<Int32>) -> SIMD<BFloat16> {
-        SIMD<BFloat16>.vector(bitPattern: a)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _vector(bitPatternOfInt64 a: SIMD<Int64>) -> SIMD<BFloat16> {
-        SIMD<BFloat16>.vector(bitPattern: a)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _vector(bitPatternOfFloat a: SIMD<Float>) -> SIMD<BFloat16> {
-        SIMD<BFloat16>.vector(bitPattern: a)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _vector(bitPatternOfDouble a: SIMD<Double>) -> SIMD<BFloat16> {
         SIMD<BFloat16>.vector(bitPattern: a)
     }
 }
