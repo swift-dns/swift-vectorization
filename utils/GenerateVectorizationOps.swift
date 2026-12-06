@@ -55048,6 +55048,21 @@ let emu128FoldedOneLaneTests: [String: [String]] = [
     "SIMDFloatConstant": emu128FoldedOneLaneAlternatingTests,
 ]
 
+let linuxEmu128FoldedZeroExponents = KnownIssue(
+    comment:
+        "Under Linux in release builds on EMU128 the compiler folds Highway's lane-by-lane multiplications by the factors of a constant exponent whose floor is zero and returns a signaling NaN of the other operand as it is, which the port's vector multiplications quiet",
+    condition: "!isDarwin && SIMDTarget.targetName == \"EMU128\" && !assertionsAreEnabled"
+)
+
+let linuxEmu128FoldedZeroExponentAlternatingTests = ["HalfAndOne", "MinusTwoPointFiveAndHalf"].map {
+    "multiplyingByFloorPowerOf2ConstantBAlternating\($0)"
+}
+
+let linuxEmu128FoldedZeroExponentTests: [String: [String]] = [
+    "SIMDDoubleConstant": linuxEmu128FoldedZeroExponentAlternatingTests,
+    "SIMDFloatConstant": linuxEmu128FoldedZeroExponentAlternatingTests,
+]
+
 func sveFirstTrueSettingIssue(_ result: String) -> KnownIssue {
     KnownIssue(
         comment:
@@ -55144,6 +55159,7 @@ let knownGaps: [(issue: KnownIssue, tests: [String: [String]])] =
         (linuxAvx3SprFloat16OrderedComparison, float16OrderedComparisonTests),
         (darwinEmu128Folding, emu128FoldedConstantTests),
         (emu128FoldedOneLanes, emu128FoldedOneLaneTests),
+        (linuxEmu128FoldedZeroExponents, linuxEmu128FoldedZeroExponentTests),
         (sveWideNaNOperandOrder, sveWideNaNOperandOrderTests),
         (sveAt512NaNOperandOrder, sveAt512NaNOperandOrderTests),
     ] + sveFirstTrueSettingGaps
