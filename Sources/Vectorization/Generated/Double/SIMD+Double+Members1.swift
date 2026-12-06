@@ -530,6 +530,11 @@ extension SIMD where Lane == Double {
     }
 
     @export(implementation) @inline(always)
+    public static func falseMask() -> Mask {
+        Mask(raw: cvectorization_ops_false_mask_f64())
+    }
+
+    @export(implementation) @inline(always)
     public static func repeatingMask(_ value: Bool) -> Mask {
         Mask(raw: cvectorization_ops_repeating_mask_f64(value))
     }

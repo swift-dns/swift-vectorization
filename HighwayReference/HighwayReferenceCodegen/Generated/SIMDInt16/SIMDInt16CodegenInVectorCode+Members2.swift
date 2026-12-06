@@ -3428,6 +3428,16 @@ public func highwayMaskFromVectorI16ConstantAInVectorCode(
 }
 
 @inline(never)
+public func portFalseMaskI16InVectorCode(_ result: UnsafeMutablePointer<SIMD<Int16>.Mask>) {
+    unsafe result.pointee = SIMD<Int16>.falseMask()
+}
+
+@inline(never)
+public func highwayFalseMaskI16InVectorCode(_ result: UnsafeMutablePointer<SIMD<Int16>.Mask>) {
+    unsafe result.pointee = SIMD<Int16>.Mask(raw: HighwayReference.Nothrow.falseMaskI16())
+}
+
+@inline(never)
 public func portRepeatingMaskI16InVectorCode(
     _ result: UnsafeMutablePointer<SIMD<Int16>.Mask>,
     _ value: Bool

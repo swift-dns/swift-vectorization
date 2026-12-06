@@ -78,6 +78,16 @@ public func highwayFirstLanesBF16ConstantCountTwiceLaneCount() -> SIMD<BFloat16>
 }
 
 @inline(never)
+public func portFalseMaskBF16() -> SIMD<BFloat16>.Mask {
+    SIMD<BFloat16>.falseMask()
+}
+
+@inline(never)
+public func highwayFalseMaskBF16() -> SIMD<BFloat16>.Mask {
+    SIMD<BFloat16>.Mask(raw: HighwayReference.Nothrow.falseMaskBF16())
+}
+
+@inline(never)
 public func portRepeatingMaskBF16(_ value: Bool) -> SIMD<BFloat16>.Mask {
     SIMD<BFloat16>.repeatingMask(value)
 }

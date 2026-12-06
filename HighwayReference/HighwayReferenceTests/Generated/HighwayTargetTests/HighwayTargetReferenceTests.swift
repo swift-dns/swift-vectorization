@@ -107,6 +107,12 @@ struct HighwayTargetReferenceTests {
         mismatches.record()
     }
 
+    @Test func isLittleEndian() {
+        let mismatches = Mismatches("isLittleEndian")
+        mismatches.check(SIMDTarget.isLittleEndian, HighwayReference.isLittleEndian(), "")
+        mismatches.record()
+    }
+
     @Test func target() {
         let mismatches = Mismatches("target")
         mismatches.check(SIMDTarget.target.rawValue, HighwayReference.staticTarget(), "")

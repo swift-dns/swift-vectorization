@@ -561,6 +561,11 @@ extension SIMD where Lane == Int8 {
     }
 
     @export(implementation) @inline(always)
+    public static func falseMask() -> Mask {
+        Mask(raw: cvectorization_ops_false_mask_i8())
+    }
+
+    @export(implementation) @inline(always)
     public static func repeatingMask(_ value: Bool) -> Mask {
         Mask(raw: cvectorization_ops_repeating_mask_i8(value))
     }

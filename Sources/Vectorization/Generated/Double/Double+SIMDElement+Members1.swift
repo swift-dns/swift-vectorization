@@ -586,6 +586,11 @@ extension Double {
     }
 
     @export(implementation) @inline(always)
+    public static func _falseMask() -> SIMD<Double>.Mask {
+        SIMD<Double>.falseMask()
+    }
+
+    @export(implementation) @inline(always)
     public static func _repeatingMask(_ value: Bool) -> SIMD<Double>.Mask {
         SIMD<Double>.repeatingMask(value)
     }

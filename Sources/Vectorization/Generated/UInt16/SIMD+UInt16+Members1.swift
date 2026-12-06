@@ -603,6 +603,11 @@ extension SIMD where Lane == UInt16 {
     }
 
     @export(implementation) @inline(always)
+    public static func falseMask() -> Mask {
+        Mask(raw: cvectorization_ops_false_mask_u16())
+    }
+
+    @export(implementation) @inline(always)
     public static func repeatingMask(_ value: Bool) -> Mask {
         Mask(raw: cvectorization_ops_repeating_mask_u16(value))
     }

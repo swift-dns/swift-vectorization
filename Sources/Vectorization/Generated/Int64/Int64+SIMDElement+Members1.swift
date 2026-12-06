@@ -616,6 +616,11 @@ extension Int64 {
     }
 
     @export(implementation) @inline(always)
+    public static func _falseMask() -> SIMD<Int64>.Mask {
+        SIMD<Int64>.falseMask()
+    }
+
+    @export(implementation) @inline(always)
     public static func _repeatingMask(_ value: Bool) -> SIMD<Int64>.Mask {
         SIMD<Int64>.repeatingMask(value)
     }

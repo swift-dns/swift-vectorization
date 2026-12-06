@@ -251,6 +251,7 @@ public protocol SIMDElement {
     )
     static func _signBit() -> SIMD<Self>
     static func _unspecified() -> SIMD<Self>
+    static func _falseMask() -> SIMD<Self>.Mask
     static func _repeatingMask(_ value: Bool) -> SIMD<Self>.Mask
     static func _repeatingBlockMask(bits: UInt) -> SIMD<Self>.Mask
     static func _loadMask(from: UnsafePointer<UInt8>) -> SIMD<Self>.Mask

@@ -75,6 +75,12 @@ extension SIMDDoubleCodegenTests {
         mismatches.record()
     }
 
+    @Test func falseMask() {
+        let mismatches = Mismatches("portFalseMaskF64")
+        mismatches.check(portFalseMaskF64(), highwayFalseMaskF64(), "")
+        mismatches.record()
+    }
+
     @Test func repeatingMask() {
         let mismatches = Mismatches("portRepeatingMaskF64")
         let valueInputs = [false, true]

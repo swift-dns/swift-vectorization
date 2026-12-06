@@ -563,6 +563,11 @@ extension UInt64 {
     }
 
     @export(implementation) @inline(always)
+    public static func _falseMask() -> SIMD<UInt64>.Mask {
+        SIMD<UInt64>.falseMask()
+    }
+
+    @export(implementation) @inline(always)
     public static func _repeatingMask(_ value: Bool) -> SIMD<UInt64>.Mask {
         SIMD<UInt64>.repeatingMask(value)
     }

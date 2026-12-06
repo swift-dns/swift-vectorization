@@ -587,6 +587,11 @@ extension Float {
     }
 
     @export(implementation) @inline(always)
+    public static func _falseMask() -> SIMD<Float>.Mask {
+        SIMD<Float>.falseMask()
+    }
+
+    @export(implementation) @inline(always)
     public static func _repeatingMask(_ value: Bool) -> SIMD<Float>.Mask {
         SIMD<Float>.repeatingMask(value)
     }

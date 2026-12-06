@@ -76,6 +76,11 @@ extension SIMD {
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
+    public static func falseMask() -> Mask {
+        Lane._falseMask()
+    }
+
+    @_disfavoredOverload @export(implementation) @inline(always)
     public static func repeatingMask(_ value: Bool) -> Mask {
         Lane._repeatingMask(value)
     }

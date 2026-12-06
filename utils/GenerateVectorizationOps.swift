@@ -22519,6 +22519,9 @@ let maskOps: [Op] = [
     ) { element in
         maskResult("(\(element.cMask))a", for: element)
     },
+    Op("falseMask", "MaskFalse", [.tag], .mask, .all, section: .createMask) { element in
+        maskResult("(\(element.cMask)){0}", for: element)
+    },
     Op(
         "repeatingMask",
         "SetMask",
@@ -39257,6 +39260,7 @@ let bitwiseHalfPrecisionOps: [String: [Element]] = [
     "signBit": halfPrecisionElements,
     "unspecified": halfPrecisionElements,
     "maskFromVector": [float16],
+    "falseMask": halfPrecisionElements,
     "repeatingMask": halfPrecisionElements,
     "repeatingBlockMask": halfPrecisionElements,
     "loadMask": halfPrecisionElements,
@@ -45634,6 +45638,13 @@ let targetCapabilities = [
         returns: .count,
         values: [("!HWY_ARCH_X86 || (\(x86Avx3Condition))", "32")],
         otherwise: "16"
+    ),
+    TargetCapability(
+        swiftName: "isLittleEndian",
+        highwayName: "HWY_IS_LITTLE_ENDIAN",
+        summary: "Whether the target is little-endian, so `vector(bitPattern:)` puts a lane's "
+            + "low byte first.",
+        values: [("HWY_IS_LITTLE_ENDIAN", "true")]
     ),
 ]
 

@@ -87,6 +87,11 @@ extension BFloat16 {
     }
 
     @export(implementation) @inline(always)
+    public static func _falseMask() -> SIMD<BFloat16>.Mask {
+        SIMD<BFloat16>.falseMask()
+    }
+
+    @export(implementation) @inline(always)
     public static func _repeatingMask(_ value: Bool) -> SIMD<BFloat16>.Mask {
         SIMD<BFloat16>.repeatingMask(value)
     }

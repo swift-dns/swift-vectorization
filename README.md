@@ -149,9 +149,10 @@ EMU128, as Highway's is, where scalar code is faster.
 `hasNativeWholeInterleave` is `HWY_NATIVE_INTERLEAVE_WHOLE`, `hasNativeStoreFirst` is
 `HWY_NATIVE_STORE_N`, `hasNative64BitMultiply` is `HWY_NATIVE_MUL64`,
 `hasNativeMultiplyByPowerOf2` is `HWY_NATIVE_MUL_BY_POW2`, `hasNativeFloat16Arithmetic` is
-`HWY_HAVE_FLOAT16` and `registerCount` is `HWY_REGISTERS`. They describe the port's own ops, so
-on the portable C targets, whose ops follow Highway's EMU128, they take EMU128's values:
-`hasNativeFusedMultiplyAdd` is false on PPC8 and Z14, for example, where Highway's own ops fuse.
+`HWY_HAVE_FLOAT16`, `registerCount` is `HWY_REGISTERS` and `isLittleEndian` is
+`HWY_IS_LITTLE_ENDIAN`. They describe the port's own ops, so on the portable C targets, whose ops
+follow Highway's EMU128, they take EMU128's values: `hasNativeFusedMultiplyAdd` is false on PPC8
+and Z14, for example, where Highway's own ops fuse.
 
 `SIMDTarget.target` is the target the ops were compiled for, as a `SIMDTargetSet`, which has
 Highway's bit and name for each of Highway's targets. `SIMDTarget.supportedTargets` is Highway's
@@ -219,8 +220,7 @@ These differences are deliberate:
 
 ## What is not wrapped
 
-Every op in Highway's quick reference is wrapped except `Print` and `MaskFalse`, which is
-`repeatingMask(false)`.
+Every op in Highway's quick reference is wrapped except `Print`.
 
 swift-vectorization wraps Highway's SIMD ops only. The libraries Highway builds on top of them, such as
 `vqsort`, `thread_pool`, `image`, `matvec`, `bit_pack`, `btree`, `unroller`, the `iguana` and

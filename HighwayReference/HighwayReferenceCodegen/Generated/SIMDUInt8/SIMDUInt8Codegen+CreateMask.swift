@@ -102,6 +102,16 @@ public func highwayMaskFromVectorU8ConstantA() -> SIMD<UInt8>.Mask {
 }
 
 @inline(never)
+public func portFalseMaskU8() -> SIMD<UInt8>.Mask {
+    SIMD<UInt8>.falseMask()
+}
+
+@inline(never)
+public func highwayFalseMaskU8() -> SIMD<UInt8>.Mask {
+    SIMD<UInt8>.Mask(raw: HighwayReference.Nothrow.falseMaskU8())
+}
+
+@inline(never)
 public func portRepeatingMaskU8(_ value: Bool) -> SIMD<UInt8>.Mask {
     SIMD<UInt8>.repeatingMask(value)
 }

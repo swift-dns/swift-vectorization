@@ -600,6 +600,11 @@ extension Float16 {
     }
 
     @export(implementation) @inline(always)
+    public static func _falseMask() -> SIMD<Float16>.Mask {
+        SIMD<Float16>.falseMask()
+    }
+
+    @export(implementation) @inline(always)
     public static func _repeatingMask(_ value: Bool) -> SIMD<Float16>.Mask {
         SIMD<Float16>.repeatingMask(value)
     }

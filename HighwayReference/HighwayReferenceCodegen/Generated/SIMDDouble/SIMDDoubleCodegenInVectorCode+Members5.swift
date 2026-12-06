@@ -3350,49 +3350,4 @@ public func highwayStoreCompressedBitsF64InVectorCode(
     let a = unsafe a.pointee
     return unsafe HighwayReference.Nothrow.storeCompressedBitsF64(a.raw, bits, to)
 }
-
-@inline(never)
-public func portExpandedF64InVectorCode(
-    _ result: UnsafeMutablePointer<SIMD<Double>>,
-    _ a: UnsafePointer<SIMD<Double>>,
-    where mask: UnsafePointer<SIMD<Double>.Mask>
-) {
-    let a = unsafe a.pointee
-    let mask = unsafe mask.pointee
-    unsafe result.pointee = SIMD<Double>.expanded(a, where: mask)
-}
-
-@inline(never)
-public func highwayExpandedF64InVectorCode(
-    _ result: UnsafeMutablePointer<SIMD<Double>>,
-    _ a: UnsafePointer<SIMD<Double>>,
-    where mask: UnsafePointer<SIMD<Double>.Mask>
-) {
-    let a = unsafe a.pointee
-    let mask = unsafe mask.pointee
-    unsafe result.pointee = SIMD<Double>(raw: HighwayReference.Nothrow.expandedF64(a.raw, mask.raw))
-}
-
-@inline(never)
-public func portExpandedF64ConstantAInVectorCode(
-    _ result: UnsafeMutablePointer<SIMD<Double>>,
-    where mask: UnsafePointer<SIMD<Double>.Mask>
-) {
-    let mask = unsafe mask.pointee
-    unsafe result.pointee = SIMD<Double>.expanded(SIMD<Double>.repeating(1.5), where: mask)
-}
-
-@inline(never)
-public func highwayExpandedF64ConstantAInVectorCode(
-    _ result: UnsafeMutablePointer<SIMD<Double>>,
-    where mask: UnsafePointer<SIMD<Double>.Mask>
-) {
-    let mask = unsafe mask.pointee
-    unsafe result.pointee = SIMD<Double>(
-        raw: HighwayReference.Nothrow.expandedF64(
-            SIMD<Double>(raw: HighwayReference.Nothrow.repeatingF64(1.5)).raw,
-            mask.raw
-        )
-    )
-}
 #endif

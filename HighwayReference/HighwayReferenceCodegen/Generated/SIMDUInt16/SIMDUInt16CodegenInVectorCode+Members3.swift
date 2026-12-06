@@ -5,6 +5,18 @@ import CHighwayReference
 public import Vectorization
 
 @inline(never)
+public func portTrueCountU16InVectorCode(_ mask: UnsafePointer<SIMD<UInt16>.Mask>) -> Int {
+    let mask = unsafe mask.pointee
+    return SIMD<UInt16>.trueCount(mask)
+}
+
+@inline(never)
+public func highwayTrueCountU16InVectorCode(_ mask: UnsafePointer<SIMD<UInt16>.Mask>) -> Int {
+    let mask = unsafe mask.pointee
+    return HighwayReference.Nothrow.trueCountU16(mask.raw)
+}
+
+@inline(never)
 public func portFirstTrueIndexU16InVectorCode(_ mask: UnsafePointer<SIMD<UInt16>.Mask>) -> Int {
     let mask = unsafe mask.pointee
     return SIMD<UInt16>.firstTrueIndex(mask)

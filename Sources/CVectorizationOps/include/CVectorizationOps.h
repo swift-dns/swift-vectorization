@@ -1023,6 +1023,13 @@ CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_register_count(void) {
   return 16;
 #endif
 }
+CVECTORIZATION_OPS_INLINE bool cvectorization_ops_is_little_endian(void) {
+#if HWY_IS_LITTLE_ENDIAN
+  return true;
+#else
+  return false;
+#endif
+}
 
 CVECTORIZATION_OPS_INLINE int32_t cvectorization_ops_set_mask(bool value) {
   return -(int32_t)value;
@@ -11821,6 +11828,9 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_mask_u8 cvectorization_ops_mask
 #else
   return (cvectorization_ops_raw_mask_u8)((cvectorization_ops_mask_u8)a);
 #endif
+}
+CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_mask_u8 cvectorization_ops_false_mask_u8(void) {
+  return (cvectorization_ops_raw_mask_u8)((cvectorization_ops_mask_u8){0});
 }
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_mask_u8 cvectorization_ops_repeating_mask_u8(bool value) {
 #if CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
@@ -27202,6 +27212,9 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_mask_u16 cvectorization_ops_mas
   return (cvectorization_ops_raw_mask_u16)((cvectorization_ops_mask_u16)a);
 #endif
 }
+CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_mask_u16 cvectorization_ops_false_mask_u16(void) {
+  return (cvectorization_ops_raw_mask_u16)((cvectorization_ops_mask_u16){0});
+}
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_mask_u16 cvectorization_ops_repeating_mask_u16(bool value) {
 #if CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
   typedef int32_t words_vector __attribute__((vector_size(32)));
@@ -40260,6 +40273,9 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_mask_u32 cvectorization_ops_mas
 #else
   return (cvectorization_ops_raw_mask_u32)((cvectorization_ops_mask_u32)a);
 #endif
+}
+CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_mask_u32 cvectorization_ops_false_mask_u32(void) {
+  return (cvectorization_ops_raw_mask_u32)((cvectorization_ops_mask_u32){0});
 }
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_mask_u32 cvectorization_ops_repeating_mask_u32(bool value) {
 #if CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
@@ -54459,6 +54475,9 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_mask_u64 cvectorization_ops_mas
 #else
   return (cvectorization_ops_raw_mask_u64)((cvectorization_ops_mask_u64)a);
 #endif
+}
+CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_mask_u64 cvectorization_ops_false_mask_u64(void) {
+  return (cvectorization_ops_raw_mask_u64)((cvectorization_ops_mask_u64){0});
 }
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_mask_u64 cvectorization_ops_repeating_mask_u64(bool value) {
 #if CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
@@ -69901,6 +69920,9 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_mask_i8 cvectorization_ops_mask
 #else
   return (cvectorization_ops_raw_mask_i8)((cvectorization_ops_mask_i8)a);
 #endif
+}
+CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_mask_i8 cvectorization_ops_false_mask_i8(void) {
+  return (cvectorization_ops_raw_mask_i8)((cvectorization_ops_mask_i8){0});
 }
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_mask_i8 cvectorization_ops_repeating_mask_i8(bool value) {
 #if CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
@@ -85530,6 +85552,9 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_mask_i16 cvectorization_ops_mas
   return (cvectorization_ops_raw_mask_i16)((cvectorization_ops_mask_i16)a);
 #endif
 }
+CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_mask_i16 cvectorization_ops_false_mask_i16(void) {
+  return (cvectorization_ops_raw_mask_i16)((cvectorization_ops_mask_i16){0});
+}
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_mask_i16 cvectorization_ops_repeating_mask_i16(bool value) {
 #if CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
   typedef int32_t words_vector __attribute__((vector_size(32)));
@@ -98958,6 +98983,9 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_mask_i32 cvectorization_ops_mas
 #else
   return (cvectorization_ops_raw_mask_i32)((cvectorization_ops_mask_i32)a);
 #endif
+}
+CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_mask_i32 cvectorization_ops_false_mask_i32(void) {
+  return (cvectorization_ops_raw_mask_i32)((cvectorization_ops_mask_i32){0});
 }
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_mask_i32 cvectorization_ops_repeating_mask_i32(bool value) {
 #if CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
@@ -112625,6 +112653,9 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_mask_i64 cvectorization_ops_mas
   return (cvectorization_ops_raw_mask_i64)((cvectorization_ops_mask_i64)a);
 #endif
 }
+CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_mask_i64 cvectorization_ops_false_mask_i64(void) {
+  return (cvectorization_ops_raw_mask_i64)((cvectorization_ops_mask_i64){0});
+}
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_mask_i64 cvectorization_ops_repeating_mask_i64(bool value) {
 #if CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
   typedef int32_t words_vector __attribute__((vector_size(32)));
@@ -125225,6 +125256,9 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_mask_f32 cvectorization_ops_mas
   return (cvectorization_ops_raw_mask_f32)((cvectorization_ops_mask_f32)a);
 #endif
 }
+CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_mask_f32 cvectorization_ops_false_mask_f32(void) {
+  return (cvectorization_ops_raw_mask_f32)((cvectorization_ops_mask_f32){0});
+}
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_mask_f32 cvectorization_ops_repeating_mask_f32(bool value) {
 #if CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
   typedef int32_t words_vector __attribute__((vector_size(32)));
@@ -137417,6 +137451,9 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_mask_f64 cvectorization_ops_mas
   return (cvectorization_ops_raw_mask_f64)((cvectorization_ops_mask_f64)a);
 #endif
 }
+CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_mask_f64 cvectorization_ops_false_mask_f64(void) {
+  return (cvectorization_ops_raw_mask_f64)((cvectorization_ops_mask_f64){0});
+}
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_mask_f64 cvectorization_ops_repeating_mask_f64(bool value) {
 #if CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
   typedef int32_t words_vector __attribute__((vector_size(32)));
@@ -145345,6 +145382,9 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_mask_f16 cvectorization_ops_mas
   return (cvectorization_ops_raw_mask_f16)cvectorization_ops_mask_from_vector_u16((cvectorization_ops_raw_vector_u16)rawA);
 #endif
 }
+CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_mask_f16 cvectorization_ops_false_mask_f16(void) {
+  return (cvectorization_ops_raw_mask_f16)cvectorization_ops_false_mask_u16();
+}
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_mask_f16 cvectorization_ops_repeating_mask_f16(bool value) {
   return (cvectorization_ops_raw_mask_f16)cvectorization_ops_repeating_mask_u16(value);
 }
@@ -146654,6 +146694,9 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_bf16 cvectorization_ops_
 }
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_mask_bf16 cvectorization_ops_is_negative_bf16(cvectorization_ops_raw_vector_bf16 rawA) {
   return (cvectorization_ops_raw_mask_bf16)cvectorization_ops_is_negative_i16((cvectorization_ops_raw_vector_i16)rawA);
+}
+CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_mask_bf16 cvectorization_ops_false_mask_bf16(void) {
+  return (cvectorization_ops_raw_mask_bf16)cvectorization_ops_false_mask_u16();
 }
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_mask_bf16 cvectorization_ops_repeating_mask_bf16(bool value) {
   return (cvectorization_ops_raw_mask_bf16)cvectorization_ops_repeating_mask_u16(value);
