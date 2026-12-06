@@ -54800,12 +54800,16 @@ func constantSplats(for element: Element) -> [ConstantValue] {
 
 /// The ops that combine adjacent lanes of one operand, whose constant operand has lanes that fold
 /// to a different result than the same lanes do at runtime, which only a vector of different
-/// lanes shows, with the issue the port has with it.
-let adjacentLaneArithmeticOps: [String: KnownIssue] = [
-    "pairwiseAddingBlocks": KnownIssue(
-        comment:
-            "The port adds a constant +inf and -inf pair in a vector, which the hardware does with the opposite NaN sign to Highway's folded scalar lanes",
-        condition: "isAmd64 && SIMDTarget.targetName == \"EMU128\" && !assertionsAreEnabled"
+/// lanes shows, with the issue the port has with it and the lane widths that show it: the
+/// compiler folds the port's pair of 64-bit lanes as it folds Highway's.
+let adjacentLaneArithmeticOps: [String: (issue: KnownIssue, bits: [Int])] = [
+    "pairwiseAddingBlocks": (
+        KnownIssue(
+            comment:
+                "The port adds a constant +inf and -inf pair in a vector, which the hardware does with the opposite NaN sign to Highway's folded scalar lanes",
+            condition: "isAmd64 && SIMDTarget.targetName == \"EMU128\" && !assertionsAreEnabled"
+        ),
+        bits: [32]
     )
 ]
 
@@ -55507,7 +55511,9 @@ func constantHelper(
     let suffix = guarded ? " before a guard page" : ""
     let knownIssue =
         alternating
-        ? adjacentLaneArithmeticOps[op.identifier]
+        ? adjacentLaneArithmeticOps[op.identifier].flatMap {
+            $0.bits.contains(element.bits) ? $0.issue : nil
+        }
         : op.parameters[index] == .sourceVector && element.category == .float
             ? foldedExponentOps[op.identifier] : nil
     return referenceTestFunction(
