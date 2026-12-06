@@ -1043,6 +1043,7 @@ EMU128_ARM64 StoreFirstI16ConstantCountTwo
 EMU128_ARM64 StoreFirstI8ConstantCountTwo
 EMU128_ARM64 StoreFirstU16ConstantCountTwo
 EMU128_ARM64 StoreFirstU8ConstantCountTwo
+EMU128_ARM64 Lookup32F32
 EMU128_X86_64 LoadWideningI8ToI64
 EMU128_X86_64 LoadWideningU8ToU64
 EMU128_X86_64 Lookup16I16
@@ -1569,3 +1570,5 @@ EMU128_X86_64 SaturatingAddingU64
 EMU128_X86_64 SaturatingSubtractingI64
 EMU128_X86_64 SaturatingSubtractingI64ConstantA
 EMU128_X86_64 SaturatingSubtractingI64ConstantB
+EMU128_X86_64 Lookup32I16
+EMU128_X86_64 Lookup32U16

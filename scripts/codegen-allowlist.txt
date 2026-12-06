@@ -25910,6 +25910,16 @@ SVE2_128 StoreFirstU8ConstantCountTwo the port has 2 instructions against highwa
 SVE2_128 StoreRepeatingBF16ConstantCountLaneCount the port has 4 instructions against highway's 5; the port has nothing that highway lacks, and highway has fmov that the port lacks
 SVE2_128 StoreRepeatingBF16ConstantCountTwiceLaneCount the port has 5 instructions against highway's 6; the port has nothing that highway lacks, and highway has fmov that the port lacks
 SVE2_128 StoreRepeatingBF16ConstantCountTwo the port has 4 instructions against highway's 5; the port has nothing that highway lacks, and highway has fmov that the port lacks
+SVE2_128 Lookup32F32 the port has 4 instructions against highway's 5; the port has ldr x2 that highway lacks, and highway has ld1w x2, ptrue that the port lacks
+SVE2_128 Lookup32F32ConstantIndices the port has 5 instructions against highway's 6; the port has ldr x2, movi that highway lacks, and highway has ld1w x2, mov, ptrue that the port lacks
+SVE2_128 Lookup32I16 the port has 4 instructions against highway's 5; the port has ldr x2 that highway lacks, and highway has ld1h x2, ptrue that the port lacks
+SVE2_128 Lookup32I16ConstantIndices the port has 5 instructions against highway's 6; the port has ldr x2, movi that highway lacks, and highway has ld1h x2, mov, ptrue that the port lacks
+SVE2_128 Lookup32I32 the port has 4 instructions against highway's 5; the port has ldr x2 that highway lacks, and highway has ld1w x2, ptrue that the port lacks
+SVE2_128 Lookup32I32ConstantIndices the port has 5 instructions against highway's 6; the port has ldr x2, movi that highway lacks, and highway has ld1w x2, mov, ptrue that the port lacks
+SVE2_128 Lookup32U16 the port has 4 instructions against highway's 5; the port has ldr x2 that highway lacks, and highway has ld1h x2, ptrue that the port lacks
+SVE2_128 Lookup32U16ConstantIndices the port has 5 instructions against highway's 6; the port has ldr x2, movi that highway lacks, and highway has ld1h x2, mov, ptrue that the port lacks
+SVE2_128 Lookup32U32 the port has 4 instructions against highway's 5; the port has ldr x2 that highway lacks, and highway has ld1w x2, ptrue that the port lacks
+SVE2_128 Lookup32U32ConstantIndices the port has 5 instructions against highway's 6; the port has ldr x2, movi that highway lacks, and highway has ld1w x2, mov, ptrue that the port lacks
 SVE_256 AbsoluteDifferenceI64InVectorCode the port and highway have 6 instructions each, the same instructions with other registers, operands or constants
 SVE_256 AbsoluteDifferenceU64InVectorCode the port and highway have 6 instructions each, the same instructions with other registers, operands or constants
 SVE_256 AddingI16 the port and highway have 3 instructions each, the same instructions with other registers, operands or constants
@@ -61983,6 +61993,9 @@ SVE2 ZippingUpperI8ToI16 the port and highway have 18 instructions each, the sam
 SVE2 ZippingUpperU16ToU32 the port and highway have 18 instructions each, the same instructions with other registers, operands or constants
 SVE2 ZippingUpperU32ToU64 the port and highway have 18 instructions each, the same instructions with other registers, operands or constants
 SVE2 ZippingUpperU8ToU16 the port and highway have 18 instructions each, the same instructions with other registers, operands or constants
+SVE2 Lookup32F32 the port and highway have 16 instructions each, the same instructions with other registers, operands or constants
+SVE2 Lookup32I32 the port and highway have 16 instructions each, the same instructions with other registers, operands or constants
+SVE2 Lookup32U32 the port and highway have 16 instructions each, the same instructions with other registers, operands or constants
 EMU128_ARM64 AddingF32 the instructions are the same but the operands of the commutative fadd or fmul are the other way round (highway's fadd v0.2d, v1.2d, v0.2d against the port's fadd v0.2d, v0.2d, v1.2d); writing `b + a` or `b * a` in the C body leaves the port's machine code unchanged
 EMU128_ARM64 AddingF64 the instructions are the same but the operands of the commutative fadd or fmul are the other way round (highway's fadd v0.2d, v1.2d, v0.2d against the port's fadd v0.2d, v0.2d, v1.2d); writing `b + a` or `b * a` in the C body leaves the port's machine code unchanged
 EMU128_ARM64 AddingI16 the port is the NEON instruction or instructions of the operation itself (one for most, up to four for the masked and constant forms, plus a movi or mvni for a constant operand); highway's EMU128 takes the lanes apart and puts them together again (ushll, ext, zip, umov, mov, bfxil, orr, sli) around a vector or scalar operation
@@ -68852,6 +68865,16 @@ EMU128_ARM64 GatherFirstOtherwiseI32ConstantIndices the port has 13 instructions
 EMU128_ARM64 GatherFirstOtherwiseU32ConstantIndices the port has 13 instructions against highway's 24; the port has add x2, b.eq x2, ld1 x4 that highway lacks, and highway has and x2, b x2, b.ne x2, cmp, fmov x2, ldr x4, mov x2, orr x4 that the port lacks
 EMU128_ARM64 ZippingLowerF16ToF32ConstantA the port and highway have 3 instructions each; the port has movi, zip1 that highway lacks, and highway has orr, shll that the port lacks
 EMU128_ARM64 ZippingLowerF16ToF32ConstantB the port and highway have 3 instructions each; the port has movi, zip1 that highway lacks, and highway has orr, ushll that the port lacks
+EMU128_ARM64 Lookup32F32 the port has 32 instructions against highway's 31; the port has and x2, ld1, orr x2 that highway lacks, and highway has bfi x2, ldr, zip1 that the port lacks
+EMU128_ARM64 Lookup32F32ConstantIndices the port and highway have 3 instructions each; the port has dup, ldr that highway lacks, and highway has add, ld1r that the port lacks
+EMU128_ARM64 Lookup32I16 the port has 65 instructions against highway's 71; the port has and x2, ld1 x7, ldr, smov x2, umov x2 that highway lacks, and highway has bfi x2, fmov x2, ldrh x8, lsl, mov, orr x4, sxth x2 that the port lacks
+EMU128_ARM64 Lookup32I16ConstantIndices the port has 3 instructions against highway's 15; the port has add, ld1r that highway lacks, and highway has adrp x2, dup, ext, fmov, ldr x2, ldrh, orr x3, ushl x2, zip1 that the port lacks
+EMU128_ARM64 Lookup32I32 the port has 32 instructions against highway's 34; the port has and x2, ld1 x3 that highway lacks, and highway has bfi x2, fmov, ldr x3, mov that the port lacks
+EMU128_ARM64 Lookup32I32ConstantIndices the port has 3 instructions against highway's 8; the port has add, ld1r that highway lacks, and highway has and, dup, fmov x2, ldr, lsr, orr that the port lacks
+EMU128_ARM64 Lookup32U16 the port has 65 instructions against highway's 71; the port has and x2, ld1 x7, ldr, smov x2, umov x2 that highway lacks, and highway has bfi x2, fmov x2, ldrh x8, lsl, mov, orr x4, sxth x2 that the port lacks
+EMU128_ARM64 Lookup32U16ConstantIndices the port has 3 instructions against highway's 15; the port has add, ld1r that highway lacks, and highway has adrp x2, dup, ext, fmov, ldr x2, ldrh, orr x3, ushl x2, zip1 that the port lacks
+EMU128_ARM64 Lookup32U32 the port has 32 instructions against highway's 34; the port has and x2, ld1 x3 that highway lacks, and highway has bfi x2, fmov, ldr x3, mov that the port lacks
+EMU128_ARM64 Lookup32U32ConstantIndices the port has 3 instructions against highway's 8; the port has add, ld1r that highway lacks, and highway has and, dup, fmov x2, ldr, lsr, orr that the port lacks
 EMU128_X86_64 AddingI16 the port is the one SSE2 instruction of the operation (plus a movdqa or a constant operand); highway's EMU128 additionally splits, masks or merges the vector in pieces (pshufd, punpckldq, punpcklwd, punpcklqdq, pand, por or orps with constant masks, paddq, psllq, orq, movzbl, shll)
 EMU128_X86_64 AddingI16ConstantA the port is the one SSE2 instruction of the operation (plus a movdqa or a constant operand); highway's EMU128 additionally splits, masks or merges the vector in pieces (pshufd, punpckldq, punpcklwd, punpcklqdq, pand, por or orps with constant masks, paddq, psllq, orq, movzbl, shll)
 EMU128_X86_64 AddingI16ConstantB the port is the one SSE2 instruction of the operation (plus a movdqa or a constant operand); highway's EMU128 additionally splits, masks or merges the vector in pieces (pshufd, punpckldq, punpcklwd, punpcklqdq, pand, por or orps with constant masks, paddq, psllq, orq, movzbl, shll)
@@ -75740,3 +75763,12 @@ EMU128_X86_64 GatherFirstOtherwiseI32ConstantIndices the port has 23 instruction
 EMU128_X86_64 GatherFirstOtherwiseU32ConstantIndices the port has 23 instructions against highway's 31; the port has je x2, movaps, movlhps, movss x5, shufps x5 that highway lacks, and highway has andq x2, jmp x2, jne x2, movabsq, movl x4, movq x4, orq x3, pshufd, punpcklqdq, shlq x2 that the port lacks
 EMU128_X86_64 ZippingLowerF16ToF32ConstantA the port has 8 instructions against highway's 14; the port has pinsrw that highway lacks, and highway has movdqa x2, pshufd x2, pshuflw, punpcklqdq, punpcklwd that the port lacks
 EMU128_X86_64 ZippingLowerF16ToF32ConstantB the port has 7 instructions against highway's 18; the port has nothing that highway lacks, and highway has movaps, movd, movdqa x2, pshufd x3, pshufhw, pshuflw, punpcklwd, shufps that the port lacks
+EMU128_X86_64 Lookup32F32 the port and highway have 45 instructions each; the port has movaps x2 that highway lacks, and highway has movups x2 that the port lacks
+EMU128_X86_64 Lookup32I16 the port has 90 instructions against highway's 81; the port has movd x9, movq x4, pextrw, popq x2, punpckldq x2, punpcklwd x4, pushq x2 that highway lacks, and highway has movl x2, orq x6, pshufd, shll x2, shlq x4 that the port lacks
+EMU128_X86_64 Lookup32I16ConstantIndices the port has 8 instructions against highway's 20; the port has movd, pshufd, pshuflw that highway lacks, and highway has leaq, movl, movq x4, orq x5, punpcklqdq, shll, shlq x2 that the port lacks
+EMU128_X86_64 Lookup32I32 the port has 45 instructions against highway's 47; the port has movlhps, movss x4, popq, pushq, unpcklps x2 that highway lacks, and highway has movl x4, movq x2, orq x2, punpcklqdq, shlq x2 that the port lacks
+EMU128_X86_64 Lookup32I32ConstantIndices the port has 6 instructions against highway's 11; the port has movd that highway lacks, and highway has andq, movabsq, movq x2, orq, shrq that the port lacks
+EMU128_X86_64 Lookup32U16 the port has 90 instructions against highway's 81; the port has movd x9, movq x4, pextrw, popq x2, punpckldq x2, punpcklwd x4, pushq x2 that highway lacks, and highway has movl x2, orq x6, pshufd, shll x2, shlq x4 that the port lacks
+EMU128_X86_64 Lookup32U16ConstantIndices the port has 8 instructions against highway's 20; the port has movd, pshufd, pshuflw that highway lacks, and highway has leaq, movl, movq x4, orq x5, punpcklqdq, shll, shlq x2 that the port lacks
+EMU128_X86_64 Lookup32U32 the port has 45 instructions against highway's 47; the port has movlhps, movss x4, popq, pushq, unpcklps x2 that highway lacks, and highway has movl x4, movq x2, orq x2, punpcklqdq, shlq x2 that the port lacks
+EMU128_X86_64 Lookup32U32ConstantIndices the port has 6 instructions against highway's 11; the port has movd that highway lacks, and highway has andq, movabsq, movq x2, orq, shrq that the port lacks
