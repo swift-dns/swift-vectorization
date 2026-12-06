@@ -4,6 +4,39 @@ public import CVectorizationOps
 
 extension SIMD where Lane == UInt32 {
     @export(implementation) @inline(always)
+    public static func storeStreaming(_ a: SIMD, to: UnsafeMutablePointer<Lane>) {
+        unsafe cvectorization_ops_store_streaming_u32(a.raw, to)
+    }
+
+    @available(SwiftStdlib 5.1, *)
+    @export(implementation) @inline(always)
+    public static func storeStreaming(_ a: SIMD, to span: inout MutableSpan<Lane>) {
+        precondition(span.count >= laneCount, "Span has fewer elements than a vector has lanes")
+        precondition(
+            span.withUnsafeBufferPointer {
+                UInt(bitPattern: $0.baseAddress) % UInt(laneCount * MemoryLayout<Lane>.stride) == 0
+            },
+            "Span does not start at an address aligned to the vector size"
+        )
+        unsafe storeStreaming(a, toUnchecked: &span)
+    }
+
+    @available(SwiftStdlib 5.1, *)
+    @unsafe @export(implementation) @inline(always)
+    public static func storeStreaming(_ a: SIMD, toUnchecked span: inout MutableSpan<Lane>) {
+        assert(span.count >= laneCount, "Span has fewer elements than a vector has lanes")
+        assert(
+            span.withUnsafeBufferPointer {
+                UInt(bitPattern: $0.baseAddress) % UInt(laneCount * MemoryLayout<Lane>.stride) == 0
+            },
+            "Span does not start at an address aligned to the vector size"
+        )
+        span.withUnsafeMutableBufferPointer {
+            unsafe cvectorization_ops_store_streaming_u32(a.raw, $0.baseAddress.unsafelyUnwrapped)
+        }
+    }
+
+    @export(implementation) @inline(always)
     public static func compressed(_ a: SIMD, where mask: Mask) -> SIMD {
         SIMD(raw: cvectorization_ops_compressed_u32(a.raw, mask.raw))
     }

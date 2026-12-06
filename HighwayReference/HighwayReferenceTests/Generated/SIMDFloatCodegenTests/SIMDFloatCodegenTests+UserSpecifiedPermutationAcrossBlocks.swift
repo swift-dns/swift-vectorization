@@ -330,6 +330,92 @@ extension SIMDFloatCodegenTests {
         mismatches.record()
     }
 
+    @Test(.disabled(if: !H.canLookup32, "Highway's lookup needs more lanes than this target has"))
+    func lookup32() {
+        let mismatches = Mismatches("portLookup32F32")
+        let fromInputs = Inputs.buffers(Lane.self, count: 32, seed: 0x52EF_EDB7_9F0B_4C4D)
+        let indicesInputs = Inputs.tableIndices(
+            H.Indices.self,
+            count: 32,
+            seed: 0x52EF_ECB7_9F0B_4A9A,
+            inContract: true
+        )
+        for (from, indices) in everyPair(fromInputs, indicesInputs) {
+            let (portResult, referenceResult) = unsafe withAlignedLanes(from, laneCount: 32) {
+                source in
+                (
+                    unsafe portLookup32F32(at: indices, from: source),
+                    unsafe highwayLookup32F32(at: indices, from: source)
+                )
+            }.result
+            mismatches.check(
+                portResult,
+                referenceResult,
+                "from: \(describe(from)), indices: \(describe(indices))"
+            )
+        }
+        mismatches.record()
+    }
+
+    @Test(.disabled(if: !H.canLookup32, "Highway's lookup needs more lanes than this target has"))
+    func lookup32BeforeGuardPage() {
+        let mismatches = Mismatches("portLookup32F32 before a guard page")
+        let fromInputs = Inputs.buffers(Lane.self, count: 32, seed: 0x7CB6_1ECF_7E81_8E5A)
+        let indicesInputs = Inputs.tableIndices(
+            H.Indices.self,
+            count: 32,
+            seed: 0x7CB6_1FCF_7E81_900D,
+            inContract: true
+        )
+        for (from, indices) in everyPair(fromInputs, indicesInputs) {
+            let (portResult, referenceResult) = unsafe withGuardedLanes(from) { source in
+                (
+                    unsafe portLookup32F32(at: indices, from: source),
+                    unsafe highwayLookup32F32(at: indices, from: source)
+                )
+            }.result
+            mismatches.check(
+                portResult,
+                referenceResult,
+                "from: \(describe(from)), indices: \(describe(indices))"
+            )
+        }
+        mismatches.record()
+    }
+
+    @Test(.disabled(if: !H.canLookup32, "Highway's lookup needs more lanes than this target has"))
+    func lookup32ConstantIndices() {
+        let mismatches = Mismatches("portLookup32F32ConstantIndices")
+        let fromInputs = Inputs.buffers(Lane.self, count: 32, seed: 0x216A_C0BC_3DE5_5810)
+        for from in fromInputs {
+            let (portResult, referenceResult) = unsafe withAlignedLanes(from, laneCount: 32) {
+                source in
+                (
+                    unsafe portLookup32F32ConstantIndices(from: source),
+                    unsafe highwayLookup32F32ConstantIndices(from: source)
+                )
+            }.result
+            mismatches.check(portResult, referenceResult, "from: \(describe(from))")
+        }
+        mismatches.record()
+    }
+
+    @Test(.disabled(if: !H.canLookup32, "Highway's lookup needs more lanes than this target has"))
+    func lookup32ConstantIndicesBeforeGuardPage() {
+        let mismatches = Mismatches("portLookup32F32ConstantIndices before a guard page")
+        let fromInputs = Inputs.buffers(Lane.self, count: 32, seed: 0x2C09_B62F_C0A8_5B29)
+        for from in fromInputs {
+            let (portResult, referenceResult) = unsafe withGuardedLanes(from) { source in
+                (
+                    unsafe portLookup32F32ConstantIndices(from: source),
+                    unsafe highwayLookup32F32ConstantIndices(from: source)
+                )
+            }.result
+            mismatches.check(portResult, referenceResult, "from: \(describe(from))")
+        }
+        mismatches.record()
+    }
+
     @Test func shuffledPer4LanesConstantA() {
         let mismatches = Mismatches("portShuffledPer4LanesF32ConstantA")
         mismatches.check(

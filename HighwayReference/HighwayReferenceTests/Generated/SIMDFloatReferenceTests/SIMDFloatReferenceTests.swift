@@ -34,6 +34,12 @@ struct SIMDFloatReferenceTests {
         mismatches.record()
     }
 
+    @Test func canLookup32() {
+        let mismatches = Mismatches("canLookup32")
+        mismatches.check(H.canLookup32, HighwayReference.canLookup32F32(), "")
+        mismatches.record()
+    }
+
     @Test func canReverse4() {
         let mismatches = Mismatches("canReverse4")
         mismatches.check(H.canReverse4, HighwayReference.canReverse4F32(), "")

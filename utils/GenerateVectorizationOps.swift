@@ -14540,7 +14540,7 @@ let lookupSizes = [
         capabilityApplies: .allAndHalfPrecision(bits: [8, 16, 32, 64]),
         scalableBits: [16]
     ),
-    LookupSize(lanes: 32, applies: .integer(bits: [8]), scalableBits: [8]),
+    LookupSize(lanes: 32, applies: .all(bits: [8, 16, 32]), scalableBits: [8]),
     LookupSize(lanes: 64, applies: .integer(bits: [8]), scalableBits: []),
 ]
 

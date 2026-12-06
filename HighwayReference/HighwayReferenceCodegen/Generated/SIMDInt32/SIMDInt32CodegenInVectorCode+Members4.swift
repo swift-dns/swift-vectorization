@@ -5,79 +5,6 @@ import CHighwayReference
 public import Vectorization
 
 @inline(never)
-public func portTableLookupBytesI32InVectorCode(
-    _ result: UnsafeMutablePointer<SIMD<Int32>>,
-    _ a: UnsafePointer<SIMD<Int32>>,
-    atUnchecked indices: UnsafePointer<SIMD<Int32>>
-) {
-    let a = unsafe a.pointee
-    let indices = unsafe indices.pointee
-    unsafe result.pointee = SIMD<Int32>.tableLookupBytes(a, atUnchecked: indices)
-}
-
-@inline(never)
-public func highwayTableLookupBytesI32InVectorCode(
-    _ result: UnsafeMutablePointer<SIMD<Int32>>,
-    _ a: UnsafePointer<SIMD<Int32>>,
-    atUnchecked indices: UnsafePointer<SIMD<Int32>>
-) {
-    let a = unsafe a.pointee
-    let indices = unsafe indices.pointee
-    unsafe result.pointee = SIMD<Int32>(
-        raw: HighwayReference.Nothrow.tableLookupBytesI32(a.raw, indices.raw)
-    )
-}
-
-@inline(never)
-public func portTableLookupBytesI32ConstantAInVectorCode(
-    _ result: UnsafeMutablePointer<SIMD<Int32>>,
-    atUnchecked indices: UnsafePointer<SIMD<Int32>>
-) {
-    let indices = unsafe indices.pointee
-    unsafe result.pointee = SIMD<Int32>.tableLookupBytes(
-        SIMD<Int32>.repeating(26),
-        atUnchecked: indices
-    )
-}
-
-@inline(never)
-public func highwayTableLookupBytesI32ConstantAInVectorCode(
-    _ result: UnsafeMutablePointer<SIMD<Int32>>,
-    atUnchecked indices: UnsafePointer<SIMD<Int32>>
-) {
-    let indices = unsafe indices.pointee
-    unsafe result.pointee = SIMD<Int32>(
-        raw: HighwayReference.Nothrow.tableLookupBytesI32(
-            SIMD<Int32>(raw: HighwayReference.Nothrow.repeatingI32(26)).raw,
-            indices.raw
-        )
-    )
-}
-
-@inline(never)
-public func portTableLookupBytesI32ConstantIndicesInVectorCode(
-    _ result: UnsafeMutablePointer<SIMD<Int32>>,
-    _ a: UnsafePointer<SIMD<Int32>>
-) {
-    let a = unsafe a.pointee
-    unsafe result.pointee = SIMD<Int32>.tableLookupBytes(a, atUnchecked: SIMD<Int32>.repeating(3))
-}
-
-@inline(never)
-public func highwayTableLookupBytesI32ConstantIndicesInVectorCode(
-    _ result: UnsafeMutablePointer<SIMD<Int32>>,
-    _ a: UnsafePointer<SIMD<Int32>>
-) {
-    let a = unsafe a.pointee
-    unsafe result.pointee = SIMD<Int32>(
-        raw: HighwayReference.Nothrow.tableLookupBytesI32(
-            a.raw,
-            SIMD<Int32>(raw: HighwayReference.Nothrow.repeatingI32(3)).raw
-        )
-    )
-}
-
-@inline(never)
 public func portTableLookupBytesOrZeroI32InVectorCode(
     _ result: UnsafeMutablePointer<SIMD<Int32>>,
     _ a: UnsafePointer<SIMD<Int32>>,
@@ -1188,6 +1115,49 @@ public func highwayLookup16I32ConstantIndicesInVectorCode(
 ) {
     unsafe result.pointee = SIMD<Int32>(
         raw: HighwayReference.Nothrow.lookup16I32(
+            from,
+            SIMD<Int32>(raw: HighwayReference.Nothrow.repeatingI32(1)).raw
+        )
+    )
+}
+
+@inline(never)
+public func portLookup32I32InVectorCode(
+    _ result: UnsafeMutablePointer<SIMD<Int32>>,
+    at indices: UnsafePointer<SIMD<Int32>.Indices>,
+    from: UnsafePointer<Int32>
+) {
+    let indices = unsafe indices.pointee
+    unsafe result.pointee = SIMD<Int32>.lookup32(at: indices, from: from)
+}
+
+@inline(never)
+public func highwayLookup32I32InVectorCode(
+    _ result: UnsafeMutablePointer<SIMD<Int32>>,
+    at indices: UnsafePointer<SIMD<Int32>>,
+    from: UnsafePointer<Int32>
+) {
+    let indices = unsafe indices.pointee
+    unsafe result.pointee = SIMD<Int32>(
+        raw: HighwayReference.Nothrow.lookup32I32(from, indices.raw)
+    )
+}
+
+@inline(never)
+public func portLookup32I32ConstantIndicesInVectorCode(
+    _ result: UnsafeMutablePointer<SIMD<Int32>>,
+    from: UnsafePointer<Int32>
+) {
+    unsafe result.pointee = SIMD<Int32>.lookup32(at: SIMD<Int32>.repeating(1), from: from)
+}
+
+@inline(never)
+public func highwayLookup32I32ConstantIndicesInVectorCode(
+    _ result: UnsafeMutablePointer<SIMD<Int32>>,
+    from: UnsafePointer<Int32>
+) {
+    unsafe result.pointee = SIMD<Int32>(
+        raw: HighwayReference.Nothrow.lookup32I32(
             from,
             SIMD<Int32>(raw: HighwayReference.Nothrow.repeatingI32(1)).raw
         )
@@ -3455,230 +3425,6 @@ public func highwayMultiplyAddingWhereOtherwiseI32ConstantOtherwiseInVectorCode(
     let mask = unsafe mask.pointee
     unsafe result.pointee = SIMD<Int32>(
         raw: HighwayReference.Nothrow.multiplyAddingWhereOtherwiseI32(
-            SIMD<Int32>(raw: HighwayReference.Nothrow.repeatingI32(26)).raw,
-            mask.raw,
-            a.raw,
-            b.raw,
-            c.raw
-        )
-    )
-}
-
-@inline(never)
-public func portMultiplySubtractingWhereOtherwiseI32InVectorCode(
-    _ result: UnsafeMutablePointer<SIMD<Int32>>,
-    _ a: UnsafePointer<SIMD<Int32>>,
-    _ b: UnsafePointer<SIMD<Int32>>,
-    _ c: UnsafePointer<SIMD<Int32>>,
-    where mask: UnsafePointer<SIMD<Int32>.Mask>,
-    otherwise: UnsafePointer<SIMD<Int32>>
-) {
-    let a = unsafe a.pointee
-    let b = unsafe b.pointee
-    let c = unsafe c.pointee
-    let mask = unsafe mask.pointee
-    let otherwise = unsafe otherwise.pointee
-    unsafe result.pointee = SIMD<Int32>.multiplySubtracting(
-        a,
-        b,
-        c,
-        where: mask,
-        otherwise: otherwise
-    )
-}
-
-@inline(never)
-public func highwayMultiplySubtractingWhereOtherwiseI32InVectorCode(
-    _ result: UnsafeMutablePointer<SIMD<Int32>>,
-    _ a: UnsafePointer<SIMD<Int32>>,
-    _ b: UnsafePointer<SIMD<Int32>>,
-    _ c: UnsafePointer<SIMD<Int32>>,
-    where mask: UnsafePointer<SIMD<Int32>.Mask>,
-    otherwise: UnsafePointer<SIMD<Int32>>
-) {
-    let a = unsafe a.pointee
-    let b = unsafe b.pointee
-    let c = unsafe c.pointee
-    let mask = unsafe mask.pointee
-    let otherwise = unsafe otherwise.pointee
-    unsafe result.pointee = SIMD<Int32>(
-        raw: HighwayReference.Nothrow.multiplySubtractingWhereOtherwiseI32(
-            otherwise.raw,
-            mask.raw,
-            a.raw,
-            b.raw,
-            c.raw
-        )
-    )
-}
-
-@inline(never)
-public func portMultiplySubtractingWhereOtherwiseI32ConstantAInVectorCode(
-    _ result: UnsafeMutablePointer<SIMD<Int32>>,
-    _ b: UnsafePointer<SIMD<Int32>>,
-    _ c: UnsafePointer<SIMD<Int32>>,
-    where mask: UnsafePointer<SIMD<Int32>.Mask>,
-    otherwise: UnsafePointer<SIMD<Int32>>
-) {
-    let b = unsafe b.pointee
-    let c = unsafe c.pointee
-    let mask = unsafe mask.pointee
-    let otherwise = unsafe otherwise.pointee
-    unsafe result.pointee = SIMD<Int32>.multiplySubtracting(
-        SIMD<Int32>.repeating(26),
-        b,
-        c,
-        where: mask,
-        otherwise: otherwise
-    )
-}
-
-@inline(never)
-public func highwayMultiplySubtractingWhereOtherwiseI32ConstantAInVectorCode(
-    _ result: UnsafeMutablePointer<SIMD<Int32>>,
-    _ b: UnsafePointer<SIMD<Int32>>,
-    _ c: UnsafePointer<SIMD<Int32>>,
-    where mask: UnsafePointer<SIMD<Int32>.Mask>,
-    otherwise: UnsafePointer<SIMD<Int32>>
-) {
-    let b = unsafe b.pointee
-    let c = unsafe c.pointee
-    let mask = unsafe mask.pointee
-    let otherwise = unsafe otherwise.pointee
-    unsafe result.pointee = SIMD<Int32>(
-        raw: HighwayReference.Nothrow.multiplySubtractingWhereOtherwiseI32(
-            otherwise.raw,
-            mask.raw,
-            SIMD<Int32>(raw: HighwayReference.Nothrow.repeatingI32(26)).raw,
-            b.raw,
-            c.raw
-        )
-    )
-}
-
-@inline(never)
-public func portMultiplySubtractingWhereOtherwiseI32ConstantBInVectorCode(
-    _ result: UnsafeMutablePointer<SIMD<Int32>>,
-    _ a: UnsafePointer<SIMD<Int32>>,
-    _ c: UnsafePointer<SIMD<Int32>>,
-    where mask: UnsafePointer<SIMD<Int32>.Mask>,
-    otherwise: UnsafePointer<SIMD<Int32>>
-) {
-    let a = unsafe a.pointee
-    let c = unsafe c.pointee
-    let mask = unsafe mask.pointee
-    let otherwise = unsafe otherwise.pointee
-    unsafe result.pointee = SIMD<Int32>.multiplySubtracting(
-        a,
-        SIMD<Int32>.repeating(26),
-        c,
-        where: mask,
-        otherwise: otherwise
-    )
-}
-
-@inline(never)
-public func highwayMultiplySubtractingWhereOtherwiseI32ConstantBInVectorCode(
-    _ result: UnsafeMutablePointer<SIMD<Int32>>,
-    _ a: UnsafePointer<SIMD<Int32>>,
-    _ c: UnsafePointer<SIMD<Int32>>,
-    where mask: UnsafePointer<SIMD<Int32>.Mask>,
-    otherwise: UnsafePointer<SIMD<Int32>>
-) {
-    let a = unsafe a.pointee
-    let c = unsafe c.pointee
-    let mask = unsafe mask.pointee
-    let otherwise = unsafe otherwise.pointee
-    unsafe result.pointee = SIMD<Int32>(
-        raw: HighwayReference.Nothrow.multiplySubtractingWhereOtherwiseI32(
-            otherwise.raw,
-            mask.raw,
-            a.raw,
-            SIMD<Int32>(raw: HighwayReference.Nothrow.repeatingI32(26)).raw,
-            c.raw
-        )
-    )
-}
-
-@inline(never)
-public func portMultiplySubtractingWhereOtherwiseI32ConstantCInVectorCode(
-    _ result: UnsafeMutablePointer<SIMD<Int32>>,
-    _ a: UnsafePointer<SIMD<Int32>>,
-    _ b: UnsafePointer<SIMD<Int32>>,
-    where mask: UnsafePointer<SIMD<Int32>.Mask>,
-    otherwise: UnsafePointer<SIMD<Int32>>
-) {
-    let a = unsafe a.pointee
-    let b = unsafe b.pointee
-    let mask = unsafe mask.pointee
-    let otherwise = unsafe otherwise.pointee
-    unsafe result.pointee = SIMD<Int32>.multiplySubtracting(
-        a,
-        b,
-        SIMD<Int32>.repeating(26),
-        where: mask,
-        otherwise: otherwise
-    )
-}
-
-@inline(never)
-public func highwayMultiplySubtractingWhereOtherwiseI32ConstantCInVectorCode(
-    _ result: UnsafeMutablePointer<SIMD<Int32>>,
-    _ a: UnsafePointer<SIMD<Int32>>,
-    _ b: UnsafePointer<SIMD<Int32>>,
-    where mask: UnsafePointer<SIMD<Int32>.Mask>,
-    otherwise: UnsafePointer<SIMD<Int32>>
-) {
-    let a = unsafe a.pointee
-    let b = unsafe b.pointee
-    let mask = unsafe mask.pointee
-    let otherwise = unsafe otherwise.pointee
-    unsafe result.pointee = SIMD<Int32>(
-        raw: HighwayReference.Nothrow.multiplySubtractingWhereOtherwiseI32(
-            otherwise.raw,
-            mask.raw,
-            a.raw,
-            b.raw,
-            SIMD<Int32>(raw: HighwayReference.Nothrow.repeatingI32(26)).raw
-        )
-    )
-}
-
-@inline(never)
-public func portMultiplySubtractingWhereOtherwiseI32ConstantOtherwiseInVectorCode(
-    _ result: UnsafeMutablePointer<SIMD<Int32>>,
-    _ a: UnsafePointer<SIMD<Int32>>,
-    _ b: UnsafePointer<SIMD<Int32>>,
-    _ c: UnsafePointer<SIMD<Int32>>,
-    where mask: UnsafePointer<SIMD<Int32>.Mask>
-) {
-    let a = unsafe a.pointee
-    let b = unsafe b.pointee
-    let c = unsafe c.pointee
-    let mask = unsafe mask.pointee
-    unsafe result.pointee = SIMD<Int32>.multiplySubtracting(
-        a,
-        b,
-        c,
-        where: mask,
-        otherwise: SIMD<Int32>.repeating(26)
-    )
-}
-
-@inline(never)
-public func highwayMultiplySubtractingWhereOtherwiseI32ConstantOtherwiseInVectorCode(
-    _ result: UnsafeMutablePointer<SIMD<Int32>>,
-    _ a: UnsafePointer<SIMD<Int32>>,
-    _ b: UnsafePointer<SIMD<Int32>>,
-    _ c: UnsafePointer<SIMD<Int32>>,
-    where mask: UnsafePointer<SIMD<Int32>.Mask>
-) {
-    let a = unsafe a.pointee
-    let b = unsafe b.pointee
-    let c = unsafe c.pointee
-    let mask = unsafe mask.pointee
-    unsafe result.pointee = SIMD<Int32>(
-        raw: HighwayReference.Nothrow.multiplySubtractingWhereOtherwiseI32(
             SIMD<Int32>(raw: HighwayReference.Nothrow.repeatingI32(26)).raw,
             mask.raw,
             a.raw,

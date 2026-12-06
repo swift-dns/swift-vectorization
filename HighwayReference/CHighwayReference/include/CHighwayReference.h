@@ -333,6 +333,7 @@ HWY_INLINE size_t blockCountU16() { return hn::Blocks(TagU16()); }
 HWY_INLINE bool compressTailIsDeterministicU16() { return compressTailIsDeterministic<uint16_t>(); }
 HWY_INLINE bool canLookup8U16() { return hn::CanLookup8(TagU16()); }
 HWY_INLINE bool canLookup16U16() { return hn::CanLookup16(TagU16()); }
+HWY_INLINE bool canLookup32U16() { return hn::CanLookup32(TagU16()); }
 HWY_INLINE bool canReverse4U16() { return hn::Lanes(TagU16()) >= 4; }
 HWY_INLINE bool canReverse8U16() { return hn::Lanes(TagU16()) >= 8; }
 #if HWY_TARGET == HWY_SVE2_128
@@ -416,6 +417,7 @@ HWY_INLINE size_t blockCountU32() { return hn::Blocks(TagU32()); }
 HWY_INLINE bool compressTailIsDeterministicU32() { return compressTailIsDeterministic<uint32_t>(); }
 HWY_INLINE bool canLookup8U32() { return hn::CanLookup8(TagU32()); }
 HWY_INLINE bool canLookup16U32() { return hn::CanLookup16(TagU32()); }
+HWY_INLINE bool canLookup32U32() { return hn::CanLookup32(TagU32()); }
 HWY_INLINE bool canReverse4U32() { return hn::Lanes(TagU32()) >= 4; }
 HWY_INLINE bool canReverse8U32() { return hn::Lanes(TagU32()) >= 8; }
 #if HWY_TARGET == HWY_SVE2_128
@@ -645,6 +647,7 @@ HWY_INLINE size_t blockCountI16() { return hn::Blocks(TagI16()); }
 HWY_INLINE bool compressTailIsDeterministicI16() { return compressTailIsDeterministic<int16_t>(); }
 HWY_INLINE bool canLookup8I16() { return hn::CanLookup8(TagI16()); }
 HWY_INLINE bool canLookup16I16() { return hn::CanLookup16(TagI16()); }
+HWY_INLINE bool canLookup32I16() { return hn::CanLookup32(TagI16()); }
 HWY_INLINE bool canReverse4I16() { return hn::Lanes(TagI16()) >= 4; }
 HWY_INLINE bool canReverse8I16() { return hn::Lanes(TagI16()) >= 8; }
 #if HWY_TARGET == HWY_SVE2_128
@@ -728,6 +731,7 @@ HWY_INLINE size_t blockCountI32() { return hn::Blocks(TagI32()); }
 HWY_INLINE bool compressTailIsDeterministicI32() { return compressTailIsDeterministic<int32_t>(); }
 HWY_INLINE bool canLookup8I32() { return hn::CanLookup8(TagI32()); }
 HWY_INLINE bool canLookup16I32() { return hn::CanLookup16(TagI32()); }
+HWY_INLINE bool canLookup32I32() { return hn::CanLookup32(TagI32()); }
 HWY_INLINE bool canReverse4I32() { return hn::Lanes(TagI32()) >= 4; }
 HWY_INLINE bool canReverse8I32() { return hn::Lanes(TagI32()) >= 8; }
 #if HWY_TARGET == HWY_SVE2_128
@@ -850,6 +854,7 @@ HWY_INLINE size_t blockCountF32() { return hn::Blocks(TagF32()); }
 HWY_INLINE bool compressTailIsDeterministicF32() { return compressTailIsDeterministic<float>(); }
 HWY_INLINE bool canLookup8F32() { return hn::CanLookup8(TagF32()); }
 HWY_INLINE bool canLookup16F32() { return hn::CanLookup16(TagF32()); }
+HWY_INLINE bool canLookup32F32() { return hn::CanLookup32(TagF32()); }
 HWY_INLINE bool canReverse4F32() { return hn::Lanes(TagF32()) >= 4; }
 HWY_INLINE bool canReverse8F32() { return hn::Lanes(TagF32()) >= 8; }
 #if HWY_TARGET == HWY_SVE2_128
@@ -3186,6 +3191,7 @@ HWY_INLINE cvectorization_ops_raw_vector_u16 partitionedU16(cvectorization_ops_r
 HWY_INLINE cvectorization_ops_raw_vector_u16 expandedU16(cvectorization_ops_raw_vector_u16 a, cvectorization_ops_raw_mask_u16 mask) { return toPortU16(hn::Expand(fromPortU16(a), maskFromPortU16(mask))); }
 HWY_INLINE cvectorization_ops_raw_vector_u16 lookup8U16(const uint16_t* from, cvectorization_ops_raw_vector_u16 indices) { return toPortU16(hn::Lookup8(TagU16(), from, fromPortU16(indices))); }
 HWY_INLINE cvectorization_ops_raw_vector_u16 lookup16U16(const uint16_t* from, cvectorization_ops_raw_vector_u16 indices) { return toPortU16(hn::Lookup16(TagU16(), from, fromPortU16(indices))); }
+HWY_INLINE cvectorization_ops_raw_vector_u16 lookup32U16(const uint16_t* from, cvectorization_ops_raw_vector_u16 indices) { return toPortU16(hn::Lookup32(TagU16(), from, fromPortU16(indices))); }
 HWY_INLINE cvectorization_ops_raw_vector_u16 minimumWhereOtherwiseU16(cvectorization_ops_raw_vector_u16 otherwise, cvectorization_ops_raw_mask_u16 mask, cvectorization_ops_raw_vector_u16 a, cvectorization_ops_raw_vector_u16 b) { return toPortU16(hn::MaskedMinOr(fromPortU16(otherwise), maskFromPortU16(mask), fromPortU16(a), fromPortU16(b))); }
 HWY_INLINE cvectorization_ops_raw_vector_u16 maximumWhereU16(cvectorization_ops_raw_mask_u16 mask, cvectorization_ops_raw_vector_u16 a, cvectorization_ops_raw_vector_u16 b) { return toPortU16(hn::MaskedMax(maskFromPortU16(mask), fromPortU16(a), fromPortU16(b))); }
 HWY_INLINE cvectorization_ops_raw_vector_u16 maximumWhereOtherwiseU16(cvectorization_ops_raw_vector_u16 otherwise, cvectorization_ops_raw_mask_u16 mask, cvectorization_ops_raw_vector_u16 a, cvectorization_ops_raw_vector_u16 b) { return toPortU16(hn::MaskedMaxOr(fromPortU16(otherwise), maskFromPortU16(mask), fromPortU16(a), fromPortU16(b))); }
@@ -4506,6 +4512,7 @@ HWY_INLINE cvectorization_ops_raw_vector_u32 partitionedU32(cvectorization_ops_r
 HWY_INLINE cvectorization_ops_raw_vector_u32 expandedU32(cvectorization_ops_raw_vector_u32 a, cvectorization_ops_raw_mask_u32 mask) { return toPortU32(hn::Expand(fromPortU32(a), maskFromPortU32(mask))); }
 HWY_INLINE cvectorization_ops_raw_vector_u32 lookup8U32(const uint32_t* from, cvectorization_ops_raw_vector_u32 indices) { return toPortU32(hn::Lookup8(TagU32(), from, fromPortU32(indices))); }
 HWY_INLINE cvectorization_ops_raw_vector_u32 lookup16U32(const uint32_t* from, cvectorization_ops_raw_vector_u32 indices) { return toPortU32(hn::Lookup16(TagU32(), from, fromPortU32(indices))); }
+HWY_INLINE cvectorization_ops_raw_vector_u32 lookup32U32(const uint32_t* from, cvectorization_ops_raw_vector_u32 indices) { return toPortU32(hn::Lookup32(TagU32(), from, fromPortU32(indices))); }
 HWY_INLINE cvectorization_ops_raw_vector_u32 minimumWhereOtherwiseU32(cvectorization_ops_raw_vector_u32 otherwise, cvectorization_ops_raw_mask_u32 mask, cvectorization_ops_raw_vector_u32 a, cvectorization_ops_raw_vector_u32 b) { return toPortU32(hn::MaskedMinOr(fromPortU32(otherwise), maskFromPortU32(mask), fromPortU32(a), fromPortU32(b))); }
 HWY_INLINE cvectorization_ops_raw_vector_u32 maximumWhereU32(cvectorization_ops_raw_mask_u32 mask, cvectorization_ops_raw_vector_u32 a, cvectorization_ops_raw_vector_u32 b) { return toPortU32(hn::MaskedMax(maskFromPortU32(mask), fromPortU32(a), fromPortU32(b))); }
 HWY_INLINE cvectorization_ops_raw_vector_u32 maximumWhereOtherwiseU32(cvectorization_ops_raw_vector_u32 otherwise, cvectorization_ops_raw_mask_u32 mask, cvectorization_ops_raw_vector_u32 a, cvectorization_ops_raw_vector_u32 b) { return toPortU32(hn::MaskedMaxOr(fromPortU32(otherwise), maskFromPortU32(mask), fromPortU32(a), fromPortU32(b))); }
@@ -8651,6 +8658,7 @@ HWY_INLINE cvectorization_ops_raw_vector_i16 partitionedI16(cvectorization_ops_r
 HWY_INLINE cvectorization_ops_raw_vector_i16 expandedI16(cvectorization_ops_raw_vector_i16 a, cvectorization_ops_raw_mask_i16 mask) { return toPortI16(hn::Expand(fromPortI16(a), maskFromPortI16(mask))); }
 HWY_INLINE cvectorization_ops_raw_vector_i16 lookup8I16(const int16_t* from, cvectorization_ops_raw_vector_i16 indices) { return toPortI16(hn::Lookup8(TagI16(), from, fromPortI16(indices))); }
 HWY_INLINE cvectorization_ops_raw_vector_i16 lookup16I16(const int16_t* from, cvectorization_ops_raw_vector_i16 indices) { return toPortI16(hn::Lookup16(TagI16(), from, fromPortI16(indices))); }
+HWY_INLINE cvectorization_ops_raw_vector_i16 lookup32I16(const int16_t* from, cvectorization_ops_raw_vector_i16 indices) { return toPortI16(hn::Lookup32(TagI16(), from, fromPortI16(indices))); }
 HWY_INLINE cvectorization_ops_raw_vector_i16 minimumWhereOtherwiseI16(cvectorization_ops_raw_vector_i16 otherwise, cvectorization_ops_raw_mask_i16 mask, cvectorization_ops_raw_vector_i16 a, cvectorization_ops_raw_vector_i16 b) { return toPortI16(hn::MaskedMinOr(fromPortI16(otherwise), maskFromPortI16(mask), fromPortI16(a), fromPortI16(b))); }
 HWY_INLINE cvectorization_ops_raw_vector_i16 maximumWhereI16(cvectorization_ops_raw_mask_i16 mask, cvectorization_ops_raw_vector_i16 a, cvectorization_ops_raw_vector_i16 b) { return toPortI16(hn::MaskedMax(maskFromPortI16(mask), fromPortI16(a), fromPortI16(b))); }
 HWY_INLINE cvectorization_ops_raw_vector_i16 maximumWhereOtherwiseI16(cvectorization_ops_raw_vector_i16 otherwise, cvectorization_ops_raw_mask_i16 mask, cvectorization_ops_raw_vector_i16 a, cvectorization_ops_raw_vector_i16 b) { return toPortI16(hn::MaskedMaxOr(fromPortI16(otherwise), maskFromPortI16(mask), fromPortI16(a), fromPortI16(b))); }
@@ -9988,6 +9996,7 @@ HWY_INLINE cvectorization_ops_raw_vector_i32 partitionedI32(cvectorization_ops_r
 HWY_INLINE cvectorization_ops_raw_vector_i32 expandedI32(cvectorization_ops_raw_vector_i32 a, cvectorization_ops_raw_mask_i32 mask) { return toPortI32(hn::Expand(fromPortI32(a), maskFromPortI32(mask))); }
 HWY_INLINE cvectorization_ops_raw_vector_i32 lookup8I32(const int32_t* from, cvectorization_ops_raw_vector_i32 indices) { return toPortI32(hn::Lookup8(TagI32(), from, fromPortI32(indices))); }
 HWY_INLINE cvectorization_ops_raw_vector_i32 lookup16I32(const int32_t* from, cvectorization_ops_raw_vector_i32 indices) { return toPortI32(hn::Lookup16(TagI32(), from, fromPortI32(indices))); }
+HWY_INLINE cvectorization_ops_raw_vector_i32 lookup32I32(const int32_t* from, cvectorization_ops_raw_vector_i32 indices) { return toPortI32(hn::Lookup32(TagI32(), from, fromPortI32(indices))); }
 HWY_INLINE cvectorization_ops_raw_vector_i32 minimumWhereOtherwiseI32(cvectorization_ops_raw_vector_i32 otherwise, cvectorization_ops_raw_mask_i32 mask, cvectorization_ops_raw_vector_i32 a, cvectorization_ops_raw_vector_i32 b) { return toPortI32(hn::MaskedMinOr(fromPortI32(otherwise), maskFromPortI32(mask), fromPortI32(a), fromPortI32(b))); }
 HWY_INLINE cvectorization_ops_raw_vector_i32 maximumWhereI32(cvectorization_ops_raw_mask_i32 mask, cvectorization_ops_raw_vector_i32 a, cvectorization_ops_raw_vector_i32 b) { return toPortI32(hn::MaskedMax(maskFromPortI32(mask), fromPortI32(a), fromPortI32(b))); }
 HWY_INLINE cvectorization_ops_raw_vector_i32 maximumWhereOtherwiseI32(cvectorization_ops_raw_vector_i32 otherwise, cvectorization_ops_raw_mask_i32 mask, cvectorization_ops_raw_vector_i32 a, cvectorization_ops_raw_vector_i32 b) { return toPortI32(hn::MaskedMaxOr(fromPortI32(otherwise), maskFromPortI32(mask), fromPortI32(a), fromPortI32(b))); }
@@ -12667,6 +12676,7 @@ HWY_INLINE cvectorization_ops_raw_vector_f32 partitionedF32(cvectorization_ops_r
 HWY_INLINE cvectorization_ops_raw_vector_f32 expandedF32(cvectorization_ops_raw_vector_f32 a, cvectorization_ops_raw_mask_f32 mask) { return toPortF32(hn::Expand(fromPortF32(a), maskFromPortF32(mask))); }
 HWY_INLINE cvectorization_ops_raw_vector_f32 lookup8F32(const float* from, cvectorization_ops_raw_vector_i32 indices) { return toPortF32(hn::Lookup8(TagF32(), from, fromPortI32(indices))); }
 HWY_INLINE cvectorization_ops_raw_vector_f32 lookup16F32(const float* from, cvectorization_ops_raw_vector_i32 indices) { return toPortF32(hn::Lookup16(TagF32(), from, fromPortI32(indices))); }
+HWY_INLINE cvectorization_ops_raw_vector_f32 lookup32F32(const float* from, cvectorization_ops_raw_vector_i32 indices) { return toPortF32(hn::Lookup32(TagF32(), from, fromPortI32(indices))); }
 HWY_INLINE cvectorization_ops_raw_vector_f32 squareRootWhereF32(cvectorization_ops_raw_mask_f32 mask, cvectorization_ops_raw_vector_f32 a) { return toPortF32(hn::MaskedSqrt(maskFromPortF32(mask), fromPortF32(a))); }
 HWY_INLINE cvectorization_ops_raw_vector_f32 squareRootWhereOtherwiseF32(cvectorization_ops_raw_vector_f32 otherwise, cvectorization_ops_raw_mask_f32 mask, cvectorization_ops_raw_vector_f32 a) { return toPortF32(hn::MaskedSqrtOr(fromPortF32(otherwise), maskFromPortF32(mask), fromPortF32(a))); }
 SWIFT_HIGHWAY_REFERENCE_OPERAND_ORDERED cvectorization_ops_raw_vector_f32 minimumWhereOtherwiseF32(cvectorization_ops_raw_vector_f32 otherwise, cvectorization_ops_raw_mask_f32 mask, cvectorization_ops_raw_vector_f32 a, cvectorization_ops_raw_vector_f32 b) { return toPortF32(hn::MaskedMinOr(fromPortF32(otherwise), maskFromPortF32(mask), fromPortF32(a), fromPortF32(b))); }
@@ -26365,6 +26375,7 @@ HWY_INLINE cvectorization_ops_raw_vector_u16 partitionedU16(cvectorization_ops_r
 HWY_INLINE cvectorization_ops_raw_vector_u16 expandedU16(cvectorization_ops_raw_vector_u16 a, cvectorization_ops_raw_mask_u16 mask) noexcept { return ::HighwayReference::expandedU16(a, mask); }
 HWY_INLINE cvectorization_ops_raw_vector_u16 lookup8U16(const uint16_t* from, cvectorization_ops_raw_vector_u16 indices) noexcept { return ::HighwayReference::lookup8U16(from, indices); }
 HWY_INLINE cvectorization_ops_raw_vector_u16 lookup16U16(const uint16_t* from, cvectorization_ops_raw_vector_u16 indices) noexcept { return ::HighwayReference::lookup16U16(from, indices); }
+HWY_INLINE cvectorization_ops_raw_vector_u16 lookup32U16(const uint16_t* from, cvectorization_ops_raw_vector_u16 indices) noexcept { return ::HighwayReference::lookup32U16(from, indices); }
 HWY_INLINE cvectorization_ops_raw_vector_u16 minimumWhereOtherwiseU16(cvectorization_ops_raw_vector_u16 otherwise, cvectorization_ops_raw_mask_u16 mask, cvectorization_ops_raw_vector_u16 a, cvectorization_ops_raw_vector_u16 b) noexcept { return ::HighwayReference::minimumWhereOtherwiseU16(otherwise, mask, a, b); }
 HWY_INLINE cvectorization_ops_raw_vector_u16 maximumWhereU16(cvectorization_ops_raw_mask_u16 mask, cvectorization_ops_raw_vector_u16 a, cvectorization_ops_raw_vector_u16 b) noexcept { return ::HighwayReference::maximumWhereU16(mask, a, b); }
 HWY_INLINE cvectorization_ops_raw_vector_u16 maximumWhereOtherwiseU16(cvectorization_ops_raw_vector_u16 otherwise, cvectorization_ops_raw_mask_u16 mask, cvectorization_ops_raw_vector_u16 a, cvectorization_ops_raw_vector_u16 b) noexcept { return ::HighwayReference::maximumWhereOtherwiseU16(otherwise, mask, a, b); }
@@ -26670,6 +26681,7 @@ HWY_INLINE cvectorization_ops_raw_vector_u32 partitionedU32(cvectorization_ops_r
 HWY_INLINE cvectorization_ops_raw_vector_u32 expandedU32(cvectorization_ops_raw_vector_u32 a, cvectorization_ops_raw_mask_u32 mask) noexcept { return ::HighwayReference::expandedU32(a, mask); }
 HWY_INLINE cvectorization_ops_raw_vector_u32 lookup8U32(const uint32_t* from, cvectorization_ops_raw_vector_u32 indices) noexcept { return ::HighwayReference::lookup8U32(from, indices); }
 HWY_INLINE cvectorization_ops_raw_vector_u32 lookup16U32(const uint32_t* from, cvectorization_ops_raw_vector_u32 indices) noexcept { return ::HighwayReference::lookup16U32(from, indices); }
+HWY_INLINE cvectorization_ops_raw_vector_u32 lookup32U32(const uint32_t* from, cvectorization_ops_raw_vector_u32 indices) noexcept { return ::HighwayReference::lookup32U32(from, indices); }
 HWY_INLINE cvectorization_ops_raw_vector_u32 minimumWhereOtherwiseU32(cvectorization_ops_raw_vector_u32 otherwise, cvectorization_ops_raw_mask_u32 mask, cvectorization_ops_raw_vector_u32 a, cvectorization_ops_raw_vector_u32 b) noexcept { return ::HighwayReference::minimumWhereOtherwiseU32(otherwise, mask, a, b); }
 HWY_INLINE cvectorization_ops_raw_vector_u32 maximumWhereU32(cvectorization_ops_raw_mask_u32 mask, cvectorization_ops_raw_vector_u32 a, cvectorization_ops_raw_vector_u32 b) noexcept { return ::HighwayReference::maximumWhereU32(mask, a, b); }
 HWY_INLINE cvectorization_ops_raw_vector_u32 maximumWhereOtherwiseU32(cvectorization_ops_raw_vector_u32 otherwise, cvectorization_ops_raw_mask_u32 mask, cvectorization_ops_raw_vector_u32 a, cvectorization_ops_raw_vector_u32 b) noexcept { return ::HighwayReference::maximumWhereOtherwiseU32(otherwise, mask, a, b); }
@@ -27634,6 +27646,7 @@ HWY_INLINE cvectorization_ops_raw_vector_i16 partitionedI16(cvectorization_ops_r
 HWY_INLINE cvectorization_ops_raw_vector_i16 expandedI16(cvectorization_ops_raw_vector_i16 a, cvectorization_ops_raw_mask_i16 mask) noexcept { return ::HighwayReference::expandedI16(a, mask); }
 HWY_INLINE cvectorization_ops_raw_vector_i16 lookup8I16(const int16_t* from, cvectorization_ops_raw_vector_i16 indices) noexcept { return ::HighwayReference::lookup8I16(from, indices); }
 HWY_INLINE cvectorization_ops_raw_vector_i16 lookup16I16(const int16_t* from, cvectorization_ops_raw_vector_i16 indices) noexcept { return ::HighwayReference::lookup16I16(from, indices); }
+HWY_INLINE cvectorization_ops_raw_vector_i16 lookup32I16(const int16_t* from, cvectorization_ops_raw_vector_i16 indices) noexcept { return ::HighwayReference::lookup32I16(from, indices); }
 HWY_INLINE cvectorization_ops_raw_vector_i16 minimumWhereOtherwiseI16(cvectorization_ops_raw_vector_i16 otherwise, cvectorization_ops_raw_mask_i16 mask, cvectorization_ops_raw_vector_i16 a, cvectorization_ops_raw_vector_i16 b) noexcept { return ::HighwayReference::minimumWhereOtherwiseI16(otherwise, mask, a, b); }
 HWY_INLINE cvectorization_ops_raw_vector_i16 maximumWhereI16(cvectorization_ops_raw_mask_i16 mask, cvectorization_ops_raw_vector_i16 a, cvectorization_ops_raw_vector_i16 b) noexcept { return ::HighwayReference::maximumWhereI16(mask, a, b); }
 HWY_INLINE cvectorization_ops_raw_vector_i16 maximumWhereOtherwiseI16(cvectorization_ops_raw_vector_i16 otherwise, cvectorization_ops_raw_mask_i16 mask, cvectorization_ops_raw_vector_i16 a, cvectorization_ops_raw_vector_i16 b) noexcept { return ::HighwayReference::maximumWhereOtherwiseI16(otherwise, mask, a, b); }
@@ -27956,6 +27969,7 @@ HWY_INLINE cvectorization_ops_raw_vector_i32 partitionedI32(cvectorization_ops_r
 HWY_INLINE cvectorization_ops_raw_vector_i32 expandedI32(cvectorization_ops_raw_vector_i32 a, cvectorization_ops_raw_mask_i32 mask) noexcept { return ::HighwayReference::expandedI32(a, mask); }
 HWY_INLINE cvectorization_ops_raw_vector_i32 lookup8I32(const int32_t* from, cvectorization_ops_raw_vector_i32 indices) noexcept { return ::HighwayReference::lookup8I32(from, indices); }
 HWY_INLINE cvectorization_ops_raw_vector_i32 lookup16I32(const int32_t* from, cvectorization_ops_raw_vector_i32 indices) noexcept { return ::HighwayReference::lookup16I32(from, indices); }
+HWY_INLINE cvectorization_ops_raw_vector_i32 lookup32I32(const int32_t* from, cvectorization_ops_raw_vector_i32 indices) noexcept { return ::HighwayReference::lookup32I32(from, indices); }
 HWY_INLINE cvectorization_ops_raw_vector_i32 minimumWhereOtherwiseI32(cvectorization_ops_raw_vector_i32 otherwise, cvectorization_ops_raw_mask_i32 mask, cvectorization_ops_raw_vector_i32 a, cvectorization_ops_raw_vector_i32 b) noexcept { return ::HighwayReference::minimumWhereOtherwiseI32(otherwise, mask, a, b); }
 HWY_INLINE cvectorization_ops_raw_vector_i32 maximumWhereI32(cvectorization_ops_raw_mask_i32 mask, cvectorization_ops_raw_vector_i32 a, cvectorization_ops_raw_vector_i32 b) noexcept { return ::HighwayReference::maximumWhereI32(mask, a, b); }
 HWY_INLINE cvectorization_ops_raw_vector_i32 maximumWhereOtherwiseI32(cvectorization_ops_raw_vector_i32 otherwise, cvectorization_ops_raw_mask_i32 mask, cvectorization_ops_raw_vector_i32 a, cvectorization_ops_raw_vector_i32 b) noexcept { return ::HighwayReference::maximumWhereOtherwiseI32(otherwise, mask, a, b); }
@@ -28609,6 +28623,7 @@ HWY_INLINE cvectorization_ops_raw_vector_f32 partitionedF32(cvectorization_ops_r
 HWY_INLINE cvectorization_ops_raw_vector_f32 expandedF32(cvectorization_ops_raw_vector_f32 a, cvectorization_ops_raw_mask_f32 mask) noexcept { return ::HighwayReference::expandedF32(a, mask); }
 HWY_INLINE cvectorization_ops_raw_vector_f32 lookup8F32(const float* from, cvectorization_ops_raw_vector_i32 indices) noexcept { return ::HighwayReference::lookup8F32(from, indices); }
 HWY_INLINE cvectorization_ops_raw_vector_f32 lookup16F32(const float* from, cvectorization_ops_raw_vector_i32 indices) noexcept { return ::HighwayReference::lookup16F32(from, indices); }
+HWY_INLINE cvectorization_ops_raw_vector_f32 lookup32F32(const float* from, cvectorization_ops_raw_vector_i32 indices) noexcept { return ::HighwayReference::lookup32F32(from, indices); }
 HWY_INLINE cvectorization_ops_raw_vector_f32 squareRootWhereF32(cvectorization_ops_raw_mask_f32 mask, cvectorization_ops_raw_vector_f32 a) noexcept { return ::HighwayReference::squareRootWhereF32(mask, a); }
 HWY_INLINE cvectorization_ops_raw_vector_f32 squareRootWhereOtherwiseF32(cvectorization_ops_raw_vector_f32 otherwise, cvectorization_ops_raw_mask_f32 mask, cvectorization_ops_raw_vector_f32 a) noexcept { return ::HighwayReference::squareRootWhereOtherwiseF32(otherwise, mask, a); }
 HWY_INLINE cvectorization_ops_raw_vector_f32 minimumWhereOtherwiseF32(cvectorization_ops_raw_vector_f32 otherwise, cvectorization_ops_raw_mask_f32 mask, cvectorization_ops_raw_vector_f32 a, cvectorization_ops_raw_vector_f32 b) noexcept { return ::HighwayReference::minimumWhereOtherwiseF32(otherwise, mask, a, b); }

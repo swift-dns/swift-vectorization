@@ -3503,4 +3503,77 @@ public func highwayStoreInterleaved4I32ConstantDInVectorCode(
         to
     )
 }
+
+@inline(never)
+public func portTableLookupBytesI32InVectorCode(
+    _ result: UnsafeMutablePointer<SIMD<Int32>>,
+    _ a: UnsafePointer<SIMD<Int32>>,
+    atUnchecked indices: UnsafePointer<SIMD<Int32>>
+) {
+    let a = unsafe a.pointee
+    let indices = unsafe indices.pointee
+    unsafe result.pointee = SIMD<Int32>.tableLookupBytes(a, atUnchecked: indices)
+}
+
+@inline(never)
+public func highwayTableLookupBytesI32InVectorCode(
+    _ result: UnsafeMutablePointer<SIMD<Int32>>,
+    _ a: UnsafePointer<SIMD<Int32>>,
+    atUnchecked indices: UnsafePointer<SIMD<Int32>>
+) {
+    let a = unsafe a.pointee
+    let indices = unsafe indices.pointee
+    unsafe result.pointee = SIMD<Int32>(
+        raw: HighwayReference.Nothrow.tableLookupBytesI32(a.raw, indices.raw)
+    )
+}
+
+@inline(never)
+public func portTableLookupBytesI32ConstantAInVectorCode(
+    _ result: UnsafeMutablePointer<SIMD<Int32>>,
+    atUnchecked indices: UnsafePointer<SIMD<Int32>>
+) {
+    let indices = unsafe indices.pointee
+    unsafe result.pointee = SIMD<Int32>.tableLookupBytes(
+        SIMD<Int32>.repeating(26),
+        atUnchecked: indices
+    )
+}
+
+@inline(never)
+public func highwayTableLookupBytesI32ConstantAInVectorCode(
+    _ result: UnsafeMutablePointer<SIMD<Int32>>,
+    atUnchecked indices: UnsafePointer<SIMD<Int32>>
+) {
+    let indices = unsafe indices.pointee
+    unsafe result.pointee = SIMD<Int32>(
+        raw: HighwayReference.Nothrow.tableLookupBytesI32(
+            SIMD<Int32>(raw: HighwayReference.Nothrow.repeatingI32(26)).raw,
+            indices.raw
+        )
+    )
+}
+
+@inline(never)
+public func portTableLookupBytesI32ConstantIndicesInVectorCode(
+    _ result: UnsafeMutablePointer<SIMD<Int32>>,
+    _ a: UnsafePointer<SIMD<Int32>>
+) {
+    let a = unsafe a.pointee
+    unsafe result.pointee = SIMD<Int32>.tableLookupBytes(a, atUnchecked: SIMD<Int32>.repeating(3))
+}
+
+@inline(never)
+public func highwayTableLookupBytesI32ConstantIndicesInVectorCode(
+    _ result: UnsafeMutablePointer<SIMD<Int32>>,
+    _ a: UnsafePointer<SIMD<Int32>>
+) {
+    let a = unsafe a.pointee
+    unsafe result.pointee = SIMD<Int32>(
+        raw: HighwayReference.Nothrow.tableLookupBytesI32(
+            a.raw,
+            SIMD<Int32>(raw: HighwayReference.Nothrow.repeatingI32(3)).raw
+        )
+    )
+}
 #endif

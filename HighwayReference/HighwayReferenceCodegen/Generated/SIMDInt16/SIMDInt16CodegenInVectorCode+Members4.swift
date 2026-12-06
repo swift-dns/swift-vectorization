@@ -5,130 +5,6 @@ import CHighwayReference
 public import Vectorization
 
 @inline(never)
-public func portTwoTablesLookupLanesI16InVectorCode(
-    _ result: UnsafeMutablePointer<SIMD<Int16>>,
-    _ a: UnsafePointer<SIMD<Int16>>,
-    _ b: UnsafePointer<SIMD<Int16>>,
-    atUnchecked indices: UnsafePointer<SIMD<Int16>.Indices>
-) {
-    let a = unsafe a.pointee
-    let b = unsafe b.pointee
-    let indices = unsafe indices.pointee
-    unsafe result.pointee = SIMD<Int16>.twoTablesLookupLanes(a, b, atUnchecked: indices)
-}
-
-@inline(never)
-public func highwayTwoTablesLookupLanesI16InVectorCode(
-    _ result: UnsafeMutablePointer<SIMD<Int16>>,
-    _ a: UnsafePointer<SIMD<Int16>>,
-    _ b: UnsafePointer<SIMD<Int16>>,
-    atUnchecked indices: UnsafePointer<SIMD<Int16>>
-) {
-    let a = unsafe a.pointee
-    let b = unsafe b.pointee
-    let indices = unsafe indices.pointee
-    unsafe result.pointee = SIMD<Int16>(
-        raw: HighwayReference.Nothrow.twoTablesLookupLanesI16(a.raw, b.raw, indices.raw)
-    )
-}
-
-@inline(never)
-public func portTwoTablesLookupLanesI16ConstantAInVectorCode(
-    _ result: UnsafeMutablePointer<SIMD<Int16>>,
-    _ b: UnsafePointer<SIMD<Int16>>,
-    atUnchecked indices: UnsafePointer<SIMD<Int16>.Indices>
-) {
-    let b = unsafe b.pointee
-    let indices = unsafe indices.pointee
-    unsafe result.pointee = SIMD<Int16>.twoTablesLookupLanes(
-        SIMD<Int16>.repeating(26),
-        b,
-        atUnchecked: indices
-    )
-}
-
-@inline(never)
-public func highwayTwoTablesLookupLanesI16ConstantAInVectorCode(
-    _ result: UnsafeMutablePointer<SIMD<Int16>>,
-    _ b: UnsafePointer<SIMD<Int16>>,
-    atUnchecked indices: UnsafePointer<SIMD<Int16>>
-) {
-    let b = unsafe b.pointee
-    let indices = unsafe indices.pointee
-    unsafe result.pointee = SIMD<Int16>(
-        raw: HighwayReference.Nothrow.twoTablesLookupLanesI16(
-            SIMD<Int16>(raw: HighwayReference.Nothrow.repeatingI16(26)).raw,
-            b.raw,
-            indices.raw
-        )
-    )
-}
-
-@inline(never)
-public func portTwoTablesLookupLanesI16ConstantBInVectorCode(
-    _ result: UnsafeMutablePointer<SIMD<Int16>>,
-    _ a: UnsafePointer<SIMD<Int16>>,
-    atUnchecked indices: UnsafePointer<SIMD<Int16>.Indices>
-) {
-    let a = unsafe a.pointee
-    let indices = unsafe indices.pointee
-    unsafe result.pointee = SIMD<Int16>.twoTablesLookupLanes(
-        a,
-        SIMD<Int16>.repeating(26),
-        atUnchecked: indices
-    )
-}
-
-@inline(never)
-public func highwayTwoTablesLookupLanesI16ConstantBInVectorCode(
-    _ result: UnsafeMutablePointer<SIMD<Int16>>,
-    _ a: UnsafePointer<SIMD<Int16>>,
-    atUnchecked indices: UnsafePointer<SIMD<Int16>>
-) {
-    let a = unsafe a.pointee
-    let indices = unsafe indices.pointee
-    unsafe result.pointee = SIMD<Int16>(
-        raw: HighwayReference.Nothrow.twoTablesLookupLanesI16(
-            a.raw,
-            SIMD<Int16>(raw: HighwayReference.Nothrow.repeatingI16(26)).raw,
-            indices.raw
-        )
-    )
-}
-
-@inline(never)
-public func portTwoTablesLookupLanesI16ConstantIndicesInVectorCode(
-    _ result: UnsafeMutablePointer<SIMD<Int16>>,
-    _ a: UnsafePointer<SIMD<Int16>>,
-    _ b: UnsafePointer<SIMD<Int16>>
-) {
-    let a = unsafe a.pointee
-    let b = unsafe b.pointee
-    unsafe result.pointee = SIMD<Int16>.twoTablesLookupLanes(
-        a,
-        b,
-        atUnchecked: SIMD<Int16>.repeating(1)
-    )
-}
-
-@inline(never)
-public func highwayTwoTablesLookupLanesI16ConstantIndicesInVectorCode(
-    _ result: UnsafeMutablePointer<SIMD<Int16>>,
-    _ a: UnsafePointer<SIMD<Int16>>,
-    _ b: UnsafePointer<SIMD<Int16>>
-) {
-    let a = unsafe a.pointee
-    let b = unsafe b.pointee
-    unsafe result.pointee = SIMD<Int16>(
-        raw: HighwayReference.Nothrow.twoTablesLookupLanesI16(
-            a.raw,
-            b.raw,
-            SIMD<Int16>(raw: HighwayReference.Nothrow.repeatingI16(1)).raw
-        )
-    )
-}
-
-@inline(never)
 public func portIndicesI16InVectorCode(
     _ result: UnsafeMutablePointer<SIMD<Int16>.Indices>,
     fromUnchecked vector: UnsafePointer<SIMD<Int16>.Indices>
@@ -243,6 +119,49 @@ public func highwayLookup16I16ConstantIndicesInVectorCode(
 ) {
     unsafe result.pointee = SIMD<Int16>(
         raw: HighwayReference.Nothrow.lookup16I16(
+            from,
+            SIMD<Int16>(raw: HighwayReference.Nothrow.repeatingI16(1)).raw
+        )
+    )
+}
+
+@inline(never)
+public func portLookup32I16InVectorCode(
+    _ result: UnsafeMutablePointer<SIMD<Int16>>,
+    at indices: UnsafePointer<SIMD<Int16>.Indices>,
+    from: UnsafePointer<Int16>
+) {
+    let indices = unsafe indices.pointee
+    unsafe result.pointee = SIMD<Int16>.lookup32(at: indices, from: from)
+}
+
+@inline(never)
+public func highwayLookup32I16InVectorCode(
+    _ result: UnsafeMutablePointer<SIMD<Int16>>,
+    at indices: UnsafePointer<SIMD<Int16>>,
+    from: UnsafePointer<Int16>
+) {
+    let indices = unsafe indices.pointee
+    unsafe result.pointee = SIMD<Int16>(
+        raw: HighwayReference.Nothrow.lookup32I16(from, indices.raw)
+    )
+}
+
+@inline(never)
+public func portLookup32I16ConstantIndicesInVectorCode(
+    _ result: UnsafeMutablePointer<SIMD<Int16>>,
+    from: UnsafePointer<Int16>
+) {
+    unsafe result.pointee = SIMD<Int16>.lookup32(at: SIMD<Int16>.repeating(1), from: from)
+}
+
+@inline(never)
+public func highwayLookup32I16ConstantIndicesInVectorCode(
+    _ result: UnsafeMutablePointer<SIMD<Int16>>,
+    from: UnsafePointer<Int16>
+) {
+    unsafe result.pointee = SIMD<Int16>(
+        raw: HighwayReference.Nothrow.lookup32I16(
             from,
             SIMD<Int16>(raw: HighwayReference.Nothrow.repeatingI16(1)).raw
         )

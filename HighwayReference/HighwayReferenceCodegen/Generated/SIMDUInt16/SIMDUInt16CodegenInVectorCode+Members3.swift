@@ -5,18 +5,6 @@ import CHighwayReference
 public import Vectorization
 
 @inline(never)
-public func portTrueCountU16InVectorCode(_ mask: UnsafePointer<SIMD<UInt16>.Mask>) -> Int {
-    let mask = unsafe mask.pointee
-    return SIMD<UInt16>.trueCount(mask)
-}
-
-@inline(never)
-public func highwayTrueCountU16InVectorCode(_ mask: UnsafePointer<SIMD<UInt16>.Mask>) -> Int {
-    let mask = unsafe mask.pointee
-    return HighwayReference.Nothrow.trueCountU16(mask.raw)
-}
-
-@inline(never)
 public func portFirstTrueIndexU16InVectorCode(_ mask: UnsafePointer<SIMD<UInt16>.Mask>) -> Int {
     let mask = unsafe mask.pointee
     return SIMD<UInt16>.firstTrueIndex(mask)
@@ -3439,6 +3427,49 @@ public func highwayLookup16U16ConstantIndicesInVectorCode(
 ) {
     unsafe result.pointee = SIMD<UInt16>(
         raw: HighwayReference.Nothrow.lookup16U16(
+            from,
+            SIMD<UInt16>(raw: HighwayReference.Nothrow.repeatingU16(1)).raw
+        )
+    )
+}
+
+@inline(never)
+public func portLookup32U16InVectorCode(
+    _ result: UnsafeMutablePointer<SIMD<UInt16>>,
+    at indices: UnsafePointer<SIMD<UInt16>.Indices>,
+    from: UnsafePointer<UInt16>
+) {
+    let indices = unsafe indices.pointee
+    unsafe result.pointee = SIMD<UInt16>.lookup32(at: indices, from: from)
+}
+
+@inline(never)
+public func highwayLookup32U16InVectorCode(
+    _ result: UnsafeMutablePointer<SIMD<UInt16>>,
+    at indices: UnsafePointer<SIMD<UInt16>>,
+    from: UnsafePointer<UInt16>
+) {
+    let indices = unsafe indices.pointee
+    unsafe result.pointee = SIMD<UInt16>(
+        raw: HighwayReference.Nothrow.lookup32U16(from, indices.raw)
+    )
+}
+
+@inline(never)
+public func portLookup32U16ConstantIndicesInVectorCode(
+    _ result: UnsafeMutablePointer<SIMD<UInt16>>,
+    from: UnsafePointer<UInt16>
+) {
+    unsafe result.pointee = SIMD<UInt16>.lookup32(at: SIMD<UInt16>.repeating(1), from: from)
+}
+
+@inline(never)
+public func highwayLookup32U16ConstantIndicesInVectorCode(
+    _ result: UnsafeMutablePointer<SIMD<UInt16>>,
+    from: UnsafePointer<UInt16>
+) {
+    unsafe result.pointee = SIMD<UInt16>(
+        raw: HighwayReference.Nothrow.lookup32U16(
             from,
             SIMD<UInt16>(raw: HighwayReference.Nothrow.repeatingU16(1)).raw
         )

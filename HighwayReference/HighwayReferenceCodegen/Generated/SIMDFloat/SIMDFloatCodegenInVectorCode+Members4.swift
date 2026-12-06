@@ -5,6 +5,49 @@ import CHighwayReference
 public import Vectorization
 
 @inline(never)
+public func portLookup32F32InVectorCode(
+    _ result: UnsafeMutablePointer<SIMD<Float>>,
+    at indices: UnsafePointer<SIMD<Float>.Indices>,
+    from: UnsafePointer<Float>
+) {
+    let indices = unsafe indices.pointee
+    unsafe result.pointee = SIMD<Float>.lookup32(at: indices, from: from)
+}
+
+@inline(never)
+public func highwayLookup32F32InVectorCode(
+    _ result: UnsafeMutablePointer<SIMD<Float>>,
+    at indices: UnsafePointer<SIMD<Int32>>,
+    from: UnsafePointer<Float>
+) {
+    let indices = unsafe indices.pointee
+    unsafe result.pointee = SIMD<Float>(
+        raw: HighwayReference.Nothrow.lookup32F32(from, indices.raw)
+    )
+}
+
+@inline(never)
+public func portLookup32F32ConstantIndicesInVectorCode(
+    _ result: UnsafeMutablePointer<SIMD<Float>>,
+    from: UnsafePointer<Float>
+) {
+    unsafe result.pointee = SIMD<Float>.lookup32(at: SIMD<Int32>.repeating(1), from: from)
+}
+
+@inline(never)
+public func highwayLookup32F32ConstantIndicesInVectorCode(
+    _ result: UnsafeMutablePointer<SIMD<Float>>,
+    from: UnsafePointer<Float>
+) {
+    unsafe result.pointee = SIMD<Float>(
+        raw: HighwayReference.Nothrow.lookup32F32(
+            from,
+            SIMD<Int32>(raw: HighwayReference.Nothrow.repeatingI32(1)).raw
+        )
+    )
+}
+
+@inline(never)
 public func portShuffledPer4LanesF32ConstantAInVectorCode(
     _ result: UnsafeMutablePointer<SIMD<Float>>
 ) {
