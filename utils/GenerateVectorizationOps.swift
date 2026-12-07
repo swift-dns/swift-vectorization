@@ -720,13 +720,19 @@ enum Section: String, CaseIterable {
     case zip = "Zip"
 }
 
-// How far an immediate reaches, in terms of the lanes a block and a vector have. A vector has more
-// lanes on a wider target, so a bound that follows the vector grows with it.
+// How far an immediate reaches, in terms of the lanes a block and a vector have, or of the bits of a
+// lane type. A vector has more lanes on a wider target, so a bound that follows the vector grows
+// with it.
 enum ImmediateBound {
     case fixed(Int)
     case lanes(offset: Int)
     case blockLanes(offset: Int)
     case blocks(offset: Int)
+    case laneBits(Element, offset: Int)
+
+    static func offsetting(_ expression: String, by offset: Int) -> String {
+        offset == 0 ? expression : "\(expression) \(offset < 0 ? "-" : "+") \(abs(offset))"
+    }
 
     func value(for element: Element) -> Int {
         switch self {
@@ -734,26 +740,36 @@ enum ImmediateBound {
         case .lanes(let offset): return element.laneCount + offset
         case .blockLanes(let offset): return element.blockLaneCount + offset
         case .blocks(let offset): return element.laneCount / element.blockLaneCount + offset
+        case .laneBits(let lane, let offset): return lane.bits + offset
         }
     }
 
     func expression(for element: Element, laneCount: String) -> String {
-        func offset(_ expression: String, _ offset: Int) -> String {
-            offset == 0 ? expression : "\(expression) \(offset < 0 ? "-" : "+") \(abs(offset))"
-        }
         switch self {
         case .fixed(let value): return String(value)
-        case .lanes(let amount): return offset(laneCount, amount)
+        case .lanes(let amount): return Self.offsetting(laneCount, by: amount)
         case .blockLanes(let amount): return String(element.blockLaneCount + amount)
         case .blocks(let amount):
-            return offset("\(laneCount) / \(element.blockLaneCount)", amount)
+            return Self.offsetting("\(laneCount) / \(element.blockLaneCount)", by: amount)
+        case .laneBits(let lane, let amount): return String(lane.bits + amount)
+        }
+    }
+
+    var genericLimit: (expression: String, offset: Int) {
+        switch self {
+        case .fixed(let value): return (String(value), 0)
+        case .lanes(let offset): return ("laneCount", offset)
+        case .blockLanes(let offset): return ("16 / MemoryLayout<Lane>.stride", offset)
+        case .blocks(let offset): return ("blockCount", offset)
+        case .laneBits(let lane, let offset):
+            return ("8 * MemoryLayout<\(lane.swiftType)>.stride", offset)
         }
     }
 
     func width(reaching immediate: Int, for element: Element) -> Int {
         let bytes: Int
         switch self {
-        case .fixed, .blockLanes: bytes = 16
+        case .fixed, .blockLanes, .laneBits: bytes = 16
         case .lanes(let offset): bytes = (immediate - offset) * element.bits / 8
         case .blocks(let offset): bytes = (immediate - offset) * 16
         }
@@ -822,6 +838,13 @@ struct ImmediateArgument {
             let upper = upperBound.expression(for: element, laneCount: "laneCount")
             return ("\(lower) && \(name) <= \(upper)", message)
         }
+    }
+
+    func genericCheck() -> Check {
+        let lower = "\(name) >= \(lowerBound)"
+        let (limit, offset) = upperBound.genericLimit
+        guard offset != -1 else { return ("\(lower) && \(name) < \(limit)", message) }
+        return ("\(lower) && \(name) <= \(ImmediateBound.offsetting(limit, by: offset))", message)
     }
 }
 
@@ -14804,6 +14827,13 @@ func indexLimitMembers(for element: Element) -> String {
 func spanOpChecks(of op: Op, for element: Element) -> [Check] {
     laneCapabilityChecks(of: op, for: element) + gatherChecks(of: op, for: element)
         + loadedIndexChecks(of: op, for: element)
+}
+
+/// Whether a check of `op` calls a function of the C module that is specific to a lane type, as the
+/// checks of indices do, or otherwise depends on the lane type, so that generic code cannot make it.
+func hasLaneSpecificChecks(of op: Op) -> Bool {
+    op.indexContract != nil || op.laneCapability != nil || takesPointerIndices(op)
+        || op.parameters.contains(.constIndexPointer)
 }
 
 func laneCapabilityStatements(of op: Op, for element: Element) -> String {
@@ -32276,7 +32306,7 @@ func demoteShiftAmount(of source: Element, _ shift: DemoteShift) -> ImmediateArg
     ImmediateArgument(
         name: "bits",
         label: shift.label,
-        upperBound: .fixed(source.bits - 1),
+        upperBound: .laneBits(source, offset: -1),
         codegenAlternatives: [
             CodegenAlternative(name: "widthDifference", value: { String(source.bits - $0.bits) })
         ],
@@ -47619,6 +47649,7 @@ struct SpanForms {
     let returns: ReturnType
     var count: (_ buffers: [String]) -> String = { "\($0[0]).count" }
     var checks: [Check] = []
+    var hasLaneSpecificChecks = false
     var appendsToOutput = true
     var nonNullBridgeCall: ((_ pointers: [String], _ count: String) -> String)?
     var bridgeCall: (_ pointers: [String], _ count: String) -> String
@@ -47725,6 +47756,7 @@ func spanForms(of op: Op, for element: Element, scope: String? = nil) -> SpanFor
         parameters: op.swiftOrdered(parameters).compactMap { $0 },
         returns: op.returns,
         checks: spanOpChecks(of: op, for: element),
+        hasLaneSpecificChecks: hasLaneSpecificChecks(of: op),
         appendsToOutput: op.appendsToOutputSpan,
         nonNullBridgeCall: op.storesThroughSpanElementAddress
             ? { pointers, count in bridge(pointers, count, nonNull: true) } : nil,
@@ -48079,6 +48111,14 @@ func uncheckedFormChecks(of op: Op, for element: Element) -> [Check] {
         return op.immediates.map { $0.check(for: element) }
     }
     if takesIndices(op) { return indexChecks(of: op, for: element) }
+    if op.parameters.contains(.laneIndex) { return laneIndexChecks() }
+    if op.parameters.contains(.tupleIndex) { return tupleIndexChecks(count: tupleCount(of: op)) }
+    return laneAmountChecks()
+}
+
+func genericFormChecks(of op: Op) -> [Check]? {
+    if hasLaneSpecificChecks(of: op) { return nil }
+    if !op.immediates.isEmpty { return op.immediates.map { $0.genericCheck() } }
     if op.parameters.contains(.laneIndex) { return laneIndexChecks() }
     if op.parameters.contains(.tupleIndex) { return tupleIndexChecks(count: tupleCount(of: op)) }
     return laneAmountChecks()
@@ -48737,10 +48777,33 @@ struct RequirementForm {
     var hasSpanAvailability = false
     var isUnchecked = false
     var takesPointers = false
+    var genericChecking: GenericChecking?
 
     var unsafeAttribute: String { isUnchecked ? "@unsafe " : "" }
     var callKeyword: String { isUnchecked || takesPointers ? "unsafe " : "" }
     var availability: String { hasSpanAvailability ? "\(spanAvailability)\n" : "" }
+    var isRequirement: Bool { genericChecking == nil }
+
+    func forwarding(
+        to callee: String,
+        mappingArguments transform: (String) -> String = { $0 }
+    ) -> String {
+        guard let genericChecking else { return "\(callKeyword)\(callee)(\(transform(arguments)))" }
+        let preconditions = genericChecking.checks.map {
+            "precondition(\($0.condition), \"\($0.message)\")"
+        }
+        let returnKeyword = returnClause.isEmpty ? "" : "return "
+        let call =
+            "\(returnKeyword)unsafe \(callee)(\(transform(genericChecking.uncheckedArguments)))"
+        return (preconditions + [call]).joined(separator: "\n")
+    }
+}
+
+/// What the generic function of a checked form does in place of a requirement: it checks as the
+/// per-lane functions do, then calls the unchecked requirement with `uncheckedArguments`.
+struct GenericChecking {
+    var checks: [Check]
+    var uncheckedArguments: String
 }
 
 func spanRequirementForms(_ forms: SpanForms, scope: String?) -> [RequirementForm] {
@@ -48758,6 +48821,12 @@ func spanRequirementForms(_ forms: SpanForms, scope: String?) -> [RequirementFor
     ]
     if forms.takesCountFromSpans { return requirementForms }
     let unchecked = spanSignature(forms, checked: false)
+    if !forms.hasLaneSpecificChecks {
+        requirementForms[0].genericChecking = GenericChecking(
+            checks: forms.spans.flatMap(spanChecks(of:)),
+            uncheckedArguments: unchecked.arguments
+        )
+    }
     requirementForms.append(
         RequirementForm(
             name: forms.name,
@@ -48781,7 +48850,11 @@ func outputSpanRequirementForms(_ forms: SpanForms) -> [RequirementForm] {
             parameters: checked.parameters,
             returnClause: "",
             arguments: checked.arguments,
-            hasSpanAvailability: true
+            hasSpanAvailability: true,
+            genericChecking: GenericChecking(
+                checks: outputSpanChecks(forms.extent),
+                uncheckedArguments: unchecked.arguments
+            )
         ),
         RequirementForm(
             name: name,
@@ -48810,16 +48883,18 @@ func requirementForms(
         )
     ]
     if hasCheckedForms(op) {
-        forms.append(
-            RequirementForm(
-                name: op.swiftName,
-                parameters: swiftSignature(of: op, for: element, scope: scope, checked: false)
-                    .parameters,
-                returnClause: returnClause,
-                arguments: swiftCallArguments(of: op, for: element, checked: false),
-                isUnchecked: true
-            )
+        let unchecked = RequirementForm(
+            name: op.swiftName,
+            parameters: swiftSignature(of: op, for: element, scope: scope, checked: false)
+                .parameters,
+            returnClause: returnClause,
+            arguments: swiftCallArguments(of: op, for: element, checked: false),
+            isUnchecked: true
         )
+        forms[0].genericChecking = genericFormChecks(of: op).map {
+            GenericChecking(checks: $0, uncheckedArguments: unchecked.arguments)
+        }
+        forms.append(unchecked)
     }
     if let spans = spanForms(of: op, for: element, scope: scope) {
         forms += spanRequirementForms(spans, scope: scope)
@@ -48864,7 +48939,7 @@ func protocolDeclaration(_ elementProtocol: ElementProtocol) -> String {
         isAlignedForms(of: elementProtocol, scope: "Self").map(\.form)
         + descriptionForms(of: elementProtocol, scope: "Self").map(\.form)
         + (protocolRequirementOps[elementProtocol.name] ?? []).flatMap {
-            requirementForms(of: $0, scope: "Self")
+            requirementForms(of: $0, scope: "Self").filter(\.isRequirement)
         }
     if !forms.isEmpty {
         members += members.isEmpty ? "" : "\n"
@@ -48991,7 +49066,7 @@ func forwardingMember(
     return """
             \(form.availability)\(form.unsafeAttribute)\(disfavoredAttribute)@export(implementation) @inline(always)
             public static func \(name)\(generics)(\(form.parameters))\(form.returnClause)\(whereClause) {
-                \(body ?? "\(form.callKeyword)\(callee)(\(form.arguments))")
+                \(body ?? form.forwarding(to: callee))
             }
         """
 }
@@ -49432,11 +49507,16 @@ func suffixingLabel(_ text: String, with suffix: String) -> String {
 
 extension RequirementForm {
     func respelled(source: Element, as spelling: String) -> RequirementForm {
+        func respell(_ text: String) -> String {
+            text.replacingOccurrences(of: "<\(source.swiftType)>", with: "<\(spelling)>")
+        }
         var form = self
-        form.parameters = parameters.replacingOccurrences(
-            of: "<\(source.swiftType)>",
-            with: "<\(spelling)>"
-        )
+        form.parameters = respell(parameters)
+        if let genericChecking {
+            form.genericChecking?.checks = genericChecking.checks.map {
+                (respell($0.condition), $0.message)
+            }
+        }
         return form
     }
 
@@ -49449,6 +49529,12 @@ extension RequirementForm {
     func relabeledArguments(with suffix: String) -> RequirementForm {
         var form = self
         form.arguments = suffixingLabel(arguments, with: suffix)
+        if let genericChecking {
+            form.genericChecking?.uncheckedArguments = suffixingLabel(
+                genericChecking.uncheckedArguments,
+                with: suffix
+            )
+        }
         return form
     }
 }
@@ -49487,7 +49573,7 @@ func linkRequirementDeclarations(of linkForm: LinkForm) -> [String] {
                 )
             }
         }
-        return expected.map { requirementDeclaration($0) }
+        return expected.filter(\.isRequirement).map { requirementDeclaration($0) }
     }
 }
 
@@ -49504,7 +49590,7 @@ func linkWitnessMembers(of linkForm: LinkForm, for element: Element) -> [Section
         )
         return SectionMember(
             section: instance.op.section,
-            inside: forms.map {
+            inside: forms.filter(\.isRequirement).map {
                 guarded(
                     forwardingMember(
                         $0.relabeledParameters(with: linkForm.labelSuffix),
@@ -49540,11 +49626,10 @@ func linkPublicMembers(of linkForm: LinkForm) -> [SectionMember] {
                 )
                 .relabeledArguments(with: linkForm.labelSuffix)
                 let callee = "\(linkForm.anchorSpelling)._\(form.name)"
-                let arguments =
+                let call = spelled.forwarding(to: callee) {
                     linkForm.convertsSourceMasks
-                    ? wrappedArguments(spelled.arguments, in: "Source._maskToUnsigned")
-                    : spelled.arguments
-                let call = "\(spelled.callKeyword)\(callee)(\(arguments))"
+                        ? wrappedArguments($0, in: "Source._maskToUnsigned") : $0
+                }
                 return forwardingMember(
                     spelled,
                     named: form.name,
@@ -50318,14 +50403,15 @@ func generateElementWitnesses(_ element: Element) -> [SectionMember] {
         members += (protocolRequirementOps[elementProtocol.name] ?? []).map { op in
             SectionMember(
                 section: op.section,
-                inside: requirementForms(of: op, scope: element.swiftType).map {
-                    forwardingMember(
-                        $0,
-                        named: "_\($0.name)",
-                        calling: "\(element.vectorType).\($0.name)",
-                        disfavored: false
-                    )
-                }
+                inside: requirementForms(of: op, scope: element.swiftType).filter(\.isRequirement)
+                    .map {
+                        forwardingMember(
+                            $0,
+                            named: "_\($0.name)",
+                            calling: "\(element.vectorType).\($0.name)",
+                            disfavored: false
+                        )
+                    }
             )
         }
     }
@@ -55886,7 +55972,10 @@ func immediateCondition(
     value: String,
     for element: Element
 ) -> String? {
-    if case .fixed = immediate.upperBound { return nil }
+    switch immediate.upperBound {
+    case .fixed, .laneBits: return nil
+    default: break
+    }
     let upper = immediate.upperBound.expression(for: element, laneCount: "H.laneCount")
     return "\(value) <= \(upper)"
 }

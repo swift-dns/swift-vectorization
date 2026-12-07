@@ -9,7 +9,11 @@ extension SIMD where Lane: SIMDEighthVectorElement {
     @available(SwiftStdlib 5.1, *)
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func loadEighth(from span: Span<Lane>) -> EighthVector {
-        Lane._loadEighth(from: span)
+        precondition(
+            span.count >= laneCount / 8,
+            "Span has fewer elements than an eighth of a vector has lanes"
+        )
+        return unsafe Lane._loadEighth(fromUnchecked: span)
     }
 
     @available(SwiftStdlib 5.1, *)
@@ -26,7 +30,11 @@ extension SIMD where Lane: SIMDEighthVectorElement {
     @available(SwiftStdlib 5.1, *)
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func store(_ a: EighthVector, to span: inout MutableSpan<Lane>) {
-        Lane._store(a, to: &span)
+        precondition(
+            span.count >= laneCount / 8,
+            "Span has fewer elements than an eighth of a vector has lanes"
+        )
+        unsafe Lane._store(a, toUnchecked: &span)
     }
 
     @available(SwiftStdlib 5.1, *)
@@ -38,7 +46,11 @@ extension SIMD where Lane: SIMDEighthVectorElement {
     @available(SwiftStdlib 5.1, *)
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func append(_ a: EighthVector, to output: inout OutputSpan<Lane>) {
-        Lane._append(a, to: &output)
+        precondition(
+            output.freeCapacity >= laneCount / 8,
+            "OutputSpan has less free capacity than an eighth of a vector has lanes"
+        )
+        unsafe Lane._append(a, toUnchecked: &output)
     }
 
     @available(SwiftStdlib 5.1, *)

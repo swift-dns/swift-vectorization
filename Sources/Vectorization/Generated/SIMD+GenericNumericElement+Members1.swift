@@ -13,7 +13,11 @@ extension SIMD where Lane: SIMDNumericElement {
 
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func lane(_ a: SIMD, at index: Int) -> Lane {
-        Lane._lane(a, at: index)
+        precondition(
+            index >= 0 && index < laneCount,
+            "Lane index is negative or at least as many as a vector has lanes"
+        )
+        return unsafe Lane._lane(a, atUnchecked: index)
     }
 
     @unsafe @_disfavoredOverload @export(implementation) @inline(always)
@@ -273,7 +277,11 @@ extension SIMD where Lane: SIMDNumericElement {
 
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func slideUpLanes(_ mask: Mask, by lanes: Int) -> Mask {
-        Lane._slideUpLanes(mask, by: lanes)
+        precondition(
+            lanes >= 0 && lanes <= laneCount,
+            "Lane amount is negative or more than a vector has lanes"
+        )
+        return unsafe Lane._slideUpLanes(mask, byUnchecked: lanes)
     }
 
     @unsafe @_disfavoredOverload @export(implementation) @inline(always)
@@ -283,7 +291,11 @@ extension SIMD where Lane: SIMDNumericElement {
 
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func slideDownLanes(_ mask: Mask, by lanes: Int) -> Mask {
-        Lane._slideDownLanes(mask, by: lanes)
+        precondition(
+            lanes >= 0 && lanes <= laneCount,
+            "Lane amount is negative or more than a vector has lanes"
+        )
+        return unsafe Lane._slideDownLanes(mask, byUnchecked: lanes)
     }
 
     @unsafe @_disfavoredOverload @export(implementation) @inline(always)
@@ -393,7 +405,11 @@ extension SIMD where Lane: SIMDNumericElement {
 
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func broadcastingInBlocks(_ a: SIMD, lane: Int) -> SIMD {
-        Lane._broadcastingInBlocks(a, lane: lane)
+        precondition(
+            lane >= 0 && lane < 16 / MemoryLayout<Lane>.stride,
+            "Lane is negative or not in a block"
+        )
+        return unsafe Lane._broadcastingInBlocks(a, laneUnchecked: lane)
     }
 
     @unsafe @_disfavoredOverload @export(implementation) @inline(always)
@@ -403,7 +419,11 @@ extension SIMD where Lane: SIMDNumericElement {
 
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func shiftedLeftBytes(_ a: SIMD, by bytes: Int) -> SIMD {
-        Lane._shiftedLeftBytes(a, by: bytes)
+        precondition(
+            bytes >= 0 && bytes <= 16,
+            "Byte count is negative or more than a block has bytes"
+        )
+        return unsafe Lane._shiftedLeftBytes(a, byUnchecked: bytes)
     }
 
     @unsafe @_disfavoredOverload @export(implementation) @inline(always)
@@ -413,7 +433,11 @@ extension SIMD where Lane: SIMDNumericElement {
 
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func shiftedRightBytes(_ a: SIMD, by bytes: Int) -> SIMD {
-        Lane._shiftedRightBytes(a, by: bytes)
+        precondition(
+            bytes >= 0 && bytes <= 16,
+            "Byte count is negative or more than a block has bytes"
+        )
+        return unsafe Lane._shiftedRightBytes(a, byUnchecked: bytes)
     }
 
     @unsafe @_disfavoredOverload @export(implementation) @inline(always)
@@ -423,7 +447,11 @@ extension SIMD where Lane: SIMDNumericElement {
 
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func shiftedRightLanes(_ a: SIMD, by lanes: Int) -> SIMD {
-        Lane._shiftedRightLanes(a, by: lanes)
+        precondition(
+            lanes >= 0 && lanes <= 16 / MemoryLayout<Lane>.stride,
+            "Lane count is negative or more than a block has lanes"
+        )
+        return unsafe Lane._shiftedRightLanes(a, byUnchecked: lanes)
     }
 
     @unsafe @_disfavoredOverload @export(implementation) @inline(always)
@@ -497,7 +525,11 @@ extension SIMD where Lane: SIMDNumericElement {
         _ i1: Int,
         _ i0: Int
     ) -> SIMD {
-        Lane._shuffledPer4Lanes(a, i3, i2, i1, i0)
+        precondition(i3 >= 0 && i3 <= 3, "Lane index is not between 0 and 3")
+        precondition(i2 >= 0 && i2 <= 3, "Lane index is not between 0 and 3")
+        precondition(i1 >= 0 && i1 <= 3, "Lane index is not between 0 and 3")
+        precondition(i0 >= 0 && i0 <= 3, "Lane index is not between 0 and 3")
+        return unsafe Lane._shuffledPer4Lanes(a, unchecked: i3, i2, i1, i0)
     }
 
     @unsafe @_disfavoredOverload @export(implementation) @inline(always)
@@ -513,7 +545,11 @@ extension SIMD where Lane: SIMDNumericElement {
 
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func slideUpLanes(_ a: SIMD, by lanes: Int) -> SIMD {
-        Lane._slideUpLanes(a, by: lanes)
+        precondition(
+            lanes >= 0 && lanes <= laneCount,
+            "Lane amount is negative or more than a vector has lanes"
+        )
+        return unsafe Lane._slideUpLanes(a, byUnchecked: lanes)
     }
 
     @unsafe @_disfavoredOverload @export(implementation) @inline(always)
@@ -523,7 +559,11 @@ extension SIMD where Lane: SIMDNumericElement {
 
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func slideUpLanes(_ a: SIMD, by lanes: Int, fillingWith fill: SIMD) -> SIMD {
-        Lane._slideUpLanes(a, by: lanes, fillingWith: fill)
+        precondition(
+            lanes >= 0 && lanes <= laneCount,
+            "Lane amount is negative or more than a vector has lanes"
+        )
+        return unsafe Lane._slideUpLanes(a, byUnchecked: lanes, fillingWith: fill)
     }
 
     @unsafe @_disfavoredOverload @export(implementation) @inline(always)
@@ -537,7 +577,11 @@ extension SIMD where Lane: SIMDNumericElement {
 
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func slideDownLanes(_ a: SIMD, by lanes: Int) -> SIMD {
-        Lane._slideDownLanes(a, by: lanes)
+        precondition(
+            lanes >= 0 && lanes <= laneCount,
+            "Lane amount is negative or more than a vector has lanes"
+        )
+        return unsafe Lane._slideDownLanes(a, byUnchecked: lanes)
     }
 
     @unsafe @_disfavoredOverload @export(implementation) @inline(always)
@@ -547,7 +591,11 @@ extension SIMD where Lane: SIMDNumericElement {
 
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func slideDownLanes(_ a: SIMD, by lanes: Int, fillingWith fill: SIMD) -> SIMD {
-        Lane._slideDownLanes(a, by: lanes, fillingWith: fill)
+        precondition(
+            lanes >= 0 && lanes <= laneCount,
+            "Lane amount is negative or more than a vector has lanes"
+        )
+        return unsafe Lane._slideDownLanes(a, byUnchecked: lanes, fillingWith: fill)
     }
 
     @unsafe @_disfavoredOverload @export(implementation) @inline(always)
@@ -796,7 +844,8 @@ extension SIMD where Lane: SIMDNumericElement {
         where mask: Mask,
         to span: inout MutableSpan<Lane>
     ) -> Int {
-        Lane._storeCompressed(a, where: mask, to: &span)
+        precondition(span.count >= laneCount, "Span has fewer elements than a vector has lanes")
+        return unsafe Lane._storeCompressed(a, where: mask, toUnchecked: &span)
     }
 
     @available(SwiftStdlib 5.1, *)
@@ -825,7 +874,8 @@ extension SIMD where Lane: SIMDNumericElement {
         where mask: Mask,
         to span: inout MutableSpan<Lane>
     ) -> Int {
-        Lane._storeCompressedBlended(a, where: mask, to: &span)
+        precondition(span.count >= laneCount, "Span has fewer elements than a vector has lanes")
+        return unsafe Lane._storeCompressedBlended(a, where: mask, toUnchecked: &span)
     }
 
     @available(SwiftStdlib 5.1, *)
@@ -854,7 +904,9 @@ extension SIMD where Lane: SIMDNumericElement {
         bits: Span<UInt8>,
         to: inout MutableSpan<Lane>
     ) -> Int {
-        Lane._storeCompressed(a, bits: bits, to: &to)
+        precondition(bits.count >= (laneCount + 7) / 8, "Span has fewer bytes than a mask has bits")
+        precondition(to.count >= laneCount, "Span has fewer elements than a vector has lanes")
+        return unsafe Lane._storeCompressed(a, bitsUnchecked: bits, toUnchecked: &to)
     }
 
     @available(SwiftStdlib 5.1, *)
@@ -904,7 +956,8 @@ extension SIMD where Lane: SIMDNumericElement {
 
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func broadcasting(_ a: SIMD, lane: Int) -> SIMD {
-        Lane._broadcasting(a, lane: lane)
+        precondition(lane >= 0 && lane < laneCount, "Lane is negative or not in the vector")
+        return unsafe Lane._broadcasting(a, laneUnchecked: lane)
     }
 
     @unsafe @_disfavoredOverload @export(implementation) @inline(always)

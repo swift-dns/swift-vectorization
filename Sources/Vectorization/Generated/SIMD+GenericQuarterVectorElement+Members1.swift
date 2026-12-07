@@ -9,7 +9,11 @@ extension SIMD where Lane: SIMDQuarterVectorElement {
     @available(SwiftStdlib 5.1, *)
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func loadQuarter(from span: Span<Lane>) -> QuarterVector {
-        Lane._loadQuarter(from: span)
+        precondition(
+            span.count >= laneCount / 4,
+            "Span has fewer elements than a quarter of a vector has lanes"
+        )
+        return unsafe Lane._loadQuarter(fromUnchecked: span)
     }
 
     @available(SwiftStdlib 5.1, *)
@@ -26,7 +30,11 @@ extension SIMD where Lane: SIMDQuarterVectorElement {
     @available(SwiftStdlib 5.1, *)
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func store(_ a: QuarterVector, to span: inout MutableSpan<Lane>) {
-        Lane._store(a, to: &span)
+        precondition(
+            span.count >= laneCount / 4,
+            "Span has fewer elements than a quarter of a vector has lanes"
+        )
+        unsafe Lane._store(a, toUnchecked: &span)
     }
 
     @available(SwiftStdlib 5.1, *)
@@ -38,7 +46,11 @@ extension SIMD where Lane: SIMDQuarterVectorElement {
     @available(SwiftStdlib 5.1, *)
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func append(_ a: QuarterVector, to output: inout OutputSpan<Lane>) {
-        Lane._append(a, to: &output)
+        precondition(
+            output.freeCapacity >= laneCount / 4,
+            "OutputSpan has less free capacity than a quarter of a vector has lanes"
+        )
+        unsafe Lane._append(a, toUnchecked: &output)
     }
 
     @available(SwiftStdlib 5.1, *)

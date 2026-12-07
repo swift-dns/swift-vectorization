@@ -40,12 +40,8 @@ public protocol SIMDElement {
     static func _repeating(_ value: Self) -> SIMD<Self>
     static func _load(from: UnsafePointer<Self>) -> SIMD<Self>
     @available(SwiftStdlib 5.1, *)
-    static func _load(from span: Span<Self>) -> SIMD<Self>
-    @available(SwiftStdlib 5.1, *)
     @unsafe static func _load(fromUnchecked span: Span<Self>) -> SIMD<Self>
     static func _loadAligned(from: UnsafePointer<Self>) -> SIMD<Self>
-    @available(SwiftStdlib 5.1, *)
-    static func _loadAligned(from span: Span<Self>) -> SIMD<Self>
     @available(SwiftStdlib 5.1, *)
     @unsafe static func _loadAligned(fromUnchecked span: Span<Self>) -> SIMD<Self>
     static func _loadFirst(from: UnsafePointer<Self>, count: Int) -> SIMD<Self>
@@ -53,27 +49,17 @@ public protocol SIMDElement {
     static func _loadFirst(from span: Span<Self>) -> SIMD<Self>
     static func _store(_ a: SIMD<Self>, to: UnsafeMutablePointer<Self>)
     @available(SwiftStdlib 5.1, *)
-    static func _store(_ a: SIMD<Self>, to span: inout MutableSpan<Self>)
-    @available(SwiftStdlib 5.1, *)
     @unsafe static func _store(_ a: SIMD<Self>, toUnchecked span: inout MutableSpan<Self>)
-    @available(SwiftStdlib 5.1, *)
-    static func _append(_ a: SIMD<Self>, to output: inout OutputSpan<Self>)
     @available(SwiftStdlib 5.1, *)
     @unsafe static func _append(_ a: SIMD<Self>, toUnchecked output: inout OutputSpan<Self>)
     static func _storeAligned(_ a: SIMD<Self>, to: UnsafeMutablePointer<Self>)
     @available(SwiftStdlib 5.1, *)
-    static func _storeAligned(_ a: SIMD<Self>, to span: inout MutableSpan<Self>)
-    @available(SwiftStdlib 5.1, *)
     @unsafe static func _storeAligned(_ a: SIMD<Self>, toUnchecked span: inout MutableSpan<Self>)
-    @available(SwiftStdlib 5.1, *)
-    static func _appendAligned(_ a: SIMD<Self>, to output: inout OutputSpan<Self>)
     @available(SwiftStdlib 5.1, *)
     @unsafe static func _appendAligned(_ a: SIMD<Self>, toUnchecked output: inout OutputSpan<Self>)
     static func _storeFirst(_ a: SIMD<Self>, to: UnsafeMutablePointer<Self>, count: Int)
     @available(SwiftStdlib 5.1, *)
     static func _storeFirst(_ a: SIMD<Self>, to span: inout MutableSpan<Self>)
-    @available(SwiftStdlib 5.1, *)
-    static func _append(_ a: SIMD<Self>, addingCount: Int, to output: inout OutputSpan<Self>)
     @available(SwiftStdlib 5.1, *)
     @unsafe static func _append(
         _ a: SIMD<Self>,
@@ -106,12 +92,6 @@ public protocol SIMDElement {
         _ v1: inout SIMD<Self>
     )
     @available(SwiftStdlib 5.1, *)
-    static func _loadInterleaved2(
-        from span: Span<Self>,
-        _ v0: inout SIMD<Self>,
-        _ v1: inout SIMD<Self>
-    )
-    @available(SwiftStdlib 5.1, *)
     @unsafe static func _loadInterleaved2(
         fromUnchecked span: Span<Self>,
         _ v0: inout SIMD<Self>,
@@ -119,13 +99,6 @@ public protocol SIMDElement {
     )
     static func _loadInterleaved3(
         from: UnsafePointer<Self>,
-        _ v0: inout SIMD<Self>,
-        _ v1: inout SIMD<Self>,
-        _ v2: inout SIMD<Self>
-    )
-    @available(SwiftStdlib 5.1, *)
-    static func _loadInterleaved3(
-        from span: Span<Self>,
         _ v0: inout SIMD<Self>,
         _ v1: inout SIMD<Self>,
         _ v2: inout SIMD<Self>
@@ -145,14 +118,6 @@ public protocol SIMDElement {
         _ v3: inout SIMD<Self>
     )
     @available(SwiftStdlib 5.1, *)
-    static func _loadInterleaved4(
-        from span: Span<Self>,
-        _ v0: inout SIMD<Self>,
-        _ v1: inout SIMD<Self>,
-        _ v2: inout SIMD<Self>,
-        _ v3: inout SIMD<Self>
-    )
-    @available(SwiftStdlib 5.1, *)
     @unsafe static func _loadInterleaved4(
         fromUnchecked span: Span<Self>,
         _ v0: inout SIMD<Self>,
@@ -162,22 +127,10 @@ public protocol SIMDElement {
     )
     static func _storeInterleaved2(_ a: SIMD<Self>, _ b: SIMD<Self>, to: UnsafeMutablePointer<Self>)
     @available(SwiftStdlib 5.1, *)
-    static func _storeInterleaved2(
-        _ a: SIMD<Self>,
-        _ b: SIMD<Self>,
-        to span: inout MutableSpan<Self>
-    )
-    @available(SwiftStdlib 5.1, *)
     @unsafe static func _storeInterleaved2(
         _ a: SIMD<Self>,
         _ b: SIMD<Self>,
         toUnchecked span: inout MutableSpan<Self>
-    )
-    @available(SwiftStdlib 5.1, *)
-    static func _appendInterleaved2(
-        _ a: SIMD<Self>,
-        _ b: SIMD<Self>,
-        to output: inout OutputSpan<Self>
     )
     @available(SwiftStdlib 5.1, *)
     @unsafe static func _appendInterleaved2(
@@ -192,25 +145,11 @@ public protocol SIMDElement {
         to: UnsafeMutablePointer<Self>
     )
     @available(SwiftStdlib 5.1, *)
-    static func _storeInterleaved3(
-        _ a: SIMD<Self>,
-        _ b: SIMD<Self>,
-        _ c: SIMD<Self>,
-        to span: inout MutableSpan<Self>
-    )
-    @available(SwiftStdlib 5.1, *)
     @unsafe static func _storeInterleaved3(
         _ a: SIMD<Self>,
         _ b: SIMD<Self>,
         _ c: SIMD<Self>,
         toUnchecked span: inout MutableSpan<Self>
-    )
-    @available(SwiftStdlib 5.1, *)
-    static func _appendInterleaved3(
-        _ a: SIMD<Self>,
-        _ b: SIMD<Self>,
-        _ c: SIMD<Self>,
-        to output: inout OutputSpan<Self>
     )
     @available(SwiftStdlib 5.1, *)
     @unsafe static func _appendInterleaved3(
@@ -227,28 +166,12 @@ public protocol SIMDElement {
         to: UnsafeMutablePointer<Self>
     )
     @available(SwiftStdlib 5.1, *)
-    static func _storeInterleaved4(
-        _ a: SIMD<Self>,
-        _ b: SIMD<Self>,
-        _ c: SIMD<Self>,
-        _ d: SIMD<Self>,
-        to span: inout MutableSpan<Self>
-    )
-    @available(SwiftStdlib 5.1, *)
     @unsafe static func _storeInterleaved4(
         _ a: SIMD<Self>,
         _ b: SIMD<Self>,
         _ c: SIMD<Self>,
         _ d: SIMD<Self>,
         toUnchecked span: inout MutableSpan<Self>
-    )
-    @available(SwiftStdlib 5.1, *)
-    static func _appendInterleaved4(
-        _ a: SIMD<Self>,
-        _ b: SIMD<Self>,
-        _ c: SIMD<Self>,
-        _ d: SIMD<Self>,
-        to output: inout OutputSpan<Self>
     )
     @available(SwiftStdlib 5.1, *)
     @unsafe static func _appendInterleaved4(
@@ -265,21 +188,15 @@ public protocol SIMDElement {
     static func _repeatingBlockMask(bits: UInt) -> SIMD<Self>.Mask
     static func _loadMask(from: UnsafePointer<UInt8>) -> SIMD<Self>.Mask
     @available(SwiftStdlib 5.1, *)
-    static func _loadMask(from span: Span<UInt8>) -> SIMD<Self>.Mask
-    @available(SwiftStdlib 5.1, *)
     @unsafe static func _loadMask(fromUnchecked span: Span<UInt8>) -> SIMD<Self>.Mask
     static func _vector(from mask: SIMD<Self>.Mask) -> SIMD<Self>
     static func _bits(of mask: SIMD<Self>.Mask) -> UInt64
     static func _storeMask(_ mask: SIMD<Self>.Mask, to: UnsafeMutablePointer<UInt8>) -> Int
     @available(SwiftStdlib 5.1, *)
-    static func _storeMask(_ mask: SIMD<Self>.Mask, to span: inout MutableSpan<UInt8>) -> Int
-    @available(SwiftStdlib 5.1, *)
     @unsafe static func _storeMask(
         _ mask: SIMD<Self>.Mask,
         toUnchecked span: inout MutableSpan<UInt8>
     ) -> Int
-    @available(SwiftStdlib 5.1, *)
-    static func _appendMask(_ mask: SIMD<Self>.Mask, to output: inout OutputSpan<UInt8>)
     @available(SwiftStdlib 5.1, *)
     @unsafe static func _appendMask(
         _ mask: SIMD<Self>.Mask,
@@ -292,7 +209,6 @@ public protocol SIMDElement {
     static func _beforeFirstTrue(_ mask: SIMD<Self>.Mask) -> SIMD<Self>.Mask
     static func _atOrBeforeFirstTrue(_ mask: SIMD<Self>.Mask) -> SIMD<Self>.Mask
     static func _atOrAfterFirstTrue(_ mask: SIMD<Self>.Mask) -> SIMD<Self>.Mask
-    static func _replacingLane(_ a: SIMD<Self>, at index: Int, with value: Self) -> SIMD<Self>
     @unsafe static func _replacingLane(
         _ a: SIMD<Self>,
         atUnchecked index: Int,
@@ -312,16 +228,10 @@ public protocol SIMDElement {
     static func _interleavingLowerBlocks(_ a: SIMD<Self>, _ b: SIMD<Self>) -> SIMD<Self>
     static func _interleavingUpperBlocks(_ a: SIMD<Self>, _ b: SIMD<Self>) -> SIMD<Self>
     static func _create2(_ a: SIMD<Self>, _ b: SIMD<Self>) -> (SIMD<Self>, SIMD<Self>)
-    static func _get2(_ tuple: (SIMD<Self>, SIMD<Self>), at index: Int) -> SIMD<Self>
     @unsafe static func _get2(
         _ tuple: (SIMD<Self>, SIMD<Self>),
         atUnchecked index: Int
     ) -> SIMD<Self>
-    static func _set2(
-        _ tuple: (SIMD<Self>, SIMD<Self>),
-        at index: Int,
-        to a: SIMD<Self>
-    ) -> (SIMD<Self>, SIMD<Self>)
     @unsafe static func _set2(
         _ tuple: (SIMD<Self>, SIMD<Self>),
         atUnchecked index: Int,
@@ -332,16 +242,10 @@ public protocol SIMDElement {
         _ b: SIMD<Self>,
         _ c: SIMD<Self>
     ) -> (SIMD<Self>, SIMD<Self>, SIMD<Self>)
-    static func _get3(_ tuple: (SIMD<Self>, SIMD<Self>, SIMD<Self>), at index: Int) -> SIMD<Self>
     @unsafe static func _get3(
         _ tuple: (SIMD<Self>, SIMD<Self>, SIMD<Self>),
         atUnchecked index: Int
     ) -> SIMD<Self>
-    static func _set3(
-        _ tuple: (SIMD<Self>, SIMD<Self>, SIMD<Self>),
-        at index: Int,
-        to a: SIMD<Self>
-    ) -> (SIMD<Self>, SIMD<Self>, SIMD<Self>)
     @unsafe static func _set3(
         _ tuple: (SIMD<Self>, SIMD<Self>, SIMD<Self>),
         atUnchecked index: Int,
@@ -353,19 +257,10 @@ public protocol SIMDElement {
         _ c: SIMD<Self>,
         _ d: SIMD<Self>
     ) -> (SIMD<Self>, SIMD<Self>, SIMD<Self>, SIMD<Self>)
-    static func _get4(
-        _ tuple: (SIMD<Self>, SIMD<Self>, SIMD<Self>, SIMD<Self>),
-        at index: Int
-    ) -> SIMD<Self>
     @unsafe static func _get4(
         _ tuple: (SIMD<Self>, SIMD<Self>, SIMD<Self>, SIMD<Self>),
         atUnchecked index: Int
     ) -> SIMD<Self>
-    static func _set4(
-        _ tuple: (SIMD<Self>, SIMD<Self>, SIMD<Self>, SIMD<Self>),
-        at index: Int,
-        to a: SIMD<Self>
-    ) -> (SIMD<Self>, SIMD<Self>, SIMD<Self>, SIMD<Self>)
     @unsafe static func _set4(
         _ tuple: (SIMD<Self>, SIMD<Self>, SIMD<Self>, SIMD<Self>),
         atUnchecked index: Int,
@@ -382,39 +277,20 @@ public protocol SIMDElement {
         where mask: SIMD<Self>.Mask,
         otherwise: SIMD<Self>
     ) -> SIMD<Self>
-    static func _shiftedLeftLanes(_ a: SIMD<Self>, by lanes: Int) -> SIMD<Self>
     @unsafe static func _shiftedLeftLanes(_ a: SIMD<Self>, byUnchecked lanes: Int) -> SIMD<Self>
-    static func _combinedShiftedRightBytes(
-        _ a: SIMD<Self>,
-        _ b: SIMD<Self>,
-        by bytes: Int
-    ) -> SIMD<Self>
     @unsafe static func _combinedShiftedRightBytes(
         _ a: SIMD<Self>,
         _ b: SIMD<Self>,
         byUnchecked bytes: Int
-    ) -> SIMD<Self>
-    static func _combinedShiftedRightLanes(
-        _ a: SIMD<Self>,
-        _ b: SIMD<Self>,
-        by lanes: Int
     ) -> SIMD<Self>
     @unsafe static func _combinedShiftedRightLanes(
         _ a: SIMD<Self>,
         _ b: SIMD<Self>,
         byUnchecked lanes: Int
     ) -> SIMD<Self>
-    static func _broadcasting(_ a: SIMD<Self>, block: Int) -> SIMD<Self>
     @unsafe static func _broadcasting(_ a: SIMD<Self>, blockUnchecked block: Int) -> SIMD<Self>
-    static func _slideUpBlocks(_ a: SIMD<Self>, by blocks: Int) -> SIMD<Self>
     @unsafe static func _slideUpBlocks(_ a: SIMD<Self>, byUnchecked blocks: Int) -> SIMD<Self>
-    static func _slideDownBlocks(_ a: SIMD<Self>, by blocks: Int) -> SIMD<Self>
     @unsafe static func _slideDownBlocks(_ a: SIMD<Self>, byUnchecked blocks: Int) -> SIMD<Self>
-    static func _combinedSlideDownLanes(
-        _ a: SIMD<Self>,
-        _ b: SIMD<Self>,
-        by lanes: Int
-    ) -> SIMD<Self>
     @unsafe static func _combinedSlideDownLanes(
         _ a: SIMD<Self>,
         _ b: SIMD<Self>,
@@ -422,12 +298,8 @@ public protocol SIMDElement {
     ) -> SIMD<Self>
     static func _loadRepeatingBlock(from: UnsafePointer<Self>) -> SIMD<Self>
     @available(SwiftStdlib 5.1, *)
-    static func _loadRepeatingBlock(from span: Span<Self>) -> SIMD<Self>
-    @available(SwiftStdlib 5.1, *)
     @unsafe static func _loadRepeatingBlock(fromUnchecked span: Span<Self>) -> SIMD<Self>
     static func _load(from: UnsafePointer<Self>, where mask: SIMD<Self>.Mask) -> SIMD<Self>
-    @available(SwiftStdlib 5.1, *)
-    static func _load(from span: Span<Self>, where mask: SIMD<Self>.Mask) -> SIMD<Self>
     @available(SwiftStdlib 5.1, *)
     @unsafe static func _load(
         fromUnchecked span: Span<Self>,
@@ -435,12 +307,6 @@ public protocol SIMDElement {
     ) -> SIMD<Self>
     static func _load(
         from: UnsafePointer<Self>,
-        where mask: SIMD<Self>.Mask,
-        otherwise: SIMD<Self>
-    ) -> SIMD<Self>
-    @available(SwiftStdlib 5.1, *)
-    static func _load(
-        from span: Span<Self>,
         where mask: SIMD<Self>.Mask,
         otherwise: SIMD<Self>
     ) -> SIMD<Self>
@@ -459,19 +325,11 @@ public protocol SIMDElement {
     static func _loadFirst(from span: Span<Self>, otherwise: SIMD<Self>) -> SIMD<Self>
     static func _loadingUpperHalf(_ a: SIMD<Self>, from: UnsafePointer<Self>) -> SIMD<Self>
     @available(SwiftStdlib 5.1, *)
-    static func _loadingUpperHalf(_ a: SIMD<Self>, from span: Span<Self>) -> SIMD<Self>
-    @available(SwiftStdlib 5.1, *)
     @unsafe static func _loadingUpperHalf(
         _ a: SIMD<Self>,
         fromUnchecked span: Span<Self>
     ) -> SIMD<Self>
     static func _store(_ a: SIMD<Self>, to: UnsafeMutablePointer<Self>, where mask: SIMD<Self>.Mask)
-    @available(SwiftStdlib 5.1, *)
-    static func _store(
-        _ a: SIMD<Self>,
-        to span: inout MutableSpan<Self>,
-        where mask: SIMD<Self>.Mask
-    )
     @available(SwiftStdlib 5.1, *)
     @unsafe static func _store(
         _ a: SIMD<Self>,
@@ -486,12 +344,8 @@ public protocol SIMDElement {
     static func _copy(from: Span<Self>, to: inout MutableSpan<Self>)
     static func _compressed(_ a: SIMD<Self>, bits: UnsafePointer<UInt8>) -> SIMD<Self>
     @available(SwiftStdlib 5.1, *)
-    static func _compressed(_ a: SIMD<Self>, bits span: Span<UInt8>) -> SIMD<Self>
-    @available(SwiftStdlib 5.1, *)
     @unsafe static func _compressed(_ a: SIMD<Self>, bitsUnchecked span: Span<UInt8>) -> SIMD<Self>
     static func _loadExpanded(from: UnsafePointer<Self>, where mask: SIMD<Self>.Mask) -> SIMD<Self>
-    @available(SwiftStdlib 5.1, *)
-    static func _loadExpanded(from span: Span<Self>, where mask: SIMD<Self>.Mask) -> SIMD<Self>
     @available(SwiftStdlib 5.1, *)
     @unsafe static func _loadExpanded(
         fromUnchecked span: Span<Self>,
@@ -503,12 +357,6 @@ public protocol SIMDElement {
         otherwise: SIMD<Self>
     ) -> SIMD<Self>
     @available(SwiftStdlib 5.1, *)
-    static func _loadExpanded(
-        from span: Span<Self>,
-        where mask: SIMD<Self>.Mask,
-        otherwise: SIMD<Self>
-    ) -> SIMD<Self>
-    @available(SwiftStdlib 5.1, *)
     @unsafe static func _loadExpanded(
         fromUnchecked span: Span<Self>,
         where mask: SIMD<Self>.Mask,
@@ -516,24 +364,16 @@ public protocol SIMDElement {
     ) -> SIMD<Self>
     static func _storeStreaming(_ a: SIMD<Self>, to: UnsafeMutablePointer<Self>)
     @available(SwiftStdlib 5.1, *)
-    static func _storeStreaming(_ a: SIMD<Self>, to span: inout MutableSpan<Self>)
-    @available(SwiftStdlib 5.1, *)
     @unsafe static func _storeStreaming(_ a: SIMD<Self>, toUnchecked span: inout MutableSpan<Self>)
     static func _loadHalf(from: UnsafePointer<Self>) -> SIMD<Self>.HalfVector
     @available(SwiftStdlib 5.1, *)
-    static func _loadHalf(from span: Span<Self>) -> SIMD<Self>.HalfVector
-    @available(SwiftStdlib 5.1, *)
     @unsafe static func _loadHalf(fromUnchecked span: Span<Self>) -> SIMD<Self>.HalfVector
     static func _store(_ a: SIMD<Self>.HalfVector, to: UnsafeMutablePointer<Self>)
-    @available(SwiftStdlib 5.1, *)
-    static func _store(_ a: SIMD<Self>.HalfVector, to span: inout MutableSpan<Self>)
     @available(SwiftStdlib 5.1, *)
     @unsafe static func _store(
         _ a: SIMD<Self>.HalfVector,
         toUnchecked span: inout MutableSpan<Self>
     )
-    @available(SwiftStdlib 5.1, *)
-    static func _append(_ a: SIMD<Self>.HalfVector, to output: inout OutputSpan<Self>)
     @available(SwiftStdlib 5.1, *)
     @unsafe static func _append(
         _ a: SIMD<Self>.HalfVector,
@@ -541,19 +381,13 @@ public protocol SIMDElement {
     )
     static func _loadBlock(from: UnsafePointer<Self>) -> SIMD<Self>.BlockVector
     @available(SwiftStdlib 5.1, *)
-    static func _loadBlock(from span: Span<Self>) -> SIMD<Self>.BlockVector
-    @available(SwiftStdlib 5.1, *)
     @unsafe static func _loadBlock(fromUnchecked span: Span<Self>) -> SIMD<Self>.BlockVector
     static func _store(_ a: SIMD<Self>.BlockVector, to: UnsafeMutablePointer<Self>)
-    @available(SwiftStdlib 5.1, *)
-    static func _store(_ a: SIMD<Self>.BlockVector, to span: inout MutableSpan<Self>)
     @available(SwiftStdlib 5.1, *)
     @unsafe static func _store(
         _ a: SIMD<Self>.BlockVector,
         toUnchecked span: inout MutableSpan<Self>
     )
-    @available(SwiftStdlib 5.1, *)
-    static func _append(_ a: SIMD<Self>.BlockVector, to output: inout OutputSpan<Self>)
     @available(SwiftStdlib 5.1, *)
     @unsafe static func _append(
         _ a: SIMD<Self>.BlockVector,
@@ -564,13 +398,7 @@ public protocol SIMDElement {
     static func _combining(_ a: SIMD<Self>.HalfVector, _ b: SIMD<Self>.HalfVector) -> SIMD<Self>
     static func _zeroExtending(_ a: SIMD<Self>.HalfVector) -> SIMD<Self>
     static func _lowerHalf(_ mask: SIMD<Self>.Mask) -> SIMD<Self>.HalfMask
-    static func _block(_ a: SIMD<Self>, at index: Int) -> SIMD<Self>.BlockVector
     @unsafe static func _block(_ a: SIMD<Self>, atUnchecked index: Int) -> SIMD<Self>.BlockVector
-    static func _replacingBlock(
-        _ a: SIMD<Self>,
-        at index: Int,
-        with b: SIMD<Self>.BlockVector
-    ) -> SIMD<Self>
     @unsafe static func _replacingBlock(
         _ a: SIMD<Self>,
         atUnchecked index: Int,
@@ -1014,25 +842,13 @@ public protocol SIMDNumericElement: SIMDElement {
     static func _smallest(_ a: SIMD<Self>) -> Self
     static func _largest(_ a: SIMD<Self>) -> Self
     static func _firstLane(_ a: SIMD<Self>) -> Self
-    static func _slideUpLanes(_ a: SIMD<Self>, by lanes: Int) -> SIMD<Self>
     @unsafe static func _slideUpLanes(_ a: SIMD<Self>, byUnchecked lanes: Int) -> SIMD<Self>
-    static func _slideUpLanes(
-        _ a: SIMD<Self>,
-        by lanes: Int,
-        fillingWith fill: SIMD<Self>
-    ) -> SIMD<Self>
     @unsafe static func _slideUpLanes(
         _ a: SIMD<Self>,
         byUnchecked lanes: Int,
         fillingWith fill: SIMD<Self>
     ) -> SIMD<Self>
-    static func _slideDownLanes(_ a: SIMD<Self>, by lanes: Int) -> SIMD<Self>
     @unsafe static func _slideDownLanes(_ a: SIMD<Self>, byUnchecked lanes: Int) -> SIMD<Self>
-    static func _slideDownLanes(
-        _ a: SIMD<Self>,
-        by lanes: Int,
-        fillingWith fill: SIMD<Self>
-    ) -> SIMD<Self>
     @unsafe static func _slideDownLanes(
         _ a: SIMD<Self>,
         byUnchecked lanes: Int,
@@ -1057,12 +873,10 @@ public protocol SIMDNumericElement: SIMDElement {
     static func _lessThanOrEqualTo(_ a: SIMD<Self>, _ b: SIMD<Self>) -> SIMD<Self>.Mask
     static func _greaterThanOrEqualTo(_ a: SIMD<Self>, _ b: SIMD<Self>) -> SIMD<Self>.Mask
     static func _mask(from a: SIMD<Self>) -> SIMD<Self>.Mask
-    static func _slideUpLanes(_ mask: SIMD<Self>.Mask, by lanes: Int) -> SIMD<Self>.Mask
     @unsafe static func _slideUpLanes(
         _ mask: SIMD<Self>.Mask,
         byUnchecked lanes: Int
     ) -> SIMD<Self>.Mask
-    static func _slideDownLanes(_ mask: SIMD<Self>.Mask, by lanes: Int) -> SIMD<Self>.Mask
     @unsafe static func _slideDownLanes(
         _ mask: SIMD<Self>.Mask,
         byUnchecked lanes: Int
@@ -1076,7 +890,6 @@ public protocol SIMDNumericElement: SIMDElement {
     static func _bitwiseOr(_ a: SIMD<Self>.Mask, _ b: SIMD<Self>.Mask) -> SIMD<Self>.Mask
     static func _bitwiseXor(_ a: SIMD<Self>.Mask, _ b: SIMD<Self>.Mask) -> SIMD<Self>.Mask
     static func _neitherTrue(_ a: SIMD<Self>.Mask, _ b: SIMD<Self>.Mask) -> SIMD<Self>.Mask
-    static func _lane(_ a: SIMD<Self>, at index: Int) -> Self
     @unsafe static func _lane(_ a: SIMD<Self>, atUnchecked index: Int) -> Self
     static func _repeatingSum(_ a: SIMD<Self>) -> SIMD<Self>
     static func _repeatingSmallest(_ a: SIMD<Self>) -> SIMD<Self>
@@ -1271,26 +1084,14 @@ public protocol SIMDNumericElement: SIMDElement {
     static func _sum(_ a: SIMD<Self>, where mask: SIMD<Self>.Mask) -> Self
     static func _smallest(_ a: SIMD<Self>, where mask: SIMD<Self>.Mask) -> Self
     static func _largest(_ a: SIMD<Self>, where mask: SIMD<Self>.Mask) -> Self
-    static func _shiftedLeftBytes(_ a: SIMD<Self>, by bytes: Int) -> SIMD<Self>
     @unsafe static func _shiftedLeftBytes(_ a: SIMD<Self>, byUnchecked bytes: Int) -> SIMD<Self>
-    static func _shiftedRightBytes(_ a: SIMD<Self>, by bytes: Int) -> SIMD<Self>
     @unsafe static func _shiftedRightBytes(_ a: SIMD<Self>, byUnchecked bytes: Int) -> SIMD<Self>
-    static func _shiftedRightLanes(_ a: SIMD<Self>, by lanes: Int) -> SIMD<Self>
     @unsafe static func _shiftedRightLanes(_ a: SIMD<Self>, byUnchecked lanes: Int) -> SIMD<Self>
-    static func _broadcastingInBlocks(_ a: SIMD<Self>, lane: Int) -> SIMD<Self>
     @unsafe static func _broadcastingInBlocks(
         _ a: SIMD<Self>,
         laneUnchecked lane: Int
     ) -> SIMD<Self>
-    static func _broadcasting(_ a: SIMD<Self>, lane: Int) -> SIMD<Self>
     @unsafe static func _broadcasting(_ a: SIMD<Self>, laneUnchecked lane: Int) -> SIMD<Self>
-    static func _shuffledPer4Lanes(
-        _ a: SIMD<Self>,
-        _ i3: Int,
-        _ i2: Int,
-        _ i1: Int,
-        _ i0: Int
-    ) -> SIMD<Self>
     @unsafe static func _shuffledPer4Lanes(
         _ a: SIMD<Self>,
         unchecked i3: Int,
@@ -1304,12 +1105,6 @@ public protocol SIMDNumericElement: SIMDElement {
         to: UnsafeMutablePointer<Self>
     ) -> Int
     @available(SwiftStdlib 5.1, *)
-    static func _storeCompressed(
-        _ a: SIMD<Self>,
-        where mask: SIMD<Self>.Mask,
-        to span: inout MutableSpan<Self>
-    ) -> Int
-    @available(SwiftStdlib 5.1, *)
     @unsafe static func _storeCompressed(
         _ a: SIMD<Self>,
         where mask: SIMD<Self>.Mask,
@@ -1321,12 +1116,6 @@ public protocol SIMDNumericElement: SIMDElement {
         to: UnsafeMutablePointer<Self>
     ) -> Int
     @available(SwiftStdlib 5.1, *)
-    static func _storeCompressedBlended(
-        _ a: SIMD<Self>,
-        where mask: SIMD<Self>.Mask,
-        to span: inout MutableSpan<Self>
-    ) -> Int
-    @available(SwiftStdlib 5.1, *)
     @unsafe static func _storeCompressedBlended(
         _ a: SIMD<Self>,
         where mask: SIMD<Self>.Mask,
@@ -1336,12 +1125,6 @@ public protocol SIMDNumericElement: SIMDElement {
         _ a: SIMD<Self>,
         bits: UnsafePointer<UInt8>,
         to: UnsafeMutablePointer<Self>
-    ) -> Int
-    @available(SwiftStdlib 5.1, *)
-    static func _storeCompressed(
-        _ a: SIMD<Self>,
-        bits: Span<UInt8>,
-        to: inout MutableSpan<Self>
     ) -> Int
     @available(SwiftStdlib 5.1, *)
     @unsafe static func _storeCompressed(
@@ -1525,19 +1308,13 @@ public protocol SIMDQuarterVectorElement: SIMDElement {
     static func _description(_ a: SIMD<Self>.QuarterMask) -> String
     static func _loadQuarter(from: UnsafePointer<Self>) -> SIMD<Self>.QuarterVector
     @available(SwiftStdlib 5.1, *)
-    static func _loadQuarter(from span: Span<Self>) -> SIMD<Self>.QuarterVector
-    @available(SwiftStdlib 5.1, *)
     @unsafe static func _loadQuarter(fromUnchecked span: Span<Self>) -> SIMD<Self>.QuarterVector
     static func _store(_ a: SIMD<Self>.QuarterVector, to: UnsafeMutablePointer<Self>)
-    @available(SwiftStdlib 5.1, *)
-    static func _store(_ a: SIMD<Self>.QuarterVector, to span: inout MutableSpan<Self>)
     @available(SwiftStdlib 5.1, *)
     @unsafe static func _store(
         _ a: SIMD<Self>.QuarterVector,
         toUnchecked span: inout MutableSpan<Self>
     )
-    @available(SwiftStdlib 5.1, *)
-    static func _append(_ a: SIMD<Self>.QuarterVector, to output: inout OutputSpan<Self>)
     @available(SwiftStdlib 5.1, *)
     @unsafe static func _append(
         _ a: SIMD<Self>.QuarterVector,
@@ -1767,19 +1544,13 @@ public protocol SIMDEighthVectorElement: SIMDQuarterVectorElement {
     static func _description(_ a: SIMD<Self>.EighthMask) -> String
     static func _loadEighth(from: UnsafePointer<Self>) -> SIMD<Self>.EighthVector
     @available(SwiftStdlib 5.1, *)
-    static func _loadEighth(from span: Span<Self>) -> SIMD<Self>.EighthVector
-    @available(SwiftStdlib 5.1, *)
     @unsafe static func _loadEighth(fromUnchecked span: Span<Self>) -> SIMD<Self>.EighthVector
     static func _store(_ a: SIMD<Self>.EighthVector, to: UnsafeMutablePointer<Self>)
-    @available(SwiftStdlib 5.1, *)
-    static func _store(_ a: SIMD<Self>.EighthVector, to span: inout MutableSpan<Self>)
     @available(SwiftStdlib 5.1, *)
     @unsafe static func _store(
         _ a: SIMD<Self>.EighthVector,
         toUnchecked span: inout MutableSpan<Self>
     )
-    @available(SwiftStdlib 5.1, *)
-    static func _append(_ a: SIMD<Self>.EighthVector, to output: inout OutputSpan<Self>)
     @available(SwiftStdlib 5.1, *)
     @unsafe static func _append(
         _ a: SIMD<Self>.EighthVector,
@@ -2053,17 +1824,9 @@ where NarrowLane: SIMDWidenableIntegerElement, UnsignedLane: SIMDWideIntegerElem
     static func _halfVector(
         clampingToSigned a: SIMD<Self>
     ) -> SIMD<NarrowLane.SignedLane>.HalfVector
-    static func _halfVector(
-        clampingToSigned a: SIMD<Self>,
-        shiftedRightBy bits: Int
-    ) -> SIMD<NarrowLane.SignedLane>.HalfVector
     @unsafe static func _halfVector(
         clampingToSigned a: SIMD<Self>,
         shiftedRightByUnchecked bits: Int
-    ) -> SIMD<NarrowLane.SignedLane>.HalfVector
-    static func _halfVector(
-        clampingToSigned a: SIMD<Self>,
-        roundingShiftedRightBy bits: Int
     ) -> SIMD<NarrowLane.SignedLane>.HalfVector
     @unsafe static func _halfVector(
         clampingToSigned a: SIMD<Self>,
@@ -2077,40 +1840,20 @@ where NarrowLane: SIMDWidenableIntegerElement, UnsignedLane: SIMDWideIntegerElem
         clampingInAnyOrderToSigned a: SIMD<Self>,
         _ b: SIMD<Self>
     ) -> SIMD<NarrowLane.SignedLane>
-    static func _vector(
-        clampingToSigned a: SIMD<Self>,
-        _ b: SIMD<Self>,
-        shiftedRightBy bits: Int
-    ) -> SIMD<NarrowLane.SignedLane>
     @unsafe static func _vector(
         clampingToSigned a: SIMD<Self>,
         _ b: SIMD<Self>,
         shiftedRightByUnchecked bits: Int
-    ) -> SIMD<NarrowLane.SignedLane>
-    static func _vector(
-        clampingToSigned a: SIMD<Self>,
-        _ b: SIMD<Self>,
-        roundingShiftedRightBy bits: Int
     ) -> SIMD<NarrowLane.SignedLane>
     @unsafe static func _vector(
         clampingToSigned a: SIMD<Self>,
         _ b: SIMD<Self>,
         roundingShiftedRightByUnchecked bits: Int
     ) -> SIMD<NarrowLane.SignedLane>
-    static func _vector(
-        clampingInAnyOrderToSigned a: SIMD<Self>,
-        _ b: SIMD<Self>,
-        shiftedRightBy bits: Int
-    ) -> SIMD<NarrowLane.SignedLane>
     @unsafe static func _vector(
         clampingInAnyOrderToSigned a: SIMD<Self>,
         _ b: SIMD<Self>,
         shiftedRightByUnchecked bits: Int
-    ) -> SIMD<NarrowLane.SignedLane>
-    static func _vector(
-        clampingInAnyOrderToSigned a: SIMD<Self>,
-        _ b: SIMD<Self>,
-        roundingShiftedRightBy bits: Int
     ) -> SIMD<NarrowLane.SignedLane>
     @unsafe static func _vector(
         clampingInAnyOrderToSigned a: SIMD<Self>,
@@ -2120,17 +1863,9 @@ where NarrowLane: SIMDWidenableIntegerElement, UnsignedLane: SIMDWideIntegerElem
     static func _halfVector(
         clampingToUnsigned a: SIMD<Self>
     ) -> SIMD<NarrowLane.UnsignedLane>.HalfVector
-    static func _halfVector(
-        clampingToUnsigned a: SIMD<Self>,
-        shiftedRightBy bits: Int
-    ) -> SIMD<NarrowLane.UnsignedLane>.HalfVector
     @unsafe static func _halfVector(
         clampingToUnsigned a: SIMD<Self>,
         shiftedRightByUnchecked bits: Int
-    ) -> SIMD<NarrowLane.UnsignedLane>.HalfVector
-    static func _halfVector(
-        clampingToUnsigned a: SIMD<Self>,
-        roundingShiftedRightBy bits: Int
     ) -> SIMD<NarrowLane.UnsignedLane>.HalfVector
     @unsafe static func _halfVector(
         clampingToUnsigned a: SIMD<Self>,
@@ -2144,40 +1879,20 @@ where NarrowLane: SIMDWidenableIntegerElement, UnsignedLane: SIMDWideIntegerElem
         clampingInAnyOrderToUnsigned a: SIMD<Self>,
         _ b: SIMD<Self>
     ) -> SIMD<NarrowLane.UnsignedLane>
-    static func _vector(
-        clampingToUnsigned a: SIMD<Self>,
-        _ b: SIMD<Self>,
-        shiftedRightBy bits: Int
-    ) -> SIMD<NarrowLane.UnsignedLane>
     @unsafe static func _vector(
         clampingToUnsigned a: SIMD<Self>,
         _ b: SIMD<Self>,
         shiftedRightByUnchecked bits: Int
-    ) -> SIMD<NarrowLane.UnsignedLane>
-    static func _vector(
-        clampingToUnsigned a: SIMD<Self>,
-        _ b: SIMD<Self>,
-        roundingShiftedRightBy bits: Int
     ) -> SIMD<NarrowLane.UnsignedLane>
     @unsafe static func _vector(
         clampingToUnsigned a: SIMD<Self>,
         _ b: SIMD<Self>,
         roundingShiftedRightByUnchecked bits: Int
     ) -> SIMD<NarrowLane.UnsignedLane>
-    static func _vector(
-        clampingInAnyOrderToUnsigned a: SIMD<Self>,
-        _ b: SIMD<Self>,
-        shiftedRightBy bits: Int
-    ) -> SIMD<NarrowLane.UnsignedLane>
     @unsafe static func _vector(
         clampingInAnyOrderToUnsigned a: SIMD<Self>,
         _ b: SIMD<Self>,
         shiftedRightByUnchecked bits: Int
-    ) -> SIMD<NarrowLane.UnsignedLane>
-    static func _vector(
-        clampingInAnyOrderToUnsigned a: SIMD<Self>,
-        _ b: SIMD<Self>,
-        roundingShiftedRightBy bits: Int
     ) -> SIMD<NarrowLane.UnsignedLane>
     @unsafe static func _vector(
         clampingInAnyOrderToUnsigned a: SIMD<Self>,
