@@ -54895,7 +54895,7 @@ struct KnownIssue {
 
 let linuxAvx2AndAvx512NaNSign = KnownIssue(
     comment:
-        "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN addend that a negated fused multiply-add flips, the cause of which is not known yet",
+        "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN addend that a negated fused multiply-add flips: without optimization the compiler negates the addend of Highway's inline function either inside the fused instruction or with a separate xor before it, depending on the object file it compiles, and the two give a NaN addend opposite signs",
     condition:
         "isAmd64 && !isDarwin && (SIMDTarget.targetName == \"AVX2\" || SIMDTarget.targetName.hasPrefix(\"AVX3\")) && assertionsAreEnabled",
     isIntermittent: "SIMDTarget.targetName != \"AVX2\""
@@ -54903,7 +54903,7 @@ let linuxAvx2AndAvx512NaNSign = KnownIssue(
 
 let linuxAvx2AndAvx512IntermittentNaNSign = KnownIssue(
     comment:
-        "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+        "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: without optimization the compiler negates the operand of Highway's inline function either inside the fused instruction or with a separate xor before it, depending on the object file it compiles, and the linker keeps one copy of the function, so which tests show it changes with what is compiled next to them",
     condition: linuxAvx2AndAvx512NaNSign.condition,
     isIntermittent: "true",
     marksTestsByPrefix: true
