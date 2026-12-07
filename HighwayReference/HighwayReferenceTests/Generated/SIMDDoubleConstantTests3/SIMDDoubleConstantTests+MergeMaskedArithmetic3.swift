@@ -178,7 +178,7 @@ extension SIMDDoubleConstantTests {
 
     @Test func negatedMultiplyAddingWhereOtherwiseConstantSplatZero() {
         withKnownIssue(
-            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: without optimization the compiler negates the operand of Highway's inline function either inside the fused instruction or with a separate xor before it, depending on the object file it compiles, and the linker keeps one copy of the function, so which tests show it changes with what is compiled next to them",
             isIntermittent: true
         ) {
             checkNegatedMultiplyAddingWhereOtherwiseConstantOtherwise(0.0)
@@ -194,7 +194,7 @@ extension SIMDDoubleConstantTests {
 
     @Test func negatedMultiplyAddingWhereOtherwiseConstantSplatNegativeZero() {
         withKnownIssue(
-            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: without optimization the compiler negates the operand of Highway's inline function either inside the fused instruction or with a separate xor before it, depending on the object file it compiles, and the linker keeps one copy of the function, so which tests show it changes with what is compiled next to them",
             isIntermittent: true
         ) {
             checkNegatedMultiplyAddingWhereOtherwiseConstantOtherwise(-0.0)
@@ -210,7 +210,7 @@ extension SIMDDoubleConstantTests {
 
     @Test func negatedMultiplyAddingWhereOtherwiseConstantSplatOne() {
         withKnownIssue(
-            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: without optimization the compiler negates the operand of Highway's inline function either inside the fused instruction or with a separate xor before it, depending on the object file it compiles, and the linker keeps one copy of the function, so which tests show it changes with what is compiled next to them",
             isIntermittent: true
         ) {
             checkNegatedMultiplyAddingWhereOtherwiseConstantOtherwise(1.0)
@@ -226,7 +226,7 @@ extension SIMDDoubleConstantTests {
 
     @Test func negatedMultiplyAddingWhereOtherwiseConstantSplatMinusOne() {
         withKnownIssue(
-            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: without optimization the compiler negates the operand of Highway's inline function either inside the fused instruction or with a separate xor before it, depending on the object file it compiles, and the linker keeps one copy of the function, so which tests show it changes with what is compiled next to them",
             isIntermittent: true
         ) {
             checkNegatedMultiplyAddingWhereOtherwiseConstantOtherwise(-1.0)
@@ -242,7 +242,7 @@ extension SIMDDoubleConstantTests {
 
     @Test func negatedMultiplyAddingWhereOtherwiseConstantSplatTwo() {
         withKnownIssue(
-            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: without optimization the compiler negates the operand of Highway's inline function either inside the fused instruction or with a separate xor before it, depending on the object file it compiles, and the linker keeps one copy of the function, so which tests show it changes with what is compiled next to them",
             isIntermittent: true
         ) {
             checkNegatedMultiplyAddingWhereOtherwiseConstantOtherwise(2.0)
@@ -258,7 +258,7 @@ extension SIMDDoubleConstantTests {
 
     @Test func negatedMultiplyAddingWhereOtherwiseConstantSplatHalf() {
         withKnownIssue(
-            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: without optimization the compiler negates the operand of Highway's inline function either inside the fused instruction or with a separate xor before it, depending on the object file it compiles, and the linker keeps one copy of the function, so which tests show it changes with what is compiled next to them",
             isIntermittent: true
         ) {
             checkNegatedMultiplyAddingWhereOtherwiseConstantOtherwise(0.5)
@@ -274,7 +274,7 @@ extension SIMDDoubleConstantTests {
 
     @Test func negatedMultiplyAddingWhereOtherwiseConstantSplatFour() {
         withKnownIssue(
-            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: without optimization the compiler negates the operand of Highway's inline function either inside the fused instruction or with a separate xor before it, depending on the object file it compiles, and the linker keeps one copy of the function, so which tests show it changes with what is compiled next to them",
             isIntermittent: true
         ) {
             checkNegatedMultiplyAddingWhereOtherwiseConstantOtherwise(4.0)
@@ -290,7 +290,7 @@ extension SIMDDoubleConstantTests {
 
     @Test func negatedMultiplyAddingWhereOtherwiseConstantSplatQuarter() {
         withKnownIssue(
-            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: without optimization the compiler negates the operand of Highway's inline function either inside the fused instruction or with a separate xor before it, depending on the object file it compiles, and the linker keeps one copy of the function, so which tests show it changes with what is compiled next to them",
             isIntermittent: true
         ) {
             checkNegatedMultiplyAddingWhereOtherwiseConstantOtherwise(0.25)
@@ -306,7 +306,7 @@ extension SIMDDoubleConstantTests {
 
     @Test func negatedMultiplyAddingWhereOtherwiseConstantSplatOnePointFive() {
         withKnownIssue(
-            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: without optimization the compiler negates the operand of Highway's inline function either inside the fused instruction or with a separate xor before it, depending on the object file it compiles, and the linker keeps one copy of the function, so which tests show it changes with what is compiled next to them",
             isIntermittent: true
         ) {
             checkNegatedMultiplyAddingWhereOtherwiseConstantOtherwise(1.5)
@@ -322,7 +322,7 @@ extension SIMDDoubleConstantTests {
 
     @Test func negatedMultiplyAddingWhereOtherwiseConstantSplatMinusTwoPointFive() {
         withKnownIssue(
-            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: without optimization the compiler negates the operand of Highway's inline function either inside the fused instruction or with a separate xor before it, depending on the object file it compiles, and the linker keeps one copy of the function, so which tests show it changes with what is compiled next to them",
             isIntermittent: true
         ) {
             checkNegatedMultiplyAddingWhereOtherwiseConstantOtherwise(-2.5)
@@ -338,7 +338,7 @@ extension SIMDDoubleConstantTests {
 
     @Test func negatedMultiplyAddingWhereOtherwiseConstantSplatInfinity() {
         withKnownIssue(
-            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: without optimization the compiler negates the operand of Highway's inline function either inside the fused instruction or with a separate xor before it, depending on the object file it compiles, and the linker keeps one copy of the function, so which tests show it changes with what is compiled next to them",
             isIntermittent: true
         ) {
             checkNegatedMultiplyAddingWhereOtherwiseConstantOtherwise(.infinity)
@@ -354,7 +354,7 @@ extension SIMDDoubleConstantTests {
 
     @Test func negatedMultiplyAddingWhereOtherwiseConstantSplatMinusInfinity() {
         withKnownIssue(
-            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: without optimization the compiler negates the operand of Highway's inline function either inside the fused instruction or with a separate xor before it, depending on the object file it compiles, and the linker keeps one copy of the function, so which tests show it changes with what is compiled next to them",
             isIntermittent: true
         ) {
             checkNegatedMultiplyAddingWhereOtherwiseConstantOtherwise(-.infinity)
@@ -370,7 +370,7 @@ extension SIMDDoubleConstantTests {
 
     @Test func negatedMultiplyAddingWhereOtherwiseConstantSplatNaN() {
         withKnownIssue(
-            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: without optimization the compiler negates the operand of Highway's inline function either inside the fused instruction or with a separate xor before it, depending on the object file it compiles, and the linker keeps one copy of the function, so which tests show it changes with what is compiled next to them",
             isIntermittent: true
         ) {
             checkNegatedMultiplyAddingWhereOtherwiseConstantOtherwise(.nan)
@@ -386,7 +386,7 @@ extension SIMDDoubleConstantTests {
 
     @Test func negatedMultiplyAddingWhereOtherwiseConstantSplatMinusNaN() {
         withKnownIssue(
-            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: without optimization the compiler negates the operand of Highway's inline function either inside the fused instruction or with a separate xor before it, depending on the object file it compiles, and the linker keeps one copy of the function, so which tests show it changes with what is compiled next to them",
             isIntermittent: true
         ) {
             checkNegatedMultiplyAddingWhereOtherwiseConstantOtherwise(-.nan)
@@ -402,7 +402,7 @@ extension SIMDDoubleConstantTests {
 
     @Test func negatedMultiplyAddingWhereOtherwiseConstantSplatPayloadNaN() {
         withKnownIssue(
-            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: without optimization the compiler negates the operand of Highway's inline function either inside the fused instruction or with a separate xor before it, depending on the object file it compiles, and the linker keeps one copy of the function, so which tests show it changes with what is compiled next to them",
             isIntermittent: true
         ) {
             checkNegatedMultiplyAddingWhereOtherwiseConstantOtherwise(
@@ -420,7 +420,7 @@ extension SIMDDoubleConstantTests {
 
     @Test func negatedMultiplyAddingWhereOtherwiseConstantSplatSignalingNaN() {
         withKnownIssue(
-            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: without optimization the compiler negates the operand of Highway's inline function either inside the fused instruction or with a separate xor before it, depending on the object file it compiles, and the linker keeps one copy of the function, so which tests show it changes with what is compiled next to them",
             isIntermittent: true
         ) {
             checkNegatedMultiplyAddingWhereOtherwiseConstantOtherwise(.signalingNaN)
@@ -436,7 +436,7 @@ extension SIMDDoubleConstantTests {
 
     @Test func negatedMultiplyAddingWhereOtherwiseConstantSplatMinusSignalingNaN() {
         withKnownIssue(
-            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: without optimization the compiler negates the operand of Highway's inline function either inside the fused instruction or with a separate xor before it, depending on the object file it compiles, and the linker keeps one copy of the function, so which tests show it changes with what is compiled next to them",
             isIntermittent: true
         ) {
             checkNegatedMultiplyAddingWhereOtherwiseConstantOtherwise(-.signalingNaN)
@@ -452,7 +452,7 @@ extension SIMDDoubleConstantTests {
 
     @Test func negatedMultiplyAddingWhereOtherwiseConstantSplatLeastNonzero() {
         withKnownIssue(
-            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: without optimization the compiler negates the operand of Highway's inline function either inside the fused instruction or with a separate xor before it, depending on the object file it compiles, and the linker keeps one copy of the function, so which tests show it changes with what is compiled next to them",
             isIntermittent: true
         ) {
             checkNegatedMultiplyAddingWhereOtherwiseConstantOtherwise(.leastNonzeroMagnitude)
@@ -468,7 +468,7 @@ extension SIMDDoubleConstantTests {
 
     @Test func negatedMultiplyAddingWhereOtherwiseConstantSplatGreatest() {
         withKnownIssue(
-            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: without optimization the compiler negates the operand of Highway's inline function either inside the fused instruction or with a separate xor before it, depending on the object file it compiles, and the linker keeps one copy of the function, so which tests show it changes with what is compiled next to them",
             isIntermittent: true
         ) {
             checkNegatedMultiplyAddingWhereOtherwiseConstantOtherwise(.greatestFiniteMagnitude)
@@ -654,7 +654,7 @@ extension SIMDDoubleConstantTests {
 
     @Test func negatedMultiplySubtractingWhereOtherwiseConstantSplatZero() {
         withKnownIssue(
-            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: without optimization the compiler negates the operand of Highway's inline function either inside the fused instruction or with a separate xor before it, depending on the object file it compiles, and the linker keeps one copy of the function, so which tests show it changes with what is compiled next to them",
             isIntermittent: true
         ) {
             checkNegatedMultiplySubtractingWhereOtherwiseConstantOtherwise(0.0)
@@ -670,7 +670,7 @@ extension SIMDDoubleConstantTests {
 
     @Test func negatedMultiplySubtractingWhereOtherwiseConstantSplatNegativeZero() {
         withKnownIssue(
-            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: without optimization the compiler negates the operand of Highway's inline function either inside the fused instruction or with a separate xor before it, depending on the object file it compiles, and the linker keeps one copy of the function, so which tests show it changes with what is compiled next to them",
             isIntermittent: true
         ) {
             checkNegatedMultiplySubtractingWhereOtherwiseConstantOtherwise(-0.0)
@@ -686,7 +686,7 @@ extension SIMDDoubleConstantTests {
 
     @Test func negatedMultiplySubtractingWhereOtherwiseConstantSplatOne() {
         withKnownIssue(
-            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: without optimization the compiler negates the operand of Highway's inline function either inside the fused instruction or with a separate xor before it, depending on the object file it compiles, and the linker keeps one copy of the function, so which tests show it changes with what is compiled next to them",
             isIntermittent: true
         ) {
             checkNegatedMultiplySubtractingWhereOtherwiseConstantOtherwise(1.0)
@@ -702,7 +702,7 @@ extension SIMDDoubleConstantTests {
 
     @Test func negatedMultiplySubtractingWhereOtherwiseConstantSplatMinusOne() {
         withKnownIssue(
-            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: without optimization the compiler negates the operand of Highway's inline function either inside the fused instruction or with a separate xor before it, depending on the object file it compiles, and the linker keeps one copy of the function, so which tests show it changes with what is compiled next to them",
             isIntermittent: true
         ) {
             checkNegatedMultiplySubtractingWhereOtherwiseConstantOtherwise(-1.0)
@@ -718,7 +718,7 @@ extension SIMDDoubleConstantTests {
 
     @Test func negatedMultiplySubtractingWhereOtherwiseConstantSplatTwo() {
         withKnownIssue(
-            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: without optimization the compiler negates the operand of Highway's inline function either inside the fused instruction or with a separate xor before it, depending on the object file it compiles, and the linker keeps one copy of the function, so which tests show it changes with what is compiled next to them",
             isIntermittent: true
         ) {
             checkNegatedMultiplySubtractingWhereOtherwiseConstantOtherwise(2.0)
@@ -734,7 +734,7 @@ extension SIMDDoubleConstantTests {
 
     @Test func negatedMultiplySubtractingWhereOtherwiseConstantSplatHalf() {
         withKnownIssue(
-            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: without optimization the compiler negates the operand of Highway's inline function either inside the fused instruction or with a separate xor before it, depending on the object file it compiles, and the linker keeps one copy of the function, so which tests show it changes with what is compiled next to them",
             isIntermittent: true
         ) {
             checkNegatedMultiplySubtractingWhereOtherwiseConstantOtherwise(0.5)
@@ -750,7 +750,7 @@ extension SIMDDoubleConstantTests {
 
     @Test func negatedMultiplySubtractingWhereOtherwiseConstantSplatFour() {
         withKnownIssue(
-            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: without optimization the compiler negates the operand of Highway's inline function either inside the fused instruction or with a separate xor before it, depending on the object file it compiles, and the linker keeps one copy of the function, so which tests show it changes with what is compiled next to them",
             isIntermittent: true
         ) {
             checkNegatedMultiplySubtractingWhereOtherwiseConstantOtherwise(4.0)
@@ -766,7 +766,7 @@ extension SIMDDoubleConstantTests {
 
     @Test func negatedMultiplySubtractingWhereOtherwiseConstantSplatQuarter() {
         withKnownIssue(
-            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: without optimization the compiler negates the operand of Highway's inline function either inside the fused instruction or with a separate xor before it, depending on the object file it compiles, and the linker keeps one copy of the function, so which tests show it changes with what is compiled next to them",
             isIntermittent: true
         ) {
             checkNegatedMultiplySubtractingWhereOtherwiseConstantOtherwise(0.25)
@@ -782,7 +782,7 @@ extension SIMDDoubleConstantTests {
 
     @Test func negatedMultiplySubtractingWhereOtherwiseConstantSplatOnePointFive() {
         withKnownIssue(
-            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: without optimization the compiler negates the operand of Highway's inline function either inside the fused instruction or with a separate xor before it, depending on the object file it compiles, and the linker keeps one copy of the function, so which tests show it changes with what is compiled next to them",
             isIntermittent: true
         ) {
             checkNegatedMultiplySubtractingWhereOtherwiseConstantOtherwise(1.5)
@@ -798,7 +798,7 @@ extension SIMDDoubleConstantTests {
 
     @Test func negatedMultiplySubtractingWhereOtherwiseConstantSplatMinusTwoPointFive() {
         withKnownIssue(
-            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: without optimization the compiler negates the operand of Highway's inline function either inside the fused instruction or with a separate xor before it, depending on the object file it compiles, and the linker keeps one copy of the function, so which tests show it changes with what is compiled next to them",
             isIntermittent: true
         ) {
             checkNegatedMultiplySubtractingWhereOtherwiseConstantOtherwise(-2.5)
@@ -814,7 +814,7 @@ extension SIMDDoubleConstantTests {
 
     @Test func negatedMultiplySubtractingWhereOtherwiseConstantSplatInfinity() {
         withKnownIssue(
-            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: without optimization the compiler negates the operand of Highway's inline function either inside the fused instruction or with a separate xor before it, depending on the object file it compiles, and the linker keeps one copy of the function, so which tests show it changes with what is compiled next to them",
             isIntermittent: true
         ) {
             checkNegatedMultiplySubtractingWhereOtherwiseConstantOtherwise(.infinity)
@@ -830,7 +830,7 @@ extension SIMDDoubleConstantTests {
 
     @Test func negatedMultiplySubtractingWhereOtherwiseConstantSplatMinusInfinity() {
         withKnownIssue(
-            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: without optimization the compiler negates the operand of Highway's inline function either inside the fused instruction or with a separate xor before it, depending on the object file it compiles, and the linker keeps one copy of the function, so which tests show it changes with what is compiled next to them",
             isIntermittent: true
         ) {
             checkNegatedMultiplySubtractingWhereOtherwiseConstantOtherwise(-.infinity)
@@ -846,7 +846,7 @@ extension SIMDDoubleConstantTests {
 
     @Test func negatedMultiplySubtractingWhereOtherwiseConstantSplatNaN() {
         withKnownIssue(
-            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: without optimization the compiler negates the operand of Highway's inline function either inside the fused instruction or with a separate xor before it, depending on the object file it compiles, and the linker keeps one copy of the function, so which tests show it changes with what is compiled next to them",
             isIntermittent: true
         ) {
             checkNegatedMultiplySubtractingWhereOtherwiseConstantOtherwise(.nan)
@@ -862,7 +862,7 @@ extension SIMDDoubleConstantTests {
 
     @Test func negatedMultiplySubtractingWhereOtherwiseConstantSplatMinusNaN() {
         withKnownIssue(
-            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: without optimization the compiler negates the operand of Highway's inline function either inside the fused instruction or with a separate xor before it, depending on the object file it compiles, and the linker keeps one copy of the function, so which tests show it changes with what is compiled next to them",
             isIntermittent: true
         ) {
             checkNegatedMultiplySubtractingWhereOtherwiseConstantOtherwise(-.nan)
@@ -878,7 +878,7 @@ extension SIMDDoubleConstantTests {
 
     @Test func negatedMultiplySubtractingWhereOtherwiseConstantSplatPayloadNaN() {
         withKnownIssue(
-            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: without optimization the compiler negates the operand of Highway's inline function either inside the fused instruction or with a separate xor before it, depending on the object file it compiles, and the linker keeps one copy of the function, so which tests show it changes with what is compiled next to them",
             isIntermittent: true
         ) {
             checkNegatedMultiplySubtractingWhereOtherwiseConstantOtherwise(
@@ -896,7 +896,7 @@ extension SIMDDoubleConstantTests {
 
     @Test func negatedMultiplySubtractingWhereOtherwiseConstantSplatSignalingNaN() {
         withKnownIssue(
-            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: without optimization the compiler negates the operand of Highway's inline function either inside the fused instruction or with a separate xor before it, depending on the object file it compiles, and the linker keeps one copy of the function, so which tests show it changes with what is compiled next to them",
             isIntermittent: true
         ) {
             checkNegatedMultiplySubtractingWhereOtherwiseConstantOtherwise(.signalingNaN)
@@ -912,7 +912,7 @@ extension SIMDDoubleConstantTests {
 
     @Test func negatedMultiplySubtractingWhereOtherwiseConstantSplatMinusSignalingNaN() {
         withKnownIssue(
-            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: without optimization the compiler negates the operand of Highway's inline function either inside the fused instruction or with a separate xor before it, depending on the object file it compiles, and the linker keeps one copy of the function, so which tests show it changes with what is compiled next to them",
             isIntermittent: true
         ) {
             checkNegatedMultiplySubtractingWhereOtherwiseConstantOtherwise(-.signalingNaN)
@@ -928,7 +928,7 @@ extension SIMDDoubleConstantTests {
 
     @Test func negatedMultiplySubtractingWhereOtherwiseConstantSplatLeastNonzero() {
         withKnownIssue(
-            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: without optimization the compiler negates the operand of Highway's inline function either inside the fused instruction or with a separate xor before it, depending on the object file it compiles, and the linker keeps one copy of the function, so which tests show it changes with what is compiled next to them",
             isIntermittent: true
         ) {
             checkNegatedMultiplySubtractingWhereOtherwiseConstantOtherwise(.leastNonzeroMagnitude)
@@ -944,7 +944,7 @@ extension SIMDDoubleConstantTests {
 
     @Test func negatedMultiplySubtractingWhereOtherwiseConstantSplatGreatest() {
         withKnownIssue(
-            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+            "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: without optimization the compiler negates the operand of Highway's inline function either inside the fused instruction or with a separate xor before it, depending on the object file it compiles, and the linker keeps one copy of the function, so which tests show it changes with what is compiled next to them",
             isIntermittent: true
         ) {
             checkNegatedMultiplySubtractingWhereOtherwiseConstantOtherwise(.greatestFiniteMagnitude)

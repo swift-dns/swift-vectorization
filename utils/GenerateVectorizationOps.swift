@@ -1285,7 +1285,7 @@ func elementwiseExtremum(_ name: String, comparing symbol: String, for element: 
     let ordered = "(\(mask))(a == a)"
     let unordered = "(\(mask))(a != a)"
     let constant = "__builtin_constant_p(__builtin_reduce_or((\(element.cUnsignedVector))b))"
-    let number = "__builtin_elementwise_\(name)(first, b)"
+    let number = "__builtin_elementwise_\(name)num(first, b)"
     return """
         \(element.cVector) first = a;
         if (\(constant)) {
@@ -3507,13 +3507,75 @@ func prefixed(_ prefix: String, _ name: String) -> String {
     prefix.isEmpty ? name : "\(prefix)\(uppercasedFirst(name))"
 }
 
+struct X86RemovedBuiltin {
+    let name: String
+    let parameters: [String]
+    let replacement: String
+
+    var macro: String { "CVECTORIZATION_OPS_X86_\(name.uppercased())" }
+}
+
+func x86FunnelShift(_ shift: String, _ operands: [String], bits: Int) -> String {
+    let unsigned = unsignedElement(bits: bits).cVector
+    let casts = operands.map { "(\(unsigned))(\($0))" }
+    return "__builtin_elementwise_\(shift)(\(casts.joined(separator: ", ")))"
+}
+
+let x86RemovedBuiltins: [X86RemovedBuiltin] =
+    [(bits: 32, letter: "d"), (bits: 64, letter: "q")].flatMap { bits, letter in
+        let width = X86Level.avx3.width
+        let signed = x86Vector("i\(bits)")
+        let zeros = splat("\(bits)", as: signed, lanes: width / (bits / 8))
+        return [
+            X86RemovedBuiltin(
+                name: "vplzcnt\(letter)_\(x86Bits(width))",
+                parameters: ["a"],
+                replacement: "__builtin_elementwise_clzg((\(signed))(a), \(zeros))"
+            ),
+            X86RemovedBuiltin(
+                name: "prorv\(letter)\(x86Bits(width))",
+                parameters: ["a", "b"],
+                replacement: x86FunnelShift("fshr", ["a", "a", "b"], bits: bits)
+            ),
+            X86RemovedBuiltin(
+                name: "prolv\(letter)\(x86Bits(width))",
+                parameters: ["a", "b"],
+                replacement: x86FunnelShift("fshl", ["a", "a", "b"], bits: bits)
+            ),
+        ]
+    } + [
+        X86RemovedBuiltin(
+            name: "vpshrdvw\(x86Bits(X86Level.avx3.width))",
+            parameters: ["a", "b", "c"],
+            replacement: x86FunnelShift("fshr", ["b", "a", "c"], bits: 16)
+        )
+    ]
+
+func x86RemovedBuiltinDefinitions() -> String {
+    x86RemovedBuiltins.map { builtin in
+        let parameters = builtin.parameters.joined(separator: ", ")
+        return """
+            #if __has_builtin(__builtin_ia32_\(builtin.name))
+            #define \(builtin.macro)(\(parameters)) __builtin_ia32_\(builtin.name)(\(parameters))
+            #else
+            #define \(builtin.macro)(\(parameters)) \(builtin.replacement)
+            #endif
+
+            """
+    }.joined()
+}
+
 func x86Builtin(
     _ name: String,
     _ operands: [(value: String, type: String)],
     returning type: String
 ) -> String {
     let casts = operands.map { "(\($0.type))\($0.value)" }
-    return "(\(type))__builtin_ia32_\(name)(\(casts.joined(separator: ", ")))"
+    guard let removed = x86RemovedBuiltins.first(where: { $0.name == name }) else {
+        return "(\(type))__builtin_ia32_\(name)(\(casts.joined(separator: ", ")))"
+    }
+    let arguments = casts.map { "(\($0))" }
+    return "(\(type))\(removed.macro)(\(arguments.joined(separator: ", ")))"
 }
 
 func x86Builtin(
@@ -12405,7 +12467,7 @@ func emulatedMagnitudeExtremum(_ name: String, for element: Element) -> String {
     let constantZero = "__builtin_constant_p(a[i]) && a[i] == 0"
     let limited =
         isMinimum || element.bits == 64
-        ? selected : "\(constantZero) ? __builtin_elementwise_max(candidate, a[i]) : \(selected)"
+        ? selected : "\(constantZero) ? __builtin_elementwise_maxnum(candidate, a[i]) : \(selected)"
     return """
         \(element.cVector) result;
         for (size_t i = 0; i < \(element.laneCount); ++i) {
@@ -13154,8 +13216,8 @@ func multiplyingByFloorPowerOf2(
             let floor =
                 conversion == .vector
                 ? x86Floored(of: "b", for: element) : "__builtin_elementwise_floor(b)"
-            let raised = "__builtin_elementwise_max(\(floor), \(floating(3 - 3 * bias)))"
-            let bounded = "__builtin_elementwise_min(\(raised), \(floating(3 * bias)))"
+            let raised = "__builtin_elementwise_maxnum(\(floor), \(floating(3 - 3 * bias)))"
+            let bounded = "__builtin_elementwise_minnum(\(raised), \(floating(3 * bias)))"
             let direct =
                 "const \(integer) exponent = __builtin_convertvector(\(bounded), \(integer));"
             if conversion == .emulated {
@@ -39746,10 +39808,14 @@ func float16PromotedHardware(_ promotion: Float16Promotion, to result: Element) 
     let lanes = promotion.lanes(to: result)
     let singles = lanes.count
     var statements = [
-        vectorTypedef("narrow_bits", lane: "short", bits: 16, lanes: max(8, singles)),
+        singles == 16
+            ? vectorTypedef("narrow_bits", lane: "short", bits: 16, lanes: singles)
+            : vectorTypedef("narrow_vector", lane: "__fp16", bits: 16, lanes: singles),
         float16Singles(singles),
     ]
-    var narrow = result.bits == 64 ? "a" : "__builtin_shufflevector(a, a, \(laneIndices(lanes)))"
+    var narrow =
+        result.bits == 64 && singles == 8
+        ? "a" : "__builtin_shufflevector(a, a, \(laneIndices(lanes)))"
     if let parity = promotion.parity, result.width == 32 {
         let bytes = x86Vector("i8")
         let quads = x86Vector("i64")
@@ -39784,11 +39850,7 @@ func float16PromotedHardware(_ promotion: Float16Promotion, to result: Element) 
             ],
             returning: "single_vector"
         )
-        : x86Builtin(
-            singles == 8 ? "vcvtph2ps256" : "vcvtph2ps",
-            [(value: narrow, type: "narrow_bits")],
-            returning: "single_vector"
-        )
+        : "__builtin_convertvector((narrow_vector)\(narrow), single_vector)"
     statements.append("const single_vector single = \(converted);")
     statements.append(
         vectorResult(
@@ -40036,7 +40098,7 @@ func float16DemotedSoftware(
     }
     let clamped =
         x86
-        ? "(words)__builtin_elementwise_min((single_vector)magnitude, \(splat("65536.0f", as: "single_vector", lanes: lanes)))"
+        ? "(words)__builtin_elementwise_minnum((single_vector)magnitude, \(splat("65536.0f", as: "single_vector", lanes: lanes)))"
         : "__builtin_elementwise_min(magnitude, \(splat("0x47800000u", as: "words", lanes: lanes)))"
     let limit = splat("126", as: "words", lanes: lanes)
     let increment =
@@ -45092,6 +45154,8 @@ func x86Helpers() -> String {
         \(negatives)#endif
         #if \(x86Condition(from: .avx2, through: .avx2))
         \(x86Avx2BitScanHelpers().joined())#endif
+        #if \(x86Condition(from: .avx3, through: .avx3dl))
+        \(x86RemovedBuiltinDefinitions())#endif
         """
 }
 
@@ -54831,7 +54895,7 @@ struct KnownIssue {
 
 let linuxAvx2AndAvx512NaNSign = KnownIssue(
     comment:
-        "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN addend that a negated fused multiply-add flips, the cause of which is not known yet",
+        "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN addend that a negated fused multiply-add flips: without optimization the compiler negates the addend of Highway's inline function either inside the fused instruction or with a separate xor before it, depending on the object file it compiles, and the two give a NaN addend opposite signs",
     condition:
         "isAmd64 && !isDarwin && (SIMDTarget.targetName == \"AVX2\" || SIMDTarget.targetName.hasPrefix(\"AVX3\")) && assertionsAreEnabled",
     isIntermittent: "SIMDTarget.targetName != \"AVX2\""
@@ -54839,7 +54903,7 @@ let linuxAvx2AndAvx512NaNSign = KnownIssue(
 
 let linuxAvx2AndAvx512IntermittentNaNSign = KnownIssue(
     comment:
-        "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: which tests show it changes with what is compiled next to them, the cause of which is not known yet",
+        "Under Linux in debug builds on AVX2 and the AVX-512 targets the port and Highway differ in the sign of a NaN operand that a fused multiply-add negates, in some builds only: without optimization the compiler negates the operand of Highway's inline function either inside the fused instruction or with a separate xor before it, depending on the object file it compiles, and the linker keeps one copy of the function, so which tests show it changes with what is compiled next to them",
     condition: linuxAvx2AndAvx512NaNSign.condition,
     isIntermittent: "true",
     marksTestsByPrefix: true

@@ -46,6 +46,9 @@ a while:
 swift test --package-path HighwayReference
 ```
 
+That package has this one's targets too, so the command also runs the library's own tests, and CI
+runs both for every target of `.github/workflows/reference-tests.yml`.
+
 Both build for Highway's static target of the compiler flags, so another target is a matter of
 flags, for example `-Xcc -march=x86-64-v3 -Xcc -maes -Xcc -mpclmul` for AVX2.
 `.github/workflows/reference-tests.yml` has the flags of every target CI runs, and says what else
