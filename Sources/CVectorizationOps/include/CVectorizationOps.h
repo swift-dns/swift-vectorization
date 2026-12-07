@@ -1023,6 +1023,23 @@ CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_register_count(void) {
   return 16;
 #endif
 }
+CVECTORIZATION_OPS_INLINE bool cvectorization_ops_is_little_endian(void) {
+#if HWY_IS_LITTLE_ENDIAN
+  return true;
+#else
+  return false;
+#endif
+}
+CVECTORIZATION_OPS_INLINE bool cvectorization_ops_has_native52_bit_multiply_add(void) {
+#if CVECTORIZATION_OPS_X86 == 6
+  return true;
+#else
+  return false;
+#endif
+}
+CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_stream_multiple(void) {
+  return 16;
+}
 
 CVECTORIZATION_OPS_INLINE int32_t cvectorization_ops_set_mask(bool value) {
   return -(int32_t)value;
@@ -1325,6 +1342,9 @@ CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_lane_count_u8(void) {
 }
 CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_block_count_u8(void) {
   return sizeof(cvectorization_ops_vector_u8) / 16;
+}
+CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_alignment_u8(void) {
+  return CVECTORIZATION_OPS_VECTOR_BYTES;
 }
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_u8 cvectorization_ops_to_raw_vector_u8(cvectorization_ops_vector_u8 v) {
   return (cvectorization_ops_raw_vector_u8)v;
@@ -11822,6 +11842,9 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_mask_u8 cvectorization_ops_mask
   return (cvectorization_ops_raw_mask_u8)((cvectorization_ops_mask_u8)a);
 #endif
 }
+CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_mask_u8 cvectorization_ops_false_mask_u8(void) {
+  return (cvectorization_ops_raw_mask_u8)((cvectorization_ops_mask_u8){0});
+}
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_mask_u8 cvectorization_ops_repeating_mask_u8(bool value) {
 #if CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
   typedef int32_t words_vector __attribute__((vector_size(32)));
@@ -21513,6 +21536,9 @@ CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_lane_count_u16(void) {
 CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_block_count_u16(void) {
   return sizeof(cvectorization_ops_vector_u16) / 16;
 }
+CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_alignment_u16(void) {
+  return CVECTORIZATION_OPS_VECTOR_BYTES;
+}
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_u16 cvectorization_ops_to_raw_vector_u16(cvectorization_ops_vector_u16 v) {
   return (cvectorization_ops_raw_vector_u16)v;
 }
@@ -21714,6 +21740,13 @@ CVECTORIZATION_OPS_INLINE bool cvectorization_ops_can_lookup16_u16(void) {
   return true;
 #else
   return sizeof(cvectorization_ops_vector_u16) / sizeof(uint16_t) >= 8;
+#endif
+}
+CVECTORIZATION_OPS_INLINE bool cvectorization_ops_can_lookup32_u16(void) {
+#if HWY_STATIC_TARGET == HWY_SVE || HWY_STATIC_TARGET == HWY_SVE2
+  return false;
+#else
+  return sizeof(cvectorization_ops_vector_u16) / sizeof(uint16_t) >= 16;
 #endif
 }
 CVECTORIZATION_OPS_INLINE bool cvectorization_ops_can_reverse4_u16(void) {
@@ -27202,6 +27235,9 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_mask_u16 cvectorization_ops_mas
   return (cvectorization_ops_raw_mask_u16)((cvectorization_ops_mask_u16)a);
 #endif
 }
+CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_mask_u16 cvectorization_ops_false_mask_u16(void) {
+  return (cvectorization_ops_raw_mask_u16)((cvectorization_ops_mask_u16){0});
+}
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_mask_u16 cvectorization_ops_repeating_mask_u16(bool value) {
 #if CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
   typedef int32_t words_vector __attribute__((vector_size(32)));
@@ -29819,6 +29855,47 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_u16 cvectorization_ops_l
   cvectorization_ops_vector_u16 second;
   __builtin_memcpy(&first, from, sizeof first);
   __builtin_memcpy(&second, from + 8, sizeof second);
+  return cvectorization_ops_two_tables_lookup_lanes_u16((cvectorization_ops_raw_vector_u16)first, (cvectorization_ops_raw_vector_u16)second, rawIndices);
+#endif
+}
+CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_u16 cvectorization_ops_lookup32_u16(const uint16_t* from, cvectorization_ops_raw_vector_u16 rawIndices) {
+  const cvectorization_ops_vector_u16 indices = (cvectorization_ops_vector_u16)rawIndices;
+#if CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
+  const __SVUint16_t wrapped = __builtin_sve_svand_n_u16_x(__builtin_sve_svptrue_pat_b16(31), (cvectorization_ops_sve_splat_u16(((cvectorization_ops_vector_u16)indices)) ? __builtin_sve_svdup_n_u16(((cvectorization_ops_vector_u16)indices)[0]) : (__SVUint16_t)(cvectorization_ops_sve_u16)((cvectorization_ops_vector_u16)indices)), 15);
+  return (cvectorization_ops_raw_vector_u16)((cvectorization_ops_vector_u16)(cvectorization_ops_sve_u16)__builtin_sve_svsel_u16(__builtin_sve_svcmpeq_u16(__builtin_sve_svptrue_pat_b16(31), (cvectorization_ops_sve_splat_u16(((cvectorization_ops_vector_u16)indices)) ? __builtin_sve_svdup_n_u16(((cvectorization_ops_vector_u16)indices)[0]) : (__SVUint16_t)(cvectorization_ops_sve_u16)((cvectorization_ops_vector_u16)indices)), wrapped), __builtin_sve_svtbl_u16(__builtin_sve_svld1_u16(__builtin_sve_svptrue_pat_b16(31), from), wrapped), __builtin_sve_svtbl_u16(__builtin_sve_svld1_u16(__builtin_sve_svptrue_pat_b16(31), from + 16), wrapped)));
+#elif CVECTORIZATION_OPS_SVE == 2 && CVECTORIZATION_OPS_VECTOR_BYTES == 64
+  const cvectorization_ops_sve_u16 low = __builtin_sve_svld1_u16(__builtin_sve_svptrue_pat_b16(9), from);
+  const cvectorization_ops_sve_u16 high = __builtin_sve_svld1_u16(__builtin_sve_svptrue_pat_b16(9), from + 16);
+  const __SVBool_t upper = __builtin_sve_svcmpge_n_u16(__builtin_sve_svptrue_pat_b16(31), (cvectorization_ops_sve_splat_u16(indices) ? __builtin_sve_svdup_n_u16(indices[0]) : (__SVUint16_t)(cvectorization_ops_sve_u16)indices), 16);
+  return cvectorization_ops_two_tables_lookup_lanes_u16((cvectorization_ops_raw_vector_u16)(cvectorization_ops_vector_u16)low, (cvectorization_ops_raw_vector_u16)(cvectorization_ops_vector_u16)high, (cvectorization_ops_raw_vector_u16)(cvectorization_ops_vector_u16)(cvectorization_ops_sve_u16)__builtin_sve_svsel_u16(upper, __builtin_sve_svadd_n_u16_x(__builtin_sve_svptrue_pat_b16(31), (cvectorization_ops_sve_splat_u16(((cvectorization_ops_vector_u16)indices)) ? __builtin_sve_svdup_n_u16(((cvectorization_ops_vector_u16)indices)[0]) : (__SVUint16_t)(cvectorization_ops_sve_u16)((cvectorization_ops_vector_u16)indices)), 16), (cvectorization_ops_sve_splat_u16(((cvectorization_ops_vector_u16)indices)) ? __builtin_sve_svdup_n_u16(((cvectorization_ops_vector_u16)indices)[0]) : (__SVUint16_t)(cvectorization_ops_sve_u16)((cvectorization_ops_vector_u16)indices))));
+#elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
+  const cvectorization_ops_sve_u16 low = __builtin_sve_svld1_u16(__builtin_sve_svptrue_pat_b16(9), from);
+  const cvectorization_ops_sve_u16 high = __builtin_sve_svld1_u16(__builtin_sve_svptrue_pat_b16(9), from + 16);
+  const __SVBool_t upper = __builtin_sve_svcmpge_n_u16(__builtin_sve_svptrue_pat_b16(31), (cvectorization_ops_sve_splat_u16(indices) ? __builtin_sve_svdup_n_u16(indices[0]) : (__SVUint16_t)(cvectorization_ops_sve_u16)indices), 16);
+  const __SVUint16_t shifted = __builtin_sve_svadd_n_u16_m(upper, (cvectorization_ops_sve_splat_u16(((cvectorization_ops_vector_u16)indices)) ? __builtin_sve_svdup_n_u16(((cvectorization_ops_vector_u16)indices)[0]) : (__SVUint16_t)(cvectorization_ops_sve_u16)((cvectorization_ops_vector_u16)indices)), 16);
+  const __SVUint16_t wrapped = __builtin_sve_svand_n_u16_x(__builtin_sve_svptrue_pat_b16(31), shifted, 31);
+  return (cvectorization_ops_raw_vector_u16)((cvectorization_ops_vector_u16)(cvectorization_ops_sve_u16)__builtin_sve_svsel_u16(__builtin_sve_svcmpeq_u16(__builtin_sve_svptrue_pat_b16(31), shifted, wrapped), __builtin_sve_svtbl_u16(low, wrapped), __builtin_sve_svtbl_u16(high, wrapped)));
+#elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
+  cvectorization_ops_vector_u16 table;
+  __builtin_memcpy(&table, __builtin_assume_aligned(from, 64), 64);
+  return cvectorization_ops_table_lookup_lanes_u16((cvectorization_ops_raw_vector_u16)table, rawIndices);
+#elif CVECTORIZATION_OPS_X86 == 4
+  cvectorization_ops_vector_u16 first;
+  cvectorization_ops_vector_u16 second;
+  __builtin_memcpy(&first, __builtin_assume_aligned(from, 32), sizeof first);
+  __builtin_memcpy(&second, __builtin_assume_aligned(from + 16, 32), sizeof second);
+  return cvectorization_ops_two_tables_lookup_lanes_u16((cvectorization_ops_raw_vector_u16)first, (cvectorization_ops_raw_vector_u16)second, rawIndices);
+#elif CVECTORIZATION_OPS_X86 >= 1 && CVECTORIZATION_OPS_X86 <= 3
+  cvectorization_ops_vector_u16 first;
+  cvectorization_ops_vector_u16 second;
+  __builtin_memcpy(&first, __builtin_assume_aligned(from, 16), sizeof first);
+  __builtin_memcpy(&second, __builtin_assume_aligned(from + 16, 16), sizeof second);
+  return cvectorization_ops_two_tables_lookup_lanes_u16((cvectorization_ops_raw_vector_u16)first, (cvectorization_ops_raw_vector_u16)second, rawIndices);
+#else
+  cvectorization_ops_vector_u16 first;
+  cvectorization_ops_vector_u16 second;
+  __builtin_memcpy(&first, from, sizeof first);
+  __builtin_memcpy(&second, from + 16, sizeof second);
   return cvectorization_ops_two_tables_lookup_lanes_u16((cvectorization_ops_raw_vector_u16)first, (cvectorization_ops_raw_vector_u16)second, rawIndices);
 #endif
 }
@@ -35428,6 +35505,9 @@ CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_lane_count_u32(void) {
 CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_block_count_u32(void) {
   return sizeof(cvectorization_ops_vector_u32) / 16;
 }
+CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_alignment_u32(void) {
+  return CVECTORIZATION_OPS_VECTOR_BYTES;
+}
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_u32 cvectorization_ops_to_raw_vector_u32(cvectorization_ops_vector_u32 v) {
   return (cvectorization_ops_raw_vector_u32)v;
 }
@@ -35550,6 +35630,13 @@ CVECTORIZATION_OPS_INLINE bool cvectorization_ops_can_lookup16_u32(void) {
   return false;
 #else
   return sizeof(cvectorization_ops_vector_u32) / sizeof(uint32_t) >= 8;
+#endif
+}
+CVECTORIZATION_OPS_INLINE bool cvectorization_ops_can_lookup32_u32(void) {
+#if HWY_STATIC_TARGET == HWY_SVE || HWY_STATIC_TARGET == HWY_SVE2
+  return false;
+#else
+  return sizeof(cvectorization_ops_vector_u32) / sizeof(uint32_t) >= 16;
 #endif
 }
 CVECTORIZATION_OPS_INLINE bool cvectorization_ops_can_reverse4_u32(void) {
@@ -40261,6 +40348,9 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_mask_u32 cvectorization_ops_mas
   return (cvectorization_ops_raw_mask_u32)((cvectorization_ops_mask_u32)a);
 #endif
 }
+CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_mask_u32 cvectorization_ops_false_mask_u32(void) {
+  return (cvectorization_ops_raw_mask_u32)((cvectorization_ops_mask_u32){0});
+}
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_mask_u32 cvectorization_ops_repeating_mask_u32(bool value) {
 #if CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
   typedef int32_t words_vector __attribute__((vector_size(32)));
@@ -42524,6 +42614,49 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_u32 cvectorization_ops_l
   cvectorization_ops_vector_u32 second;
   __builtin_memcpy(&first, from, sizeof first);
   __builtin_memcpy(&second, from + 8, sizeof second);
+  return cvectorization_ops_two_tables_lookup_lanes_u32((cvectorization_ops_raw_vector_u32)first, (cvectorization_ops_raw_vector_u32)second, rawIndices);
+#endif
+}
+CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_u32 cvectorization_ops_lookup32_u32(const uint32_t* from, cvectorization_ops_raw_vector_u32 rawIndices) {
+  const cvectorization_ops_vector_u32 indices = (cvectorization_ops_vector_u32)rawIndices;
+#if CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
+  const __SVUint32_t wrapped = __builtin_sve_svand_n_u32_x(__builtin_sve_svptrue_pat_b32(31), (cvectorization_ops_sve_splat_u32(((cvectorization_ops_vector_u32)indices)) ? __builtin_sve_svdup_n_u32(((cvectorization_ops_vector_u32)indices)[0]) : (__SVUint32_t)(cvectorization_ops_sve_u32)((cvectorization_ops_vector_u32)indices)), 7);
+  return (cvectorization_ops_raw_vector_u32)((cvectorization_ops_vector_u32)(cvectorization_ops_sve_u32)__builtin_sve_svsel_u32(__builtin_sve_svcmpeq_u32(__builtin_sve_svptrue_pat_b32(31), (cvectorization_ops_sve_splat_u32(((cvectorization_ops_vector_u32)indices)) ? __builtin_sve_svdup_n_u32(((cvectorization_ops_vector_u32)indices)[0]) : (__SVUint32_t)(cvectorization_ops_sve_u32)((cvectorization_ops_vector_u32)indices)), wrapped), __builtin_sve_svtbl_u32(__builtin_sve_svld1_u32(__builtin_sve_svptrue_pat_b32(31), from), wrapped), __builtin_sve_svtbl_u32(__builtin_sve_svld1_u32(__builtin_sve_svptrue_pat_b32(31), from + 16), wrapped)));
+#elif CVECTORIZATION_OPS_SVE == 2 && CVECTORIZATION_OPS_VECTOR_BYTES == 64
+  const cvectorization_ops_sve_u32 low = __builtin_sve_svld1_u32(__builtin_sve_svptrue_pat_b32(9), from);
+  const cvectorization_ops_sve_u32 high = __builtin_sve_svld1_u32(__builtin_sve_svptrue_pat_b32(9), from + 16);
+  const __SVBool_t upper = __builtin_sve_svcmpge_n_u32(__builtin_sve_svptrue_pat_b32(31), (cvectorization_ops_sve_splat_u32(indices) ? __builtin_sve_svdup_n_u32(indices[0]) : (__SVUint32_t)(cvectorization_ops_sve_u32)indices), 16);
+  return cvectorization_ops_two_tables_lookup_lanes_u32((cvectorization_ops_raw_vector_u32)(cvectorization_ops_vector_u32)low, (cvectorization_ops_raw_vector_u32)(cvectorization_ops_vector_u32)high, (cvectorization_ops_raw_vector_u32)(cvectorization_ops_vector_u32)(cvectorization_ops_sve_u32)__builtin_sve_svsel_u32(upper, __builtin_sve_svadd_n_u32_x(__builtin_sve_svptrue_pat_b32(31), (cvectorization_ops_sve_splat_u32(((cvectorization_ops_vector_u32)indices)) ? __builtin_sve_svdup_n_u32(((cvectorization_ops_vector_u32)indices)[0]) : (__SVUint32_t)(cvectorization_ops_sve_u32)((cvectorization_ops_vector_u32)indices)), 0), (cvectorization_ops_sve_splat_u32(((cvectorization_ops_vector_u32)indices)) ? __builtin_sve_svdup_n_u32(((cvectorization_ops_vector_u32)indices)[0]) : (__SVUint32_t)(cvectorization_ops_sve_u32)((cvectorization_ops_vector_u32)indices))));
+#elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
+  const cvectorization_ops_sve_u32 low = __builtin_sve_svld1_u32(__builtin_sve_svptrue_pat_b32(9), from);
+  const cvectorization_ops_sve_u32 high = __builtin_sve_svld1_u32(__builtin_sve_svptrue_pat_b32(9), from + 16);
+  const __SVBool_t upper = __builtin_sve_svcmpge_n_u32(__builtin_sve_svptrue_pat_b32(31), (cvectorization_ops_sve_splat_u32(indices) ? __builtin_sve_svdup_n_u32(indices[0]) : (__SVUint32_t)(cvectorization_ops_sve_u32)indices), 16);
+  const __SVUint32_t shifted = __builtin_sve_svadd_n_u32_m(upper, (cvectorization_ops_sve_splat_u32(((cvectorization_ops_vector_u32)indices)) ? __builtin_sve_svdup_n_u32(((cvectorization_ops_vector_u32)indices)[0]) : (__SVUint32_t)(cvectorization_ops_sve_u32)((cvectorization_ops_vector_u32)indices)), 0);
+  const __SVUint32_t wrapped = __builtin_sve_svand_n_u32_x(__builtin_sve_svptrue_pat_b32(31), shifted, 15);
+  return (cvectorization_ops_raw_vector_u32)((cvectorization_ops_vector_u32)(cvectorization_ops_sve_u32)__builtin_sve_svsel_u32(__builtin_sve_svcmpeq_u32(__builtin_sve_svptrue_pat_b32(31), shifted, wrapped), __builtin_sve_svtbl_u32(low, wrapped), __builtin_sve_svtbl_u32(high, wrapped)));
+#elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
+  cvectorization_ops_vector_u32 first;
+  cvectorization_ops_vector_u32 second;
+  __builtin_memcpy(&first, __builtin_assume_aligned(from, 64), sizeof first);
+  __builtin_memcpy(&second, __builtin_assume_aligned(from + 16, 64), sizeof second);
+  return cvectorization_ops_two_tables_lookup_lanes_u32((cvectorization_ops_raw_vector_u32)first, (cvectorization_ops_raw_vector_u32)second, rawIndices);
+#elif CVECTORIZATION_OPS_X86 == 4
+  cvectorization_ops_vector_u32 first;
+  cvectorization_ops_vector_u32 second;
+  __builtin_memcpy(&first, __builtin_assume_aligned(from, 32), sizeof first);
+  __builtin_memcpy(&second, __builtin_assume_aligned(from + 16, 32), sizeof second);
+  return cvectorization_ops_two_tables_lookup_lanes_u32((cvectorization_ops_raw_vector_u32)first, (cvectorization_ops_raw_vector_u32)second, rawIndices);
+#elif CVECTORIZATION_OPS_X86 >= 1 && CVECTORIZATION_OPS_X86 <= 3
+  cvectorization_ops_vector_u32 first;
+  cvectorization_ops_vector_u32 second;
+  __builtin_memcpy(&first, __builtin_assume_aligned(from, 16), sizeof first);
+  __builtin_memcpy(&second, __builtin_assume_aligned(from + 16, 16), sizeof second);
+  return cvectorization_ops_two_tables_lookup_lanes_u32((cvectorization_ops_raw_vector_u32)first, (cvectorization_ops_raw_vector_u32)second, rawIndices);
+#else
+  cvectorization_ops_vector_u32 first;
+  cvectorization_ops_vector_u32 second;
+  __builtin_memcpy(&first, from, sizeof first);
+  __builtin_memcpy(&second, from + 16, sizeof second);
   return cvectorization_ops_two_tables_lookup_lanes_u32((cvectorization_ops_raw_vector_u32)first, (cvectorization_ops_raw_vector_u32)second, rawIndices);
 #endif
 }
@@ -48210,6 +48343,9 @@ CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_lane_count_u64(void) {
 }
 CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_block_count_u64(void) {
   return sizeof(cvectorization_ops_vector_u64) / 16;
+}
+CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_alignment_u64(void) {
+  return CVECTORIZATION_OPS_VECTOR_BYTES;
 }
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_u64 cvectorization_ops_to_raw_vector_u64(cvectorization_ops_vector_u64 v) {
   return (cvectorization_ops_raw_vector_u64)v;
@@ -54459,6 +54595,9 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_mask_u64 cvectorization_ops_mas
 #else
   return (cvectorization_ops_raw_mask_u64)((cvectorization_ops_mask_u64)a);
 #endif
+}
+CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_mask_u64 cvectorization_ops_false_mask_u64(void) {
+  return (cvectorization_ops_raw_mask_u64)((cvectorization_ops_mask_u64){0});
 }
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_mask_u64 cvectorization_ops_repeating_mask_u64(bool value) {
 #if CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
@@ -62030,6 +62169,9 @@ CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_lane_count_i8(void) {
 }
 CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_block_count_i8(void) {
   return sizeof(cvectorization_ops_vector_i8) / 16;
+}
+CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_alignment_i8(void) {
+  return CVECTORIZATION_OPS_VECTOR_BYTES;
 }
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_i8 cvectorization_ops_to_raw_vector_i8(cvectorization_ops_vector_i8 v) {
   return (cvectorization_ops_raw_vector_i8)v;
@@ -69901,6 +70043,9 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_mask_i8 cvectorization_ops_mask
 #else
   return (cvectorization_ops_raw_mask_i8)((cvectorization_ops_mask_i8)a);
 #endif
+}
+CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_mask_i8 cvectorization_ops_false_mask_i8(void) {
+  return (cvectorization_ops_raw_mask_i8)((cvectorization_ops_mask_i8){0});
 }
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_mask_i8 cvectorization_ops_repeating_mask_i8(bool value) {
 #if CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
@@ -79635,6 +79780,9 @@ CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_lane_count_i16(void) {
 CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_block_count_i16(void) {
   return sizeof(cvectorization_ops_vector_i16) / 16;
 }
+CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_alignment_i16(void) {
+  return CVECTORIZATION_OPS_VECTOR_BYTES;
+}
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_i16 cvectorization_ops_to_raw_vector_i16(cvectorization_ops_vector_i16 v) {
   return (cvectorization_ops_raw_vector_i16)v;
 }
@@ -79836,6 +79984,13 @@ CVECTORIZATION_OPS_INLINE bool cvectorization_ops_can_lookup16_i16(void) {
   return true;
 #else
   return sizeof(cvectorization_ops_vector_i16) / sizeof(int16_t) >= 8;
+#endif
+}
+CVECTORIZATION_OPS_INLINE bool cvectorization_ops_can_lookup32_i16(void) {
+#if HWY_STATIC_TARGET == HWY_SVE || HWY_STATIC_TARGET == HWY_SVE2
+  return false;
+#else
+  return sizeof(cvectorization_ops_vector_i16) / sizeof(int16_t) >= 16;
 #endif
 }
 CVECTORIZATION_OPS_INLINE bool cvectorization_ops_can_reverse4_i16(void) {
@@ -85530,6 +85685,9 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_mask_i16 cvectorization_ops_mas
   return (cvectorization_ops_raw_mask_i16)((cvectorization_ops_mask_i16)a);
 #endif
 }
+CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_mask_i16 cvectorization_ops_false_mask_i16(void) {
+  return (cvectorization_ops_raw_mask_i16)((cvectorization_ops_mask_i16){0});
+}
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_mask_i16 cvectorization_ops_repeating_mask_i16(bool value) {
 #if CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
   typedef int32_t words_vector __attribute__((vector_size(32)));
@@ -88142,6 +88300,47 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_i16 cvectorization_ops_l
   cvectorization_ops_vector_i16 second;
   __builtin_memcpy(&first, from, sizeof first);
   __builtin_memcpy(&second, from + 8, sizeof second);
+  return cvectorization_ops_two_tables_lookup_lanes_i16((cvectorization_ops_raw_vector_i16)first, (cvectorization_ops_raw_vector_i16)second, rawIndices);
+#endif
+}
+CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_i16 cvectorization_ops_lookup32_i16(const int16_t* from, cvectorization_ops_raw_vector_i16 rawIndices) {
+  const cvectorization_ops_vector_i16 indices = (cvectorization_ops_vector_i16)rawIndices;
+#if CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
+  const __SVUint16_t wrapped = __builtin_sve_svand_n_u16_x(__builtin_sve_svptrue_pat_b16(31), (cvectorization_ops_sve_splat_u16(((cvectorization_ops_vector_u16)indices)) ? __builtin_sve_svdup_n_u16(((cvectorization_ops_vector_u16)indices)[0]) : (__SVUint16_t)(cvectorization_ops_sve_u16)((cvectorization_ops_vector_u16)indices)), 15);
+  return (cvectorization_ops_raw_vector_i16)((cvectorization_ops_vector_i16)(cvectorization_ops_sve_i16)__builtin_sve_svsel_s16(__builtin_sve_svcmpeq_u16(__builtin_sve_svptrue_pat_b16(31), (cvectorization_ops_sve_splat_u16(((cvectorization_ops_vector_u16)indices)) ? __builtin_sve_svdup_n_u16(((cvectorization_ops_vector_u16)indices)[0]) : (__SVUint16_t)(cvectorization_ops_sve_u16)((cvectorization_ops_vector_u16)indices)), wrapped), __builtin_sve_svtbl_s16(__builtin_sve_svld1_s16(__builtin_sve_svptrue_pat_b16(31), from), wrapped), __builtin_sve_svtbl_s16(__builtin_sve_svld1_s16(__builtin_sve_svptrue_pat_b16(31), from + 16), wrapped)));
+#elif CVECTORIZATION_OPS_SVE == 2 && CVECTORIZATION_OPS_VECTOR_BYTES == 64
+  const cvectorization_ops_sve_i16 low = __builtin_sve_svld1_s16(__builtin_sve_svptrue_pat_b16(9), from);
+  const cvectorization_ops_sve_i16 high = __builtin_sve_svld1_s16(__builtin_sve_svptrue_pat_b16(9), from + 16);
+  const __SVBool_t upper = __builtin_sve_svcmpge_n_s16(__builtin_sve_svptrue_pat_b16(31), (cvectorization_ops_sve_splat_i16(indices) ? __builtin_sve_svdup_n_s16(indices[0]) : (__SVInt16_t)(cvectorization_ops_sve_i16)indices), 16);
+  return cvectorization_ops_two_tables_lookup_lanes_i16((cvectorization_ops_raw_vector_i16)(cvectorization_ops_vector_i16)low, (cvectorization_ops_raw_vector_i16)(cvectorization_ops_vector_i16)high, (cvectorization_ops_raw_vector_i16)(cvectorization_ops_vector_u16)(cvectorization_ops_sve_u16)__builtin_sve_svsel_u16(upper, __builtin_sve_svadd_n_u16_x(__builtin_sve_svptrue_pat_b16(31), (cvectorization_ops_sve_splat_u16(((cvectorization_ops_vector_u16)indices)) ? __builtin_sve_svdup_n_u16(((cvectorization_ops_vector_u16)indices)[0]) : (__SVUint16_t)(cvectorization_ops_sve_u16)((cvectorization_ops_vector_u16)indices)), 16), (cvectorization_ops_sve_splat_u16(((cvectorization_ops_vector_u16)indices)) ? __builtin_sve_svdup_n_u16(((cvectorization_ops_vector_u16)indices)[0]) : (__SVUint16_t)(cvectorization_ops_sve_u16)((cvectorization_ops_vector_u16)indices))));
+#elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
+  const cvectorization_ops_sve_i16 low = __builtin_sve_svld1_s16(__builtin_sve_svptrue_pat_b16(9), from);
+  const cvectorization_ops_sve_i16 high = __builtin_sve_svld1_s16(__builtin_sve_svptrue_pat_b16(9), from + 16);
+  const __SVBool_t upper = __builtin_sve_svcmpge_n_s16(__builtin_sve_svptrue_pat_b16(31), (cvectorization_ops_sve_splat_i16(indices) ? __builtin_sve_svdup_n_s16(indices[0]) : (__SVInt16_t)(cvectorization_ops_sve_i16)indices), 16);
+  const __SVUint16_t shifted = __builtin_sve_svadd_n_u16_m(upper, (cvectorization_ops_sve_splat_u16(((cvectorization_ops_vector_u16)indices)) ? __builtin_sve_svdup_n_u16(((cvectorization_ops_vector_u16)indices)[0]) : (__SVUint16_t)(cvectorization_ops_sve_u16)((cvectorization_ops_vector_u16)indices)), 16);
+  const __SVUint16_t wrapped = __builtin_sve_svand_n_u16_x(__builtin_sve_svptrue_pat_b16(31), shifted, 31);
+  return (cvectorization_ops_raw_vector_i16)((cvectorization_ops_vector_i16)(cvectorization_ops_sve_i16)__builtin_sve_svsel_s16(__builtin_sve_svcmpeq_u16(__builtin_sve_svptrue_pat_b16(31), shifted, wrapped), __builtin_sve_svtbl_s16(low, wrapped), __builtin_sve_svtbl_s16(high, wrapped)));
+#elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
+  cvectorization_ops_vector_i16 table;
+  __builtin_memcpy(&table, __builtin_assume_aligned(from, 64), 64);
+  return cvectorization_ops_table_lookup_lanes_i16((cvectorization_ops_raw_vector_i16)table, rawIndices);
+#elif CVECTORIZATION_OPS_X86 == 4
+  cvectorization_ops_vector_i16 first;
+  cvectorization_ops_vector_i16 second;
+  __builtin_memcpy(&first, __builtin_assume_aligned(from, 32), sizeof first);
+  __builtin_memcpy(&second, __builtin_assume_aligned(from + 16, 32), sizeof second);
+  return cvectorization_ops_two_tables_lookup_lanes_i16((cvectorization_ops_raw_vector_i16)first, (cvectorization_ops_raw_vector_i16)second, rawIndices);
+#elif CVECTORIZATION_OPS_X86 >= 1 && CVECTORIZATION_OPS_X86 <= 3
+  cvectorization_ops_vector_i16 first;
+  cvectorization_ops_vector_i16 second;
+  __builtin_memcpy(&first, __builtin_assume_aligned(from, 16), sizeof first);
+  __builtin_memcpy(&second, __builtin_assume_aligned(from + 16, 16), sizeof second);
+  return cvectorization_ops_two_tables_lookup_lanes_i16((cvectorization_ops_raw_vector_i16)first, (cvectorization_ops_raw_vector_i16)second, rawIndices);
+#else
+  cvectorization_ops_vector_i16 first;
+  cvectorization_ops_vector_i16 second;
+  __builtin_memcpy(&first, from, sizeof first);
+  __builtin_memcpy(&second, from + 16, sizeof second);
   return cvectorization_ops_two_tables_lookup_lanes_i16((cvectorization_ops_raw_vector_i16)first, (cvectorization_ops_raw_vector_i16)second, rawIndices);
 #endif
 }
@@ -93926,6 +94125,9 @@ CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_lane_count_i32(void) {
 CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_block_count_i32(void) {
   return sizeof(cvectorization_ops_vector_i32) / 16;
 }
+CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_alignment_i32(void) {
+  return CVECTORIZATION_OPS_VECTOR_BYTES;
+}
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_i32 cvectorization_ops_to_raw_vector_i32(cvectorization_ops_vector_i32 v) {
   return (cvectorization_ops_raw_vector_i32)v;
 }
@@ -94048,6 +94250,13 @@ CVECTORIZATION_OPS_INLINE bool cvectorization_ops_can_lookup16_i32(void) {
   return false;
 #else
   return sizeof(cvectorization_ops_vector_i32) / sizeof(int32_t) >= 8;
+#endif
+}
+CVECTORIZATION_OPS_INLINE bool cvectorization_ops_can_lookup32_i32(void) {
+#if HWY_STATIC_TARGET == HWY_SVE || HWY_STATIC_TARGET == HWY_SVE2
+  return false;
+#else
+  return sizeof(cvectorization_ops_vector_i32) / sizeof(int32_t) >= 16;
 #endif
 }
 CVECTORIZATION_OPS_INLINE bool cvectorization_ops_can_reverse4_i32(void) {
@@ -98959,6 +99168,9 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_mask_i32 cvectorization_ops_mas
   return (cvectorization_ops_raw_mask_i32)((cvectorization_ops_mask_i32)a);
 #endif
 }
+CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_mask_i32 cvectorization_ops_false_mask_i32(void) {
+  return (cvectorization_ops_raw_mask_i32)((cvectorization_ops_mask_i32){0});
+}
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_mask_i32 cvectorization_ops_repeating_mask_i32(bool value) {
 #if CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
   typedef int32_t words_vector __attribute__((vector_size(32)));
@@ -101222,6 +101434,49 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_i32 cvectorization_ops_l
   cvectorization_ops_vector_i32 second;
   __builtin_memcpy(&first, from, sizeof first);
   __builtin_memcpy(&second, from + 8, sizeof second);
+  return cvectorization_ops_two_tables_lookup_lanes_i32((cvectorization_ops_raw_vector_i32)first, (cvectorization_ops_raw_vector_i32)second, rawIndices);
+#endif
+}
+CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_i32 cvectorization_ops_lookup32_i32(const int32_t* from, cvectorization_ops_raw_vector_i32 rawIndices) {
+  const cvectorization_ops_vector_i32 indices = (cvectorization_ops_vector_i32)rawIndices;
+#if CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
+  const __SVUint32_t wrapped = __builtin_sve_svand_n_u32_x(__builtin_sve_svptrue_pat_b32(31), (cvectorization_ops_sve_splat_u32(((cvectorization_ops_vector_u32)indices)) ? __builtin_sve_svdup_n_u32(((cvectorization_ops_vector_u32)indices)[0]) : (__SVUint32_t)(cvectorization_ops_sve_u32)((cvectorization_ops_vector_u32)indices)), 7);
+  return (cvectorization_ops_raw_vector_i32)((cvectorization_ops_vector_i32)(cvectorization_ops_sve_i32)__builtin_sve_svsel_s32(__builtin_sve_svcmpeq_u32(__builtin_sve_svptrue_pat_b32(31), (cvectorization_ops_sve_splat_u32(((cvectorization_ops_vector_u32)indices)) ? __builtin_sve_svdup_n_u32(((cvectorization_ops_vector_u32)indices)[0]) : (__SVUint32_t)(cvectorization_ops_sve_u32)((cvectorization_ops_vector_u32)indices)), wrapped), __builtin_sve_svtbl_s32(__builtin_sve_svld1_s32(__builtin_sve_svptrue_pat_b32(31), from), wrapped), __builtin_sve_svtbl_s32(__builtin_sve_svld1_s32(__builtin_sve_svptrue_pat_b32(31), from + 16), wrapped)));
+#elif CVECTORIZATION_OPS_SVE == 2 && CVECTORIZATION_OPS_VECTOR_BYTES == 64
+  const cvectorization_ops_sve_i32 low = __builtin_sve_svld1_s32(__builtin_sve_svptrue_pat_b32(9), from);
+  const cvectorization_ops_sve_i32 high = __builtin_sve_svld1_s32(__builtin_sve_svptrue_pat_b32(9), from + 16);
+  const __SVBool_t upper = __builtin_sve_svcmpge_n_s32(__builtin_sve_svptrue_pat_b32(31), (cvectorization_ops_sve_splat_i32(indices) ? __builtin_sve_svdup_n_s32(indices[0]) : (__SVInt32_t)(cvectorization_ops_sve_i32)indices), 16);
+  return cvectorization_ops_two_tables_lookup_lanes_i32((cvectorization_ops_raw_vector_i32)(cvectorization_ops_vector_i32)low, (cvectorization_ops_raw_vector_i32)(cvectorization_ops_vector_i32)high, (cvectorization_ops_raw_vector_i32)(cvectorization_ops_vector_u32)(cvectorization_ops_sve_u32)__builtin_sve_svsel_u32(upper, __builtin_sve_svadd_n_u32_x(__builtin_sve_svptrue_pat_b32(31), (cvectorization_ops_sve_splat_u32(((cvectorization_ops_vector_u32)indices)) ? __builtin_sve_svdup_n_u32(((cvectorization_ops_vector_u32)indices)[0]) : (__SVUint32_t)(cvectorization_ops_sve_u32)((cvectorization_ops_vector_u32)indices)), 0), (cvectorization_ops_sve_splat_u32(((cvectorization_ops_vector_u32)indices)) ? __builtin_sve_svdup_n_u32(((cvectorization_ops_vector_u32)indices)[0]) : (__SVUint32_t)(cvectorization_ops_sve_u32)((cvectorization_ops_vector_u32)indices))));
+#elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
+  const cvectorization_ops_sve_i32 low = __builtin_sve_svld1_s32(__builtin_sve_svptrue_pat_b32(9), from);
+  const cvectorization_ops_sve_i32 high = __builtin_sve_svld1_s32(__builtin_sve_svptrue_pat_b32(9), from + 16);
+  const __SVBool_t upper = __builtin_sve_svcmpge_n_s32(__builtin_sve_svptrue_pat_b32(31), (cvectorization_ops_sve_splat_i32(indices) ? __builtin_sve_svdup_n_s32(indices[0]) : (__SVInt32_t)(cvectorization_ops_sve_i32)indices), 16);
+  const __SVUint32_t shifted = __builtin_sve_svadd_n_u32_m(upper, (cvectorization_ops_sve_splat_u32(((cvectorization_ops_vector_u32)indices)) ? __builtin_sve_svdup_n_u32(((cvectorization_ops_vector_u32)indices)[0]) : (__SVUint32_t)(cvectorization_ops_sve_u32)((cvectorization_ops_vector_u32)indices)), 0);
+  const __SVUint32_t wrapped = __builtin_sve_svand_n_u32_x(__builtin_sve_svptrue_pat_b32(31), shifted, 15);
+  return (cvectorization_ops_raw_vector_i32)((cvectorization_ops_vector_i32)(cvectorization_ops_sve_i32)__builtin_sve_svsel_s32(__builtin_sve_svcmpeq_u32(__builtin_sve_svptrue_pat_b32(31), shifted, wrapped), __builtin_sve_svtbl_s32(low, wrapped), __builtin_sve_svtbl_s32(high, wrapped)));
+#elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
+  cvectorization_ops_vector_i32 first;
+  cvectorization_ops_vector_i32 second;
+  __builtin_memcpy(&first, __builtin_assume_aligned(from, 64), sizeof first);
+  __builtin_memcpy(&second, __builtin_assume_aligned(from + 16, 64), sizeof second);
+  return cvectorization_ops_two_tables_lookup_lanes_i32((cvectorization_ops_raw_vector_i32)first, (cvectorization_ops_raw_vector_i32)second, rawIndices);
+#elif CVECTORIZATION_OPS_X86 == 4
+  cvectorization_ops_vector_i32 first;
+  cvectorization_ops_vector_i32 second;
+  __builtin_memcpy(&first, __builtin_assume_aligned(from, 32), sizeof first);
+  __builtin_memcpy(&second, __builtin_assume_aligned(from + 16, 32), sizeof second);
+  return cvectorization_ops_two_tables_lookup_lanes_i32((cvectorization_ops_raw_vector_i32)first, (cvectorization_ops_raw_vector_i32)second, rawIndices);
+#elif CVECTORIZATION_OPS_X86 >= 1 && CVECTORIZATION_OPS_X86 <= 3
+  cvectorization_ops_vector_i32 first;
+  cvectorization_ops_vector_i32 second;
+  __builtin_memcpy(&first, __builtin_assume_aligned(from, 16), sizeof first);
+  __builtin_memcpy(&second, __builtin_assume_aligned(from + 16, 16), sizeof second);
+  return cvectorization_ops_two_tables_lookup_lanes_i32((cvectorization_ops_raw_vector_i32)first, (cvectorization_ops_raw_vector_i32)second, rawIndices);
+#else
+  cvectorization_ops_vector_i32 first;
+  cvectorization_ops_vector_i32 second;
+  __builtin_memcpy(&first, from, sizeof first);
+  __builtin_memcpy(&second, from + 16, sizeof second);
   return cvectorization_ops_two_tables_lookup_lanes_i32((cvectorization_ops_raw_vector_i32)first, (cvectorization_ops_raw_vector_i32)second, rawIndices);
 #endif
 }
@@ -107121,6 +107376,9 @@ CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_lane_count_i64(void) {
 CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_block_count_i64(void) {
   return sizeof(cvectorization_ops_vector_i64) / 16;
 }
+CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_alignment_i64(void) {
+  return CVECTORIZATION_OPS_VECTOR_BYTES;
+}
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_i64 cvectorization_ops_to_raw_vector_i64(cvectorization_ops_vector_i64 v) {
   return (cvectorization_ops_raw_vector_i64)v;
 }
@@ -112624,6 +112882,9 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_mask_i64 cvectorization_ops_mas
 #else
   return (cvectorization_ops_raw_mask_i64)((cvectorization_ops_mask_i64)a);
 #endif
+}
+CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_mask_i64 cvectorization_ops_false_mask_i64(void) {
+  return (cvectorization_ops_raw_mask_i64)((cvectorization_ops_mask_i64){0});
 }
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_mask_i64 cvectorization_ops_repeating_mask_i64(bool value) {
 #if CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
@@ -120449,6 +120710,9 @@ CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_lane_count_f32(void) {
 CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_block_count_f32(void) {
   return sizeof(cvectorization_ops_vector_f32) / 16;
 }
+CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_alignment_f32(void) {
+  return CVECTORIZATION_OPS_VECTOR_BYTES;
+}
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_mask_f32 cvectorization_ops_to_raw_mask_f32(cvectorization_ops_mask_f32 v) {
   return (cvectorization_ops_raw_mask_f32)v;
 }
@@ -120574,6 +120838,13 @@ CVECTORIZATION_OPS_INLINE bool cvectorization_ops_can_lookup16_f32(void) {
   return false;
 #else
   return sizeof(cvectorization_ops_vector_f32) / sizeof(float) >= 8;
+#endif
+}
+CVECTORIZATION_OPS_INLINE bool cvectorization_ops_can_lookup32_f32(void) {
+#if HWY_STATIC_TARGET == HWY_SVE || HWY_STATIC_TARGET == HWY_SVE2
+  return false;
+#else
+  return sizeof(cvectorization_ops_vector_f32) / sizeof(float) >= 16;
 #endif
 }
 CVECTORIZATION_OPS_INLINE bool cvectorization_ops_can_reverse4_f32(void) {
@@ -125225,6 +125496,9 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_mask_f32 cvectorization_ops_mas
   return (cvectorization_ops_raw_mask_f32)((cvectorization_ops_mask_f32)a);
 #endif
 }
+CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_mask_f32 cvectorization_ops_false_mask_f32(void) {
+  return (cvectorization_ops_raw_mask_f32)((cvectorization_ops_mask_f32){0});
+}
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_mask_f32 cvectorization_ops_repeating_mask_f32(bool value) {
 #if CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
   typedef int32_t words_vector __attribute__((vector_size(32)));
@@ -127435,6 +127709,49 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_f32 cvectorization_ops_l
   cvectorization_ops_vector_f32 second;
   __builtin_memcpy(&first, from, sizeof first);
   __builtin_memcpy(&second, from + 8, sizeof second);
+  return cvectorization_ops_two_tables_lookup_lanes_f32((cvectorization_ops_raw_vector_f32)first, (cvectorization_ops_raw_vector_f32)second, rawIndices);
+#endif
+}
+CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_f32 cvectorization_ops_lookup32_f32(const float* from, cvectorization_ops_raw_vector_i32 rawIndices) {
+  const cvectorization_ops_vector_i32 indices = (cvectorization_ops_vector_i32)rawIndices;
+#if CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
+  const __SVUint32_t wrapped = __builtin_sve_svand_n_u32_x(__builtin_sve_svptrue_pat_b32(31), (cvectorization_ops_sve_splat_u32(((cvectorization_ops_vector_u32)indices)) ? __builtin_sve_svdup_n_u32(((cvectorization_ops_vector_u32)indices)[0]) : (__SVUint32_t)(cvectorization_ops_sve_u32)((cvectorization_ops_vector_u32)indices)), 7);
+  return (cvectorization_ops_raw_vector_f32)((cvectorization_ops_vector_f32)(cvectorization_ops_sve_f32)__builtin_sve_svsel_f32(__builtin_sve_svcmpeq_u32(__builtin_sve_svptrue_pat_b32(31), (cvectorization_ops_sve_splat_u32(((cvectorization_ops_vector_u32)indices)) ? __builtin_sve_svdup_n_u32(((cvectorization_ops_vector_u32)indices)[0]) : (__SVUint32_t)(cvectorization_ops_sve_u32)((cvectorization_ops_vector_u32)indices)), wrapped), __builtin_sve_svtbl_f32(__builtin_sve_svld1_f32(__builtin_sve_svptrue_pat_b32(31), from), wrapped), __builtin_sve_svtbl_f32(__builtin_sve_svld1_f32(__builtin_sve_svptrue_pat_b32(31), from + 16), wrapped)));
+#elif CVECTORIZATION_OPS_SVE == 2 && CVECTORIZATION_OPS_VECTOR_BYTES == 64
+  const cvectorization_ops_sve_f32 low = __builtin_sve_svld1_f32(__builtin_sve_svptrue_pat_b32(9), from);
+  const cvectorization_ops_sve_f32 high = __builtin_sve_svld1_f32(__builtin_sve_svptrue_pat_b32(9), from + 16);
+  const __SVBool_t upper = __builtin_sve_svcmpge_n_s32(__builtin_sve_svptrue_pat_b32(31), (cvectorization_ops_sve_splat_i32(indices) ? __builtin_sve_svdup_n_s32(indices[0]) : (__SVInt32_t)(cvectorization_ops_sve_i32)indices), 16);
+  return cvectorization_ops_two_tables_lookup_lanes_f32((cvectorization_ops_raw_vector_f32)(cvectorization_ops_vector_f32)low, (cvectorization_ops_raw_vector_f32)(cvectorization_ops_vector_f32)high, (cvectorization_ops_raw_vector_i32)(cvectorization_ops_vector_u32)(cvectorization_ops_sve_u32)__builtin_sve_svsel_u32(upper, __builtin_sve_svadd_n_u32_x(__builtin_sve_svptrue_pat_b32(31), (cvectorization_ops_sve_splat_u32(((cvectorization_ops_vector_u32)indices)) ? __builtin_sve_svdup_n_u32(((cvectorization_ops_vector_u32)indices)[0]) : (__SVUint32_t)(cvectorization_ops_sve_u32)((cvectorization_ops_vector_u32)indices)), 0), (cvectorization_ops_sve_splat_u32(((cvectorization_ops_vector_u32)indices)) ? __builtin_sve_svdup_n_u32(((cvectorization_ops_vector_u32)indices)[0]) : (__SVUint32_t)(cvectorization_ops_sve_u32)((cvectorization_ops_vector_u32)indices))));
+#elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
+  const cvectorization_ops_sve_f32 low = __builtin_sve_svld1_f32(__builtin_sve_svptrue_pat_b32(9), from);
+  const cvectorization_ops_sve_f32 high = __builtin_sve_svld1_f32(__builtin_sve_svptrue_pat_b32(9), from + 16);
+  const __SVBool_t upper = __builtin_sve_svcmpge_n_s32(__builtin_sve_svptrue_pat_b32(31), (cvectorization_ops_sve_splat_i32(indices) ? __builtin_sve_svdup_n_s32(indices[0]) : (__SVInt32_t)(cvectorization_ops_sve_i32)indices), 16);
+  const __SVUint32_t shifted = __builtin_sve_svadd_n_u32_m(upper, (cvectorization_ops_sve_splat_u32(((cvectorization_ops_vector_u32)indices)) ? __builtin_sve_svdup_n_u32(((cvectorization_ops_vector_u32)indices)[0]) : (__SVUint32_t)(cvectorization_ops_sve_u32)((cvectorization_ops_vector_u32)indices)), 0);
+  const __SVUint32_t wrapped = __builtin_sve_svand_n_u32_x(__builtin_sve_svptrue_pat_b32(31), shifted, 15);
+  return (cvectorization_ops_raw_vector_f32)((cvectorization_ops_vector_f32)(cvectorization_ops_sve_f32)__builtin_sve_svsel_f32(__builtin_sve_svcmpeq_u32(__builtin_sve_svptrue_pat_b32(31), shifted, wrapped), __builtin_sve_svtbl_f32(low, wrapped), __builtin_sve_svtbl_f32(high, wrapped)));
+#elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
+  cvectorization_ops_vector_f32 first;
+  cvectorization_ops_vector_f32 second;
+  __builtin_memcpy(&first, __builtin_assume_aligned(from, 64), sizeof first);
+  __builtin_memcpy(&second, __builtin_assume_aligned(from + 16, 64), sizeof second);
+  return cvectorization_ops_two_tables_lookup_lanes_f32((cvectorization_ops_raw_vector_f32)first, (cvectorization_ops_raw_vector_f32)second, rawIndices);
+#elif CVECTORIZATION_OPS_X86 == 4
+  cvectorization_ops_vector_f32 first;
+  cvectorization_ops_vector_f32 second;
+  __builtin_memcpy(&first, __builtin_assume_aligned(from, 32), sizeof first);
+  __builtin_memcpy(&second, __builtin_assume_aligned(from + 16, 32), sizeof second);
+  return cvectorization_ops_two_tables_lookup_lanes_f32((cvectorization_ops_raw_vector_f32)first, (cvectorization_ops_raw_vector_f32)second, rawIndices);
+#elif CVECTORIZATION_OPS_X86 >= 1 && CVECTORIZATION_OPS_X86 <= 3
+  cvectorization_ops_vector_f32 first;
+  cvectorization_ops_vector_f32 second;
+  __builtin_memcpy(&first, __builtin_assume_aligned(from, 16), sizeof first);
+  __builtin_memcpy(&second, __builtin_assume_aligned(from + 16, 16), sizeof second);
+  return cvectorization_ops_two_tables_lookup_lanes_f32((cvectorization_ops_raw_vector_f32)first, (cvectorization_ops_raw_vector_f32)second, rawIndices);
+#else
+  cvectorization_ops_vector_f32 first;
+  cvectorization_ops_vector_f32 second;
+  __builtin_memcpy(&first, from, sizeof first);
+  __builtin_memcpy(&second, from + 16, sizeof second);
   return cvectorization_ops_two_tables_lookup_lanes_f32((cvectorization_ops_raw_vector_f32)first, (cvectorization_ops_raw_vector_f32)second, rawIndices);
 #endif
 }
@@ -132897,6 +133214,9 @@ CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_lane_count_f64(void) {
 CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_block_count_f64(void) {
   return sizeof(cvectorization_ops_vector_f64) / 16;
 }
+CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_alignment_f64(void) {
+  return CVECTORIZATION_OPS_VECTOR_BYTES;
+}
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_mask_f64 cvectorization_ops_to_raw_mask_f64(cvectorization_ops_mask_f64 v) {
   return (cvectorization_ops_raw_mask_f64)v;
 }
@@ -137416,6 +137736,9 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_mask_f64 cvectorization_ops_mas
 #else
   return (cvectorization_ops_raw_mask_f64)((cvectorization_ops_mask_f64)a);
 #endif
+}
+CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_mask_f64 cvectorization_ops_false_mask_f64(void) {
+  return (cvectorization_ops_raw_mask_f64)((cvectorization_ops_mask_f64){0});
 }
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_mask_f64 cvectorization_ops_repeating_mask_f64(bool value) {
 #if CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
@@ -144345,6 +144668,9 @@ CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_lane_count_f16(void) {
 CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_block_count_f16(void) {
   return sizeof(cvectorization_ops_vector_f16) / 16;
 }
+CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_alignment_f16(void) {
+  return CVECTORIZATION_OPS_VECTOR_BYTES;
+}
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_mask_f16 cvectorization_ops_to_raw_mask_f16(cvectorization_ops_mask_f16 v) {
   return (cvectorization_ops_raw_mask_f16)v;
 }
@@ -145345,6 +145671,9 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_mask_f16 cvectorization_ops_mas
   return (cvectorization_ops_raw_mask_f16)cvectorization_ops_mask_from_vector_u16((cvectorization_ops_raw_vector_u16)rawA);
 #endif
 }
+CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_mask_f16 cvectorization_ops_false_mask_f16(void) {
+  return (cvectorization_ops_raw_mask_f16)cvectorization_ops_false_mask_u16();
+}
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_mask_f16 cvectorization_ops_repeating_mask_f16(bool value) {
   return (cvectorization_ops_raw_mask_f16)cvectorization_ops_repeating_mask_u16(value);
 }
@@ -146235,6 +146564,9 @@ CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_lane_count_bf16(void) {
 CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_block_count_bf16(void) {
   return sizeof(cvectorization_ops_vector_bf16) / 16;
 }
+CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_alignment_bf16(void) {
+  return CVECTORIZATION_OPS_VECTOR_BYTES;
+}
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_bf16 cvectorization_ops_to_raw_vector_bf16(cvectorization_ops_vector_bf16 v) {
   return (cvectorization_ops_raw_vector_bf16)v;
 }
@@ -146654,6 +146986,9 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_bf16 cvectorization_ops_
 }
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_mask_bf16 cvectorization_ops_is_negative_bf16(cvectorization_ops_raw_vector_bf16 rawA) {
   return (cvectorization_ops_raw_mask_bf16)cvectorization_ops_is_negative_i16((cvectorization_ops_raw_vector_i16)rawA);
+}
+CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_mask_bf16 cvectorization_ops_false_mask_bf16(void) {
+  return (cvectorization_ops_raw_mask_bf16)cvectorization_ops_false_mask_u16();
 }
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_mask_bf16 cvectorization_ops_repeating_mask_bf16(bool value) {
   return (cvectorization_ops_raw_mask_bf16)cvectorization_ops_repeating_mask_u16(value);

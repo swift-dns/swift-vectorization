@@ -22,11 +22,20 @@ public protocol SIMDElement {
 
     static var _laneCount: Int { get }
     static var _blockCount: Int { get }
+    static var _alignment: Int { get }
     static var _canLookup8: Bool { get }
     static var _canLookup16: Bool { get }
     static var _canReverse4: Bool { get }
     static var _canReverse8: Bool { get }
 
+    static func _isAligned(_ pointer: UnsafePointer<Self>) -> Bool
+    @available(SwiftStdlib 5.1, *)
+    static func _isAligned(_ span: Span<Self>) -> Bool
+    static func _description(_ a: SIMD<Self>) -> String
+    static func _description(_ a: SIMD<Self>.Mask) -> String
+    static func _description(_ a: SIMD<Self>.HalfVector) -> String
+    static func _description(_ a: SIMD<Self>.HalfMask) -> String
+    static func _description(_ a: SIMD<Self>.BlockVector) -> String
     static func _zero() -> SIMD<Self>
     static func _repeating(_ value: Self) -> SIMD<Self>
     static func _load(from: UnsafePointer<Self>) -> SIMD<Self>
@@ -251,6 +260,7 @@ public protocol SIMDElement {
     )
     static func _signBit() -> SIMD<Self>
     static func _unspecified() -> SIMD<Self>
+    static func _falseMask() -> SIMD<Self>.Mask
     static func _repeatingMask(_ value: Bool) -> SIMD<Self>.Mask
     static func _repeatingBlockMask(bits: UInt) -> SIMD<Self>.Mask
     static func _loadMask(from: UnsafePointer<UInt8>) -> SIMD<Self>.Mask
@@ -1511,6 +1521,8 @@ public protocol SIMDQuarterVectorElement: SIMDElement {
     associatedtype _SIMDQuarterVector
     associatedtype _SIMDQuarterMask
 
+    static func _description(_ a: SIMD<Self>.QuarterVector) -> String
+    static func _description(_ a: SIMD<Self>.QuarterMask) -> String
     static func _loadQuarter(from: UnsafePointer<Self>) -> SIMD<Self>.QuarterVector
     @available(SwiftStdlib 5.1, *)
     static func _loadQuarter(from span: Span<Self>) -> SIMD<Self>.QuarterVector
@@ -1751,6 +1763,8 @@ public protocol SIMDEighthVectorElement: SIMDQuarterVectorElement {
     associatedtype _SIMDEighthVector
     associatedtype _SIMDEighthMask
 
+    static func _description(_ a: SIMD<Self>.EighthVector) -> String
+    static func _description(_ a: SIMD<Self>.EighthMask) -> String
     static func _loadEighth(from: UnsafePointer<Self>) -> SIMD<Self>.EighthVector
     @available(SwiftStdlib 5.1, *)
     static func _loadEighth(from span: Span<Self>) -> SIMD<Self>.EighthVector

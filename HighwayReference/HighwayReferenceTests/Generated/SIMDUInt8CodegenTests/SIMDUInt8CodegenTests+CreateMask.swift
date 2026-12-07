@@ -75,6 +75,12 @@ extension SIMDUInt8CodegenTests {
         mismatches.record()
     }
 
+    @Test func falseMask() {
+        let mismatches = Mismatches("portFalseMaskU8")
+        mismatches.check(portFalseMaskU8(), highwayFalseMaskU8(), "")
+        mismatches.record()
+    }
+
     @Test func repeatingMask() {
         let mismatches = Mismatches("portRepeatingMaskU8")
         let valueInputs = [false, true]

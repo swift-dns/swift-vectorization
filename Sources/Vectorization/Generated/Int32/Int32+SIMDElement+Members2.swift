@@ -2,6 +2,44 @@
 
 extension Int32 {
     @export(implementation) @inline(always)
+    public static func _shiftedLeft(
+        _ a: SIMD<Int32>,
+        by bits: Int,
+        where mask: SIMD<Int32>.Mask
+    ) -> SIMD<Int32> {
+        SIMD<Int32>.shiftedLeft(a, by: bits, where: mask)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _shiftedLeft(
+        _ a: SIMD<Int32>,
+        by bits: Int,
+        where mask: SIMD<Int32>.Mask,
+        otherwise: SIMD<Int32>
+    ) -> SIMD<Int32> {
+        SIMD<Int32>.shiftedLeft(a, by: bits, where: mask, otherwise: otherwise)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _shiftedRight(
+        _ a: SIMD<Int32>,
+        by bits: Int,
+        where mask: SIMD<Int32>.Mask
+    ) -> SIMD<Int32> {
+        SIMD<Int32>.shiftedRight(a, by: bits, where: mask)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _shiftedRight(
+        _ a: SIMD<Int32>,
+        by bits: Int,
+        where mask: SIMD<Int32>.Mask,
+        otherwise: SIMD<Int32>
+    ) -> SIMD<Int32> {
+        SIMD<Int32>.shiftedRight(a, by: bits, where: mask, otherwise: otherwise)
+    }
+
+    @export(implementation) @inline(always)
     public static func _equalTo(
         _ a: SIMD<Int32>,
         _ b: SIMD<Int32>,

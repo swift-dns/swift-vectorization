@@ -64,4 +64,18 @@ extension SIMDTarget {
     /// How many vector registers the architecture has: 32, or 16 on x86 below AVX-512.
     @export(implementation) @inline(always)
     public static var registerCount: Int { cvectorization_ops_register_count() }
+
+    /// Whether the target is little-endian, so `vector(bitPattern:)` puts a lane's low byte first.
+    @export(implementation) @inline(always)
+    public static var isLittleEndian: Bool { cvectorization_ops_is_little_endian() }
+
+    /// Whether `multiplyAddingLow52Bits` and `multiplyAddingHigh52Bits` are native instructions.
+    @export(implementation) @inline(always)
+    public static var hasNative52BitMultiplyAdd: Bool {
+        cvectorization_ops_has_native52_bit_multiply_add()
+    }
+
+    /// The size in bytes that every `storeStreaming` writes a multiple of: 16 on every target.
+    @export(implementation) @inline(always)
+    public static var streamMultiple: Int { cvectorization_ops_stream_multiple() }
 }

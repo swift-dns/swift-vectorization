@@ -216,6 +216,34 @@ public func highwayLookup16I32ConstantIndices(from: UnsafePointer<Int32>) -> SIM
 }
 
 @inline(never)
+public func portLookup32I32(
+    at indices: SIMD<Int32>.Indices,
+    from: UnsafePointer<Int32>
+) -> SIMD<Int32> {
+    unsafe SIMD<Int32>.lookup32(at: indices, from: from)
+}
+
+@inline(never)
+public func highwayLookup32I32(at indices: SIMD<Int32>, from: UnsafePointer<Int32>) -> SIMD<Int32> {
+    unsafe SIMD<Int32>(raw: HighwayReference.Nothrow.lookup32I32(from, indices.raw))
+}
+
+@inline(never)
+public func portLookup32I32ConstantIndices(from: UnsafePointer<Int32>) -> SIMD<Int32> {
+    unsafe SIMD<Int32>.lookup32(at: SIMD<Int32>.repeating(1), from: from)
+}
+
+@inline(never)
+public func highwayLookup32I32ConstantIndices(from: UnsafePointer<Int32>) -> SIMD<Int32> {
+    unsafe SIMD<Int32>(
+        raw: HighwayReference.Nothrow.lookup32I32(
+            from,
+            SIMD<Int32>(raw: HighwayReference.Nothrow.repeatingI32(1)).raw
+        )
+    )
+}
+
+@inline(never)
 public func portShuffledPer4LanesI32ConstantA() -> SIMD<Int32> {
     unsafe SIMD<Int32>.shuffledPer4Lanes(SIMD<Int32>.repeating(26), unchecked: 1, 1, 1, 1)
 }

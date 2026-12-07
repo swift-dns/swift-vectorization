@@ -10,6 +10,9 @@ extension UInt32 {
     public static var _blockCount: Int { cvectorization_ops_block_count_u32() }
 
     @export(implementation) @inline(always)
+    public static var _alignment: Int { cvectorization_ops_alignment_u32() }
+
+    @export(implementation) @inline(always)
     public static var _canLookup8: Bool { cvectorization_ops_can_lookup8_u32() }
 
     @export(implementation) @inline(always)
@@ -20,6 +23,41 @@ extension UInt32 {
 
     @export(implementation) @inline(always)
     public static var _canReverse8: Bool { cvectorization_ops_can_reverse8_u32() }
+
+    @export(implementation) @inline(always)
+    public static func _description(_ a: SIMD<UInt32>) -> String {
+        let lanes = a.simd
+        let described = (0..<lanes.scalarCount).map { "\(lanes[$0])" }
+        return "SIMD<UInt32>(\(described.joined(separator: ", ")))"
+    }
+
+    @export(implementation) @inline(always)
+    public static func _description(_ a: SIMD<UInt32>.Mask) -> String {
+        let lanes = a.simd
+        let described = (0..<lanes.scalarCount).map { "\(lanes[$0])" }
+        return "SIMD<UInt32>.Mask(\(described.joined(separator: ", ")))"
+    }
+
+    @export(implementation) @inline(always)
+    public static func _description(_ a: SIMD<UInt32>.HalfVector) -> String {
+        let lanes = a.simd
+        let described = (0..<lanes.scalarCount).map { "\(lanes[$0])" }
+        return "SIMD<UInt32>.HalfVector(\(described.joined(separator: ", ")))"
+    }
+
+    @export(implementation) @inline(always)
+    public static func _description(_ a: SIMD<UInt32>.HalfMask) -> String {
+        let lanes = a.simd
+        let described = (0..<lanes.scalarCount).map { "\(lanes[$0] < 0)" }
+        return "SIMD<UInt32>.HalfMask(\(described.joined(separator: ", ")))"
+    }
+
+    @export(implementation) @inline(always)
+    public static func _description(_ a: SIMD<UInt32>.BlockVector) -> String {
+        let lanes = a.simd
+        let described = (0..<lanes.scalarCount).map { "\(lanes[$0])" }
+        return "SIMD<UInt32>.BlockVector(\(described.joined(separator: ", ")))"
+    }
 
     @export(implementation) @inline(always)
     public static func _zero() -> SIMD<UInt32> {
@@ -568,6 +606,11 @@ extension UInt32 {
     }
 
     @export(implementation) @inline(always)
+    public static func _falseMask() -> SIMD<UInt32>.Mask {
+        SIMD<UInt32>.falseMask()
+    }
+
+    @export(implementation) @inline(always)
     public static func _repeatingMask(_ value: Bool) -> SIMD<UInt32>.Mask {
         SIMD<UInt32>.repeatingMask(value)
     }
@@ -905,6 +948,17 @@ extension UInt32 {
     @export(implementation) @inline(always)
     public static func _testingBit(_ a: SIMD<UInt32>, _ b: SIMD<UInt32>) -> SIMD<UInt32>.Mask {
         SIMD<UInt32>.testingBit(a, b)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _isAligned(_ pointer: UnsafePointer<UInt32>) -> Bool {
+        unsafe SIMD<UInt32>.isAligned(pointer)
+    }
+
+    @available(SwiftStdlib 5.1, *)
+    @export(implementation) @inline(always)
+    public static func _isAligned(_ span: Span<UInt32>) -> Bool {
+        SIMD<UInt32>.isAligned(span)
     }
 
     @export(implementation) @inline(always)
@@ -2282,50 +2336,5 @@ extension UInt32 {
         otherwise: SIMD<UInt32>
     ) -> SIMD<UInt32> {
         SIMD<UInt32>.shiftedRight(a, by: bits, where: mask, otherwise: otherwise)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _equalTo(
-        _ a: SIMD<UInt32>,
-        _ b: SIMD<UInt32>,
-        where mask: SIMD<UInt32>.Mask
-    ) -> SIMD<UInt32>.Mask {
-        SIMD<UInt32>.equalTo(a, b, where: mask)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _notEqualTo(
-        _ a: SIMD<UInt32>,
-        _ b: SIMD<UInt32>,
-        where mask: SIMD<UInt32>.Mask
-    ) -> SIMD<UInt32>.Mask {
-        SIMD<UInt32>.notEqualTo(a, b, where: mask)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _lessThan(
-        _ a: SIMD<UInt32>,
-        _ b: SIMD<UInt32>,
-        where mask: SIMD<UInt32>.Mask
-    ) -> SIMD<UInt32>.Mask {
-        SIMD<UInt32>.lessThan(a, b, where: mask)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _greaterThan(
-        _ a: SIMD<UInt32>,
-        _ b: SIMD<UInt32>,
-        where mask: SIMD<UInt32>.Mask
-    ) -> SIMD<UInt32>.Mask {
-        SIMD<UInt32>.greaterThan(a, b, where: mask)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _lessThanOrEqualTo(
-        _ a: SIMD<UInt32>,
-        _ b: SIMD<UInt32>,
-        where mask: SIMD<UInt32>.Mask
-    ) -> SIMD<UInt32>.Mask {
-        SIMD<UInt32>.lessThanOrEqualTo(a, b, where: mask)
     }
 }

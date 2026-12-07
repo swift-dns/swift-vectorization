@@ -247,4 +247,61 @@ extension SIMDInt32ConstantTests {
     func lookup16ConstantIndicesSplat15() {
         checkLookup16ConstantIndices(15)
     }
+
+    @inline(__always)
+    private func checkLookup32ConstantIndices(_ value: Lane) {
+        let mismatches = Mismatches("lookup32 with indices repeating \(hex(value))")
+        let fromInputs = Inputs.buffers(Lane.self, count: 32, seed: 0xAC92_4F81_9E20_8631)
+        mismatches.check(
+            H.repeating(value),
+            H(raw: HighwayReference.repeatingI32(value)),
+            "repeating"
+        )
+        for from in fromInputs {
+            let (portResult, referenceResult) = unsafe withAlignedLanes(from, laneCount: 32) {
+                source in
+                (
+                    unsafe H.lookup32(at: H.repeating(value), from: source),
+                    unsafe H(raw: HighwayReference.lookup32I32(source, H.repeating(value).raw))
+                )
+            }.result
+            mismatches.check(portResult, referenceResult, "from: \(describe(from))")
+        }
+        mismatches.record()
+    }
+
+    @Test(.disabled(if: !H.canLookup32, "Highway's lookup needs more lanes than this target has"))
+    func lookup32ConstantIndicesSplat0() {
+        checkLookup32ConstantIndices(0)
+    }
+
+    @Test(.disabled(if: !H.canLookup32, "Highway's lookup needs more lanes than this target has"))
+    func lookup32ConstantIndicesSplat1() {
+        checkLookup32ConstantIndices(1)
+    }
+
+    @Test(.disabled(if: !H.canLookup32, "Highway's lookup needs more lanes than this target has"))
+    func lookup32ConstantIndicesSplat2() {
+        checkLookup32ConstantIndices(2)
+    }
+
+    @Test(.disabled(if: !H.canLookup32, "Highway's lookup needs more lanes than this target has"))
+    func lookup32ConstantIndicesSplat3() {
+        checkLookup32ConstantIndices(3)
+    }
+
+    @Test(.disabled(if: !H.canLookup32, "Highway's lookup needs more lanes than this target has"))
+    func lookup32ConstantIndicesSplat7() {
+        checkLookup32ConstantIndices(7)
+    }
+
+    @Test(.disabled(if: !H.canLookup32, "Highway's lookup needs more lanes than this target has"))
+    func lookup32ConstantIndicesSplat15() {
+        checkLookup32ConstantIndices(15)
+    }
+
+    @Test(.disabled(if: !H.canLookup32, "Highway's lookup needs more lanes than this target has"))
+    func lookup32ConstantIndicesSplat31() {
+        checkLookup32ConstantIndices(31)
+    }
 }

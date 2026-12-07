@@ -830,6 +830,16 @@ public func highwayFirstLanesBF16ConstantCountTwiceLaneCountInVectorCode(
 }
 
 @inline(never)
+public func portFalseMaskBF16InVectorCode(_ result: UnsafeMutablePointer<SIMD<BFloat16>.Mask>) {
+    unsafe result.pointee = SIMD<BFloat16>.falseMask()
+}
+
+@inline(never)
+public func highwayFalseMaskBF16InVectorCode(_ result: UnsafeMutablePointer<SIMD<BFloat16>.Mask>) {
+    unsafe result.pointee = SIMD<BFloat16>.Mask(raw: HighwayReference.Nothrow.falseMaskBF16())
+}
+
+@inline(never)
 public func portRepeatingMaskBF16InVectorCode(
     _ result: UnsafeMutablePointer<SIMD<BFloat16>.Mask>,
     _ value: Bool

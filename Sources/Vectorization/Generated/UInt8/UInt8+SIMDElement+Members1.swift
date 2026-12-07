@@ -10,6 +10,9 @@ extension UInt8 {
     public static var _blockCount: Int { cvectorization_ops_block_count_u8() }
 
     @export(implementation) @inline(always)
+    public static var _alignment: Int { cvectorization_ops_alignment_u8() }
+
+    @export(implementation) @inline(always)
     public static var _canLookup8: Bool { cvectorization_ops_can_lookup8_u8() }
 
     @export(implementation) @inline(always)
@@ -20,6 +23,41 @@ extension UInt8 {
 
     @export(implementation) @inline(always)
     public static var _canReverse8: Bool { cvectorization_ops_can_reverse8_u8() }
+
+    @export(implementation) @inline(always)
+    public static func _description(_ a: SIMD<UInt8>) -> String {
+        let lanes = a.simd
+        let described = (0..<lanes.scalarCount).map { "\(lanes[$0])" }
+        return "SIMD<UInt8>(\(described.joined(separator: ", ")))"
+    }
+
+    @export(implementation) @inline(always)
+    public static func _description(_ a: SIMD<UInt8>.Mask) -> String {
+        let lanes = a.simd
+        let described = (0..<lanes.scalarCount).map { "\(lanes[$0])" }
+        return "SIMD<UInt8>.Mask(\(described.joined(separator: ", ")))"
+    }
+
+    @export(implementation) @inline(always)
+    public static func _description(_ a: SIMD<UInt8>.HalfVector) -> String {
+        let lanes = a.simd
+        let described = (0..<lanes.scalarCount).map { "\(lanes[$0])" }
+        return "SIMD<UInt8>.HalfVector(\(described.joined(separator: ", ")))"
+    }
+
+    @export(implementation) @inline(always)
+    public static func _description(_ a: SIMD<UInt8>.HalfMask) -> String {
+        let lanes = a.simd
+        let described = (0..<lanes.scalarCount).map { "\(lanes[$0] < 0)" }
+        return "SIMD<UInt8>.HalfMask(\(described.joined(separator: ", ")))"
+    }
+
+    @export(implementation) @inline(always)
+    public static func _description(_ a: SIMD<UInt8>.BlockVector) -> String {
+        let lanes = a.simd
+        let described = (0..<lanes.scalarCount).map { "\(lanes[$0])" }
+        return "SIMD<UInt8>.BlockVector(\(described.joined(separator: ", ")))"
+    }
 
     @export(implementation) @inline(always)
     public static func _zero() -> SIMD<UInt8> {
@@ -58,6 +96,34 @@ extension UInt8 {
     @export(implementation) @inline(always)
     public static func _iota(_ value: UInt8) -> SIMD<UInt8> {
         SIMD<UInt8>.iota(value)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _description(_ a: SIMD<UInt8>.QuarterVector) -> String {
+        let lanes = a.simd
+        let described = (0..<lanes.scalarCount).map { "\(lanes[$0])" }
+        return "SIMD<UInt8>.QuarterVector(\(described.joined(separator: ", ")))"
+    }
+
+    @export(implementation) @inline(always)
+    public static func _description(_ a: SIMD<UInt8>.QuarterMask) -> String {
+        let lanes = a.simd
+        let described = (0..<lanes.scalarCount).map { "\(lanes[$0] < 0)" }
+        return "SIMD<UInt8>.QuarterMask(\(described.joined(separator: ", ")))"
+    }
+
+    @export(implementation) @inline(always)
+    public static func _description(_ a: SIMD<UInt8>.EighthVector) -> String {
+        let lanes = a.simd
+        let described = (0..<lanes.scalarCount).map { "\(lanes[$0])" }
+        return "SIMD<UInt8>.EighthVector(\(described.joined(separator: ", ")))"
+    }
+
+    @export(implementation) @inline(always)
+    public static func _description(_ a: SIMD<UInt8>.EighthMask) -> String {
+        let lanes = a.simd
+        let described = (0..<lanes.scalarCount).map { "\(lanes[$0] < 0)" }
+        return "SIMD<UInt8>.EighthMask(\(described.joined(separator: ", ")))"
     }
 
     @export(implementation) @inline(always)
@@ -546,6 +612,11 @@ extension UInt8 {
     }
 
     @export(implementation) @inline(always)
+    public static func _falseMask() -> SIMD<UInt8>.Mask {
+        SIMD<UInt8>.falseMask()
+    }
+
+    @export(implementation) @inline(always)
     public static func _repeatingMask(_ value: Bool) -> SIMD<UInt8>.Mask {
         SIMD<UInt8>.repeatingMask(value)
     }
@@ -865,6 +936,17 @@ extension UInt8 {
     @export(implementation) @inline(always)
     public static func _testingBit(_ a: SIMD<UInt8>, _ b: SIMD<UInt8>) -> SIMD<UInt8>.Mask {
         SIMD<UInt8>.testingBit(a, b)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _isAligned(_ pointer: UnsafePointer<UInt8>) -> Bool {
+        unsafe SIMD<UInt8>.isAligned(pointer)
+    }
+
+    @available(SwiftStdlib 5.1, *)
+    @export(implementation) @inline(always)
+    public static func _isAligned(_ span: Span<UInt8>) -> Bool {
+        SIMD<UInt8>.isAligned(span)
     }
 
     @export(implementation) @inline(always)
@@ -2545,52 +2627,5 @@ extension UInt8 {
         to a: SIMD<UInt8>
     ) -> (SIMD<UInt8>, SIMD<UInt8>, SIMD<UInt8>, SIMD<UInt8>) {
         unsafe SIMD<UInt8>.set4(tuple, atUnchecked: index, to: a)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _storeStreaming(_ a: SIMD<UInt8>, to: UnsafeMutablePointer<UInt8>) {
-        unsafe SIMD<UInt8>.storeStreaming(a, to: to)
-    }
-
-    @available(SwiftStdlib 5.1, *)
-    @export(implementation) @inline(always)
-    public static func _storeStreaming(_ a: SIMD<UInt8>, to span: inout MutableSpan<UInt8>) {
-        SIMD<UInt8>.storeStreaming(a, to: &span)
-    }
-
-    @available(SwiftStdlib 5.1, *)
-    @unsafe @export(implementation) @inline(always)
-    public static func _storeStreaming(_ a: SIMD<UInt8>, toUnchecked span: inout MutableSpan<UInt8>)
-    {
-        unsafe SIMD<UInt8>.storeStreaming(a, toUnchecked: &span)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _compressed(_ a: SIMD<UInt8>, where mask: SIMD<UInt8>.Mask) -> SIMD<UInt8> {
-        SIMD<UInt8>.compressed(a, where: mask)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _compressedNot(_ a: SIMD<UInt8>, where mask: SIMD<UInt8>.Mask) -> SIMD<UInt8>
-    {
-        SIMD<UInt8>.compressedNot(a, where: mask)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _compressed(_ a: SIMD<UInt8>, bits: UnsafePointer<UInt8>) -> SIMD<UInt8> {
-        unsafe SIMD<UInt8>.compressed(a, bits: bits)
-    }
-
-    @available(SwiftStdlib 5.1, *)
-    @export(implementation) @inline(always)
-    public static func _compressed(_ a: SIMD<UInt8>, bits span: Span<UInt8>) -> SIMD<UInt8> {
-        SIMD<UInt8>.compressed(a, bits: span)
-    }
-
-    @available(SwiftStdlib 5.1, *)
-    @unsafe @export(implementation) @inline(always)
-    public static func _compressed(_ a: SIMD<UInt8>, bitsUnchecked span: Span<UInt8>) -> SIMD<UInt8>
-    {
-        unsafe SIMD<UInt8>.compressed(a, bitsUnchecked: span)
     }
 }

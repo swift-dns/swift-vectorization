@@ -2,6 +2,60 @@
 
 extension Int16 {
     @export(implementation) @inline(always)
+    public static func _replacingBlock(
+        _ a: SIMD<Int16>,
+        at index: Int,
+        with b: SIMD<Int16>.BlockVector
+    ) -> SIMD<Int16> {
+        SIMD<Int16>.replacingBlock(a, at: index, with: b)
+    }
+
+    @unsafe @export(implementation) @inline(always)
+    public static func _replacingBlock(
+        _ a: SIMD<Int16>,
+        atUnchecked index: Int,
+        with b: SIMD<Int16>.BlockVector
+    ) -> SIMD<Int16> {
+        unsafe SIMD<Int16>.replacingBlock(a, atUnchecked: index, with: b)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _create2(_ a: SIMD<Int16>, _ b: SIMD<Int16>) -> (SIMD<Int16>, SIMD<Int16>) {
+        SIMD<Int16>.create2(a, b)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _get2(_ tuple: (SIMD<Int16>, SIMD<Int16>), at index: Int) -> SIMD<Int16> {
+        SIMD<Int16>.get2(tuple, at: index)
+    }
+
+    @unsafe @export(implementation) @inline(always)
+    public static func _get2(
+        _ tuple: (SIMD<Int16>, SIMD<Int16>),
+        atUnchecked index: Int
+    ) -> SIMD<Int16> {
+        unsafe SIMD<Int16>.get2(tuple, atUnchecked: index)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _set2(
+        _ tuple: (SIMD<Int16>, SIMD<Int16>),
+        at index: Int,
+        to a: SIMD<Int16>
+    ) -> (SIMD<Int16>, SIMD<Int16>) {
+        SIMD<Int16>.set2(tuple, at: index, to: a)
+    }
+
+    @unsafe @export(implementation) @inline(always)
+    public static func _set2(
+        _ tuple: (SIMD<Int16>, SIMD<Int16>),
+        atUnchecked index: Int,
+        to a: SIMD<Int16>
+    ) -> (SIMD<Int16>, SIMD<Int16>) {
+        unsafe SIMD<Int16>.set2(tuple, atUnchecked: index, to: a)
+    }
+
+    @export(implementation) @inline(always)
     public static func _create3(
         _ a: SIMD<Int16>,
         _ b: SIMD<Int16>,

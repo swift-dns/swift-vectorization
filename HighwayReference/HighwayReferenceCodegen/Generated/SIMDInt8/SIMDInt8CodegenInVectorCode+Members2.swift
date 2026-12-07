@@ -2627,6 +2627,16 @@ public func highwayMaskFromVectorI8ConstantAInVectorCode(
 }
 
 @inline(never)
+public func portFalseMaskI8InVectorCode(_ result: UnsafeMutablePointer<SIMD<Int8>.Mask>) {
+    unsafe result.pointee = SIMD<Int8>.falseMask()
+}
+
+@inline(never)
+public func highwayFalseMaskI8InVectorCode(_ result: UnsafeMutablePointer<SIMD<Int8>.Mask>) {
+    unsafe result.pointee = SIMD<Int8>.Mask(raw: HighwayReference.Nothrow.falseMaskI8())
+}
+
+@inline(never)
 public func portRepeatingMaskI8InVectorCode(
     _ result: UnsafeMutablePointer<SIMD<Int8>.Mask>,
     _ value: Bool
@@ -3726,30 +3736,6 @@ public func highwayBitwiseOrMaskI8InVectorCode(
     let b = unsafe b.pointee
     unsafe result.pointee = SIMD<Int8>.Mask(
         raw: HighwayReference.Nothrow.bitwiseOrMaskI8(a.raw, b.raw)
-    )
-}
-
-@inline(never)
-public func portBitwiseXorMaskI8InVectorCode(
-    _ result: UnsafeMutablePointer<SIMD<Int8>.Mask>,
-    _ a: UnsafePointer<SIMD<Int8>.Mask>,
-    _ b: UnsafePointer<SIMD<Int8>.Mask>
-) {
-    let a = unsafe a.pointee
-    let b = unsafe b.pointee
-    unsafe result.pointee = SIMD<Int8>.bitwiseXor(a, b)
-}
-
-@inline(never)
-public func highwayBitwiseXorMaskI8InVectorCode(
-    _ result: UnsafeMutablePointer<SIMD<Int8>.Mask>,
-    _ a: UnsafePointer<SIMD<Int8>.Mask>,
-    _ b: UnsafePointer<SIMD<Int8>.Mask>
-) {
-    let a = unsafe a.pointee
-    let b = unsafe b.pointee
-    unsafe result.pointee = SIMD<Int8>.Mask(
-        raw: HighwayReference.Nothrow.bitwiseXorMaskI8(a.raw, b.raw)
     )
 }
 #endif

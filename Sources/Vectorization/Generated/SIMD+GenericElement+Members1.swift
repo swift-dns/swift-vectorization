@@ -9,6 +9,10 @@ extension SIMD {
     @_disfavoredOverload @export(implementation) @inline(always)
     public static var blockCount: Int { Lane._blockCount }
 
+    /// The alignment in bytes that the aligned memory ops require: the size of a `SIMD<Lane>`.
+    @_disfavoredOverload @export(implementation) @inline(always)
+    public static var alignment: Int { Lane._alignment }
+
     /// Whether a `SIMD<Lane>` holds enough lanes for `lookup8` on the target this was compiled for.
     @_disfavoredOverload @export(implementation) @inline(always)
     public static var canLookup8: Bool { Lane._canLookup8 }
@@ -73,6 +77,11 @@ extension SIMD {
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func firstLanes(count: Int) -> Mask {
         Lane._firstLanes(count: count)
+    }
+
+    @_disfavoredOverload @export(implementation) @inline(always)
+    public static func falseMask() -> Mask {
+        Lane._falseMask()
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
@@ -199,6 +208,17 @@ extension SIMD {
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func atOrAfterFirstTrue(_ mask: Mask) -> Mask {
         Lane._atOrAfterFirstTrue(mask)
+    }
+
+    @_disfavoredOverload @export(implementation) @inline(always)
+    public static func isAligned(_ pointer: UnsafePointer<Lane>) -> Bool {
+        unsafe Lane._isAligned(pointer)
+    }
+
+    @available(SwiftStdlib 5.1, *)
+    @_disfavoredOverload @export(implementation) @inline(always)
+    public static func isAligned(_ span: Span<Lane>) -> Bool {
+        Lane._isAligned(span)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)

@@ -102,6 +102,16 @@ public func highwayMaskFromVectorI16ConstantA() -> SIMD<Int16>.Mask {
 }
 
 @inline(never)
+public func portFalseMaskI16() -> SIMD<Int16>.Mask {
+    SIMD<Int16>.falseMask()
+}
+
+@inline(never)
+public func highwayFalseMaskI16() -> SIMD<Int16>.Mask {
+    SIMD<Int16>.Mask(raw: HighwayReference.Nothrow.falseMaskI16())
+}
+
+@inline(never)
 public func portRepeatingMaskI16(_ value: Bool) -> SIMD<Int16>.Mask {
     SIMD<Int16>.repeatingMask(value)
 }

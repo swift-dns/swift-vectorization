@@ -637,6 +637,11 @@ extension SIMD where Lane == Int32 {
     }
 
     @export(implementation) @inline(always)
+    public static func falseMask() -> Mask {
+        Mask(raw: cvectorization_ops_false_mask_i32())
+    }
+
+    @export(implementation) @inline(always)
     public static func repeatingMask(_ value: Bool) -> Mask {
         Mask(raw: cvectorization_ops_repeating_mask_i32(value))
     }
@@ -1430,6 +1435,19 @@ extension SIMD where Lane == Int32 {
                     $0.count
                 )
             )
+        }
+    }
+
+    @export(implementation) @inline(always)
+    public static func isAligned(_ pointer: UnsafePointer<Lane>) -> Bool {
+        UInt(bitPattern: pointer) % UInt(laneCount * MemoryLayout<Lane>.stride) == 0
+    }
+
+    @available(SwiftStdlib 5.1, *)
+    @export(implementation) @inline(always)
+    public static func isAligned(_ span: Span<Lane>) -> Bool {
+        span.withUnsafeBufferPointer {
+            UInt(bitPattern: $0.baseAddress) % UInt(laneCount * MemoryLayout<Lane>.stride) == 0
         }
     }
 

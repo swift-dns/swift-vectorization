@@ -14540,7 +14540,7 @@ let lookupSizes = [
         capabilityApplies: .allAndHalfPrecision(bits: [8, 16, 32, 64]),
         scalableBits: [16]
     ),
-    LookupSize(lanes: 32, applies: .integer(bits: [8]), scalableBits: [8]),
+    LookupSize(lanes: 32, applies: .all(bits: [8, 16, 32]), scalableBits: [8]),
     LookupSize(lanes: 64, applies: .integer(bits: [8]), scalableBits: []),
 ]
 
@@ -22518,6 +22518,9 @@ let maskOps: [Op] = [
         )
     ) { element in
         maskResult("(\(element.cMask))a", for: element)
+    },
+    Op("falseMask", "MaskFalse", [.tag], .mask, .all, section: .createMask) { element in
+        maskResult("(\(element.cMask)){0}", for: element)
     },
     Op(
         "repeatingMask",
@@ -39257,6 +39260,7 @@ let bitwiseHalfPrecisionOps: [String: [Element]] = [
     "signBit": halfPrecisionElements,
     "unspecified": halfPrecisionElements,
     "maskFromVector": [float16],
+    "falseMask": halfPrecisionElements,
     "repeatingMask": halfPrecisionElements,
     "repeatingBlockMask": halfPrecisionElements,
     "loadMask": halfPrecisionElements,
@@ -45532,6 +45536,7 @@ struct TargetCapability {
     var returns = ReturnType.boolean
     let values: [(condition: String, value: String)]
     var otherwise = "false"
+    var highwayDefinesOnlyWhenTrue = false
 
     var cName: String { "cvectorization_ops_\(snakeCased(swiftName))" }
     var cType: String { returns == .count ? "size_t" : "bool" }
@@ -45635,6 +45640,30 @@ let targetCapabilities = [
         values: [("!HWY_ARCH_X86 || (\(x86Avx3Condition))", "32")],
         otherwise: "16"
     ),
+    TargetCapability(
+        swiftName: "isLittleEndian",
+        highwayName: "HWY_IS_LITTLE_ENDIAN",
+        summary: "Whether the target is little-endian, so `vector(bitPattern:)` puts a lane's "
+            + "low byte first.",
+        values: [("HWY_IS_LITTLE_ENDIAN", "true")]
+    ),
+    TargetCapability(
+        swiftName: "hasNative52BitMultiplyAdd",
+        highwayName: "HWY_NATIVE_MULADD52",
+        summary: "Whether `multiplyAddingLow52Bits` and `multiplyAddingHigh52Bits` are native "
+            + "instructions.",
+        values: [(x86Condition(from: .avx3dl, through: .avx3dl), "true")],
+        highwayDefinesOnlyWhenTrue: true
+    ),
+    TargetCapability(
+        swiftName: "streamMultiple",
+        highwayName: "HWY_STREAM_MULTIPLE",
+        summary: "The size in bytes that every `storeStreaming` writes a multiple of: 16 on every "
+            + "target.",
+        returns: .count,
+        values: [],
+        otherwise: "16"
+    ),
 ]
 
 struct TargetMember {
@@ -45664,12 +45693,13 @@ func targetCapabilityFunctions() -> String {
         let chain = capability.values.enumerated().flatMap { index, branch in
             ["#\(index == 0 ? "if" : "elif") \(branch.condition)", "return \(branch.value);"]
         }
-        let otherwise = ["#else", "return \(capability.otherwise);", "#endif"]
+        let otherwise = "return \(capability.otherwise);"
         return cFunction(
             returns: capability.cType,
             name: capability.cName,
             parameters: [],
-            body: (chain + otherwise).joined(separator: "\n")
+            body: capability.values.isEmpty
+                ? otherwise : (chain + ["#else", otherwise, "#endif"]).joined(separator: "\n")
         )
     }.joined()
 }
@@ -45705,10 +45735,24 @@ func generateTargetCapabilities() -> String {
     """
 }
 
+func targetCapabilityReferenceFunction(_ capability: TargetCapability) -> String {
+    let signature = "HWY_INLINE \(capability.cType) \(capability.swiftName)()"
+    guard capability.highwayDefinesOnlyWhenTrue else {
+        return "\(signature) { return \(capability.highwayName); }"
+    }
+    return """
+        \(signature) {
+        #ifdef \(capability.highwayName)
+          return \(capability.highwayName);
+        #else
+          return false;
+        #endif
+        }
+        """
+}
+
 func targetCapabilityReferenceFunctions() -> String {
-    targetCapabilities.map {
-        "HWY_INLINE \($0.cType) \($0.swiftName)() { return \($0.highwayName); }"
-    }.joined(separator: "\n")
+    targetCapabilities.map(targetCapabilityReferenceFunction).joined(separator: "\n")
 }
 
 struct TargetSetMember {
@@ -47202,6 +47246,12 @@ func generateHeader() -> String {
             parameters: [],
             body: "return sizeof(\(element.cVector)) / 16;"
         )
+        output += cFunction(
+            returns: "size_t",
+            name: cFunctionName("alignment", element),
+            parameters: [],
+            body: "return CVECTORIZATION_OPS_VECTOR_BYTES;"
+        )
         output += cRawConversions(of: element)
         output += cNarrowRawConversions(of: element)
         output += cMaskReads(of: element)
@@ -47678,6 +47728,16 @@ func spanSignature(_ forms: SpanForms, checked: Bool) -> (parameters: String, ar
 
 typealias Check = (condition: String, message: String)
 
+let vectorSizeInBytes = "laneCount * MemoryLayout<Lane>.stride"
+
+func alignedAddressCondition(_ address: String, to bytes: String) -> String {
+    "UInt(bitPattern: \(address)) % UInt(\(bytes)) == 0"
+}
+
+func alignedSpanCondition(of span: String, to bytes: String) -> String {
+    "\(span).withUnsafeBufferPointer { \(alignedAddressCondition("$0.baseAddress", to: bytes)) }"
+}
+
 /// What a span form checks before it touches `count` vectors' worth of lanes, each as a Swift
 /// condition and the message for when it fails.
 func spanChecks(vectors count: Int, aligned: Bool, of span: String = "span") -> [Check] {
@@ -47692,8 +47752,7 @@ func spanChecks(vectors count: Int, aligned: Bool, of span: String = "span") -> 
     if aligned {
         checks.append(
             (
-                "\(span).withUnsafeBufferPointer { UInt(bitPattern: $0.baseAddress) "
-                    + "% UInt(laneCount * MemoryLayout<Lane>.stride) == 0 }",
+                alignedSpanCondition(of: span, to: vectorSizeInBytes),
                 "Span does not start at an address aligned to the vector size"
             )
         )
@@ -47707,8 +47766,7 @@ func spanChecks(table lanes: Int, of span: String = "span") -> [Check] {
     [
         ("\(span).count >= \(lanes)", "Span has fewer elements than the table has lanes"),
         (
-            "\(span).withUnsafeBufferPointer { UInt(bitPattern: $0.baseAddress) "
-                + "% UInt(\(lanes) * MemoryLayout<Lane>.stride) == 0 }",
+            alignedSpanCondition(of: span, to: "\(lanes) * MemoryLayout<Lane>.stride"),
             "Span does not start at an address aligned to the table size"
         ),
     ]
@@ -48464,6 +48522,12 @@ func staticRequirements(of elementProtocol: ElementProtocol) -> [StaticRequireme
                 documentation:
                     "How many 16-byte blocks a `SIMD<Lane>` holds on the target this was compiled for."
             ),
+            StaticRequirement(
+                name: "alignment",
+                type: "Int",
+                documentation:
+                    "The alignment in bytes that the aligned memory ops require: the size of a `SIMD<Lane>`."
+            ),
         ]
     }
     for capability in laneCapabilities
@@ -48482,6 +48546,103 @@ func staticRequirements(of elementProtocol: ElementProtocol) -> [StaticRequireme
         )
     }
     return requirements
+}
+
+func isAlignedForms(
+    of elementProtocol: ElementProtocol,
+    scope: String?
+) -> [(form: RequirementForm, condition: String)] {
+    guard staticRequirements(of: elementProtocol).contains(where: { $0.name == "alignment" })
+    else { return [] }
+    let lane = swiftLaneType(scope: scope)
+    let returnClause = " -> \(swiftReturnType(.boolean))"
+    return [
+        (
+            RequirementForm(
+                name: "isAligned",
+                parameters: "_ pointer: UnsafePointer<\(lane)>",
+                returnClause: returnClause,
+                arguments: "pointer",
+                takesPointers: true
+            ),
+            alignedAddressCondition("pointer", to: vectorSizeInBytes)
+        ),
+        (
+            RequirementForm(
+                name: "isAligned",
+                parameters: "_ span: Span<\(lane)>",
+                returnClause: returnClause,
+                arguments: "span",
+                hasSpanAvailability: true
+            ),
+            alignedSpanCondition(of: "span", to: vectorSizeInBytes)
+        ),
+    ]
+}
+
+func isAlignedMembers(for element: Element) -> String {
+    elementProtocols.filter { $0.isConformed(by: element) }
+        .flatMap { isAlignedForms(of: $0, scope: nil) }
+        .map { form, condition in
+            """
+                \(form.availability)@export(implementation) @inline(always)
+                public static func \(form.name)(\(form.parameters))\(form.returnClause) {
+                    \(condition)
+                }
+
+            """
+        }.joined(separator: "\n")
+}
+
+func descriptionForms(
+    of elementProtocol: ElementProtocol,
+    scope: String
+) -> [(form: RequirementForm, type: String, shape: Shape, isMask: Bool)] {
+    elementProtocol.shapes.flatMap { shape in
+        (shape.hasMask ? [false, true] : [false]).map { isMask in
+            let type =
+                isMask ? swiftMaskType(shape, scope: scope) : swiftVectorType(shape, scope: scope)
+            return (
+                RequirementForm(
+                    name: "description",
+                    parameters: "_ a: \(type)",
+                    returnClause: " -> String",
+                    arguments: "a"
+                ),
+                type, shape, isMask
+            )
+        }
+    }
+}
+
+func describedLane(of element: Element, shape: Shape, isMask: Bool, isWidened: Bool) -> String {
+    if isMask { return shape == .full || isWidened ? "lanes[$0]" : "lanes[$0] < 0" }
+    let lane = element.swiftLane(fromSimd: "lanes[$0]")
+    return element.category == .bfloat16 ? "Float(\(lane))" : lane
+}
+
+func descriptionWitness(
+    _ description: (form: RequirementForm, type: String, shape: Shape, isMask: Bool),
+    for element: Element
+) -> String {
+    let isWidened = element.laneCount(of: description.shape) == 1
+    let lanes = isWidened ? "\(element.vectorType).combining(a, a).simd" : "a.simd"
+    let count = isWidened ? "lanes.scalarCount / 2" : "lanes.scalarCount"
+    let lane = describedLane(
+        of: element,
+        shape: description.shape,
+        isMask: description.isMask,
+        isWidened: isWidened
+    )
+    let form = description.form
+    return """
+            @export(implementation) @inline(always)
+            public static func _\(form.name)(\(form.parameters))\(form.returnClause) {
+                let lanes = \(lanes)
+                let described = (0..<\(count)).map { "\\(\(lane))" }
+                return "\(description.type)(\\(described.joined(separator: ", ")))"
+            }
+        """
 }
 
 func staticWitnessBody(of requirement: StaticRequirement, for element: Element) -> String {
@@ -48629,9 +48790,12 @@ func protocolDeclaration(_ elementProtocol: ElementProtocol) -> String {
         members += members.isEmpty ? "" : "\n"
         members += statics.map { "    static var _\($0.name): \($0.type) { get }\n" }.joined()
     }
-    let forms = (protocolRequirementOps[elementProtocol.name] ?? []).flatMap {
-        requirementForms(of: $0, scope: "Self")
-    }
+    let forms =
+        isAlignedForms(of: elementProtocol, scope: "Self").map(\.form)
+        + descriptionForms(of: elementProtocol, scope: "Self").map(\.form)
+        + (protocolRequirementOps[elementProtocol.name] ?? []).flatMap {
+            requirementForms(of: $0, scope: "Self")
+        }
     if !forms.isEmpty {
         members += members.isEmpty ? "" : "\n"
         members += forms.map { requirementDeclaration($0) }.joined()
@@ -48659,7 +48823,7 @@ func generateProtocols() -> String {
 
 func genericTypeDeclaration(named name: String, shape: Shape, isMask: Bool) -> String {
     """
-    public struct \(name): Sendable {
+    public struct \(name): Sendable, CustomStringConvertible {
         \(simdTypeDocumentation(of: name, shape: shape, isMask: isMask))
         public typealias SIMDType = Lane.\(simdTypeName(of: shape, isMask: isMask))
 
@@ -48669,6 +48833,10 @@ func genericTypeDeclaration(named name: String, shape: Shape, isMask: Bool) -> S
         public init(raw: Lane.\(rawTypeName(of: shape, isMask: isMask))) {
             self.raw = raw
         }
+
+        /// The name of the type and its lanes, as the standard library's SIMD types write them.
+        @export(implementation) @inline(always)
+        public var description: String { Lane._description(self) }
     }
     """
 }
@@ -48705,7 +48873,7 @@ func generateSIMD() -> String {
         \(generationNotice)
 
         /// A vector of `Lane` values as wide as the target's vectors, and the ops over such vectors.
-        public struct SIMD<Lane: SIMDElement>: Sendable {
+        public struct SIMD<Lane: SIMDElement>: Sendable, CustomStringConvertible {
             \(simdTypeDocumentation(of: "SIMD", shape: .full))
             public typealias SIMDType = Lane._SIMDVector
 
@@ -48715,6 +48883,10 @@ func generateSIMD() -> String {
             public init(raw: Lane._RawVector) {
                 self.raw = raw
             }
+
+            /// The name of the type and its lanes, as the standard library's SIMD types write them.
+            @export(implementation) @inline(always)
+            public var description: String { Lane._description(self) }
 
         \(nested)
         }
@@ -50008,6 +50180,19 @@ func generateGenericMembers(of elementProtocol: ElementProtocol) -> [SectionMemb
             ]
         )
     }
+    members += isAlignedForms(of: elementProtocol, scope: nil).map {
+        SectionMember(
+            section: .load,
+            inside: [
+                forwardingMember(
+                    $0.form,
+                    named: $0.form.name,
+                    calling: "Lane._\($0.form.name)",
+                    disfavored: true
+                )
+            ]
+        )
+    }
     members += (protocolRequirementOps[elementProtocol.name] ?? []).map { op in
         SectionMember(
             section: op.section,
@@ -50036,6 +50221,25 @@ func generateElementWitnesses(_ element: Element) -> [SectionMember] {
                         named: "_\(requirement.name)",
                         calling: staticWitnessBody(of: requirement, for: element),
                         documented: false,
+                        disfavored: false
+                    )
+                ]
+            )
+        }
+        members += descriptionForms(of: elementProtocol, scope: element.swiftType).map {
+            SectionMember(
+                section: .initialization,
+                inside: [descriptionWitness($0, for: element)]
+            )
+        }
+        members += isAlignedForms(of: elementProtocol, scope: element.swiftType).map {
+            SectionMember(
+                section: .load,
+                inside: [
+                    forwardingMember(
+                        $0.form,
+                        named: "_\($0.form.name)",
+                        calling: "\(element.vectorType).\($0.form.name)",
                         disfavored: false
                     )
                 ]
@@ -50364,6 +50568,9 @@ func generateElementMembers(_ element: Element) -> [SectionMember] {
     }
     members.append(
         SectionMember(section: .initialization, inside: [repeatingBlockMembers(for: element)])
+    )
+    members.append(
+        SectionMember(section: .load, inside: [isAlignedMembers(for: element)])
     )
     return members
 }
@@ -54593,12 +54800,16 @@ func constantSplats(for element: Element) -> [ConstantValue] {
 
 /// The ops that combine adjacent lanes of one operand, whose constant operand has lanes that fold
 /// to a different result than the same lanes do at runtime, which only a vector of different
-/// lanes shows, with the issue the port has with it.
-let adjacentLaneArithmeticOps: [String: KnownIssue] = [
-    "pairwiseAddingBlocks": KnownIssue(
-        comment:
-            "The port adds a constant +inf and -inf pair in a vector, which the hardware does with the opposite NaN sign to Highway's folded scalar lanes",
-        condition: "isAmd64 && SIMDTarget.targetName == \"EMU128\" && !assertionsAreEnabled"
+/// lanes shows, with the issue the port has with it and the lane widths that show it: the
+/// compiler folds the port's pair of 64-bit lanes as it folds Highway's.
+let adjacentLaneArithmeticOps: [String: (issue: KnownIssue, bits: [Int])] = [
+    "pairwiseAddingBlocks": (
+        KnownIssue(
+            comment:
+                "The port adds a constant +inf and -inf pair in a vector, which the hardware does with the opposite NaN sign to Highway's folded scalar lanes",
+            condition: "isAmd64 && SIMDTarget.targetName == \"EMU128\" && !assertionsAreEnabled"
+        ),
+        bits: [32]
     )
 ]
 
@@ -54841,6 +55052,21 @@ let emu128FoldedOneLaneTests: [String: [String]] = [
     "SIMDFloatConstant": emu128FoldedOneLaneAlternatingTests,
 ]
 
+let linuxEmu128FoldedZeroExponents = KnownIssue(
+    comment:
+        "Under Linux in release builds on EMU128 the compiler folds Highway's lane-by-lane multiplications by the factors of a constant exponent whose floor is zero and returns a signaling NaN of the other operand as it is, which the port's vector multiplications quiet",
+    condition: "!isDarwin && SIMDTarget.targetName == \"EMU128\" && !assertionsAreEnabled"
+)
+
+let linuxEmu128FoldedZeroExponentAlternatingTests = ["HalfAndOne", "MinusTwoPointFiveAndHalf"].map {
+    "multiplyingByFloorPowerOf2ConstantBAlternating\($0)"
+}
+
+let linuxEmu128FoldedZeroExponentTests: [String: [String]] = [
+    "SIMDDoubleConstant": linuxEmu128FoldedZeroExponentAlternatingTests,
+    "SIMDFloatConstant": linuxEmu128FoldedZeroExponentAlternatingTests,
+]
+
 func sveFirstTrueSettingIssue(_ result: String) -> KnownIssue {
     KnownIssue(
         comment:
@@ -54937,6 +55163,7 @@ let knownGaps: [(issue: KnownIssue, tests: [String: [String]])] =
         (linuxAvx3SprFloat16OrderedComparison, float16OrderedComparisonTests),
         (darwinEmu128Folding, emu128FoldedConstantTests),
         (emu128FoldedOneLanes, emu128FoldedOneLaneTests),
+        (linuxEmu128FoldedZeroExponents, linuxEmu128FoldedZeroExponentTests),
         (sveWideNaNOperandOrder, sveWideNaNOperandOrderTests),
         (sveAt512NaNOperandOrder, sveAt512NaNOperandOrderTests),
     ] + sveFirstTrueSettingGaps
@@ -55284,7 +55511,9 @@ func constantHelper(
     let suffix = guarded ? " before a guard page" : ""
     let knownIssue =
         alternating
-        ? adjacentLaneArithmeticOps[op.identifier]
+        ? adjacentLaneArithmeticOps[op.identifier].flatMap {
+            $0.bits.contains(element.bits) ? $0.issue : nil
+        }
         : op.parameters[index] == .sourceVector && element.category == .float
             ? foldedExponentOps[op.identifier] : nil
     return referenceTestFunction(

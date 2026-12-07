@@ -535,6 +535,11 @@ extension SIMD where Lane == Float16 {
     }
 
     @export(implementation) @inline(always)
+    public static func falseMask() -> Mask {
+        Mask(raw: cvectorization_ops_false_mask_f16())
+    }
+
+    @export(implementation) @inline(always)
     public static func repeatingMask(_ value: Bool) -> Mask {
         Mask(raw: cvectorization_ops_repeating_mask_f16(value))
     }
@@ -1155,6 +1160,18 @@ extension SIMD where Lane == Float16 {
     }
 
     @export(implementation) @inline(always)
+    public static func isAligned(_ pointer: UnsafePointer<Lane>) -> Bool {
+        UInt(bitPattern: pointer) % UInt(laneCount * MemoryLayout<Lane>.stride) == 0
+    }
+
+    @export(implementation) @inline(always)
+    public static func isAligned(_ span: Span<Lane>) -> Bool {
+        span.withUnsafeBufferPointer {
+            UInt(bitPattern: $0.baseAddress) % UInt(laneCount * MemoryLayout<Lane>.stride) == 0
+        }
+    }
+
+    @export(implementation) @inline(always)
     public static func store(_ a: SIMD, to: UnsafeMutablePointer<Lane>) {
         unsafe cvectorization_ops_store_f16(a.raw, to)
     }
@@ -1473,55 +1490,6 @@ extension SIMD where Lane == Float16 {
                 buffer.baseAddress.unsafelyUnwrapped + initializedCount
             )
             initializedCount &+= laneCount / 4
-        }
-    }
-
-    @export(implementation) @inline(always)
-    public static func store(_ a: BlockVector, to: UnsafeMutablePointer<Lane>) {
-        unsafe cvectorization_ops_store_block_f16(a.raw, to)
-    }
-
-    @export(implementation) @inline(always)
-    public static func store(_ a: BlockVector, to span: inout MutableSpan<Lane>) {
-        precondition(
-            span.count >= 16 / MemoryLayout<Lane>.stride,
-            "Span has fewer elements than a block has lanes"
-        )
-        unsafe store(a, toUnchecked: &span)
-    }
-
-    @unsafe @export(implementation) @inline(always)
-    public static func store(_ a: BlockVector, toUnchecked span: inout MutableSpan<Lane>) {
-        assert(
-            span.count >= 16 / MemoryLayout<Lane>.stride,
-            "Span has fewer elements than a block has lanes"
-        )
-        span.withUnsafeMutableBufferPointer {
-            unsafe cvectorization_ops_store_block_f16(a.raw, $0.baseAddress.unsafelyUnwrapped)
-        }
-    }
-
-    @export(implementation) @inline(always)
-    public static func append(_ a: BlockVector, to output: inout OutputSpan<Lane>) {
-        precondition(
-            output.freeCapacity >= 16 / MemoryLayout<Lane>.stride,
-            "OutputSpan has less free capacity than a block has lanes"
-        )
-        unsafe append(a, toUnchecked: &output)
-    }
-
-    @unsafe @export(implementation) @inline(always)
-    public static func append(_ a: BlockVector, toUnchecked output: inout OutputSpan<Lane>) {
-        assert(
-            output.freeCapacity >= 16 / MemoryLayout<Lane>.stride,
-            "OutputSpan has less free capacity than a block has lanes"
-        )
-        unsafe output.withUnsafeMutableBufferPointer { buffer, initializedCount in
-            unsafe cvectorization_ops_store_block_f16(
-                a.raw,
-                buffer.baseAddress.unsafelyUnwrapped + initializedCount
-            )
-            initializedCount &+= 16 / MemoryLayout<Lane>.stride
         }
     }
 }

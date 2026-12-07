@@ -747,6 +747,59 @@ extension SIMD where Lane == Int32 {
     }
 
     @export(implementation) @inline(always)
+    public static func lookup32(at indices: Indices, from: UnsafePointer<Lane>) -> SIMD {
+        assert(
+            cvectorization_ops_indices_within_i32(indices.raw, 0, 32),
+            "Lane index is negative or at least as many as the table has lanes"
+        )
+        assert(canLookup32, "Vector has too few lanes for this lookup")
+        return SIMD(raw: unsafe cvectorization_ops_lookup32_i32(from, indices.raw))
+    }
+
+    @available(SwiftStdlib 5.1, *)
+    @export(implementation) @inline(always)
+    public static func lookup32(at indices: Indices, from span: Span<Lane>) -> SIMD {
+        precondition(span.count >= 32, "Span has fewer elements than the table has lanes")
+        precondition(
+            span.withUnsafeBufferPointer {
+                UInt(bitPattern: $0.baseAddress) % UInt(32 * MemoryLayout<Lane>.stride) == 0
+            },
+            "Span does not start at an address aligned to the table size"
+        )
+        precondition(
+            cvectorization_ops_indices_within_i32(indices.raw, 0, 32),
+            "Lane index is negative or at least as many as the table has lanes"
+        )
+        precondition(canLookup32, "Vector has too few lanes for this lookup")
+        return unsafe lookup32(at: indices, fromUnchecked: span)
+    }
+
+    @available(SwiftStdlib 5.1, *)
+    @unsafe @export(implementation) @inline(always)
+    public static func lookup32(at indices: Indices, fromUnchecked span: Span<Lane>) -> SIMD {
+        assert(span.count >= 32, "Span has fewer elements than the table has lanes")
+        assert(
+            span.withUnsafeBufferPointer {
+                UInt(bitPattern: $0.baseAddress) % UInt(32 * MemoryLayout<Lane>.stride) == 0
+            },
+            "Span does not start at an address aligned to the table size"
+        )
+        assert(
+            cvectorization_ops_indices_within_i32(indices.raw, 0, 32),
+            "Lane index is negative or at least as many as the table has lanes"
+        )
+        assert(canLookup32, "Vector has too few lanes for this lookup")
+        return span.withUnsafeBufferPointer {
+            SIMD(
+                raw: unsafe cvectorization_ops_lookup32_i32(
+                    $0.baseAddress.unsafelyUnwrapped,
+                    indices.raw
+                )
+            )
+        }
+    }
+
+    @export(implementation) @inline(always)
     public static func shuffledPer4Lanes(
         _ a: SIMD,
         _ i3: Int,
@@ -2103,39 +2156,6 @@ extension SIMD where Lane == Int32 {
                 $0.baseAddress,
                 indices.raw
             )
-        }
-    }
-
-    @export(implementation) @inline(always)
-    public static func storeStreaming(_ a: SIMD, to: UnsafeMutablePointer<Lane>) {
-        unsafe cvectorization_ops_store_streaming_i32(a.raw, to)
-    }
-
-    @available(SwiftStdlib 5.1, *)
-    @export(implementation) @inline(always)
-    public static func storeStreaming(_ a: SIMD, to span: inout MutableSpan<Lane>) {
-        precondition(span.count >= laneCount, "Span has fewer elements than a vector has lanes")
-        precondition(
-            span.withUnsafeBufferPointer {
-                UInt(bitPattern: $0.baseAddress) % UInt(laneCount * MemoryLayout<Lane>.stride) == 0
-            },
-            "Span does not start at an address aligned to the vector size"
-        )
-        unsafe storeStreaming(a, toUnchecked: &span)
-    }
-
-    @available(SwiftStdlib 5.1, *)
-    @unsafe @export(implementation) @inline(always)
-    public static func storeStreaming(_ a: SIMD, toUnchecked span: inout MutableSpan<Lane>) {
-        assert(span.count >= laneCount, "Span has fewer elements than a vector has lanes")
-        assert(
-            span.withUnsafeBufferPointer {
-                UInt(bitPattern: $0.baseAddress) % UInt(laneCount * MemoryLayout<Lane>.stride) == 0
-            },
-            "Span does not start at an address aligned to the vector size"
-        )
-        span.withUnsafeMutableBufferPointer {
-            unsafe cvectorization_ops_store_streaming_i32(a.raw, $0.baseAddress.unsafelyUnwrapped)
         }
     }
 }

@@ -2,6 +2,51 @@
 
 extension UInt32 {
     @export(implementation) @inline(always)
+    public static func _equalTo(
+        _ a: SIMD<UInt32>,
+        _ b: SIMD<UInt32>,
+        where mask: SIMD<UInt32>.Mask
+    ) -> SIMD<UInt32>.Mask {
+        SIMD<UInt32>.equalTo(a, b, where: mask)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _notEqualTo(
+        _ a: SIMD<UInt32>,
+        _ b: SIMD<UInt32>,
+        where mask: SIMD<UInt32>.Mask
+    ) -> SIMD<UInt32>.Mask {
+        SIMD<UInt32>.notEqualTo(a, b, where: mask)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _lessThan(
+        _ a: SIMD<UInt32>,
+        _ b: SIMD<UInt32>,
+        where mask: SIMD<UInt32>.Mask
+    ) -> SIMD<UInt32>.Mask {
+        SIMD<UInt32>.lessThan(a, b, where: mask)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _greaterThan(
+        _ a: SIMD<UInt32>,
+        _ b: SIMD<UInt32>,
+        where mask: SIMD<UInt32>.Mask
+    ) -> SIMD<UInt32>.Mask {
+        SIMD<UInt32>.greaterThan(a, b, where: mask)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _lessThanOrEqualTo(
+        _ a: SIMD<UInt32>,
+        _ b: SIMD<UInt32>,
+        where mask: SIMD<UInt32>.Mask
+    ) -> SIMD<UInt32>.Mask {
+        SIMD<UInt32>.lessThanOrEqualTo(a, b, where: mask)
+    }
+
+    @export(implementation) @inline(always)
     public static func _greaterThanOrEqualTo(
         _ a: SIMD<UInt32>,
         _ b: SIMD<UInt32>,

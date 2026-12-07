@@ -2,6 +2,49 @@
 
 extension BFloat16 {
     @export(implementation) @inline(always)
+    public static func _vector(bitPatternOfUInt64 a: SIMD<UInt64>) -> SIMD<BFloat16> {
+        SIMD<BFloat16>.vector(bitPattern: a)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _vector(bitPatternOfInt8 a: SIMD<Int8>) -> SIMD<BFloat16> {
+        SIMD<BFloat16>.vector(bitPattern: a)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _vector(bitPatternOfInt16 a: SIMD<Int16>) -> SIMD<BFloat16> {
+        SIMD<BFloat16>.vector(bitPattern: a)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _vector(bitPatternOfInt32 a: SIMD<Int32>) -> SIMD<BFloat16> {
+        SIMD<BFloat16>.vector(bitPattern: a)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _vector(bitPatternOfInt64 a: SIMD<Int64>) -> SIMD<BFloat16> {
+        SIMD<BFloat16>.vector(bitPattern: a)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _vector(bitPatternOfFloat a: SIMD<Float>) -> SIMD<BFloat16> {
+        SIMD<BFloat16>.vector(bitPattern: a)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _vector(bitPatternOfDouble a: SIMD<Double>) -> SIMD<BFloat16> {
+        SIMD<BFloat16>.vector(bitPattern: a)
+    }
+
+    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
+    @available(SwiftStdlib 5.3, *)
+    @export(implementation) @inline(always)
+    public static func _vector(bitPatternOfFloat16 a: SIMD<Float16>) -> SIMD<BFloat16> {
+        SIMD<BFloat16>.vector(bitPattern: a)
+    }
+    #endif
+
+    @export(implementation) @inline(always)
     public static func _vector(bitPatternOfBFloat16 a: SIMD<BFloat16>) -> SIMD<BFloat16> {
         a
     }

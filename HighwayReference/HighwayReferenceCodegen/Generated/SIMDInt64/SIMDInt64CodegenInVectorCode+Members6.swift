@@ -5,6 +5,90 @@ import CHighwayReference
 public import Vectorization
 
 @inline(never)
+public func portEqualToWhereI64InVectorCode(
+    _ result: UnsafeMutablePointer<SIMD<Int64>.Mask>,
+    _ a: UnsafePointer<SIMD<Int64>>,
+    _ b: UnsafePointer<SIMD<Int64>>,
+    where mask: UnsafePointer<SIMD<Int64>.Mask>
+) {
+    let a = unsafe a.pointee
+    let b = unsafe b.pointee
+    let mask = unsafe mask.pointee
+    unsafe result.pointee = SIMD<Int64>.equalTo(a, b, where: mask)
+}
+
+@inline(never)
+public func highwayEqualToWhereI64InVectorCode(
+    _ result: UnsafeMutablePointer<SIMD<Int64>.Mask>,
+    _ a: UnsafePointer<SIMD<Int64>>,
+    _ b: UnsafePointer<SIMD<Int64>>,
+    where mask: UnsafePointer<SIMD<Int64>.Mask>
+) {
+    let a = unsafe a.pointee
+    let b = unsafe b.pointee
+    let mask = unsafe mask.pointee
+    unsafe result.pointee = SIMD<Int64>.Mask(
+        raw: HighwayReference.Nothrow.equalToWhereI64(mask.raw, a.raw, b.raw)
+    )
+}
+
+@inline(never)
+public func portEqualToWhereI64ConstantAInVectorCode(
+    _ result: UnsafeMutablePointer<SIMD<Int64>.Mask>,
+    _ b: UnsafePointer<SIMD<Int64>>,
+    where mask: UnsafePointer<SIMD<Int64>.Mask>
+) {
+    let b = unsafe b.pointee
+    let mask = unsafe mask.pointee
+    unsafe result.pointee = SIMD<Int64>.equalTo(SIMD<Int64>.repeating(26), b, where: mask)
+}
+
+@inline(never)
+public func highwayEqualToWhereI64ConstantAInVectorCode(
+    _ result: UnsafeMutablePointer<SIMD<Int64>.Mask>,
+    _ b: UnsafePointer<SIMD<Int64>>,
+    where mask: UnsafePointer<SIMD<Int64>.Mask>
+) {
+    let b = unsafe b.pointee
+    let mask = unsafe mask.pointee
+    unsafe result.pointee = SIMD<Int64>.Mask(
+        raw: HighwayReference.Nothrow.equalToWhereI64(
+            mask.raw,
+            SIMD<Int64>(raw: HighwayReference.Nothrow.repeatingI64(26)).raw,
+            b.raw
+        )
+    )
+}
+
+@inline(never)
+public func portEqualToWhereI64ConstantBInVectorCode(
+    _ result: UnsafeMutablePointer<SIMD<Int64>.Mask>,
+    _ a: UnsafePointer<SIMD<Int64>>,
+    where mask: UnsafePointer<SIMD<Int64>.Mask>
+) {
+    let a = unsafe a.pointee
+    let mask = unsafe mask.pointee
+    unsafe result.pointee = SIMD<Int64>.equalTo(a, SIMD<Int64>.repeating(26), where: mask)
+}
+
+@inline(never)
+public func highwayEqualToWhereI64ConstantBInVectorCode(
+    _ result: UnsafeMutablePointer<SIMD<Int64>.Mask>,
+    _ a: UnsafePointer<SIMD<Int64>>,
+    where mask: UnsafePointer<SIMD<Int64>.Mask>
+) {
+    let a = unsafe a.pointee
+    let mask = unsafe mask.pointee
+    unsafe result.pointee = SIMD<Int64>.Mask(
+        raw: HighwayReference.Nothrow.equalToWhereI64(
+            mask.raw,
+            a.raw,
+            SIMD<Int64>(raw: HighwayReference.Nothrow.repeatingI64(26)).raw
+        )
+    )
+}
+
+@inline(never)
 public func portNotEqualToWhereI64InVectorCode(
     _ result: UnsafeMutablePointer<SIMD<Int64>.Mask>,
     _ a: UnsafePointer<SIMD<Int64>>,

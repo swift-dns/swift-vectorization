@@ -4,6 +4,24 @@ public import CVectorizationOps
 
 extension SIMD where Lane == Int8 {
     @export(implementation) @inline(always)
+    public static func tableLookupBytes(_ a: SIMD, at indices: SIMD) -> SIMD {
+        precondition(
+            cvectorization_ops_indices_within_i8(indices.raw, 0, 16),
+            "Byte index is negative or more than 15"
+        )
+        return unsafe tableLookupBytes(a, atUnchecked: indices)
+    }
+
+    @unsafe @export(implementation) @inline(always)
+    public static func tableLookupBytes(_ a: SIMD, atUnchecked indices: SIMD) -> SIMD {
+        assert(
+            cvectorization_ops_indices_within_i8(indices.raw, 0, 16),
+            "Byte index is negative or more than 15"
+        )
+        return SIMD(raw: cvectorization_ops_table_lookup_bytes_i8(a.raw, indices.raw))
+    }
+
+    @export(implementation) @inline(always)
     public static func tableLookupBytesOrZero(_ a: SIMD, at indices: SIMD) -> SIMD {
         precondition(
             cvectorization_ops_indices_within_i8(indices.raw, 128, 144),
@@ -2050,10 +2068,5 @@ extension SIMD where Lane == Int8 {
     @export(implementation) @inline(always)
     public static func eighthVector(resizing a: SIMD<UInt64>.HalfVector) -> EighthVector {
         EighthVector(raw: cvectorization_ops_eighth_vector_resizing_half_vector_u64_to_i8(a.raw))
-    }
-
-    @export(implementation) @inline(always)
-    public static func halfVector(resizing a: SIMD<Int8>) -> HalfVector {
-        HalfVector(raw: cvectorization_ops_half_vector_resizing_i8_to_i8(a.raw))
     }
 }

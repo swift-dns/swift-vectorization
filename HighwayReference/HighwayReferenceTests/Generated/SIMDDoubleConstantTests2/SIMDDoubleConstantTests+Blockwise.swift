@@ -371,11 +371,7 @@ extension SIMDDoubleConstantTests {
                 "b: \(describe(b))"
             )
         }
-        mismatches.record(
-            knownIssue:
-                "The port adds a constant +inf and -inf pair in a vector, which the hardware does with the opposite NaN sign to Highway's folded scalar lanes",
-            when: isAmd64 && SIMDTarget.targetName == "EMU128" && !assertionsAreEnabled
-        )
+        mismatches.record()
     }
 
     @Test func pairwiseAddingBlocksConstantAAlternatingInfinityMinusInfinity() {
@@ -410,11 +406,7 @@ extension SIMDDoubleConstantTests {
                 "a: \(describe(a))"
             )
         }
-        mismatches.record(
-            knownIssue:
-                "The port adds a constant +inf and -inf pair in a vector, which the hardware does with the opposite NaN sign to Highway's folded scalar lanes",
-            when: isAmd64 && SIMDTarget.targetName == "EMU128" && !assertionsAreEnabled
-        )
+        mismatches.record()
     }
 
     @Test func pairwiseAddingBlocksConstantBAlternatingInfinityMinusInfinity() {

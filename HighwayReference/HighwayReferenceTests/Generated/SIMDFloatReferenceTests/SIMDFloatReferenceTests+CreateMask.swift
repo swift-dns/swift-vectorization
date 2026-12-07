@@ -32,6 +32,12 @@ extension SIMDFloatReferenceTests {
         mismatches.record()
     }
 
+    @Test func falseMask() {
+        let mismatches = Mismatches("falseMask")
+        mismatches.check(H.falseMask(), H.Mask(raw: HighwayReference.falseMaskF32()), "")
+        mismatches.record()
+    }
+
     @Test func repeatingMask() {
         let mismatches = Mismatches("repeatingMask")
         let valueInputs = [false, true]

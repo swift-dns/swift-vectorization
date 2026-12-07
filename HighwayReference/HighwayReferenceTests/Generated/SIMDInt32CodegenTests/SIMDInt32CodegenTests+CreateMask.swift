@@ -75,6 +75,12 @@ extension SIMDInt32CodegenTests {
         mismatches.record()
     }
 
+    @Test func falseMask() {
+        let mismatches = Mismatches("portFalseMaskI32")
+        mismatches.check(portFalseMaskI32(), highwayFalseMaskI32(), "")
+        mismatches.record()
+    }
+
     @Test func repeatingMask() {
         let mismatches = Mismatches("portRepeatingMaskI32")
         let valueInputs = [false, true]

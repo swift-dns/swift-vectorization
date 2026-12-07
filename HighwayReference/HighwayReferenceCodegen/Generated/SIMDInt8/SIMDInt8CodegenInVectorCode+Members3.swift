@@ -5,6 +5,30 @@ import CHighwayReference
 public import Vectorization
 
 @inline(never)
+public func portBitwiseXorMaskI8InVectorCode(
+    _ result: UnsafeMutablePointer<SIMD<Int8>.Mask>,
+    _ a: UnsafePointer<SIMD<Int8>.Mask>,
+    _ b: UnsafePointer<SIMD<Int8>.Mask>
+) {
+    let a = unsafe a.pointee
+    let b = unsafe b.pointee
+    unsafe result.pointee = SIMD<Int8>.bitwiseXor(a, b)
+}
+
+@inline(never)
+public func highwayBitwiseXorMaskI8InVectorCode(
+    _ result: UnsafeMutablePointer<SIMD<Int8>.Mask>,
+    _ a: UnsafePointer<SIMD<Int8>.Mask>,
+    _ b: UnsafePointer<SIMD<Int8>.Mask>
+) {
+    let a = unsafe a.pointee
+    let b = unsafe b.pointee
+    unsafe result.pointee = SIMD<Int8>.Mask(
+        raw: HighwayReference.Nothrow.bitwiseXorMaskI8(a.raw, b.raw)
+    )
+}
+
+@inline(never)
 public func portNeitherTrueI8InVectorCode(
     _ result: UnsafeMutablePointer<SIMD<Int8>.Mask>,
     _ a: UnsafePointer<SIMD<Int8>.Mask>,

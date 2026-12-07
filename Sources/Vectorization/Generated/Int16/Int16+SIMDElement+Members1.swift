@@ -10,6 +10,9 @@ extension Int16 {
     public static var _blockCount: Int { cvectorization_ops_block_count_i16() }
 
     @export(implementation) @inline(always)
+    public static var _alignment: Int { cvectorization_ops_alignment_i16() }
+
+    @export(implementation) @inline(always)
     public static var _canLookup8: Bool { cvectorization_ops_can_lookup8_i16() }
 
     @export(implementation) @inline(always)
@@ -20,6 +23,41 @@ extension Int16 {
 
     @export(implementation) @inline(always)
     public static var _canReverse8: Bool { cvectorization_ops_can_reverse8_i16() }
+
+    @export(implementation) @inline(always)
+    public static func _description(_ a: SIMD<Int16>) -> String {
+        let lanes = a.simd
+        let described = (0..<lanes.scalarCount).map { "\(lanes[$0])" }
+        return "SIMD<Int16>(\(described.joined(separator: ", ")))"
+    }
+
+    @export(implementation) @inline(always)
+    public static func _description(_ a: SIMD<Int16>.Mask) -> String {
+        let lanes = a.simd
+        let described = (0..<lanes.scalarCount).map { "\(lanes[$0])" }
+        return "SIMD<Int16>.Mask(\(described.joined(separator: ", ")))"
+    }
+
+    @export(implementation) @inline(always)
+    public static func _description(_ a: SIMD<Int16>.HalfVector) -> String {
+        let lanes = a.simd
+        let described = (0..<lanes.scalarCount).map { "\(lanes[$0])" }
+        return "SIMD<Int16>.HalfVector(\(described.joined(separator: ", ")))"
+    }
+
+    @export(implementation) @inline(always)
+    public static func _description(_ a: SIMD<Int16>.HalfMask) -> String {
+        let lanes = a.simd
+        let described = (0..<lanes.scalarCount).map { "\(lanes[$0] < 0)" }
+        return "SIMD<Int16>.HalfMask(\(described.joined(separator: ", ")))"
+    }
+
+    @export(implementation) @inline(always)
+    public static func _description(_ a: SIMD<Int16>.BlockVector) -> String {
+        let lanes = a.simd
+        let described = (0..<lanes.scalarCount).map { "\(lanes[$0])" }
+        return "SIMD<Int16>.BlockVector(\(described.joined(separator: ", ")))"
+    }
 
     @export(implementation) @inline(always)
     public static func _zero() -> SIMD<Int16> {
@@ -58,6 +96,20 @@ extension Int16 {
     @export(implementation) @inline(always)
     public static func _iota(_ value: Int16) -> SIMD<Int16> {
         SIMD<Int16>.iota(value)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _description(_ a: SIMD<Int16>.QuarterVector) -> String {
+        let lanes = a.simd
+        let described = (0..<lanes.scalarCount).map { "\(lanes[$0])" }
+        return "SIMD<Int16>.QuarterVector(\(described.joined(separator: ", ")))"
+    }
+
+    @export(implementation) @inline(always)
+    public static func _description(_ a: SIMD<Int16>.QuarterMask) -> String {
+        let lanes = a.simd
+        let described = (0..<lanes.scalarCount).map { "\(lanes[$0] < 0)" }
+        return "SIMD<Int16>.QuarterMask(\(described.joined(separator: ", ")))"
     }
 
     @export(implementation) @inline(always)
@@ -621,6 +673,11 @@ extension Int16 {
     }
 
     @export(implementation) @inline(always)
+    public static func _falseMask() -> SIMD<Int16>.Mask {
+        SIMD<Int16>.falseMask()
+    }
+
+    @export(implementation) @inline(always)
     public static func _repeatingMask(_ value: Bool) -> SIMD<Int16>.Mask {
         SIMD<Int16>.repeatingMask(value)
     }
@@ -945,6 +1002,17 @@ extension Int16 {
     @export(implementation) @inline(always)
     public static func _isNegative(_ a: SIMD<Int16>) -> SIMD<Int16>.Mask {
         SIMD<Int16>.isNegative(a)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _isAligned(_ pointer: UnsafePointer<Int16>) -> Bool {
+        unsafe SIMD<Int16>.isAligned(pointer)
+    }
+
+    @available(SwiftStdlib 5.1, *)
+    @export(implementation) @inline(always)
+    public static func _isAligned(_ span: Span<Int16>) -> Bool {
+        SIMD<Int16>.isAligned(span)
     }
 
     @export(implementation) @inline(always)
@@ -2446,59 +2514,5 @@ extension Int16 {
     @unsafe @export(implementation) @inline(always)
     public static func _block(_ a: SIMD<Int16>, atUnchecked index: Int) -> SIMD<Int16>.BlockVector {
         unsafe SIMD<Int16>.block(a, atUnchecked: index)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _replacingBlock(
-        _ a: SIMD<Int16>,
-        at index: Int,
-        with b: SIMD<Int16>.BlockVector
-    ) -> SIMD<Int16> {
-        SIMD<Int16>.replacingBlock(a, at: index, with: b)
-    }
-
-    @unsafe @export(implementation) @inline(always)
-    public static func _replacingBlock(
-        _ a: SIMD<Int16>,
-        atUnchecked index: Int,
-        with b: SIMD<Int16>.BlockVector
-    ) -> SIMD<Int16> {
-        unsafe SIMD<Int16>.replacingBlock(a, atUnchecked: index, with: b)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _create2(_ a: SIMD<Int16>, _ b: SIMD<Int16>) -> (SIMD<Int16>, SIMD<Int16>) {
-        SIMD<Int16>.create2(a, b)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _get2(_ tuple: (SIMD<Int16>, SIMD<Int16>), at index: Int) -> SIMD<Int16> {
-        SIMD<Int16>.get2(tuple, at: index)
-    }
-
-    @unsafe @export(implementation) @inline(always)
-    public static func _get2(
-        _ tuple: (SIMD<Int16>, SIMD<Int16>),
-        atUnchecked index: Int
-    ) -> SIMD<Int16> {
-        unsafe SIMD<Int16>.get2(tuple, atUnchecked: index)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _set2(
-        _ tuple: (SIMD<Int16>, SIMD<Int16>),
-        at index: Int,
-        to a: SIMD<Int16>
-    ) -> (SIMD<Int16>, SIMD<Int16>) {
-        SIMD<Int16>.set2(tuple, at: index, to: a)
-    }
-
-    @unsafe @export(implementation) @inline(always)
-    public static func _set2(
-        _ tuple: (SIMD<Int16>, SIMD<Int16>),
-        atUnchecked index: Int,
-        to a: SIMD<Int16>
-    ) -> (SIMD<Int16>, SIMD<Int16>) {
-        unsafe SIMD<Int16>.set2(tuple, atUnchecked: index, to: a)
     }
 }

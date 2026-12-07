@@ -561,6 +561,8 @@ AVX2 SelectBelowSpanI16
 AVX2 SelectBelowSpanI32
 AVX2 SelectBelowSpanI64
 AVX2 SelectBelowSpanI8
+AVX2 Lookup32I16
+AVX2 Lookup32U16
 AVX3 MaximumMagnitudeF32
 AVX3 MaximumMagnitudeF32ConstantB
 AVX3 MaximumMagnitudeF64

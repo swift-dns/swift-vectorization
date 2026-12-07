@@ -76,3 +76,8 @@ extension SIMD.BlockVector where Lane == Float {
     @export(implementation) @inline(always)
     public var simd: SIMDType { cvectorization_ops_from_raw_block_f32(raw) }
 }
+
+extension SIMD where Lane == Float {
+    @export(implementation) @inline(always)
+    public static var canLookup32: Bool { cvectorization_ops_can_lookup32_f32() }
+}

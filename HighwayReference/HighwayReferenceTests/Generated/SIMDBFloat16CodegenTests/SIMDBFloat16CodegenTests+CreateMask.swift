@@ -60,6 +60,12 @@ extension SIMDBFloat16CodegenTests {
         mismatches.record()
     }
 
+    @Test func falseMask() {
+        let mismatches = Mismatches("portFalseMaskBF16")
+        mismatches.check(portFalseMaskBF16(), highwayFalseMaskBF16(), "")
+        mismatches.record()
+    }
+
     @Test func repeatingMask() {
         let mismatches = Mismatches("portRepeatingMaskBF16")
         let valueInputs = [false, true]

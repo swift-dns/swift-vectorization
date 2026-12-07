@@ -4,6 +4,36 @@ public import CVectorizationOps
 
 extension SIMD where Lane == Int64 {
     @export(implementation) @inline(always)
+    public static func store(_ a: SIMD, to: UnsafeMutablePointer<Lane>, where mask: Mask) {
+        unsafe cvectorization_ops_store_where_i64(a.raw, mask.raw, to)
+    }
+
+    @available(SwiftStdlib 5.1, *)
+    @export(implementation) @inline(always)
+    public static func store(_ a: SIMD, to span: inout MutableSpan<Lane>, where mask: Mask) {
+        precondition(span.count >= laneCount, "Span has fewer elements than a vector has lanes")
+        unsafe store(a, toUnchecked: &span, where: mask)
+    }
+
+    @available(SwiftStdlib 5.1, *)
+    @unsafe @export(implementation) @inline(always)
+    public static func store(_ a: SIMD, toUnchecked span: inout MutableSpan<Lane>, where mask: Mask)
+    {
+        assert(span.count >= laneCount, "Span has fewer elements than a vector has lanes")
+        #if compiler(>=6.4)
+        unsafe cvectorization_ops_store_where_non_null_i64(a.raw, mask.raw, &span[unchecked: 0])
+        #else
+        span.withUnsafeMutableBufferPointer {
+            unsafe cvectorization_ops_store_where_i64(
+                a.raw,
+                mask.raw,
+                $0.baseAddress.unsafelyUnwrapped
+            )
+        }
+        #endif
+    }
+
+    @export(implementation) @inline(always)
     public static func storeRepeating(_ value: Lane, count: Int, to: UnsafeMutablePointer<Lane>) {
         unsafe cvectorization_ops_store_repeating_i64(count, value, to)
     }

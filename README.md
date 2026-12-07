@@ -63,6 +63,8 @@ func count(of needle: UInt8, in bytes: Span<UInt8>) -> Int {
 
 `load(from:)` also takes an `UnsafePointer<UInt8>`. On Apple platforms the forms that take a span need macOS 10.15, iOS 13, watchOS 6 or tvOS 13.
 
+Vectors, masks and the narrow shapes print their lanes as the standard library's SIMD types do, so `print(SIMD<Int32>.iota(0))` prints `SIMD<Int32>(0, 1, 2, 3)` on a target with 16-byte vectors.
+
 Protocols on the lane types let a kernel be written once for several of them: `SIMDElement` for all
 twelve, `SIMDNumericElement` for all but `BFloat16`, and `SIMDIntegerElement` and `SIMDFloatElement`
 for the integer and the floating-point ones. Swift infers the lane type from a `SIMD<Lane>`
@@ -149,9 +151,12 @@ EMU128, as Highway's is, where scalar code is faster.
 `hasNativeWholeInterleave` is `HWY_NATIVE_INTERLEAVE_WHOLE`, `hasNativeStoreFirst` is
 `HWY_NATIVE_STORE_N`, `hasNative64BitMultiply` is `HWY_NATIVE_MUL64`,
 `hasNativeMultiplyByPowerOf2` is `HWY_NATIVE_MUL_BY_POW2`, `hasNativeFloat16Arithmetic` is
-`HWY_HAVE_FLOAT16` and `registerCount` is `HWY_REGISTERS`. They describe the port's own ops, so
-on the portable C targets, whose ops follow Highway's EMU128, they take EMU128's values:
-`hasNativeFusedMultiplyAdd` is false on PPC8 and Z14, for example, where Highway's own ops fuse.
+`HWY_HAVE_FLOAT16`, `registerCount` is `HWY_REGISTERS`, `isLittleEndian` is
+`HWY_IS_LITTLE_ENDIAN`, `hasNative52BitMultiplyAdd` is `HWY_NATIVE_MULADD52`, which Highway leaves
+undefined where it is false, and `streamMultiple` is `HWY_STREAM_MULTIPLE`. They describe the
+port's own ops, so on the portable C targets, whose ops follow Highway's EMU128, they take EMU128's
+values: `hasNativeFusedMultiplyAdd` is false on PPC8 and Z14, for example, where Highway's own ops
+fuse.
 
 `SIMDTarget.target` is the target the ops were compiled for, as a `SIMDTargetSet`, which has
 Highway's bit and name for each of Highway's targets. `SIMDTarget.supportedTargets` is Highway's
@@ -219,8 +224,7 @@ These differences are deliberate:
 
 ## What is not wrapped
 
-Every op in Highway's quick reference is wrapped except `Print` and `MaskFalse`, which is
-`repeatingMask(false)`.
+Every op in Highway's quick reference is wrapped except `Print`.
 
 swift-vectorization wraps Highway's SIMD ops only. The libraries Highway builds on top of them, such as
 `vqsort`, `thread_pool`, `image`, `matvec`, `bit_pack`, `btree`, `unroller`, the `iguana` and

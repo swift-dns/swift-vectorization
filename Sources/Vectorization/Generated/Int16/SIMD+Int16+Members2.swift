@@ -4,50 +4,6 @@ public import CVectorizationOps
 
 extension SIMD where Lane == Int16 {
     @export(implementation) @inline(always)
-    public static func loadInterleaved3(
-        from: UnsafePointer<Lane>,
-        _ v0: inout SIMD,
-        _ v1: inout SIMD,
-        _ v2: inout SIMD
-    ) {
-        unsafe cvectorization_ops_load_interleaved3_i16(from, &v0.raw, &v1.raw, &v2.raw)
-    }
-
-    @available(SwiftStdlib 5.1, *)
-    @export(implementation) @inline(always)
-    public static func loadInterleaved3(
-        from span: Span<Lane>,
-        _ v0: inout SIMD,
-        _ v1: inout SIMD,
-        _ v2: inout SIMD
-    ) {
-        precondition(
-            span.count >= 3 * laneCount,
-            "Span has fewer elements than 3 vectors have lanes"
-        )
-        unsafe loadInterleaved3(fromUnchecked: span, &v0, &v1, &v2)
-    }
-
-    @available(SwiftStdlib 5.1, *)
-    @unsafe @export(implementation) @inline(always)
-    public static func loadInterleaved3(
-        fromUnchecked span: Span<Lane>,
-        _ v0: inout SIMD,
-        _ v1: inout SIMD,
-        _ v2: inout SIMD
-    ) {
-        assert(span.count >= 3 * laneCount, "Span has fewer elements than 3 vectors have lanes")
-        span.withUnsafeBufferPointer {
-            unsafe cvectorization_ops_load_interleaved3_i16(
-                $0.baseAddress.unsafelyUnwrapped,
-                &v0.raw,
-                &v1.raw,
-                &v2.raw
-            )
-        }
-    }
-
-    @export(implementation) @inline(always)
     public static func loadInterleaved4(
         from: UnsafePointer<Lane>,
         _ v0: inout SIMD,
@@ -702,6 +658,59 @@ extension SIMD where Lane == Int16 {
         return span.withUnsafeBufferPointer {
             SIMD(
                 raw: unsafe cvectorization_ops_lookup16_i16(
+                    $0.baseAddress.unsafelyUnwrapped,
+                    indices.raw
+                )
+            )
+        }
+    }
+
+    @export(implementation) @inline(always)
+    public static func lookup32(at indices: Indices, from: UnsafePointer<Lane>) -> SIMD {
+        assert(
+            cvectorization_ops_indices_within_i16(indices.raw, 0, 32),
+            "Lane index is negative or at least as many as the table has lanes"
+        )
+        assert(canLookup32, "Vector has too few lanes for this lookup")
+        return SIMD(raw: unsafe cvectorization_ops_lookup32_i16(from, indices.raw))
+    }
+
+    @available(SwiftStdlib 5.1, *)
+    @export(implementation) @inline(always)
+    public static func lookup32(at indices: Indices, from span: Span<Lane>) -> SIMD {
+        precondition(span.count >= 32, "Span has fewer elements than the table has lanes")
+        precondition(
+            span.withUnsafeBufferPointer {
+                UInt(bitPattern: $0.baseAddress) % UInt(32 * MemoryLayout<Lane>.stride) == 0
+            },
+            "Span does not start at an address aligned to the table size"
+        )
+        precondition(
+            cvectorization_ops_indices_within_i16(indices.raw, 0, 32),
+            "Lane index is negative or at least as many as the table has lanes"
+        )
+        precondition(canLookup32, "Vector has too few lanes for this lookup")
+        return unsafe lookup32(at: indices, fromUnchecked: span)
+    }
+
+    @available(SwiftStdlib 5.1, *)
+    @unsafe @export(implementation) @inline(always)
+    public static func lookup32(at indices: Indices, fromUnchecked span: Span<Lane>) -> SIMD {
+        assert(span.count >= 32, "Span has fewer elements than the table has lanes")
+        assert(
+            span.withUnsafeBufferPointer {
+                UInt(bitPattern: $0.baseAddress) % UInt(32 * MemoryLayout<Lane>.stride) == 0
+            },
+            "Span does not start at an address aligned to the table size"
+        )
+        assert(
+            cvectorization_ops_indices_within_i16(indices.raw, 0, 32),
+            "Lane index is negative or at least as many as the table has lanes"
+        )
+        assert(canLookup32, "Vector has too few lanes for this lookup")
+        return span.withUnsafeBufferPointer {
+            SIMD(
+                raw: unsafe cvectorization_ops_lookup32_i16(
                     $0.baseAddress.unsafelyUnwrapped,
                     indices.raw
                 )
@@ -2058,28 +2067,5 @@ extension SIMD where Lane == Int16 {
     @export(implementation) @inline(always)
     public static func vector(bitPattern a: SIMD<Int64>) -> SIMD {
         SIMD(raw: cvectorization_ops_vector_bit_pattern_i64_to_i16(a.raw))
-    }
-
-    @export(implementation) @inline(always)
-    public static func vector(bitPattern a: SIMD<Float>) -> SIMD {
-        SIMD(raw: cvectorization_ops_vector_bit_pattern_f32_to_i16(a.raw))
-    }
-
-    @export(implementation) @inline(always)
-    public static func vector(bitPattern a: SIMD<Double>) -> SIMD {
-        SIMD(raw: cvectorization_ops_vector_bit_pattern_f64_to_i16(a.raw))
-    }
-
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
-    @available(SwiftStdlib 5.3, *)
-    @export(implementation) @inline(always)
-    public static func vector(bitPattern a: SIMD<Float16>) -> SIMD {
-        SIMD(raw: cvectorization_ops_vector_bit_pattern_f16_to_i16(a.raw))
-    }
-    #endif
-
-    @export(implementation) @inline(always)
-    public static func vector(bitPattern a: SIMD<BFloat16>) -> SIMD {
-        SIMD(raw: cvectorization_ops_vector_bit_pattern_bf16_to_i16(a.raw))
     }
 }

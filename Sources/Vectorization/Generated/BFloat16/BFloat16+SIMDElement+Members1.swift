@@ -10,6 +10,9 @@ extension BFloat16 {
     public static var _blockCount: Int { cvectorization_ops_block_count_bf16() }
 
     @export(implementation) @inline(always)
+    public static var _alignment: Int { cvectorization_ops_alignment_bf16() }
+
+    @export(implementation) @inline(always)
     public static var _canLookup8: Bool { cvectorization_ops_can_lookup8_bf16() }
 
     @export(implementation) @inline(always)
@@ -20,6 +23,41 @@ extension BFloat16 {
 
     @export(implementation) @inline(always)
     public static var _canReverse8: Bool { cvectorization_ops_can_reverse8_bf16() }
+
+    @export(implementation) @inline(always)
+    public static func _description(_ a: SIMD<BFloat16>) -> String {
+        let lanes = a.simd
+        let described = (0..<lanes.scalarCount).map { "\(Float(BFloat16(bitPattern: lanes[$0])))" }
+        return "SIMD<BFloat16>(\(described.joined(separator: ", ")))"
+    }
+
+    @export(implementation) @inline(always)
+    public static func _description(_ a: SIMD<BFloat16>.Mask) -> String {
+        let lanes = a.simd
+        let described = (0..<lanes.scalarCount).map { "\(lanes[$0])" }
+        return "SIMD<BFloat16>.Mask(\(described.joined(separator: ", ")))"
+    }
+
+    @export(implementation) @inline(always)
+    public static func _description(_ a: SIMD<BFloat16>.HalfVector) -> String {
+        let lanes = a.simd
+        let described = (0..<lanes.scalarCount).map { "\(Float(BFloat16(bitPattern: lanes[$0])))" }
+        return "SIMD<BFloat16>.HalfVector(\(described.joined(separator: ", ")))"
+    }
+
+    @export(implementation) @inline(always)
+    public static func _description(_ a: SIMD<BFloat16>.HalfMask) -> String {
+        let lanes = a.simd
+        let described = (0..<lanes.scalarCount).map { "\(lanes[$0] < 0)" }
+        return "SIMD<BFloat16>.HalfMask(\(described.joined(separator: ", ")))"
+    }
+
+    @export(implementation) @inline(always)
+    public static func _description(_ a: SIMD<BFloat16>.BlockVector) -> String {
+        let lanes = a.simd
+        let described = (0..<lanes.scalarCount).map { "\(Float(BFloat16(bitPattern: lanes[$0])))" }
+        return "SIMD<BFloat16>.BlockVector(\(described.joined(separator: ", ")))"
+    }
 
     @export(implementation) @inline(always)
     public static func _zero() -> SIMD<BFloat16> {
@@ -59,6 +97,20 @@ extension BFloat16 {
     }
 
     @export(implementation) @inline(always)
+    public static func _description(_ a: SIMD<BFloat16>.QuarterVector) -> String {
+        let lanes = a.simd
+        let described = (0..<lanes.scalarCount).map { "\(Float(BFloat16(bitPattern: lanes[$0])))" }
+        return "SIMD<BFloat16>.QuarterVector(\(described.joined(separator: ", ")))"
+    }
+
+    @export(implementation) @inline(always)
+    public static func _description(_ a: SIMD<BFloat16>.QuarterMask) -> String {
+        let lanes = a.simd
+        let described = (0..<lanes.scalarCount).map { "\(lanes[$0] < 0)" }
+        return "SIMD<BFloat16>.QuarterMask(\(described.joined(separator: ", ")))"
+    }
+
+    @export(implementation) @inline(always)
     public static func _replacingLane(
         _ a: SIMD<BFloat16>,
         at index: Int,
@@ -84,6 +136,11 @@ extension BFloat16 {
     @export(implementation) @inline(always)
     public static func _firstLanes(count: Int) -> SIMD<BFloat16>.Mask {
         SIMD<BFloat16>.firstLanes(count: count)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _falseMask() -> SIMD<BFloat16>.Mask {
+        SIMD<BFloat16>.falseMask()
     }
 
     @export(implementation) @inline(always)
@@ -243,6 +300,17 @@ extension BFloat16 {
     @export(implementation) @inline(always)
     public static func _atOrAfterFirstTrue(_ mask: SIMD<BFloat16>.Mask) -> SIMD<BFloat16>.Mask {
         SIMD<BFloat16>.atOrAfterFirstTrue(mask)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _isAligned(_ pointer: UnsafePointer<BFloat16>) -> Bool {
+        unsafe SIMD<BFloat16>.isAligned(pointer)
+    }
+
+    @available(SwiftStdlib 5.1, *)
+    @export(implementation) @inline(always)
+    public static func _isAligned(_ span: Span<BFloat16>) -> Bool {
+        SIMD<BFloat16>.isAligned(span)
     }
 
     @export(implementation) @inline(always)
@@ -1576,47 +1644,4 @@ extension BFloat16 {
     public static func _vector(bitPatternOfUInt32 a: SIMD<UInt32>) -> SIMD<BFloat16> {
         SIMD<BFloat16>.vector(bitPattern: a)
     }
-
-    @export(implementation) @inline(always)
-    public static func _vector(bitPatternOfUInt64 a: SIMD<UInt64>) -> SIMD<BFloat16> {
-        SIMD<BFloat16>.vector(bitPattern: a)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _vector(bitPatternOfInt8 a: SIMD<Int8>) -> SIMD<BFloat16> {
-        SIMD<BFloat16>.vector(bitPattern: a)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _vector(bitPatternOfInt16 a: SIMD<Int16>) -> SIMD<BFloat16> {
-        SIMD<BFloat16>.vector(bitPattern: a)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _vector(bitPatternOfInt32 a: SIMD<Int32>) -> SIMD<BFloat16> {
-        SIMD<BFloat16>.vector(bitPattern: a)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _vector(bitPatternOfInt64 a: SIMD<Int64>) -> SIMD<BFloat16> {
-        SIMD<BFloat16>.vector(bitPattern: a)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _vector(bitPatternOfFloat a: SIMD<Float>) -> SIMD<BFloat16> {
-        SIMD<BFloat16>.vector(bitPattern: a)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _vector(bitPatternOfDouble a: SIMD<Double>) -> SIMD<BFloat16> {
-        SIMD<BFloat16>.vector(bitPattern: a)
-    }
-
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
-    @available(SwiftStdlib 5.3, *)
-    @export(implementation) @inline(always)
-    public static func _vector(bitPatternOfFloat16 a: SIMD<Float16>) -> SIMD<BFloat16> {
-        SIMD<BFloat16>.vector(bitPattern: a)
-    }
-    #endif
 }

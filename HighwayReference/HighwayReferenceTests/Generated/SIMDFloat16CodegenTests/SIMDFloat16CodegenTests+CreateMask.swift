@@ -76,6 +76,12 @@ extension SIMDFloat16CodegenTests {
         mismatches.record()
     }
 
+    @Test func falseMask() {
+        let mismatches = Mismatches("portFalseMaskF16")
+        mismatches.check(portFalseMaskF16(), highwayFalseMaskF16(), "")
+        mismatches.record()
+    }
+
     @Test func repeatingMask() {
         let mismatches = Mismatches("portRepeatingMaskF16")
         let valueInputs = [false, true]

@@ -12,6 +12,9 @@ extension Float16 {
     public static var _blockCount: Int { cvectorization_ops_block_count_f16() }
 
     @export(implementation) @inline(always)
+    public static var _alignment: Int { cvectorization_ops_alignment_f16() }
+
+    @export(implementation) @inline(always)
     public static var _canLookup8: Bool { cvectorization_ops_can_lookup8_f16() }
 
     @export(implementation) @inline(always)
@@ -22,6 +25,41 @@ extension Float16 {
 
     @export(implementation) @inline(always)
     public static var _canReverse8: Bool { cvectorization_ops_can_reverse8_f16() }
+
+    @export(implementation) @inline(always)
+    public static func _description(_ a: SIMD<Float16>) -> String {
+        let lanes = a.simd
+        let described = (0..<lanes.scalarCount).map { "\(lanes[$0])" }
+        return "SIMD<Float16>(\(described.joined(separator: ", ")))"
+    }
+
+    @export(implementation) @inline(always)
+    public static func _description(_ a: SIMD<Float16>.Mask) -> String {
+        let lanes = a.simd
+        let described = (0..<lanes.scalarCount).map { "\(lanes[$0])" }
+        return "SIMD<Float16>.Mask(\(described.joined(separator: ", ")))"
+    }
+
+    @export(implementation) @inline(always)
+    public static func _description(_ a: SIMD<Float16>.HalfVector) -> String {
+        let lanes = a.simd
+        let described = (0..<lanes.scalarCount).map { "\(lanes[$0])" }
+        return "SIMD<Float16>.HalfVector(\(described.joined(separator: ", ")))"
+    }
+
+    @export(implementation) @inline(always)
+    public static func _description(_ a: SIMD<Float16>.HalfMask) -> String {
+        let lanes = a.simd
+        let described = (0..<lanes.scalarCount).map { "\(lanes[$0] < 0)" }
+        return "SIMD<Float16>.HalfMask(\(described.joined(separator: ", ")))"
+    }
+
+    @export(implementation) @inline(always)
+    public static func _description(_ a: SIMD<Float16>.BlockVector) -> String {
+        let lanes = a.simd
+        let described = (0..<lanes.scalarCount).map { "\(lanes[$0])" }
+        return "SIMD<Float16>.BlockVector(\(described.joined(separator: ", ")))"
+    }
 
     @export(implementation) @inline(always)
     public static func _zero() -> SIMD<Float16> {
@@ -71,6 +109,20 @@ extension Float16 {
     @export(implementation) @inline(always)
     public static func _infinity() -> SIMD<Float16> {
         SIMD<Float16>.infinity()
+    }
+
+    @export(implementation) @inline(always)
+    public static func _description(_ a: SIMD<Float16>.QuarterVector) -> String {
+        let lanes = a.simd
+        let described = (0..<lanes.scalarCount).map { "\(lanes[$0])" }
+        return "SIMD<Float16>.QuarterVector(\(described.joined(separator: ", ")))"
+    }
+
+    @export(implementation) @inline(always)
+    public static func _description(_ a: SIMD<Float16>.QuarterMask) -> String {
+        let lanes = a.simd
+        let described = (0..<lanes.scalarCount).map { "\(lanes[$0] < 0)" }
+        return "SIMD<Float16>.QuarterMask(\(described.joined(separator: ", ")))"
     }
 
     @export(implementation) @inline(always)
@@ -600,6 +652,11 @@ extension Float16 {
     }
 
     @export(implementation) @inline(always)
+    public static func _falseMask() -> SIMD<Float16>.Mask {
+        SIMD<Float16>.falseMask()
+    }
+
+    @export(implementation) @inline(always)
     public static func _repeatingMask(_ value: Bool) -> SIMD<Float16>.Mask {
         SIMD<Float16>.repeatingMask(value)
     }
@@ -937,6 +994,16 @@ extension Float16 {
     @export(implementation) @inline(always)
     public static func _isNegative(_ a: SIMD<Float16>) -> SIMD<Float16>.Mask {
         SIMD<Float16>.isNegative(a)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _isAligned(_ pointer: UnsafePointer<Float16>) -> Bool {
+        unsafe SIMD<Float16>.isAligned(pointer)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _isAligned(_ span: Span<Float16>) -> Bool {
+        SIMD<Float16>.isAligned(span)
     }
 
     @export(implementation) @inline(always)
@@ -2216,55 +2283,6 @@ extension Float16 {
         where mask: SIMD<Float16>.Mask
     ) -> SIMD<Float16> {
         SIMD<Float16>.multiplying(a, b, where: mask)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _dividing(
-        _ a: SIMD<Float16>,
-        _ b: SIMD<Float16>,
-        where mask: SIMD<Float16>.Mask
-    ) -> SIMD<Float16> {
-        SIMD<Float16>.dividing(a, b, where: mask)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _multiplyAdding(
-        _ a: SIMD<Float16>,
-        _ b: SIMD<Float16>,
-        _ c: SIMD<Float16>,
-        where mask: SIMD<Float16>.Mask
-    ) -> SIMD<Float16> {
-        SIMD<Float16>.multiplyAdding(a, b, c, where: mask)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _multiplySubtracting(
-        _ a: SIMD<Float16>,
-        _ b: SIMD<Float16>,
-        _ c: SIMD<Float16>,
-        where mask: SIMD<Float16>.Mask
-    ) -> SIMD<Float16> {
-        SIMD<Float16>.multiplySubtracting(a, b, c, where: mask)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _negatedMultiplyAdding(
-        _ a: SIMD<Float16>,
-        _ b: SIMD<Float16>,
-        _ c: SIMD<Float16>,
-        where mask: SIMD<Float16>.Mask
-    ) -> SIMD<Float16> {
-        SIMD<Float16>.negatedMultiplyAdding(a, b, c, where: mask)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _negatedMultiplySubtracting(
-        _ a: SIMD<Float16>,
-        _ b: SIMD<Float16>,
-        _ c: SIMD<Float16>,
-        where mask: SIMD<Float16>.Mask
-    ) -> SIMD<Float16> {
-        SIMD<Float16>.negatedMultiplySubtracting(a, b, c, where: mask)
     }
 }
 #endif

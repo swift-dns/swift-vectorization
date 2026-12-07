@@ -561,6 +561,11 @@ extension SIMD where Lane == Int8 {
     }
 
     @export(implementation) @inline(always)
+    public static func falseMask() -> Mask {
+        Mask(raw: cvectorization_ops_false_mask_i8())
+    }
+
+    @export(implementation) @inline(always)
     public static func repeatingMask(_ value: Bool) -> Mask {
         Mask(raw: cvectorization_ops_repeating_mask_i8(value))
     }
@@ -1248,6 +1253,19 @@ extension SIMD where Lane == Int8 {
             BlockVector(
                 raw: unsafe cvectorization_ops_load_block_i8($0.baseAddress.unsafelyUnwrapped)
             )
+        }
+    }
+
+    @export(implementation) @inline(always)
+    public static func isAligned(_ pointer: UnsafePointer<Lane>) -> Bool {
+        UInt(bitPattern: pointer) % UInt(laneCount * MemoryLayout<Lane>.stride) == 0
+    }
+
+    @available(SwiftStdlib 5.1, *)
+    @export(implementation) @inline(always)
+    public static func isAligned(_ span: Span<Lane>) -> Bool {
+        span.withUnsafeBufferPointer {
+            UInt(bitPattern: $0.baseAddress) % UInt(laneCount * MemoryLayout<Lane>.stride) == 0
         }
     }
 
@@ -2062,23 +2080,5 @@ extension SIMD where Lane == Int8 {
             )
             initializedCount &+= 4 * laneCount
         }
-    }
-
-    @export(implementation) @inline(always)
-    public static func tableLookupBytes(_ a: SIMD, at indices: SIMD) -> SIMD {
-        precondition(
-            cvectorization_ops_indices_within_i8(indices.raw, 0, 16),
-            "Byte index is negative or more than 15"
-        )
-        return unsafe tableLookupBytes(a, atUnchecked: indices)
-    }
-
-    @unsafe @export(implementation) @inline(always)
-    public static func tableLookupBytes(_ a: SIMD, atUnchecked indices: SIMD) -> SIMD {
-        assert(
-            cvectorization_ops_indices_within_i8(indices.raw, 0, 16),
-            "Byte index is negative or more than 15"
-        )
-        return SIMD(raw: cvectorization_ops_table_lookup_bytes_i8(a.raw, indices.raw))
     }
 }

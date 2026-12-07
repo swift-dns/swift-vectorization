@@ -715,6 +715,49 @@ public func highwayLookup16U32ConstantIndicesInVectorCode(
 }
 
 @inline(never)
+public func portLookup32U32InVectorCode(
+    _ result: UnsafeMutablePointer<SIMD<UInt32>>,
+    at indices: UnsafePointer<SIMD<UInt32>.Indices>,
+    from: UnsafePointer<UInt32>
+) {
+    let indices = unsafe indices.pointee
+    unsafe result.pointee = SIMD<UInt32>.lookup32(at: indices, from: from)
+}
+
+@inline(never)
+public func highwayLookup32U32InVectorCode(
+    _ result: UnsafeMutablePointer<SIMD<UInt32>>,
+    at indices: UnsafePointer<SIMD<UInt32>>,
+    from: UnsafePointer<UInt32>
+) {
+    let indices = unsafe indices.pointee
+    unsafe result.pointee = SIMD<UInt32>(
+        raw: HighwayReference.Nothrow.lookup32U32(from, indices.raw)
+    )
+}
+
+@inline(never)
+public func portLookup32U32ConstantIndicesInVectorCode(
+    _ result: UnsafeMutablePointer<SIMD<UInt32>>,
+    from: UnsafePointer<UInt32>
+) {
+    unsafe result.pointee = SIMD<UInt32>.lookup32(at: SIMD<UInt32>.repeating(1), from: from)
+}
+
+@inline(never)
+public func highwayLookup32U32ConstantIndicesInVectorCode(
+    _ result: UnsafeMutablePointer<SIMD<UInt32>>,
+    from: UnsafePointer<UInt32>
+) {
+    unsafe result.pointee = SIMD<UInt32>(
+        raw: HighwayReference.Nothrow.lookup32U32(
+            from,
+            SIMD<UInt32>(raw: HighwayReference.Nothrow.repeatingU32(1)).raw
+        )
+    )
+}
+
+@inline(never)
 public func portShuffledPer4LanesU32ConstantAInVectorCode(
     _ result: UnsafeMutablePointer<SIMD<UInt32>>
 ) {

@@ -2,6 +2,54 @@
 
 extension Int64 {
     @export(implementation) @inline(always)
+    public static func _shiftedRight(
+        _ a: SIMD<Int64>,
+        by b: SIMD<Int64>,
+        where mask: SIMD<Int64>.Mask,
+        otherwise: SIMD<Int64>
+    ) -> SIMD<Int64> {
+        SIMD<Int64>.shiftedRight(a, by: b, where: mask, otherwise: otherwise)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _shiftedLeft(
+        _ a: SIMD<Int64>,
+        by bits: Int,
+        where mask: SIMD<Int64>.Mask
+    ) -> SIMD<Int64> {
+        SIMD<Int64>.shiftedLeft(a, by: bits, where: mask)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _shiftedLeft(
+        _ a: SIMD<Int64>,
+        by bits: Int,
+        where mask: SIMD<Int64>.Mask,
+        otherwise: SIMD<Int64>
+    ) -> SIMD<Int64> {
+        SIMD<Int64>.shiftedLeft(a, by: bits, where: mask, otherwise: otherwise)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _shiftedRight(
+        _ a: SIMD<Int64>,
+        by bits: Int,
+        where mask: SIMD<Int64>.Mask
+    ) -> SIMD<Int64> {
+        SIMD<Int64>.shiftedRight(a, by: bits, where: mask)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _shiftedRight(
+        _ a: SIMD<Int64>,
+        by bits: Int,
+        where mask: SIMD<Int64>.Mask,
+        otherwise: SIMD<Int64>
+    ) -> SIMD<Int64> {
+        SIMD<Int64>.shiftedRight(a, by: bits, where: mask, otherwise: otherwise)
+    }
+
+    @export(implementation) @inline(always)
     public static func _equalTo(
         _ a: SIMD<Int64>,
         _ b: SIMD<Int64>,

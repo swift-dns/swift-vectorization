@@ -3524,26 +3524,4 @@ public func highwayExpandedU16ConstantAInVectorCode(
         )
     )
 }
-
-@inline(never)
-public func portLoadExpandedWhereU16InVectorCode(
-    _ result: UnsafeMutablePointer<SIMD<UInt16>>,
-    from: UnsafePointer<UInt16>,
-    where mask: UnsafePointer<SIMD<UInt16>.Mask>
-) {
-    let mask = unsafe mask.pointee
-    unsafe result.pointee = SIMD<UInt16>.loadExpanded(from: from, where: mask)
-}
-
-@inline(never)
-public func highwayLoadExpandedWhereU16InVectorCode(
-    _ result: UnsafeMutablePointer<SIMD<UInt16>>,
-    from: UnsafePointer<UInt16>,
-    where mask: UnsafePointer<SIMD<UInt16>.Mask>
-) {
-    let mask = unsafe mask.pointee
-    unsafe result.pointee = SIMD<UInt16>(
-        raw: HighwayReference.Nothrow.loadExpandedWhereU16(mask.raw, from)
-    )
-}
 #endif
