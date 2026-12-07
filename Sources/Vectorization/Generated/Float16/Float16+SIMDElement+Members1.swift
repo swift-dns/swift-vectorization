@@ -29,36 +29,41 @@ extension Float16 {
     @export(implementation) @inline(always)
     public static func _description(_ a: SIMD<Float16>) -> String {
         let lanes = a.simd
-        let described = (0..<lanes.scalarCount).map { "\(lanes[$0])" }
-        return "SIMD<Float16>(\(described.joined(separator: ", ")))"
+        return withUnsafePointer(to: lanes) {
+            unsafe _describeFloat16Lanes("SIMD<Float16>", $0, lanes.scalarCount)
+        }
     }
 
     @export(implementation) @inline(always)
     public static func _description(_ a: SIMD<Float16>.Mask) -> String {
         let lanes = a.simd
-        let described = (0..<lanes.scalarCount).map { "\(lanes[$0])" }
-        return "SIMD<Float16>.Mask(\(described.joined(separator: ", ")))"
+        return withUnsafePointer(to: lanes) {
+            unsafe _describeLanes("SIMD<Float16>.Mask", $0, lanes.scalarCount, .mask16)
+        }
     }
 
     @export(implementation) @inline(always)
     public static func _description(_ a: SIMD<Float16>.HalfVector) -> String {
         let lanes = a.simd
-        let described = (0..<lanes.scalarCount).map { "\(lanes[$0])" }
-        return "SIMD<Float16>.HalfVector(\(described.joined(separator: ", ")))"
+        return withUnsafePointer(to: lanes) {
+            unsafe _describeFloat16Lanes("SIMD<Float16>.HalfVector", $0, lanes.scalarCount)
+        }
     }
 
     @export(implementation) @inline(always)
     public static func _description(_ a: SIMD<Float16>.HalfMask) -> String {
         let lanes = a.simd
-        let described = (0..<lanes.scalarCount).map { "\(lanes[$0] < 0)" }
-        return "SIMD<Float16>.HalfMask(\(described.joined(separator: ", ")))"
+        return withUnsafePointer(to: lanes) {
+            unsafe _describeLanes("SIMD<Float16>.HalfMask", $0, lanes.scalarCount, .mask16)
+        }
     }
 
     @export(implementation) @inline(always)
     public static func _description(_ a: SIMD<Float16>.BlockVector) -> String {
         let lanes = a.simd
-        let described = (0..<lanes.scalarCount).map { "\(lanes[$0])" }
-        return "SIMD<Float16>.BlockVector(\(described.joined(separator: ", ")))"
+        return withUnsafePointer(to: lanes) {
+            unsafe _describeFloat16Lanes("SIMD<Float16>.BlockVector", $0, lanes.scalarCount)
+        }
     }
 
     @export(implementation) @inline(always)
@@ -114,15 +119,17 @@ extension Float16 {
     @export(implementation) @inline(always)
     public static func _description(_ a: SIMD<Float16>.QuarterVector) -> String {
         let lanes = a.simd
-        let described = (0..<lanes.scalarCount).map { "\(lanes[$0])" }
-        return "SIMD<Float16>.QuarterVector(\(described.joined(separator: ", ")))"
+        return withUnsafePointer(to: lanes) {
+            unsafe _describeFloat16Lanes("SIMD<Float16>.QuarterVector", $0, lanes.scalarCount)
+        }
     }
 
     @export(implementation) @inline(always)
     public static func _description(_ a: SIMD<Float16>.QuarterMask) -> String {
         let lanes = a.simd
-        let described = (0..<lanes.scalarCount).map { "\(lanes[$0] < 0)" }
-        return "SIMD<Float16>.QuarterMask(\(described.joined(separator: ", ")))"
+        return withUnsafePointer(to: lanes) {
+            unsafe _describeLanes("SIMD<Float16>.QuarterMask", $0, lanes.scalarCount, .mask16)
+        }
     }
 
     @export(implementation) @inline(always)

@@ -2,11 +2,6 @@
 
 extension BFloat16 {
     @export(implementation) @inline(always)
-    public static func _vector(bitPatternOfUInt64 a: SIMD<UInt64>) -> SIMD<BFloat16> {
-        SIMD<BFloat16>.vector(bitPattern: a)
-    }
-
-    @export(implementation) @inline(always)
     public static func _vector(bitPatternOfInt8 a: SIMD<Int8>) -> SIMD<BFloat16> {
         SIMD<BFloat16>.vector(bitPattern: a)
     }

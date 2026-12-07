@@ -48679,10 +48679,14 @@ func descriptionForms(
     }
 }
 
-func describedLane(of element: Element, shape: Shape, isMask: Bool, isWidened: Bool) -> String {
-    if isMask { return shape == .full || isWidened ? "lanes[$0]" : "lanes[$0] < 0" }
-    let lane = element.swiftLane(fromSimd: "lanes[$0]")
-    return element.category == .bfloat16 ? "Float(\(lane))" : lane
+func describedLaneKind(of element: Element, isMask: Bool) -> String? {
+    if isMask { return "mask\(element.bits)" }
+    switch element.category {
+    case .unsignedInteger: return "unsigned\(element.bits)"
+    case .signedInteger: return "signed\(element.bits)"
+    case .float, .bfloat16: return element.swiftType.lowercased()
+    case .float16: return nil
+    }
 }
 
 func descriptionWitness(
@@ -48692,19 +48696,21 @@ func descriptionWitness(
     let isWidened = element.laneCount(of: description.shape) == 1
     let lanes = isWidened ? "\(element.vectorType).combining(a, a).simd" : "a.simd"
     let count = isWidened ? "lanes.scalarCount / 2" : "lanes.scalarCount"
-    let lane = describedLane(
-        of: element,
-        shape: description.shape,
-        isMask: description.isMask,
-        isWidened: isWidened
-    )
+    let arguments = "\"\(description.type)\", $0, \(count)"
+    let call =
+        if let kind = describedLaneKind(of: element, isMask: description.isMask) {
+            "_describeLanes(\(arguments), .\(kind))"
+        } else {
+            "_describeFloat16Lanes(\(arguments))"
+        }
     let form = description.form
     return """
             @export(implementation) @inline(always)
             public static func _\(form.name)(\(form.parameters))\(form.returnClause) {
                 let lanes = \(lanes)
-                let described = (0..<\(count)).map { "\\(\(lane))" }
-                return "\(description.type)(\\(described.joined(separator: ", ")))"
+                return withUnsafePointer(to: lanes) {
+                    unsafe \(call)
+                }
             }
         """
 }

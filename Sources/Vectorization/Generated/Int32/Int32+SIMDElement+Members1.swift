@@ -27,36 +27,41 @@ extension Int32 {
     @export(implementation) @inline(always)
     public static func _description(_ a: SIMD<Int32>) -> String {
         let lanes = a.simd
-        let described = (0..<lanes.scalarCount).map { "\(lanes[$0])" }
-        return "SIMD<Int32>(\(described.joined(separator: ", ")))"
+        return withUnsafePointer(to: lanes) {
+            unsafe _describeLanes("SIMD<Int32>", $0, lanes.scalarCount, .signed32)
+        }
     }
 
     @export(implementation) @inline(always)
     public static func _description(_ a: SIMD<Int32>.Mask) -> String {
         let lanes = a.simd
-        let described = (0..<lanes.scalarCount).map { "\(lanes[$0])" }
-        return "SIMD<Int32>.Mask(\(described.joined(separator: ", ")))"
+        return withUnsafePointer(to: lanes) {
+            unsafe _describeLanes("SIMD<Int32>.Mask", $0, lanes.scalarCount, .mask32)
+        }
     }
 
     @export(implementation) @inline(always)
     public static func _description(_ a: SIMD<Int32>.HalfVector) -> String {
         let lanes = a.simd
-        let described = (0..<lanes.scalarCount).map { "\(lanes[$0])" }
-        return "SIMD<Int32>.HalfVector(\(described.joined(separator: ", ")))"
+        return withUnsafePointer(to: lanes) {
+            unsafe _describeLanes("SIMD<Int32>.HalfVector", $0, lanes.scalarCount, .signed32)
+        }
     }
 
     @export(implementation) @inline(always)
     public static func _description(_ a: SIMD<Int32>.HalfMask) -> String {
         let lanes = a.simd
-        let described = (0..<lanes.scalarCount).map { "\(lanes[$0] < 0)" }
-        return "SIMD<Int32>.HalfMask(\(described.joined(separator: ", ")))"
+        return withUnsafePointer(to: lanes) {
+            unsafe _describeLanes("SIMD<Int32>.HalfMask", $0, lanes.scalarCount, .mask32)
+        }
     }
 
     @export(implementation) @inline(always)
     public static func _description(_ a: SIMD<Int32>.BlockVector) -> String {
         let lanes = a.simd
-        let described = (0..<lanes.scalarCount).map { "\(lanes[$0])" }
-        return "SIMD<Int32>.BlockVector(\(described.joined(separator: ", ")))"
+        return withUnsafePointer(to: lanes) {
+            unsafe _describeLanes("SIMD<Int32>.BlockVector", $0, lanes.scalarCount, .signed32)
+        }
     }
 
     @export(implementation) @inline(always)

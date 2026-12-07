@@ -27,36 +27,41 @@ extension Int8 {
     @export(implementation) @inline(always)
     public static func _description(_ a: SIMD<Int8>) -> String {
         let lanes = a.simd
-        let described = (0..<lanes.scalarCount).map { "\(lanes[$0])" }
-        return "SIMD<Int8>(\(described.joined(separator: ", ")))"
+        return withUnsafePointer(to: lanes) {
+            unsafe _describeLanes("SIMD<Int8>", $0, lanes.scalarCount, .signed8)
+        }
     }
 
     @export(implementation) @inline(always)
     public static func _description(_ a: SIMD<Int8>.Mask) -> String {
         let lanes = a.simd
-        let described = (0..<lanes.scalarCount).map { "\(lanes[$0])" }
-        return "SIMD<Int8>.Mask(\(described.joined(separator: ", ")))"
+        return withUnsafePointer(to: lanes) {
+            unsafe _describeLanes("SIMD<Int8>.Mask", $0, lanes.scalarCount, .mask8)
+        }
     }
 
     @export(implementation) @inline(always)
     public static func _description(_ a: SIMD<Int8>.HalfVector) -> String {
         let lanes = a.simd
-        let described = (0..<lanes.scalarCount).map { "\(lanes[$0])" }
-        return "SIMD<Int8>.HalfVector(\(described.joined(separator: ", ")))"
+        return withUnsafePointer(to: lanes) {
+            unsafe _describeLanes("SIMD<Int8>.HalfVector", $0, lanes.scalarCount, .signed8)
+        }
     }
 
     @export(implementation) @inline(always)
     public static func _description(_ a: SIMD<Int8>.HalfMask) -> String {
         let lanes = a.simd
-        let described = (0..<lanes.scalarCount).map { "\(lanes[$0] < 0)" }
-        return "SIMD<Int8>.HalfMask(\(described.joined(separator: ", ")))"
+        return withUnsafePointer(to: lanes) {
+            unsafe _describeLanes("SIMD<Int8>.HalfMask", $0, lanes.scalarCount, .mask8)
+        }
     }
 
     @export(implementation) @inline(always)
     public static func _description(_ a: SIMD<Int8>.BlockVector) -> String {
         let lanes = a.simd
-        let described = (0..<lanes.scalarCount).map { "\(lanes[$0])" }
-        return "SIMD<Int8>.BlockVector(\(described.joined(separator: ", ")))"
+        return withUnsafePointer(to: lanes) {
+            unsafe _describeLanes("SIMD<Int8>.BlockVector", $0, lanes.scalarCount, .signed8)
+        }
     }
 
     @export(implementation) @inline(always)
@@ -101,29 +106,33 @@ extension Int8 {
     @export(implementation) @inline(always)
     public static func _description(_ a: SIMD<Int8>.QuarterVector) -> String {
         let lanes = a.simd
-        let described = (0..<lanes.scalarCount).map { "\(lanes[$0])" }
-        return "SIMD<Int8>.QuarterVector(\(described.joined(separator: ", ")))"
+        return withUnsafePointer(to: lanes) {
+            unsafe _describeLanes("SIMD<Int8>.QuarterVector", $0, lanes.scalarCount, .signed8)
+        }
     }
 
     @export(implementation) @inline(always)
     public static func _description(_ a: SIMD<Int8>.QuarterMask) -> String {
         let lanes = a.simd
-        let described = (0..<lanes.scalarCount).map { "\(lanes[$0] < 0)" }
-        return "SIMD<Int8>.QuarterMask(\(described.joined(separator: ", ")))"
+        return withUnsafePointer(to: lanes) {
+            unsafe _describeLanes("SIMD<Int8>.QuarterMask", $0, lanes.scalarCount, .mask8)
+        }
     }
 
     @export(implementation) @inline(always)
     public static func _description(_ a: SIMD<Int8>.EighthVector) -> String {
         let lanes = a.simd
-        let described = (0..<lanes.scalarCount).map { "\(lanes[$0])" }
-        return "SIMD<Int8>.EighthVector(\(described.joined(separator: ", ")))"
+        return withUnsafePointer(to: lanes) {
+            unsafe _describeLanes("SIMD<Int8>.EighthVector", $0, lanes.scalarCount, .signed8)
+        }
     }
 
     @export(implementation) @inline(always)
     public static func _description(_ a: SIMD<Int8>.EighthMask) -> String {
         let lanes = a.simd
-        let described = (0..<lanes.scalarCount).map { "\(lanes[$0] < 0)" }
-        return "SIMD<Int8>.EighthMask(\(described.joined(separator: ", ")))"
+        return withUnsafePointer(to: lanes) {
+            unsafe _describeLanes("SIMD<Int8>.EighthMask", $0, lanes.scalarCount, .mask8)
+        }
     }
 
     @export(implementation) @inline(always)
