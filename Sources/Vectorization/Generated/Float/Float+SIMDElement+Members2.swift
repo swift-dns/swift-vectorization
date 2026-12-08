@@ -3,103 +3,112 @@
 extension Float {
     @export(implementation) @inline(always)
     public static func _approximateReciprocalSquareRoot(
-        _ a: SIMD<Float>,
+        _ vector: SIMD<Float>,
         where mask: SIMD<Float>.Mask
     ) -> SIMD<Float> {
-        SIMD<Float>.approximateReciprocalSquareRoot(a, where: mask)
+        SIMD<Float>.approximateReciprocalSquareRoot(vector, where: mask)
     }
 
     @export(implementation) @inline(always)
-    public static func _isNaN(_ a: SIMD<Float>, where mask: SIMD<Float>.Mask) -> SIMD<Float>.Mask {
-        SIMD<Float>.isNaN(a, where: mask)
+    public static func _isNaN(
+        _ vector: SIMD<Float>,
+        where mask: SIMD<Float>.Mask
+    ) -> SIMD<Float>.Mask {
+        SIMD<Float>.isNaN(vector, where: mask)
     }
 
     @export(implementation) @inline(always)
     public static func _equalTo(
-        _ a: SIMD<Float>,
-        _ b: SIMD<Float>,
+        _ lhs: SIMD<Float>,
+        _ rhs: SIMD<Float>,
         where mask: SIMD<Float>.Mask
     ) -> SIMD<Float>.Mask {
-        SIMD<Float>.equalTo(a, b, where: mask)
+        SIMD<Float>.equalTo(lhs, rhs, where: mask)
     }
 
     @export(implementation) @inline(always)
     public static func _notEqualTo(
-        _ a: SIMD<Float>,
-        _ b: SIMD<Float>,
+        _ lhs: SIMD<Float>,
+        _ rhs: SIMD<Float>,
         where mask: SIMD<Float>.Mask
     ) -> SIMD<Float>.Mask {
-        SIMD<Float>.notEqualTo(a, b, where: mask)
+        SIMD<Float>.notEqualTo(lhs, rhs, where: mask)
     }
 
     @export(implementation) @inline(always)
     public static func _lessThan(
-        _ a: SIMD<Float>,
-        _ b: SIMD<Float>,
+        _ lhs: SIMD<Float>,
+        _ rhs: SIMD<Float>,
         where mask: SIMD<Float>.Mask
     ) -> SIMD<Float>.Mask {
-        SIMD<Float>.lessThan(a, b, where: mask)
+        SIMD<Float>.lessThan(lhs, rhs, where: mask)
     }
 
     @export(implementation) @inline(always)
     public static func _greaterThan(
-        _ a: SIMD<Float>,
-        _ b: SIMD<Float>,
+        _ lhs: SIMD<Float>,
+        _ rhs: SIMD<Float>,
         where mask: SIMD<Float>.Mask
     ) -> SIMD<Float>.Mask {
-        SIMD<Float>.greaterThan(a, b, where: mask)
+        SIMD<Float>.greaterThan(lhs, rhs, where: mask)
     }
 
     @export(implementation) @inline(always)
     public static func _lessThanOrEqualTo(
-        _ a: SIMD<Float>,
-        _ b: SIMD<Float>,
+        _ lhs: SIMD<Float>,
+        _ rhs: SIMD<Float>,
         where mask: SIMD<Float>.Mask
     ) -> SIMD<Float>.Mask {
-        SIMD<Float>.lessThanOrEqualTo(a, b, where: mask)
+        SIMD<Float>.lessThanOrEqualTo(lhs, rhs, where: mask)
     }
 
     @export(implementation) @inline(always)
     public static func _greaterThanOrEqualTo(
-        _ a: SIMD<Float>,
-        _ b: SIMD<Float>,
+        _ lhs: SIMD<Float>,
+        _ rhs: SIMD<Float>,
         where mask: SIMD<Float>.Mask
     ) -> SIMD<Float>.Mask {
-        SIMD<Float>.greaterThanOrEqualTo(a, b, where: mask)
+        SIMD<Float>.greaterThanOrEqualTo(lhs, rhs, where: mask)
     }
 
     @export(implementation) @inline(always)
-    public static func _sum(_ a: SIMD<Float>, where mask: SIMD<Float>.Mask) -> Float {
-        SIMD<Float>.sum(a, where: mask)
+    public static func _sum(_ vector: SIMD<Float>, where mask: SIMD<Float>.Mask) -> Float {
+        SIMD<Float>.sum(vector, where: mask)
     }
 
     @export(implementation) @inline(always)
-    public static func _smallest(_ a: SIMD<Float>, where mask: SIMD<Float>.Mask) -> Float {
-        SIMD<Float>.smallest(a, where: mask)
+    public static func _smallest(_ vector: SIMD<Float>, where mask: SIMD<Float>.Mask) -> Float {
+        SIMD<Float>.smallest(vector, where: mask)
     }
 
     @export(implementation) @inline(always)
-    public static func _largest(_ a: SIMD<Float>, where mask: SIMD<Float>.Mask) -> Float {
-        SIMD<Float>.largest(a, where: mask)
+    public static func _largest(_ vector: SIMD<Float>, where mask: SIMD<Float>.Mask) -> Float {
+        SIMD<Float>.largest(vector, where: mask)
     }
 
     @unsafe @export(implementation) @inline(always)
-    public static func _block(_ a: SIMD<Float>, atUnchecked index: Int) -> SIMD<Float>.BlockVector {
-        unsafe SIMD<Float>.block(a, atUnchecked: index)
+    public static func _block(
+        _ vector: SIMD<Float>,
+        atUnchecked index: Int
+    ) -> SIMD<Float>.BlockVector {
+        unsafe SIMD<Float>.block(vector, atUnchecked: index)
     }
 
     @unsafe @export(implementation) @inline(always)
     public static func _replacingBlock(
-        _ a: SIMD<Float>,
+        _ vector: SIMD<Float>,
         atUnchecked index: Int,
-        with b: SIMD<Float>.BlockVector
+        with block: SIMD<Float>.BlockVector
     ) -> SIMD<Float> {
-        unsafe SIMD<Float>.replacingBlock(a, atUnchecked: index, with: b)
+        unsafe SIMD<Float>.replacingBlock(vector, atUnchecked: index, with: block)
     }
 
     @export(implementation) @inline(always)
-    public static func _create2(_ a: SIMD<Float>, _ b: SIMD<Float>) -> (SIMD<Float>, SIMD<Float>) {
-        SIMD<Float>.create2(a, b)
+    public static func _create2(
+        _ first: SIMD<Float>,
+        _ second: SIMD<Float>
+    ) -> (SIMD<Float>, SIMD<Float>) {
+        SIMD<Float>.create2(first, second)
     }
 
     @unsafe @export(implementation) @inline(always)
@@ -114,18 +123,18 @@ extension Float {
     public static func _set2(
         _ tuple: (SIMD<Float>, SIMD<Float>),
         atUnchecked index: Int,
-        to a: SIMD<Float>
+        to vector: SIMD<Float>
     ) -> (SIMD<Float>, SIMD<Float>) {
-        unsafe SIMD<Float>.set2(tuple, atUnchecked: index, to: a)
+        unsafe SIMD<Float>.set2(tuple, atUnchecked: index, to: vector)
     }
 
     @export(implementation) @inline(always)
     public static func _create3(
-        _ a: SIMD<Float>,
-        _ b: SIMD<Float>,
-        _ c: SIMD<Float>
+        _ first: SIMD<Float>,
+        _ second: SIMD<Float>,
+        _ third: SIMD<Float>
     ) -> (SIMD<Float>, SIMD<Float>, SIMD<Float>) {
-        SIMD<Float>.create3(a, b, c)
+        SIMD<Float>.create3(first, second, third)
     }
 
     @unsafe @export(implementation) @inline(always)
@@ -140,19 +149,19 @@ extension Float {
     public static func _set3(
         _ tuple: (SIMD<Float>, SIMD<Float>, SIMD<Float>),
         atUnchecked index: Int,
-        to a: SIMD<Float>
+        to vector: SIMD<Float>
     ) -> (SIMD<Float>, SIMD<Float>, SIMD<Float>) {
-        unsafe SIMD<Float>.set3(tuple, atUnchecked: index, to: a)
+        unsafe SIMD<Float>.set3(tuple, atUnchecked: index, to: vector)
     }
 
     @export(implementation) @inline(always)
     public static func _create4(
-        _ a: SIMD<Float>,
-        _ b: SIMD<Float>,
-        _ c: SIMD<Float>,
-        _ d: SIMD<Float>
+        _ first: SIMD<Float>,
+        _ second: SIMD<Float>,
+        _ third: SIMD<Float>,
+        _ fourth: SIMD<Float>
     ) -> (SIMD<Float>, SIMD<Float>, SIMD<Float>, SIMD<Float>) {
-        SIMD<Float>.create4(a, b, c, d)
+        SIMD<Float>.create4(first, second, third, fourth)
     }
 
     @unsafe @export(implementation) @inline(always)
@@ -167,14 +176,17 @@ extension Float {
     public static func _set4(
         _ tuple: (SIMD<Float>, SIMD<Float>, SIMD<Float>, SIMD<Float>),
         atUnchecked index: Int,
-        to a: SIMD<Float>
+        to vector: SIMD<Float>
     ) -> (SIMD<Float>, SIMD<Float>, SIMD<Float>, SIMD<Float>) {
-        unsafe SIMD<Float>.set4(tuple, atUnchecked: index, to: a)
+        unsafe SIMD<Float>.set4(tuple, atUnchecked: index, to: vector)
     }
 
     @export(implementation) @inline(always)
-    public static func _gather(from: UnsafePointer<Float>, indices: SIMD<Int32>) -> SIMD<Float> {
-        unsafe SIMD<Float>.gather(from: from, indices: indices)
+    public static func _gather(
+        from source: UnsafePointer<Float>,
+        indices: SIMD<Int32>
+    ) -> SIMD<Float> {
+        unsafe SIMD<Float>.gather(from: source, indices: indices)
     }
 
     @available(SwiftStdlib 5.1, *)
@@ -191,9 +203,11 @@ extension Float {
     }
 
     @export(implementation) @inline(always)
-    public static func _gather(from: UnsafePointer<Float>, byteOffsets: SIMD<Int32>) -> SIMD<Float>
-    {
-        unsafe SIMD<Float>.gather(from: from, byteOffsets: byteOffsets)
+    public static func _gather(
+        from source: UnsafePointer<Float>,
+        byteOffsets: SIMD<Int32>
+    ) -> SIMD<Float> {
+        unsafe SIMD<Float>.gather(from: source, byteOffsets: byteOffsets)
     }
 
     @available(SwiftStdlib 5.1, *)
@@ -213,11 +227,11 @@ extension Float {
 
     @export(implementation) @inline(always)
     public static func _gather(
-        from: UnsafePointer<Float>,
+        from source: UnsafePointer<Float>,
         indices: SIMD<Int32>,
         count: Int
     ) -> SIMD<Float> {
-        unsafe SIMD<Float>.gather(from: from, indices: indices, count: count)
+        unsafe SIMD<Float>.gather(from: source, indices: indices, count: count)
     }
 
     @available(SwiftStdlib 5.1, *)
@@ -242,12 +256,17 @@ extension Float {
 
     @export(implementation) @inline(always)
     public static func _gather(
-        from: UnsafePointer<Float>,
+        from source: UnsafePointer<Float>,
         indices: SIMD<Int32>,
         count: Int,
         otherwise: SIMD<Float>
     ) -> SIMD<Float> {
-        unsafe SIMD<Float>.gather(from: from, indices: indices, count: count, otherwise: otherwise)
+        unsafe SIMD<Float>.gather(
+            from: source,
+            indices: indices,
+            count: count,
+            otherwise: otherwise
+        )
     }
 
     @available(SwiftStdlib 5.1, *)
@@ -279,11 +298,11 @@ extension Float {
 
     @export(implementation) @inline(always)
     public static func _gather(
-        from: UnsafePointer<Float>,
+        from source: UnsafePointer<Float>,
         indices: SIMD<Int32>,
         where mask: SIMD<Float>.Mask
     ) -> SIMD<Float> {
-        unsafe SIMD<Float>.gather(from: from, indices: indices, where: mask)
+        unsafe SIMD<Float>.gather(from: source, indices: indices, where: mask)
     }
 
     @available(SwiftStdlib 5.1, *)
@@ -308,12 +327,12 @@ extension Float {
 
     @export(implementation) @inline(always)
     public static func _gather(
-        from: UnsafePointer<Float>,
+        from source: UnsafePointer<Float>,
         indices: SIMD<Int32>,
         where mask: SIMD<Float>.Mask,
         otherwise: SIMD<Float>
     ) -> SIMD<Float> {
-        unsafe SIMD<Float>.gather(from: from, indices: indices, where: mask, otherwise: otherwise)
+        unsafe SIMD<Float>.gather(from: source, indices: indices, where: mask, otherwise: otherwise)
     }
 
     @available(SwiftStdlib 5.1, *)
@@ -345,234 +364,251 @@ extension Float {
 
     @export(implementation) @inline(always)
     public static func _scatter(
-        _ a: SIMD<Float>,
-        to: UnsafeMutablePointer<Float>,
+        _ vector: SIMD<Float>,
+        to target: UnsafeMutablePointer<Float>,
         indices: SIMD<Int32>
     ) {
-        unsafe SIMD<Float>.scatter(a, to: to, indices: indices)
+        unsafe SIMD<Float>.scatter(vector, to: target, indices: indices)
     }
 
     @available(SwiftStdlib 5.1, *)
     @export(implementation) @inline(always)
     public static func _scatter(
-        _ a: SIMD<Float>,
+        _ vector: SIMD<Float>,
         to span: inout MutableSpan<Float>,
         indices: SIMD<Int32>
     ) {
-        SIMD<Float>.scatter(a, to: &span, indices: indices)
+        SIMD<Float>.scatter(vector, to: &span, indices: indices)
     }
 
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _scatter(
-        _ a: SIMD<Float>,
+        _ vector: SIMD<Float>,
         toUnchecked span: inout MutableSpan<Float>,
         indices: SIMD<Int32>
     ) {
-        unsafe SIMD<Float>.scatter(a, toUnchecked: &span, indices: indices)
+        unsafe SIMD<Float>.scatter(vector, toUnchecked: &span, indices: indices)
     }
 
     @export(implementation) @inline(always)
     public static func _scatter(
-        _ a: SIMD<Float>,
-        to: UnsafeMutablePointer<Float>,
+        _ vector: SIMD<Float>,
+        to target: UnsafeMutablePointer<Float>,
         byteOffsets: SIMD<Int32>
     ) {
-        unsafe SIMD<Float>.scatter(a, to: to, byteOffsets: byteOffsets)
+        unsafe SIMD<Float>.scatter(vector, to: target, byteOffsets: byteOffsets)
     }
 
     @available(SwiftStdlib 5.1, *)
     @export(implementation) @inline(always)
     public static func _scatter(
-        _ a: SIMD<Float>,
+        _ vector: SIMD<Float>,
         to span: inout MutableSpan<Float>,
         byteOffsets: SIMD<Int32>
     ) {
-        SIMD<Float>.scatter(a, to: &span, byteOffsets: byteOffsets)
+        SIMD<Float>.scatter(vector, to: &span, byteOffsets: byteOffsets)
     }
 
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _scatter(
-        _ a: SIMD<Float>,
+        _ vector: SIMD<Float>,
         toUnchecked span: inout MutableSpan<Float>,
         byteOffsets: SIMD<Int32>
     ) {
-        unsafe SIMD<Float>.scatter(a, toUnchecked: &span, byteOffsets: byteOffsets)
+        unsafe SIMD<Float>.scatter(vector, toUnchecked: &span, byteOffsets: byteOffsets)
     }
 
     @export(implementation) @inline(always)
     public static func _scatter(
-        _ a: SIMD<Float>,
-        to: UnsafeMutablePointer<Float>,
+        _ vector: SIMD<Float>,
+        to target: UnsafeMutablePointer<Float>,
         indices: SIMD<Int32>,
         count: Int
     ) {
-        unsafe SIMD<Float>.scatter(a, to: to, indices: indices, count: count)
+        unsafe SIMD<Float>.scatter(vector, to: target, indices: indices, count: count)
     }
 
     @available(SwiftStdlib 5.1, *)
     @export(implementation) @inline(always)
     public static func _scatter(
-        _ a: SIMD<Float>,
+        _ vector: SIMD<Float>,
         to span: inout MutableSpan<Float>,
         indices: SIMD<Int32>,
         count: Int
     ) {
-        SIMD<Float>.scatter(a, to: &span, indices: indices, count: count)
+        SIMD<Float>.scatter(vector, to: &span, indices: indices, count: count)
     }
 
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _scatter(
-        _ a: SIMD<Float>,
+        _ vector: SIMD<Float>,
         toUnchecked span: inout MutableSpan<Float>,
         indices: SIMD<Int32>,
         count: Int
     ) {
-        unsafe SIMD<Float>.scatter(a, toUnchecked: &span, indices: indices, count: count)
+        unsafe SIMD<Float>.scatter(vector, toUnchecked: &span, indices: indices, count: count)
     }
 
     @export(implementation) @inline(always)
     public static func _scatter(
-        _ a: SIMD<Float>,
-        to: UnsafeMutablePointer<Float>,
+        _ vector: SIMD<Float>,
+        to target: UnsafeMutablePointer<Float>,
         indices: SIMD<Int32>,
         where mask: SIMD<Float>.Mask
     ) {
-        unsafe SIMD<Float>.scatter(a, to: to, indices: indices, where: mask)
+        unsafe SIMD<Float>.scatter(vector, to: target, indices: indices, where: mask)
     }
 
     @available(SwiftStdlib 5.1, *)
     @export(implementation) @inline(always)
     public static func _scatter(
-        _ a: SIMD<Float>,
+        _ vector: SIMD<Float>,
         to span: inout MutableSpan<Float>,
         indices: SIMD<Int32>,
         where mask: SIMD<Float>.Mask
     ) {
-        SIMD<Float>.scatter(a, to: &span, indices: indices, where: mask)
+        SIMD<Float>.scatter(vector, to: &span, indices: indices, where: mask)
     }
 
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _scatter(
-        _ a: SIMD<Float>,
+        _ vector: SIMD<Float>,
         toUnchecked span: inout MutableSpan<Float>,
         indices: SIMD<Int32>,
         where mask: SIMD<Float>.Mask
     ) {
-        unsafe SIMD<Float>.scatter(a, toUnchecked: &span, indices: indices, where: mask)
+        unsafe SIMD<Float>.scatter(vector, toUnchecked: &span, indices: indices, where: mask)
     }
 
     @export(implementation) @inline(always)
-    public static func _storeStreaming(_ a: SIMD<Float>, to: UnsafeMutablePointer<Float>) {
-        unsafe SIMD<Float>.storeStreaming(a, to: to)
+    public static func _storeStreaming(
+        _ vector: SIMD<Float>,
+        to target: UnsafeMutablePointer<Float>
+    ) {
+        unsafe SIMD<Float>.storeStreaming(vector, to: target)
     }
 
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
-    public static func _storeStreaming(_ a: SIMD<Float>, toUnchecked span: inout MutableSpan<Float>)
+    public static func _storeStreaming(
+        _ vector: SIMD<Float>,
+        toUnchecked span: inout MutableSpan<Float>
+    ) {
+        unsafe SIMD<Float>.storeStreaming(vector, toUnchecked: &span)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _compressed(
+        _ vector: SIMD<Float>,
+        where mask: SIMD<Float>.Mask
+    ) -> SIMD<Float> {
+        SIMD<Float>.compressed(vector, where: mask)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _compressedNot(
+        _ vector: SIMD<Float>,
+        where mask: SIMD<Float>.Mask
+    ) -> SIMD<Float> {
+        SIMD<Float>.compressedNot(vector, where: mask)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _compressed(_ vector: SIMD<Float>, bits: UnsafePointer<UInt8>) -> SIMD<Float>
     {
-        unsafe SIMD<Float>.storeStreaming(a, toUnchecked: &span)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _compressed(_ a: SIMD<Float>, where mask: SIMD<Float>.Mask) -> SIMD<Float> {
-        SIMD<Float>.compressed(a, where: mask)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _compressedNot(_ a: SIMD<Float>, where mask: SIMD<Float>.Mask) -> SIMD<Float>
-    {
-        SIMD<Float>.compressedNot(a, where: mask)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _compressed(_ a: SIMD<Float>, bits: UnsafePointer<UInt8>) -> SIMD<Float> {
-        unsafe SIMD<Float>.compressed(a, bits: bits)
+        unsafe SIMD<Float>.compressed(vector, bits: bits)
     }
 
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
-    public static func _compressed(_ a: SIMD<Float>, bitsUnchecked span: Span<UInt8>) -> SIMD<Float>
-    {
-        unsafe SIMD<Float>.compressed(a, bitsUnchecked: span)
+    public static func _compressed(
+        _ vector: SIMD<Float>,
+        bitsUnchecked span: Span<UInt8>
+    ) -> SIMD<Float> {
+        unsafe SIMD<Float>.compressed(vector, bitsUnchecked: span)
     }
 
     @export(implementation) @inline(always)
-    public static func _partitioned(_ a: SIMD<Float>, where mask: SIMD<Float>.Mask) -> SIMD<Float> {
-        SIMD<Float>.partitioned(a, where: mask)
+    public static func _partitioned(
+        _ vector: SIMD<Float>,
+        where mask: SIMD<Float>.Mask
+    ) -> SIMD<Float> {
+        SIMD<Float>.partitioned(vector, where: mask)
     }
 
     @export(implementation) @inline(always)
     public static func _storeCompressed(
-        _ a: SIMD<Float>,
+        _ vector: SIMD<Float>,
         where mask: SIMD<Float>.Mask,
-        to: UnsafeMutablePointer<Float>
+        to target: UnsafeMutablePointer<Float>
     ) -> Int {
-        unsafe SIMD<Float>.storeCompressed(a, where: mask, to: to)
+        unsafe SIMD<Float>.storeCompressed(vector, where: mask, to: target)
     }
 
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _storeCompressed(
-        _ a: SIMD<Float>,
+        _ vector: SIMD<Float>,
         where mask: SIMD<Float>.Mask,
         toUnchecked span: inout MutableSpan<Float>
     ) -> Int {
-        unsafe SIMD<Float>.storeCompressed(a, where: mask, toUnchecked: &span)
+        unsafe SIMD<Float>.storeCompressed(vector, where: mask, toUnchecked: &span)
     }
 
     @export(implementation) @inline(always)
     public static func _storeCompressedBlended(
-        _ a: SIMD<Float>,
+        _ vector: SIMD<Float>,
         where mask: SIMD<Float>.Mask,
-        to: UnsafeMutablePointer<Float>
+        to target: UnsafeMutablePointer<Float>
     ) -> Int {
-        unsafe SIMD<Float>.storeCompressedBlended(a, where: mask, to: to)
+        unsafe SIMD<Float>.storeCompressedBlended(vector, where: mask, to: target)
     }
 
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _storeCompressedBlended(
-        _ a: SIMD<Float>,
+        _ vector: SIMD<Float>,
         where mask: SIMD<Float>.Mask,
         toUnchecked span: inout MutableSpan<Float>
     ) -> Int {
-        unsafe SIMD<Float>.storeCompressedBlended(a, where: mask, toUnchecked: &span)
+        unsafe SIMD<Float>.storeCompressedBlended(vector, where: mask, toUnchecked: &span)
     }
 
     @export(implementation) @inline(always)
     public static func _storeCompressed(
-        _ a: SIMD<Float>,
+        _ vector: SIMD<Float>,
         bits: UnsafePointer<UInt8>,
-        to: UnsafeMutablePointer<Float>
+        to target: UnsafeMutablePointer<Float>
     ) -> Int {
-        unsafe SIMD<Float>.storeCompressed(a, bits: bits, to: to)
+        unsafe SIMD<Float>.storeCompressed(vector, bits: bits, to: target)
     }
 
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _storeCompressed(
-        _ a: SIMD<Float>,
+        _ vector: SIMD<Float>,
         bitsUnchecked bits: Span<UInt8>,
-        toUnchecked to: inout MutableSpan<Float>
+        toUnchecked target: inout MutableSpan<Float>
     ) -> Int {
-        unsafe SIMD<Float>.storeCompressed(a, bitsUnchecked: bits, toUnchecked: &to)
+        unsafe SIMD<Float>.storeCompressed(vector, bitsUnchecked: bits, toUnchecked: &target)
     }
 
     @export(implementation) @inline(always)
-    public static func _expanded(_ a: SIMD<Float>, where mask: SIMD<Float>.Mask) -> SIMD<Float> {
-        SIMD<Float>.expanded(a, where: mask)
+    public static func _expanded(_ vector: SIMD<Float>, where mask: SIMD<Float>.Mask) -> SIMD<Float>
+    {
+        SIMD<Float>.expanded(vector, where: mask)
     }
 
     @export(implementation) @inline(always)
     public static func _loadExpanded(
-        from: UnsafePointer<Float>,
+        from source: UnsafePointer<Float>,
         where mask: SIMD<Float>.Mask
     ) -> SIMD<Float> {
-        unsafe SIMD<Float>.loadExpanded(from: from, where: mask)
+        unsafe SIMD<Float>.loadExpanded(from: source, where: mask)
     }
 
     @available(SwiftStdlib 5.1, *)
@@ -586,11 +622,11 @@ extension Float {
 
     @export(implementation) @inline(always)
     public static func _loadExpanded(
-        from: UnsafePointer<Float>,
+        from source: UnsafePointer<Float>,
         where mask: SIMD<Float>.Mask,
         otherwise: SIMD<Float>
     ) -> SIMD<Float> {
-        unsafe SIMD<Float>.loadExpanded(from: from, where: mask, otherwise: otherwise)
+        unsafe SIMD<Float>.loadExpanded(from: source, where: mask, otherwise: otherwise)
     }
 
     @available(SwiftStdlib 5.1, *)
@@ -604,1193 +640,1256 @@ extension Float {
     }
 
     @export(implementation) @inline(always)
-    public static func _interleavingLower(_ a: SIMD<Float>, _ b: SIMD<Float>) -> SIMD<Float> {
-        SIMD<Float>.interleavingLower(a, b)
+    public static func _interleavingLower(_ lhs: SIMD<Float>, _ rhs: SIMD<Float>) -> SIMD<Float> {
+        SIMD<Float>.interleavingLower(lhs, rhs)
     }
 
     @export(implementation) @inline(always)
-    public static func _interleavingUpper(_ a: SIMD<Float>, _ b: SIMD<Float>) -> SIMD<Float> {
-        SIMD<Float>.interleavingUpper(a, b)
+    public static func _interleavingUpper(_ lhs: SIMD<Float>, _ rhs: SIMD<Float>) -> SIMD<Float> {
+        SIMD<Float>.interleavingUpper(lhs, rhs)
     }
 
     @export(implementation) @inline(always)
-    public static func _interleavingEven(_ a: SIMD<Float>, _ b: SIMD<Float>) -> SIMD<Float> {
-        SIMD<Float>.interleavingEven(a, b)
+    public static func _interleavingEven(_ lhs: SIMD<Float>, _ rhs: SIMD<Float>) -> SIMD<Float> {
+        SIMD<Float>.interleavingEven(lhs, rhs)
     }
 
     @export(implementation) @inline(always)
-    public static func _interleavingOdd(_ a: SIMD<Float>, _ b: SIMD<Float>) -> SIMD<Float> {
-        SIMD<Float>.interleavingOdd(a, b)
+    public static func _interleavingOdd(_ lhs: SIMD<Float>, _ rhs: SIMD<Float>) -> SIMD<Float> {
+        SIMD<Float>.interleavingOdd(lhs, rhs)
     }
 
     @export(implementation) @inline(always)
-    public static func _oddEven(_ a: SIMD<Float>, _ b: SIMD<Float>) -> SIMD<Float> {
-        SIMD<Float>.oddEven(a, b)
+    public static func _oddEven(_ odd: SIMD<Float>, _ even: SIMD<Float>) -> SIMD<Float> {
+        SIMD<Float>.oddEven(odd, even)
     }
 
     @export(implementation) @inline(always)
-    public static func _duplicatingEven(_ a: SIMD<Float>) -> SIMD<Float> {
-        SIMD<Float>.duplicatingEven(a)
+    public static func _duplicatingEven(_ vector: SIMD<Float>) -> SIMD<Float> {
+        SIMD<Float>.duplicatingEven(vector)
     }
 
     @export(implementation) @inline(always)
-    public static func _duplicatingOdd(_ a: SIMD<Float>) -> SIMD<Float> {
-        SIMD<Float>.duplicatingOdd(a)
+    public static func _duplicatingOdd(_ vector: SIMD<Float>) -> SIMD<Float> {
+        SIMD<Float>.duplicatingOdd(vector)
     }
 
     @export(implementation) @inline(always)
-    public static func _oddEvenBlocks(_ a: SIMD<Float>, _ b: SIMD<Float>) -> SIMD<Float> {
-        SIMD<Float>.oddEvenBlocks(a, b)
+    public static func _oddEvenBlocks(_ odd: SIMD<Float>, _ even: SIMD<Float>) -> SIMD<Float> {
+        SIMD<Float>.oddEvenBlocks(odd, even)
     }
 
     @export(implementation) @inline(always)
-    public static func _swappingAdjacentBlocks(_ a: SIMD<Float>) -> SIMD<Float> {
-        SIMD<Float>.swappingAdjacentBlocks(a)
+    public static func _swappingAdjacentBlocks(_ vector: SIMD<Float>) -> SIMD<Float> {
+        SIMD<Float>.swappingAdjacentBlocks(vector)
     }
 
     @export(implementation) @inline(always)
-    public static func _interleavingEvenBlocks(_ a: SIMD<Float>, _ b: SIMD<Float>) -> SIMD<Float> {
-        SIMD<Float>.interleavingEvenBlocks(a, b)
+    public static func _interleavingEvenBlocks(
+        _ lhs: SIMD<Float>,
+        _ rhs: SIMD<Float>
+    ) -> SIMD<Float> {
+        SIMD<Float>.interleavingEvenBlocks(lhs, rhs)
     }
 
     @export(implementation) @inline(always)
-    public static func _interleavingOddBlocks(_ a: SIMD<Float>, _ b: SIMD<Float>) -> SIMD<Float> {
-        SIMD<Float>.interleavingOddBlocks(a, b)
+    public static func _interleavingOddBlocks(_ lhs: SIMD<Float>, _ rhs: SIMD<Float>) -> SIMD<Float>
+    {
+        SIMD<Float>.interleavingOddBlocks(lhs, rhs)
     }
 
     @export(implementation) @inline(always)
-    public static func _interleavingLowerBlocks(_ a: SIMD<Float>, _ b: SIMD<Float>) -> SIMD<Float> {
-        SIMD<Float>.interleavingLowerBlocks(a, b)
+    public static func _interleavingLowerBlocks(
+        _ lhs: SIMD<Float>,
+        _ rhs: SIMD<Float>
+    ) -> SIMD<Float> {
+        SIMD<Float>.interleavingLowerBlocks(lhs, rhs)
     }
 
     @export(implementation) @inline(always)
-    public static func _interleavingUpperBlocks(_ a: SIMD<Float>, _ b: SIMD<Float>) -> SIMD<Float> {
-        SIMD<Float>.interleavingUpperBlocks(a, b)
+    public static func _interleavingUpperBlocks(
+        _ lhs: SIMD<Float>,
+        _ rhs: SIMD<Float>
+    ) -> SIMD<Float> {
+        SIMD<Float>.interleavingUpperBlocks(lhs, rhs)
     }
 
     @unsafe @export(implementation) @inline(always)
-    public static func _broadcasting(_ a: SIMD<Float>, blockUnchecked block: Int) -> SIMD<Float> {
-        unsafe SIMD<Float>.broadcasting(a, blockUnchecked: block)
+    public static func _broadcasting(
+        _ vector: SIMD<Float>,
+        blockUnchecked block: Int
+    ) -> SIMD<Float> {
+        unsafe SIMD<Float>.broadcasting(vector, blockUnchecked: block)
     }
 
     @unsafe @export(implementation) @inline(always)
-    public static func _broadcasting(_ a: SIMD<Float>, laneUnchecked lane: Int) -> SIMD<Float> {
-        unsafe SIMD<Float>.broadcasting(a, laneUnchecked: lane)
+    public static func _broadcasting(_ vector: SIMD<Float>, laneUnchecked lane: Int) -> SIMD<Float>
+    {
+        unsafe SIMD<Float>.broadcasting(vector, laneUnchecked: lane)
     }
 
     @export(implementation) @inline(always)
-    public static func _concatenatingLowerLower(_ a: SIMD<Float>, _ b: SIMD<Float>) -> SIMD<Float> {
-        SIMD<Float>.concatenatingLowerLower(a, b)
+    public static func _concatenatingLowerLower(
+        _ upper: SIMD<Float>,
+        _ lower: SIMD<Float>
+    ) -> SIMD<Float> {
+        SIMD<Float>.concatenatingLowerLower(upper, lower)
     }
 
     @export(implementation) @inline(always)
-    public static func _concatenatingUpperUpper(_ a: SIMD<Float>, _ b: SIMD<Float>) -> SIMD<Float> {
-        SIMD<Float>.concatenatingUpperUpper(a, b)
+    public static func _concatenatingUpperUpper(
+        _ upper: SIMD<Float>,
+        _ lower: SIMD<Float>
+    ) -> SIMD<Float> {
+        SIMD<Float>.concatenatingUpperUpper(upper, lower)
     }
 
     @export(implementation) @inline(always)
-    public static func _concatenatingUpperLower(_ a: SIMD<Float>, _ b: SIMD<Float>) -> SIMD<Float> {
-        SIMD<Float>.concatenatingUpperLower(a, b)
+    public static func _concatenatingUpperLower(
+        _ upper: SIMD<Float>,
+        _ lower: SIMD<Float>
+    ) -> SIMD<Float> {
+        SIMD<Float>.concatenatingUpperLower(upper, lower)
     }
 
     @export(implementation) @inline(always)
-    public static func _lowerHalf(_ a: SIMD<Float>) -> SIMD<Float>.HalfVector {
-        SIMD<Float>.lowerHalf(a)
+    public static func _lowerHalf(_ vector: SIMD<Float>) -> SIMD<Float>.HalfVector {
+        SIMD<Float>.lowerHalf(vector)
     }
 
     @export(implementation) @inline(always)
-    public static func _upperHalf(_ a: SIMD<Float>) -> SIMD<Float>.HalfVector {
-        SIMD<Float>.upperHalf(a)
+    public static func _upperHalf(_ vector: SIMD<Float>) -> SIMD<Float>.HalfVector {
+        SIMD<Float>.upperHalf(vector)
     }
 
     @export(implementation) @inline(always)
     public static func _combining(
-        _ a: SIMD<Float>.HalfVector,
-        _ b: SIMD<Float>.HalfVector
+        _ upper: SIMD<Float>.HalfVector,
+        _ lower: SIMD<Float>.HalfVector
     ) -> SIMD<Float> {
-        SIMD<Float>.combining(a, b)
+        SIMD<Float>.combining(upper, lower)
     }
 
     @export(implementation) @inline(always)
-    public static func _zeroExtending(_ a: SIMD<Float>.HalfVector) -> SIMD<Float> {
-        SIMD<Float>.zeroExtending(a)
+    public static func _zeroExtending(_ vector: SIMD<Float>.HalfVector) -> SIMD<Float> {
+        SIMD<Float>.zeroExtending(vector)
     }
 
     @export(implementation) @inline(always)
-    public static func _concatenatingLowerUpper(_ a: SIMD<Float>, _ b: SIMD<Float>) -> SIMD<Float> {
-        SIMD<Float>.concatenatingLowerUpper(a, b)
+    public static func _concatenatingLowerUpper(
+        _ upper: SIMD<Float>,
+        _ lower: SIMD<Float>
+    ) -> SIMD<Float> {
+        SIMD<Float>.concatenatingLowerUpper(upper, lower)
     }
 
     @export(implementation) @inline(always)
-    public static func _concatenatingOdd(_ a: SIMD<Float>, _ b: SIMD<Float>) -> SIMD<Float> {
-        SIMD<Float>.concatenatingOdd(a, b)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _concatenatingEven(_ a: SIMD<Float>, _ b: SIMD<Float>) -> SIMD<Float> {
-        SIMD<Float>.concatenatingEven(a, b)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _interleavingWholeLower(_ a: SIMD<Float>, _ b: SIMD<Float>) -> SIMD<Float> {
-        SIMD<Float>.interleavingWholeLower(a, b)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _interleavingWholeUpper(_ a: SIMD<Float>, _ b: SIMD<Float>) -> SIMD<Float> {
-        SIMD<Float>.interleavingWholeUpper(a, b)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _vector(bitPatternOfUInt8 a: SIMD<UInt8>) -> SIMD<Float> {
-        SIMD<Float>.vector(bitPattern: a)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _vector(bitPatternOfUInt16 a: SIMD<UInt16>) -> SIMD<Float> {
-        SIMD<Float>.vector(bitPattern: a)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _vector(bitPatternOfUInt32 a: SIMD<UInt32>) -> SIMD<Float> {
-        SIMD<Float>.vector(bitPattern: a)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _vector(bitPatternOfUInt64 a: SIMD<UInt64>) -> SIMD<Float> {
-        SIMD<Float>.vector(bitPattern: a)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _vector(bitPatternOfInt8 a: SIMD<Int8>) -> SIMD<Float> {
-        SIMD<Float>.vector(bitPattern: a)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _vector(bitPatternOfInt16 a: SIMD<Int16>) -> SIMD<Float> {
-        SIMD<Float>.vector(bitPattern: a)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _vector(bitPatternOfInt32 a: SIMD<Int32>) -> SIMD<Float> {
-        SIMD<Float>.vector(bitPattern: a)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _vector(bitPatternOfInt64 a: SIMD<Int64>) -> SIMD<Float> {
-        SIMD<Float>.vector(bitPattern: a)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _vector(bitPatternOfFloat a: SIMD<Float>) -> SIMD<Float> {
-        a
-    }
-
-    @export(implementation) @inline(always)
-    public static func _vector(bitPatternOfDouble a: SIMD<Double>) -> SIMD<Float> {
-        SIMD<Float>.vector(bitPattern: a)
-    }
-
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
-    @available(SwiftStdlib 5.3, *)
-    @export(implementation) @inline(always)
-    public static func _vector(bitPatternOfFloat16 a: SIMD<Float16>) -> SIMD<Float> {
-        SIMD<Float>.vector(bitPattern: a)
-    }
-    #endif
-
-    @export(implementation) @inline(always)
-    public static func _vector(bitPatternOfBFloat16 a: SIMD<BFloat16>) -> SIMD<Float> {
-        SIMD<Float>.vector(bitPattern: a)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _vector<Result: SIMDElement>(
-        bitPattern a: SIMD<Float>,
-        as result: Result.Type
-    ) -> SIMD<Result> {
-        Result._vector(bitPatternOfFloat: a)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _vector(resizingOfUInt8 a: SIMD<UInt8>) -> SIMD<Float> {
-        SIMD<Float>.vector(resizing: a)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _vector(resizingOfHalfUInt8 a: SIMD<UInt8>.HalfVector) -> SIMD<Float> {
-        SIMD<Float>.vector(resizing: a)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _vector(resizingOfQuarterUInt8 a: SIMD<UInt8>.QuarterVector) -> SIMD<Float> {
-        SIMD<Float>.vector(resizing: a)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _vector(resizingOfEighthUInt8 a: SIMD<UInt8>.EighthVector) -> SIMD<Float> {
-        SIMD<Float>.vector(resizing: a)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _vector(resizingOfUInt16 a: SIMD<UInt16>) -> SIMD<Float> {
-        SIMD<Float>.vector(resizing: a)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _vector(resizingOfHalfUInt16 a: SIMD<UInt16>.HalfVector) -> SIMD<Float> {
-        SIMD<Float>.vector(resizing: a)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _vector(resizingOfQuarterUInt16 a: SIMD<UInt16>.QuarterVector) -> SIMD<Float>
+    public static func _concatenatingOdd(_ upper: SIMD<Float>, _ lower: SIMD<Float>) -> SIMD<Float>
     {
-        SIMD<Float>.vector(resizing: a)
+        SIMD<Float>.concatenatingOdd(upper, lower)
     }
 
     @export(implementation) @inline(always)
-    public static func _vector(resizingOfUInt32 a: SIMD<UInt32>) -> SIMD<Float> {
-        SIMD<Float>.vector(resizing: a)
+    public static func _concatenatingEven(_ upper: SIMD<Float>, _ lower: SIMD<Float>) -> SIMD<Float>
+    {
+        SIMD<Float>.concatenatingEven(upper, lower)
     }
 
     @export(implementation) @inline(always)
-    public static func _vector(resizingOfHalfUInt32 a: SIMD<UInt32>.HalfVector) -> SIMD<Float> {
-        SIMD<Float>.vector(resizing: a)
+    public static func _interleavingWholeLower(
+        _ lhs: SIMD<Float>,
+        _ rhs: SIMD<Float>
+    ) -> SIMD<Float> {
+        SIMD<Float>.interleavingWholeLower(lhs, rhs)
     }
 
     @export(implementation) @inline(always)
-    public static func _vector(resizingOfUInt64 a: SIMD<UInt64>) -> SIMD<Float> {
-        SIMD<Float>.vector(resizing: a)
+    public static func _interleavingWholeUpper(
+        _ lhs: SIMD<Float>,
+        _ rhs: SIMD<Float>
+    ) -> SIMD<Float> {
+        SIMD<Float>.interleavingWholeUpper(lhs, rhs)
     }
 
     @export(implementation) @inline(always)
-    public static func _vector(resizingOfHalfUInt64 a: SIMD<UInt64>.HalfVector) -> SIMD<Float> {
-        SIMD<Float>.vector(resizing: a)
+    public static func _vector(bitPatternOfUInt8 vector: SIMD<UInt8>) -> SIMD<Float> {
+        SIMD<Float>.vector(bitPattern: vector)
     }
 
     @export(implementation) @inline(always)
-    public static func _vector(resizingOfInt8 a: SIMD<Int8>) -> SIMD<Float> {
-        SIMD<Float>.vector(resizing: a)
+    public static func _vector(bitPatternOfUInt16 vector: SIMD<UInt16>) -> SIMD<Float> {
+        SIMD<Float>.vector(bitPattern: vector)
     }
 
     @export(implementation) @inline(always)
-    public static func _vector(resizingOfHalfInt8 a: SIMD<Int8>.HalfVector) -> SIMD<Float> {
-        SIMD<Float>.vector(resizing: a)
+    public static func _vector(bitPatternOfUInt32 vector: SIMD<UInt32>) -> SIMD<Float> {
+        SIMD<Float>.vector(bitPattern: vector)
     }
 
     @export(implementation) @inline(always)
-    public static func _vector(resizingOfQuarterInt8 a: SIMD<Int8>.QuarterVector) -> SIMD<Float> {
-        SIMD<Float>.vector(resizing: a)
+    public static func _vector(bitPatternOfUInt64 vector: SIMD<UInt64>) -> SIMD<Float> {
+        SIMD<Float>.vector(bitPattern: vector)
     }
 
     @export(implementation) @inline(always)
-    public static func _vector(resizingOfEighthInt8 a: SIMD<Int8>.EighthVector) -> SIMD<Float> {
-        SIMD<Float>.vector(resizing: a)
+    public static func _vector(bitPatternOfInt8 vector: SIMD<Int8>) -> SIMD<Float> {
+        SIMD<Float>.vector(bitPattern: vector)
     }
 
     @export(implementation) @inline(always)
-    public static func _vector(resizingOfInt16 a: SIMD<Int16>) -> SIMD<Float> {
-        SIMD<Float>.vector(resizing: a)
+    public static func _vector(bitPatternOfInt16 vector: SIMD<Int16>) -> SIMD<Float> {
+        SIMD<Float>.vector(bitPattern: vector)
     }
 
     @export(implementation) @inline(always)
-    public static func _vector(resizingOfHalfInt16 a: SIMD<Int16>.HalfVector) -> SIMD<Float> {
-        SIMD<Float>.vector(resizing: a)
+    public static func _vector(bitPatternOfInt32 vector: SIMD<Int32>) -> SIMD<Float> {
+        SIMD<Float>.vector(bitPattern: vector)
     }
 
     @export(implementation) @inline(always)
-    public static func _vector(resizingOfQuarterInt16 a: SIMD<Int16>.QuarterVector) -> SIMD<Float> {
-        SIMD<Float>.vector(resizing: a)
+    public static func _vector(bitPatternOfInt64 vector: SIMD<Int64>) -> SIMD<Float> {
+        SIMD<Float>.vector(bitPattern: vector)
     }
 
     @export(implementation) @inline(always)
-    public static func _vector(resizingOfInt32 a: SIMD<Int32>) -> SIMD<Float> {
-        SIMD<Float>.vector(resizing: a)
+    public static func _vector(bitPatternOfFloat vector: SIMD<Float>) -> SIMD<Float> {
+        vector
     }
 
     @export(implementation) @inline(always)
-    public static func _vector(resizingOfHalfInt32 a: SIMD<Int32>.HalfVector) -> SIMD<Float> {
-        SIMD<Float>.vector(resizing: a)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _vector(resizingOfInt64 a: SIMD<Int64>) -> SIMD<Float> {
-        SIMD<Float>.vector(resizing: a)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _vector(resizingOfHalfInt64 a: SIMD<Int64>.HalfVector) -> SIMD<Float> {
-        SIMD<Float>.vector(resizing: a)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _vector(resizingOfFloat a: SIMD<Float>) -> SIMD<Float> {
-        a
-    }
-
-    @export(implementation) @inline(always)
-    public static func _vector(resizingOfHalfFloat a: SIMD<Float>.HalfVector) -> SIMD<Float> {
-        SIMD<Float>.vector(resizing: a)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _vector(resizingOfDouble a: SIMD<Double>) -> SIMD<Float> {
-        SIMD<Float>.vector(resizing: a)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _vector(resizingOfHalfDouble a: SIMD<Double>.HalfVector) -> SIMD<Float> {
-        SIMD<Float>.vector(resizing: a)
+    public static func _vector(bitPatternOfDouble vector: SIMD<Double>) -> SIMD<Float> {
+        SIMD<Float>.vector(bitPattern: vector)
     }
 
     #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @available(SwiftStdlib 5.3, *)
     @export(implementation) @inline(always)
-    public static func _vector(resizingOfFloat16 a: SIMD<Float16>) -> SIMD<Float> {
-        SIMD<Float>.vector(resizing: a)
-    }
-
-    @available(SwiftStdlib 5.3, *)
-    @export(implementation) @inline(always)
-    public static func _vector(resizingOfHalfFloat16 a: SIMD<Float16>.HalfVector) -> SIMD<Float> {
-        SIMD<Float>.vector(resizing: a)
-    }
-
-    @available(SwiftStdlib 5.3, *)
-    @export(implementation) @inline(always)
-    public static func _vector(
-        resizingOfQuarterFloat16 a: SIMD<Float16>.QuarterVector
-    ) -> SIMD<Float> {
-        SIMD<Float>.vector(resizing: a)
+    public static func _vector(bitPatternOfFloat16 vector: SIMD<Float16>) -> SIMD<Float> {
+        SIMD<Float>.vector(bitPattern: vector)
     }
     #endif
 
     @export(implementation) @inline(always)
-    public static func _vector(resizingOfBFloat16 a: SIMD<BFloat16>) -> SIMD<Float> {
-        SIMD<Float>.vector(resizing: a)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _vector(resizingOfHalfBFloat16 a: SIMD<BFloat16>.HalfVector) -> SIMD<Float> {
-        SIMD<Float>.vector(resizing: a)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _vector(
-        resizingOfQuarterBFloat16 a: SIMD<BFloat16>.QuarterVector
-    ) -> SIMD<Float> {
-        SIMD<Float>.vector(resizing: a)
+    public static func _vector(bitPatternOfBFloat16 vector: SIMD<BFloat16>) -> SIMD<Float> {
+        SIMD<Float>.vector(bitPattern: vector)
     }
 
     @export(implementation) @inline(always)
     public static func _vector<Result: SIMDElement>(
-        resizing a: SIMD<Float>,
+        bitPattern vector: SIMD<Float>,
         as result: Result.Type
     ) -> SIMD<Result> {
-        Result._vector(resizingOfFloat: a)
+        Result._vector(bitPatternOfFloat: vector)
     }
 
     @export(implementation) @inline(always)
-    public static func _vector<Result: SIMDElement>(
-        resizing a: SIMD<Float>.HalfVector,
-        as result: Result.Type
-    ) -> SIMD<Result> {
-        Result._vector(resizingOfHalfFloat: a)
+    public static func _vector(resizingOfUInt8 vector: SIMD<UInt8>) -> SIMD<Float> {
+        SIMD<Float>.vector(resizing: vector)
     }
 
     @export(implementation) @inline(always)
-    public static func _vector(zeroExtendingResizingOfUInt8 a: SIMD<UInt8>) -> SIMD<Float> {
-        SIMD<Float>.vector(zeroExtendingResizing: a)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _vector(
-        zeroExtendingResizingOfHalfUInt8 a: SIMD<UInt8>.HalfVector
-    ) -> SIMD<Float> {
-        SIMD<Float>.vector(zeroExtendingResizing: a)
+    public static func _vector(resizingOfHalfUInt8 vector: SIMD<UInt8>.HalfVector) -> SIMD<Float> {
+        SIMD<Float>.vector(resizing: vector)
     }
 
     @export(implementation) @inline(always)
     public static func _vector(
-        zeroExtendingResizingOfQuarterUInt8 a: SIMD<UInt8>.QuarterVector
+        resizingOfQuarterUInt8 vector: SIMD<UInt8>.QuarterVector
     ) -> SIMD<Float> {
-        SIMD<Float>.vector(zeroExtendingResizing: a)
+        SIMD<Float>.vector(resizing: vector)
     }
 
     @export(implementation) @inline(always)
     public static func _vector(
-        zeroExtendingResizingOfEighthUInt8 a: SIMD<UInt8>.EighthVector
+        resizingOfEighthUInt8 vector: SIMD<UInt8>.EighthVector
     ) -> SIMD<Float> {
-        SIMD<Float>.vector(zeroExtendingResizing: a)
+        SIMD<Float>.vector(resizing: vector)
     }
 
     @export(implementation) @inline(always)
-    public static func _vector(zeroExtendingResizingOfUInt16 a: SIMD<UInt16>) -> SIMD<Float> {
-        SIMD<Float>.vector(zeroExtendingResizing: a)
+    public static func _vector(resizingOfUInt16 vector: SIMD<UInt16>) -> SIMD<Float> {
+        SIMD<Float>.vector(resizing: vector)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _vector(resizingOfHalfUInt16 vector: SIMD<UInt16>.HalfVector) -> SIMD<Float>
+    {
+        SIMD<Float>.vector(resizing: vector)
     }
 
     @export(implementation) @inline(always)
     public static func _vector(
-        zeroExtendingResizingOfHalfUInt16 a: SIMD<UInt16>.HalfVector
+        resizingOfQuarterUInt16 vector: SIMD<UInt16>.QuarterVector
     ) -> SIMD<Float> {
-        SIMD<Float>.vector(zeroExtendingResizing: a)
+        SIMD<Float>.vector(resizing: vector)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _vector(resizingOfUInt32 vector: SIMD<UInt32>) -> SIMD<Float> {
+        SIMD<Float>.vector(resizing: vector)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _vector(resizingOfHalfUInt32 vector: SIMD<UInt32>.HalfVector) -> SIMD<Float>
+    {
+        SIMD<Float>.vector(resizing: vector)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _vector(resizingOfUInt64 vector: SIMD<UInt64>) -> SIMD<Float> {
+        SIMD<Float>.vector(resizing: vector)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _vector(resizingOfHalfUInt64 vector: SIMD<UInt64>.HalfVector) -> SIMD<Float>
+    {
+        SIMD<Float>.vector(resizing: vector)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _vector(resizingOfInt8 vector: SIMD<Int8>) -> SIMD<Float> {
+        SIMD<Float>.vector(resizing: vector)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _vector(resizingOfHalfInt8 vector: SIMD<Int8>.HalfVector) -> SIMD<Float> {
+        SIMD<Float>.vector(resizing: vector)
     }
 
     @export(implementation) @inline(always)
     public static func _vector(
-        zeroExtendingResizingOfQuarterUInt16 a: SIMD<UInt16>.QuarterVector
+        resizingOfQuarterInt8 vector: SIMD<Int8>.QuarterVector
     ) -> SIMD<Float> {
-        SIMD<Float>.vector(zeroExtendingResizing: a)
+        SIMD<Float>.vector(resizing: vector)
     }
 
     @export(implementation) @inline(always)
-    public static func _vector(zeroExtendingResizingOfUInt32 a: SIMD<UInt32>) -> SIMD<Float> {
-        SIMD<Float>.vector(zeroExtendingResizing: a)
+    public static func _vector(resizingOfEighthInt8 vector: SIMD<Int8>.EighthVector) -> SIMD<Float>
+    {
+        SIMD<Float>.vector(resizing: vector)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _vector(resizingOfInt16 vector: SIMD<Int16>) -> SIMD<Float> {
+        SIMD<Float>.vector(resizing: vector)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _vector(resizingOfHalfInt16 vector: SIMD<Int16>.HalfVector) -> SIMD<Float> {
+        SIMD<Float>.vector(resizing: vector)
     }
 
     @export(implementation) @inline(always)
     public static func _vector(
-        zeroExtendingResizingOfHalfUInt32 a: SIMD<UInt32>.HalfVector
+        resizingOfQuarterInt16 vector: SIMD<Int16>.QuarterVector
     ) -> SIMD<Float> {
-        SIMD<Float>.vector(zeroExtendingResizing: a)
+        SIMD<Float>.vector(resizing: vector)
     }
 
     @export(implementation) @inline(always)
-    public static func _vector(zeroExtendingResizingOfUInt64 a: SIMD<UInt64>) -> SIMD<Float> {
-        SIMD<Float>.vector(zeroExtendingResizing: a)
+    public static func _vector(resizingOfInt32 vector: SIMD<Int32>) -> SIMD<Float> {
+        SIMD<Float>.vector(resizing: vector)
     }
 
     @export(implementation) @inline(always)
-    public static func _vector(
-        zeroExtendingResizingOfHalfUInt64 a: SIMD<UInt64>.HalfVector
-    ) -> SIMD<Float> {
-        SIMD<Float>.vector(zeroExtendingResizing: a)
+    public static func _vector(resizingOfHalfInt32 vector: SIMD<Int32>.HalfVector) -> SIMD<Float> {
+        SIMD<Float>.vector(resizing: vector)
     }
 
     @export(implementation) @inline(always)
-    public static func _vector(zeroExtendingResizingOfInt8 a: SIMD<Int8>) -> SIMD<Float> {
-        SIMD<Float>.vector(zeroExtendingResizing: a)
+    public static func _vector(resizingOfInt64 vector: SIMD<Int64>) -> SIMD<Float> {
+        SIMD<Float>.vector(resizing: vector)
     }
 
     @export(implementation) @inline(always)
-    public static func _vector(
-        zeroExtendingResizingOfHalfInt8 a: SIMD<Int8>.HalfVector
-    ) -> SIMD<Float> {
-        SIMD<Float>.vector(zeroExtendingResizing: a)
+    public static func _vector(resizingOfHalfInt64 vector: SIMD<Int64>.HalfVector) -> SIMD<Float> {
+        SIMD<Float>.vector(resizing: vector)
     }
 
     @export(implementation) @inline(always)
-    public static func _vector(
-        zeroExtendingResizingOfQuarterInt8 a: SIMD<Int8>.QuarterVector
-    ) -> SIMD<Float> {
-        SIMD<Float>.vector(zeroExtendingResizing: a)
+    public static func _vector(resizingOfFloat vector: SIMD<Float>) -> SIMD<Float> {
+        vector
     }
 
     @export(implementation) @inline(always)
-    public static func _vector(
-        zeroExtendingResizingOfEighthInt8 a: SIMD<Int8>.EighthVector
-    ) -> SIMD<Float> {
-        SIMD<Float>.vector(zeroExtendingResizing: a)
+    public static func _vector(resizingOfHalfFloat vector: SIMD<Float>.HalfVector) -> SIMD<Float> {
+        SIMD<Float>.vector(resizing: vector)
     }
 
     @export(implementation) @inline(always)
-    public static func _vector(zeroExtendingResizingOfInt16 a: SIMD<Int16>) -> SIMD<Float> {
-        SIMD<Float>.vector(zeroExtendingResizing: a)
+    public static func _vector(resizingOfDouble vector: SIMD<Double>) -> SIMD<Float> {
+        SIMD<Float>.vector(resizing: vector)
     }
 
     @export(implementation) @inline(always)
-    public static func _vector(
-        zeroExtendingResizingOfHalfInt16 a: SIMD<Int16>.HalfVector
-    ) -> SIMD<Float> {
-        SIMD<Float>.vector(zeroExtendingResizing: a)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _vector(
-        zeroExtendingResizingOfQuarterInt16 a: SIMD<Int16>.QuarterVector
-    ) -> SIMD<Float> {
-        SIMD<Float>.vector(zeroExtendingResizing: a)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _vector(zeroExtendingResizingOfInt32 a: SIMD<Int32>) -> SIMD<Float> {
-        SIMD<Float>.vector(zeroExtendingResizing: a)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _vector(
-        zeroExtendingResizingOfHalfInt32 a: SIMD<Int32>.HalfVector
-    ) -> SIMD<Float> {
-        SIMD<Float>.vector(zeroExtendingResizing: a)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _vector(zeroExtendingResizingOfInt64 a: SIMD<Int64>) -> SIMD<Float> {
-        SIMD<Float>.vector(zeroExtendingResizing: a)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _vector(
-        zeroExtendingResizingOfHalfInt64 a: SIMD<Int64>.HalfVector
-    ) -> SIMD<Float> {
-        SIMD<Float>.vector(zeroExtendingResizing: a)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _vector(zeroExtendingResizingOfFloat a: SIMD<Float>) -> SIMD<Float> {
-        a
-    }
-
-    @export(implementation) @inline(always)
-    public static func _vector(
-        zeroExtendingResizingOfHalfFloat a: SIMD<Float>.HalfVector
-    ) -> SIMD<Float> {
-        SIMD<Float>.vector(zeroExtendingResizing: a)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _vector(zeroExtendingResizingOfDouble a: SIMD<Double>) -> SIMD<Float> {
-        SIMD<Float>.vector(zeroExtendingResizing: a)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _vector(
-        zeroExtendingResizingOfHalfDouble a: SIMD<Double>.HalfVector
-    ) -> SIMD<Float> {
-        SIMD<Float>.vector(zeroExtendingResizing: a)
+    public static func _vector(resizingOfHalfDouble vector: SIMD<Double>.HalfVector) -> SIMD<Float>
+    {
+        SIMD<Float>.vector(resizing: vector)
     }
 
     #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @available(SwiftStdlib 5.3, *)
     @export(implementation) @inline(always)
-    public static func _vector(zeroExtendingResizingOfFloat16 a: SIMD<Float16>) -> SIMD<Float> {
-        SIMD<Float>.vector(zeroExtendingResizing: a)
+    public static func _vector(resizingOfFloat16 vector: SIMD<Float16>) -> SIMD<Float> {
+        SIMD<Float>.vector(resizing: vector)
     }
 
     @available(SwiftStdlib 5.3, *)
     @export(implementation) @inline(always)
     public static func _vector(
-        zeroExtendingResizingOfHalfFloat16 a: SIMD<Float16>.HalfVector
+        resizingOfHalfFloat16 vector: SIMD<Float16>.HalfVector
     ) -> SIMD<Float> {
-        SIMD<Float>.vector(zeroExtendingResizing: a)
+        SIMD<Float>.vector(resizing: vector)
     }
 
     @available(SwiftStdlib 5.3, *)
     @export(implementation) @inline(always)
     public static func _vector(
-        zeroExtendingResizingOfQuarterFloat16 a: SIMD<Float16>.QuarterVector
+        resizingOfQuarterFloat16 vector: SIMD<Float16>.QuarterVector
     ) -> SIMD<Float> {
-        SIMD<Float>.vector(zeroExtendingResizing: a)
+        SIMD<Float>.vector(resizing: vector)
     }
     #endif
 
     @export(implementation) @inline(always)
-    public static func _vector(zeroExtendingResizingOfBFloat16 a: SIMD<BFloat16>) -> SIMD<Float> {
-        SIMD<Float>.vector(zeroExtendingResizing: a)
+    public static func _vector(resizingOfBFloat16 vector: SIMD<BFloat16>) -> SIMD<Float> {
+        SIMD<Float>.vector(resizing: vector)
     }
 
     @export(implementation) @inline(always)
     public static func _vector(
-        zeroExtendingResizingOfHalfBFloat16 a: SIMD<BFloat16>.HalfVector
+        resizingOfHalfBFloat16 vector: SIMD<BFloat16>.HalfVector
     ) -> SIMD<Float> {
-        SIMD<Float>.vector(zeroExtendingResizing: a)
+        SIMD<Float>.vector(resizing: vector)
     }
 
     @export(implementation) @inline(always)
     public static func _vector(
-        zeroExtendingResizingOfQuarterBFloat16 a: SIMD<BFloat16>.QuarterVector
+        resizingOfQuarterBFloat16 vector: SIMD<BFloat16>.QuarterVector
     ) -> SIMD<Float> {
-        SIMD<Float>.vector(zeroExtendingResizing: a)
+        SIMD<Float>.vector(resizing: vector)
     }
 
     @export(implementation) @inline(always)
     public static func _vector<Result: SIMDElement>(
-        zeroExtendingResizing a: SIMD<Float>,
+        resizing vector: SIMD<Float>,
         as result: Result.Type
     ) -> SIMD<Result> {
-        Result._vector(zeroExtendingResizingOfFloat: a)
+        Result._vector(resizingOfFloat: vector)
     }
 
     @export(implementation) @inline(always)
     public static func _vector<Result: SIMDElement>(
-        zeroExtendingResizing a: SIMD<Float>.HalfVector,
+        resizing vector: SIMD<Float>.HalfVector,
         as result: Result.Type
     ) -> SIMD<Result> {
-        Result._vector(zeroExtendingResizingOfHalfFloat: a)
+        Result._vector(resizingOfHalfFloat: vector)
     }
 
     @export(implementation) @inline(always)
-    public static func _halfVector(resizingOfUInt8 a: SIMD<UInt8>) -> SIMD<Float>.HalfVector {
-        SIMD<Float>.halfVector(resizing: a)
+    public static func _vector(zeroExtendingResizingOfUInt8 vector: SIMD<UInt8>) -> SIMD<Float> {
+        SIMD<Float>.vector(zeroExtendingResizing: vector)
     }
 
     @export(implementation) @inline(always)
-    public static func _halfVector(
-        resizingOfHalfUInt8 a: SIMD<UInt8>.HalfVector
-    ) -> SIMD<Float>.HalfVector {
-        SIMD<Float>.halfVector(resizing: a)
+    public static func _vector(
+        zeroExtendingResizingOfHalfUInt8 vector: SIMD<UInt8>.HalfVector
+    ) -> SIMD<Float> {
+        SIMD<Float>.vector(zeroExtendingResizing: vector)
     }
 
     @export(implementation) @inline(always)
-    public static func _halfVector(
-        resizingOfQuarterUInt8 a: SIMD<UInt8>.QuarterVector
-    ) -> SIMD<Float>.HalfVector {
-        SIMD<Float>.halfVector(resizing: a)
+    public static func _vector(
+        zeroExtendingResizingOfQuarterUInt8 vector: SIMD<UInt8>.QuarterVector
+    ) -> SIMD<Float> {
+        SIMD<Float>.vector(zeroExtendingResizing: vector)
     }
 
     @export(implementation) @inline(always)
-    public static func _halfVector(
-        resizingOfEighthUInt8 a: SIMD<UInt8>.EighthVector
-    ) -> SIMD<Float>.HalfVector {
-        SIMD<Float>.halfVector(resizing: a)
+    public static func _vector(
+        zeroExtendingResizingOfEighthUInt8 vector: SIMD<UInt8>.EighthVector
+    ) -> SIMD<Float> {
+        SIMD<Float>.vector(zeroExtendingResizing: vector)
     }
 
     @export(implementation) @inline(always)
-    public static func _halfVector(resizingOfUInt16 a: SIMD<UInt16>) -> SIMD<Float>.HalfVector {
-        SIMD<Float>.halfVector(resizing: a)
+    public static func _vector(zeroExtendingResizingOfUInt16 vector: SIMD<UInt16>) -> SIMD<Float> {
+        SIMD<Float>.vector(zeroExtendingResizing: vector)
     }
 
     @export(implementation) @inline(always)
-    public static func _halfVector(
-        resizingOfHalfUInt16 a: SIMD<UInt16>.HalfVector
-    ) -> SIMD<Float>.HalfVector {
-        SIMD<Float>.halfVector(resizing: a)
+    public static func _vector(
+        zeroExtendingResizingOfHalfUInt16 vector: SIMD<UInt16>.HalfVector
+    ) -> SIMD<Float> {
+        SIMD<Float>.vector(zeroExtendingResizing: vector)
     }
 
     @export(implementation) @inline(always)
-    public static func _halfVector(
-        resizingOfQuarterUInt16 a: SIMD<UInt16>.QuarterVector
-    ) -> SIMD<Float>.HalfVector {
-        SIMD<Float>.halfVector(resizing: a)
+    public static func _vector(
+        zeroExtendingResizingOfQuarterUInt16 vector: SIMD<UInt16>.QuarterVector
+    ) -> SIMD<Float> {
+        SIMD<Float>.vector(zeroExtendingResizing: vector)
     }
 
     @export(implementation) @inline(always)
-    public static func _halfVector(resizingOfUInt32 a: SIMD<UInt32>) -> SIMD<Float>.HalfVector {
-        SIMD<Float>.halfVector(resizing: a)
+    public static func _vector(zeroExtendingResizingOfUInt32 vector: SIMD<UInt32>) -> SIMD<Float> {
+        SIMD<Float>.vector(zeroExtendingResizing: vector)
     }
 
     @export(implementation) @inline(always)
-    public static func _halfVector(
-        resizingOfHalfUInt32 a: SIMD<UInt32>.HalfVector
-    ) -> SIMD<Float>.HalfVector {
-        SIMD<Float>.halfVector(resizing: a)
+    public static func _vector(
+        zeroExtendingResizingOfHalfUInt32 vector: SIMD<UInt32>.HalfVector
+    ) -> SIMD<Float> {
+        SIMD<Float>.vector(zeroExtendingResizing: vector)
     }
 
     @export(implementation) @inline(always)
-    public static func _halfVector(resizingOfUInt64 a: SIMD<UInt64>) -> SIMD<Float>.HalfVector {
-        SIMD<Float>.halfVector(resizing: a)
+    public static func _vector(zeroExtendingResizingOfUInt64 vector: SIMD<UInt64>) -> SIMD<Float> {
+        SIMD<Float>.vector(zeroExtendingResizing: vector)
     }
 
     @export(implementation) @inline(always)
-    public static func _halfVector(
-        resizingOfHalfUInt64 a: SIMD<UInt64>.HalfVector
-    ) -> SIMD<Float>.HalfVector {
-        SIMD<Float>.halfVector(resizing: a)
+    public static func _vector(
+        zeroExtendingResizingOfHalfUInt64 vector: SIMD<UInt64>.HalfVector
+    ) -> SIMD<Float> {
+        SIMD<Float>.vector(zeroExtendingResizing: vector)
     }
 
     @export(implementation) @inline(always)
-    public static func _halfVector(resizingOfInt8 a: SIMD<Int8>) -> SIMD<Float>.HalfVector {
-        SIMD<Float>.halfVector(resizing: a)
+    public static func _vector(zeroExtendingResizingOfInt8 vector: SIMD<Int8>) -> SIMD<Float> {
+        SIMD<Float>.vector(zeroExtendingResizing: vector)
     }
 
     @export(implementation) @inline(always)
-    public static func _halfVector(
-        resizingOfHalfInt8 a: SIMD<Int8>.HalfVector
-    ) -> SIMD<Float>.HalfVector {
-        SIMD<Float>.halfVector(resizing: a)
+    public static func _vector(
+        zeroExtendingResizingOfHalfInt8 vector: SIMD<Int8>.HalfVector
+    ) -> SIMD<Float> {
+        SIMD<Float>.vector(zeroExtendingResizing: vector)
     }
 
     @export(implementation) @inline(always)
-    public static func _halfVector(
-        resizingOfQuarterInt8 a: SIMD<Int8>.QuarterVector
-    ) -> SIMD<Float>.HalfVector {
-        SIMD<Float>.halfVector(resizing: a)
+    public static func _vector(
+        zeroExtendingResizingOfQuarterInt8 vector: SIMD<Int8>.QuarterVector
+    ) -> SIMD<Float> {
+        SIMD<Float>.vector(zeroExtendingResizing: vector)
     }
 
     @export(implementation) @inline(always)
-    public static func _halfVector(
-        resizingOfEighthInt8 a: SIMD<Int8>.EighthVector
-    ) -> SIMD<Float>.HalfVector {
-        SIMD<Float>.halfVector(resizing: a)
+    public static func _vector(
+        zeroExtendingResizingOfEighthInt8 vector: SIMD<Int8>.EighthVector
+    ) -> SIMD<Float> {
+        SIMD<Float>.vector(zeroExtendingResizing: vector)
     }
 
     @export(implementation) @inline(always)
-    public static func _halfVector(resizingOfInt16 a: SIMD<Int16>) -> SIMD<Float>.HalfVector {
-        SIMD<Float>.halfVector(resizing: a)
+    public static func _vector(zeroExtendingResizingOfInt16 vector: SIMD<Int16>) -> SIMD<Float> {
+        SIMD<Float>.vector(zeroExtendingResizing: vector)
     }
 
     @export(implementation) @inline(always)
-    public static func _halfVector(
-        resizingOfHalfInt16 a: SIMD<Int16>.HalfVector
-    ) -> SIMD<Float>.HalfVector {
-        SIMD<Float>.halfVector(resizing: a)
+    public static func _vector(
+        zeroExtendingResizingOfHalfInt16 vector: SIMD<Int16>.HalfVector
+    ) -> SIMD<Float> {
+        SIMD<Float>.vector(zeroExtendingResizing: vector)
     }
 
     @export(implementation) @inline(always)
-    public static func _halfVector(
-        resizingOfQuarterInt16 a: SIMD<Int16>.QuarterVector
-    ) -> SIMD<Float>.HalfVector {
-        SIMD<Float>.halfVector(resizing: a)
+    public static func _vector(
+        zeroExtendingResizingOfQuarterInt16 vector: SIMD<Int16>.QuarterVector
+    ) -> SIMD<Float> {
+        SIMD<Float>.vector(zeroExtendingResizing: vector)
     }
 
     @export(implementation) @inline(always)
-    public static func _halfVector(resizingOfInt32 a: SIMD<Int32>) -> SIMD<Float>.HalfVector {
-        SIMD<Float>.halfVector(resizing: a)
+    public static func _vector(zeroExtendingResizingOfInt32 vector: SIMD<Int32>) -> SIMD<Float> {
+        SIMD<Float>.vector(zeroExtendingResizing: vector)
     }
 
     @export(implementation) @inline(always)
-    public static func _halfVector(
-        resizingOfHalfInt32 a: SIMD<Int32>.HalfVector
-    ) -> SIMD<Float>.HalfVector {
-        SIMD<Float>.halfVector(resizing: a)
+    public static func _vector(
+        zeroExtendingResizingOfHalfInt32 vector: SIMD<Int32>.HalfVector
+    ) -> SIMD<Float> {
+        SIMD<Float>.vector(zeroExtendingResizing: vector)
     }
 
     @export(implementation) @inline(always)
-    public static func _halfVector(resizingOfInt64 a: SIMD<Int64>) -> SIMD<Float>.HalfVector {
-        SIMD<Float>.halfVector(resizing: a)
+    public static func _vector(zeroExtendingResizingOfInt64 vector: SIMD<Int64>) -> SIMD<Float> {
+        SIMD<Float>.vector(zeroExtendingResizing: vector)
     }
 
     @export(implementation) @inline(always)
-    public static func _halfVector(
-        resizingOfHalfInt64 a: SIMD<Int64>.HalfVector
-    ) -> SIMD<Float>.HalfVector {
-        SIMD<Float>.halfVector(resizing: a)
+    public static func _vector(
+        zeroExtendingResizingOfHalfInt64 vector: SIMD<Int64>.HalfVector
+    ) -> SIMD<Float> {
+        SIMD<Float>.vector(zeroExtendingResizing: vector)
     }
 
     @export(implementation) @inline(always)
-    public static func _halfVector(resizingOfFloat a: SIMD<Float>) -> SIMD<Float>.HalfVector {
-        SIMD<Float>.halfVector(resizing: a)
+    public static func _vector(zeroExtendingResizingOfFloat vector: SIMD<Float>) -> SIMD<Float> {
+        vector
     }
 
     @export(implementation) @inline(always)
-    public static func _halfVector(
-        resizingOfHalfFloat a: SIMD<Float>.HalfVector
-    ) -> SIMD<Float>.HalfVector {
-        a
+    public static func _vector(
+        zeroExtendingResizingOfHalfFloat vector: SIMD<Float>.HalfVector
+    ) -> SIMD<Float> {
+        SIMD<Float>.vector(zeroExtendingResizing: vector)
     }
 
     @export(implementation) @inline(always)
-    public static func _halfVector(resizingOfDouble a: SIMD<Double>) -> SIMD<Float>.HalfVector {
-        SIMD<Float>.halfVector(resizing: a)
+    public static func _vector(zeroExtendingResizingOfDouble vector: SIMD<Double>) -> SIMD<Float> {
+        SIMD<Float>.vector(zeroExtendingResizing: vector)
     }
 
     @export(implementation) @inline(always)
-    public static func _halfVector(
-        resizingOfHalfDouble a: SIMD<Double>.HalfVector
-    ) -> SIMD<Float>.HalfVector {
-        SIMD<Float>.halfVector(resizing: a)
+    public static func _vector(
+        zeroExtendingResizingOfHalfDouble vector: SIMD<Double>.HalfVector
+    ) -> SIMD<Float> {
+        SIMD<Float>.vector(zeroExtendingResizing: vector)
     }
 
     #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @available(SwiftStdlib 5.3, *)
     @export(implementation) @inline(always)
-    public static func _halfVector(resizingOfFloat16 a: SIMD<Float16>) -> SIMD<Float>.HalfVector {
-        SIMD<Float>.halfVector(resizing: a)
+    public static func _vector(zeroExtendingResizingOfFloat16 vector: SIMD<Float16>) -> SIMD<Float>
+    {
+        SIMD<Float>.vector(zeroExtendingResizing: vector)
     }
 
     @available(SwiftStdlib 5.3, *)
     @export(implementation) @inline(always)
-    public static func _halfVector(
-        resizingOfHalfFloat16 a: SIMD<Float16>.HalfVector
-    ) -> SIMD<Float>.HalfVector {
-        SIMD<Float>.halfVector(resizing: a)
+    public static func _vector(
+        zeroExtendingResizingOfHalfFloat16 vector: SIMD<Float16>.HalfVector
+    ) -> SIMD<Float> {
+        SIMD<Float>.vector(zeroExtendingResizing: vector)
     }
 
     @available(SwiftStdlib 5.3, *)
     @export(implementation) @inline(always)
-    public static func _halfVector(
-        resizingOfQuarterFloat16 a: SIMD<Float16>.QuarterVector
-    ) -> SIMD<Float>.HalfVector {
-        SIMD<Float>.halfVector(resizing: a)
+    public static func _vector(
+        zeroExtendingResizingOfQuarterFloat16 vector: SIMD<Float16>.QuarterVector
+    ) -> SIMD<Float> {
+        SIMD<Float>.vector(zeroExtendingResizing: vector)
     }
     #endif
 
     @export(implementation) @inline(always)
-    public static func _halfVector(resizingOfBFloat16 a: SIMD<BFloat16>) -> SIMD<Float>.HalfVector {
-        SIMD<Float>.halfVector(resizing: a)
+    public static func _vector(
+        zeroExtendingResizingOfBFloat16 vector: SIMD<BFloat16>
+    ) -> SIMD<Float> {
+        SIMD<Float>.vector(zeroExtendingResizing: vector)
     }
 
     @export(implementation) @inline(always)
-    public static func _halfVector(
-        resizingOfHalfBFloat16 a: SIMD<BFloat16>.HalfVector
-    ) -> SIMD<Float>.HalfVector {
-        SIMD<Float>.halfVector(resizing: a)
+    public static func _vector(
+        zeroExtendingResizingOfHalfBFloat16 vector: SIMD<BFloat16>.HalfVector
+    ) -> SIMD<Float> {
+        SIMD<Float>.vector(zeroExtendingResizing: vector)
     }
 
     @export(implementation) @inline(always)
-    public static func _halfVector(
-        resizingOfQuarterBFloat16 a: SIMD<BFloat16>.QuarterVector
-    ) -> SIMD<Float>.HalfVector {
-        SIMD<Float>.halfVector(resizing: a)
+    public static func _vector(
+        zeroExtendingResizingOfQuarterBFloat16 vector: SIMD<BFloat16>.QuarterVector
+    ) -> SIMD<Float> {
+        SIMD<Float>.vector(zeroExtendingResizing: vector)
     }
 
     @export(implementation) @inline(always)
-    public static func _halfVector<Result: SIMDElement>(
-        resizing a: SIMD<Float>,
+    public static func _vector<Result: SIMDElement>(
+        zeroExtendingResizing vector: SIMD<Float>,
         as result: Result.Type
-    ) -> SIMD<Result>.HalfVector {
-        Result._halfVector(resizingOfFloat: a)
+    ) -> SIMD<Result> {
+        Result._vector(zeroExtendingResizingOfFloat: vector)
     }
 
     @export(implementation) @inline(always)
-    public static func _halfVector<Result: SIMDElement>(
-        resizing a: SIMD<Float>.HalfVector,
+    public static func _vector<Result: SIMDElement>(
+        zeroExtendingResizing vector: SIMD<Float>.HalfVector,
         as result: Result.Type
-    ) -> SIMD<Result>.HalfVector {
-        Result._halfVector(resizingOfHalfFloat: a)
+    ) -> SIMD<Result> {
+        Result._vector(zeroExtendingResizingOfHalfFloat: vector)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _halfVector(resizingOfUInt8 vector: SIMD<UInt8>) -> SIMD<Float>.HalfVector {
+        SIMD<Float>.halfVector(resizing: vector)
     }
 
     @export(implementation) @inline(always)
     public static func _halfVector(
-        zeroExtendingResizingOfUInt8 a: SIMD<UInt8>
+        resizingOfHalfUInt8 vector: SIMD<UInt8>.HalfVector
     ) -> SIMD<Float>.HalfVector {
-        SIMD<Float>.halfVector(zeroExtendingResizing: a)
+        SIMD<Float>.halfVector(resizing: vector)
     }
 
     @export(implementation) @inline(always)
     public static func _halfVector(
-        zeroExtendingResizingOfHalfUInt8 a: SIMD<UInt8>.HalfVector
+        resizingOfQuarterUInt8 vector: SIMD<UInt8>.QuarterVector
     ) -> SIMD<Float>.HalfVector {
-        SIMD<Float>.halfVector(zeroExtendingResizing: a)
+        SIMD<Float>.halfVector(resizing: vector)
     }
 
     @export(implementation) @inline(always)
     public static func _halfVector(
-        zeroExtendingResizingOfQuarterUInt8 a: SIMD<UInt8>.QuarterVector
+        resizingOfEighthUInt8 vector: SIMD<UInt8>.EighthVector
     ) -> SIMD<Float>.HalfVector {
-        SIMD<Float>.halfVector(zeroExtendingResizing: a)
+        SIMD<Float>.halfVector(resizing: vector)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _halfVector(resizingOfUInt16 vector: SIMD<UInt16>) -> SIMD<Float>.HalfVector
+    {
+        SIMD<Float>.halfVector(resizing: vector)
     }
 
     @export(implementation) @inline(always)
     public static func _halfVector(
-        zeroExtendingResizingOfEighthUInt8 a: SIMD<UInt8>.EighthVector
+        resizingOfHalfUInt16 vector: SIMD<UInt16>.HalfVector
     ) -> SIMD<Float>.HalfVector {
-        SIMD<Float>.halfVector(zeroExtendingResizing: a)
+        SIMD<Float>.halfVector(resizing: vector)
     }
 
     @export(implementation) @inline(always)
     public static func _halfVector(
-        zeroExtendingResizingOfUInt16 a: SIMD<UInt16>
+        resizingOfQuarterUInt16 vector: SIMD<UInt16>.QuarterVector
     ) -> SIMD<Float>.HalfVector {
-        SIMD<Float>.halfVector(zeroExtendingResizing: a)
+        SIMD<Float>.halfVector(resizing: vector)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _halfVector(resizingOfUInt32 vector: SIMD<UInt32>) -> SIMD<Float>.HalfVector
+    {
+        SIMD<Float>.halfVector(resizing: vector)
     }
 
     @export(implementation) @inline(always)
     public static func _halfVector(
-        zeroExtendingResizingOfHalfUInt16 a: SIMD<UInt16>.HalfVector
+        resizingOfHalfUInt32 vector: SIMD<UInt32>.HalfVector
     ) -> SIMD<Float>.HalfVector {
-        SIMD<Float>.halfVector(zeroExtendingResizing: a)
+        SIMD<Float>.halfVector(resizing: vector)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _halfVector(resizingOfUInt64 vector: SIMD<UInt64>) -> SIMD<Float>.HalfVector
+    {
+        SIMD<Float>.halfVector(resizing: vector)
     }
 
     @export(implementation) @inline(always)
     public static func _halfVector(
-        zeroExtendingResizingOfQuarterUInt16 a: SIMD<UInt16>.QuarterVector
+        resizingOfHalfUInt64 vector: SIMD<UInt64>.HalfVector
     ) -> SIMD<Float>.HalfVector {
-        SIMD<Float>.halfVector(zeroExtendingResizing: a)
+        SIMD<Float>.halfVector(resizing: vector)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _halfVector(resizingOfInt8 vector: SIMD<Int8>) -> SIMD<Float>.HalfVector {
+        SIMD<Float>.halfVector(resizing: vector)
     }
 
     @export(implementation) @inline(always)
     public static func _halfVector(
-        zeroExtendingResizingOfUInt32 a: SIMD<UInt32>
+        resizingOfHalfInt8 vector: SIMD<Int8>.HalfVector
     ) -> SIMD<Float>.HalfVector {
-        SIMD<Float>.halfVector(zeroExtendingResizing: a)
+        SIMD<Float>.halfVector(resizing: vector)
     }
 
     @export(implementation) @inline(always)
     public static func _halfVector(
-        zeroExtendingResizingOfHalfUInt32 a: SIMD<UInt32>.HalfVector
+        resizingOfQuarterInt8 vector: SIMD<Int8>.QuarterVector
     ) -> SIMD<Float>.HalfVector {
-        SIMD<Float>.halfVector(zeroExtendingResizing: a)
+        SIMD<Float>.halfVector(resizing: vector)
     }
 
     @export(implementation) @inline(always)
     public static func _halfVector(
-        zeroExtendingResizingOfUInt64 a: SIMD<UInt64>
+        resizingOfEighthInt8 vector: SIMD<Int8>.EighthVector
     ) -> SIMD<Float>.HalfVector {
-        SIMD<Float>.halfVector(zeroExtendingResizing: a)
+        SIMD<Float>.halfVector(resizing: vector)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _halfVector(resizingOfInt16 vector: SIMD<Int16>) -> SIMD<Float>.HalfVector {
+        SIMD<Float>.halfVector(resizing: vector)
     }
 
     @export(implementation) @inline(always)
     public static func _halfVector(
-        zeroExtendingResizingOfHalfUInt64 a: SIMD<UInt64>.HalfVector
+        resizingOfHalfInt16 vector: SIMD<Int16>.HalfVector
     ) -> SIMD<Float>.HalfVector {
-        SIMD<Float>.halfVector(zeroExtendingResizing: a)
+        SIMD<Float>.halfVector(resizing: vector)
     }
 
     @export(implementation) @inline(always)
     public static func _halfVector(
-        zeroExtendingResizingOfInt8 a: SIMD<Int8>
+        resizingOfQuarterInt16 vector: SIMD<Int16>.QuarterVector
     ) -> SIMD<Float>.HalfVector {
-        SIMD<Float>.halfVector(zeroExtendingResizing: a)
+        SIMD<Float>.halfVector(resizing: vector)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _halfVector(resizingOfInt32 vector: SIMD<Int32>) -> SIMD<Float>.HalfVector {
+        SIMD<Float>.halfVector(resizing: vector)
     }
 
     @export(implementation) @inline(always)
     public static func _halfVector(
-        zeroExtendingResizingOfHalfInt8 a: SIMD<Int8>.HalfVector
+        resizingOfHalfInt32 vector: SIMD<Int32>.HalfVector
     ) -> SIMD<Float>.HalfVector {
-        SIMD<Float>.halfVector(zeroExtendingResizing: a)
+        SIMD<Float>.halfVector(resizing: vector)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _halfVector(resizingOfInt64 vector: SIMD<Int64>) -> SIMD<Float>.HalfVector {
+        SIMD<Float>.halfVector(resizing: vector)
     }
 
     @export(implementation) @inline(always)
     public static func _halfVector(
-        zeroExtendingResizingOfQuarterInt8 a: SIMD<Int8>.QuarterVector
+        resizingOfHalfInt64 vector: SIMD<Int64>.HalfVector
     ) -> SIMD<Float>.HalfVector {
-        SIMD<Float>.halfVector(zeroExtendingResizing: a)
+        SIMD<Float>.halfVector(resizing: vector)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _halfVector(resizingOfFloat vector: SIMD<Float>) -> SIMD<Float>.HalfVector {
+        SIMD<Float>.halfVector(resizing: vector)
     }
 
     @export(implementation) @inline(always)
     public static func _halfVector(
-        zeroExtendingResizingOfEighthInt8 a: SIMD<Int8>.EighthVector
+        resizingOfHalfFloat vector: SIMD<Float>.HalfVector
     ) -> SIMD<Float>.HalfVector {
-        SIMD<Float>.halfVector(zeroExtendingResizing: a)
+        vector
+    }
+
+    @export(implementation) @inline(always)
+    public static func _halfVector(resizingOfDouble vector: SIMD<Double>) -> SIMD<Float>.HalfVector
+    {
+        SIMD<Float>.halfVector(resizing: vector)
     }
 
     @export(implementation) @inline(always)
     public static func _halfVector(
-        zeroExtendingResizingOfInt16 a: SIMD<Int16>
+        resizingOfHalfDouble vector: SIMD<Double>.HalfVector
     ) -> SIMD<Float>.HalfVector {
-        SIMD<Float>.halfVector(zeroExtendingResizing: a)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _halfVector(
-        zeroExtendingResizingOfHalfInt16 a: SIMD<Int16>.HalfVector
-    ) -> SIMD<Float>.HalfVector {
-        SIMD<Float>.halfVector(zeroExtendingResizing: a)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _halfVector(
-        zeroExtendingResizingOfQuarterInt16 a: SIMD<Int16>.QuarterVector
-    ) -> SIMD<Float>.HalfVector {
-        SIMD<Float>.halfVector(zeroExtendingResizing: a)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _halfVector(
-        zeroExtendingResizingOfInt32 a: SIMD<Int32>
-    ) -> SIMD<Float>.HalfVector {
-        SIMD<Float>.halfVector(zeroExtendingResizing: a)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _halfVector(
-        zeroExtendingResizingOfHalfInt32 a: SIMD<Int32>.HalfVector
-    ) -> SIMD<Float>.HalfVector {
-        SIMD<Float>.halfVector(zeroExtendingResizing: a)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _halfVector(
-        zeroExtendingResizingOfInt64 a: SIMD<Int64>
-    ) -> SIMD<Float>.HalfVector {
-        SIMD<Float>.halfVector(zeroExtendingResizing: a)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _halfVector(
-        zeroExtendingResizingOfHalfInt64 a: SIMD<Int64>.HalfVector
-    ) -> SIMD<Float>.HalfVector {
-        SIMD<Float>.halfVector(zeroExtendingResizing: a)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _halfVector(
-        zeroExtendingResizingOfFloat a: SIMD<Float>
-    ) -> SIMD<Float>.HalfVector {
-        SIMD<Float>.halfVector(zeroExtendingResizing: a)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _halfVector(
-        zeroExtendingResizingOfHalfFloat a: SIMD<Float>.HalfVector
-    ) -> SIMD<Float>.HalfVector {
-        a
-    }
-
-    @export(implementation) @inline(always)
-    public static func _halfVector(
-        zeroExtendingResizingOfDouble a: SIMD<Double>
-    ) -> SIMD<Float>.HalfVector {
-        SIMD<Float>.halfVector(zeroExtendingResizing: a)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _halfVector(
-        zeroExtendingResizingOfHalfDouble a: SIMD<Double>.HalfVector
-    ) -> SIMD<Float>.HalfVector {
-        SIMD<Float>.halfVector(zeroExtendingResizing: a)
+        SIMD<Float>.halfVector(resizing: vector)
     }
 
     #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @available(SwiftStdlib 5.3, *)
     @export(implementation) @inline(always)
     public static func _halfVector(
-        zeroExtendingResizingOfFloat16 a: SIMD<Float16>
+        resizingOfFloat16 vector: SIMD<Float16>
     ) -> SIMD<Float>.HalfVector {
-        SIMD<Float>.halfVector(zeroExtendingResizing: a)
+        SIMD<Float>.halfVector(resizing: vector)
     }
 
     @available(SwiftStdlib 5.3, *)
     @export(implementation) @inline(always)
     public static func _halfVector(
-        zeroExtendingResizingOfHalfFloat16 a: SIMD<Float16>.HalfVector
+        resizingOfHalfFloat16 vector: SIMD<Float16>.HalfVector
     ) -> SIMD<Float>.HalfVector {
-        SIMD<Float>.halfVector(zeroExtendingResizing: a)
+        SIMD<Float>.halfVector(resizing: vector)
     }
 
     @available(SwiftStdlib 5.3, *)
     @export(implementation) @inline(always)
     public static func _halfVector(
-        zeroExtendingResizingOfQuarterFloat16 a: SIMD<Float16>.QuarterVector
+        resizingOfQuarterFloat16 vector: SIMD<Float16>.QuarterVector
     ) -> SIMD<Float>.HalfVector {
-        SIMD<Float>.halfVector(zeroExtendingResizing: a)
+        SIMD<Float>.halfVector(resizing: vector)
     }
     #endif
 
     @export(implementation) @inline(always)
     public static func _halfVector(
-        zeroExtendingResizingOfBFloat16 a: SIMD<BFloat16>
+        resizingOfBFloat16 vector: SIMD<BFloat16>
     ) -> SIMD<Float>.HalfVector {
-        SIMD<Float>.halfVector(zeroExtendingResizing: a)
+        SIMD<Float>.halfVector(resizing: vector)
     }
 
     @export(implementation) @inline(always)
     public static func _halfVector(
-        zeroExtendingResizingOfHalfBFloat16 a: SIMD<BFloat16>.HalfVector
+        resizingOfHalfBFloat16 vector: SIMD<BFloat16>.HalfVector
     ) -> SIMD<Float>.HalfVector {
-        SIMD<Float>.halfVector(zeroExtendingResizing: a)
+        SIMD<Float>.halfVector(resizing: vector)
     }
 
     @export(implementation) @inline(always)
     public static func _halfVector(
-        zeroExtendingResizingOfQuarterBFloat16 a: SIMD<BFloat16>.QuarterVector
+        resizingOfQuarterBFloat16 vector: SIMD<BFloat16>.QuarterVector
     ) -> SIMD<Float>.HalfVector {
-        SIMD<Float>.halfVector(zeroExtendingResizing: a)
+        SIMD<Float>.halfVector(resizing: vector)
     }
 
     @export(implementation) @inline(always)
     public static func _halfVector<Result: SIMDElement>(
-        zeroExtendingResizing a: SIMD<Float>,
+        resizing vector: SIMD<Float>,
         as result: Result.Type
     ) -> SIMD<Result>.HalfVector {
-        Result._halfVector(zeroExtendingResizingOfFloat: a)
+        Result._halfVector(resizingOfFloat: vector)
     }
 
     @export(implementation) @inline(always)
     public static func _halfVector<Result: SIMDElement>(
-        zeroExtendingResizing a: SIMD<Float>.HalfVector,
+        resizing vector: SIMD<Float>.HalfVector,
         as result: Result.Type
     ) -> SIMD<Result>.HalfVector {
-        Result._halfVector(zeroExtendingResizingOfHalfFloat: a)
+        Result._halfVector(resizingOfHalfFloat: vector)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _halfVector(
+        zeroExtendingResizingOfUInt8 vector: SIMD<UInt8>
+    ) -> SIMD<Float>.HalfVector {
+        SIMD<Float>.halfVector(zeroExtendingResizing: vector)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _halfVector(
+        zeroExtendingResizingOfHalfUInt8 vector: SIMD<UInt8>.HalfVector
+    ) -> SIMD<Float>.HalfVector {
+        SIMD<Float>.halfVector(zeroExtendingResizing: vector)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _halfVector(
+        zeroExtendingResizingOfQuarterUInt8 vector: SIMD<UInt8>.QuarterVector
+    ) -> SIMD<Float>.HalfVector {
+        SIMD<Float>.halfVector(zeroExtendingResizing: vector)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _halfVector(
+        zeroExtendingResizingOfEighthUInt8 vector: SIMD<UInt8>.EighthVector
+    ) -> SIMD<Float>.HalfVector {
+        SIMD<Float>.halfVector(zeroExtendingResizing: vector)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _halfVector(
+        zeroExtendingResizingOfUInt16 vector: SIMD<UInt16>
+    ) -> SIMD<Float>.HalfVector {
+        SIMD<Float>.halfVector(zeroExtendingResizing: vector)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _halfVector(
+        zeroExtendingResizingOfHalfUInt16 vector: SIMD<UInt16>.HalfVector
+    ) -> SIMD<Float>.HalfVector {
+        SIMD<Float>.halfVector(zeroExtendingResizing: vector)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _halfVector(
+        zeroExtendingResizingOfQuarterUInt16 vector: SIMD<UInt16>.QuarterVector
+    ) -> SIMD<Float>.HalfVector {
+        SIMD<Float>.halfVector(zeroExtendingResizing: vector)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _halfVector(
+        zeroExtendingResizingOfUInt32 vector: SIMD<UInt32>
+    ) -> SIMD<Float>.HalfVector {
+        SIMD<Float>.halfVector(zeroExtendingResizing: vector)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _halfVector(
+        zeroExtendingResizingOfHalfUInt32 vector: SIMD<UInt32>.HalfVector
+    ) -> SIMD<Float>.HalfVector {
+        SIMD<Float>.halfVector(zeroExtendingResizing: vector)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _halfVector(
+        zeroExtendingResizingOfUInt64 vector: SIMD<UInt64>
+    ) -> SIMD<Float>.HalfVector {
+        SIMD<Float>.halfVector(zeroExtendingResizing: vector)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _halfVector(
+        zeroExtendingResizingOfHalfUInt64 vector: SIMD<UInt64>.HalfVector
+    ) -> SIMD<Float>.HalfVector {
+        SIMD<Float>.halfVector(zeroExtendingResizing: vector)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _halfVector(
+        zeroExtendingResizingOfInt8 vector: SIMD<Int8>
+    ) -> SIMD<Float>.HalfVector {
+        SIMD<Float>.halfVector(zeroExtendingResizing: vector)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _halfVector(
+        zeroExtendingResizingOfHalfInt8 vector: SIMD<Int8>.HalfVector
+    ) -> SIMD<Float>.HalfVector {
+        SIMD<Float>.halfVector(zeroExtendingResizing: vector)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _halfVector(
+        zeroExtendingResizingOfQuarterInt8 vector: SIMD<Int8>.QuarterVector
+    ) -> SIMD<Float>.HalfVector {
+        SIMD<Float>.halfVector(zeroExtendingResizing: vector)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _halfVector(
+        zeroExtendingResizingOfEighthInt8 vector: SIMD<Int8>.EighthVector
+    ) -> SIMD<Float>.HalfVector {
+        SIMD<Float>.halfVector(zeroExtendingResizing: vector)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _halfVector(
+        zeroExtendingResizingOfInt16 vector: SIMD<Int16>
+    ) -> SIMD<Float>.HalfVector {
+        SIMD<Float>.halfVector(zeroExtendingResizing: vector)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _halfVector(
+        zeroExtendingResizingOfHalfInt16 vector: SIMD<Int16>.HalfVector
+    ) -> SIMD<Float>.HalfVector {
+        SIMD<Float>.halfVector(zeroExtendingResizing: vector)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _halfVector(
+        zeroExtendingResizingOfQuarterInt16 vector: SIMD<Int16>.QuarterVector
+    ) -> SIMD<Float>.HalfVector {
+        SIMD<Float>.halfVector(zeroExtendingResizing: vector)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _halfVector(
+        zeroExtendingResizingOfInt32 vector: SIMD<Int32>
+    ) -> SIMD<Float>.HalfVector {
+        SIMD<Float>.halfVector(zeroExtendingResizing: vector)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _halfVector(
+        zeroExtendingResizingOfHalfInt32 vector: SIMD<Int32>.HalfVector
+    ) -> SIMD<Float>.HalfVector {
+        SIMD<Float>.halfVector(zeroExtendingResizing: vector)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _halfVector(
+        zeroExtendingResizingOfInt64 vector: SIMD<Int64>
+    ) -> SIMD<Float>.HalfVector {
+        SIMD<Float>.halfVector(zeroExtendingResizing: vector)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _halfVector(
+        zeroExtendingResizingOfHalfInt64 vector: SIMD<Int64>.HalfVector
+    ) -> SIMD<Float>.HalfVector {
+        SIMD<Float>.halfVector(zeroExtendingResizing: vector)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _halfVector(
+        zeroExtendingResizingOfFloat vector: SIMD<Float>
+    ) -> SIMD<Float>.HalfVector {
+        SIMD<Float>.halfVector(zeroExtendingResizing: vector)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _halfVector(
+        zeroExtendingResizingOfHalfFloat vector: SIMD<Float>.HalfVector
+    ) -> SIMD<Float>.HalfVector {
+        vector
+    }
+
+    @export(implementation) @inline(always)
+    public static func _halfVector(
+        zeroExtendingResizingOfDouble vector: SIMD<Double>
+    ) -> SIMD<Float>.HalfVector {
+        SIMD<Float>.halfVector(zeroExtendingResizing: vector)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _halfVector(
+        zeroExtendingResizingOfHalfDouble vector: SIMD<Double>.HalfVector
+    ) -> SIMD<Float>.HalfVector {
+        SIMD<Float>.halfVector(zeroExtendingResizing: vector)
+    }
+
+    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
+    @available(SwiftStdlib 5.3, *)
+    @export(implementation) @inline(always)
+    public static func _halfVector(
+        zeroExtendingResizingOfFloat16 vector: SIMD<Float16>
+    ) -> SIMD<Float>.HalfVector {
+        SIMD<Float>.halfVector(zeroExtendingResizing: vector)
+    }
+
+    @available(SwiftStdlib 5.3, *)
+    @export(implementation) @inline(always)
+    public static func _halfVector(
+        zeroExtendingResizingOfHalfFloat16 vector: SIMD<Float16>.HalfVector
+    ) -> SIMD<Float>.HalfVector {
+        SIMD<Float>.halfVector(zeroExtendingResizing: vector)
+    }
+
+    @available(SwiftStdlib 5.3, *)
+    @export(implementation) @inline(always)
+    public static func _halfVector(
+        zeroExtendingResizingOfQuarterFloat16 vector: SIMD<Float16>.QuarterVector
+    ) -> SIMD<Float>.HalfVector {
+        SIMD<Float>.halfVector(zeroExtendingResizing: vector)
+    }
+    #endif
+
+    @export(implementation) @inline(always)
+    public static func _halfVector(
+        zeroExtendingResizingOfBFloat16 vector: SIMD<BFloat16>
+    ) -> SIMD<Float>.HalfVector {
+        SIMD<Float>.halfVector(zeroExtendingResizing: vector)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _halfVector(
+        zeroExtendingResizingOfHalfBFloat16 vector: SIMD<BFloat16>.HalfVector
+    ) -> SIMD<Float>.HalfVector {
+        SIMD<Float>.halfVector(zeroExtendingResizing: vector)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _halfVector(
+        zeroExtendingResizingOfQuarterBFloat16 vector: SIMD<BFloat16>.QuarterVector
+    ) -> SIMD<Float>.HalfVector {
+        SIMD<Float>.halfVector(zeroExtendingResizing: vector)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _halfVector<Result: SIMDElement>(
+        zeroExtendingResizing vector: SIMD<Float>,
+        as result: Result.Type
+    ) -> SIMD<Result>.HalfVector {
+        Result._halfVector(zeroExtendingResizingOfFloat: vector)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _halfVector<Result: SIMDElement>(
+        zeroExtendingResizing vector: SIMD<Float>.HalfVector,
+        as result: Result.Type
+    ) -> SIMD<Result>.HalfVector {
+        Result._halfVector(zeroExtendingResizingOfHalfFloat: vector)
     }
 
     @export(implementation) @inline(always)
     public static func _quarterVector<Result: SIMDQuarterVectorElement>(
-        resizing a: SIMD<Float>,
+        resizing vector: SIMD<Float>,
         as result: Result.Type
     ) -> SIMD<Result>.QuarterVector {
-        Result._quarterVector(resizingOfFloat: a)
+        Result._quarterVector(resizingOfFloat: vector)
     }
 
     @export(implementation) @inline(always)
     public static func _quarterVector<Result: SIMDQuarterVectorElement>(
-        resizing a: SIMD<Float>.HalfVector,
+        resizing vector: SIMD<Float>.HalfVector,
         as result: Result.Type
     ) -> SIMD<Result>.QuarterVector {
-        Result._quarterVector(resizingOfHalfFloat: a)
+        Result._quarterVector(resizingOfHalfFloat: vector)
     }
 
     @export(implementation) @inline(always)
     public static func _quarterVector<Result: SIMDQuarterVectorElement>(
-        zeroExtendingResizing a: SIMD<Float>,
+        zeroExtendingResizing vector: SIMD<Float>,
         as result: Result.Type
     ) -> SIMD<Result>.QuarterVector {
-        Result._quarterVector(zeroExtendingResizingOfFloat: a)
+        Result._quarterVector(zeroExtendingResizingOfFloat: vector)
     }
 
     @export(implementation) @inline(always)
     public static func _quarterVector<Result: SIMDQuarterVectorElement>(
-        zeroExtendingResizing a: SIMD<Float>.HalfVector,
+        zeroExtendingResizing vector: SIMD<Float>.HalfVector,
         as result: Result.Type
     ) -> SIMD<Result>.QuarterVector {
-        Result._quarterVector(zeroExtendingResizingOfHalfFloat: a)
+        Result._quarterVector(zeroExtendingResizingOfHalfFloat: vector)
     }
 
     @export(implementation) @inline(always)
     public static func _eighthVector<Result: SIMDEighthVectorElement>(
-        resizing a: SIMD<Float>,
+        resizing vector: SIMD<Float>,
         as result: Result.Type
     ) -> SIMD<Result>.EighthVector {
-        Result._eighthVector(resizingOfFloat: a)
+        Result._eighthVector(resizingOfFloat: vector)
     }
 
     @export(implementation) @inline(always)
     public static func _eighthVector<Result: SIMDEighthVectorElement>(
-        resizing a: SIMD<Float>.HalfVector,
+        resizing vector: SIMD<Float>.HalfVector,
         as result: Result.Type
     ) -> SIMD<Result>.EighthVector {
-        Result._eighthVector(resizingOfHalfFloat: a)
+        Result._eighthVector(resizingOfHalfFloat: vector)
     }
 
     @export(implementation) @inline(always)
     public static func _eighthVector<Result: SIMDEighthVectorElement>(
-        zeroExtendingResizing a: SIMD<Float>,
+        zeroExtendingResizing vector: SIMD<Float>,
         as result: Result.Type
     ) -> SIMD<Result>.EighthVector {
-        Result._eighthVector(zeroExtendingResizingOfFloat: a)
+        Result._eighthVector(zeroExtendingResizingOfFloat: vector)
     }
 
     @export(implementation) @inline(always)
     public static func _eighthVector<Result: SIMDEighthVectorElement>(
-        zeroExtendingResizing a: SIMD<Float>.HalfVector,
+        zeroExtendingResizing vector: SIMD<Float>.HalfVector,
         as result: Result.Type
     ) -> SIMD<Result>.EighthVector {
-        Result._eighthVector(zeroExtendingResizingOfHalfFloat: a)
+        Result._eighthVector(zeroExtendingResizingOfHalfFloat: vector)
     }
 
     @export(implementation) @inline(always)
-    public static func _vector(roundingToNearestOrEven a: SIMD<Float>) -> SIMD<Int32> {
-        SIMD<Int32>.vector(roundingToNearestOrEven: a)
+    public static func _vector(roundingToNearestOrEven vector: SIMD<Float>) -> SIMD<Int32> {
+        SIMD<Int32>.vector(roundingToNearestOrEven: vector)
     }
 
     @export(implementation) @inline(always)
-    public static func _vector(roundingUp a: SIMD<Float>) -> SIMD<Int32> {
-        SIMD<Int32>.vector(roundingUp: a)
+    public static func _vector(roundingUp vector: SIMD<Float>) -> SIMD<Int32> {
+        SIMD<Int32>.vector(roundingUp: vector)
     }
 
     @export(implementation) @inline(always)
-    public static func _vector(roundingDown a: SIMD<Float>) -> SIMD<Int32> {
-        SIMD<Int32>.vector(roundingDown: a)
+    public static func _vector(roundingDown vector: SIMD<Float>) -> SIMD<Int32> {
+        SIMD<Int32>.vector(roundingDown: vector)
     }
 
     @export(implementation) @inline(always)
-    public static func _vector(widening a: SIMD<Float>.HalfVector) -> SIMD<Double> {
-        SIMD<Double>.vector(widening: a)
+    public static func _vector(widening vector: SIMD<Float>.HalfVector) -> SIMD<Double> {
+        SIMD<Double>.vector(widening: vector)
     }
 
     @export(implementation) @inline(always)
-    public static func _vector(wideningLower a: SIMD<Float>) -> SIMD<Double> {
-        SIMD<Double>.vector(wideningLower: a)
+    public static func _vector(wideningLower vector: SIMD<Float>) -> SIMD<Double> {
+        SIMD<Double>.vector(wideningLower: vector)
     }
 
     @export(implementation) @inline(always)
-    public static func _vector(wideningUpper a: SIMD<Float>) -> SIMD<Double> {
-        SIMD<Double>.vector(wideningUpper: a)
+    public static func _vector(wideningUpper vector: SIMD<Float>) -> SIMD<Double> {
+        SIMD<Double>.vector(wideningUpper: vector)
     }
 
     @export(implementation) @inline(always)
-    public static func _vector(wideningEven a: SIMD<Float>) -> SIMD<Double> {
-        SIMD<Double>.vector(wideningEven: a)
+    public static func _vector(wideningEven vector: SIMD<Float>) -> SIMD<Double> {
+        SIMD<Double>.vector(wideningEven: vector)
     }
 
     @export(implementation) @inline(always)
-    public static func _vector(wideningOdd a: SIMD<Float>) -> SIMD<Double> {
-        SIMD<Double>.vector(wideningOdd: a)
+    public static func _vector(wideningOdd vector: SIMD<Float>) -> SIMD<Double> {
+        SIMD<Double>.vector(wideningOdd: vector)
     }
 
     @export(implementation) @inline(always)
-    public static func _zippingLower(_ a: SIMD<Float>, _ b: SIMD<Float>) -> SIMD<Double> {
-        SIMD<Double>.zippingLower(a, b)
+    public static func _zippingLower(_ lhs: SIMD<Float>, _ rhs: SIMD<Float>) -> SIMD<Double> {
+        SIMD<Double>.zippingLower(lhs, rhs)
     }
 }

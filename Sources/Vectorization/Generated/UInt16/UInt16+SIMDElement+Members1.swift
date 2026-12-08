@@ -121,490 +121,502 @@ extension UInt16 {
 
     @unsafe @export(implementation) @inline(always)
     public static func _replacingLane(
-        _ a: SIMD<UInt16>,
+        _ vector: SIMD<UInt16>,
         atUnchecked index: Int,
         with value: UInt16
     ) -> SIMD<UInt16> {
-        unsafe SIMD<UInt16>.replacingLane(a, atUnchecked: index, with: value)
+        unsafe SIMD<UInt16>.replacingLane(vector, atUnchecked: index, with: value)
     }
 
     @export(implementation) @inline(always)
-    public static func _firstLane(_ a: SIMD<UInt16>) -> UInt16 {
-        SIMD<UInt16>.firstLane(a)
+    public static func _firstLane(_ vector: SIMD<UInt16>) -> UInt16 {
+        SIMD<UInt16>.firstLane(vector)
     }
 
     @unsafe @export(implementation) @inline(always)
-    public static func _lane(_ a: SIMD<UInt16>, atUnchecked index: Int) -> UInt16 {
-        unsafe SIMD<UInt16>.lane(a, atUnchecked: index)
+    public static func _lane(_ vector: SIMD<UInt16>, atUnchecked index: Int) -> UInt16 {
+        unsafe SIMD<UInt16>.lane(vector, atUnchecked: index)
     }
 
     @export(implementation) @inline(always)
-    public static func _adding(_ a: SIMD<UInt16>, _ b: SIMD<UInt16>) -> SIMD<UInt16> {
-        SIMD<UInt16>.adding(a, b)
+    public static func _adding(_ lhs: SIMD<UInt16>, _ rhs: SIMD<UInt16>) -> SIMD<UInt16> {
+        SIMD<UInt16>.adding(lhs, rhs)
     }
 
     @export(implementation) @inline(always)
-    public static func _subtracting(_ a: SIMD<UInt16>, _ b: SIMD<UInt16>) -> SIMD<UInt16> {
-        SIMD<UInt16>.subtracting(a, b)
+    public static func _subtracting(_ lhs: SIMD<UInt16>, _ rhs: SIMD<UInt16>) -> SIMD<UInt16> {
+        SIMD<UInt16>.subtracting(lhs, rhs)
     }
 
     @export(implementation) @inline(always)
-    public static func _addingSubtracting(_ a: SIMD<UInt16>, _ b: SIMD<UInt16>) -> SIMD<UInt16> {
-        SIMD<UInt16>.addingSubtracting(a, b)
+    public static func _addingSubtracting(_ lhs: SIMD<UInt16>, _ rhs: SIMD<UInt16>) -> SIMD<UInt16>
+    {
+        SIMD<UInt16>.addingSubtracting(lhs, rhs)
     }
 
     @export(implementation) @inline(always)
-    public static func _dividing(_ a: SIMD<UInt16>, _ b: SIMD<UInt16>) -> SIMD<UInt16> {
-        SIMD<UInt16>.dividing(a, b)
+    public static func _dividing(_ lhs: SIMD<UInt16>, _ rhs: SIMD<UInt16>) -> SIMD<UInt16> {
+        SIMD<UInt16>.dividing(lhs, rhs)
     }
 
     @export(implementation) @inline(always)
     public static func _clamped(
-        _ a: SIMD<UInt16>,
-        between b: SIMD<UInt16>,
-        and c: SIMD<UInt16>
+        _ vector: SIMD<UInt16>,
+        between lowerBound: SIMD<UInt16>,
+        and upperBound: SIMD<UInt16>
     ) -> SIMD<UInt16> {
-        SIMD<UInt16>.clamped(a, between: b, and: c)
+        SIMD<UInt16>.clamped(vector, between: lowerBound, and: upperBound)
     }
 
     @export(implementation) @inline(always)
-    public static func _absoluteDifference(_ a: SIMD<UInt16>, _ b: SIMD<UInt16>) -> SIMD<UInt16> {
-        SIMD<UInt16>.absoluteDifference(a, b)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _pairwiseAdding(_ a: SIMD<UInt16>, _ b: SIMD<UInt16>) -> SIMD<UInt16> {
-        SIMD<UInt16>.pairwiseAdding(a, b)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _pairwiseSubtracting(_ a: SIMD<UInt16>, _ b: SIMD<UInt16>) -> SIMD<UInt16> {
-        SIMD<UInt16>.pairwiseSubtracting(a, b)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _remainder(_ a: SIMD<UInt16>, _ b: SIMD<UInt16>) -> SIMD<UInt16> {
-        SIMD<UInt16>.remainder(a, b)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _saturatingAdding(_ a: SIMD<UInt16>, _ b: SIMD<UInt16>) -> SIMD<UInt16> {
-        SIMD<UInt16>.saturatingAdding(a, b)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _saturatingSubtracting(_ a: SIMD<UInt16>, _ b: SIMD<UInt16>) -> SIMD<UInt16>
+    public static func _absoluteDifference(_ lhs: SIMD<UInt16>, _ rhs: SIMD<UInt16>) -> SIMD<UInt16>
     {
-        SIMD<UInt16>.saturatingSubtracting(a, b)
+        SIMD<UInt16>.absoluteDifference(lhs, rhs)
     }
 
     @export(implementation) @inline(always)
-    public static func _roundedAverage(_ a: SIMD<UInt16>, _ b: SIMD<UInt16>) -> SIMD<UInt16> {
-        SIMD<UInt16>.roundedAverage(a, b)
+    public static func _pairwiseAdding(_ lhs: SIMD<UInt16>, _ rhs: SIMD<UInt16>) -> SIMD<UInt16> {
+        SIMD<UInt16>.pairwiseAdding(lhs, rhs)
     }
 
     @export(implementation) @inline(always)
-    public static func _sumsOf2(_ a: SIMD<UInt16>) -> SIMD<UInt32> {
-        SIMD<UInt32>.sumsOf2(a)
+    public static func _pairwiseSubtracting(
+        _ lhs: SIMD<UInt16>,
+        _ rhs: SIMD<UInt16>
+    ) -> SIMD<UInt16> {
+        SIMD<UInt16>.pairwiseSubtracting(lhs, rhs)
     }
 
     @export(implementation) @inline(always)
-    public static func _minimum(_ a: SIMD<UInt16>, _ b: SIMD<UInt16>) -> SIMD<UInt16> {
-        SIMD<UInt16>.minimum(a, b)
+    public static func _remainder(_ lhs: SIMD<UInt16>, _ rhs: SIMD<UInt16>) -> SIMD<UInt16> {
+        SIMD<UInt16>.remainder(lhs, rhs)
     }
 
     @export(implementation) @inline(always)
-    public static func _maximum(_ a: SIMD<UInt16>, _ b: SIMD<UInt16>) -> SIMD<UInt16> {
-        SIMD<UInt16>.maximum(a, b)
+    public static func _saturatingAdding(_ lhs: SIMD<UInt16>, _ rhs: SIMD<UInt16>) -> SIMD<UInt16> {
+        SIMD<UInt16>.saturatingAdding(lhs, rhs)
     }
 
     @export(implementation) @inline(always)
-    public static func _minimumNumber(_ a: SIMD<UInt16>, _ b: SIMD<UInt16>) -> SIMD<UInt16> {
-        SIMD<UInt16>.minimumNumber(a, b)
+    public static func _saturatingSubtracting(
+        _ lhs: SIMD<UInt16>,
+        _ rhs: SIMD<UInt16>
+    ) -> SIMD<UInt16> {
+        SIMD<UInt16>.saturatingSubtracting(lhs, rhs)
     }
 
     @export(implementation) @inline(always)
-    public static func _maximumNumber(_ a: SIMD<UInt16>, _ b: SIMD<UInt16>) -> SIMD<UInt16> {
-        SIMD<UInt16>.maximumNumber(a, b)
+    public static func _roundedAverage(_ lhs: SIMD<UInt16>, _ rhs: SIMD<UInt16>) -> SIMD<UInt16> {
+        SIMD<UInt16>.roundedAverage(lhs, rhs)
     }
 
     @export(implementation) @inline(always)
-    public static func _minimumMagnitude(_ a: SIMD<UInt16>, _ b: SIMD<UInt16>) -> SIMD<UInt16> {
-        SIMD<UInt16>.minimumMagnitude(a, b)
+    public static func _sumsOf2(_ vector: SIMD<UInt16>) -> SIMD<UInt32> {
+        SIMD<UInt32>.sumsOf2(vector)
     }
 
     @export(implementation) @inline(always)
-    public static func _maximumMagnitude(_ a: SIMD<UInt16>, _ b: SIMD<UInt16>) -> SIMD<UInt16> {
-        SIMD<UInt16>.maximumMagnitude(a, b)
+    public static func _minimum(_ lhs: SIMD<UInt16>, _ rhs: SIMD<UInt16>) -> SIMD<UInt16> {
+        SIMD<UInt16>.minimum(lhs, rhs)
     }
 
     @export(implementation) @inline(always)
-    public static func _multiplying(_ a: SIMD<UInt16>, _ b: SIMD<UInt16>) -> SIMD<UInt16> {
-        SIMD<UInt16>.multiplying(a, b)
+    public static func _maximum(_ lhs: SIMD<UInt16>, _ rhs: SIMD<UInt16>) -> SIMD<UInt16> {
+        SIMD<UInt16>.maximum(lhs, rhs)
     }
 
     @export(implementation) @inline(always)
-    public static func _multiplyingHigh(_ a: SIMD<UInt16>, _ b: SIMD<UInt16>) -> SIMD<UInt16> {
-        SIMD<UInt16>.multiplyingHigh(a, b)
+    public static func _minimumNumber(_ lhs: SIMD<UInt16>, _ rhs: SIMD<UInt16>) -> SIMD<UInt16> {
+        SIMD<UInt16>.minimumNumber(lhs, rhs)
     }
 
     @export(implementation) @inline(always)
-    public static func _multiplyingEven(_ a: SIMD<UInt8>, _ b: SIMD<UInt8>) -> SIMD<UInt16> {
-        SIMD<UInt16>.multiplyingEven(a, b)
+    public static func _maximumNumber(_ lhs: SIMD<UInt16>, _ rhs: SIMD<UInt16>) -> SIMD<UInt16> {
+        SIMD<UInt16>.maximumNumber(lhs, rhs)
     }
 
     @export(implementation) @inline(always)
-    public static func _multiplyingOdd(_ a: SIMD<UInt8>, _ b: SIMD<UInt8>) -> SIMD<UInt16> {
-        SIMD<UInt16>.multiplyingOdd(a, b)
+    public static func _minimumMagnitude(_ lhs: SIMD<UInt16>, _ rhs: SIMD<UInt16>) -> SIMD<UInt16> {
+        SIMD<UInt16>.minimumMagnitude(lhs, rhs)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _maximumMagnitude(_ lhs: SIMD<UInt16>, _ rhs: SIMD<UInt16>) -> SIMD<UInt16> {
+        SIMD<UInt16>.maximumMagnitude(lhs, rhs)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _multiplying(_ lhs: SIMD<UInt16>, _ rhs: SIMD<UInt16>) -> SIMD<UInt16> {
+        SIMD<UInt16>.multiplying(lhs, rhs)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _multiplyingHigh(_ lhs: SIMD<UInt16>, _ rhs: SIMD<UInt16>) -> SIMD<UInt16> {
+        SIMD<UInt16>.multiplyingHigh(lhs, rhs)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _multiplyingEven(_ lhs: SIMD<UInt8>, _ rhs: SIMD<UInt8>) -> SIMD<UInt16> {
+        SIMD<UInt16>.multiplyingEven(lhs, rhs)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _multiplyingOdd(_ lhs: SIMD<UInt8>, _ rhs: SIMD<UInt8>) -> SIMD<UInt16> {
+        SIMD<UInt16>.multiplyingOdd(lhs, rhs)
     }
 
     @export(implementation) @inline(always)
     public static func _multiplyAccumulating(
-        _ a: SIMD<UInt8>,
-        _ b: SIMD<UInt8>,
-        _ c: SIMD<UInt16>,
-        _ v0: inout SIMD<UInt16>
+        _ lhs: SIMD<UInt8>,
+        _ rhs: SIMD<UInt8>,
+        _ low: SIMD<UInt16>,
+        _ high: inout SIMD<UInt16>
     ) -> SIMD<UInt16> {
-        SIMD<UInt16>.multiplyAccumulating(a, b, c, &v0)
+        SIMD<UInt16>.multiplyAccumulating(lhs, rhs, low, &high)
     }
 
     @export(implementation) @inline(always)
     public static func _multiplyAdding(
-        _ a: SIMD<UInt16>,
-        _ b: SIMD<UInt16>,
-        _ c: SIMD<UInt16>
+        _ lhs: SIMD<UInt16>,
+        _ rhs: SIMD<UInt16>,
+        _ addend: SIMD<UInt16>
     ) -> SIMD<UInt16> {
-        SIMD<UInt16>.multiplyAdding(a, b, c)
+        SIMD<UInt16>.multiplyAdding(lhs, rhs, addend)
     }
 
     @export(implementation) @inline(always)
     public static func _negatedMultiplyAdding(
-        _ a: SIMD<UInt16>,
-        _ b: SIMD<UInt16>,
-        _ c: SIMD<UInt16>
+        _ lhs: SIMD<UInt16>,
+        _ rhs: SIMD<UInt16>,
+        _ addend: SIMD<UInt16>
     ) -> SIMD<UInt16> {
-        SIMD<UInt16>.negatedMultiplyAdding(a, b, c)
+        SIMD<UInt16>.negatedMultiplyAdding(lhs, rhs, addend)
     }
 
     @export(implementation) @inline(always)
     public static func _multiplySubtracting(
-        _ a: SIMD<UInt16>,
-        _ b: SIMD<UInt16>,
-        _ c: SIMD<UInt16>
+        _ lhs: SIMD<UInt16>,
+        _ rhs: SIMD<UInt16>,
+        _ addend: SIMD<UInt16>
     ) -> SIMD<UInt16> {
-        SIMD<UInt16>.multiplySubtracting(a, b, c)
+        SIMD<UInt16>.multiplySubtracting(lhs, rhs, addend)
     }
 
     @export(implementation) @inline(always)
     public static func _negatedMultiplySubtracting(
-        _ a: SIMD<UInt16>,
-        _ b: SIMD<UInt16>,
-        _ c: SIMD<UInt16>
+        _ lhs: SIMD<UInt16>,
+        _ rhs: SIMD<UInt16>,
+        _ addend: SIMD<UInt16>
     ) -> SIMD<UInt16> {
-        SIMD<UInt16>.negatedMultiplySubtracting(a, b, c)
+        SIMD<UInt16>.negatedMultiplySubtracting(lhs, rhs, addend)
     }
 
     @export(implementation) @inline(always)
     public static func _multiplyAddingSubtracting(
-        _ a: SIMD<UInt16>,
-        _ b: SIMD<UInt16>,
-        _ c: SIMD<UInt16>
+        _ lhs: SIMD<UInt16>,
+        _ rhs: SIMD<UInt16>,
+        _ addend: SIMD<UInt16>
     ) -> SIMD<UInt16> {
-        SIMD<UInt16>.multiplyAddingSubtracting(a, b, c)
+        SIMD<UInt16>.multiplyAddingSubtracting(lhs, rhs, addend)
     }
 
     @export(implementation) @inline(always)
     public static func _multiplySubtractingAdding(
-        _ a: SIMD<UInt16>,
-        _ b: SIMD<UInt16>,
-        _ c: SIMD<UInt16>
+        _ lhs: SIMD<UInt16>,
+        _ rhs: SIMD<UInt16>,
+        _ addend: SIMD<UInt16>
     ) -> SIMD<UInt16> {
-        SIMD<UInt16>.multiplySubtractingAdding(a, b, c)
+        SIMD<UInt16>.multiplySubtractingAdding(lhs, rhs, addend)
     }
 
     @export(implementation) @inline(always)
-    public static func _multiplyingComplex(_ a: SIMD<UInt16>, _ b: SIMD<UInt16>) -> SIMD<UInt16> {
-        SIMD<UInt16>.multiplyingComplex(a, b)
+    public static func _multiplyingComplex(_ lhs: SIMD<UInt16>, _ rhs: SIMD<UInt16>) -> SIMD<UInt16>
+    {
+        SIMD<UInt16>.multiplyingComplex(lhs, rhs)
     }
 
     @export(implementation) @inline(always)
     public static func _multiplyingComplexConjugate(
-        _ a: SIMD<UInt16>,
-        _ b: SIMD<UInt16>
+        _ lhs: SIMD<UInt16>,
+        _ rhs: SIMD<UInt16>
     ) -> SIMD<UInt16> {
-        SIMD<UInt16>.multiplyingComplexConjugate(a, b)
+        SIMD<UInt16>.multiplyingComplexConjugate(lhs, rhs)
     }
 
     @export(implementation) @inline(always)
     public static func _multiplyAddingComplex(
-        _ a: SIMD<UInt16>,
-        _ b: SIMD<UInt16>,
-        _ c: SIMD<UInt16>
+        _ lhs: SIMD<UInt16>,
+        _ rhs: SIMD<UInt16>,
+        _ addend: SIMD<UInt16>
     ) -> SIMD<UInt16> {
-        SIMD<UInt16>.multiplyAddingComplex(a, b, c)
+        SIMD<UInt16>.multiplyAddingComplex(lhs, rhs, addend)
     }
 
     @export(implementation) @inline(always)
     public static func _multiplyAddingComplexConjugate(
-        _ a: SIMD<UInt16>,
-        _ b: SIMD<UInt16>,
-        _ c: SIMD<UInt16>
+        _ lhs: SIMD<UInt16>,
+        _ rhs: SIMD<UInt16>,
+        _ addend: SIMD<UInt16>
     ) -> SIMD<UInt16> {
-        SIMD<UInt16>.multiplyAddingComplexConjugate(a, b, c)
+        SIMD<UInt16>.multiplyAddingComplexConjugate(lhs, rhs, addend)
     }
 
     @export(implementation) @inline(always)
     public static func _multiplyingComplex(
-        _ a: SIMD<UInt16>,
-        _ b: SIMD<UInt16>,
+        _ lhs: SIMD<UInt16>,
+        _ rhs: SIMD<UInt16>,
         where mask: SIMD<UInt16>.Mask,
         otherwise: SIMD<UInt16>
     ) -> SIMD<UInt16> {
-        SIMD<UInt16>.multiplyingComplex(a, b, where: mask, otherwise: otherwise)
+        SIMD<UInt16>.multiplyingComplex(lhs, rhs, where: mask, otherwise: otherwise)
     }
 
     @export(implementation) @inline(always)
     public static func _multiplyingComplexConjugate(
-        _ a: SIMD<UInt16>,
-        _ b: SIMD<UInt16>,
+        _ lhs: SIMD<UInt16>,
+        _ rhs: SIMD<UInt16>,
         where mask: SIMD<UInt16>.Mask
     ) -> SIMD<UInt16> {
-        SIMD<UInt16>.multiplyingComplexConjugate(a, b, where: mask)
+        SIMD<UInt16>.multiplyingComplexConjugate(lhs, rhs, where: mask)
     }
 
     @export(implementation) @inline(always)
     public static func _multiplyAddingComplexConjugate(
-        _ a: SIMD<UInt16>,
-        _ b: SIMD<UInt16>,
-        _ c: SIMD<UInt16>,
+        _ lhs: SIMD<UInt16>,
+        _ rhs: SIMD<UInt16>,
+        _ addend: SIMD<UInt16>,
         where mask: SIMD<UInt16>.Mask
     ) -> SIMD<UInt16> {
-        SIMD<UInt16>.multiplyAddingComplexConjugate(a, b, c, where: mask)
+        SIMD<UInt16>.multiplyAddingComplexConjugate(lhs, rhs, addend, where: mask)
     }
 
     @export(implementation) @inline(always)
-    public static func _shiftedLeft(_ a: SIMD<UInt16>, by bits: Int) -> SIMD<UInt16> {
-        SIMD<UInt16>.shiftedLeft(a, by: bits)
+    public static func _shiftedLeft(_ vector: SIMD<UInt16>, by bits: Int) -> SIMD<UInt16> {
+        SIMD<UInt16>.shiftedLeft(vector, by: bits)
     }
 
     @export(implementation) @inline(always)
-    public static func _shiftedRight(_ a: SIMD<UInt16>, by bits: Int) -> SIMD<UInt16> {
-        SIMD<UInt16>.shiftedRight(a, by: bits)
+    public static func _shiftedRight(_ vector: SIMD<UInt16>, by bits: Int) -> SIMD<UInt16> {
+        SIMD<UInt16>.shiftedRight(vector, by: bits)
     }
 
     @export(implementation) @inline(always)
-    public static func _shiftedLeft(_ a: SIMD<UInt16>, by b: SIMD<UInt16>) -> SIMD<UInt16> {
-        SIMD<UInt16>.shiftedLeft(a, by: b)
+    public static func _shiftedLeft(_ vector: SIMD<UInt16>, by bits: SIMD<UInt16>) -> SIMD<UInt16> {
+        SIMD<UInt16>.shiftedLeft(vector, by: bits)
     }
 
     @export(implementation) @inline(always)
-    public static func _shiftedRight(_ a: SIMD<UInt16>, by b: SIMD<UInt16>) -> SIMD<UInt16> {
-        SIMD<UInt16>.shiftedRight(a, by: b)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _roundingShiftedRight(_ a: SIMD<UInt16>, by b: SIMD<UInt16>) -> SIMD<UInt16>
+    public static func _shiftedRight(_ vector: SIMD<UInt16>, by bits: SIMD<UInt16>) -> SIMD<UInt16>
     {
-        SIMD<UInt16>.roundingShiftedRight(a, by: b)
+        SIMD<UInt16>.shiftedRight(vector, by: bits)
     }
 
     @export(implementation) @inline(always)
-    public static func _roundingShiftedRight(_ a: SIMD<UInt16>, by bits: Int) -> SIMD<UInt16> {
-        SIMD<UInt16>.roundingShiftedRight(a, by: bits)
+    public static func _roundingShiftedRight(
+        _ vector: SIMD<UInt16>,
+        by bits: SIMD<UInt16>
+    ) -> SIMD<UInt16> {
+        SIMD<UInt16>.roundingShiftedRight(vector, by: bits)
     }
 
     @export(implementation) @inline(always)
-    public static func _rotatedLeft(_ a: SIMD<UInt16>, by b: SIMD<UInt16>) -> SIMD<UInt16> {
-        SIMD<UInt16>.rotatedLeft(a, by: b)
+    public static func _roundingShiftedRight(_ vector: SIMD<UInt16>, by bits: Int) -> SIMD<UInt16> {
+        SIMD<UInt16>.roundingShiftedRight(vector, by: bits)
     }
 
     @export(implementation) @inline(always)
-    public static func _rotatedRight(_ a: SIMD<UInt16>, by b: SIMD<UInt16>) -> SIMD<UInt16> {
-        SIMD<UInt16>.rotatedRight(a, by: b)
+    public static func _rotatedLeft(_ vector: SIMD<UInt16>, by bits: SIMD<UInt16>) -> SIMD<UInt16> {
+        SIMD<UInt16>.rotatedLeft(vector, by: bits)
     }
 
     @export(implementation) @inline(always)
-    public static func _rotatedLeft(_ a: SIMD<UInt16>, by bits: Int) -> SIMD<UInt16> {
-        SIMD<UInt16>.rotatedLeft(a, by: bits)
+    public static func _rotatedRight(_ vector: SIMD<UInt16>, by bits: SIMD<UInt16>) -> SIMD<UInt16>
+    {
+        SIMD<UInt16>.rotatedRight(vector, by: bits)
     }
 
     @export(implementation) @inline(always)
-    public static func _rotatedRight(_ a: SIMD<UInt16>, by bits: Int) -> SIMD<UInt16> {
-        SIMD<UInt16>.rotatedRight(a, by: bits)
+    public static func _rotatedLeft(_ vector: SIMD<UInt16>, by bits: Int) -> SIMD<UInt16> {
+        SIMD<UInt16>.rotatedLeft(vector, by: bits)
     }
 
     @export(implementation) @inline(always)
-    public static func _allBitsSet(_ a: SIMD<UInt16>) -> Bool {
-        SIMD<UInt16>.allBitsSet(a)
+    public static func _rotatedRight(_ vector: SIMD<UInt16>, by bits: Int) -> SIMD<UInt16> {
+        SIMD<UInt16>.rotatedRight(vector, by: bits)
     }
 
     @export(implementation) @inline(always)
-    public static func _bitwiseAnd(_ a: SIMD<UInt16>, _ b: SIMD<UInt16>) -> SIMD<UInt16> {
-        SIMD<UInt16>.bitwiseAnd(a, b)
+    public static func _allBitsSet(_ vector: SIMD<UInt16>) -> Bool {
+        SIMD<UInt16>.allBitsSet(vector)
     }
 
     @export(implementation) @inline(always)
-    public static func _bitwiseOr(_ a: SIMD<UInt16>, _ b: SIMD<UInt16>) -> SIMD<UInt16> {
-        SIMD<UInt16>.bitwiseOr(a, b)
+    public static func _bitwiseAnd(_ lhs: SIMD<UInt16>, _ rhs: SIMD<UInt16>) -> SIMD<UInt16> {
+        SIMD<UInt16>.bitwiseAnd(lhs, rhs)
     }
 
     @export(implementation) @inline(always)
-    public static func _bitwiseXor(_ a: SIMD<UInt16>, _ b: SIMD<UInt16>) -> SIMD<UInt16> {
-        SIMD<UInt16>.bitwiseXor(a, b)
+    public static func _bitwiseOr(_ lhs: SIMD<UInt16>, _ rhs: SIMD<UInt16>) -> SIMD<UInt16> {
+        SIMD<UInt16>.bitwiseOr(lhs, rhs)
     }
 
     @export(implementation) @inline(always)
-    public static func _bitwiseAndNot(_ a: SIMD<UInt16>, _ b: SIMD<UInt16>) -> SIMD<UInt16> {
-        SIMD<UInt16>.bitwiseAndNot(a, b)
+    public static func _bitwiseXor(_ lhs: SIMD<UInt16>, _ rhs: SIMD<UInt16>) -> SIMD<UInt16> {
+        SIMD<UInt16>.bitwiseXor(lhs, rhs)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _bitwiseAndNot(_ lhs: SIMD<UInt16>, _ rhs: SIMD<UInt16>) -> SIMD<UInt16> {
+        SIMD<UInt16>.bitwiseAndNot(lhs, rhs)
     }
 
     @export(implementation) @inline(always)
     public static func _bitwiseAndXor(
-        _ a: SIMD<UInt16>,
-        _ b: SIMD<UInt16>,
-        _ c: SIMD<UInt16>
+        _ first: SIMD<UInt16>,
+        _ second: SIMD<UInt16>,
+        _ third: SIMD<UInt16>
     ) -> SIMD<UInt16> {
-        SIMD<UInt16>.bitwiseAndXor(a, b, c)
+        SIMD<UInt16>.bitwiseAndXor(first, second, third)
     }
 
     @export(implementation) @inline(always)
     public static func _bitwiseXor(
-        _ a: SIMD<UInt16>,
-        _ b: SIMD<UInt16>,
-        _ c: SIMD<UInt16>
+        _ first: SIMD<UInt16>,
+        _ second: SIMD<UInt16>,
+        _ third: SIMD<UInt16>
     ) -> SIMD<UInt16> {
-        SIMD<UInt16>.bitwiseXor(a, b, c)
+        SIMD<UInt16>.bitwiseXor(first, second, third)
     }
 
     @export(implementation) @inline(always)
     public static func _bitwiseOr(
-        _ a: SIMD<UInt16>,
-        _ b: SIMD<UInt16>,
-        _ c: SIMD<UInt16>
+        _ first: SIMD<UInt16>,
+        _ second: SIMD<UInt16>,
+        _ third: SIMD<UInt16>
     ) -> SIMD<UInt16> {
-        SIMD<UInt16>.bitwiseOr(a, b, c)
+        SIMD<UInt16>.bitwiseOr(first, second, third)
     }
 
     @export(implementation) @inline(always)
     public static func _bitwiseOrAnd(
-        _ a: SIMD<UInt16>,
-        _ b: SIMD<UInt16>,
-        _ c: SIMD<UInt16>
+        _ first: SIMD<UInt16>,
+        _ second: SIMD<UInt16>,
+        _ third: SIMD<UInt16>
     ) -> SIMD<UInt16> {
-        SIMD<UInt16>.bitwiseOrAnd(a, b, c)
+        SIMD<UInt16>.bitwiseOrAnd(first, second, third)
     }
 
     @export(implementation) @inline(always)
     public static func _bitwiseXorAndNot(
-        _ a: SIMD<UInt16>,
-        _ b: SIMD<UInt16>,
-        _ c: SIMD<UInt16>
+        _ first: SIMD<UInt16>,
+        _ second: SIMD<UInt16>,
+        _ third: SIMD<UInt16>
     ) -> SIMD<UInt16> {
-        SIMD<UInt16>.bitwiseXorAndNot(a, b, c)
+        SIMD<UInt16>.bitwiseXorAndNot(first, second, third)
     }
 
     @export(implementation) @inline(always)
     public static func _bitwiseSelecting(
-        _ a: SIMD<UInt16>,
-        _ b: SIMD<UInt16>,
-        _ c: SIMD<UInt16>
+        _ mask: SIMD<UInt16>,
+        _ ifTrue: SIMD<UInt16>,
+        _ ifFalse: SIMD<UInt16>
     ) -> SIMD<UInt16> {
-        SIMD<UInt16>.bitwiseSelecting(a, b, c)
+        SIMD<UInt16>.bitwiseSelecting(mask, ifTrue, ifFalse)
     }
 
     @export(implementation) @inline(always)
     public static func _bitwiseAnd(
-        _ a: SIMD<UInt16>,
-        _ b: SIMD<UInt16>,
+        _ lhs: SIMD<UInt16>,
+        _ rhs: SIMD<UInt16>,
         where mask: SIMD<UInt16>.Mask
     ) -> SIMD<UInt16> {
-        SIMD<UInt16>.bitwiseAnd(a, b, where: mask)
+        SIMD<UInt16>.bitwiseAnd(lhs, rhs, where: mask)
     }
 
     @export(implementation) @inline(always)
     public static func _bitwiseOr(
-        _ a: SIMD<UInt16>,
-        _ b: SIMD<UInt16>,
+        _ lhs: SIMD<UInt16>,
+        _ rhs: SIMD<UInt16>,
         where mask: SIMD<UInt16>.Mask
     ) -> SIMD<UInt16> {
-        SIMD<UInt16>.bitwiseOr(a, b, where: mask)
+        SIMD<UInt16>.bitwiseOr(lhs, rhs, where: mask)
     }
 
     @export(implementation) @inline(always)
     public static func _bitwiseXor(
-        _ a: SIMD<UInt16>,
-        _ b: SIMD<UInt16>,
+        _ lhs: SIMD<UInt16>,
+        _ rhs: SIMD<UInt16>,
         where mask: SIMD<UInt16>.Mask
     ) -> SIMD<UInt16> {
-        SIMD<UInt16>.bitwiseXor(a, b, where: mask)
+        SIMD<UInt16>.bitwiseXor(lhs, rhs, where: mask)
     }
 
     @export(implementation) @inline(always)
     public static func _bitwiseAnd(
-        _ a: SIMD<UInt16>,
-        _ b: SIMD<UInt16>,
+        _ lhs: SIMD<UInt16>,
+        _ rhs: SIMD<UInt16>,
         where mask: SIMD<UInt16>.Mask,
         otherwise: SIMD<UInt16>
     ) -> SIMD<UInt16> {
-        SIMD<UInt16>.bitwiseAnd(a, b, where: mask, otherwise: otherwise)
+        SIMD<UInt16>.bitwiseAnd(lhs, rhs, where: mask, otherwise: otherwise)
     }
 
     @export(implementation) @inline(always)
     public static func _bitwiseOr(
-        _ a: SIMD<UInt16>,
-        _ b: SIMD<UInt16>,
+        _ lhs: SIMD<UInt16>,
+        _ rhs: SIMD<UInt16>,
         where mask: SIMD<UInt16>.Mask,
         otherwise: SIMD<UInt16>
     ) -> SIMD<UInt16> {
-        SIMD<UInt16>.bitwiseOr(a, b, where: mask, otherwise: otherwise)
+        SIMD<UInt16>.bitwiseOr(lhs, rhs, where: mask, otherwise: otherwise)
     }
 
     @export(implementation) @inline(always)
     public static func _bitwiseXor(
-        _ a: SIMD<UInt16>,
-        _ b: SIMD<UInt16>,
+        _ lhs: SIMD<UInt16>,
+        _ rhs: SIMD<UInt16>,
         where mask: SIMD<UInt16>.Mask,
         otherwise: SIMD<UInt16>
     ) -> SIMD<UInt16> {
-        SIMD<UInt16>.bitwiseXor(a, b, where: mask, otherwise: otherwise)
+        SIMD<UInt16>.bitwiseXor(lhs, rhs, where: mask, otherwise: otherwise)
     }
 
     @export(implementation) @inline(always)
-    public static func _allBitsClear(_ a: SIMD<UInt16>) -> Bool {
-        SIMD<UInt16>.allBitsClear(a)
+    public static func _allBitsClear(_ vector: SIMD<UInt16>) -> Bool {
+        SIMD<UInt16>.allBitsClear(vector)
     }
 
     @export(implementation) @inline(always)
-    public static func _bitwiseNot(_ a: SIMD<UInt16>) -> SIMD<UInt16> {
-        SIMD<UInt16>.bitwiseNot(a)
+    public static func _bitwiseNot(_ vector: SIMD<UInt16>) -> SIMD<UInt16> {
+        SIMD<UInt16>.bitwiseNot(vector)
     }
 
     @export(implementation) @inline(always)
-    public static func _leadingZeroBitCount(_ a: SIMD<UInt16>) -> SIMD<UInt16> {
-        SIMD<UInt16>.leadingZeroBitCount(a)
+    public static func _leadingZeroBitCount(_ vector: SIMD<UInt16>) -> SIMD<UInt16> {
+        SIMD<UInt16>.leadingZeroBitCount(vector)
     }
 
     @export(implementation) @inline(always)
-    public static func _trailingZeroBitCount(_ a: SIMD<UInt16>) -> SIMD<UInt16> {
-        SIMD<UInt16>.trailingZeroBitCount(a)
+    public static func _trailingZeroBitCount(_ vector: SIMD<UInt16>) -> SIMD<UInt16> {
+        SIMD<UInt16>.trailingZeroBitCount(vector)
     }
 
     @export(implementation) @inline(always)
-    public static func _highestSetBitIndex(_ a: SIMD<UInt16>) -> SIMD<UInt16> {
-        SIMD<UInt16>.highestSetBitIndex(a)
+    public static func _highestSetBitIndex(_ vector: SIMD<UInt16>) -> SIMD<UInt16> {
+        SIMD<UInt16>.highestSetBitIndex(vector)
     }
 
     @export(implementation) @inline(always)
     public static func _leadingZeroBitCount(
-        _ a: SIMD<UInt16>,
+        _ vector: SIMD<UInt16>,
         where mask: SIMD<UInt16>.Mask
     ) -> SIMD<UInt16> {
-        SIMD<UInt16>.leadingZeroBitCount(a, where: mask)
+        SIMD<UInt16>.leadingZeroBitCount(vector, where: mask)
     }
 
     @export(implementation) @inline(always)
-    public static func _nonzeroBitCount(_ a: SIMD<UInt16>) -> SIMD<UInt16> {
-        SIMD<UInt16>.nonzeroBitCount(a)
+    public static func _nonzeroBitCount(_ vector: SIMD<UInt16>) -> SIMD<UInt16> {
+        SIMD<UInt16>.nonzeroBitCount(vector)
     }
 
     @export(implementation) @inline(always)
@@ -628,8 +640,8 @@ extension UInt16 {
     }
 
     @export(implementation) @inline(always)
-    public static func _loadMask(from: UnsafePointer<UInt8>) -> SIMD<UInt16>.Mask {
-        unsafe SIMD<UInt16>.loadMask(from: from)
+    public static func _loadMask(from source: UnsafePointer<UInt8>) -> SIMD<UInt16>.Mask {
+        unsafe SIMD<UInt16>.loadMask(from: source)
     }
 
     @available(SwiftStdlib 5.1, *)
@@ -639,8 +651,8 @@ extension UInt16 {
     }
 
     @export(implementation) @inline(always)
-    public static func _mask(from a: SIMD<UInt16>) -> SIMD<UInt16>.Mask {
-        SIMD<UInt16>.mask(from: a)
+    public static func _mask(from vector: SIMD<UInt16>) -> SIMD<UInt16>.Mask {
+        SIMD<UInt16>.mask(from: vector)
     }
 
     @export(implementation) @inline(always)
@@ -654,9 +666,11 @@ extension UInt16 {
     }
 
     @export(implementation) @inline(always)
-    public static func _storeMask(_ mask: SIMD<UInt16>.Mask, to: UnsafeMutablePointer<UInt8>) -> Int
-    {
-        unsafe SIMD<UInt16>.storeMask(mask, to: to)
+    public static func _storeMask(
+        _ mask: SIMD<UInt16>.Mask,
+        to target: UnsafeMutablePointer<UInt8>
+    ) -> Int {
+        unsafe SIMD<UInt16>.storeMask(mask, to: target)
     }
 
     @available(SwiftStdlib 5.1, *)
@@ -689,10 +703,10 @@ extension UInt16 {
 
     @export(implementation) @inline(always)
     public static func _mask(
-        narrowing a: SIMD<UInt32>.Mask,
-        _ b: SIMD<UInt32>.Mask
+        narrowing lower: SIMD<UInt32>.Mask,
+        _ upper: SIMD<UInt32>.Mask
     ) -> SIMD<UInt16>.Mask {
-        SIMD<UInt16>.mask(narrowing: a, b)
+        SIMD<UInt16>.mask(narrowing: lower, upper)
     }
 
     @export(implementation) @inline(always)
@@ -717,10 +731,10 @@ extension UInt16 {
 
     @export(implementation) @inline(always)
     public static func _combining(
-        _ a: SIMD<UInt16>.HalfMask,
-        _ b: SIMD<UInt16>.HalfMask
+        _ upper: SIMD<UInt16>.HalfMask,
+        _ lower: SIMD<UInt16>.HalfMask
     ) -> SIMD<UInt16>.Mask {
-        SIMD<UInt16>.combining(a, b)
+        SIMD<UInt16>.combining(upper, lower)
     }
 
     @unsafe @export(implementation) @inline(always)
@@ -787,35 +801,35 @@ extension UInt16 {
     @export(implementation) @inline(always)
     public static func _selecting(
         _ mask: SIMD<UInt16>.Mask,
-        _ a: SIMD<UInt16>,
-        _ b: SIMD<UInt16>
+        _ ifTrue: SIMD<UInt16>,
+        _ ifFalse: SIMD<UInt16>
     ) -> SIMD<UInt16> {
-        SIMD<UInt16>.selecting(mask, a, b)
+        SIMD<UInt16>.selecting(mask, ifTrue, ifFalse)
     }
 
     @export(implementation) @inline(always)
     public static func _selectingOrZero(
         _ mask: SIMD<UInt16>.Mask,
-        _ a: SIMD<UInt16>
+        _ ifTrue: SIMD<UInt16>
     ) -> SIMD<UInt16> {
-        SIMD<UInt16>.selectingOrZero(mask, a)
+        SIMD<UInt16>.selectingOrZero(mask, ifTrue)
     }
 
     @export(implementation) @inline(always)
     public static func _zeroingSelected(
         _ mask: SIMD<UInt16>.Mask,
-        _ a: SIMD<UInt16>
+        _ ifFalse: SIMD<UInt16>
     ) -> SIMD<UInt16> {
-        SIMD<UInt16>.zeroingSelected(mask, a)
+        SIMD<UInt16>.zeroingSelected(mask, ifFalse)
     }
 
     @export(implementation) @inline(always)
     public static func _selecting(
-        _ a: SIMD<UInt16>,
-        _ b: SIMD<UInt16>,
-        _ c: SIMD<UInt16>
+        _ mask: SIMD<UInt16>,
+        _ ifTrue: SIMD<UInt16>,
+        _ ifFalse: SIMD<UInt16>
     ) -> SIMD<UInt16> {
-        SIMD<UInt16>.selecting(a, b, c)
+        SIMD<UInt16>.selecting(mask, ifTrue, ifFalse)
     }
 
     @export(implementation) @inline(always)
@@ -845,81 +859,84 @@ extension UInt16 {
 
     @export(implementation) @inline(always)
     public static func _bitwiseAnd(
-        _ a: SIMD<UInt16>.Mask,
-        _ b: SIMD<UInt16>.Mask
+        _ lhs: SIMD<UInt16>.Mask,
+        _ rhs: SIMD<UInt16>.Mask
     ) -> SIMD<UInt16>.Mask {
-        SIMD<UInt16>.bitwiseAnd(a, b)
+        SIMD<UInt16>.bitwiseAnd(lhs, rhs)
     }
 
     @export(implementation) @inline(always)
     public static func _bitwiseAndNot(
-        _ a: SIMD<UInt16>.Mask,
-        _ b: SIMD<UInt16>.Mask
+        _ lhs: SIMD<UInt16>.Mask,
+        _ rhs: SIMD<UInt16>.Mask
     ) -> SIMD<UInt16>.Mask {
-        SIMD<UInt16>.bitwiseAndNot(a, b)
+        SIMD<UInt16>.bitwiseAndNot(lhs, rhs)
     }
 
     @export(implementation) @inline(always)
     public static func _bitwiseOr(
-        _ a: SIMD<UInt16>.Mask,
-        _ b: SIMD<UInt16>.Mask
+        _ lhs: SIMD<UInt16>.Mask,
+        _ rhs: SIMD<UInt16>.Mask
     ) -> SIMD<UInt16>.Mask {
-        SIMD<UInt16>.bitwiseOr(a, b)
+        SIMD<UInt16>.bitwiseOr(lhs, rhs)
     }
 
     @export(implementation) @inline(always)
     public static func _bitwiseXor(
-        _ a: SIMD<UInt16>.Mask,
-        _ b: SIMD<UInt16>.Mask
+        _ lhs: SIMD<UInt16>.Mask,
+        _ rhs: SIMD<UInt16>.Mask
     ) -> SIMD<UInt16>.Mask {
-        SIMD<UInt16>.bitwiseXor(a, b)
+        SIMD<UInt16>.bitwiseXor(lhs, rhs)
     }
 
     @export(implementation) @inline(always)
     public static func _neitherTrue(
-        _ a: SIMD<UInt16>.Mask,
-        _ b: SIMD<UInt16>.Mask
+        _ lhs: SIMD<UInt16>.Mask,
+        _ rhs: SIMD<UInt16>.Mask
     ) -> SIMD<UInt16>.Mask {
-        SIMD<UInt16>.neitherTrue(a, b)
+        SIMD<UInt16>.neitherTrue(lhs, rhs)
     }
 
     @export(implementation) @inline(always)
-    public static func _equalTo(_ a: SIMD<UInt16>, _ b: SIMD<UInt16>) -> SIMD<UInt16>.Mask {
-        SIMD<UInt16>.equalTo(a, b)
+    public static func _equalTo(_ lhs: SIMD<UInt16>, _ rhs: SIMD<UInt16>) -> SIMD<UInt16>.Mask {
+        SIMD<UInt16>.equalTo(lhs, rhs)
     }
 
     @export(implementation) @inline(always)
-    public static func _notEqualTo(_ a: SIMD<UInt16>, _ b: SIMD<UInt16>) -> SIMD<UInt16>.Mask {
-        SIMD<UInt16>.notEqualTo(a, b)
+    public static func _notEqualTo(_ lhs: SIMD<UInt16>, _ rhs: SIMD<UInt16>) -> SIMD<UInt16>.Mask {
+        SIMD<UInt16>.notEqualTo(lhs, rhs)
     }
 
     @export(implementation) @inline(always)
-    public static func _lessThan(_ a: SIMD<UInt16>, _ b: SIMD<UInt16>) -> SIMD<UInt16>.Mask {
-        SIMD<UInt16>.lessThan(a, b)
+    public static func _lessThan(_ lhs: SIMD<UInt16>, _ rhs: SIMD<UInt16>) -> SIMD<UInt16>.Mask {
+        SIMD<UInt16>.lessThan(lhs, rhs)
     }
 
     @export(implementation) @inline(always)
-    public static func _greaterThan(_ a: SIMD<UInt16>, _ b: SIMD<UInt16>) -> SIMD<UInt16>.Mask {
-        SIMD<UInt16>.greaterThan(a, b)
+    public static func _greaterThan(_ lhs: SIMD<UInt16>, _ rhs: SIMD<UInt16>) -> SIMD<UInt16>.Mask {
+        SIMD<UInt16>.greaterThan(lhs, rhs)
     }
 
     @export(implementation) @inline(always)
-    public static func _lessThanOrEqualTo(_ a: SIMD<UInt16>, _ b: SIMD<UInt16>) -> SIMD<UInt16>.Mask
-    {
-        SIMD<UInt16>.lessThanOrEqualTo(a, b)
+    public static func _lessThanOrEqualTo(
+        _ lhs: SIMD<UInt16>,
+        _ rhs: SIMD<UInt16>
+    ) -> SIMD<UInt16>.Mask {
+        SIMD<UInt16>.lessThanOrEqualTo(lhs, rhs)
     }
 
     @export(implementation) @inline(always)
     public static func _greaterThanOrEqualTo(
-        _ a: SIMD<UInt16>,
-        _ b: SIMD<UInt16>
+        _ lhs: SIMD<UInt16>,
+        _ rhs: SIMD<UInt16>
     ) -> SIMD<UInt16>.Mask {
-        SIMD<UInt16>.greaterThanOrEqualTo(a, b)
+        SIMD<UInt16>.greaterThanOrEqualTo(lhs, rhs)
     }
 
     @export(implementation) @inline(always)
-    public static func _testingBit(_ a: SIMD<UInt16>, _ b: SIMD<UInt16>) -> SIMD<UInt16>.Mask {
-        SIMD<UInt16>.testingBit(a, b)
+    public static func _testingBit(_ vector: SIMD<UInt16>, _ bit: SIMD<UInt16>) -> SIMD<UInt16>.Mask
+    {
+        SIMD<UInt16>.testingBit(vector, bit)
     }
 
     @export(implementation) @inline(always)
@@ -934,8 +951,8 @@ extension UInt16 {
     }
 
     @export(implementation) @inline(always)
-    public static func _load(from: UnsafePointer<UInt16>) -> SIMD<UInt16> {
-        unsafe SIMD<UInt16>.load(from: from)
+    public static func _load(from source: UnsafePointer<UInt16>) -> SIMD<UInt16> {
+        unsafe SIMD<UInt16>.load(from: source)
     }
 
     @available(SwiftStdlib 5.1, *)
@@ -945,8 +962,8 @@ extension UInt16 {
     }
 
     @export(implementation) @inline(always)
-    public static func _loadAligned(from: UnsafePointer<UInt16>) -> SIMD<UInt16> {
-        unsafe SIMD<UInt16>.loadAligned(from: from)
+    public static func _loadAligned(from source: UnsafePointer<UInt16>) -> SIMD<UInt16> {
+        unsafe SIMD<UInt16>.loadAligned(from: source)
     }
 
     @available(SwiftStdlib 5.1, *)
@@ -956,8 +973,8 @@ extension UInt16 {
     }
 
     @export(implementation) @inline(always)
-    public static func _loadFirst(from: UnsafePointer<UInt16>, count: Int) -> SIMD<UInt16> {
-        unsafe SIMD<UInt16>.loadFirst(from: from, count: count)
+    public static func _loadFirst(from source: UnsafePointer<UInt16>, count: Int) -> SIMD<UInt16> {
+        unsafe SIMD<UInt16>.loadFirst(from: source, count: count)
     }
 
     @available(SwiftStdlib 5.1, *)
@@ -967,8 +984,8 @@ extension UInt16 {
     }
 
     @export(implementation) @inline(always)
-    public static func _loadRepeatingBlock(from: UnsafePointer<UInt16>) -> SIMD<UInt16> {
-        unsafe SIMD<UInt16>.loadRepeatingBlock(from: from)
+    public static func _loadRepeatingBlock(from source: UnsafePointer<UInt16>) -> SIMD<UInt16> {
+        unsafe SIMD<UInt16>.loadRepeatingBlock(from: source)
     }
 
     @available(SwiftStdlib 5.1, *)
@@ -979,10 +996,10 @@ extension UInt16 {
 
     @export(implementation) @inline(always)
     public static func _load(
-        from: UnsafePointer<UInt16>,
+        from source: UnsafePointer<UInt16>,
         where mask: SIMD<UInt16>.Mask
     ) -> SIMD<UInt16> {
-        unsafe SIMD<UInt16>.load(from: from, where: mask)
+        unsafe SIMD<UInt16>.load(from: source, where: mask)
     }
 
     @available(SwiftStdlib 5.1, *)
@@ -996,11 +1013,11 @@ extension UInt16 {
 
     @export(implementation) @inline(always)
     public static func _load(
-        from: UnsafePointer<UInt16>,
+        from source: UnsafePointer<UInt16>,
         where mask: SIMD<UInt16>.Mask,
         otherwise: SIMD<UInt16>
     ) -> SIMD<UInt16> {
-        unsafe SIMD<UInt16>.load(from: from, where: mask, otherwise: otherwise)
+        unsafe SIMD<UInt16>.load(from: source, where: mask, otherwise: otherwise)
     }
 
     @available(SwiftStdlib 5.1, *)
@@ -1015,11 +1032,11 @@ extension UInt16 {
 
     @export(implementation) @inline(always)
     public static func _loadFirst(
-        from: UnsafePointer<UInt16>,
+        from source: UnsafePointer<UInt16>,
         count: Int,
         otherwise: SIMD<UInt16>
     ) -> SIMD<UInt16> {
-        unsafe SIMD<UInt16>.loadFirst(from: from, count: count, otherwise: otherwise)
+        unsafe SIMD<UInt16>.loadFirst(from: source, count: count, otherwise: otherwise)
     }
 
     @available(SwiftStdlib 5.1, *)
@@ -1031,24 +1048,24 @@ extension UInt16 {
 
     @export(implementation) @inline(always)
     public static func _loadingUpperHalf(
-        _ a: SIMD<UInt16>,
-        from: UnsafePointer<UInt16>
+        _ vector: SIMD<UInt16>,
+        from source: UnsafePointer<UInt16>
     ) -> SIMD<UInt16> {
-        unsafe SIMD<UInt16>.loadingUpperHalf(a, from: from)
+        unsafe SIMD<UInt16>.loadingUpperHalf(vector, from: source)
     }
 
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _loadingUpperHalf(
-        _ a: SIMD<UInt16>,
+        _ vector: SIMD<UInt16>,
         fromUnchecked span: Span<UInt16>
     ) -> SIMD<UInt16> {
-        unsafe SIMD<UInt16>.loadingUpperHalf(a, fromUnchecked: span)
+        unsafe SIMD<UInt16>.loadingUpperHalf(vector, fromUnchecked: span)
     }
 
     @export(implementation) @inline(always)
-    public static func _loadHalf(from: UnsafePointer<UInt16>) -> SIMD<UInt16>.HalfVector {
-        unsafe SIMD<UInt16>.loadHalf(from: from)
+    public static func _loadHalf(from source: UnsafePointer<UInt16>) -> SIMD<UInt16>.HalfVector {
+        unsafe SIMD<UInt16>.loadHalf(from: source)
     }
 
     @available(SwiftStdlib 5.1, *)
@@ -1058,8 +1075,8 @@ extension UInt16 {
     }
 
     @export(implementation) @inline(always)
-    public static func _loadBlock(from: UnsafePointer<UInt16>) -> SIMD<UInt16>.BlockVector {
-        unsafe SIMD<UInt16>.loadBlock(from: from)
+    public static func _loadBlock(from source: UnsafePointer<UInt16>) -> SIMD<UInt16>.BlockVector {
+        unsafe SIMD<UInt16>.loadBlock(from: source)
     }
 
     @available(SwiftStdlib 5.1, *)
@@ -1069,8 +1086,10 @@ extension UInt16 {
     }
 
     @export(implementation) @inline(always)
-    public static func _loadQuarter(from: UnsafePointer<UInt16>) -> SIMD<UInt16>.QuarterVector {
-        unsafe SIMD<UInt16>.loadQuarter(from: from)
+    public static func _loadQuarter(
+        from source: UnsafePointer<UInt16>
+    ) -> SIMD<UInt16>.QuarterVector {
+        unsafe SIMD<UInt16>.loadQuarter(from: source)
     }
 
     @available(SwiftStdlib 5.1, *)
@@ -1081,91 +1100,100 @@ extension UInt16 {
     }
 
     @export(implementation) @inline(always)
-    public static func _store(_ a: SIMD<UInt16>, to: UnsafeMutablePointer<UInt16>) {
-        unsafe SIMD<UInt16>.store(a, to: to)
+    public static func _store(_ vector: SIMD<UInt16>, to target: UnsafeMutablePointer<UInt16>) {
+        unsafe SIMD<UInt16>.store(vector, to: target)
     }
 
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
-    public static func _store(_ a: SIMD<UInt16>, toUnchecked span: inout MutableSpan<UInt16>) {
-        unsafe SIMD<UInt16>.store(a, toUnchecked: &span)
+    public static func _store(_ vector: SIMD<UInt16>, toUnchecked span: inout MutableSpan<UInt16>) {
+        unsafe SIMD<UInt16>.store(vector, toUnchecked: &span)
     }
 
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
-    public static func _append(_ a: SIMD<UInt16>, toUnchecked output: inout OutputSpan<UInt16>) {
-        unsafe SIMD<UInt16>.append(a, toUnchecked: &output)
+    public static func _append(_ vector: SIMD<UInt16>, toUnchecked output: inout OutputSpan<UInt16>)
+    {
+        unsafe SIMD<UInt16>.append(vector, toUnchecked: &output)
     }
 
     @export(implementation) @inline(always)
-    public static func _storeAligned(_ a: SIMD<UInt16>, to: UnsafeMutablePointer<UInt16>) {
-        unsafe SIMD<UInt16>.storeAligned(a, to: to)
+    public static func _storeAligned(
+        _ vector: SIMD<UInt16>,
+        to target: UnsafeMutablePointer<UInt16>
+    ) {
+        unsafe SIMD<UInt16>.storeAligned(vector, to: target)
     }
 
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
-    public static func _storeAligned(_ a: SIMD<UInt16>, toUnchecked span: inout MutableSpan<UInt16>)
-    {
-        unsafe SIMD<UInt16>.storeAligned(a, toUnchecked: &span)
+    public static func _storeAligned(
+        _ vector: SIMD<UInt16>,
+        toUnchecked span: inout MutableSpan<UInt16>
+    ) {
+        unsafe SIMD<UInt16>.storeAligned(vector, toUnchecked: &span)
     }
 
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _appendAligned(
-        _ a: SIMD<UInt16>,
+        _ vector: SIMD<UInt16>,
         toUnchecked output: inout OutputSpan<UInt16>
     ) {
-        unsafe SIMD<UInt16>.appendAligned(a, toUnchecked: &output)
+        unsafe SIMD<UInt16>.appendAligned(vector, toUnchecked: &output)
     }
 
     @export(implementation) @inline(always)
-    public static func _storeFirst(_ a: SIMD<UInt16>, to: UnsafeMutablePointer<UInt16>, count: Int)
-    {
-        unsafe SIMD<UInt16>.storeFirst(a, to: to, count: count)
+    public static func _storeFirst(
+        _ vector: SIMD<UInt16>,
+        to target: UnsafeMutablePointer<UInt16>,
+        count: Int
+    ) {
+        unsafe SIMD<UInt16>.storeFirst(vector, to: target, count: count)
     }
 
     @available(SwiftStdlib 5.1, *)
     @export(implementation) @inline(always)
-    public static func _storeFirst(_ a: SIMD<UInt16>, to span: inout MutableSpan<UInt16>) {
-        SIMD<UInt16>.storeFirst(a, to: &span)
+    public static func _storeFirst(_ vector: SIMD<UInt16>, to span: inout MutableSpan<UInt16>) {
+        SIMD<UInt16>.storeFirst(vector, to: &span)
     }
 
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _append(
-        _ a: SIMD<UInt16>,
+        _ vector: SIMD<UInt16>,
         addingCount: Int,
         toUnchecked output: inout OutputSpan<UInt16>
     ) {
-        unsafe SIMD<UInt16>.append(a, addingCount: addingCount, toUnchecked: &output)
+        unsafe SIMD<UInt16>.append(vector, addingCount: addingCount, toUnchecked: &output)
     }
 
     @export(implementation) @inline(always)
     public static func _store(
-        _ a: SIMD<UInt16>,
-        to: UnsafeMutablePointer<UInt16>,
+        _ vector: SIMD<UInt16>,
+        to target: UnsafeMutablePointer<UInt16>,
         where mask: SIMD<UInt16>.Mask
     ) {
-        unsafe SIMD<UInt16>.store(a, to: to, where: mask)
+        unsafe SIMD<UInt16>.store(vector, to: target, where: mask)
     }
 
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _store(
-        _ a: SIMD<UInt16>,
+        _ vector: SIMD<UInt16>,
         toUnchecked span: inout MutableSpan<UInt16>,
         where mask: SIMD<UInt16>.Mask
     ) {
-        unsafe SIMD<UInt16>.store(a, toUnchecked: &span, where: mask)
+        unsafe SIMD<UInt16>.store(vector, toUnchecked: &span, where: mask)
     }
 
     @export(implementation) @inline(always)
     public static func _storeRepeating(
         _ value: UInt16,
         count: Int,
-        to: UnsafeMutablePointer<UInt16>
+        to target: UnsafeMutablePointer<UInt16>
     ) {
-        unsafe SIMD<UInt16>.storeRepeating(value, count: count, to: to)
+        unsafe SIMD<UInt16>.storeRepeating(value, count: count, to: target)
     }
 
     @available(SwiftStdlib 5.1, *)
@@ -1177,369 +1205,389 @@ extension UInt16 {
     @export(implementation) @inline(always)
     public static func _copy(
         count: Int,
-        from: UnsafePointer<UInt16>,
-        to: UnsafeMutablePointer<UInt16>
+        from source: UnsafePointer<UInt16>,
+        to target: UnsafeMutablePointer<UInt16>
     ) {
-        unsafe SIMD<UInt16>.copy(count: count, from: from, to: to)
+        unsafe SIMD<UInt16>.copy(count: count, from: source, to: target)
     }
 
     @available(SwiftStdlib 5.1, *)
     @export(implementation) @inline(always)
-    public static func _copy(from: Span<UInt16>, to: inout MutableSpan<UInt16>) {
-        SIMD<UInt16>.copy(from: from, to: &to)
+    public static func _copy(from source: Span<UInt16>, to target: inout MutableSpan<UInt16>) {
+        SIMD<UInt16>.copy(from: source, to: &target)
     }
 
     @export(implementation) @inline(always)
-    public static func _store(_ a: SIMD<UInt16>.HalfVector, to: UnsafeMutablePointer<UInt16>) {
-        unsafe SIMD<UInt16>.store(a, to: to)
+    public static func _store(
+        _ vector: SIMD<UInt16>.HalfVector,
+        to target: UnsafeMutablePointer<UInt16>
+    ) {
+        unsafe SIMD<UInt16>.store(vector, to: target)
     }
 
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _store(
-        _ a: SIMD<UInt16>.HalfVector,
+        _ vector: SIMD<UInt16>.HalfVector,
         toUnchecked span: inout MutableSpan<UInt16>
     ) {
-        unsafe SIMD<UInt16>.store(a, toUnchecked: &span)
+        unsafe SIMD<UInt16>.store(vector, toUnchecked: &span)
     }
 
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _append(
-        _ a: SIMD<UInt16>.HalfVector,
+        _ vector: SIMD<UInt16>.HalfVector,
         toUnchecked output: inout OutputSpan<UInt16>
     ) {
-        unsafe SIMD<UInt16>.append(a, toUnchecked: &output)
+        unsafe SIMD<UInt16>.append(vector, toUnchecked: &output)
     }
 
     @export(implementation) @inline(always)
-    public static func _store(_ a: SIMD<UInt16>.BlockVector, to: UnsafeMutablePointer<UInt16>) {
-        unsafe SIMD<UInt16>.store(a, to: to)
+    public static func _store(
+        _ vector: SIMD<UInt16>.BlockVector,
+        to target: UnsafeMutablePointer<UInt16>
+    ) {
+        unsafe SIMD<UInt16>.store(vector, to: target)
     }
 
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _store(
-        _ a: SIMD<UInt16>.BlockVector,
+        _ vector: SIMD<UInt16>.BlockVector,
         toUnchecked span: inout MutableSpan<UInt16>
     ) {
-        unsafe SIMD<UInt16>.store(a, toUnchecked: &span)
+        unsafe SIMD<UInt16>.store(vector, toUnchecked: &span)
     }
 
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _append(
-        _ a: SIMD<UInt16>.BlockVector,
+        _ vector: SIMD<UInt16>.BlockVector,
         toUnchecked output: inout OutputSpan<UInt16>
     ) {
-        unsafe SIMD<UInt16>.append(a, toUnchecked: &output)
+        unsafe SIMD<UInt16>.append(vector, toUnchecked: &output)
     }
 
     @export(implementation) @inline(always)
-    public static func _store(_ a: SIMD<UInt16>.QuarterVector, to: UnsafeMutablePointer<UInt16>) {
-        unsafe SIMD<UInt16>.store(a, to: to)
+    public static func _store(
+        _ vector: SIMD<UInt16>.QuarterVector,
+        to target: UnsafeMutablePointer<UInt16>
+    ) {
+        unsafe SIMD<UInt16>.store(vector, to: target)
     }
 
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _store(
-        _ a: SIMD<UInt16>.QuarterVector,
+        _ vector: SIMD<UInt16>.QuarterVector,
         toUnchecked span: inout MutableSpan<UInt16>
     ) {
-        unsafe SIMD<UInt16>.store(a, toUnchecked: &span)
+        unsafe SIMD<UInt16>.store(vector, toUnchecked: &span)
     }
 
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _append(
-        _ a: SIMD<UInt16>.QuarterVector,
+        _ vector: SIMD<UInt16>.QuarterVector,
         toUnchecked output: inout OutputSpan<UInt16>
     ) {
-        unsafe SIMD<UInt16>.append(a, toUnchecked: &output)
+        unsafe SIMD<UInt16>.append(vector, toUnchecked: &output)
     }
 
     @export(implementation) @inline(always)
     public static func _loadInterleaved2(
-        from: UnsafePointer<UInt16>,
-        _ v0: inout SIMD<UInt16>,
-        _ v1: inout SIMD<UInt16>
+        from source: UnsafePointer<UInt16>,
+        _ first: inout SIMD<UInt16>,
+        _ second: inout SIMD<UInt16>
     ) {
-        unsafe SIMD<UInt16>.loadInterleaved2(from: from, &v0, &v1)
+        unsafe SIMD<UInt16>.loadInterleaved2(from: source, &first, &second)
     }
 
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _loadInterleaved2(
         fromUnchecked span: Span<UInt16>,
-        _ v0: inout SIMD<UInt16>,
-        _ v1: inout SIMD<UInt16>
+        _ first: inout SIMD<UInt16>,
+        _ second: inout SIMD<UInt16>
     ) {
-        unsafe SIMD<UInt16>.loadInterleaved2(fromUnchecked: span, &v0, &v1)
+        unsafe SIMD<UInt16>.loadInterleaved2(fromUnchecked: span, &first, &second)
     }
 
     @export(implementation) @inline(always)
     public static func _loadInterleaved3(
-        from: UnsafePointer<UInt16>,
-        _ v0: inout SIMD<UInt16>,
-        _ v1: inout SIMD<UInt16>,
-        _ v2: inout SIMD<UInt16>
+        from source: UnsafePointer<UInt16>,
+        _ first: inout SIMD<UInt16>,
+        _ second: inout SIMD<UInt16>,
+        _ third: inout SIMD<UInt16>
     ) {
-        unsafe SIMD<UInt16>.loadInterleaved3(from: from, &v0, &v1, &v2)
+        unsafe SIMD<UInt16>.loadInterleaved3(from: source, &first, &second, &third)
     }
 
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _loadInterleaved3(
         fromUnchecked span: Span<UInt16>,
-        _ v0: inout SIMD<UInt16>,
-        _ v1: inout SIMD<UInt16>,
-        _ v2: inout SIMD<UInt16>
+        _ first: inout SIMD<UInt16>,
+        _ second: inout SIMD<UInt16>,
+        _ third: inout SIMD<UInt16>
     ) {
-        unsafe SIMD<UInt16>.loadInterleaved3(fromUnchecked: span, &v0, &v1, &v2)
+        unsafe SIMD<UInt16>.loadInterleaved3(fromUnchecked: span, &first, &second, &third)
     }
 
     @export(implementation) @inline(always)
     public static func _loadInterleaved4(
-        from: UnsafePointer<UInt16>,
-        _ v0: inout SIMD<UInt16>,
-        _ v1: inout SIMD<UInt16>,
-        _ v2: inout SIMD<UInt16>,
-        _ v3: inout SIMD<UInt16>
+        from source: UnsafePointer<UInt16>,
+        _ first: inout SIMD<UInt16>,
+        _ second: inout SIMD<UInt16>,
+        _ third: inout SIMD<UInt16>,
+        _ fourth: inout SIMD<UInt16>
     ) {
-        unsafe SIMD<UInt16>.loadInterleaved4(from: from, &v0, &v1, &v2, &v3)
+        unsafe SIMD<UInt16>.loadInterleaved4(from: source, &first, &second, &third, &fourth)
     }
 
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _loadInterleaved4(
         fromUnchecked span: Span<UInt16>,
-        _ v0: inout SIMD<UInt16>,
-        _ v1: inout SIMD<UInt16>,
-        _ v2: inout SIMD<UInt16>,
-        _ v3: inout SIMD<UInt16>
+        _ first: inout SIMD<UInt16>,
+        _ second: inout SIMD<UInt16>,
+        _ third: inout SIMD<UInt16>,
+        _ fourth: inout SIMD<UInt16>
     ) {
-        unsafe SIMD<UInt16>.loadInterleaved4(fromUnchecked: span, &v0, &v1, &v2, &v3)
+        unsafe SIMD<UInt16>.loadInterleaved4(fromUnchecked: span, &first, &second, &third, &fourth)
     }
 
     @export(implementation) @inline(always)
     public static func _storeInterleaved2(
-        _ a: SIMD<UInt16>,
-        _ b: SIMD<UInt16>,
-        to: UnsafeMutablePointer<UInt16>
+        _ first: SIMD<UInt16>,
+        _ second: SIMD<UInt16>,
+        to target: UnsafeMutablePointer<UInt16>
     ) {
-        unsafe SIMD<UInt16>.storeInterleaved2(a, b, to: to)
+        unsafe SIMD<UInt16>.storeInterleaved2(first, second, to: target)
     }
 
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _storeInterleaved2(
-        _ a: SIMD<UInt16>,
-        _ b: SIMD<UInt16>,
+        _ first: SIMD<UInt16>,
+        _ second: SIMD<UInt16>,
         toUnchecked span: inout MutableSpan<UInt16>
     ) {
-        unsafe SIMD<UInt16>.storeInterleaved2(a, b, toUnchecked: &span)
+        unsafe SIMD<UInt16>.storeInterleaved2(first, second, toUnchecked: &span)
     }
 
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _appendInterleaved2(
-        _ a: SIMD<UInt16>,
-        _ b: SIMD<UInt16>,
+        _ first: SIMD<UInt16>,
+        _ second: SIMD<UInt16>,
         toUnchecked output: inout OutputSpan<UInt16>
     ) {
-        unsafe SIMD<UInt16>.appendInterleaved2(a, b, toUnchecked: &output)
+        unsafe SIMD<UInt16>.appendInterleaved2(first, second, toUnchecked: &output)
     }
 
     @export(implementation) @inline(always)
     public static func _storeInterleaved3(
-        _ a: SIMD<UInt16>,
-        _ b: SIMD<UInt16>,
-        _ c: SIMD<UInt16>,
-        to: UnsafeMutablePointer<UInt16>
+        _ first: SIMD<UInt16>,
+        _ second: SIMD<UInt16>,
+        _ third: SIMD<UInt16>,
+        to target: UnsafeMutablePointer<UInt16>
     ) {
-        unsafe SIMD<UInt16>.storeInterleaved3(a, b, c, to: to)
+        unsafe SIMD<UInt16>.storeInterleaved3(first, second, third, to: target)
     }
 
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _storeInterleaved3(
-        _ a: SIMD<UInt16>,
-        _ b: SIMD<UInt16>,
-        _ c: SIMD<UInt16>,
+        _ first: SIMD<UInt16>,
+        _ second: SIMD<UInt16>,
+        _ third: SIMD<UInt16>,
         toUnchecked span: inout MutableSpan<UInt16>
     ) {
-        unsafe SIMD<UInt16>.storeInterleaved3(a, b, c, toUnchecked: &span)
+        unsafe SIMD<UInt16>.storeInterleaved3(first, second, third, toUnchecked: &span)
     }
 
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _appendInterleaved3(
-        _ a: SIMD<UInt16>,
-        _ b: SIMD<UInt16>,
-        _ c: SIMD<UInt16>,
+        _ first: SIMD<UInt16>,
+        _ second: SIMD<UInt16>,
+        _ third: SIMD<UInt16>,
         toUnchecked output: inout OutputSpan<UInt16>
     ) {
-        unsafe SIMD<UInt16>.appendInterleaved3(a, b, c, toUnchecked: &output)
+        unsafe SIMD<UInt16>.appendInterleaved3(first, second, third, toUnchecked: &output)
     }
 
     @export(implementation) @inline(always)
     public static func _storeInterleaved4(
-        _ a: SIMD<UInt16>,
-        _ b: SIMD<UInt16>,
-        _ c: SIMD<UInt16>,
-        _ d: SIMD<UInt16>,
-        to: UnsafeMutablePointer<UInt16>
+        _ first: SIMD<UInt16>,
+        _ second: SIMD<UInt16>,
+        _ third: SIMD<UInt16>,
+        _ fourth: SIMD<UInt16>,
+        to target: UnsafeMutablePointer<UInt16>
     ) {
-        unsafe SIMD<UInt16>.storeInterleaved4(a, b, c, d, to: to)
+        unsafe SIMD<UInt16>.storeInterleaved4(first, second, third, fourth, to: target)
     }
 
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _storeInterleaved4(
-        _ a: SIMD<UInt16>,
-        _ b: SIMD<UInt16>,
-        _ c: SIMD<UInt16>,
-        _ d: SIMD<UInt16>,
+        _ first: SIMD<UInt16>,
+        _ second: SIMD<UInt16>,
+        _ third: SIMD<UInt16>,
+        _ fourth: SIMD<UInt16>,
         toUnchecked span: inout MutableSpan<UInt16>
     ) {
-        unsafe SIMD<UInt16>.storeInterleaved4(a, b, c, d, toUnchecked: &span)
+        unsafe SIMD<UInt16>.storeInterleaved4(first, second, third, fourth, toUnchecked: &span)
     }
 
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _appendInterleaved4(
-        _ a: SIMD<UInt16>,
-        _ b: SIMD<UInt16>,
-        _ c: SIMD<UInt16>,
-        _ d: SIMD<UInt16>,
+        _ first: SIMD<UInt16>,
+        _ second: SIMD<UInt16>,
+        _ third: SIMD<UInt16>,
+        _ fourth: SIMD<UInt16>,
         toUnchecked output: inout OutputSpan<UInt16>
     ) {
-        unsafe SIMD<UInt16>.appendInterleaved4(a, b, c, d, toUnchecked: &output)
+        unsafe SIMD<UInt16>.appendInterleaved4(first, second, third, fourth, toUnchecked: &output)
     }
 
     @export(implementation) @inline(always)
     public static func _tableLookupBytes(
-        _ a: SIMD<UInt16>,
+        _ table: SIMD<UInt16>,
         at indices: SIMD<UInt16>
     ) -> SIMD<UInt16> {
-        SIMD<UInt16>.tableLookupBytes(a, at: indices)
+        SIMD<UInt16>.tableLookupBytes(table, at: indices)
     }
 
     @unsafe @export(implementation) @inline(always)
     public static func _tableLookupBytes(
-        _ a: SIMD<UInt16>,
+        _ table: SIMD<UInt16>,
         atUnchecked indices: SIMD<UInt16>
     ) -> SIMD<UInt16> {
-        unsafe SIMD<UInt16>.tableLookupBytes(a, atUnchecked: indices)
+        unsafe SIMD<UInt16>.tableLookupBytes(table, atUnchecked: indices)
     }
 
     @export(implementation) @inline(always)
     public static func _tableLookupBytesOrZero(
-        _ a: SIMD<UInt16>,
+        _ table: SIMD<UInt16>,
         at indices: SIMD<UInt16>
     ) -> SIMD<UInt16> {
-        SIMD<UInt16>.tableLookupBytesOrZero(a, at: indices)
+        SIMD<UInt16>.tableLookupBytesOrZero(table, at: indices)
     }
 
     @unsafe @export(implementation) @inline(always)
     public static func _tableLookupBytesOrZero(
-        _ a: SIMD<UInt16>,
+        _ table: SIMD<UInt16>,
         atUnchecked indices: SIMD<UInt16>
     ) -> SIMD<UInt16> {
-        unsafe SIMD<UInt16>.tableLookupBytesOrZero(a, atUnchecked: indices)
+        unsafe SIMD<UInt16>.tableLookupBytesOrZero(table, atUnchecked: indices)
     }
 
     @export(implementation) @inline(always)
-    public static func _pairwiseAddingBlocks(_ a: SIMD<UInt16>, _ b: SIMD<UInt16>) -> SIMD<UInt16> {
-        SIMD<UInt16>.pairwiseAddingBlocks(a, b)
+    public static func _pairwiseAddingBlocks(
+        _ lhs: SIMD<UInt16>,
+        _ rhs: SIMD<UInt16>
+    ) -> SIMD<UInt16> {
+        SIMD<UInt16>.pairwiseAddingBlocks(lhs, rhs)
     }
 
     @export(implementation) @inline(always)
     public static func _pairwiseSubtractingBlocks(
-        _ a: SIMD<UInt16>,
-        _ b: SIMD<UInt16>
+        _ lhs: SIMD<UInt16>,
+        _ rhs: SIMD<UInt16>
     ) -> SIMD<UInt16> {
-        SIMD<UInt16>.pairwiseSubtractingBlocks(a, b)
+        SIMD<UInt16>.pairwiseSubtractingBlocks(lhs, rhs)
     }
 
     @unsafe @export(implementation) @inline(always)
     public static func _broadcastingInBlocks(
-        _ a: SIMD<UInt16>,
+        _ vector: SIMD<UInt16>,
         laneUnchecked lane: Int
     ) -> SIMD<UInt16> {
-        unsafe SIMD<UInt16>.broadcastingInBlocks(a, laneUnchecked: lane)
+        unsafe SIMD<UInt16>.broadcastingInBlocks(vector, laneUnchecked: lane)
     }
 
     @unsafe @export(implementation) @inline(always)
-    public static func _shiftedLeftLanes(_ a: SIMD<UInt16>, byUnchecked lanes: Int) -> SIMD<UInt16>
-    {
-        unsafe SIMD<UInt16>.shiftedLeftLanes(a, byUnchecked: lanes)
+    public static func _shiftedLeftLanes(
+        _ vector: SIMD<UInt16>,
+        byUnchecked lanes: Int
+    ) -> SIMD<UInt16> {
+        unsafe SIMD<UInt16>.shiftedLeftLanes(vector, byUnchecked: lanes)
     }
 
     @unsafe @export(implementation) @inline(always)
     public static func _combinedShiftedRightBytes(
-        _ a: SIMD<UInt16>,
-        _ b: SIMD<UInt16>,
+        _ upper: SIMD<UInt16>,
+        _ lower: SIMD<UInt16>,
         byUnchecked bytes: Int
     ) -> SIMD<UInt16> {
-        unsafe SIMD<UInt16>.combinedShiftedRightBytes(a, b, byUnchecked: bytes)
+        unsafe SIMD<UInt16>.combinedShiftedRightBytes(upper, lower, byUnchecked: bytes)
     }
 
     @unsafe @export(implementation) @inline(always)
     public static func _combinedShiftedRightLanes(
-        _ a: SIMD<UInt16>,
-        _ b: SIMD<UInt16>,
+        _ upper: SIMD<UInt16>,
+        _ lower: SIMD<UInt16>,
         byUnchecked lanes: Int
     ) -> SIMD<UInt16> {
-        unsafe SIMD<UInt16>.combinedShiftedRightLanes(a, b, byUnchecked: lanes)
+        unsafe SIMD<UInt16>.combinedShiftedRightLanes(upper, lower, byUnchecked: lanes)
     }
 
     @unsafe @export(implementation) @inline(always)
-    public static func _shiftedLeftBytes(_ a: SIMD<UInt16>, byUnchecked bytes: Int) -> SIMD<UInt16>
-    {
-        unsafe SIMD<UInt16>.shiftedLeftBytes(a, byUnchecked: bytes)
+    public static func _shiftedLeftBytes(
+        _ vector: SIMD<UInt16>,
+        byUnchecked bytes: Int
+    ) -> SIMD<UInt16> {
+        unsafe SIMD<UInt16>.shiftedLeftBytes(vector, byUnchecked: bytes)
     }
 
     @unsafe @export(implementation) @inline(always)
-    public static func _shiftedRightBytes(_ a: SIMD<UInt16>, byUnchecked bytes: Int) -> SIMD<UInt16>
-    {
-        unsafe SIMD<UInt16>.shiftedRightBytes(a, byUnchecked: bytes)
+    public static func _shiftedRightBytes(
+        _ vector: SIMD<UInt16>,
+        byUnchecked bytes: Int
+    ) -> SIMD<UInt16> {
+        unsafe SIMD<UInt16>.shiftedRightBytes(vector, byUnchecked: bytes)
     }
 
     @unsafe @export(implementation) @inline(always)
-    public static func _shiftedRightLanes(_ a: SIMD<UInt16>, byUnchecked lanes: Int) -> SIMD<UInt16>
-    {
-        unsafe SIMD<UInt16>.shiftedRightLanes(a, byUnchecked: lanes)
+    public static func _shiftedRightLanes(
+        _ vector: SIMD<UInt16>,
+        byUnchecked lanes: Int
+    ) -> SIMD<UInt16> {
+        unsafe SIMD<UInt16>.shiftedRightLanes(vector, byUnchecked: lanes)
     }
 
     @export(implementation) @inline(always)
-    public static func _reversed(_ a: SIMD<UInt16>) -> SIMD<UInt16> {
-        SIMD<UInt16>.reversed(a)
+    public static func _reversed(_ vector: SIMD<UInt16>) -> SIMD<UInt16> {
+        SIMD<UInt16>.reversed(vector)
     }
 
     @export(implementation) @inline(always)
-    public static func _reversedBlocks(_ a: SIMD<UInt16>) -> SIMD<UInt16> {
-        SIMD<UInt16>.reversedBlocks(a)
+    public static func _reversedBlocks(_ vector: SIMD<UInt16>) -> SIMD<UInt16> {
+        SIMD<UInt16>.reversedBlocks(vector)
     }
 
     @export(implementation) @inline(always)
-    public static func _reversed2(_ a: SIMD<UInt16>) -> SIMD<UInt16> {
-        SIMD<UInt16>.reversed2(a)
+    public static func _reversed2(_ vector: SIMD<UInt16>) -> SIMD<UInt16> {
+        SIMD<UInt16>.reversed2(vector)
     }
 
     @export(implementation) @inline(always)
-    public static func _reversed4(_ a: SIMD<UInt16>) -> SIMD<UInt16> {
-        SIMD<UInt16>.reversed4(a)
+    public static func _reversed4(_ vector: SIMD<UInt16>) -> SIMD<UInt16> {
+        SIMD<UInt16>.reversed4(vector)
     }
 
     @export(implementation) @inline(always)
-    public static func _reversed8(_ a: SIMD<UInt16>) -> SIMD<UInt16> {
-        SIMD<UInt16>.reversed8(a)
+    public static func _reversed8(_ vector: SIMD<UInt16>) -> SIMD<UInt16> {
+        SIMD<UInt16>.reversed8(vector)
     }
 
     @export(implementation) @inline(always)
-    public static func _bitReversed(_ a: SIMD<UInt16>) -> SIMD<UInt16> {
-        SIMD<UInt16>.bitReversed(a)
+    public static func _bitReversed(_ vector: SIMD<UInt16>) -> SIMD<UInt16> {
+        SIMD<UInt16>.bitReversed(vector)
     }
 
     @export(implementation) @inline(always)
@@ -1555,44 +1603,44 @@ extension UInt16 {
 
     @export(implementation) @inline(always)
     public static func _tableLookupLanes(
-        _ a: SIMD<UInt16>,
+        _ table: SIMD<UInt16>,
         at indices: SIMD<UInt16>.Indices
     ) -> SIMD<UInt16> {
-        SIMD<UInt16>.tableLookupLanes(a, at: indices)
+        SIMD<UInt16>.tableLookupLanes(table, at: indices)
     }
 
     @unsafe @export(implementation) @inline(always)
     public static func _tableLookupLanes(
-        _ a: SIMD<UInt16>,
+        _ table: SIMD<UInt16>,
         atUnchecked indices: SIMD<UInt16>.Indices
     ) -> SIMD<UInt16> {
-        unsafe SIMD<UInt16>.tableLookupLanes(a, atUnchecked: indices)
+        unsafe SIMD<UInt16>.tableLookupLanes(table, atUnchecked: indices)
     }
 
     @export(implementation) @inline(always)
     public static func _twoTablesLookupLanes(
-        _ a: SIMD<UInt16>,
-        _ b: SIMD<UInt16>,
+        _ lowerTable: SIMD<UInt16>,
+        _ upperTable: SIMD<UInt16>,
         at indices: SIMD<UInt16>.Indices
     ) -> SIMD<UInt16> {
-        SIMD<UInt16>.twoTablesLookupLanes(a, b, at: indices)
+        SIMD<UInt16>.twoTablesLookupLanes(lowerTable, upperTable, at: indices)
     }
 
     @unsafe @export(implementation) @inline(always)
     public static func _twoTablesLookupLanes(
-        _ a: SIMD<UInt16>,
-        _ b: SIMD<UInt16>,
+        _ lowerTable: SIMD<UInt16>,
+        _ upperTable: SIMD<UInt16>,
         atUnchecked indices: SIMD<UInt16>.Indices
     ) -> SIMD<UInt16> {
-        unsafe SIMD<UInt16>.twoTablesLookupLanes(a, b, atUnchecked: indices)
+        unsafe SIMD<UInt16>.twoTablesLookupLanes(lowerTable, upperTable, atUnchecked: indices)
     }
 
     @export(implementation) @inline(always)
     public static func _lookup8(
         at indices: SIMD<UInt16>.Indices,
-        from: UnsafePointer<UInt16>
+        from source: UnsafePointer<UInt16>
     ) -> SIMD<UInt16> {
-        unsafe SIMD<UInt16>.lookup8(at: indices, from: from)
+        unsafe SIMD<UInt16>.lookup8(at: indices, from: source)
     }
 
     @available(SwiftStdlib 5.1, *)
@@ -1616,9 +1664,9 @@ extension UInt16 {
     @export(implementation) @inline(always)
     public static func _lookup16(
         at indices: SIMD<UInt16>.Indices,
-        from: UnsafePointer<UInt16>
+        from source: UnsafePointer<UInt16>
     ) -> SIMD<UInt16> {
-        unsafe SIMD<UInt16>.lookup16(at: indices, from: from)
+        unsafe SIMD<UInt16>.lookup16(at: indices, from: source)
     }
 
     @available(SwiftStdlib 5.1, *)
@@ -1641,478 +1689,490 @@ extension UInt16 {
 
     @unsafe @export(implementation) @inline(always)
     public static func _shuffledPer4Lanes(
-        _ a: SIMD<UInt16>,
-        unchecked i3: Int,
-        _ i2: Int,
-        _ i1: Int,
-        _ i0: Int
+        _ vector: SIMD<UInt16>,
+        unchecked index3: Int,
+        _ index2: Int,
+        _ index1: Int,
+        _ index0: Int
     ) -> SIMD<UInt16> {
-        unsafe SIMD<UInt16>.shuffledPer4Lanes(a, unchecked: i3, i2, i1, i0)
+        unsafe SIMD<UInt16>.shuffledPer4Lanes(vector, unchecked: index3, index2, index1, index0)
     }
 
     @export(implementation) @inline(always)
-    public static func _slide1Up(_ a: SIMD<UInt16>) -> SIMD<UInt16> {
-        SIMD<UInt16>.slide1Up(a)
+    public static func _slide1Up(_ vector: SIMD<UInt16>) -> SIMD<UInt16> {
+        SIMD<UInt16>.slide1Up(vector)
     }
 
     @export(implementation) @inline(always)
-    public static func _slide1Up(_ a: SIMD<UInt16>, fillingWith fill: UInt16) -> SIMD<UInt16> {
-        SIMD<UInt16>.slide1Up(a, fillingWith: fill)
+    public static func _slide1Up(_ vector: SIMD<UInt16>, fillingWith fill: UInt16) -> SIMD<UInt16> {
+        SIMD<UInt16>.slide1Up(vector, fillingWith: fill)
     }
 
     @export(implementation) @inline(always)
-    public static func _slide1Down(_ a: SIMD<UInt16>, fillingWith fill: UInt16) -> SIMD<UInt16> {
-        SIMD<UInt16>.slide1Down(a, fillingWith: fill)
-    }
-
-    @unsafe @export(implementation) @inline(always)
-    public static func _slideUpBlocks(_ a: SIMD<UInt16>, byUnchecked blocks: Int) -> SIMD<UInt16> {
-        unsafe SIMD<UInt16>.slideUpBlocks(a, byUnchecked: blocks)
-    }
-
-    @unsafe @export(implementation) @inline(always)
-    public static func _slideDownBlocks(_ a: SIMD<UInt16>, byUnchecked blocks: Int) -> SIMD<UInt16>
+    public static func _slide1Down(_ vector: SIMD<UInt16>, fillingWith fill: UInt16) -> SIMD<UInt16>
     {
-        unsafe SIMD<UInt16>.slideDownBlocks(a, byUnchecked: blocks)
+        SIMD<UInt16>.slide1Down(vector, fillingWith: fill)
+    }
+
+    @unsafe @export(implementation) @inline(always)
+    public static func _slideUpBlocks(
+        _ vector: SIMD<UInt16>,
+        byUnchecked blocks: Int
+    ) -> SIMD<UInt16> {
+        unsafe SIMD<UInt16>.slideUpBlocks(vector, byUnchecked: blocks)
+    }
+
+    @unsafe @export(implementation) @inline(always)
+    public static func _slideDownBlocks(
+        _ vector: SIMD<UInt16>,
+        byUnchecked blocks: Int
+    ) -> SIMD<UInt16> {
+        unsafe SIMD<UInt16>.slideDownBlocks(vector, byUnchecked: blocks)
     }
 
     @unsafe @export(implementation) @inline(always)
     public static func _combinedSlideDownLanes(
-        _ a: SIMD<UInt16>,
-        _ b: SIMD<UInt16>,
+        _ upper: SIMD<UInt16>,
+        _ lower: SIMD<UInt16>,
         byUnchecked lanes: Int
     ) -> SIMD<UInt16> {
-        unsafe SIMD<UInt16>.combinedSlideDownLanes(a, b, byUnchecked: lanes)
+        unsafe SIMD<UInt16>.combinedSlideDownLanes(upper, lower, byUnchecked: lanes)
     }
 
     @unsafe @export(implementation) @inline(always)
-    public static func _slideUpLanes(_ a: SIMD<UInt16>, byUnchecked lanes: Int) -> SIMD<UInt16> {
-        unsafe SIMD<UInt16>.slideUpLanes(a, byUnchecked: lanes)
+    public static func _slideUpLanes(_ vector: SIMD<UInt16>, byUnchecked lanes: Int) -> SIMD<UInt16>
+    {
+        unsafe SIMD<UInt16>.slideUpLanes(vector, byUnchecked: lanes)
     }
 
     @unsafe @export(implementation) @inline(always)
     public static func _slideUpLanes(
-        _ a: SIMD<UInt16>,
+        _ vector: SIMD<UInt16>,
         byUnchecked lanes: Int,
         fillingWith fill: SIMD<UInt16>
     ) -> SIMD<UInt16> {
-        unsafe SIMD<UInt16>.slideUpLanes(a, byUnchecked: lanes, fillingWith: fill)
-    }
-
-    @unsafe @export(implementation) @inline(always)
-    public static func _slideDownLanes(_ a: SIMD<UInt16>, byUnchecked lanes: Int) -> SIMD<UInt16> {
-        unsafe SIMD<UInt16>.slideDownLanes(a, byUnchecked: lanes)
+        unsafe SIMD<UInt16>.slideUpLanes(vector, byUnchecked: lanes, fillingWith: fill)
     }
 
     @unsafe @export(implementation) @inline(always)
     public static func _slideDownLanes(
-        _ a: SIMD<UInt16>,
+        _ vector: SIMD<UInt16>,
+        byUnchecked lanes: Int
+    ) -> SIMD<UInt16> {
+        unsafe SIMD<UInt16>.slideDownLanes(vector, byUnchecked: lanes)
+    }
+
+    @unsafe @export(implementation) @inline(always)
+    public static func _slideDownLanes(
+        _ vector: SIMD<UInt16>,
         byUnchecked lanes: Int,
         fillingWith fill: SIMD<UInt16>
     ) -> SIMD<UInt16> {
-        unsafe SIMD<UInt16>.slideDownLanes(a, byUnchecked: lanes, fillingWith: fill)
+        unsafe SIMD<UInt16>.slideDownLanes(vector, byUnchecked: lanes, fillingWith: fill)
     }
 
     @export(implementation) @inline(always)
-    public static func _slide1Down(_ a: SIMD<UInt16>) -> SIMD<UInt16> {
-        SIMD<UInt16>.slide1Down(a)
+    public static func _slide1Down(_ vector: SIMD<UInt16>) -> SIMD<UInt16> {
+        SIMD<UInt16>.slide1Down(vector)
     }
 
     @export(implementation) @inline(always)
-    public static func _sum(_ a: SIMD<UInt16>) -> UInt16 {
-        SIMD<UInt16>.sum(a)
+    public static func _sum(_ vector: SIMD<UInt16>) -> UInt16 {
+        SIMD<UInt16>.sum(vector)
     }
 
     @export(implementation) @inline(always)
-    public static func _smallest(_ a: SIMD<UInt16>) -> UInt16 {
-        SIMD<UInt16>.smallest(a)
+    public static func _smallest(_ vector: SIMD<UInt16>) -> UInt16 {
+        SIMD<UInt16>.smallest(vector)
     }
 
     @export(implementation) @inline(always)
-    public static func _largest(_ a: SIMD<UInt16>) -> UInt16 {
-        SIMD<UInt16>.largest(a)
+    public static func _largest(_ vector: SIMD<UInt16>) -> UInt16 {
+        SIMD<UInt16>.largest(vector)
     }
 
     @export(implementation) @inline(always)
-    public static func _repeatingSum(_ a: SIMD<UInt16>) -> SIMD<UInt16> {
-        SIMD<UInt16>.repeatingSum(a)
+    public static func _repeatingSum(_ vector: SIMD<UInt16>) -> SIMD<UInt16> {
+        SIMD<UInt16>.repeatingSum(vector)
     }
 
     @export(implementation) @inline(always)
-    public static func _repeatingSmallest(_ a: SIMD<UInt16>) -> SIMD<UInt16> {
-        SIMD<UInt16>.repeatingSmallest(a)
+    public static func _repeatingSmallest(_ vector: SIMD<UInt16>) -> SIMD<UInt16> {
+        SIMD<UInt16>.repeatingSmallest(vector)
     }
 
     @export(implementation) @inline(always)
-    public static func _repeatingLargest(_ a: SIMD<UInt16>) -> SIMD<UInt16> {
-        SIMD<UInt16>.repeatingLargest(a)
+    public static func _repeatingLargest(_ vector: SIMD<UInt16>) -> SIMD<UInt16> {
+        SIMD<UInt16>.repeatingLargest(vector)
     }
 
     @export(implementation) @inline(always)
     public static func _minimum(
-        _ a: SIMD<UInt16>,
-        _ b: SIMD<UInt16>,
+        _ lhs: SIMD<UInt16>,
+        _ rhs: SIMD<UInt16>,
         where mask: SIMD<UInt16>.Mask,
         otherwise: SIMD<UInt16>
     ) -> SIMD<UInt16> {
-        SIMD<UInt16>.minimum(a, b, where: mask, otherwise: otherwise)
+        SIMD<UInt16>.minimum(lhs, rhs, where: mask, otherwise: otherwise)
     }
 
     @export(implementation) @inline(always)
     public static func _maximum(
-        _ a: SIMD<UInt16>,
-        _ b: SIMD<UInt16>,
+        _ lhs: SIMD<UInt16>,
+        _ rhs: SIMD<UInt16>,
         where mask: SIMD<UInt16>.Mask,
         otherwise: SIMD<UInt16>
     ) -> SIMD<UInt16> {
-        SIMD<UInt16>.maximum(a, b, where: mask, otherwise: otherwise)
+        SIMD<UInt16>.maximum(lhs, rhs, where: mask, otherwise: otherwise)
     }
 
     @export(implementation) @inline(always)
     public static func _adding(
-        _ a: SIMD<UInt16>,
-        _ b: SIMD<UInt16>,
+        _ lhs: SIMD<UInt16>,
+        _ rhs: SIMD<UInt16>,
         where mask: SIMD<UInt16>.Mask,
         otherwise: SIMD<UInt16>
     ) -> SIMD<UInt16> {
-        SIMD<UInt16>.adding(a, b, where: mask, otherwise: otherwise)
+        SIMD<UInt16>.adding(lhs, rhs, where: mask, otherwise: otherwise)
     }
 
     @export(implementation) @inline(always)
     public static func _subtracting(
-        _ a: SIMD<UInt16>,
-        _ b: SIMD<UInt16>,
+        _ lhs: SIMD<UInt16>,
+        _ rhs: SIMD<UInt16>,
         where mask: SIMD<UInt16>.Mask,
         otherwise: SIMD<UInt16>
     ) -> SIMD<UInt16> {
-        SIMD<UInt16>.subtracting(a, b, where: mask, otherwise: otherwise)
+        SIMD<UInt16>.subtracting(lhs, rhs, where: mask, otherwise: otherwise)
     }
 
     @export(implementation) @inline(always)
     public static func _multiplying(
-        _ a: SIMD<UInt16>,
-        _ b: SIMD<UInt16>,
+        _ lhs: SIMD<UInt16>,
+        _ rhs: SIMD<UInt16>,
         where mask: SIMD<UInt16>.Mask,
         otherwise: SIMD<UInt16>
     ) -> SIMD<UInt16> {
-        SIMD<UInt16>.multiplying(a, b, where: mask, otherwise: otherwise)
+        SIMD<UInt16>.multiplying(lhs, rhs, where: mask, otherwise: otherwise)
     }
 
     @export(implementation) @inline(always)
     public static func _dividing(
-        _ a: SIMD<UInt16>,
-        _ b: SIMD<UInt16>,
+        _ lhs: SIMD<UInt16>,
+        _ rhs: SIMD<UInt16>,
         where mask: SIMD<UInt16>.Mask,
         otherwise: SIMD<UInt16>
     ) -> SIMD<UInt16> {
-        SIMD<UInt16>.dividing(a, b, where: mask, otherwise: otherwise)
+        SIMD<UInt16>.dividing(lhs, rhs, where: mask, otherwise: otherwise)
     }
 
     @export(implementation) @inline(always)
     public static func _multiplyAdding(
-        _ a: SIMD<UInt16>,
-        _ b: SIMD<UInt16>,
-        _ c: SIMD<UInt16>,
+        _ lhs: SIMD<UInt16>,
+        _ rhs: SIMD<UInt16>,
+        _ addend: SIMD<UInt16>,
         where mask: SIMD<UInt16>.Mask,
         otherwise: SIMD<UInt16>
     ) -> SIMD<UInt16> {
-        SIMD<UInt16>.multiplyAdding(a, b, c, where: mask, otherwise: otherwise)
+        SIMD<UInt16>.multiplyAdding(lhs, rhs, addend, where: mask, otherwise: otherwise)
     }
 
     @export(implementation) @inline(always)
     public static func _multiplySubtracting(
-        _ a: SIMD<UInt16>,
-        _ b: SIMD<UInt16>,
-        _ c: SIMD<UInt16>,
+        _ lhs: SIMD<UInt16>,
+        _ rhs: SIMD<UInt16>,
+        _ addend: SIMD<UInt16>,
         where mask: SIMD<UInt16>.Mask,
         otherwise: SIMD<UInt16>
     ) -> SIMD<UInt16> {
-        SIMD<UInt16>.multiplySubtracting(a, b, c, where: mask, otherwise: otherwise)
+        SIMD<UInt16>.multiplySubtracting(lhs, rhs, addend, where: mask, otherwise: otherwise)
     }
 
     @export(implementation) @inline(always)
     public static func _negatedMultiplyAdding(
-        _ a: SIMD<UInt16>,
-        _ b: SIMD<UInt16>,
-        _ c: SIMD<UInt16>,
+        _ lhs: SIMD<UInt16>,
+        _ rhs: SIMD<UInt16>,
+        _ addend: SIMD<UInt16>,
         where mask: SIMD<UInt16>.Mask,
         otherwise: SIMD<UInt16>
     ) -> SIMD<UInt16> {
-        SIMD<UInt16>.negatedMultiplyAdding(a, b, c, where: mask, otherwise: otherwise)
+        SIMD<UInt16>.negatedMultiplyAdding(lhs, rhs, addend, where: mask, otherwise: otherwise)
     }
 
     @export(implementation) @inline(always)
     public static func _negatedMultiplySubtracting(
-        _ a: SIMD<UInt16>,
-        _ b: SIMD<UInt16>,
-        _ c: SIMD<UInt16>,
+        _ lhs: SIMD<UInt16>,
+        _ rhs: SIMD<UInt16>,
+        _ addend: SIMD<UInt16>,
         where mask: SIMD<UInt16>.Mask,
         otherwise: SIMD<UInt16>
     ) -> SIMD<UInt16> {
-        SIMD<UInt16>.negatedMultiplySubtracting(a, b, c, where: mask, otherwise: otherwise)
+        SIMD<UInt16>.negatedMultiplySubtracting(lhs, rhs, addend, where: mask, otherwise: otherwise)
     }
 
     @export(implementation) @inline(always)
     public static func _remainder(
-        _ a: SIMD<UInt16>,
-        _ b: SIMD<UInt16>,
+        _ lhs: SIMD<UInt16>,
+        _ rhs: SIMD<UInt16>,
         where mask: SIMD<UInt16>.Mask,
         otherwise: SIMD<UInt16>
     ) -> SIMD<UInt16> {
-        SIMD<UInt16>.remainder(a, b, where: mask, otherwise: otherwise)
+        SIMD<UInt16>.remainder(lhs, rhs, where: mask, otherwise: otherwise)
     }
 
     @export(implementation) @inline(always)
     public static func _maximum(
-        _ a: SIMD<UInt16>,
-        _ b: SIMD<UInt16>,
+        _ lhs: SIMD<UInt16>,
+        _ rhs: SIMD<UInt16>,
         where mask: SIMD<UInt16>.Mask
     ) -> SIMD<UInt16> {
-        SIMD<UInt16>.maximum(a, b, where: mask)
+        SIMD<UInt16>.maximum(lhs, rhs, where: mask)
     }
 
     @export(implementation) @inline(always)
     public static func _adding(
-        _ a: SIMD<UInt16>,
-        _ b: SIMD<UInt16>,
+        _ lhs: SIMD<UInt16>,
+        _ rhs: SIMD<UInt16>,
         where mask: SIMD<UInt16>.Mask
     ) -> SIMD<UInt16> {
-        SIMD<UInt16>.adding(a, b, where: mask)
+        SIMD<UInt16>.adding(lhs, rhs, where: mask)
     }
 
     @export(implementation) @inline(always)
     public static func _subtracting(
-        _ a: SIMD<UInt16>,
-        _ b: SIMD<UInt16>,
+        _ lhs: SIMD<UInt16>,
+        _ rhs: SIMD<UInt16>,
         where mask: SIMD<UInt16>.Mask
     ) -> SIMD<UInt16> {
-        SIMD<UInt16>.subtracting(a, b, where: mask)
+        SIMD<UInt16>.subtracting(lhs, rhs, where: mask)
     }
 
     @export(implementation) @inline(always)
     public static func _multiplying(
-        _ a: SIMD<UInt16>,
-        _ b: SIMD<UInt16>,
+        _ lhs: SIMD<UInt16>,
+        _ rhs: SIMD<UInt16>,
         where mask: SIMD<UInt16>.Mask
     ) -> SIMD<UInt16> {
-        SIMD<UInt16>.multiplying(a, b, where: mask)
+        SIMD<UInt16>.multiplying(lhs, rhs, where: mask)
     }
 
     @export(implementation) @inline(always)
     public static func _dividing(
-        _ a: SIMD<UInt16>,
-        _ b: SIMD<UInt16>,
+        _ lhs: SIMD<UInt16>,
+        _ rhs: SIMD<UInt16>,
         where mask: SIMD<UInt16>.Mask
     ) -> SIMD<UInt16> {
-        SIMD<UInt16>.dividing(a, b, where: mask)
+        SIMD<UInt16>.dividing(lhs, rhs, where: mask)
     }
 
     @export(implementation) @inline(always)
     public static func _multiplyAdding(
-        _ a: SIMD<UInt16>,
-        _ b: SIMD<UInt16>,
-        _ c: SIMD<UInt16>,
+        _ lhs: SIMD<UInt16>,
+        _ rhs: SIMD<UInt16>,
+        _ addend: SIMD<UInt16>,
         where mask: SIMD<UInt16>.Mask
     ) -> SIMD<UInt16> {
-        SIMD<UInt16>.multiplyAdding(a, b, c, where: mask)
+        SIMD<UInt16>.multiplyAdding(lhs, rhs, addend, where: mask)
     }
 
     @export(implementation) @inline(always)
     public static func _multiplySubtracting(
-        _ a: SIMD<UInt16>,
-        _ b: SIMD<UInt16>,
-        _ c: SIMD<UInt16>,
+        _ lhs: SIMD<UInt16>,
+        _ rhs: SIMD<UInt16>,
+        _ addend: SIMD<UInt16>,
         where mask: SIMD<UInt16>.Mask
     ) -> SIMD<UInt16> {
-        SIMD<UInt16>.multiplySubtracting(a, b, c, where: mask)
+        SIMD<UInt16>.multiplySubtracting(lhs, rhs, addend, where: mask)
     }
 
     @export(implementation) @inline(always)
     public static func _negatedMultiplyAdding(
-        _ a: SIMD<UInt16>,
-        _ b: SIMD<UInt16>,
-        _ c: SIMD<UInt16>,
+        _ lhs: SIMD<UInt16>,
+        _ rhs: SIMD<UInt16>,
+        _ addend: SIMD<UInt16>,
         where mask: SIMD<UInt16>.Mask
     ) -> SIMD<UInt16> {
-        SIMD<UInt16>.negatedMultiplyAdding(a, b, c, where: mask)
+        SIMD<UInt16>.negatedMultiplyAdding(lhs, rhs, addend, where: mask)
     }
 
     @export(implementation) @inline(always)
     public static func _negatedMultiplySubtracting(
-        _ a: SIMD<UInt16>,
-        _ b: SIMD<UInt16>,
-        _ c: SIMD<UInt16>,
+        _ lhs: SIMD<UInt16>,
+        _ rhs: SIMD<UInt16>,
+        _ addend: SIMD<UInt16>,
         where mask: SIMD<UInt16>.Mask
     ) -> SIMD<UInt16> {
-        SIMD<UInt16>.negatedMultiplySubtracting(a, b, c, where: mask)
+        SIMD<UInt16>.negatedMultiplySubtracting(lhs, rhs, addend, where: mask)
     }
 
     @export(implementation) @inline(always)
     public static func _shiftedLeft(
-        _ a: SIMD<UInt16>,
-        by b: SIMD<UInt16>,
+        _ vector: SIMD<UInt16>,
+        by bits: SIMD<UInt16>,
         where mask: SIMD<UInt16>.Mask
     ) -> SIMD<UInt16> {
-        SIMD<UInt16>.shiftedLeft(a, by: b, where: mask)
+        SIMD<UInt16>.shiftedLeft(vector, by: bits, where: mask)
     }
 
     @export(implementation) @inline(always)
     public static func _shiftedLeft(
-        _ a: SIMD<UInt16>,
-        by b: SIMD<UInt16>,
+        _ vector: SIMD<UInt16>,
+        by bits: SIMD<UInt16>,
         where mask: SIMD<UInt16>.Mask,
         otherwise: SIMD<UInt16>
     ) -> SIMD<UInt16> {
-        SIMD<UInt16>.shiftedLeft(a, by: b, where: mask, otherwise: otherwise)
+        SIMD<UInt16>.shiftedLeft(vector, by: bits, where: mask, otherwise: otherwise)
     }
 
     @export(implementation) @inline(always)
     public static func _shiftedRight(
-        _ a: SIMD<UInt16>,
-        by b: SIMD<UInt16>,
+        _ vector: SIMD<UInt16>,
+        by bits: SIMD<UInt16>,
         where mask: SIMD<UInt16>.Mask
     ) -> SIMD<UInt16> {
-        SIMD<UInt16>.shiftedRight(a, by: b, where: mask)
+        SIMD<UInt16>.shiftedRight(vector, by: bits, where: mask)
     }
 
     @export(implementation) @inline(always)
     public static func _shiftedRight(
-        _ a: SIMD<UInt16>,
-        by b: SIMD<UInt16>,
+        _ vector: SIMD<UInt16>,
+        by bits: SIMD<UInt16>,
         where mask: SIMD<UInt16>.Mask,
         otherwise: SIMD<UInt16>
     ) -> SIMD<UInt16> {
-        SIMD<UInt16>.shiftedRight(a, by: b, where: mask, otherwise: otherwise)
+        SIMD<UInt16>.shiftedRight(vector, by: bits, where: mask, otherwise: otherwise)
     }
 
     @export(implementation) @inline(always)
     public static func _shiftedLeft(
-        _ a: SIMD<UInt16>,
+        _ vector: SIMD<UInt16>,
         by bits: Int,
         where mask: SIMD<UInt16>.Mask
     ) -> SIMD<UInt16> {
-        SIMD<UInt16>.shiftedLeft(a, by: bits, where: mask)
+        SIMD<UInt16>.shiftedLeft(vector, by: bits, where: mask)
     }
 
     @export(implementation) @inline(always)
     public static func _shiftedLeft(
-        _ a: SIMD<UInt16>,
+        _ vector: SIMD<UInt16>,
         by bits: Int,
         where mask: SIMD<UInt16>.Mask,
         otherwise: SIMD<UInt16>
     ) -> SIMD<UInt16> {
-        SIMD<UInt16>.shiftedLeft(a, by: bits, where: mask, otherwise: otherwise)
+        SIMD<UInt16>.shiftedLeft(vector, by: bits, where: mask, otherwise: otherwise)
     }
 
     @export(implementation) @inline(always)
     public static func _shiftedRight(
-        _ a: SIMD<UInt16>,
+        _ vector: SIMD<UInt16>,
         by bits: Int,
         where mask: SIMD<UInt16>.Mask
     ) -> SIMD<UInt16> {
-        SIMD<UInt16>.shiftedRight(a, by: bits, where: mask)
+        SIMD<UInt16>.shiftedRight(vector, by: bits, where: mask)
     }
 
     @export(implementation) @inline(always)
     public static func _shiftedRight(
-        _ a: SIMD<UInt16>,
+        _ vector: SIMD<UInt16>,
         by bits: Int,
         where mask: SIMD<UInt16>.Mask,
         otherwise: SIMD<UInt16>
     ) -> SIMD<UInt16> {
-        SIMD<UInt16>.shiftedRight(a, by: bits, where: mask, otherwise: otherwise)
+        SIMD<UInt16>.shiftedRight(vector, by: bits, where: mask, otherwise: otherwise)
     }
 
     @export(implementation) @inline(always)
     public static func _equalTo(
-        _ a: SIMD<UInt16>,
-        _ b: SIMD<UInt16>,
+        _ lhs: SIMD<UInt16>,
+        _ rhs: SIMD<UInt16>,
         where mask: SIMD<UInt16>.Mask
     ) -> SIMD<UInt16>.Mask {
-        SIMD<UInt16>.equalTo(a, b, where: mask)
+        SIMD<UInt16>.equalTo(lhs, rhs, where: mask)
     }
 
     @export(implementation) @inline(always)
     public static func _notEqualTo(
-        _ a: SIMD<UInt16>,
-        _ b: SIMD<UInt16>,
+        _ lhs: SIMD<UInt16>,
+        _ rhs: SIMD<UInt16>,
         where mask: SIMD<UInt16>.Mask
     ) -> SIMD<UInt16>.Mask {
-        SIMD<UInt16>.notEqualTo(a, b, where: mask)
+        SIMD<UInt16>.notEqualTo(lhs, rhs, where: mask)
     }
 
     @export(implementation) @inline(always)
     public static func _lessThan(
-        _ a: SIMD<UInt16>,
-        _ b: SIMD<UInt16>,
+        _ lhs: SIMD<UInt16>,
+        _ rhs: SIMD<UInt16>,
         where mask: SIMD<UInt16>.Mask
     ) -> SIMD<UInt16>.Mask {
-        SIMD<UInt16>.lessThan(a, b, where: mask)
+        SIMD<UInt16>.lessThan(lhs, rhs, where: mask)
     }
 
     @export(implementation) @inline(always)
     public static func _greaterThan(
-        _ a: SIMD<UInt16>,
-        _ b: SIMD<UInt16>,
+        _ lhs: SIMD<UInt16>,
+        _ rhs: SIMD<UInt16>,
         where mask: SIMD<UInt16>.Mask
     ) -> SIMD<UInt16>.Mask {
-        SIMD<UInt16>.greaterThan(a, b, where: mask)
+        SIMD<UInt16>.greaterThan(lhs, rhs, where: mask)
     }
 
     @export(implementation) @inline(always)
     public static func _lessThanOrEqualTo(
-        _ a: SIMD<UInt16>,
-        _ b: SIMD<UInt16>,
+        _ lhs: SIMD<UInt16>,
+        _ rhs: SIMD<UInt16>,
         where mask: SIMD<UInt16>.Mask
     ) -> SIMD<UInt16>.Mask {
-        SIMD<UInt16>.lessThanOrEqualTo(a, b, where: mask)
+        SIMD<UInt16>.lessThanOrEqualTo(lhs, rhs, where: mask)
     }
 
     @export(implementation) @inline(always)
     public static func _greaterThanOrEqualTo(
-        _ a: SIMD<UInt16>,
-        _ b: SIMD<UInt16>,
+        _ lhs: SIMD<UInt16>,
+        _ rhs: SIMD<UInt16>,
         where mask: SIMD<UInt16>.Mask
     ) -> SIMD<UInt16>.Mask {
-        SIMD<UInt16>.greaterThanOrEqualTo(a, b, where: mask)
+        SIMD<UInt16>.greaterThanOrEqualTo(lhs, rhs, where: mask)
     }
 
     @export(implementation) @inline(always)
-    public static func _sum(_ a: SIMD<UInt16>, where mask: SIMD<UInt16>.Mask) -> UInt16 {
-        SIMD<UInt16>.sum(a, where: mask)
+    public static func _sum(_ vector: SIMD<UInt16>, where mask: SIMD<UInt16>.Mask) -> UInt16 {
+        SIMD<UInt16>.sum(vector, where: mask)
     }
 
     @export(implementation) @inline(always)
-    public static func _smallest(_ a: SIMD<UInt16>, where mask: SIMD<UInt16>.Mask) -> UInt16 {
-        SIMD<UInt16>.smallest(a, where: mask)
+    public static func _smallest(_ vector: SIMD<UInt16>, where mask: SIMD<UInt16>.Mask) -> UInt16 {
+        SIMD<UInt16>.smallest(vector, where: mask)
     }
 
     @export(implementation) @inline(always)
-    public static func _largest(_ a: SIMD<UInt16>, where mask: SIMD<UInt16>.Mask) -> UInt16 {
-        SIMD<UInt16>.largest(a, where: mask)
+    public static func _largest(_ vector: SIMD<UInt16>, where mask: SIMD<UInt16>.Mask) -> UInt16 {
+        SIMD<UInt16>.largest(vector, where: mask)
     }
 
     @unsafe @export(implementation) @inline(always)
-    public static func _block(_ a: SIMD<UInt16>, atUnchecked index: Int) -> SIMD<UInt16>.BlockVector
-    {
-        unsafe SIMD<UInt16>.block(a, atUnchecked: index)
+    public static func _block(
+        _ vector: SIMD<UInt16>,
+        atUnchecked index: Int
+    ) -> SIMD<UInt16>.BlockVector {
+        unsafe SIMD<UInt16>.block(vector, atUnchecked: index)
     }
 
     @unsafe @export(implementation) @inline(always)
     public static func _replacingBlock(
-        _ a: SIMD<UInt16>,
+        _ vector: SIMD<UInt16>,
         atUnchecked index: Int,
-        with b: SIMD<UInt16>.BlockVector
+        with block: SIMD<UInt16>.BlockVector
     ) -> SIMD<UInt16> {
-        unsafe SIMD<UInt16>.replacingBlock(a, atUnchecked: index, with: b)
+        unsafe SIMD<UInt16>.replacingBlock(vector, atUnchecked: index, with: block)
     }
 
     @export(implementation) @inline(always)
     public static func _create2(
-        _ a: SIMD<UInt16>,
-        _ b: SIMD<UInt16>
+        _ first: SIMD<UInt16>,
+        _ second: SIMD<UInt16>
     ) -> (SIMD<UInt16>, SIMD<UInt16>) {
-        SIMD<UInt16>.create2(a, b)
+        SIMD<UInt16>.create2(first, second)
     }
 
     @unsafe @export(implementation) @inline(always)
@@ -2127,18 +2187,18 @@ extension UInt16 {
     public static func _set2(
         _ tuple: (SIMD<UInt16>, SIMD<UInt16>),
         atUnchecked index: Int,
-        to a: SIMD<UInt16>
+        to vector: SIMD<UInt16>
     ) -> (SIMD<UInt16>, SIMD<UInt16>) {
-        unsafe SIMD<UInt16>.set2(tuple, atUnchecked: index, to: a)
+        unsafe SIMD<UInt16>.set2(tuple, atUnchecked: index, to: vector)
     }
 
     @export(implementation) @inline(always)
     public static func _create3(
-        _ a: SIMD<UInt16>,
-        _ b: SIMD<UInt16>,
-        _ c: SIMD<UInt16>
+        _ first: SIMD<UInt16>,
+        _ second: SIMD<UInt16>,
+        _ third: SIMD<UInt16>
     ) -> (SIMD<UInt16>, SIMD<UInt16>, SIMD<UInt16>) {
-        SIMD<UInt16>.create3(a, b, c)
+        SIMD<UInt16>.create3(first, second, third)
     }
 
     @unsafe @export(implementation) @inline(always)
@@ -2153,19 +2213,19 @@ extension UInt16 {
     public static func _set3(
         _ tuple: (SIMD<UInt16>, SIMD<UInt16>, SIMD<UInt16>),
         atUnchecked index: Int,
-        to a: SIMD<UInt16>
+        to vector: SIMD<UInt16>
     ) -> (SIMD<UInt16>, SIMD<UInt16>, SIMD<UInt16>) {
-        unsafe SIMD<UInt16>.set3(tuple, atUnchecked: index, to: a)
+        unsafe SIMD<UInt16>.set3(tuple, atUnchecked: index, to: vector)
     }
 
     @export(implementation) @inline(always)
     public static func _create4(
-        _ a: SIMD<UInt16>,
-        _ b: SIMD<UInt16>,
-        _ c: SIMD<UInt16>,
-        _ d: SIMD<UInt16>
+        _ first: SIMD<UInt16>,
+        _ second: SIMD<UInt16>,
+        _ third: SIMD<UInt16>,
+        _ fourth: SIMD<UInt16>
     ) -> (SIMD<UInt16>, SIMD<UInt16>, SIMD<UInt16>, SIMD<UInt16>) {
-        SIMD<UInt16>.create4(a, b, c, d)
+        SIMD<UInt16>.create4(first, second, third, fourth)
     }
 
     @unsafe @export(implementation) @inline(always)
@@ -2180,50 +2240,58 @@ extension UInt16 {
     public static func _set4(
         _ tuple: (SIMD<UInt16>, SIMD<UInt16>, SIMD<UInt16>, SIMD<UInt16>),
         atUnchecked index: Int,
-        to a: SIMD<UInt16>
+        to vector: SIMD<UInt16>
     ) -> (SIMD<UInt16>, SIMD<UInt16>, SIMD<UInt16>, SIMD<UInt16>) {
-        unsafe SIMD<UInt16>.set4(tuple, atUnchecked: index, to: a)
+        unsafe SIMD<UInt16>.set4(tuple, atUnchecked: index, to: vector)
     }
 
     @export(implementation) @inline(always)
-    public static func _storeStreaming(_ a: SIMD<UInt16>, to: UnsafeMutablePointer<UInt16>) {
-        unsafe SIMD<UInt16>.storeStreaming(a, to: to)
+    public static func _storeStreaming(
+        _ vector: SIMD<UInt16>,
+        to target: UnsafeMutablePointer<UInt16>
+    ) {
+        unsafe SIMD<UInt16>.storeStreaming(vector, to: target)
     }
 
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _storeStreaming(
-        _ a: SIMD<UInt16>,
+        _ vector: SIMD<UInt16>,
         toUnchecked span: inout MutableSpan<UInt16>
     ) {
-        unsafe SIMD<UInt16>.storeStreaming(a, toUnchecked: &span)
+        unsafe SIMD<UInt16>.storeStreaming(vector, toUnchecked: &span)
     }
 
     @export(implementation) @inline(always)
-    public static func _compressed(_ a: SIMD<UInt16>, where mask: SIMD<UInt16>.Mask) -> SIMD<UInt16>
-    {
-        SIMD<UInt16>.compressed(a, where: mask)
+    public static func _compressed(
+        _ vector: SIMD<UInt16>,
+        where mask: SIMD<UInt16>.Mask
+    ) -> SIMD<UInt16> {
+        SIMD<UInt16>.compressed(vector, where: mask)
     }
 
     @export(implementation) @inline(always)
     public static func _compressedNot(
-        _ a: SIMD<UInt16>,
+        _ vector: SIMD<UInt16>,
         where mask: SIMD<UInt16>.Mask
     ) -> SIMD<UInt16> {
-        SIMD<UInt16>.compressedNot(a, where: mask)
+        SIMD<UInt16>.compressedNot(vector, where: mask)
     }
 
     @export(implementation) @inline(always)
-    public static func _compressed(_ a: SIMD<UInt16>, bits: UnsafePointer<UInt8>) -> SIMD<UInt16> {
-        unsafe SIMD<UInt16>.compressed(a, bits: bits)
+    public static func _compressed(
+        _ vector: SIMD<UInt16>,
+        bits: UnsafePointer<UInt8>
+    ) -> SIMD<UInt16> {
+        unsafe SIMD<UInt16>.compressed(vector, bits: bits)
     }
 
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _compressed(
-        _ a: SIMD<UInt16>,
+        _ vector: SIMD<UInt16>,
         bitsUnchecked span: Span<UInt8>
     ) -> SIMD<UInt16> {
-        unsafe SIMD<UInt16>.compressed(a, bitsUnchecked: span)
+        unsafe SIMD<UInt16>.compressed(vector, bitsUnchecked: span)
     }
 }

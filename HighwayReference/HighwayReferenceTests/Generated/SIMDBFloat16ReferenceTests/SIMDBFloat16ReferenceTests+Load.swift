@@ -801,7 +801,7 @@ extension SIMDBFloat16ReferenceTests {
         let mismatches = Mismatches("loadFirstOtherwise")
         let otherwiseInputs = Inputs.vectors(H.self, seed: 0x5C5E_083E_27C6_3460)
         let fromInputs = Inputs.buffers(Lane.self, count: H.laneCount, seed: 0x5C5E_093E_27C6_3613)
-        let countInputs = Inputs.bufferCounts(lanes: H.laneCount)
+        let countInputs = Inputs.maskCounts(lanes: H.laneCount, lane: Int16.self)
         for (otherwise, from, count) in mixedTriples(
             otherwiseInputs,
             fromInputs,
@@ -837,7 +837,7 @@ extension SIMDBFloat16ReferenceTests {
         let mismatches = Mismatches("loadFirstOtherwise before a guard page")
         let otherwiseInputs = Inputs.vectors(H.self, seed: 0x7FB5_B9FD_9185_D0D9)
         let fromInputs = Inputs.buffers(Lane.self, count: H.laneCount, seed: 0x7FB5_B8FD_9185_CF26)
-        let countInputs = Inputs.bufferCounts(lanes: H.laneCount)
+        let countInputs = Inputs.maskCounts(lanes: H.laneCount, lane: Int16.self)
         for (otherwise, from, count) in mixedTriples(
             otherwiseInputs,
             fromInputs,
@@ -866,7 +866,7 @@ extension SIMDBFloat16ReferenceTests {
         let mismatches = Mismatches("loadFirstOtherwise on misaligned memory")
         let otherwiseInputs = Inputs.vectors(H.self, seed: 0xF251_7E76_28E0_3DBD)
         let fromInputs = Inputs.buffers(Lane.self, count: H.laneCount, seed: 0xF251_7D76_28E0_3C0A)
-        let countInputs = Inputs.bufferCounts(lanes: H.laneCount)
+        let countInputs = Inputs.maskCounts(lanes: H.laneCount, lane: Int16.self)
         for (otherwise, from, count) in mixedTriples(
             otherwiseInputs,
             fromInputs,

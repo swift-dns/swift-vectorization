@@ -3,41 +3,91 @@
 public import CVectorizationOps
 
 extension SIMD where Lane == BFloat16 {
+    /// Returns a vector whose lanes are all zero.
+    ///
+    /// Corresponds to Google Highway's `Zero`.
+    ///
+    /// - Returns: The vector of zeros.
     @export(implementation) @inline(always)
     public static func zero() -> SIMD {
         SIMD(raw: cvectorization_ops_zero_bf16())
     }
 
+    /// Returns a vector whose lanes all equal `value`.
+    ///
+    /// Corresponds to Google Highway's `Set`.
+    ///
+    /// - Parameters:
+    ///   - value: The value of every lane.
+    /// - Returns: The vector of `value`.
     @export(implementation) @inline(always)
     public static func repeating(_ value: Lane) -> SIMD {
         SIMD(raw: cvectorization_ops_repeating_bf16(value.bitPattern))
     }
 
+    /// Returns a vector whose lanes all have only their most significant bit set.
+    ///
+    /// Corresponds to Google Highway's `SignBit`.
+    ///
+    /// - Returns: The vector of sign bits.
     @export(implementation) @inline(always)
     public static func signBit() -> SIMD {
         SIMD(raw: cvectorization_ops_sign_bit_bf16())
     }
 
+    /// Returns a vector whose lanes are all quiet NaN.
+    ///
+    /// Corresponds to Google Highway's `NaN`.
+    ///
+    /// - Returns: The vector of NaNs.
     @export(implementation) @inline(always)
     public static func nan() -> SIMD {
         SIMD(raw: cvectorization_ops_nan_bf16())
     }
 
+    /// Returns a vector whose lanes are all positive infinity.
+    ///
+    /// Corresponds to Google Highway's `Inf`.
+    ///
+    /// - Returns: The vector of positive infinities.
     @export(implementation) @inline(always)
     public static func infinity() -> SIMD {
         SIMD(raw: cvectorization_ops_infinity_bf16())
     }
 
+    /// Returns a vector whose lane values are unspecified.
+    ///
+    /// Corresponds to Google Highway's `Undefined`.
+    ///
+    /// - Returns: The vector of unspecified lanes.
     @export(implementation) @inline(always)
     public static func unspecified() -> SIMD {
         SIMD(raw: cvectorization_ops_unspecified_bf16())
     }
 
+    /// Returns `mask[i] ? value : 0`.
+    ///
+    /// Corresponds to Google Highway's `MaskedSet`.
+    ///
+    /// - Parameters:
+    ///   - value: The value of the lanes selected by `mask`.
+    ///   - mask: The lanes to set to `value`.
+    /// - Returns: A vector whose lanes equal `value` where `mask` is true, and zero elsewhere.
     @export(implementation) @inline(always)
     public static func repeating(_ value: Lane, where mask: Mask) -> SIMD {
         SIMD(raw: cvectorization_ops_repeating_where_bf16(mask.raw, value.bitPattern))
     }
 
+    /// Returns `mask[i] ? value : otherwise[i]`.
+    ///
+    /// Corresponds to Google Highway's `MaskedSetOr`.
+    ///
+    /// - Parameters:
+    ///   - value: The value of the lanes selected by `mask`.
+    ///   - mask: The lanes to set to `value`.
+    ///   - otherwise: The vector whose lanes are returned where `mask` is false.
+    /// - Returns: A vector whose lanes equal `value` where `mask` is true, and the lanes of
+    ///   `otherwise` elsewhere.
     @export(implementation) @inline(always)
     public static func repeating(_ value: Lane, where mask: Mask, otherwise: SIMD) -> SIMD {
         SIMD(
@@ -49,104 +99,262 @@ extension SIMD where Lane == BFloat16 {
         )
     }
 
+    /// Returns a vector whose 128-bit blocks all hold the given lanes in order.
+    ///
+    /// Corresponds to Google Highway's `Dup128VecFromValues`.
+    ///
+    /// - Parameters:
+    ///   - lane0: The value of lane 0 of each block.
+    ///   - lane1: The value of lane 1 of each block.
+    ///   - lane2: The value of lane 2 of each block.
+    ///   - lane3: The value of lane 3 of each block.
+    ///   - lane4: The value of lane 4 of each block.
+    ///   - lane5: The value of lane 5 of each block.
+    ///   - lane6: The value of lane 6 of each block.
+    ///   - lane7: The value of lane 7 of each block.
+    /// - Returns: The vector of repeated blocks.
     @export(implementation) @inline(always)
     public static func repeatingBlock(
-        _ v0: Lane,
-        _ v1: Lane,
-        _ v2: Lane,
-        _ v3: Lane,
-        _ v4: Lane,
-        _ v5: Lane,
-        _ v6: Lane,
-        _ v7: Lane
+        _ lane0: Lane,
+        _ lane1: Lane,
+        _ lane2: Lane,
+        _ lane3: Lane,
+        _ lane4: Lane,
+        _ lane5: Lane,
+        _ lane6: Lane,
+        _ lane7: Lane
     ) -> SIMD {
         SIMD(
             raw: cvectorization_ops_repeating_block_bf16(
-                v0.bitPattern,
-                v1.bitPattern,
-                v2.bitPattern,
-                v3.bitPattern,
-                v4.bitPattern,
-                v5.bitPattern,
-                v6.bitPattern,
-                v7.bitPattern
+                lane0.bitPattern,
+                lane1.bitPattern,
+                lane2.bitPattern,
+                lane3.bitPattern,
+                lane4.bitPattern,
+                lane5.bitPattern,
+                lane6.bitPattern,
+                lane7.bitPattern
             )
         )
     }
 
+    /// Returns `vector` with the lane at `index` set to `value`.
+    ///
+    /// Corresponds to Google Highway's `InsertLane`.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to copy.
+    ///   - index: The index of the lane to replace.
+    ///   - value: The value to put in that lane.
+    /// - Returns: A copy of `vector` with the lane at `index` replaced.
+    /// - Precondition: `index` is in range of `0..<laneCount`.
     @export(implementation) @inline(always)
-    public static func replacingLane(_ a: SIMD, at index: Int, with value: Lane) -> SIMD {
+    public static func replacingLane(_ vector: SIMD, at index: Int, with value: Lane) -> SIMD {
         precondition(
             index >= 0 && index < laneCount,
             "Lane index is negative or at least as many as a vector has lanes"
         )
-        return unsafe replacingLane(a, atUnchecked: index, with: value)
+        return unsafe replacingLane(vector, atUnchecked: index, with: value)
     }
 
+    /// Returns `vector` with the lane at `index` set to `value`.
+    ///
+    /// Corresponds to Google Highway's `InsertLane`.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to copy.
+    ///   - index: The index of the lane to replace.
+    ///   - value: The value to put in that lane.
+    /// - Returns: A copy of `vector` with the lane at `index` replaced.
+    /// - Requires: `index` is in range of `0..<laneCount`.
     @unsafe @export(implementation) @inline(always)
-    public static func replacingLane(_ a: SIMD, atUnchecked index: Int, with value: Lane) -> SIMD {
+    public static func replacingLane(
+        _ vector: SIMD,
+        atUnchecked index: Int,
+        with value: Lane
+    ) -> SIMD {
         assert(
             index >= 0 && index < laneCount,
             "Lane index is negative or at least as many as a vector has lanes"
         )
-        return SIMD(raw: cvectorization_ops_replacing_lane_bf16(a.raw, index, value.bitPattern))
+        return SIMD(
+            raw: cvectorization_ops_replacing_lane_bf16(vector.raw, index, value.bitPattern)
+        )
     }
 
+    /// Returns `-vector[i]`.
+    ///
+    /// Corresponds to Google Highway's `Neg`.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to negate.
+    /// - Returns: The negated lanes.
     @export(implementation) @inline(always)
-    public static func negated(_ a: SIMD) -> SIMD {
-        SIMD(raw: cvectorization_ops_negated_bf16(a.raw))
+    public static func negated(_ vector: SIMD) -> SIMD {
+        SIMD(raw: cvectorization_ops_negated_bf16(vector.raw))
     }
 
+    /// Returns whether every bit of `vector` is set.
+    ///
+    /// Corresponds to Google Highway's `AllBits1`.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to test.
+    /// - Returns: `true` if every bit of every lane is set, otherwise `false`.
     @export(implementation) @inline(always)
-    public static func allBitsSet(_ a: SIMD) -> Bool {
-        cvectorization_ops_all_bits_set_bf16(a.raw)
+    public static func allBitsSet(_ vector: SIMD) -> Bool {
+        cvectorization_ops_all_bits_set_bf16(vector.raw)
     }
 
+    /// Returns `vector[i] < 0 ? 0 : vector[i]`.
+    ///
+    /// Corresponds to Google Highway's `ZeroIfNegative`.
+    ///
+    /// A floating-point lane is negative where its sign bit is set, which includes negative zero
+    /// and a NaN with its sign bit set.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector whose negative lanes are set to zero.
+    /// - Returns: The lanes of `vector` where they are not negative, and zero elsewhere.
     @export(implementation) @inline(always)
-    public static func zeroingNegative(_ a: SIMD) -> SIMD {
-        SIMD(raw: cvectorization_ops_zeroing_negative_bf16(a.raw))
+    public static func zeroingNegative(_ vector: SIMD) -> SIMD {
+        SIMD(raw: cvectorization_ops_zeroing_negative_bf16(vector.raw))
     }
 
+    /// Returns `vector[i] < 0 ? ifTrue[i] : ifFalse[i]`.
+    ///
+    /// Corresponds to Google Highway's `IfNegativeThenElse`.
+    ///
+    /// A floating-point lane is negative where its sign bit is set, which includes negative zero
+    /// and a NaN with its sign bit set.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector whose negative lanes select the lanes of `ifTrue`.
+    ///   - ifTrue: The vector whose lanes are returned where `vector` is negative.
+    ///   - ifFalse: The vector whose lanes are returned where `vector` is not negative.
+    /// - Returns: The lanes of `ifTrue` where `vector` is negative, and the lanes of `ifFalse`
+    ///   elsewhere.
     @export(implementation) @inline(always)
-    public static func selectingIfNegative(_ a: SIMD, _ b: SIMD, _ c: SIMD) -> SIMD {
-        SIMD(raw: cvectorization_ops_selecting_if_negative_bf16(a.raw, b.raw, c.raw))
+    public static func selectingIfNegative(_ vector: SIMD, _ ifTrue: SIMD, _ ifFalse: SIMD) -> SIMD
+    {
+        SIMD(
+            raw: cvectorization_ops_selecting_if_negative_bf16(vector.raw, ifTrue.raw, ifFalse.raw)
+        )
     }
 
+    /// Returns `vector[i] < 0 ? ifTrue[i] : 0`.
+    ///
+    /// Corresponds to Google Highway's `IfNegativeThenElseZero`.
+    ///
+    /// A floating-point lane is negative where its sign bit is set, which includes negative zero
+    /// and a NaN with its sign bit set.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector whose negative lanes select the lanes of `ifTrue`.
+    ///   - ifTrue: The vector whose lanes are returned where `vector` is negative.
+    /// - Returns: The lanes of `ifTrue` where `vector` is negative, and zero elsewhere.
     @export(implementation) @inline(always)
-    public static func selectingIfNegativeOrZero(_ a: SIMD, _ b: SIMD) -> SIMD {
-        SIMD(raw: cvectorization_ops_selecting_if_negative_or_zero_bf16(a.raw, b.raw))
+    public static func selectingIfNegativeOrZero(_ vector: SIMD, _ ifTrue: SIMD) -> SIMD {
+        SIMD(raw: cvectorization_ops_selecting_if_negative_or_zero_bf16(vector.raw, ifTrue.raw))
     }
 
+    /// Returns `vector[i] < 0 ? 0 : ifFalse[i]`.
+    ///
+    /// Corresponds to Google Highway's `IfNegativeThenZeroElse`.
+    ///
+    /// A floating-point lane is negative where its sign bit is set, which includes negative zero
+    /// and a NaN with its sign bit set.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector whose negative lanes select the lanes that are zero in the result.
+    ///   - ifFalse: The vector whose lanes are returned where `vector` is not negative.
+    /// - Returns: Zero where `vector` is negative, and the lanes of `ifFalse` elsewhere.
     @export(implementation) @inline(always)
-    public static func zeroingIfNegative(_ a: SIMD, _ b: SIMD) -> SIMD {
-        SIMD(raw: cvectorization_ops_zeroing_if_negative_bf16(a.raw, b.raw))
+    public static func zeroingIfNegative(_ vector: SIMD, _ ifFalse: SIMD) -> SIMD {
+        SIMD(raw: cvectorization_ops_zeroing_if_negative_bf16(vector.raw, ifFalse.raw))
     }
 
+    /// Returns a mask whose first `count` lanes are true.
+    ///
+    /// Corresponds to Google Highway's `FirstN`.
+    ///
+    /// - Parameters:
+    ///   - count: The number of true lanes, which must not be negative. A count of `laneCount` or
+    ///     more gives a mask that is true in every lane.
+    /// - Returns: The mask.
     @export(implementation) @inline(always)
     public static func firstLanes(count: Int) -> Mask {
         Mask(raw: cvectorization_ops_first_lanes_bf16(count))
     }
 
+    /// Returns a mask whose lanes are all false.
+    ///
+    /// Corresponds to Google Highway's `MaskFalse`.
+    ///
+    /// - Returns: The all-false mask.
     @export(implementation) @inline(always)
     public static func falseMask() -> Mask {
         Mask(raw: cvectorization_ops_false_mask_bf16())
     }
 
+    /// Returns a mask whose lanes are all `value`.
+    ///
+    /// Corresponds to Google Highway's `SetMask`.
+    ///
+    /// - Parameters:
+    ///   - value: The value of every lane.
+    /// - Returns: The mask of `value`.
     @export(implementation) @inline(always)
     public static func repeatingMask(_ value: Bool) -> Mask {
         Mask(raw: cvectorization_ops_repeating_mask_bf16(value))
     }
 
+    /// Returns a mask that repeats the lanes given by the bits of `bits` in every block.
+    ///
+    /// Corresponds to Google Highway's `Dup128MaskFromMaskBits`.
+    ///
+    /// Lane `j` of each block is true where bit `j` of `bits` is set.
+    ///
+    /// Bits beyond the number of lanes in a block are ignored.
+    ///
+    /// - Parameters:
+    ///   - bits: The bits that decide which lanes of a block are true.
+    /// - Returns: The mask.
     @export(implementation) @inline(always)
     public static func repeatingBlockMask(bits: UInt) -> Mask {
         Mask(raw: cvectorization_ops_repeating_block_mask_bf16(bits))
     }
 
+    /// Returns a mask whose lane `i` is true where bit `i` of `source` is set.
+    ///
+    /// Corresponds to Google Highway's `LoadMaskBits`.
+    ///
+    /// The first `(laneCount + 7) / 8` bytes of `source` are read.
+    ///
+    /// The bits are read in ascending order of address, least significant bit first.
+    ///
+    /// Unused bits, which exist where `laneCount` is less than 8, are treated as zero.
+    ///
+    /// - Parameters:
+    ///   - source: The pointer to load the bits from.
+    /// - Returns: The mask of the loaded bits.
     @export(implementation) @inline(always)
-    public static func loadMask(from: UnsafePointer<UInt8>) -> Mask {
-        Mask(raw: unsafe cvectorization_ops_load_mask_bf16(from))
+    public static func loadMask(from source: UnsafePointer<UInt8>) -> Mask {
+        Mask(raw: unsafe cvectorization_ops_load_mask_bf16(source))
     }
 
+    /// Returns a mask whose lane `i` is true where bit `i` of `span` is set.
+    ///
+    /// Corresponds to Google Highway's `LoadMaskBits`.
+    ///
+    /// The bits are read in ascending order of address, least significant bit first.
+    ///
+    /// Unused bits, which exist where `laneCount` is less than 8, are treated as zero.
+    ///
+    /// - Parameters:
+    ///   - span: The span to load the bits from.
+    /// - Returns: The mask of the loaded bits.
+    /// - Precondition: `span` has at least `(laneCount + 7) / 8` elements.
     @available(SwiftStdlib 5.1, *)
     @export(implementation) @inline(always)
     public static func loadMask(from span: Span<UInt8>) -> Mask {
@@ -154,6 +362,18 @@ extension SIMD where Lane == BFloat16 {
         return unsafe loadMask(fromUnchecked: span)
     }
 
+    /// Returns a mask whose lane `i` is true where bit `i` of `span` is set.
+    ///
+    /// Corresponds to Google Highway's `LoadMaskBits`.
+    ///
+    /// The bits are read in ascending order of address, least significant bit first.
+    ///
+    /// Unused bits, which exist where `laneCount` is less than 8, are treated as zero.
+    ///
+    /// - Parameters:
+    ///   - span: The span to load the bits from.
+    /// - Returns: The mask of the loaded bits.
+    /// - Requires: `span` has at least `(laneCount + 7) / 8` elements.
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func loadMask(fromUnchecked span: Span<UInt8>) -> Mask {
@@ -163,21 +383,58 @@ extension SIMD where Lane == BFloat16 {
         }
     }
 
+    /// Returns a vector whose lane `i` has all bits set where `mask[i]` is true, and is zero where
+    /// it is false.
+    ///
+    /// Corresponds to Google Highway's `VecFromMask`.
+    ///
+    /// - Parameters:
+    ///   - mask: The mask to convert.
+    /// - Returns: The vector form of `mask`.
     @export(implementation) @inline(always)
     public static func vector(from mask: Mask) -> SIMD {
         SIMD(raw: cvectorization_ops_vector_from_mask_bf16(mask.raw))
     }
 
+    /// Returns bits in which bit `i` is set where `mask[i]` is true and clear where it is false,
+    /// with the bits from `laneCount` upward clear.
+    ///
+    /// Corresponds to Google Highway's `BitsFromMask`.
+    ///
+    /// - Parameters:
+    ///   - mask: The mask to convert.
+    /// - Returns: The bits of the lanes of `mask`, in the lowest `laneCount` bits.
     @export(implementation) @inline(always)
     public static func bits(of mask: Mask) -> UInt64 {
         cvectorization_ops_bits_of_mask_bf16(mask.raw)
     }
 
+    /// Stores the lanes of `mask` as bits to `target`, one bit for each lane.
+    ///
+    /// Corresponds to Google Highway's `StoreMaskBits`.
+    ///
+    /// The bits fill each byte from the least significant bit, in ascending order of lane.
+    ///
+    /// - Parameters:
+    ///   - mask: The mask whose lanes are stored.
+    ///   - target: The pointer to store the bits to.
+    /// - Returns: The number of bytes stored, which is `(laneCount + 7) / 8`.
     @export(implementation) @inline(always)
-    public static func storeMask(_ mask: Mask, to: UnsafeMutablePointer<UInt8>) -> Int {
-        unsafe cvectorization_ops_store_mask_bf16(mask.raw, to)
+    public static func storeMask(_ mask: Mask, to target: UnsafeMutablePointer<UInt8>) -> Int {
+        unsafe cvectorization_ops_store_mask_bf16(mask.raw, target)
     }
 
+    /// Stores the lanes of `mask` as bits to `span`, one bit for each lane.
+    ///
+    /// Corresponds to Google Highway's `StoreMaskBits`.
+    ///
+    /// The bits fill each byte from the least significant bit, in ascending order of lane.
+    ///
+    /// - Parameters:
+    ///   - mask: The mask whose lanes are stored.
+    ///   - span: The span to store the bits to.
+    /// - Returns: The number of bytes stored, which is `(laneCount + 7) / 8`.
+    /// - Precondition: `span` has at least `(laneCount + 7) / 8` elements.
     @available(SwiftStdlib 5.1, *)
     @export(implementation) @inline(always)
     public static func storeMask(_ mask: Mask, to span: inout MutableSpan<UInt8>) -> Int {
@@ -185,6 +442,17 @@ extension SIMD where Lane == BFloat16 {
         return unsafe storeMask(mask, toUnchecked: &span)
     }
 
+    /// Stores the lanes of `mask` as bits to `span`, one bit for each lane.
+    ///
+    /// Corresponds to Google Highway's `StoreMaskBits`.
+    ///
+    /// The bits fill each byte from the least significant bit, in ascending order of lane.
+    ///
+    /// - Parameters:
+    ///   - mask: The mask whose lanes are stored.
+    ///   - span: The span to store the bits to.
+    /// - Returns: The number of bytes stored, which is `(laneCount + 7) / 8`.
+    /// - Requires: `span` has at least `(laneCount + 7) / 8` elements.
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func storeMask(_ mask: Mask, toUnchecked span: inout MutableSpan<UInt8>) -> Int {
@@ -194,6 +462,16 @@ extension SIMD where Lane == BFloat16 {
         }
     }
 
+    /// Appends the lanes of `mask` as bits to `output`, one bit for each lane.
+    ///
+    /// Corresponds to Google Highway's `StoreMaskBits`.
+    ///
+    /// The bits fill each byte from the least significant bit, in ascending order of lane.
+    ///
+    /// - Parameters:
+    ///   - mask: The mask whose lanes are appended.
+    ///   - output: The output span to append to.
+    /// - Precondition: `output.freeCapacity` is at least `(laneCount + 7) / 8`.
     @available(SwiftStdlib 5.1, *)
     @export(implementation) @inline(always)
     public static func appendMask(_ mask: Mask, to output: inout OutputSpan<UInt8>) {
@@ -204,6 +482,16 @@ extension SIMD where Lane == BFloat16 {
         unsafe appendMask(mask, toUnchecked: &output)
     }
 
+    /// Appends the lanes of `mask` as bits to `output`, one bit for each lane.
+    ///
+    /// Corresponds to Google Highway's `StoreMaskBits`.
+    ///
+    /// The bits fill each byte from the least significant bit, in ascending order of lane.
+    ///
+    /// - Parameters:
+    ///   - mask: The mask whose lanes are appended.
+    ///   - output: The output span to append to.
+    /// - Requires: `output.freeCapacity` is at least `(laneCount + 7) / 8`.
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func appendMask(_ mask: Mask, toUnchecked output: inout OutputSpan<UInt8>) {
@@ -220,57 +508,134 @@ extension SIMD where Lane == BFloat16 {
         }
     }
 
+    /// Returns `mask` as a mask for lanes of `BFloat16`, which are wider than its lanes.
+    ///
+    /// Corresponds to Google Highway's `PromoteMaskTo`.
+    ///
+    /// - Parameters:
+    ///   - mask: The mask to widen.
+    /// - Returns: A mask that is true in each lane where `mask` is true.
     @export(implementation) @inline(always)
     public static func mask(widening mask: SIMD<UInt8>.HalfMask) -> Mask {
         Mask(raw: cvectorization_ops_mask_widening_half_vector_u8_to_bf16(mask.raw))
     }
 
+    /// Returns `mask` as a mask for lanes of `BFloat16`, which are wider than its lanes.
+    ///
+    /// Corresponds to Google Highway's `PromoteMaskTo`.
+    ///
+    /// - Parameters:
+    ///   - mask: The mask to widen.
+    /// - Returns: A mask that is true in each lane where `mask` is true.
     @export(implementation) @inline(always)
     public static func mask(widening mask: SIMD<Int8>.HalfMask) -> Mask {
         Mask(raw: cvectorization_ops_mask_widening_half_vector_i8_to_bf16(mask.raw))
     }
 
+    /// Returns `mask` as a mask for lanes of `BFloat16`, which are half as wide as its lanes.
+    ///
+    /// Corresponds to Google Highway's `DemoteMaskTo`.
+    ///
+    /// - Parameters:
+    ///   - mask: The mask to narrow.
+    /// - Returns: A mask that is true in each lane where `mask` is true.
     @export(implementation) @inline(always)
     public static func halfMask(narrowing mask: SIMD<UInt32>.Mask) -> HalfMask {
         HalfMask(raw: cvectorization_ops_half_mask_narrowing_u32_to_bf16(mask.raw))
     }
 
+    /// Returns `mask` as a mask for lanes of `BFloat16`, which are half as wide as its lanes.
+    ///
+    /// Corresponds to Google Highway's `DemoteMaskTo`.
+    ///
+    /// - Parameters:
+    ///   - mask: The mask to narrow.
+    /// - Returns: A mask that is true in each lane where `mask` is true.
     @export(implementation) @inline(always)
     public static func halfMask(narrowing mask: SIMD<Int32>.Mask) -> HalfMask {
         HalfMask(raw: cvectorization_ops_half_mask_narrowing_i32_to_bf16(mask.raw))
     }
 
+    /// Returns `mask` as a mask for lanes of `BFloat16`, which are half as wide as its lanes.
+    ///
+    /// Corresponds to Google Highway's `DemoteMaskTo`.
+    ///
+    /// - Parameters:
+    ///   - mask: The mask to narrow.
+    /// - Returns: A mask that is true in each lane where `mask` is true.
     @export(implementation) @inline(always)
     public static func halfMask(narrowing mask: SIMD<Float>.Mask) -> HalfMask {
         HalfMask(raw: cvectorization_ops_half_mask_narrowing_f32_to_bf16(mask.raw))
     }
 
+    /// Returns `mask` as a mask for lanes of `BFloat16`, which are a quarter as wide as its lanes.
+    ///
+    /// Corresponds to Google Highway's `DemoteMaskTo`.
+    ///
+    /// - Parameters:
+    ///   - mask: The mask to narrow.
+    /// - Returns: A mask that is true in each lane where `mask` is true.
     @export(implementation) @inline(always)
     public static func quarterMask(narrowing mask: SIMD<UInt64>.Mask) -> QuarterMask {
         QuarterMask(raw: cvectorization_ops_quarter_mask_narrowing_u64_to_bf16(mask.raw))
     }
 
+    /// Returns `mask` as a mask for lanes of `BFloat16`, which are a quarter as wide as its lanes.
+    ///
+    /// Corresponds to Google Highway's `DemoteMaskTo`.
+    ///
+    /// - Parameters:
+    ///   - mask: The mask to narrow.
+    /// - Returns: A mask that is true in each lane where `mask` is true.
     @export(implementation) @inline(always)
     public static func quarterMask(narrowing mask: SIMD<Int64>.Mask) -> QuarterMask {
         QuarterMask(raw: cvectorization_ops_quarter_mask_narrowing_i64_to_bf16(mask.raw))
     }
 
+    /// Returns `mask` as a mask for lanes of `BFloat16`, which are a quarter as wide as its lanes.
+    ///
+    /// Corresponds to Google Highway's `DemoteMaskTo`.
+    ///
+    /// - Parameters:
+    ///   - mask: The mask to narrow.
+    /// - Returns: A mask that is true in each lane where `mask` is true.
     @export(implementation) @inline(always)
     public static func quarterMask(narrowing mask: SIMD<Double>.Mask) -> QuarterMask {
         QuarterMask(raw: cvectorization_ops_quarter_mask_narrowing_f64_to_bf16(mask.raw))
     }
 
+    /// Returns `mask` reinterpreted as a mask for lanes of `BFloat16`.
+    ///
+    /// Corresponds to Google Highway's `RebindMask`.
+    ///
+    /// - Parameters:
+    ///   - mask: The mask to reinterpret.
+    /// - Returns: A mask with the same bits as `mask`.
     @export(implementation) @inline(always)
     public static func mask(rebinding mask: SIMD<UInt16>.Mask) -> Mask {
         Mask(raw: cvectorization_ops_mask_rebinding_u16_to_bf16(mask.raw))
     }
 
+    /// Returns `mask` reinterpreted as a mask for lanes of `BFloat16`.
+    ///
+    /// Corresponds to Google Highway's `RebindMask`.
+    ///
+    /// - Parameters:
+    ///   - mask: The mask to reinterpret.
+    /// - Returns: A mask with the same bits as `mask`.
     @export(implementation) @inline(always)
     public static func mask(rebinding mask: SIMD<Int16>.Mask) -> Mask {
         Mask(raw: cvectorization_ops_mask_rebinding_i16_to_bf16(mask.raw))
     }
 
     #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
+    /// Returns `mask` reinterpreted as a mask for lanes of `BFloat16`.
+    ///
+    /// Corresponds to Google Highway's `RebindMask`.
+    ///
+    /// - Parameters:
+    ///   - mask: The mask to reinterpret.
+    /// - Returns: A mask with the same bits as `mask`.
     @available(SwiftStdlib 5.3, *)
     @export(implementation) @inline(always)
     public static func mask(rebinding mask: SIMD<Float16>.Mask) -> Mask {
@@ -278,76 +643,193 @@ extension SIMD where Lane == BFloat16 {
     }
     #endif
 
+    /// Returns the lower half of `mask`.
+    ///
+    /// Corresponds to Google Highway's `LowerHalfOfMask`.
+    ///
+    /// - Parameters:
+    ///   - mask: The mask whose lower half is returned.
+    /// - Returns: The lanes of the lower half.
     @export(implementation) @inline(always)
     public static func lowerHalf(_ mask: Mask) -> HalfMask {
         HalfMask(raw: cvectorization_ops_lower_half_of_mask_bf16(mask.raw))
     }
 
+    /// Returns whether every lane of `mask` is false.
+    ///
+    /// Corresponds to Google Highway's `AllFalse`.
+    ///
+    /// - Parameters:
+    ///   - mask: The mask to test.
+    /// - Returns: `true` if every lane is false, otherwise `false`.
     @export(implementation) @inline(always)
     public static func allFalse(_ mask: Mask) -> Bool {
         cvectorization_ops_all_false_bf16(mask.raw)
     }
 
+    /// Returns the index of the last lane of `mask` that is true, or -1 if no lane is true.
+    ///
+    /// Corresponds to Google Highway's `FindLastTrue`.
+    ///
+    /// - Parameters:
+    ///   - mask: The mask to search.
+    /// - Returns: The highest index of a true lane, or -1 if there is none.
     @export(implementation) @inline(always)
     public static func lastTrueIndex(_ mask: Mask) -> Int {
         cvectorization_ops_last_true_index_bf16(mask.raw)
     }
 
+    /// Returns the index of the last lane of `mask` that is true.
+    ///
+    /// Corresponds to Google Highway's `FindKnownLastTrue`.
+    ///
+    /// The result is undefined if every lane of `mask` is false.
+    ///
+    /// - Parameters:
+    ///   - mask: The mask to search, in which at least one lane must be true.
+    /// - Returns: The highest index of a true lane.
     @export(implementation) @inline(always)
     public static func knownLastTrueIndex(_ mask: Mask) -> Int {
         cvectorization_ops_known_last_true_index_bf16(mask.raw)
     }
 
+    /// Returns `mask[i] ? ifTrue[i] : ifFalse[i]`.
+    ///
+    /// Corresponds to Google Highway's `IfThenElse`.
+    ///
+    /// - Parameters:
+    ///   - mask: The lanes to take from `ifTrue`.
+    ///   - ifTrue: The vector whose lanes are returned where `mask` is true.
+    ///   - ifFalse: The vector whose lanes are returned where `mask` is false.
+    /// - Returns: The lanes of `ifTrue` where `mask` is true, and the lanes of `ifFalse` elsewhere.
     @export(implementation) @inline(always)
-    public static func selecting(_ mask: Mask, _ a: SIMD, _ b: SIMD) -> SIMD {
-        SIMD(raw: cvectorization_ops_selecting_bf16(mask.raw, a.raw, b.raw))
+    public static func selecting(_ mask: Mask, _ ifTrue: SIMD, _ ifFalse: SIMD) -> SIMD {
+        SIMD(raw: cvectorization_ops_selecting_bf16(mask.raw, ifTrue.raw, ifFalse.raw))
     }
 
+    /// Returns `mask[i] ? ifTrue[i] : 0`.
+    ///
+    /// Corresponds to Google Highway's `IfThenElseZero`.
+    ///
+    /// - Parameters:
+    ///   - mask: The lanes to take from `ifTrue`.
+    ///   - ifTrue: The vector whose lanes are returned where `mask` is true.
+    /// - Returns: The lanes of `ifTrue` where `mask` is true, and zero elsewhere.
     @export(implementation) @inline(always)
-    public static func selectingOrZero(_ mask: Mask, _ a: SIMD) -> SIMD {
-        SIMD(raw: cvectorization_ops_selecting_or_zero_bf16(mask.raw, a.raw))
+    public static func selectingOrZero(_ mask: Mask, _ ifTrue: SIMD) -> SIMD {
+        SIMD(raw: cvectorization_ops_selecting_or_zero_bf16(mask.raw, ifTrue.raw))
     }
 
+    /// Returns `mask[i] ? 0 : ifFalse[i]`.
+    ///
+    /// Corresponds to Google Highway's `IfThenZeroElse`.
+    ///
+    /// - Parameters:
+    ///   - mask: The lanes to set to zero.
+    ///   - ifFalse: The vector whose lanes are returned where `mask` is false.
+    /// - Returns: Zero where `mask` is true, and the lanes of `ifFalse` elsewhere.
     @export(implementation) @inline(always)
-    public static func zeroingSelected(_ mask: Mask, _ a: SIMD) -> SIMD {
-        SIMD(raw: cvectorization_ops_zeroing_selected_bf16(mask.raw, a.raw))
+    public static func zeroingSelected(_ mask: Mask, _ ifFalse: SIMD) -> SIMD {
+        SIMD(raw: cvectorization_ops_zeroing_selected_bf16(mask.raw, ifFalse.raw))
     }
 
+    /// Returns `!mask[i]`.
+    ///
+    /// Corresponds to Google Highway's `Not`.
+    ///
+    /// - Parameters:
+    ///   - mask: The mask to invert.
+    /// - Returns: A mask that is true in each lane where `mask` is false.
     @export(implementation) @inline(always)
     public static func bitwiseNot(_ mask: Mask) -> Mask {
         Mask(raw: cvectorization_ops_bitwise_not_mask_bf16(mask.raw))
     }
 
+    /// Returns a mask that is true only in the first lane where `mask` is true.
+    ///
+    /// Corresponds to Google Highway's `SetOnlyFirst`.
+    ///
+    /// - Parameters:
+    ///   - mask: The mask whose first true lane is used.
+    /// - Returns: The mask with only its first true lane left true.
     @export(implementation) @inline(always)
     public static func onlyFirstTrue(_ mask: Mask) -> Mask {
         Mask(raw: cvectorization_ops_only_first_true_bf16(mask.raw))
     }
 
+    /// Returns a mask that is true before the first lane where `mask` is true, and everywhere if no
+    /// lane is true.
+    ///
+    /// Corresponds to Google Highway's `SetBeforeFirst`.
+    ///
+    /// - Parameters:
+    ///   - mask: The mask whose first true lane is used.
+    /// - Returns: The mask of the lanes before the first true lane.
     @export(implementation) @inline(always)
     public static func beforeFirstTrue(_ mask: Mask) -> Mask {
         Mask(raw: cvectorization_ops_before_first_true_bf16(mask.raw))
     }
 
+    /// Returns a mask that is true up to and including the first lane where `mask` is true, and
+    /// everywhere if no lane is true.
+    ///
+    /// Corresponds to Google Highway's `SetAtOrBeforeFirst`.
+    ///
+    /// - Parameters:
+    ///   - mask: The mask whose first true lane is used.
+    /// - Returns: The mask of the lanes up to and including the first true lane.
     @export(implementation) @inline(always)
     public static func atOrBeforeFirstTrue(_ mask: Mask) -> Mask {
         Mask(raw: cvectorization_ops_at_or_before_first_true_bf16(mask.raw))
     }
 
+    /// Returns a mask that is true from the first lane where `mask` is true onward, and nowhere if
+    /// no lane is true.
+    ///
+    /// Corresponds to Google Highway's `SetAtOrAfterFirst`.
+    ///
+    /// - Parameters:
+    ///   - mask: The mask whose first true lane is used.
+    /// - Returns: The mask of the lanes from the first true lane on.
     @export(implementation) @inline(always)
     public static func atOrAfterFirstTrue(_ mask: Mask) -> Mask {
         Mask(raw: cvectorization_ops_at_or_after_first_true_bf16(mask.raw))
     }
 
+    /// Returns whether the sign bit of `vector[i]` is set.
+    ///
+    /// Corresponds to Google Highway's `IsNegative`.
+    ///
+    /// For floating-point lanes, `-0.0` and a NaN whose sign bit is set make the lane true.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to test.
+    /// - Returns: A mask that is true in each lane where `vector` has its sign bit set.
     @export(implementation) @inline(always)
-    public static func isNegative(_ a: SIMD) -> Mask {
-        Mask(raw: cvectorization_ops_is_negative_bf16(a.raw))
+    public static func isNegative(_ vector: SIMD) -> Mask {
+        Mask(raw: cvectorization_ops_is_negative_bf16(vector.raw))
     }
 
+    /// Returns `source[i]`.
+    ///
+    /// Corresponds to Google Highway's `LoadU`.
+    ///
+    /// - Parameters:
+    ///   - source: The pointer to load from.
+    /// - Returns: A vector of the first `laneCount` elements of `source`.
     @export(implementation) @inline(always)
-    public static func load(from: UnsafePointer<Lane>) -> SIMD {
-        SIMD(raw: unsafe cvectorization_ops_load_bf16(from))
+    public static func load(from source: UnsafePointer<Lane>) -> SIMD {
+        SIMD(raw: unsafe cvectorization_ops_load_bf16(source))
     }
 
+    /// Returns `span[i]`.
+    ///
+    /// Corresponds to Google Highway's `LoadU`.
+    ///
+    /// - Parameters:
+    ///   - span: The span to load from.
+    /// - Returns: A vector of the first `laneCount` elements of `span`.
+    /// - Precondition: `span` has at least `laneCount` elements.
     @available(SwiftStdlib 5.1, *)
     @export(implementation) @inline(always)
     public static func load(from span: Span<Lane>) -> SIMD {
@@ -355,6 +837,14 @@ extension SIMD where Lane == BFloat16 {
         return unsafe load(fromUnchecked: span)
     }
 
+    /// Returns `span[i]`.
+    ///
+    /// Corresponds to Google Highway's `LoadU`.
+    ///
+    /// - Parameters:
+    ///   - span: The span to load from.
+    /// - Returns: A vector of the first `laneCount` elements of `span`.
+    /// - Requires: `span` has at least `laneCount` elements.
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func load(fromUnchecked span: Span<Lane>) -> SIMD {
@@ -364,11 +854,27 @@ extension SIMD where Lane == BFloat16 {
         }
     }
 
+    /// Returns `source[i]`.
+    ///
+    /// Corresponds to Google Highway's `Load`.
+    ///
+    /// - Parameters:
+    ///   - source: The pointer to load from, aligned to `alignment`.
+    /// - Returns: A vector of the first `laneCount` elements of `source`.
     @export(implementation) @inline(always)
-    public static func loadAligned(from: UnsafePointer<Lane>) -> SIMD {
-        SIMD(raw: unsafe cvectorization_ops_load_aligned_bf16(from))
+    public static func loadAligned(from source: UnsafePointer<Lane>) -> SIMD {
+        SIMD(raw: unsafe cvectorization_ops_load_aligned_bf16(source))
     }
 
+    /// Returns `span[i]`.
+    ///
+    /// Corresponds to Google Highway's `Load`.
+    ///
+    /// - Parameters:
+    ///   - span: The span to load from, aligned to `alignment`.
+    /// - Returns: A vector of the first `laneCount` elements of `span`.
+    /// - Precondition: `span` has at least `laneCount` elements and `span` starts at an address
+    ///   aligned to `alignment`.
     @available(SwiftStdlib 5.1, *)
     @export(implementation) @inline(always)
     public static func loadAligned(from span: Span<Lane>) -> SIMD {
@@ -382,6 +888,15 @@ extension SIMD where Lane == BFloat16 {
         return unsafe loadAligned(fromUnchecked: span)
     }
 
+    /// Returns `span[i]`.
+    ///
+    /// Corresponds to Google Highway's `Load`.
+    ///
+    /// - Parameters:
+    ///   - span: The span to load from, aligned to `alignment`.
+    /// - Returns: A vector of the first `laneCount` elements of `span`.
+    /// - Requires: `span` has at least `laneCount` elements and `span` starts at an address aligned
+    ///   to `alignment`.
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func loadAligned(fromUnchecked span: Span<Lane>) -> SIMD {
@@ -397,11 +912,30 @@ extension SIMD where Lane == BFloat16 {
         }
     }
 
+    /// Returns a vector whose first lanes are loaded from `source` and whose other lanes are zero.
+    ///
+    /// Corresponds to Google Highway's `LoadN`.
+    ///
+    /// The elements of `source` after the loaded ones need not be accessible.
+    ///
+    /// - Parameters:
+    ///   - source: The pointer to load from.
+    ///   - count: The number of lanes to load, which must not be negative. A count of `laneCount`
+    ///     or more loads every lane.
+    /// - Returns: The loaded lanes followed by zeros.
     @export(implementation) @inline(always)
-    public static func loadFirst(from: UnsafePointer<Lane>, count: Int) -> SIMD {
-        SIMD(raw: unsafe cvectorization_ops_load_first_bf16(from, count))
+    public static func loadFirst(from source: UnsafePointer<Lane>, count: Int) -> SIMD {
+        SIMD(raw: unsafe cvectorization_ops_load_first_bf16(source, count))
     }
 
+    /// Returns a vector whose first lanes are loaded from `span` and whose other lanes are zero.
+    ///
+    /// Corresponds to Google Highway's `LoadN`.
+    ///
+    /// - Parameters:
+    ///   - span: The span to load from, whose `count` is the number of lanes to load. A count of
+    ///     `laneCount` or more loads every lane.
+    /// - Returns: The loaded lanes followed by zeros.
     @available(SwiftStdlib 5.1, *)
     @export(implementation) @inline(always)
     public static func loadFirst(from span: Span<Lane>) -> SIMD {
@@ -410,11 +944,26 @@ extension SIMD where Lane == BFloat16 {
         }
     }
 
+    /// Returns a vector whose 128-bit blocks are all the block loaded from `source`.
+    ///
+    /// Corresponds to Google Highway's `LoadDup128`.
+    ///
+    /// - Parameters:
+    ///   - source: The pointer to load the block from.
+    /// - Returns: The block repeated in every block of the vector.
     @export(implementation) @inline(always)
-    public static func loadRepeatingBlock(from: UnsafePointer<Lane>) -> SIMD {
-        SIMD(raw: unsafe cvectorization_ops_load_repeating_block_bf16(from))
+    public static func loadRepeatingBlock(from source: UnsafePointer<Lane>) -> SIMD {
+        SIMD(raw: unsafe cvectorization_ops_load_repeating_block_bf16(source))
     }
 
+    /// Returns a vector whose 128-bit blocks are all the block loaded from `span`.
+    ///
+    /// Corresponds to Google Highway's `LoadDup128`.
+    ///
+    /// - Parameters:
+    ///   - span: The span to load the block from.
+    /// - Returns: The block repeated in every block of the vector.
+    /// - Precondition: `span` has at least `8` elements.
     @available(SwiftStdlib 5.1, *)
     @export(implementation) @inline(always)
     public static func loadRepeatingBlock(from span: Span<Lane>) -> SIMD {
@@ -425,6 +974,14 @@ extension SIMD where Lane == BFloat16 {
         return unsafe loadRepeatingBlock(fromUnchecked: span)
     }
 
+    /// Returns a vector whose 128-bit blocks are all the block loaded from `span`.
+    ///
+    /// Corresponds to Google Highway's `LoadDup128`.
+    ///
+    /// - Parameters:
+    ///   - span: The span to load the block from.
+    /// - Returns: The block repeated in every block of the vector.
+    /// - Requires: `span` has at least `8` elements.
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func loadRepeatingBlock(fromUnchecked span: Span<Lane>) -> SIMD {
@@ -441,11 +998,30 @@ extension SIMD where Lane == BFloat16 {
         }
     }
 
+    /// Returns `mask[i] ? source[i] : 0`.
+    ///
+    /// Corresponds to Google Highway's `MaskedLoad`.
+    ///
+    /// May fault even where `mask` is false, if the elements of `source` there are not accessible.
+    ///
+    /// - Parameters:
+    ///   - source: The pointer to load from.
+    ///   - mask: The lanes to load.
+    /// - Returns: The elements of `source` where `mask` is true, and zero elsewhere.
     @export(implementation) @inline(always)
-    public static func load(from: UnsafePointer<Lane>, where mask: Mask) -> SIMD {
-        SIMD(raw: unsafe cvectorization_ops_load_where_bf16(mask.raw, from))
+    public static func load(from source: UnsafePointer<Lane>, where mask: Mask) -> SIMD {
+        SIMD(raw: unsafe cvectorization_ops_load_where_bf16(mask.raw, source))
     }
 
+    /// Returns `mask[i] ? span[i] : 0`.
+    ///
+    /// Corresponds to Google Highway's `MaskedLoad`.
+    ///
+    /// - Parameters:
+    ///   - span: The span to load from.
+    ///   - mask: The lanes to load.
+    /// - Returns: The elements of `span` where `mask` is true, and zero elsewhere.
+    /// - Precondition: `span` has at least `laneCount` elements.
     @available(SwiftStdlib 5.1, *)
     @export(implementation) @inline(always)
     public static func load(from span: Span<Lane>, where mask: Mask) -> SIMD {
@@ -453,6 +1029,15 @@ extension SIMD where Lane == BFloat16 {
         return unsafe load(fromUnchecked: span, where: mask)
     }
 
+    /// Returns `mask[i] ? span[i] : 0`.
+    ///
+    /// Corresponds to Google Highway's `MaskedLoad`.
+    ///
+    /// - Parameters:
+    ///   - span: The span to load from.
+    ///   - mask: The lanes to load.
+    /// - Returns: The elements of `span` where `mask` is true, and zero elsewhere.
+    /// - Requires: `span` has at least `laneCount` elements.
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func load(fromUnchecked span: Span<Lane>, where mask: Mask) -> SIMD {
@@ -467,13 +1052,44 @@ extension SIMD where Lane == BFloat16 {
         }
     }
 
+    /// Returns `mask[i] ? source[i] : otherwise[i]`.
+    ///
+    /// Corresponds to Google Highway's `MaskedLoadOr`.
+    ///
+    /// May fault even where `mask` is false, if the elements of `source` there are not accessible.
+    ///
+    /// - Parameters:
+    ///   - source: The pointer to load from.
+    ///   - mask: The lanes to load.
+    ///   - otherwise: The vector whose lanes are returned where `mask` is false.
+    /// - Returns: The elements of `source` where `mask` is true, and the lanes of `otherwise`
+    ///   elsewhere.
     @export(implementation) @inline(always)
-    public static func load(from: UnsafePointer<Lane>, where mask: Mask, otherwise: SIMD) -> SIMD {
+    public static func load(
+        from source: UnsafePointer<Lane>,
+        where mask: Mask,
+        otherwise: SIMD
+    ) -> SIMD {
         SIMD(
-            raw: unsafe cvectorization_ops_load_where_otherwise_bf16(otherwise.raw, mask.raw, from)
+            raw: unsafe cvectorization_ops_load_where_otherwise_bf16(
+                otherwise.raw,
+                mask.raw,
+                source
+            )
         )
     }
 
+    /// Returns `mask[i] ? span[i] : otherwise[i]`.
+    ///
+    /// Corresponds to Google Highway's `MaskedLoadOr`.
+    ///
+    /// - Parameters:
+    ///   - span: The span to load from.
+    ///   - mask: The lanes to load.
+    ///   - otherwise: The vector whose lanes are returned where `mask` is false.
+    /// - Returns: The elements of `span` where `mask` is true, and the lanes of `otherwise`
+    ///   elsewhere.
+    /// - Precondition: `span` has at least `laneCount` elements.
     @available(SwiftStdlib 5.1, *)
     @export(implementation) @inline(always)
     public static func load(from span: Span<Lane>, where mask: Mask, otherwise: SIMD) -> SIMD {
@@ -481,6 +1097,17 @@ extension SIMD where Lane == BFloat16 {
         return unsafe load(fromUnchecked: span, where: mask, otherwise: otherwise)
     }
 
+    /// Returns `mask[i] ? span[i] : otherwise[i]`.
+    ///
+    /// Corresponds to Google Highway's `MaskedLoadOr`.
+    ///
+    /// - Parameters:
+    ///   - span: The span to load from.
+    ///   - mask: The lanes to load.
+    ///   - otherwise: The vector whose lanes are returned where `mask` is false.
+    /// - Returns: The elements of `span` where `mask` is true, and the lanes of `otherwise`
+    ///   elsewhere.
+    /// - Requires: `span` has at least `laneCount` elements.
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func load(
@@ -500,11 +1127,38 @@ extension SIMD where Lane == BFloat16 {
         }
     }
 
+    /// Returns a vector whose first lanes are loaded from `source` and whose other lanes are taken
+    /// from `otherwise`.
+    ///
+    /// Corresponds to Google Highway's `LoadNOr`.
+    ///
+    /// The elements of `source` after the loaded ones need not be accessible.
+    ///
+    /// - Parameters:
+    ///   - source: The pointer to load from.
+    ///   - count: The number of lanes to load, which must not be negative. A count of `laneCount`
+    ///     or more loads every lane.
+    ///   - otherwise: The vector whose lanes fill the lanes that are not loaded.
+    /// - Returns: The loaded lanes followed by the remaining lanes of `otherwise`.
     @export(implementation) @inline(always)
-    public static func loadFirst(from: UnsafePointer<Lane>, count: Int, otherwise: SIMD) -> SIMD {
-        SIMD(raw: unsafe cvectorization_ops_load_first_otherwise_bf16(otherwise.raw, from, count))
+    public static func loadFirst(
+        from source: UnsafePointer<Lane>,
+        count: Int,
+        otherwise: SIMD
+    ) -> SIMD {
+        SIMD(raw: unsafe cvectorization_ops_load_first_otherwise_bf16(otherwise.raw, source, count))
     }
 
+    /// Returns a vector whose first lanes are loaded from `span` and whose other lanes are taken
+    /// from `otherwise`.
+    ///
+    /// Corresponds to Google Highway's `LoadNOr`.
+    ///
+    /// - Parameters:
+    ///   - span: The span to load from, whose `count` is the number of lanes to load. A count of
+    ///     `laneCount` or more loads every lane.
+    ///   - otherwise: The vector whose lanes fill the lanes that are not loaded.
+    /// - Returns: The loaded lanes followed by the remaining lanes of `otherwise`.
     @available(SwiftStdlib 5.1, *)
     @export(implementation) @inline(always)
     public static func loadFirst(from span: Span<Lane>, otherwise: SIMD) -> SIMD {
@@ -519,40 +1173,84 @@ extension SIMD where Lane == BFloat16 {
         }
     }
 
+    /// Returns a vector whose lower half is the lower half of `vector` and whose upper half is the
+    /// first `laneCount / 2` elements of `source`.
+    ///
+    /// Corresponds to Google Highway's `InsertIntoUpper`.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector whose lower half is kept.
+    ///   - source: The pointer to load the upper half from.
+    /// - Returns: The combined vector.
     @export(implementation) @inline(always)
-    public static func loadingUpperHalf(_ a: SIMD, from: UnsafePointer<Lane>) -> SIMD {
-        SIMD(raw: unsafe cvectorization_ops_loading_upper_half_bf16(from, a.raw))
+    public static func loadingUpperHalf(_ vector: SIMD, from source: UnsafePointer<Lane>) -> SIMD {
+        SIMD(raw: unsafe cvectorization_ops_loading_upper_half_bf16(source, vector.raw))
     }
 
+    /// Returns a vector whose lower half is the lower half of `vector` and whose upper half is the
+    /// first `laneCount / 2` elements of `span`.
+    ///
+    /// Corresponds to Google Highway's `InsertIntoUpper`.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector whose lower half is kept.
+    ///   - span: The span to load the upper half from.
+    /// - Returns: The combined vector.
+    /// - Precondition: `span` has at least `laneCount / 2` elements.
     @available(SwiftStdlib 5.1, *)
     @export(implementation) @inline(always)
-    public static func loadingUpperHalf(_ a: SIMD, from span: Span<Lane>) -> SIMD {
+    public static func loadingUpperHalf(_ vector: SIMD, from span: Span<Lane>) -> SIMD {
         precondition(
             span.count >= laneCount / 2,
             "Span has fewer elements than half a vector has lanes"
         )
-        return unsafe loadingUpperHalf(a, fromUnchecked: span)
+        return unsafe loadingUpperHalf(vector, fromUnchecked: span)
     }
 
+    /// Returns a vector whose lower half is the lower half of `vector` and whose upper half is the
+    /// first `laneCount / 2` elements of `span`.
+    ///
+    /// Corresponds to Google Highway's `InsertIntoUpper`.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector whose lower half is kept.
+    ///   - span: The span to load the upper half from.
+    /// - Returns: The combined vector.
+    /// - Requires: `span` has at least `laneCount / 2` elements.
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
-    public static func loadingUpperHalf(_ a: SIMD, fromUnchecked span: Span<Lane>) -> SIMD {
+    public static func loadingUpperHalf(_ vector: SIMD, fromUnchecked span: Span<Lane>) -> SIMD {
         assert(span.count >= laneCount / 2, "Span has fewer elements than half a vector has lanes")
         return span.withUnsafeBufferPointer {
             SIMD(
                 raw: unsafe cvectorization_ops_loading_upper_half_bf16(
                     $0.baseAddress.unsafelyUnwrapped,
-                    a.raw
+                    vector.raw
                 )
             )
         }
     }
 
+    /// Returns `source[i]`.
+    ///
+    /// Corresponds to Google Highway's `LoadU`.
+    ///
+    /// - Parameters:
+    ///   - source: The pointer to load from.
+    /// - Returns: A `HalfVector` of the first `laneCount / 2` elements of `source`.
     @export(implementation) @inline(always)
-    public static func loadHalf(from: UnsafePointer<Lane>) -> HalfVector {
-        HalfVector(raw: unsafe cvectorization_ops_load_half_bf16(from))
+    public static func loadHalf(from source: UnsafePointer<Lane>) -> HalfVector {
+        HalfVector(raw: unsafe cvectorization_ops_load_half_bf16(source))
     }
 
+    /// Returns `span[i]`.
+    ///
+    /// Corresponds to Google Highway's `LoadU`.
+    ///
+    /// - Parameters:
+    ///   - span: The span to load from.
+    /// - Returns: A `HalfVector` of the first `laneCount / 2` elements of `span`.
+    /// - Precondition: `span` has at least `laneCount / 2` elements.
     @available(SwiftStdlib 5.1, *)
     @export(implementation) @inline(always)
     public static func loadHalf(from span: Span<Lane>) -> HalfVector {
@@ -563,6 +1261,14 @@ extension SIMD where Lane == BFloat16 {
         return unsafe loadHalf(fromUnchecked: span)
     }
 
+    /// Returns `span[i]`.
+    ///
+    /// Corresponds to Google Highway's `LoadU`.
+    ///
+    /// - Parameters:
+    ///   - span: The span to load from.
+    /// - Returns: A `HalfVector` of the first `laneCount / 2` elements of `span`.
+    /// - Requires: `span` has at least `laneCount / 2` elements.
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func loadHalf(fromUnchecked span: Span<Lane>) -> HalfVector {
@@ -574,11 +1280,26 @@ extension SIMD where Lane == BFloat16 {
         }
     }
 
+    /// Returns `source[i]`.
+    ///
+    /// Corresponds to Google Highway's `LoadU`.
+    ///
+    /// - Parameters:
+    ///   - source: The pointer to load from.
+    /// - Returns: A `QuarterVector` of the first `laneCount / 4` elements of `source`.
     @export(implementation) @inline(always)
-    public static func loadQuarter(from: UnsafePointer<Lane>) -> QuarterVector {
-        QuarterVector(raw: unsafe cvectorization_ops_load_quarter_bf16(from))
+    public static func loadQuarter(from source: UnsafePointer<Lane>) -> QuarterVector {
+        QuarterVector(raw: unsafe cvectorization_ops_load_quarter_bf16(source))
     }
 
+    /// Returns `span[i]`.
+    ///
+    /// Corresponds to Google Highway's `LoadU`.
+    ///
+    /// - Parameters:
+    ///   - span: The span to load from.
+    /// - Returns: A `QuarterVector` of the first `laneCount / 4` elements of `span`.
+    /// - Precondition: `span` has at least `laneCount / 4` elements.
     @available(SwiftStdlib 5.1, *)
     @export(implementation) @inline(always)
     public static func loadQuarter(from span: Span<Lane>) -> QuarterVector {
@@ -589,6 +1310,14 @@ extension SIMD where Lane == BFloat16 {
         return unsafe loadQuarter(fromUnchecked: span)
     }
 
+    /// Returns `span[i]`.
+    ///
+    /// Corresponds to Google Highway's `LoadU`.
+    ///
+    /// - Parameters:
+    ///   - span: The span to load from.
+    /// - Returns: A `QuarterVector` of the first `laneCount / 4` elements of `span`.
+    /// - Requires: `span` has at least `laneCount / 4` elements.
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func loadQuarter(fromUnchecked span: Span<Lane>) -> QuarterVector {
@@ -603,11 +1332,26 @@ extension SIMD where Lane == BFloat16 {
         }
     }
 
+    /// Returns `source[i]`.
+    ///
+    /// Corresponds to Google Highway's `LoadU`.
+    ///
+    /// - Parameters:
+    ///   - source: The pointer to load from.
+    /// - Returns: A `BlockVector` of the first elements of `source` that fill 128 bits.
     @export(implementation) @inline(always)
-    public static func loadBlock(from: UnsafePointer<Lane>) -> BlockVector {
-        BlockVector(raw: unsafe cvectorization_ops_load_block_bf16(from))
+    public static func loadBlock(from source: UnsafePointer<Lane>) -> BlockVector {
+        BlockVector(raw: unsafe cvectorization_ops_load_block_bf16(source))
     }
 
+    /// Returns `span[i]`.
+    ///
+    /// Corresponds to Google Highway's `LoadU`.
+    ///
+    /// - Parameters:
+    ///   - span: The span to load from.
+    /// - Returns: A `BlockVector` of the first elements of `span` that fill 128 bits.
+    /// - Precondition: `span` has at least `8` elements.
     @available(SwiftStdlib 5.1, *)
     @export(implementation) @inline(always)
     public static func loadBlock(from span: Span<Lane>) -> BlockVector {
@@ -618,6 +1362,14 @@ extension SIMD where Lane == BFloat16 {
         return unsafe loadBlock(fromUnchecked: span)
     }
 
+    /// Returns `span[i]`.
+    ///
+    /// Corresponds to Google Highway's `LoadU`.
+    ///
+    /// - Parameters:
+    ///   - span: The span to load from.
+    /// - Returns: A `BlockVector` of the first elements of `span` that fill 128 bits.
+    /// - Requires: `span` has at least `8` elements.
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func loadBlock(fromUnchecked span: Span<Lane>) -> BlockVector {
@@ -632,11 +1384,25 @@ extension SIMD where Lane == BFloat16 {
         }
     }
 
+    /// Returns whether `pointer` is aligned to `alignment`.
+    ///
+    /// Corresponds to Google Highway's `IsAligned`.
+    ///
+    /// - Parameters:
+    ///   - pointer: The pointer to check.
+    /// - Returns: True if `pointer` is aligned to `alignment`, otherwise false.
     @export(implementation) @inline(always)
     public static func isAligned(_ pointer: UnsafePointer<Lane>) -> Bool {
         UInt(bitPattern: pointer) % UInt(laneCount * MemoryLayout<Lane>.stride) == 0
     }
 
+    /// Returns whether `span` is aligned to `alignment`.
+    ///
+    /// Corresponds to Google Highway's `IsAligned`.
+    ///
+    /// - Parameters:
+    ///   - span: The span to check.
+    /// - Returns: True if `span` is aligned to `alignment`, otherwise false.
     @available(SwiftStdlib 5.1, *)
     @export(implementation) @inline(always)
     public static func isAligned(_ span: Span<Lane>) -> Bool {
@@ -645,65 +1411,120 @@ extension SIMD where Lane == BFloat16 {
         }
     }
 
+    /// Stores `vector[i]` to `target[i]`.
+    ///
+    /// Corresponds to Google Highway's `StoreU`.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to store.
+    ///   - target: The pointer to store to.
     @export(implementation) @inline(always)
-    public static func store(_ a: SIMD, to: UnsafeMutablePointer<Lane>) {
-        unsafe cvectorization_ops_store_bf16(a.raw, to)
+    public static func store(_ vector: SIMD, to target: UnsafeMutablePointer<Lane>) {
+        unsafe cvectorization_ops_store_bf16(vector.raw, target)
     }
 
+    /// Stores `vector[i]` to `span[i]`.
+    ///
+    /// Corresponds to Google Highway's `StoreU`.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to store.
+    ///   - span: The span to store to.
+    /// - Precondition: `span` has at least `laneCount` elements.
     @available(SwiftStdlib 5.1, *)
     @export(implementation) @inline(always)
-    public static func store(_ a: SIMD, to span: inout MutableSpan<Lane>) {
+    public static func store(_ vector: SIMD, to span: inout MutableSpan<Lane>) {
         precondition(span.count >= laneCount, "Span has fewer elements than a vector has lanes")
-        unsafe store(a, toUnchecked: &span)
+        unsafe store(vector, toUnchecked: &span)
     }
 
+    /// Stores `vector[i]` to `span[i]`.
+    ///
+    /// Corresponds to Google Highway's `StoreU`.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to store.
+    ///   - span: The span to store to.
+    /// - Requires: `span` has at least `laneCount` elements.
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
-    public static func store(_ a: SIMD, toUnchecked span: inout MutableSpan<Lane>) {
+    public static func store(_ vector: SIMD, toUnchecked span: inout MutableSpan<Lane>) {
         assert(span.count >= laneCount, "Span has fewer elements than a vector has lanes")
         #if compiler(>=6.4)
-        unsafe cvectorization_ops_store_non_null_bf16(a.raw, &span[unchecked: 0])
+        unsafe cvectorization_ops_store_non_null_bf16(vector.raw, &span[unchecked: 0])
         #else
         span.withUnsafeMutableBufferPointer {
-            unsafe cvectorization_ops_store_bf16(a.raw, $0.baseAddress.unsafelyUnwrapped)
+            unsafe cvectorization_ops_store_bf16(vector.raw, $0.baseAddress.unsafelyUnwrapped)
         }
         #endif
     }
 
+    /// Appends `vector[i]` to `output`.
+    ///
+    /// Corresponds to Google Highway's `StoreU`.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to append.
+    ///   - output: The output span to append to.
+    /// - Precondition: `output.freeCapacity` is at least `laneCount`.
     @available(SwiftStdlib 5.1, *)
     @export(implementation) @inline(always)
-    public static func append(_ a: SIMD, to output: inout OutputSpan<Lane>) {
+    public static func append(_ vector: SIMD, to output: inout OutputSpan<Lane>) {
         precondition(
             output.freeCapacity >= laneCount,
             "OutputSpan has less free capacity than a vector has lanes"
         )
-        unsafe append(a, toUnchecked: &output)
+        unsafe append(vector, toUnchecked: &output)
     }
 
+    /// Appends `vector[i]` to `output`.
+    ///
+    /// Corresponds to Google Highway's `StoreU`.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to append.
+    ///   - output: The output span to append to.
+    /// - Requires: `output.freeCapacity` is at least `laneCount`.
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
-    public static func append(_ a: SIMD, toUnchecked output: inout OutputSpan<Lane>) {
+    public static func append(_ vector: SIMD, toUnchecked output: inout OutputSpan<Lane>) {
         assert(
             output.freeCapacity >= laneCount,
             "OutputSpan has less free capacity than a vector has lanes"
         )
         unsafe output.withUnsafeMutableBufferPointer { buffer, initializedCount in
             unsafe cvectorization_ops_store_bf16(
-                a.raw,
+                vector.raw,
                 buffer.baseAddress.unsafelyUnwrapped + initializedCount
             )
             initializedCount &+= laneCount
         }
     }
 
+    /// Stores `vector[i]` to `target[i]`.
+    ///
+    /// Corresponds to Google Highway's `Store`.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to store.
+    ///   - target: The pointer to store to, aligned to `alignment`.
     @export(implementation) @inline(always)
-    public static func storeAligned(_ a: SIMD, to: UnsafeMutablePointer<Lane>) {
-        unsafe cvectorization_ops_store_aligned_bf16(a.raw, to)
+    public static func storeAligned(_ vector: SIMD, to target: UnsafeMutablePointer<Lane>) {
+        unsafe cvectorization_ops_store_aligned_bf16(vector.raw, target)
     }
 
+    /// Stores `vector[i]` to `span[i]`.
+    ///
+    /// Corresponds to Google Highway's `Store`.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to store.
+    ///   - span: The span to store to, aligned to `alignment`.
+    /// - Precondition: `span` has at least `laneCount` elements and `span` starts at an address
+    ///   aligned to `alignment`.
     @available(SwiftStdlib 5.1, *)
     @export(implementation) @inline(always)
-    public static func storeAligned(_ a: SIMD, to span: inout MutableSpan<Lane>) {
+    public static func storeAligned(_ vector: SIMD, to span: inout MutableSpan<Lane>) {
         precondition(span.count >= laneCount, "Span has fewer elements than a vector has lanes")
         precondition(
             span.withUnsafeBufferPointer {
@@ -711,12 +1532,21 @@ extension SIMD where Lane == BFloat16 {
             },
             "Span does not start at an address aligned to the vector size"
         )
-        unsafe storeAligned(a, toUnchecked: &span)
+        unsafe storeAligned(vector, toUnchecked: &span)
     }
 
+    /// Stores `vector[i]` to `span[i]`.
+    ///
+    /// Corresponds to Google Highway's `Store`.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to store.
+    ///   - span: The span to store to, aligned to `alignment`.
+    /// - Requires: `span` has at least `laneCount` elements and `span` starts at an address aligned
+    ///   to `alignment`.
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
-    public static func storeAligned(_ a: SIMD, toUnchecked span: inout MutableSpan<Lane>) {
+    public static func storeAligned(_ vector: SIMD, toUnchecked span: inout MutableSpan<Lane>) {
         assert(span.count >= laneCount, "Span has fewer elements than a vector has lanes")
         assert(
             span.withUnsafeBufferPointer {
@@ -725,13 +1555,25 @@ extension SIMD where Lane == BFloat16 {
             "Span does not start at an address aligned to the vector size"
         )
         span.withUnsafeMutableBufferPointer {
-            unsafe cvectorization_ops_store_aligned_bf16(a.raw, $0.baseAddress.unsafelyUnwrapped)
+            unsafe cvectorization_ops_store_aligned_bf16(
+                vector.raw,
+                $0.baseAddress.unsafelyUnwrapped
+            )
         }
     }
 
+    /// Appends `vector[i]` to `output`.
+    ///
+    /// Corresponds to Google Highway's `Store`.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to append.
+    ///   - output: The output span to append to.
+    /// - Precondition: `output.freeCapacity` is at least `laneCount` and `output` continues at an
+    ///   address aligned to `alignment`.
     @available(SwiftStdlib 5.1, *)
     @export(implementation) @inline(always)
-    public static func appendAligned(_ a: SIMD, to output: inout OutputSpan<Lane>) {
+    public static func appendAligned(_ vector: SIMD, to output: inout OutputSpan<Lane>) {
         precondition(
             output.freeCapacity >= laneCount,
             "OutputSpan has less free capacity than a vector has lanes"
@@ -743,12 +1585,21 @@ extension SIMD where Lane == BFloat16 {
             },
             "OutputSpan does not continue at an address aligned to the vector size"
         )
-        unsafe appendAligned(a, toUnchecked: &output)
+        unsafe appendAligned(vector, toUnchecked: &output)
     }
 
+    /// Appends `vector[i]` to `output`.
+    ///
+    /// Corresponds to Google Highway's `Store`.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to append.
+    ///   - output: The output span to append to.
+    /// - Requires: `output.freeCapacity` is at least `laneCount` and `output` continues at an
+    ///   address aligned to `alignment`.
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
-    public static func appendAligned(_ a: SIMD, toUnchecked output: inout OutputSpan<Lane>) {
+    public static func appendAligned(_ vector: SIMD, toUnchecked output: inout OutputSpan<Lane>) {
         assert(
             output.freeCapacity >= laneCount,
             "OutputSpan has less free capacity than a vector has lanes"
@@ -762,29 +1613,61 @@ extension SIMD where Lane == BFloat16 {
         )
         unsafe output.withUnsafeMutableBufferPointer { buffer, initializedCount in
             unsafe cvectorization_ops_store_aligned_bf16(
-                a.raw,
+                vector.raw,
                 buffer.baseAddress.unsafelyUnwrapped + initializedCount
             )
             initializedCount &+= laneCount
         }
     }
 
+    /// Stores the first lanes of `vector` to `target`.
+    ///
+    /// Corresponds to Google Highway's `StoreN`.
+    ///
+    /// The elements of `target` after the stored ones are not modified.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector whose lanes are stored.
+    ///   - target: The pointer to store to.
+    ///   - count: The number of lanes to store, which must not be negative. A count of `laneCount`
+    ///     or more stores every lane.
     @export(implementation) @inline(always)
-    public static func storeFirst(_ a: SIMD, to: UnsafeMutablePointer<Lane>, count: Int) {
-        unsafe cvectorization_ops_store_first_bf16(a.raw, to, count)
+    public static func storeFirst(_ vector: SIMD, to target: UnsafeMutablePointer<Lane>, count: Int)
+    {
+        unsafe cvectorization_ops_store_first_bf16(vector.raw, target, count)
     }
 
+    /// Stores the first lanes of `vector` to `span`.
+    ///
+    /// Corresponds to Google Highway's `StoreN`.
+    ///
+    /// The elements of `span` after the stored ones are not modified.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector whose lanes are stored.
+    ///   - span: The span to store to, whose `count` is the number of lanes to store. A count of
+    ///     `laneCount` or more stores every lane.
     @available(SwiftStdlib 5.1, *)
     @export(implementation) @inline(always)
-    public static func storeFirst(_ a: SIMD, to span: inout MutableSpan<Lane>) {
+    public static func storeFirst(_ vector: SIMD, to span: inout MutableSpan<Lane>) {
         span.withUnsafeMutableBufferPointer {
-            unsafe cvectorization_ops_store_first_bf16(a.raw, $0.baseAddress, $0.count)
+            unsafe cvectorization_ops_store_first_bf16(vector.raw, $0.baseAddress, $0.count)
         }
     }
 
+    /// Appends the first `addingCount` lanes of `vector` to `output`.
+    ///
+    /// Corresponds to Google Highway's `StoreN`.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector whose lanes are appended.
+    ///   - addingCount: The number of lanes to append.
+    ///   - output: The output span to append to.
+    /// - Precondition: `addingCount` is in range of `0...laneCount` and `output.freeCapacity` is at
+    ///   least `addingCount`.
     @available(SwiftStdlib 5.1, *)
     @export(implementation) @inline(always)
-    public static func append(_ a: SIMD, addingCount: Int, to output: inout OutputSpan<Lane>) {
+    public static func append(_ vector: SIMD, addingCount: Int, to output: inout OutputSpan<Lane>) {
         precondition(
             addingCount >= 0 && addingCount <= laneCount,
             "Count is negative or more than a vector has lanes"
@@ -793,13 +1676,23 @@ extension SIMD where Lane == BFloat16 {
             addingCount <= output.freeCapacity,
             "OutputSpan has less free capacity than the count"
         )
-        unsafe append(a, addingCount: addingCount, toUnchecked: &output)
+        unsafe append(vector, addingCount: addingCount, toUnchecked: &output)
     }
 
+    /// Appends the first `addingCount` lanes of `vector` to `output`.
+    ///
+    /// Corresponds to Google Highway's `StoreN`.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector whose lanes are appended.
+    ///   - addingCount: The number of lanes to append.
+    ///   - output: The output span to append to.
+    /// - Requires: `addingCount` is in range of `0...laneCount` and `output.freeCapacity` is at
+    ///   least `addingCount`.
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func append(
-        _ a: SIMD,
+        _ vector: SIMD,
         addingCount: Int,
         toUnchecked output: inout OutputSpan<Lane>
     ) {
@@ -813,7 +1706,7 @@ extension SIMD where Lane == BFloat16 {
         )
         unsafe output.withUnsafeMutableBufferPointer { buffer, initializedCount in
             unsafe cvectorization_ops_store_first_bf16(
-                a.raw,
+                vector.raw,
                 buffer.baseAddress?.advanced(by: initializedCount),
                 addingCount
             )
@@ -821,29 +1714,77 @@ extension SIMD where Lane == BFloat16 {
         }
     }
 
+    /// Stores `vector[i]` to `target[i]` where `mask[i]` is true.
+    ///
+    /// Corresponds to Google Highway's `BlendedStore`.
+    ///
+    /// May fault even where `mask` is false, if the elements of `target` there are not accessible.
+    ///
+    /// The store may not be atomic, so other threads must not update the first `laneCount` elements
+    /// of `target` at the same time without synchronization.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector whose lanes are stored.
+    ///   - target: The pointer to store to.
+    ///   - mask: The lanes to store.
     @export(implementation) @inline(always)
-    public static func store(_ a: SIMD, to: UnsafeMutablePointer<Lane>, where mask: Mask) {
-        unsafe cvectorization_ops_store_where_bf16(a.raw, mask.raw, to)
+    public static func store(
+        _ vector: SIMD,
+        to target: UnsafeMutablePointer<Lane>,
+        where mask: Mask
+    ) {
+        unsafe cvectorization_ops_store_where_bf16(vector.raw, mask.raw, target)
     }
 
+    /// Stores `vector[i]` to `span[i]` where `mask[i]` is true.
+    ///
+    /// Corresponds to Google Highway's `BlendedStore`.
+    ///
+    /// The store may not be atomic, so other threads must not update the first `laneCount` elements
+    /// of `span` at the same time without synchronization.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector whose lanes are stored.
+    ///   - span: The span to store to.
+    ///   - mask: The lanes to store.
+    /// - Precondition: `span` has at least `laneCount` elements.
     @available(SwiftStdlib 5.1, *)
     @export(implementation) @inline(always)
-    public static func store(_ a: SIMD, to span: inout MutableSpan<Lane>, where mask: Mask) {
+    public static func store(_ vector: SIMD, to span: inout MutableSpan<Lane>, where mask: Mask) {
         precondition(span.count >= laneCount, "Span has fewer elements than a vector has lanes")
-        unsafe store(a, toUnchecked: &span, where: mask)
+        unsafe store(vector, toUnchecked: &span, where: mask)
     }
 
+    /// Stores `vector[i]` to `span[i]` where `mask[i]` is true.
+    ///
+    /// Corresponds to Google Highway's `BlendedStore`.
+    ///
+    /// The store may not be atomic, so other threads must not update the first `laneCount` elements
+    /// of `span` at the same time without synchronization.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector whose lanes are stored.
+    ///   - span: The span to store to.
+    ///   - mask: The lanes to store.
+    /// - Requires: `span` has at least `laneCount` elements.
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
-    public static func store(_ a: SIMD, toUnchecked span: inout MutableSpan<Lane>, where mask: Mask)
-    {
+    public static func store(
+        _ vector: SIMD,
+        toUnchecked span: inout MutableSpan<Lane>,
+        where mask: Mask
+    ) {
         assert(span.count >= laneCount, "Span has fewer elements than a vector has lanes")
         #if compiler(>=6.4)
-        unsafe cvectorization_ops_store_where_non_null_bf16(a.raw, mask.raw, &span[unchecked: 0])
+        unsafe cvectorization_ops_store_where_non_null_bf16(
+            vector.raw,
+            mask.raw,
+            &span[unchecked: 0]
+        )
         #else
         span.withUnsafeMutableBufferPointer {
             unsafe cvectorization_ops_store_where_bf16(
-                a.raw,
+                vector.raw,
                 mask.raw,
                 $0.baseAddress.unsafelyUnwrapped
             )
@@ -851,11 +1792,40 @@ extension SIMD where Lane == BFloat16 {
         #endif
     }
 
+    /// Stores `value` to the first elements of `target`.
+    ///
+    /// Corresponds to Google Highway's `SafeFillN`.
+    ///
+    /// Elements beyond the first `laneCount` may or may not be stored, depending on the target the
+    /// code is compiled for.
+    ///
+    /// The writes may not be atomic, so other threads must not update the stored elements at the
+    /// same time without synchronization.
+    ///
+    /// - Parameters:
+    ///   - value: The value to store.
+    ///   - count: The number of elements to store, which must not be negative.
+    ///   - target: The pointer to store to.
     @export(implementation) @inline(always)
-    public static func storeRepeating(_ value: Lane, count: Int, to: UnsafeMutablePointer<Lane>) {
-        unsafe cvectorization_ops_store_repeating_bf16(count, value.bitPattern, to)
+    public static func storeRepeating(
+        _ value: Lane,
+        count: Int,
+        to target: UnsafeMutablePointer<Lane>
+    ) {
+        unsafe cvectorization_ops_store_repeating_bf16(count, value.bitPattern, target)
     }
 
+    /// Stores `value` to the first elements of `span`.
+    ///
+    /// Corresponds to Google Highway's `SafeFillN`.
+    ///
+    /// The writes may not be atomic, so other threads must not update the stored elements at the
+    /// same time without synchronization.
+    ///
+    /// - Parameters:
+    ///   - value: The value to store.
+    ///   - span: The span to store to, whose `count` is the number of elements to store, up to
+    ///     `laneCount`.
     @available(SwiftStdlib 5.1, *)
     @export(implementation) @inline(always)
     public static func storeRepeating(_ value: Lane, to span: inout MutableSpan<Lane>) {
@@ -868,356 +1838,671 @@ extension SIMD where Lane == BFloat16 {
         }
     }
 
+    /// Copies the first elements of `source` to `target`.
+    ///
+    /// Corresponds to Google Highway's `SafeCopyN`.
+    ///
+    /// Elements beyond the first `laneCount` may or may not be copied, depending on the target the
+    /// code is compiled for.
+    ///
+    /// `source` and `target` must not overlap.
+    ///
+    /// The writes may not be atomic, so other threads must not update the copied elements at the
+    /// same time without synchronization.
+    ///
+    /// - Parameters:
+    ///   - count: The number of elements to copy, which must not be negative.
+    ///   - source: The pointer to copy from.
+    ///   - target: The pointer to copy to.
     @export(implementation) @inline(always)
-    public static func copy(count: Int, from: UnsafePointer<Lane>, to: UnsafeMutablePointer<Lane>) {
-        unsafe cvectorization_ops_copy_bf16(count, from, to)
+    public static func copy(
+        count: Int,
+        from source: UnsafePointer<Lane>,
+        to target: UnsafeMutablePointer<Lane>
+    ) {
+        unsafe cvectorization_ops_copy_bf16(count, source, target)
     }
 
+    /// Copies the first elements of `source` to `target`.
+    ///
+    /// Corresponds to Google Highway's `SafeCopyN`.
+    ///
+    /// The writes may not be atomic, so other threads must not update the copied elements at the
+    /// same time without synchronization.
+    ///
+    /// - Parameters:
+    ///   - source: The span to copy from.
+    ///   - target: The span to copy to. The number of elements copied is the least of
+    ///     `source.count`, `target.count` and `laneCount`.
     @available(SwiftStdlib 5.1, *)
     @export(implementation) @inline(always)
-    public static func copy(from: Span<Lane>, to: inout MutableSpan<Lane>) {
-        from.withUnsafeBufferPointer { fromBuffer in
-            to.withUnsafeMutableBufferPointer { toBuffer in
+    public static func copy(from source: Span<Lane>, to target: inout MutableSpan<Lane>) {
+        source.withUnsafeBufferPointer { sourceBuffer in
+            target.withUnsafeMutableBufferPointer { targetBuffer in
                 unsafe cvectorization_ops_copy_bf16(
-                    Swift.min(fromBuffer.count, toBuffer.count, laneCount),
-                    fromBuffer.baseAddress,
-                    toBuffer.baseAddress
+                    Swift.min(sourceBuffer.count, targetBuffer.count, laneCount),
+                    sourceBuffer.baseAddress,
+                    targetBuffer.baseAddress
                 )
             }
         }
     }
 
+    /// Stores `vector[i]` to `target[i]`.
+    ///
+    /// Corresponds to Google Highway's `StoreU`.
+    ///
+    /// - Parameters:
+    ///   - vector: The `HalfVector` to store.
+    ///   - target: The pointer to store to.
     @export(implementation) @inline(always)
-    public static func store(_ a: HalfVector, to: UnsafeMutablePointer<Lane>) {
-        unsafe cvectorization_ops_store_half_bf16(a.raw, to)
+    public static func store(_ vector: HalfVector, to target: UnsafeMutablePointer<Lane>) {
+        unsafe cvectorization_ops_store_half_bf16(vector.raw, target)
     }
 
+    /// Stores `vector[i]` to `span[i]`.
+    ///
+    /// Corresponds to Google Highway's `StoreU`.
+    ///
+    /// - Parameters:
+    ///   - vector: The `HalfVector` to store.
+    ///   - span: The span to store to.
+    /// - Precondition: `span` has at least `laneCount / 2` elements.
     @available(SwiftStdlib 5.1, *)
     @export(implementation) @inline(always)
-    public static func store(_ a: HalfVector, to span: inout MutableSpan<Lane>) {
+    public static func store(_ vector: HalfVector, to span: inout MutableSpan<Lane>) {
         precondition(
             span.count >= laneCount / 2,
             "Span has fewer elements than half a vector has lanes"
         )
-        unsafe store(a, toUnchecked: &span)
+        unsafe store(vector, toUnchecked: &span)
     }
 
+    /// Stores `vector[i]` to `span[i]`.
+    ///
+    /// Corresponds to Google Highway's `StoreU`.
+    ///
+    /// - Parameters:
+    ///   - vector: The `HalfVector` to store.
+    ///   - span: The span to store to.
+    /// - Requires: `span` has at least `laneCount / 2` elements.
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
-    public static func store(_ a: HalfVector, toUnchecked span: inout MutableSpan<Lane>) {
+    public static func store(_ vector: HalfVector, toUnchecked span: inout MutableSpan<Lane>) {
         assert(span.count >= laneCount / 2, "Span has fewer elements than half a vector has lanes")
         span.withUnsafeMutableBufferPointer {
-            unsafe cvectorization_ops_store_half_bf16(a.raw, $0.baseAddress.unsafelyUnwrapped)
+            unsafe cvectorization_ops_store_half_bf16(vector.raw, $0.baseAddress.unsafelyUnwrapped)
         }
     }
 
+    /// Appends `vector[i]` to `output`.
+    ///
+    /// Corresponds to Google Highway's `StoreU`.
+    ///
+    /// - Parameters:
+    ///   - vector: The `HalfVector` to append.
+    ///   - output: The output span to append to.
+    /// - Precondition: `output.freeCapacity` is at least `laneCount / 2`.
     @available(SwiftStdlib 5.1, *)
     @export(implementation) @inline(always)
-    public static func append(_ a: HalfVector, to output: inout OutputSpan<Lane>) {
+    public static func append(_ vector: HalfVector, to output: inout OutputSpan<Lane>) {
         precondition(
             output.freeCapacity >= laneCount / 2,
             "OutputSpan has less free capacity than half a vector has lanes"
         )
-        unsafe append(a, toUnchecked: &output)
+        unsafe append(vector, toUnchecked: &output)
     }
 
+    /// Appends `vector[i]` to `output`.
+    ///
+    /// Corresponds to Google Highway's `StoreU`.
+    ///
+    /// - Parameters:
+    ///   - vector: The `HalfVector` to append.
+    ///   - output: The output span to append to.
+    /// - Requires: `output.freeCapacity` is at least `laneCount / 2`.
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
-    public static func append(_ a: HalfVector, toUnchecked output: inout OutputSpan<Lane>) {
+    public static func append(_ vector: HalfVector, toUnchecked output: inout OutputSpan<Lane>) {
         assert(
             output.freeCapacity >= laneCount / 2,
             "OutputSpan has less free capacity than half a vector has lanes"
         )
         unsafe output.withUnsafeMutableBufferPointer { buffer, initializedCount in
             unsafe cvectorization_ops_store_half_bf16(
-                a.raw,
+                vector.raw,
                 buffer.baseAddress.unsafelyUnwrapped + initializedCount
             )
             initializedCount &+= laneCount / 2
         }
     }
 
+    /// Stores `vector[i]` to `target[i]`.
+    ///
+    /// Corresponds to Google Highway's `StoreU`.
+    ///
+    /// - Parameters:
+    ///   - vector: The `QuarterVector` to store.
+    ///   - target: The pointer to store to.
     @export(implementation) @inline(always)
-    public static func store(_ a: QuarterVector, to: UnsafeMutablePointer<Lane>) {
-        unsafe cvectorization_ops_store_quarter_bf16(a.raw, to)
+    public static func store(_ vector: QuarterVector, to target: UnsafeMutablePointer<Lane>) {
+        unsafe cvectorization_ops_store_quarter_bf16(vector.raw, target)
     }
 
+    /// Stores `vector[i]` to `span[i]`.
+    ///
+    /// Corresponds to Google Highway's `StoreU`.
+    ///
+    /// - Parameters:
+    ///   - vector: The `QuarterVector` to store.
+    ///   - span: The span to store to.
+    /// - Precondition: `span` has at least `laneCount / 4` elements.
     @available(SwiftStdlib 5.1, *)
     @export(implementation) @inline(always)
-    public static func store(_ a: QuarterVector, to span: inout MutableSpan<Lane>) {
+    public static func store(_ vector: QuarterVector, to span: inout MutableSpan<Lane>) {
         precondition(
             span.count >= laneCount / 4,
             "Span has fewer elements than a quarter of a vector has lanes"
         )
-        unsafe store(a, toUnchecked: &span)
+        unsafe store(vector, toUnchecked: &span)
     }
 
+    /// Stores `vector[i]` to `span[i]`.
+    ///
+    /// Corresponds to Google Highway's `StoreU`.
+    ///
+    /// - Parameters:
+    ///   - vector: The `QuarterVector` to store.
+    ///   - span: The span to store to.
+    /// - Requires: `span` has at least `laneCount / 4` elements.
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
-    public static func store(_ a: QuarterVector, toUnchecked span: inout MutableSpan<Lane>) {
+    public static func store(_ vector: QuarterVector, toUnchecked span: inout MutableSpan<Lane>) {
         assert(
             span.count >= laneCount / 4,
             "Span has fewer elements than a quarter of a vector has lanes"
         )
         span.withUnsafeMutableBufferPointer {
-            unsafe cvectorization_ops_store_quarter_bf16(a.raw, $0.baseAddress.unsafelyUnwrapped)
+            unsafe cvectorization_ops_store_quarter_bf16(
+                vector.raw,
+                $0.baseAddress.unsafelyUnwrapped
+            )
         }
     }
 
+    /// Appends `vector[i]` to `output`.
+    ///
+    /// Corresponds to Google Highway's `StoreU`.
+    ///
+    /// - Parameters:
+    ///   - vector: The `QuarterVector` to append.
+    ///   - output: The output span to append to.
+    /// - Precondition: `output.freeCapacity` is at least `laneCount / 4`.
     @available(SwiftStdlib 5.1, *)
     @export(implementation) @inline(always)
-    public static func append(_ a: QuarterVector, to output: inout OutputSpan<Lane>) {
+    public static func append(_ vector: QuarterVector, to output: inout OutputSpan<Lane>) {
         precondition(
             output.freeCapacity >= laneCount / 4,
             "OutputSpan has less free capacity than a quarter of a vector has lanes"
         )
-        unsafe append(a, toUnchecked: &output)
+        unsafe append(vector, toUnchecked: &output)
     }
 
+    /// Appends `vector[i]` to `output`.
+    ///
+    /// Corresponds to Google Highway's `StoreU`.
+    ///
+    /// - Parameters:
+    ///   - vector: The `QuarterVector` to append.
+    ///   - output: The output span to append to.
+    /// - Requires: `output.freeCapacity` is at least `laneCount / 4`.
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
-    public static func append(_ a: QuarterVector, toUnchecked output: inout OutputSpan<Lane>) {
+    public static func append(_ vector: QuarterVector, toUnchecked output: inout OutputSpan<Lane>) {
         assert(
             output.freeCapacity >= laneCount / 4,
             "OutputSpan has less free capacity than a quarter of a vector has lanes"
         )
         unsafe output.withUnsafeMutableBufferPointer { buffer, initializedCount in
             unsafe cvectorization_ops_store_quarter_bf16(
-                a.raw,
+                vector.raw,
                 buffer.baseAddress.unsafelyUnwrapped + initializedCount
             )
             initializedCount &+= laneCount / 4
         }
     }
 
+    /// Stores `vector[i]` to `target[i]`.
+    ///
+    /// Corresponds to Google Highway's `StoreU`.
+    ///
+    /// - Parameters:
+    ///   - vector: The `BlockVector` to store.
+    ///   - target: The pointer to store to.
     @export(implementation) @inline(always)
-    public static func store(_ a: BlockVector, to: UnsafeMutablePointer<Lane>) {
-        unsafe cvectorization_ops_store_block_bf16(a.raw, to)
+    public static func store(_ vector: BlockVector, to target: UnsafeMutablePointer<Lane>) {
+        unsafe cvectorization_ops_store_block_bf16(vector.raw, target)
     }
 
+    /// Stores `vector[i]` to `span[i]`.
+    ///
+    /// Corresponds to Google Highway's `StoreU`.
+    ///
+    /// - Parameters:
+    ///   - vector: The `BlockVector` to store.
+    ///   - span: The span to store to.
+    /// - Precondition: `span` has at least `8` elements.
     @available(SwiftStdlib 5.1, *)
     @export(implementation) @inline(always)
-    public static func store(_ a: BlockVector, to span: inout MutableSpan<Lane>) {
+    public static func store(_ vector: BlockVector, to span: inout MutableSpan<Lane>) {
         precondition(
             span.count >= 16 / MemoryLayout<Lane>.stride,
             "Span has fewer elements than a block has lanes"
         )
-        unsafe store(a, toUnchecked: &span)
+        unsafe store(vector, toUnchecked: &span)
     }
 
+    /// Stores `vector[i]` to `span[i]`.
+    ///
+    /// Corresponds to Google Highway's `StoreU`.
+    ///
+    /// - Parameters:
+    ///   - vector: The `BlockVector` to store.
+    ///   - span: The span to store to.
+    /// - Requires: `span` has at least `8` elements.
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
-    public static func store(_ a: BlockVector, toUnchecked span: inout MutableSpan<Lane>) {
+    public static func store(_ vector: BlockVector, toUnchecked span: inout MutableSpan<Lane>) {
         assert(
             span.count >= 16 / MemoryLayout<Lane>.stride,
             "Span has fewer elements than a block has lanes"
         )
         span.withUnsafeMutableBufferPointer {
-            unsafe cvectorization_ops_store_block_bf16(a.raw, $0.baseAddress.unsafelyUnwrapped)
+            unsafe cvectorization_ops_store_block_bf16(vector.raw, $0.baseAddress.unsafelyUnwrapped)
         }
     }
 
+    /// Appends `vector[i]` to `output`.
+    ///
+    /// Corresponds to Google Highway's `StoreU`.
+    ///
+    /// - Parameters:
+    ///   - vector: The `BlockVector` to append.
+    ///   - output: The output span to append to.
+    /// - Precondition: `output.freeCapacity` is at least `8`.
     @available(SwiftStdlib 5.1, *)
     @export(implementation) @inline(always)
-    public static func append(_ a: BlockVector, to output: inout OutputSpan<Lane>) {
+    public static func append(_ vector: BlockVector, to output: inout OutputSpan<Lane>) {
         precondition(
             output.freeCapacity >= 16 / MemoryLayout<Lane>.stride,
             "OutputSpan has less free capacity than a block has lanes"
         )
-        unsafe append(a, toUnchecked: &output)
+        unsafe append(vector, toUnchecked: &output)
     }
 
+    /// Appends `vector[i]` to `output`.
+    ///
+    /// Corresponds to Google Highway's `StoreU`.
+    ///
+    /// - Parameters:
+    ///   - vector: The `BlockVector` to append.
+    ///   - output: The output span to append to.
+    /// - Requires: `output.freeCapacity` is at least `8`.
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
-    public static func append(_ a: BlockVector, toUnchecked output: inout OutputSpan<Lane>) {
+    public static func append(_ vector: BlockVector, toUnchecked output: inout OutputSpan<Lane>) {
         assert(
             output.freeCapacity >= 16 / MemoryLayout<Lane>.stride,
             "OutputSpan has less free capacity than a block has lanes"
         )
         unsafe output.withUnsafeMutableBufferPointer { buffer, initializedCount in
             unsafe cvectorization_ops_store_block_bf16(
-                a.raw,
+                vector.raw,
                 buffer.baseAddress.unsafelyUnwrapped + initializedCount
             )
             initializedCount &+= 16 / MemoryLayout<Lane>.stride
         }
     }
 
+    /// Loads `source[2 * i]` to `first[i]` and `source[2 * i + 1]` to `second[i]`.
+    ///
+    /// Corresponds to Google Highway's `LoadInterleaved2`.
+    ///
+    /// - Parameters:
+    ///   - source: The pointer to load from.
+    ///   - first: The vector that receives the elements of `source` at positions `2 * i`.
+    ///   - second: The vector that receives the elements of `source` at positions `2 * i + 1`.
     @export(implementation) @inline(always)
     public static func loadInterleaved2(
-        from: UnsafePointer<Lane>,
-        _ v0: inout SIMD,
-        _ v1: inout SIMD
+        from source: UnsafePointer<Lane>,
+        _ first: inout SIMD,
+        _ second: inout SIMD
     ) {
-        unsafe cvectorization_ops_load_interleaved2_bf16(from, &v0.raw, &v1.raw)
+        unsafe cvectorization_ops_load_interleaved2_bf16(source, &first.raw, &second.raw)
     }
 
+    /// Loads `span[2 * i]` to `first[i]` and `span[2 * i + 1]` to `second[i]`.
+    ///
+    /// Corresponds to Google Highway's `LoadInterleaved2`.
+    ///
+    /// - Parameters:
+    ///   - span: The span to load from.
+    ///   - first: The vector that receives the elements of `span` at positions `2 * i`.
+    ///   - second: The vector that receives the elements of `span` at positions `2 * i + 1`.
+    /// - Precondition: `span` has at least `2 * laneCount` elements.
     @available(SwiftStdlib 5.1, *)
     @export(implementation) @inline(always)
-    public static func loadInterleaved2(from span: Span<Lane>, _ v0: inout SIMD, _ v1: inout SIMD) {
+    public static func loadInterleaved2(
+        from span: Span<Lane>,
+        _ first: inout SIMD,
+        _ second: inout SIMD
+    ) {
         precondition(
             span.count >= 2 * laneCount,
             "Span has fewer elements than 2 vectors have lanes"
         )
-        unsafe loadInterleaved2(fromUnchecked: span, &v0, &v1)
+        unsafe loadInterleaved2(fromUnchecked: span, &first, &second)
     }
 
+    /// Loads `span[2 * i]` to `first[i]` and `span[2 * i + 1]` to `second[i]`.
+    ///
+    /// Corresponds to Google Highway's `LoadInterleaved2`.
+    ///
+    /// - Parameters:
+    ///   - span: The span to load from.
+    ///   - first: The vector that receives the elements of `span` at positions `2 * i`.
+    ///   - second: The vector that receives the elements of `span` at positions `2 * i + 1`.
+    /// - Requires: `span` has at least `2 * laneCount` elements.
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func loadInterleaved2(
         fromUnchecked span: Span<Lane>,
-        _ v0: inout SIMD,
-        _ v1: inout SIMD
+        _ first: inout SIMD,
+        _ second: inout SIMD
     ) {
         assert(span.count >= 2 * laneCount, "Span has fewer elements than 2 vectors have lanes")
         span.withUnsafeBufferPointer {
             unsafe cvectorization_ops_load_interleaved2_bf16(
                 $0.baseAddress.unsafelyUnwrapped,
-                &v0.raw,
-                &v1.raw
+                &first.raw,
+                &second.raw
             )
         }
     }
 
+    /// Loads `source[3 * i]` to `first[i]`, `source[3 * i + 1]` to `second[i]` and
+    /// `source[3 * i + 2]` to `third[i]`.
+    ///
+    /// Corresponds to Google Highway's `LoadInterleaved3`.
+    ///
+    /// - Parameters:
+    ///   - source: The pointer to load from.
+    ///   - first: The vector that receives the elements of `source` at positions `3 * i`.
+    ///   - second: The vector that receives the elements of `source` at positions `3 * i + 1`.
+    ///   - third: The vector that receives the elements of `source` at positions `3 * i + 2`.
     @export(implementation) @inline(always)
     public static func loadInterleaved3(
-        from: UnsafePointer<Lane>,
-        _ v0: inout SIMD,
-        _ v1: inout SIMD,
-        _ v2: inout SIMD
+        from source: UnsafePointer<Lane>,
+        _ first: inout SIMD,
+        _ second: inout SIMD,
+        _ third: inout SIMD
     ) {
-        unsafe cvectorization_ops_load_interleaved3_bf16(from, &v0.raw, &v1.raw, &v2.raw)
+        unsafe cvectorization_ops_load_interleaved3_bf16(
+            source,
+            &first.raw,
+            &second.raw,
+            &third.raw
+        )
     }
 
+    /// Loads `span[3 * i]` to `first[i]`, `span[3 * i + 1]` to `second[i]` and `span[3 * i + 2]` to
+    /// `third[i]`.
+    ///
+    /// Corresponds to Google Highway's `LoadInterleaved3`.
+    ///
+    /// - Parameters:
+    ///   - span: The span to load from.
+    ///   - first: The vector that receives the elements of `span` at positions `3 * i`.
+    ///   - second: The vector that receives the elements of `span` at positions `3 * i + 1`.
+    ///   - third: The vector that receives the elements of `span` at positions `3 * i + 2`.
+    /// - Precondition: `span` has at least `3 * laneCount` elements.
     @available(SwiftStdlib 5.1, *)
     @export(implementation) @inline(always)
     public static func loadInterleaved3(
         from span: Span<Lane>,
-        _ v0: inout SIMD,
-        _ v1: inout SIMD,
-        _ v2: inout SIMD
+        _ first: inout SIMD,
+        _ second: inout SIMD,
+        _ third: inout SIMD
     ) {
         precondition(
             span.count >= 3 * laneCount,
             "Span has fewer elements than 3 vectors have lanes"
         )
-        unsafe loadInterleaved3(fromUnchecked: span, &v0, &v1, &v2)
+        unsafe loadInterleaved3(fromUnchecked: span, &first, &second, &third)
     }
 
+    /// Loads `span[3 * i]` to `first[i]`, `span[3 * i + 1]` to `second[i]` and `span[3 * i + 2]` to
+    /// `third[i]`.
+    ///
+    /// Corresponds to Google Highway's `LoadInterleaved3`.
+    ///
+    /// - Parameters:
+    ///   - span: The span to load from.
+    ///   - first: The vector that receives the elements of `span` at positions `3 * i`.
+    ///   - second: The vector that receives the elements of `span` at positions `3 * i + 1`.
+    ///   - third: The vector that receives the elements of `span` at positions `3 * i + 2`.
+    /// - Requires: `span` has at least `3 * laneCount` elements.
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func loadInterleaved3(
         fromUnchecked span: Span<Lane>,
-        _ v0: inout SIMD,
-        _ v1: inout SIMD,
-        _ v2: inout SIMD
+        _ first: inout SIMD,
+        _ second: inout SIMD,
+        _ third: inout SIMD
     ) {
         assert(span.count >= 3 * laneCount, "Span has fewer elements than 3 vectors have lanes")
         span.withUnsafeBufferPointer {
             unsafe cvectorization_ops_load_interleaved3_bf16(
                 $0.baseAddress.unsafelyUnwrapped,
-                &v0.raw,
-                &v1.raw,
-                &v2.raw
+                &first.raw,
+                &second.raw,
+                &third.raw
             )
         }
     }
 
+    /// Loads `source[4 * i]` to `first[i]`, `source[4 * i + 1]` to `second[i]`, `source[4 * i + 2]`
+    /// to `third[i]` and `source[4 * i + 3]` to `fourth[i]`.
+    ///
+    /// Corresponds to Google Highway's `LoadInterleaved4`.
+    ///
+    /// - Parameters:
+    ///   - source: The pointer to load from.
+    ///   - first: The vector that receives the elements of `source` at positions `4 * i`.
+    ///   - second: The vector that receives the elements of `source` at positions `4 * i + 1`.
+    ///   - third: The vector that receives the elements of `source` at positions `4 * i + 2`.
+    ///   - fourth: The vector that receives the elements of `source` at positions `4 * i + 3`.
     @export(implementation) @inline(always)
     public static func loadInterleaved4(
-        from: UnsafePointer<Lane>,
-        _ v0: inout SIMD,
-        _ v1: inout SIMD,
-        _ v2: inout SIMD,
-        _ v3: inout SIMD
+        from source: UnsafePointer<Lane>,
+        _ first: inout SIMD,
+        _ second: inout SIMD,
+        _ third: inout SIMD,
+        _ fourth: inout SIMD
     ) {
-        unsafe cvectorization_ops_load_interleaved4_bf16(from, &v0.raw, &v1.raw, &v2.raw, &v3.raw)
+        unsafe cvectorization_ops_load_interleaved4_bf16(
+            source,
+            &first.raw,
+            &second.raw,
+            &third.raw,
+            &fourth.raw
+        )
     }
 
+    /// Loads `span[4 * i]` to `first[i]`, `span[4 * i + 1]` to `second[i]`, `span[4 * i + 2]` to
+    /// `third[i]` and `span[4 * i + 3]` to `fourth[i]`.
+    ///
+    /// Corresponds to Google Highway's `LoadInterleaved4`.
+    ///
+    /// - Parameters:
+    ///   - span: The span to load from.
+    ///   - first: The vector that receives the elements of `span` at positions `4 * i`.
+    ///   - second: The vector that receives the elements of `span` at positions `4 * i + 1`.
+    ///   - third: The vector that receives the elements of `span` at positions `4 * i + 2`.
+    ///   - fourth: The vector that receives the elements of `span` at positions `4 * i + 3`.
+    /// - Precondition: `span` has at least `4 * laneCount` elements.
     @available(SwiftStdlib 5.1, *)
     @export(implementation) @inline(always)
     public static func loadInterleaved4(
         from span: Span<Lane>,
-        _ v0: inout SIMD,
-        _ v1: inout SIMD,
-        _ v2: inout SIMD,
-        _ v3: inout SIMD
+        _ first: inout SIMD,
+        _ second: inout SIMD,
+        _ third: inout SIMD,
+        _ fourth: inout SIMD
     ) {
         precondition(
             span.count >= 4 * laneCount,
             "Span has fewer elements than 4 vectors have lanes"
         )
-        unsafe loadInterleaved4(fromUnchecked: span, &v0, &v1, &v2, &v3)
+        unsafe loadInterleaved4(fromUnchecked: span, &first, &second, &third, &fourth)
     }
 
+    /// Loads `span[4 * i]` to `first[i]`, `span[4 * i + 1]` to `second[i]`, `span[4 * i + 2]` to
+    /// `third[i]` and `span[4 * i + 3]` to `fourth[i]`.
+    ///
+    /// Corresponds to Google Highway's `LoadInterleaved4`.
+    ///
+    /// - Parameters:
+    ///   - span: The span to load from.
+    ///   - first: The vector that receives the elements of `span` at positions `4 * i`.
+    ///   - second: The vector that receives the elements of `span` at positions `4 * i + 1`.
+    ///   - third: The vector that receives the elements of `span` at positions `4 * i + 2`.
+    ///   - fourth: The vector that receives the elements of `span` at positions `4 * i + 3`.
+    /// - Requires: `span` has at least `4 * laneCount` elements.
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func loadInterleaved4(
         fromUnchecked span: Span<Lane>,
-        _ v0: inout SIMD,
-        _ v1: inout SIMD,
-        _ v2: inout SIMD,
-        _ v3: inout SIMD
+        _ first: inout SIMD,
+        _ second: inout SIMD,
+        _ third: inout SIMD,
+        _ fourth: inout SIMD
     ) {
         assert(span.count >= 4 * laneCount, "Span has fewer elements than 4 vectors have lanes")
         span.withUnsafeBufferPointer {
             unsafe cvectorization_ops_load_interleaved4_bf16(
                 $0.baseAddress.unsafelyUnwrapped,
-                &v0.raw,
-                &v1.raw,
-                &v2.raw,
-                &v3.raw
+                &first.raw,
+                &second.raw,
+                &third.raw,
+                &fourth.raw
             )
         }
     }
 
+    /// Stores `first[i]` to `target[2 * i]` and `second[i]` to `target[2 * i + 1]`.
+    ///
+    /// Corresponds to Google Highway's `StoreInterleaved2`.
+    ///
+    /// - Parameters:
+    ///   - first: The vector whose lanes are stored at positions `2 * i`.
+    ///   - second: The vector whose lanes are stored at positions `2 * i + 1`.
+    ///   - target: The pointer to store to.
     @export(implementation) @inline(always)
-    public static func storeInterleaved2(_ a: SIMD, _ b: SIMD, to: UnsafeMutablePointer<Lane>) {
-        unsafe cvectorization_ops_store_interleaved2_bf16(a.raw, b.raw, to)
+    public static func storeInterleaved2(
+        _ first: SIMD,
+        _ second: SIMD,
+        to target: UnsafeMutablePointer<Lane>
+    ) {
+        unsafe cvectorization_ops_store_interleaved2_bf16(first.raw, second.raw, target)
     }
 
+    /// Stores `first[i]` to `span[2 * i]` and `second[i]` to `span[2 * i + 1]`.
+    ///
+    /// Corresponds to Google Highway's `StoreInterleaved2`.
+    ///
+    /// - Parameters:
+    ///   - first: The vector whose lanes are stored at positions `2 * i`.
+    ///   - second: The vector whose lanes are stored at positions `2 * i + 1`.
+    ///   - span: The span to store to.
+    /// - Precondition: `span` has at least `2 * laneCount` elements.
     @available(SwiftStdlib 5.1, *)
     @export(implementation) @inline(always)
-    public static func storeInterleaved2(_ a: SIMD, _ b: SIMD, to span: inout MutableSpan<Lane>) {
+    public static func storeInterleaved2(
+        _ first: SIMD,
+        _ second: SIMD,
+        to span: inout MutableSpan<Lane>
+    ) {
         precondition(
             span.count >= 2 * laneCount,
             "Span has fewer elements than 2 vectors have lanes"
         )
-        unsafe storeInterleaved2(a, b, toUnchecked: &span)
+        unsafe storeInterleaved2(first, second, toUnchecked: &span)
     }
 
+    /// Stores `first[i]` to `span[2 * i]` and `second[i]` to `span[2 * i + 1]`.
+    ///
+    /// Corresponds to Google Highway's `StoreInterleaved2`.
+    ///
+    /// - Parameters:
+    ///   - first: The vector whose lanes are stored at positions `2 * i`.
+    ///   - second: The vector whose lanes are stored at positions `2 * i + 1`.
+    ///   - span: The span to store to.
+    /// - Requires: `span` has at least `2 * laneCount` elements.
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func storeInterleaved2(
-        _ a: SIMD,
-        _ b: SIMD,
+        _ first: SIMD,
+        _ second: SIMD,
         toUnchecked span: inout MutableSpan<Lane>
     ) {
         assert(span.count >= 2 * laneCount, "Span has fewer elements than 2 vectors have lanes")
         span.withUnsafeMutableBufferPointer {
             unsafe cvectorization_ops_store_interleaved2_bf16(
-                a.raw,
-                b.raw,
+                first.raw,
+                second.raw,
                 $0.baseAddress.unsafelyUnwrapped
             )
         }
     }
 
+    /// Appends `first[0]`, `second[0]`, `first[1]`, `second[1]` and so on to `output`.
+    ///
+    /// Corresponds to Google Highway's `StoreInterleaved2`.
+    ///
+    /// - Parameters:
+    ///   - first: The vector whose lanes are appended first in each pair.
+    ///   - second: The vector whose lanes are appended second in each pair.
+    ///   - output: The output span to append to.
+    /// - Precondition: `output.freeCapacity` is at least `2 * laneCount`.
     @available(SwiftStdlib 5.1, *)
     @export(implementation) @inline(always)
-    public static func appendInterleaved2(_ a: SIMD, _ b: SIMD, to output: inout OutputSpan<Lane>) {
+    public static func appendInterleaved2(
+        _ first: SIMD,
+        _ second: SIMD,
+        to output: inout OutputSpan<Lane>
+    ) {
         precondition(
             output.freeCapacity >= 2 * laneCount,
             "OutputSpan has less free capacity than 2 vectors have lanes"
         )
-        unsafe appendInterleaved2(a, b, toUnchecked: &output)
+        unsafe appendInterleaved2(first, second, toUnchecked: &output)
     }
 
+    /// Appends `first[0]`, `second[0]`, `first[1]`, `second[1]` and so on to `output`.
+    ///
+    /// Corresponds to Google Highway's `StoreInterleaved2`.
+    ///
+    /// - Parameters:
+    ///   - first: The vector whose lanes are appended first in each pair.
+    ///   - second: The vector whose lanes are appended second in each pair.
+    ///   - output: The output span to append to.
+    /// - Requires: `output.freeCapacity` is at least `2 * laneCount`.
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func appendInterleaved2(
-        _ a: SIMD,
-        _ b: SIMD,
+        _ first: SIMD,
+        _ second: SIMD,
         toUnchecked output: inout OutputSpan<Lane>
     ) {
         assert(
@@ -1226,79 +2511,133 @@ extension SIMD where Lane == BFloat16 {
         )
         unsafe output.withUnsafeMutableBufferPointer { buffer, initializedCount in
             unsafe cvectorization_ops_store_interleaved2_bf16(
-                a.raw,
-                b.raw,
+                first.raw,
+                second.raw,
                 buffer.baseAddress.unsafelyUnwrapped + initializedCount
             )
             initializedCount &+= 2 * laneCount
         }
     }
 
+    /// Stores `first[i]` to `target[3 * i]`, `second[i]` to `target[3 * i + 1]` and `third[i]` to
+    /// `target[3 * i + 2]`.
+    ///
+    /// Corresponds to Google Highway's `StoreInterleaved3`.
+    ///
+    /// - Parameters:
+    ///   - first: The vector whose lanes are stored at positions `3 * i`.
+    ///   - second: The vector whose lanes are stored at positions `3 * i + 1`.
+    ///   - third: The vector whose lanes are stored at positions `3 * i + 2`.
+    ///   - target: The pointer to store to.
     @export(implementation) @inline(always)
     public static func storeInterleaved3(
-        _ a: SIMD,
-        _ b: SIMD,
-        _ c: SIMD,
-        to: UnsafeMutablePointer<Lane>
+        _ first: SIMD,
+        _ second: SIMD,
+        _ third: SIMD,
+        to target: UnsafeMutablePointer<Lane>
     ) {
-        unsafe cvectorization_ops_store_interleaved3_bf16(a.raw, b.raw, c.raw, to)
+        unsafe cvectorization_ops_store_interleaved3_bf16(first.raw, second.raw, third.raw, target)
     }
 
+    /// Stores `first[i]` to `span[3 * i]`, `second[i]` to `span[3 * i + 1]` and `third[i]` to
+    /// `span[3 * i + 2]`.
+    ///
+    /// Corresponds to Google Highway's `StoreInterleaved3`.
+    ///
+    /// - Parameters:
+    ///   - first: The vector whose lanes are stored at positions `3 * i`.
+    ///   - second: The vector whose lanes are stored at positions `3 * i + 1`.
+    ///   - third: The vector whose lanes are stored at positions `3 * i + 2`.
+    ///   - span: The span to store to.
+    /// - Precondition: `span` has at least `3 * laneCount` elements.
     @available(SwiftStdlib 5.1, *)
     @export(implementation) @inline(always)
     public static func storeInterleaved3(
-        _ a: SIMD,
-        _ b: SIMD,
-        _ c: SIMD,
+        _ first: SIMD,
+        _ second: SIMD,
+        _ third: SIMD,
         to span: inout MutableSpan<Lane>
     ) {
         precondition(
             span.count >= 3 * laneCount,
             "Span has fewer elements than 3 vectors have lanes"
         )
-        unsafe storeInterleaved3(a, b, c, toUnchecked: &span)
+        unsafe storeInterleaved3(first, second, third, toUnchecked: &span)
     }
 
+    /// Stores `first[i]` to `span[3 * i]`, `second[i]` to `span[3 * i + 1]` and `third[i]` to
+    /// `span[3 * i + 2]`.
+    ///
+    /// Corresponds to Google Highway's `StoreInterleaved3`.
+    ///
+    /// - Parameters:
+    ///   - first: The vector whose lanes are stored at positions `3 * i`.
+    ///   - second: The vector whose lanes are stored at positions `3 * i + 1`.
+    ///   - third: The vector whose lanes are stored at positions `3 * i + 2`.
+    ///   - span: The span to store to.
+    /// - Requires: `span` has at least `3 * laneCount` elements.
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func storeInterleaved3(
-        _ a: SIMD,
-        _ b: SIMD,
-        _ c: SIMD,
+        _ first: SIMD,
+        _ second: SIMD,
+        _ third: SIMD,
         toUnchecked span: inout MutableSpan<Lane>
     ) {
         assert(span.count >= 3 * laneCount, "Span has fewer elements than 3 vectors have lanes")
         span.withUnsafeMutableBufferPointer {
             unsafe cvectorization_ops_store_interleaved3_bf16(
-                a.raw,
-                b.raw,
-                c.raw,
+                first.raw,
+                second.raw,
+                third.raw,
                 $0.baseAddress.unsafelyUnwrapped
             )
         }
     }
 
+    /// Appends `first[0]`, `second[0]`, `third[0]`, `first[1]`, `second[1]`, `third[1]` and so on
+    /// to `output`.
+    ///
+    /// Corresponds to Google Highway's `StoreInterleaved3`.
+    ///
+    /// - Parameters:
+    ///   - first: The vector whose lanes are appended first in each group.
+    ///   - second: The vector whose lanes are appended second in each group.
+    ///   - third: The vector whose lanes are appended third in each group.
+    ///   - output: The output span to append to.
+    /// - Precondition: `output.freeCapacity` is at least `3 * laneCount`.
     @available(SwiftStdlib 5.1, *)
     @export(implementation) @inline(always)
     public static func appendInterleaved3(
-        _ a: SIMD,
-        _ b: SIMD,
-        _ c: SIMD,
+        _ first: SIMD,
+        _ second: SIMD,
+        _ third: SIMD,
         to output: inout OutputSpan<Lane>
     ) {
         precondition(
             output.freeCapacity >= 3 * laneCount,
             "OutputSpan has less free capacity than 3 vectors have lanes"
         )
-        unsafe appendInterleaved3(a, b, c, toUnchecked: &output)
+        unsafe appendInterleaved3(first, second, third, toUnchecked: &output)
     }
 
+    /// Appends `first[0]`, `second[0]`, `third[0]`, `first[1]`, `second[1]`, `third[1]` and so on
+    /// to `output`.
+    ///
+    /// Corresponds to Google Highway's `StoreInterleaved3`.
+    ///
+    /// - Parameters:
+    ///   - first: The vector whose lanes are appended first in each group.
+    ///   - second: The vector whose lanes are appended second in each group.
+    ///   - third: The vector whose lanes are appended third in each group.
+    ///   - output: The output span to append to.
+    /// - Requires: `output.freeCapacity` is at least `3 * laneCount`.
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func appendInterleaved3(
-        _ a: SIMD,
-        _ b: SIMD,
-        _ c: SIMD,
+        _ first: SIMD,
+        _ second: SIMD,
+        _ third: SIMD,
         toUnchecked output: inout OutputSpan<Lane>
     ) {
         assert(
@@ -1307,86 +2646,151 @@ extension SIMD where Lane == BFloat16 {
         )
         unsafe output.withUnsafeMutableBufferPointer { buffer, initializedCount in
             unsafe cvectorization_ops_store_interleaved3_bf16(
-                a.raw,
-                b.raw,
-                c.raw,
+                first.raw,
+                second.raw,
+                third.raw,
                 buffer.baseAddress.unsafelyUnwrapped + initializedCount
             )
             initializedCount &+= 3 * laneCount
         }
     }
 
+    /// Stores `first[i]` to `target[4 * i]`, `second[i]` to `target[4 * i + 1]`, `third[i]` to
+    /// `target[4 * i + 2]` and `fourth[i]` to `target[4 * i + 3]`.
+    ///
+    /// Corresponds to Google Highway's `StoreInterleaved4`.
+    ///
+    /// - Parameters:
+    ///   - first: The vector whose lanes are stored at positions `4 * i`.
+    ///   - second: The vector whose lanes are stored at positions `4 * i + 1`.
+    ///   - third: The vector whose lanes are stored at positions `4 * i + 2`.
+    ///   - fourth: The vector whose lanes are stored at positions `4 * i + 3`.
+    ///   - target: The pointer to store to.
     @export(implementation) @inline(always)
     public static func storeInterleaved4(
-        _ a: SIMD,
-        _ b: SIMD,
-        _ c: SIMD,
-        _ d: SIMD,
-        to: UnsafeMutablePointer<Lane>
+        _ first: SIMD,
+        _ second: SIMD,
+        _ third: SIMD,
+        _ fourth: SIMD,
+        to target: UnsafeMutablePointer<Lane>
     ) {
-        unsafe cvectorization_ops_store_interleaved4_bf16(a.raw, b.raw, c.raw, d.raw, to)
+        unsafe cvectorization_ops_store_interleaved4_bf16(
+            first.raw,
+            second.raw,
+            third.raw,
+            fourth.raw,
+            target
+        )
     }
 
+    /// Stores `first[i]` to `span[4 * i]`, `second[i]` to `span[4 * i + 1]`, `third[i]` to
+    /// `span[4 * i + 2]` and `fourth[i]` to `span[4 * i + 3]`.
+    ///
+    /// Corresponds to Google Highway's `StoreInterleaved4`.
+    ///
+    /// - Parameters:
+    ///   - first: The vector whose lanes are stored at positions `4 * i`.
+    ///   - second: The vector whose lanes are stored at positions `4 * i + 1`.
+    ///   - third: The vector whose lanes are stored at positions `4 * i + 2`.
+    ///   - fourth: The vector whose lanes are stored at positions `4 * i + 3`.
+    ///   - span: The span to store to.
+    /// - Precondition: `span` has at least `4 * laneCount` elements.
     @available(SwiftStdlib 5.1, *)
     @export(implementation) @inline(always)
     public static func storeInterleaved4(
-        _ a: SIMD,
-        _ b: SIMD,
-        _ c: SIMD,
-        _ d: SIMD,
+        _ first: SIMD,
+        _ second: SIMD,
+        _ third: SIMD,
+        _ fourth: SIMD,
         to span: inout MutableSpan<Lane>
     ) {
         precondition(
             span.count >= 4 * laneCount,
             "Span has fewer elements than 4 vectors have lanes"
         )
-        unsafe storeInterleaved4(a, b, c, d, toUnchecked: &span)
+        unsafe storeInterleaved4(first, second, third, fourth, toUnchecked: &span)
     }
 
+    /// Stores `first[i]` to `span[4 * i]`, `second[i]` to `span[4 * i + 1]`, `third[i]` to
+    /// `span[4 * i + 2]` and `fourth[i]` to `span[4 * i + 3]`.
+    ///
+    /// Corresponds to Google Highway's `StoreInterleaved4`.
+    ///
+    /// - Parameters:
+    ///   - first: The vector whose lanes are stored at positions `4 * i`.
+    ///   - second: The vector whose lanes are stored at positions `4 * i + 1`.
+    ///   - third: The vector whose lanes are stored at positions `4 * i + 2`.
+    ///   - fourth: The vector whose lanes are stored at positions `4 * i + 3`.
+    ///   - span: The span to store to.
+    /// - Requires: `span` has at least `4 * laneCount` elements.
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func storeInterleaved4(
-        _ a: SIMD,
-        _ b: SIMD,
-        _ c: SIMD,
-        _ d: SIMD,
+        _ first: SIMD,
+        _ second: SIMD,
+        _ third: SIMD,
+        _ fourth: SIMD,
         toUnchecked span: inout MutableSpan<Lane>
     ) {
         assert(span.count >= 4 * laneCount, "Span has fewer elements than 4 vectors have lanes")
         span.withUnsafeMutableBufferPointer {
             unsafe cvectorization_ops_store_interleaved4_bf16(
-                a.raw,
-                b.raw,
-                c.raw,
-                d.raw,
+                first.raw,
+                second.raw,
+                third.raw,
+                fourth.raw,
                 $0.baseAddress.unsafelyUnwrapped
             )
         }
     }
 
+    /// Appends `first[0]`, `second[0]`, `third[0]`, `fourth[0]`, `first[1]`, `second[1]` and so on
+    /// to `output`.
+    ///
+    /// Corresponds to Google Highway's `StoreInterleaved4`.
+    ///
+    /// - Parameters:
+    ///   - first: The vector whose lanes are appended first in each group.
+    ///   - second: The vector whose lanes are appended second in each group.
+    ///   - third: The vector whose lanes are appended third in each group.
+    ///   - fourth: The vector whose lanes are appended fourth in each group.
+    ///   - output: The output span to append to.
+    /// - Precondition: `output.freeCapacity` is at least `4 * laneCount`.
     @available(SwiftStdlib 5.1, *)
     @export(implementation) @inline(always)
     public static func appendInterleaved4(
-        _ a: SIMD,
-        _ b: SIMD,
-        _ c: SIMD,
-        _ d: SIMD,
+        _ first: SIMD,
+        _ second: SIMD,
+        _ third: SIMD,
+        _ fourth: SIMD,
         to output: inout OutputSpan<Lane>
     ) {
         precondition(
             output.freeCapacity >= 4 * laneCount,
             "OutputSpan has less free capacity than 4 vectors have lanes"
         )
-        unsafe appendInterleaved4(a, b, c, d, toUnchecked: &output)
+        unsafe appendInterleaved4(first, second, third, fourth, toUnchecked: &output)
     }
 
+    /// Appends `first[0]`, `second[0]`, `third[0]`, `fourth[0]`, `first[1]`, `second[1]` and so on
+    /// to `output`.
+    ///
+    /// Corresponds to Google Highway's `StoreInterleaved4`.
+    ///
+    /// - Parameters:
+    ///   - first: The vector whose lanes are appended first in each group.
+    ///   - second: The vector whose lanes are appended second in each group.
+    ///   - third: The vector whose lanes are appended third in each group.
+    ///   - fourth: The vector whose lanes are appended fourth in each group.
+    ///   - output: The output span to append to.
+    /// - Requires: `output.freeCapacity` is at least `4 * laneCount`.
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func appendInterleaved4(
-        _ a: SIMD,
-        _ b: SIMD,
-        _ c: SIMD,
-        _ d: SIMD,
+        _ first: SIMD,
+        _ second: SIMD,
+        _ third: SIMD,
+        _ fourth: SIMD,
         toUnchecked output: inout OutputSpan<Lane>
     ) {
         assert(
@@ -1395,104 +2799,227 @@ extension SIMD where Lane == BFloat16 {
         )
         unsafe output.withUnsafeMutableBufferPointer { buffer, initializedCount in
             unsafe cvectorization_ops_store_interleaved4_bf16(
-                a.raw,
-                b.raw,
-                c.raw,
-                d.raw,
+                first.raw,
+                second.raw,
+                third.raw,
+                fourth.raw,
                 buffer.baseAddress.unsafelyUnwrapped + initializedCount
             )
             initializedCount &+= 4 * laneCount
         }
     }
 
+    /// Returns the bytes of `table` that the bytes of `indices` select, looked up within each
+    /// 128-bit block.
+    ///
+    /// Corresponds to Google Highway's `TableLookupBytes`.
+    ///
+    /// - Parameters:
+    ///   - table: The vector whose bytes are looked up. Each 128-bit block is a table of its own.
+    ///   - indices: The vector whose bytes are the indices. Each byte selects a byte of the block
+    ///     of `table` that it is in.
+    /// - Returns: A vector whose every byte is the byte of `table` that the same byte of `indices`
+    ///   selects.
+    /// - Precondition: Every byte of `indices` is in range of `0...15`.
     @export(implementation) @inline(always)
-    public static func tableLookupBytes(_ a: SIMD, at indices: SIMD) -> SIMD {
+    public static func tableLookupBytes(_ table: SIMD, at indices: SIMD) -> SIMD {
         precondition(
             cvectorization_ops_indices_within_bytes_bf16(indices.raw, 0, 16),
             "Byte index is negative or more than 15"
         )
-        return unsafe tableLookupBytes(a, atUnchecked: indices)
+        return unsafe tableLookupBytes(table, atUnchecked: indices)
     }
 
+    /// Returns the bytes of `table` that the bytes of `indices` select, looked up within each
+    /// 128-bit block.
+    ///
+    /// Corresponds to Google Highway's `TableLookupBytes`.
+    ///
+    /// - Parameters:
+    ///   - table: The vector whose bytes are looked up. Each 128-bit block is a table of its own.
+    ///   - indices: The vector whose bytes are the indices. Each byte selects a byte of the block
+    ///     of `table` that it is in.
+    /// - Returns: A vector whose every byte is the byte of `table` that the same byte of `indices`
+    ///   selects.
+    /// - Requires: Every byte of `indices` is in range of `0...15`.
     @unsafe @export(implementation) @inline(always)
-    public static func tableLookupBytes(_ a: SIMD, atUnchecked indices: SIMD) -> SIMD {
+    public static func tableLookupBytes(_ table: SIMD, atUnchecked indices: SIMD) -> SIMD {
         assert(
             cvectorization_ops_indices_within_bytes_bf16(indices.raw, 0, 16),
             "Byte index is negative or more than 15"
         )
-        return SIMD(raw: cvectorization_ops_table_lookup_bytes_bf16(a.raw, indices.raw))
+        return SIMD(raw: cvectorization_ops_table_lookup_bytes_bf16(table.raw, indices.raw))
     }
 
+    /// Returns the bytes of `table` that the bytes of `indices` select, looked up within each
+    /// 128-bit block, and zero for each byte of `indices` that has its most significant bit set.
+    ///
+    /// Corresponds to Google Highway's `TableLookupBytesOr0`.
+    ///
+    /// - Parameters:
+    ///   - table: The vector whose bytes are looked up. Each 128-bit block is a table of its own.
+    ///   - indices: The vector whose bytes are the indices. Each byte selects a byte of the block
+    ///     of `table` that it is in, or zero if its most significant bit is set.
+    /// - Returns: A vector whose every byte is the byte of `table` that the same byte of `indices`
+    ///   selects, or zero.
+    /// - Precondition: Every byte of `indices` is in range of `0...15` or `128...255`.
     @export(implementation) @inline(always)
-    public static func tableLookupBytesOrZero(_ a: SIMD, at indices: SIMD) -> SIMD {
+    public static func tableLookupBytesOrZero(_ table: SIMD, at indices: SIMD) -> SIMD {
         precondition(
             cvectorization_ops_indices_within_bytes_bf16(indices.raw, 128, 144),
             "Byte index is 16 through 127"
         )
-        return unsafe tableLookupBytesOrZero(a, atUnchecked: indices)
+        return unsafe tableLookupBytesOrZero(table, atUnchecked: indices)
     }
 
+    /// Returns the bytes of `table` that the bytes of `indices` select, looked up within each
+    /// 128-bit block, and zero for each byte of `indices` that has its most significant bit set.
+    ///
+    /// Corresponds to Google Highway's `TableLookupBytesOr0`.
+    ///
+    /// - Parameters:
+    ///   - table: The vector whose bytes are looked up. Each 128-bit block is a table of its own.
+    ///   - indices: The vector whose bytes are the indices. Each byte selects a byte of the block
+    ///     of `table` that it is in, or zero if its most significant bit is set.
+    /// - Returns: A vector whose every byte is the byte of `table` that the same byte of `indices`
+    ///   selects, or zero.
+    /// - Requires: Every byte of `indices` is in range of `0...15` or `128...255`.
     @unsafe @export(implementation) @inline(always)
-    public static func tableLookupBytesOrZero(_ a: SIMD, atUnchecked indices: SIMD) -> SIMD {
+    public static func tableLookupBytesOrZero(_ table: SIMD, atUnchecked indices: SIMD) -> SIMD {
         assert(
             cvectorization_ops_indices_within_bytes_bf16(indices.raw, 128, 144),
             "Byte index is 16 through 127"
         )
-        return SIMD(raw: cvectorization_ops_table_lookup_bytes_or_zero_bf16(a.raw, indices.raw))
+        return SIMD(raw: cvectorization_ops_table_lookup_bytes_or_zero_bf16(table.raw, indices.raw))
     }
 
+    /// Returns `vector` with the lanes of each block shifted left by `lanes` lanes, toward higher
+    /// lane indices, filling with zero.
+    ///
+    /// Corresponds to Google Highway's `ShiftLeftLanes`.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to shift.
+    ///   - lanes: The number of lanes to shift by.
+    /// - Returns: The shifted vector.
+    /// - Precondition: `lanes` is in range of `0...8`.
     @export(implementation) @inline(always)
-    public static func shiftedLeftLanes(_ a: SIMD, by lanes: Int) -> SIMD {
+    public static func shiftedLeftLanes(_ vector: SIMD, by lanes: Int) -> SIMD {
         precondition(
             lanes >= 0 && lanes <= 8,
             "Lane count is negative or more than a block has lanes"
         )
-        return unsafe shiftedLeftLanes(a, byUnchecked: lanes)
+        return unsafe shiftedLeftLanes(vector, byUnchecked: lanes)
     }
 
+    /// Returns `vector` with the lanes of each block shifted left by `lanes` lanes, toward higher
+    /// lane indices, filling with zero.
+    ///
+    /// Corresponds to Google Highway's `ShiftLeftLanes`.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to shift.
+    ///   - lanes: The number of lanes to shift by.
+    /// - Returns: The shifted vector.
+    /// - Requires: `lanes` is in range of `0...8`.
     @unsafe @export(implementation) @inline(always)
-    public static func shiftedLeftLanes(_ a: SIMD, byUnchecked lanes: Int) -> SIMD {
+    public static func shiftedLeftLanes(_ vector: SIMD, byUnchecked lanes: Int) -> SIMD {
         assert(lanes >= 0 && lanes <= 8, "Lane count is negative or more than a block has lanes")
         return SIMD(
-            raw: cvectorization_ops_shifted_left_lanes_bf16(a.raw, Int32(truncatingIfNeeded: lanes))
+            raw: cvectorization_ops_shifted_left_lanes_bf16(
+                vector.raw,
+                Int32(truncatingIfNeeded: lanes)
+            )
         )
     }
 
+    /// Returns the blocks that result from shifting each block of `upper` concatenated above the
+    /// same block of `lower` right by `bytes` bytes.
+    ///
+    /// Corresponds to Google Highway's `CombineShiftRightBytes`.
+    ///
+    /// - Parameters:
+    ///   - upper: The vector whose blocks are the upper part of each concatenation.
+    ///   - lower: The vector whose blocks are the lower part of each concatenation.
+    ///   - bytes: The number of bytes to shift by.
+    /// - Returns: The shifted blocks.
+    /// - Precondition: `bytes` is in range of `1...15`.
     @export(implementation) @inline(always)
-    public static func combinedShiftedRightBytes(_ a: SIMD, _ b: SIMD, by bytes: Int) -> SIMD {
+    public static func combinedShiftedRightBytes(
+        _ upper: SIMD,
+        _ lower: SIMD,
+        by bytes: Int
+    ) -> SIMD {
         precondition(bytes >= 1 && bytes <= 15, "Byte count is not between 1 and 15")
-        return unsafe combinedShiftedRightBytes(a, b, byUnchecked: bytes)
+        return unsafe combinedShiftedRightBytes(upper, lower, byUnchecked: bytes)
     }
 
+    /// Returns the blocks that result from shifting each block of `upper` concatenated above the
+    /// same block of `lower` right by `bytes` bytes.
+    ///
+    /// Corresponds to Google Highway's `CombineShiftRightBytes`.
+    ///
+    /// - Parameters:
+    ///   - upper: The vector whose blocks are the upper part of each concatenation.
+    ///   - lower: The vector whose blocks are the lower part of each concatenation.
+    ///   - bytes: The number of bytes to shift by.
+    /// - Returns: The shifted blocks.
+    /// - Requires: `bytes` is in range of `1...15`.
     @unsafe @export(implementation) @inline(always)
     public static func combinedShiftedRightBytes(
-        _ a: SIMD,
-        _ b: SIMD,
+        _ upper: SIMD,
+        _ lower: SIMD,
         byUnchecked bytes: Int
     ) -> SIMD {
         assert(bytes >= 1 && bytes <= 15, "Byte count is not between 1 and 15")
         return SIMD(
             raw: cvectorization_ops_combined_shifted_right_bytes_bf16(
-                a.raw,
-                b.raw,
+                upper.raw,
+                lower.raw,
                 Int32(truncatingIfNeeded: bytes)
             )
         )
     }
 
+    /// Returns the blocks that result from shifting each block of `upper` concatenated above the
+    /// same block of `lower` right by `lanes` lanes.
+    ///
+    /// Corresponds to Google Highway's `CombineShiftRightLanes`.
+    ///
+    /// - Parameters:
+    ///   - upper: The vector whose blocks are the upper part of each concatenation.
+    ///   - lower: The vector whose blocks are the lower part of each concatenation.
+    ///   - lanes: The number of lanes to shift by.
+    /// - Returns: The shifted blocks.
+    /// - Precondition: `lanes` is in range of `1...7`.
     @export(implementation) @inline(always)
-    public static func combinedShiftedRightLanes(_ a: SIMD, _ b: SIMD, by lanes: Int) -> SIMD {
+    public static func combinedShiftedRightLanes(
+        _ upper: SIMD,
+        _ lower: SIMD,
+        by lanes: Int
+    ) -> SIMD {
         precondition(
             lanes >= 1 && lanes <= 7,
             "Lane count is not between 1 and one less than a block has lanes"
         )
-        return unsafe combinedShiftedRightLanes(a, b, byUnchecked: lanes)
+        return unsafe combinedShiftedRightLanes(upper, lower, byUnchecked: lanes)
     }
 
+    /// Returns the blocks that result from shifting each block of `upper` concatenated above the
+    /// same block of `lower` right by `lanes` lanes.
+    ///
+    /// Corresponds to Google Highway's `CombineShiftRightLanes`.
+    ///
+    /// - Parameters:
+    ///   - upper: The vector whose blocks are the upper part of each concatenation.
+    ///   - lower: The vector whose blocks are the lower part of each concatenation.
+    ///   - lanes: The number of lanes to shift by.
+    /// - Returns: The shifted blocks.
+    /// - Requires: `lanes` is in range of `1...7`.
     @unsafe @export(implementation) @inline(always)
     public static func combinedShiftedRightLanes(
-        _ a: SIMD,
-        _ b: SIMD,
+        _ upper: SIMD,
+        _ lower: SIMD,
         byUnchecked lanes: Int
     ) -> SIMD {
         assert(
@@ -1501,43 +3028,94 @@ extension SIMD where Lane == BFloat16 {
         )
         return SIMD(
             raw: cvectorization_ops_combined_shifted_right_lanes_bf16(
-                a.raw,
-                b.raw,
+                upper.raw,
+                lower.raw,
                 Int32(truncatingIfNeeded: lanes)
             )
         )
     }
 
+    /// Returns `vector[laneCount - 1 - i]`.
+    ///
+    /// Corresponds to Google Highway's `Reverse`.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to reverse.
+    /// - Returns: The lanes in reverse order.
     @export(implementation) @inline(always)
-    public static func reversed(_ a: SIMD) -> SIMD {
-        SIMD(raw: cvectorization_ops_reversed_bf16(a.raw))
+    public static func reversed(_ vector: SIMD) -> SIMD {
+        SIMD(raw: cvectorization_ops_reversed_bf16(vector.raw))
     }
 
+    /// Returns `vector` with the bytes of each lane in reverse order.
+    ///
+    /// Corresponds to Google Highway's `ReverseLaneBytes`.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector whose bytes are reversed.
+    /// - Returns: The lanes with their bytes reversed.
     @export(implementation) @inline(always)
-    public static func byteSwapped(_ a: SIMD) -> SIMD {
-        SIMD(raw: cvectorization_ops_byte_swapped_bf16(a.raw))
+    public static func byteSwapped(_ vector: SIMD) -> SIMD {
+        SIMD(raw: cvectorization_ops_byte_swapped_bf16(vector.raw))
     }
 
+    /// Returns `vector` with its blocks in reverse order.
+    ///
+    /// Corresponds to Google Highway's `ReverseBlocks`.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector whose blocks are reversed.
+    /// - Returns: The vector with its blocks reversed.
     @export(implementation) @inline(always)
-    public static func reversedBlocks(_ a: SIMD) -> SIMD {
-        SIMD(raw: cvectorization_ops_reversed_blocks_bf16(a.raw))
+    public static func reversedBlocks(_ vector: SIMD) -> SIMD {
+        SIMD(raw: cvectorization_ops_reversed_blocks_bf16(vector.raw))
     }
 
+    /// Returns `vector[i ^ 1]`.
+    ///
+    /// Corresponds to Google Highway's `Reverse2`.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector whose groups of 2 lanes are reversed.
+    /// - Returns: The vector with each group of 2 contiguous lanes in reverse order.
     @export(implementation) @inline(always)
-    public static func reversed2(_ a: SIMD) -> SIMD {
-        SIMD(raw: cvectorization_ops_reversed2_bf16(a.raw))
+    public static func reversed2(_ vector: SIMD) -> SIMD {
+        SIMD(raw: cvectorization_ops_reversed2_bf16(vector.raw))
     }
 
+    /// Returns `vector[i ^ 3]`.
+    ///
+    /// Corresponds to Google Highway's `Reverse4`.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector whose groups of 4 lanes are reversed.
+    /// - Returns: The vector with each group of 4 contiguous lanes in reverse order.
     @export(implementation) @inline(always)
-    public static func reversed4(_ a: SIMD) -> SIMD {
-        SIMD(raw: cvectorization_ops_reversed4_bf16(a.raw))
+    public static func reversed4(_ vector: SIMD) -> SIMD {
+        SIMD(raw: cvectorization_ops_reversed4_bf16(vector.raw))
     }
 
+    /// Returns `vector[i ^ 7]`.
+    ///
+    /// Corresponds to Google Highway's `Reverse8`.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector whose groups of 8 lanes are reversed.
+    /// - Returns: The vector with each group of 8 contiguous lanes in reverse order.
     @export(implementation) @inline(always)
-    public static func reversed8(_ a: SIMD) -> SIMD {
-        SIMD(raw: cvectorization_ops_reversed8_bf16(a.raw))
+    public static func reversed8(_ vector: SIMD) -> SIMD {
+        SIMD(raw: cvectorization_ops_reversed8_bf16(vector.raw))
     }
 
+    /// Returns the lanes of `vector` as the indices for `tableLookupLanes` and
+    /// `twoTablesLookupLanes`.
+    ///
+    /// Corresponds to Google Highway's `IndicesFromVec`.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector whose lanes are the indices. They need not be unique.
+    /// - Returns: The vector of indices.
+    /// - Precondition: Every lane of `vector` is in range of `0..<2 * laneCount`.
     @export(implementation) @inline(always)
     public static func indices(from vector: Indices) -> Indices {
         precondition(
@@ -1547,6 +3125,15 @@ extension SIMD where Lane == BFloat16 {
         return unsafe indices(fromUnchecked: vector)
     }
 
+    /// Returns the lanes of `vector` as the indices for `tableLookupLanes` and
+    /// `twoTablesLookupLanes`.
+    ///
+    /// Corresponds to Google Highway's `IndicesFromVec`.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector whose lanes are the indices. They need not be unique.
+    /// - Returns: The vector of indices.
+    /// - Requires: Every lane of `vector` is in range of `0..<2 * laneCount`.
     @unsafe @export(implementation) @inline(always)
     public static func indices(fromUnchecked vector: Indices) -> Indices {
         assert(
@@ -1556,11 +3143,31 @@ extension SIMD where Lane == BFloat16 {
         return Indices(raw: cvectorization_ops_indices_bf16(vector.raw))
     }
 
+    /// Returns `source[i]`.
+    ///
+    /// Corresponds to Google Highway's `SetTableIndices`.
+    ///
+    /// - Parameters:
+    ///   - source: The pointer to load the indices from. Every index must be in range of
+    ///     `0..<2 * laneCount`.
+    /// - Returns: A vector of the first `laneCount` elements of `source`, as the indices for
+    ///   `tableLookupLanes` and `twoTablesLookupLanes`.
     @export(implementation) @inline(always)
-    public static func loadIndices(from: UnsafePointer<Int16>) -> Indices {
-        Indices(raw: unsafe cvectorization_ops_load_indices_bf16(from))
+    public static func loadIndices(from source: UnsafePointer<Int16>) -> Indices {
+        Indices(raw: unsafe cvectorization_ops_load_indices_bf16(source))
     }
 
+    /// Returns `span[i]`.
+    ///
+    /// Corresponds to Google Highway's `SetTableIndices`.
+    ///
+    /// - Parameters:
+    ///   - span: The span to load the indices from. Every index must be in range of
+    ///     `0..<2 * laneCount`.
+    /// - Returns: A vector of the first `laneCount` elements of `span`, as the indices for
+    ///   `tableLookupLanes` and `twoTablesLookupLanes`.
+    /// - Precondition: `span` has at least `laneCount` elements and every index in `span` is in
+    ///   range of `0..<2 * laneCount`.
     @available(SwiftStdlib 5.1, *)
     @export(implementation) @inline(always)
     public static func loadIndices(from span: Span<Int16>) -> Indices {
@@ -1578,6 +3185,17 @@ extension SIMD where Lane == BFloat16 {
         return unsafe loadIndices(fromUnchecked: span)
     }
 
+    /// Returns `span[i]`.
+    ///
+    /// Corresponds to Google Highway's `SetTableIndices`.
+    ///
+    /// - Parameters:
+    ///   - span: The span to load the indices from. Every index must be in range of
+    ///     `0..<2 * laneCount`.
+    /// - Returns: A vector of the first `laneCount` elements of `span`, as the indices for
+    ///   `tableLookupLanes` and `twoTablesLookupLanes`.
+    /// - Requires: `span` has at least `laneCount` elements and every index in `span` is in range
+    ///   of `0..<2 * laneCount`.
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func loadIndices(fromUnchecked span: Span<Int16>) -> Indices {
@@ -1599,135 +3217,300 @@ extension SIMD where Lane == BFloat16 {
         }
     }
 
+    /// Returns `i > 0 ? vector[i - 1] : 0`.
+    ///
+    /// Corresponds to Google Highway's `Slide1Up`.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to slide up.
+    /// - Returns: The vector slid up by one lane.
     @export(implementation) @inline(always)
-    public static func slide1Up(_ a: SIMD) -> SIMD {
-        SIMD(raw: cvectorization_ops_slide1_up_bf16(a.raw))
+    public static func slide1Up(_ vector: SIMD) -> SIMD {
+        SIMD(raw: cvectorization_ops_slide1_up_bf16(vector.raw))
     }
 
+    /// Returns `i > 0 ? vector[i - 1] : fill`.
+    ///
+    /// Corresponds to Google Highway's `Slide1UpOr`.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to slide up.
+    ///   - fill: The value of the lowest lane.
+    /// - Returns: The vector slid up by one lane, with `fill` in its lowest lane.
     @export(implementation) @inline(always)
-    public static func slide1Up(_ a: SIMD, fillingWith fill: Lane) -> SIMD {
-        SIMD(raw: cvectorization_ops_slide1_up_filling_with_bf16(fill.bitPattern, a.raw))
+    public static func slide1Up(_ vector: SIMD, fillingWith fill: Lane) -> SIMD {
+        SIMD(raw: cvectorization_ops_slide1_up_filling_with_bf16(fill.bitPattern, vector.raw))
     }
 
+    /// Returns `i + 1 < laneCount ? vector[i + 1] : fill`.
+    ///
+    /// Corresponds to Google Highway's `Slide1DownOr`.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to slide down.
+    ///   - fill: The value of the highest lane.
+    /// - Returns: The vector slid down by one lane, with `fill` in its highest lane.
     @export(implementation) @inline(always)
-    public static func slide1Down(_ a: SIMD, fillingWith fill: Lane) -> SIMD {
-        SIMD(raw: cvectorization_ops_slide1_down_filling_with_bf16(fill.bitPattern, a.raw))
+    public static func slide1Down(_ vector: SIMD, fillingWith fill: Lane) -> SIMD {
+        SIMD(raw: cvectorization_ops_slide1_down_filling_with_bf16(fill.bitPattern, vector.raw))
     }
 
+    /// Returns `vector` with each block moved up by `blocks` blocks, filling the lowest `blocks`
+    /// blocks with zero.
+    ///
+    /// Corresponds to Google Highway's `SlideUpBlocks`.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to slide up.
+    ///   - blocks: The number of blocks to slide up by.
+    /// - Returns: The vector slid up by `blocks` blocks.
+    /// - Precondition: `blocks` is in range of `0..<blockCount`.
     @export(implementation) @inline(always)
-    public static func slideUpBlocks(_ a: SIMD, by blocks: Int) -> SIMD {
+    public static func slideUpBlocks(_ vector: SIMD, by blocks: Int) -> SIMD {
         precondition(
             blocks >= 0 && blocks < blockCount,
             "Block count is negative or not less than the number of blocks of a vector"
         )
-        return unsafe slideUpBlocks(a, byUnchecked: blocks)
+        return unsafe slideUpBlocks(vector, byUnchecked: blocks)
     }
 
+    /// Returns `vector` with each block moved up by `blocks` blocks, filling the lowest `blocks`
+    /// blocks with zero.
+    ///
+    /// Corresponds to Google Highway's `SlideUpBlocks`.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to slide up.
+    ///   - blocks: The number of blocks to slide up by.
+    /// - Returns: The vector slid up by `blocks` blocks.
+    /// - Requires: `blocks` is in range of `0..<blockCount`.
     @unsafe @export(implementation) @inline(always)
-    public static func slideUpBlocks(_ a: SIMD, byUnchecked blocks: Int) -> SIMD {
+    public static func slideUpBlocks(_ vector: SIMD, byUnchecked blocks: Int) -> SIMD {
         assert(
             blocks >= 0 && blocks < blockCount,
             "Block count is negative or not less than the number of blocks of a vector"
         )
         return SIMD(
-            raw: cvectorization_ops_slide_up_blocks_bf16(a.raw, Int32(truncatingIfNeeded: blocks))
+            raw: cvectorization_ops_slide_up_blocks_bf16(
+                vector.raw,
+                Int32(truncatingIfNeeded: blocks)
+            )
         )
     }
 
+    /// Returns `vector` with each block moved down by `blocks` blocks, filling the highest `blocks`
+    /// blocks with zero.
+    ///
+    /// Corresponds to Google Highway's `SlideDownBlocks`.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to slide down.
+    ///   - blocks: The number of blocks to slide down by.
+    /// - Returns: The vector slid down by `blocks` blocks.
+    /// - Precondition: `blocks` is in range of `0..<blockCount`.
     @export(implementation) @inline(always)
-    public static func slideDownBlocks(_ a: SIMD, by blocks: Int) -> SIMD {
+    public static func slideDownBlocks(_ vector: SIMD, by blocks: Int) -> SIMD {
         precondition(
             blocks >= 0 && blocks < blockCount,
             "Block count is negative or not less than the number of blocks of a vector"
         )
-        return unsafe slideDownBlocks(a, byUnchecked: blocks)
+        return unsafe slideDownBlocks(vector, byUnchecked: blocks)
     }
 
+    /// Returns `vector` with each block moved down by `blocks` blocks, filling the highest `blocks`
+    /// blocks with zero.
+    ///
+    /// Corresponds to Google Highway's `SlideDownBlocks`.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to slide down.
+    ///   - blocks: The number of blocks to slide down by.
+    /// - Returns: The vector slid down by `blocks` blocks.
+    /// - Requires: `blocks` is in range of `0..<blockCount`.
     @unsafe @export(implementation) @inline(always)
-    public static func slideDownBlocks(_ a: SIMD, byUnchecked blocks: Int) -> SIMD {
+    public static func slideDownBlocks(_ vector: SIMD, byUnchecked blocks: Int) -> SIMD {
         assert(
             blocks >= 0 && blocks < blockCount,
             "Block count is negative or not less than the number of blocks of a vector"
         )
         return SIMD(
-            raw: cvectorization_ops_slide_down_blocks_bf16(a.raw, Int32(truncatingIfNeeded: blocks))
+            raw: cvectorization_ops_slide_down_blocks_bf16(
+                vector.raw,
+                Int32(truncatingIfNeeded: blocks)
+            )
         )
     }
 
+    /// Returns `i + lanes < laneCount ? lower[i + lanes] : upper[i + lanes - laneCount]`.
+    ///
+    /// Corresponds to Google Highway's `CombineSlideDownLanes`.
+    ///
+    /// - Parameters:
+    ///   - upper: The vector whose lanes follow those of `lower` in the concatenation.
+    ///   - lower: The vector whose lanes come first in the concatenation.
+    ///   - lanes: The number of lanes to slide down by.
+    /// - Returns: The `laneCount` lanes of the concatenation of `lower` and `upper` that start at
+    ///   lane `lanes`.
+    /// - Precondition: `lanes` is in range of `1..<laneCount`.
     @export(implementation) @inline(always)
-    public static func combinedSlideDownLanes(_ a: SIMD, _ b: SIMD, by lanes: Int) -> SIMD {
+    public static func combinedSlideDownLanes(_ upper: SIMD, _ lower: SIMD, by lanes: Int) -> SIMD {
         precondition(
             lanes >= 1 && lanes < laneCount,
             "Lane count is not between 1 and one less than a vector has lanes"
         )
-        return unsafe combinedSlideDownLanes(a, b, byUnchecked: lanes)
+        return unsafe combinedSlideDownLanes(upper, lower, byUnchecked: lanes)
     }
 
+    /// Returns `i + lanes < laneCount ? lower[i + lanes] : upper[i + lanes - laneCount]`.
+    ///
+    /// Corresponds to Google Highway's `CombineSlideDownLanes`.
+    ///
+    /// - Parameters:
+    ///   - upper: The vector whose lanes follow those of `lower` in the concatenation.
+    ///   - lower: The vector whose lanes come first in the concatenation.
+    ///   - lanes: The number of lanes to slide down by.
+    /// - Returns: The `laneCount` lanes of the concatenation of `lower` and `upper` that start at
+    ///   lane `lanes`.
+    /// - Requires: `lanes` is in range of `1..<laneCount`.
     @unsafe @export(implementation) @inline(always)
-    public static func combinedSlideDownLanes(_ a: SIMD, _ b: SIMD, byUnchecked lanes: Int) -> SIMD
-    {
+    public static func combinedSlideDownLanes(
+        _ upper: SIMD,
+        _ lower: SIMD,
+        byUnchecked lanes: Int
+    ) -> SIMD {
         assert(
             lanes >= 1 && lanes < laneCount,
             "Lane count is not between 1 and one less than a vector has lanes"
         )
         return SIMD(
             raw: cvectorization_ops_combined_slide_down_lanes_bf16(
-                a.raw,
-                b.raw,
+                upper.raw,
+                lower.raw,
                 Int32(truncatingIfNeeded: lanes)
             )
         )
     }
 
+    /// Returns block `index` of `vector`.
+    ///
+    /// Corresponds to Google Highway's `ExtractBlock`.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to take the block from.
+    ///   - index: The index of the block.
+    /// - Returns: The block at `index`.
+    /// - Precondition: `index` is in range of `0..<blockCount`.
     @export(implementation) @inline(always)
-    public static func block(_ a: SIMD, at index: Int) -> BlockVector {
+    public static func block(_ vector: SIMD, at index: Int) -> BlockVector {
         precondition(index >= 0 && index < blockCount, "Block is negative or not in the vector")
-        return unsafe block(a, atUnchecked: index)
+        return unsafe block(vector, atUnchecked: index)
     }
 
+    /// Returns block `index` of `vector`.
+    ///
+    /// Corresponds to Google Highway's `ExtractBlock`.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to take the block from.
+    ///   - index: The index of the block.
+    /// - Returns: The block at `index`.
+    /// - Requires: `index` is in range of `0..<blockCount`.
     @unsafe @export(implementation) @inline(always)
-    public static func block(_ a: SIMD, atUnchecked index: Int) -> BlockVector {
+    public static func block(_ vector: SIMD, atUnchecked index: Int) -> BlockVector {
         assert(index >= 0 && index < blockCount, "Block is negative or not in the vector")
         return BlockVector(
-            raw: cvectorization_ops_extracting_block_bf16(a.raw, Int32(truncatingIfNeeded: index))
-        )
-    }
-
-    @export(implementation) @inline(always)
-    public static func replacingBlock(_ a: SIMD, at index: Int, with b: BlockVector) -> SIMD {
-        precondition(index >= 0 && index < blockCount, "Block is negative or not in the vector")
-        return unsafe replacingBlock(a, atUnchecked: index, with: b)
-    }
-
-    @unsafe @export(implementation) @inline(always)
-    public static func replacingBlock(
-        _ a: SIMD,
-        atUnchecked index: Int,
-        with b: BlockVector
-    ) -> SIMD {
-        assert(index >= 0 && index < blockCount, "Block is negative or not in the vector")
-        return SIMD(
-            raw: cvectorization_ops_replacing_block_bf16(
-                a.raw,
-                Int32(truncatingIfNeeded: index),
-                b.raw
+            raw: cvectorization_ops_extracting_block_bf16(
+                vector.raw,
+                Int32(truncatingIfNeeded: index)
             )
         )
     }
 
+    /// Returns `vector` with block `index` replaced by `block`.
+    ///
+    /// Corresponds to Google Highway's `InsertBlock`.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector whose other blocks are kept.
+    ///   - index: The index of the block to replace.
+    ///   - block: The block to put at `index`.
+    /// - Returns: The vector with the replaced block.
+    /// - Precondition: `index` is in range of `0..<blockCount`.
     @export(implementation) @inline(always)
-    public static func create2(_ a: SIMD, _ b: SIMD) -> (SIMD, SIMD) {
-        { tuple in (SIMD(raw: tuple.v0), SIMD(raw: tuple.v1)) }(
-            cvectorization_ops_create2_bf16(a.raw, b.raw)
+    public static func replacingBlock(
+        _ vector: SIMD,
+        at index: Int,
+        with block: BlockVector
+    ) -> SIMD {
+        precondition(index >= 0 && index < blockCount, "Block is negative or not in the vector")
+        return unsafe replacingBlock(vector, atUnchecked: index, with: block)
+    }
+
+    /// Returns `vector` with block `index` replaced by `block`.
+    ///
+    /// Corresponds to Google Highway's `InsertBlock`.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector whose other blocks are kept.
+    ///   - index: The index of the block to replace.
+    ///   - block: The block to put at `index`.
+    /// - Returns: The vector with the replaced block.
+    /// - Requires: `index` is in range of `0..<blockCount`.
+    @unsafe @export(implementation) @inline(always)
+    public static func replacingBlock(
+        _ vector: SIMD,
+        atUnchecked index: Int,
+        with block: BlockVector
+    ) -> SIMD {
+        assert(index >= 0 && index < blockCount, "Block is negative or not in the vector")
+        return SIMD(
+            raw: cvectorization_ops_replacing_block_bf16(
+                vector.raw,
+                Int32(truncatingIfNeeded: index),
+                block.raw
+            )
         )
     }
 
+    /// Returns a tuple of `first` and `second`.
+    ///
+    /// Corresponds to Google Highway's `Create2`.
+    ///
+    /// - Parameters:
+    ///   - first: The first vector of the tuple.
+    ///   - second: The second vector of the tuple.
+    /// - Returns: The tuple of the vectors.
+    @export(implementation) @inline(always)
+    public static func create2(_ first: SIMD, _ second: SIMD) -> (SIMD, SIMD) {
+        { tuple in (SIMD(raw: tuple.v0), SIMD(raw: tuple.v1)) }(
+            cvectorization_ops_create2_bf16(first.raw, second.raw)
+        )
+    }
+
+    /// Returns the vector of `tuple` at `index`.
+    ///
+    /// Corresponds to Google Highway's `Get2`.
+    ///
+    /// - Parameters:
+    ///   - tuple: The tuple to take the vector from.
+    ///   - index: The zero-based index of the vector.
+    /// - Returns: The vector at `index`.
+    /// - Precondition: `index` is in range of `0..<2`.
     @export(implementation) @inline(always)
     public static func get2(_ tuple: (SIMD, SIMD), at index: Int) -> SIMD {
         precondition(index >= 0 && index < 2, "Tuple index is negative or at least 2")
         return unsafe get2(tuple, atUnchecked: index)
     }
 
+    /// Returns the vector of `tuple` at `index`.
+    ///
+    /// Corresponds to Google Highway's `Get2`.
+    ///
+    /// - Parameters:
+    ///   - tuple: The tuple to take the vector from.
+    ///   - index: The zero-based index of the vector.
+    /// - Returns: The vector at `index`.
+    /// - Requires: `index` is in range of `0..<2`.
     @unsafe @export(implementation) @inline(always)
     public static func get2(_ tuple: (SIMD, SIMD), atUnchecked index: Int) -> SIMD {
         assert(index >= 0 && index < 2, "Tuple index is negative or at least 2")
@@ -1739,41 +3522,88 @@ extension SIMD where Lane == BFloat16 {
         )
     }
 
+    /// Returns `tuple` with the vector at `index` replaced by `vector`.
+    ///
+    /// Corresponds to Google Highway's `Set2`.
+    ///
+    /// - Parameters:
+    ///   - tuple: The tuple whose other vectors are kept.
+    ///   - index: The zero-based index of the vector to replace.
+    ///   - vector: The vector to put at `index`.
+    /// - Returns: The tuple with the replaced vector.
+    /// - Precondition: `index` is in range of `0..<2`.
     @export(implementation) @inline(always)
-    public static func set2(_ tuple: (SIMD, SIMD), at index: Int, to a: SIMD) -> (SIMD, SIMD) {
+    public static func set2(_ tuple: (SIMD, SIMD), at index: Int, to vector: SIMD) -> (SIMD, SIMD) {
         precondition(index >= 0 && index < 2, "Tuple index is negative or at least 2")
-        return unsafe set2(tuple, atUnchecked: index, to: a)
+        return unsafe set2(tuple, atUnchecked: index, to: vector)
     }
 
+    /// Returns `tuple` with the vector at `index` replaced by `vector`.
+    ///
+    /// Corresponds to Google Highway's `Set2`.
+    ///
+    /// - Parameters:
+    ///   - tuple: The tuple whose other vectors are kept.
+    ///   - index: The zero-based index of the vector to replace.
+    ///   - vector: The vector to put at `index`.
+    /// - Returns: The tuple with the replaced vector.
+    /// - Requires: `index` is in range of `0..<2`.
     @unsafe @export(implementation) @inline(always)
     public static func set2(
         _ tuple: (SIMD, SIMD),
         atUnchecked index: Int,
-        to a: SIMD
+        to vector: SIMD
     ) -> (SIMD, SIMD) {
         assert(index >= 0 && index < 2, "Tuple index is negative or at least 2")
         return { tuple in (SIMD(raw: tuple.v0), SIMD(raw: tuple.v1)) }(
             cvectorization_ops_set2_bf16(
                 cvectorization_ops_tuple2_bf16(v0: tuple.0.raw, v1: tuple.1.raw),
                 index,
-                a.raw
+                vector.raw
             )
         )
     }
 
+    /// Returns a tuple of `first`, `second` and `third`.
+    ///
+    /// Corresponds to Google Highway's `Create3`.
+    ///
+    /// - Parameters:
+    ///   - first: The first vector of the tuple.
+    ///   - second: The second vector of the tuple.
+    ///   - third: The third vector of the tuple.
+    /// - Returns: The tuple of the vectors.
     @export(implementation) @inline(always)
-    public static func create3(_ a: SIMD, _ b: SIMD, _ c: SIMD) -> (SIMD, SIMD, SIMD) {
+    public static func create3(_ first: SIMD, _ second: SIMD, _ third: SIMD) -> (SIMD, SIMD, SIMD) {
         { tuple in (SIMD(raw: tuple.v0), SIMD(raw: tuple.v1), SIMD(raw: tuple.v2)) }(
-            cvectorization_ops_create3_bf16(a.raw, b.raw, c.raw)
+            cvectorization_ops_create3_bf16(first.raw, second.raw, third.raw)
         )
     }
 
+    /// Returns the vector of `tuple` at `index`.
+    ///
+    /// Corresponds to Google Highway's `Get3`.
+    ///
+    /// - Parameters:
+    ///   - tuple: The tuple to take the vector from.
+    ///   - index: The zero-based index of the vector.
+    /// - Returns: The vector at `index`.
+    /// - Precondition: `index` is in range of `0..<3`.
     @export(implementation) @inline(always)
     public static func get3(_ tuple: (SIMD, SIMD, SIMD), at index: Int) -> SIMD {
         precondition(index >= 0 && index < 3, "Tuple index is negative or at least 3")
         return unsafe get3(tuple, atUnchecked: index)
     }
 
+    /// Returns the vector of `tuple` at `index`.
+    ///
+    /// Corresponds to Google Highway's `Get3`.
+    ///
+    /// - Parameters:
+    ///   - tuple: The tuple to take the vector from.
+    ///   - index: The zero-based index of the vector.
+    /// - Returns: The vector at `index`.
+    /// - Requires: `index` is in range of `0..<3`.
     @unsafe @export(implementation) @inline(always)
     public static func get3(_ tuple: (SIMD, SIMD, SIMD), atUnchecked index: Int) -> SIMD {
         assert(index >= 0 && index < 3, "Tuple index is negative or at least 3")
@@ -1781,6 +3611,52 @@ extension SIMD where Lane == BFloat16 {
             raw: cvectorization_ops_get3_bf16(
                 cvectorization_ops_tuple3_bf16(v0: tuple.0.raw, v1: tuple.1.raw, v2: tuple.2.raw),
                 index
+            )
+        )
+    }
+
+    /// Returns `tuple` with the vector at `index` replaced by `vector`.
+    ///
+    /// Corresponds to Google Highway's `Set3`.
+    ///
+    /// - Parameters:
+    ///   - tuple: The tuple whose other vectors are kept.
+    ///   - index: The zero-based index of the vector to replace.
+    ///   - vector: The vector to put at `index`.
+    /// - Returns: The tuple with the replaced vector.
+    /// - Precondition: `index` is in range of `0..<3`.
+    @export(implementation) @inline(always)
+    public static func set3(
+        _ tuple: (SIMD, SIMD, SIMD),
+        at index: Int,
+        to vector: SIMD
+    ) -> (SIMD, SIMD, SIMD) {
+        precondition(index >= 0 && index < 3, "Tuple index is negative or at least 3")
+        return unsafe set3(tuple, atUnchecked: index, to: vector)
+    }
+
+    /// Returns `tuple` with the vector at `index` replaced by `vector`.
+    ///
+    /// Corresponds to Google Highway's `Set3`.
+    ///
+    /// - Parameters:
+    ///   - tuple: The tuple whose other vectors are kept.
+    ///   - index: The zero-based index of the vector to replace.
+    ///   - vector: The vector to put at `index`.
+    /// - Returns: The tuple with the replaced vector.
+    /// - Requires: `index` is in range of `0..<3`.
+    @unsafe @export(implementation) @inline(always)
+    public static func set3(
+        _ tuple: (SIMD, SIMD, SIMD),
+        atUnchecked index: Int,
+        to vector: SIMD
+    ) -> (SIMD, SIMD, SIMD) {
+        assert(index >= 0 && index < 3, "Tuple index is negative or at least 3")
+        return { tuple in (SIMD(raw: tuple.v0), SIMD(raw: tuple.v1), SIMD(raw: tuple.v2)) }(
+            cvectorization_ops_set3_bf16(
+                cvectorization_ops_tuple3_bf16(v0: tuple.0.raw, v1: tuple.1.raw, v2: tuple.2.raw),
+                index,
+                vector.raw
             )
         )
     }

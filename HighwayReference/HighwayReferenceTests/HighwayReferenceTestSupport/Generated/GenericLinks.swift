@@ -3,185 +3,195 @@
 package import Vectorization
 
 package enum GenericAnySourcePair<Lane: SIMDElement, Source: SIMDElement> {
-    package static func vector(bitPattern a: SIMD<Source>) -> SIMD<Lane> {
-        SIMD<Lane>.vector(bitPattern: a)
+    package static func vector(bitPattern vector: SIMD<Source>) -> SIMD<Lane> {
+        SIMD<Lane>.vector(bitPattern: vector)
     }
 
-    package static func vector(resizing a: SIMD<Source>) -> SIMD<Lane> {
-        SIMD<Lane>.vector(resizing: a)
+    package static func vector(resizing vector: SIMD<Source>) -> SIMD<Lane> {
+        SIMD<Lane>.vector(resizing: vector)
     }
 
-    package static func vector(resizing a: SIMD<Source>.HalfVector) -> SIMD<Lane> {
-        SIMD<Lane>.vector(resizing: a)
+    package static func vector(resizing vector: SIMD<Source>.HalfVector) -> SIMD<Lane> {
+        SIMD<Lane>.vector(resizing: vector)
     }
 
-    package static func vector(resizing a: SIMD<Source>.QuarterVector) -> SIMD<Lane>
+    package static func vector(resizing vector: SIMD<Source>.QuarterVector) -> SIMD<Lane>
     where Source: SIMDQuarterVectorElement {
-        SIMD<Lane>.vector(resizing: a)
+        SIMD<Lane>.vector(resizing: vector)
     }
 
-    package static func vector(resizing a: SIMD<Source>.EighthVector) -> SIMD<Lane>
+    package static func vector(resizing vector: SIMD<Source>.EighthVector) -> SIMD<Lane>
     where Source: SIMDEighthVectorElement {
-        SIMD<Lane>.vector(resizing: a)
+        SIMD<Lane>.vector(resizing: vector)
     }
 
-    package static func vector(zeroExtendingResizing a: SIMD<Source>) -> SIMD<Lane> {
-        SIMD<Lane>.vector(zeroExtendingResizing: a)
+    package static func vector(zeroExtendingResizing vector: SIMD<Source>) -> SIMD<Lane> {
+        SIMD<Lane>.vector(zeroExtendingResizing: vector)
     }
 
-    package static func vector(zeroExtendingResizing a: SIMD<Source>.HalfVector) -> SIMD<Lane> {
-        SIMD<Lane>.vector(zeroExtendingResizing: a)
+    package static func vector(zeroExtendingResizing vector: SIMD<Source>.HalfVector) -> SIMD<Lane>
+    {
+        SIMD<Lane>.vector(zeroExtendingResizing: vector)
     }
 
-    package static func vector(zeroExtendingResizing a: SIMD<Source>.QuarterVector) -> SIMD<Lane>
-    where Source: SIMDQuarterVectorElement {
-        SIMD<Lane>.vector(zeroExtendingResizing: a)
+    package static func vector(
+        zeroExtendingResizing vector: SIMD<Source>.QuarterVector
+    ) -> SIMD<Lane> where Source: SIMDQuarterVectorElement {
+        SIMD<Lane>.vector(zeroExtendingResizing: vector)
     }
 
-    package static func vector(zeroExtendingResizing a: SIMD<Source>.EighthVector) -> SIMD<Lane>
-    where Source: SIMDEighthVectorElement {
-        SIMD<Lane>.vector(zeroExtendingResizing: a)
+    package static func vector(
+        zeroExtendingResizing vector: SIMD<Source>.EighthVector
+    ) -> SIMD<Lane> where Source: SIMDEighthVectorElement {
+        SIMD<Lane>.vector(zeroExtendingResizing: vector)
     }
 
-    package static func halfVector(resizing a: SIMD<Source>) -> SIMD<Lane>.HalfVector {
-        SIMD<Lane>.halfVector(resizing: a)
-    }
-
-    package static func halfVector(resizing a: SIMD<Source>.HalfVector) -> SIMD<Lane>.HalfVector {
-        SIMD<Lane>.halfVector(resizing: a)
-    }
-
-    package static func halfVector(resizing a: SIMD<Source>.QuarterVector) -> SIMD<Lane>.HalfVector
-    where Source: SIMDQuarterVectorElement {
-        SIMD<Lane>.halfVector(resizing: a)
-    }
-
-    package static func halfVector(resizing a: SIMD<Source>.EighthVector) -> SIMD<Lane>.HalfVector
-    where Source: SIMDEighthVectorElement {
-        SIMD<Lane>.halfVector(resizing: a)
-    }
-
-    package static func halfVector(zeroExtendingResizing a: SIMD<Source>) -> SIMD<Lane>.HalfVector {
-        SIMD<Lane>.halfVector(zeroExtendingResizing: a)
+    package static func halfVector(resizing vector: SIMD<Source>) -> SIMD<Lane>.HalfVector {
+        SIMD<Lane>.halfVector(resizing: vector)
     }
 
     package static func halfVector(
-        zeroExtendingResizing a: SIMD<Source>.HalfVector
+        resizing vector: SIMD<Source>.HalfVector
     ) -> SIMD<Lane>.HalfVector {
-        SIMD<Lane>.halfVector(zeroExtendingResizing: a)
+        SIMD<Lane>.halfVector(resizing: vector)
     }
 
     package static func halfVector(
-        zeroExtendingResizing a: SIMD<Source>.QuarterVector
+        resizing vector: SIMD<Source>.QuarterVector
     ) -> SIMD<Lane>.HalfVector where Source: SIMDQuarterVectorElement {
-        SIMD<Lane>.halfVector(zeroExtendingResizing: a)
+        SIMD<Lane>.halfVector(resizing: vector)
     }
 
     package static func halfVector(
-        zeroExtendingResizing a: SIMD<Source>.EighthVector
+        resizing vector: SIMD<Source>.EighthVector
     ) -> SIMD<Lane>.HalfVector where Source: SIMDEighthVectorElement {
-        SIMD<Lane>.halfVector(zeroExtendingResizing: a)
+        SIMD<Lane>.halfVector(resizing: vector)
     }
 
-    package static func quarterVector(resizing a: SIMD<Source>) -> SIMD<Lane>.QuarterVector
+    package static func halfVector(
+        zeroExtendingResizing vector: SIMD<Source>
+    ) -> SIMD<Lane>.HalfVector {
+        SIMD<Lane>.halfVector(zeroExtendingResizing: vector)
+    }
+
+    package static func halfVector(
+        zeroExtendingResizing vector: SIMD<Source>.HalfVector
+    ) -> SIMD<Lane>.HalfVector {
+        SIMD<Lane>.halfVector(zeroExtendingResizing: vector)
+    }
+
+    package static func halfVector(
+        zeroExtendingResizing vector: SIMD<Source>.QuarterVector
+    ) -> SIMD<Lane>.HalfVector where Source: SIMDQuarterVectorElement {
+        SIMD<Lane>.halfVector(zeroExtendingResizing: vector)
+    }
+
+    package static func halfVector(
+        zeroExtendingResizing vector: SIMD<Source>.EighthVector
+    ) -> SIMD<Lane>.HalfVector where Source: SIMDEighthVectorElement {
+        SIMD<Lane>.halfVector(zeroExtendingResizing: vector)
+    }
+
+    package static func quarterVector(resizing vector: SIMD<Source>) -> SIMD<Lane>.QuarterVector
     where Lane: SIMDQuarterVectorElement {
-        SIMD<Lane>.quarterVector(resizing: a)
+        SIMD<Lane>.quarterVector(resizing: vector)
     }
 
     package static func quarterVector(
-        resizing a: SIMD<Source>.HalfVector
+        resizing vector: SIMD<Source>.HalfVector
     ) -> SIMD<Lane>.QuarterVector where Lane: SIMDQuarterVectorElement {
-        SIMD<Lane>.quarterVector(resizing: a)
+        SIMD<Lane>.quarterVector(resizing: vector)
     }
 
     package static func quarterVector(
-        resizing a: SIMD<Source>.QuarterVector
+        resizing vector: SIMD<Source>.QuarterVector
     ) -> SIMD<Lane>.QuarterVector
     where Source: SIMDQuarterVectorElement, Lane: SIMDQuarterVectorElement {
-        SIMD<Lane>.quarterVector(resizing: a)
+        SIMD<Lane>.quarterVector(resizing: vector)
     }
 
     package static func quarterVector(
-        resizing a: SIMD<Source>.EighthVector
+        resizing vector: SIMD<Source>.EighthVector
     ) -> SIMD<Lane>.QuarterVector
     where Source: SIMDEighthVectorElement, Lane: SIMDQuarterVectorElement {
-        SIMD<Lane>.quarterVector(resizing: a)
+        SIMD<Lane>.quarterVector(resizing: vector)
     }
 
     package static func quarterVector(
-        zeroExtendingResizing a: SIMD<Source>
+        zeroExtendingResizing vector: SIMD<Source>
     ) -> SIMD<Lane>.QuarterVector where Lane: SIMDQuarterVectorElement {
-        SIMD<Lane>.quarterVector(zeroExtendingResizing: a)
+        SIMD<Lane>.quarterVector(zeroExtendingResizing: vector)
     }
 
     package static func quarterVector(
-        zeroExtendingResizing a: SIMD<Source>.HalfVector
+        zeroExtendingResizing vector: SIMD<Source>.HalfVector
     ) -> SIMD<Lane>.QuarterVector where Lane: SIMDQuarterVectorElement {
-        SIMD<Lane>.quarterVector(zeroExtendingResizing: a)
+        SIMD<Lane>.quarterVector(zeroExtendingResizing: vector)
     }
 
     package static func quarterVector(
-        zeroExtendingResizing a: SIMD<Source>.QuarterVector
+        zeroExtendingResizing vector: SIMD<Source>.QuarterVector
     ) -> SIMD<Lane>.QuarterVector
     where Source: SIMDQuarterVectorElement, Lane: SIMDQuarterVectorElement {
-        SIMD<Lane>.quarterVector(zeroExtendingResizing: a)
+        SIMD<Lane>.quarterVector(zeroExtendingResizing: vector)
     }
 
     package static func quarterVector(
-        zeroExtendingResizing a: SIMD<Source>.EighthVector
+        zeroExtendingResizing vector: SIMD<Source>.EighthVector
     ) -> SIMD<Lane>.QuarterVector
     where Source: SIMDEighthVectorElement, Lane: SIMDQuarterVectorElement {
-        SIMD<Lane>.quarterVector(zeroExtendingResizing: a)
+        SIMD<Lane>.quarterVector(zeroExtendingResizing: vector)
     }
 
-    package static func eighthVector(resizing a: SIMD<Source>) -> SIMD<Lane>.EighthVector
+    package static func eighthVector(resizing vector: SIMD<Source>) -> SIMD<Lane>.EighthVector
     where Lane: SIMDEighthVectorElement {
-        SIMD<Lane>.eighthVector(resizing: a)
-    }
-
-    package static func eighthVector(resizing a: SIMD<Source>.HalfVector) -> SIMD<Lane>.EighthVector
-    where Lane: SIMDEighthVectorElement {
-        SIMD<Lane>.eighthVector(resizing: a)
+        SIMD<Lane>.eighthVector(resizing: vector)
     }
 
     package static func eighthVector(
-        resizing a: SIMD<Source>.QuarterVector
+        resizing vector: SIMD<Source>.HalfVector
+    ) -> SIMD<Lane>.EighthVector where Lane: SIMDEighthVectorElement {
+        SIMD<Lane>.eighthVector(resizing: vector)
+    }
+
+    package static func eighthVector(
+        resizing vector: SIMD<Source>.QuarterVector
     ) -> SIMD<Lane>.EighthVector
     where Source: SIMDQuarterVectorElement, Lane: SIMDEighthVectorElement {
-        SIMD<Lane>.eighthVector(resizing: a)
+        SIMD<Lane>.eighthVector(resizing: vector)
     }
 
     package static func eighthVector(
-        resizing a: SIMD<Source>.EighthVector
+        resizing vector: SIMD<Source>.EighthVector
     ) -> SIMD<Lane>.EighthVector
     where Source: SIMDEighthVectorElement, Lane: SIMDEighthVectorElement {
-        SIMD<Lane>.eighthVector(resizing: a)
+        SIMD<Lane>.eighthVector(resizing: vector)
     }
 
     package static func eighthVector(
-        zeroExtendingResizing a: SIMD<Source>
+        zeroExtendingResizing vector: SIMD<Source>
     ) -> SIMD<Lane>.EighthVector where Lane: SIMDEighthVectorElement {
-        SIMD<Lane>.eighthVector(zeroExtendingResizing: a)
+        SIMD<Lane>.eighthVector(zeroExtendingResizing: vector)
     }
 
     package static func eighthVector(
-        zeroExtendingResizing a: SIMD<Source>.HalfVector
+        zeroExtendingResizing vector: SIMD<Source>.HalfVector
     ) -> SIMD<Lane>.EighthVector where Lane: SIMDEighthVectorElement {
-        SIMD<Lane>.eighthVector(zeroExtendingResizing: a)
+        SIMD<Lane>.eighthVector(zeroExtendingResizing: vector)
     }
 
     package static func eighthVector(
-        zeroExtendingResizing a: SIMD<Source>.QuarterVector
+        zeroExtendingResizing vector: SIMD<Source>.QuarterVector
     ) -> SIMD<Lane>.EighthVector
     where Source: SIMDQuarterVectorElement, Lane: SIMDEighthVectorElement {
-        SIMD<Lane>.eighthVector(zeroExtendingResizing: a)
+        SIMD<Lane>.eighthVector(zeroExtendingResizing: vector)
     }
 
     package static func eighthVector(
-        zeroExtendingResizing a: SIMD<Source>.EighthVector
+        zeroExtendingResizing vector: SIMD<Source>.EighthVector
     ) -> SIMD<Lane>.EighthVector
     where Source: SIMDEighthVectorElement, Lane: SIMDEighthVectorElement {
-        SIMD<Lane>.eighthVector(zeroExtendingResizing: a)
+        SIMD<Lane>.eighthVector(zeroExtendingResizing: vector)
     }
 }
 
@@ -194,404 +204,425 @@ where Source.UnsignedLane == Lane.UnsignedLane {
 
 package enum GenericWideningPair<Lane: SIMDElement, Source: SIMDWidenableElement>
 where Source.WideLane == Lane {
-    package static func vector(widening a: SIMD<Source>.HalfVector) -> SIMD<Lane> {
-        SIMD<Lane>.vector(widening: a)
+    package static func vector(widening vector: SIMD<Source>.HalfVector) -> SIMD<Lane> {
+        SIMD<Lane>.vector(widening: vector)
     }
 
-    package static func vector(wideningLower a: SIMD<Source>) -> SIMD<Lane> {
-        SIMD<Lane>.vector(wideningLower: a)
+    package static func vector(wideningLower vector: SIMD<Source>) -> SIMD<Lane> {
+        SIMD<Lane>.vector(wideningLower: vector)
     }
 
-    package static func vector(wideningUpper a: SIMD<Source>) -> SIMD<Lane> {
-        SIMD<Lane>.vector(wideningUpper: a)
+    package static func vector(wideningUpper vector: SIMD<Source>) -> SIMD<Lane> {
+        SIMD<Lane>.vector(wideningUpper: vector)
     }
 
-    package static func vector(wideningEven a: SIMD<Source>) -> SIMD<Lane> {
-        SIMD<Lane>.vector(wideningEven: a)
+    package static func vector(wideningEven vector: SIMD<Source>) -> SIMD<Lane> {
+        SIMD<Lane>.vector(wideningEven: vector)
     }
 
-    package static func vector(wideningOdd a: SIMD<Source>) -> SIMD<Lane> {
-        SIMD<Lane>.vector(wideningOdd: a)
+    package static func vector(wideningOdd vector: SIMD<Source>) -> SIMD<Lane> {
+        SIMD<Lane>.vector(wideningOdd: vector)
     }
 
-    package static func sumsOf2(_ a: SIMD<Source>) -> SIMD<Lane> {
-        SIMD<Lane>.sumsOf2(a)
+    package static func sumsOf2(_ vector: SIMD<Source>) -> SIMD<Lane> {
+        SIMD<Lane>.sumsOf2(vector)
     }
 
-    package static func zippingLower(_ a: SIMD<Source>, _ b: SIMD<Source>) -> SIMD<Lane> {
-        SIMD<Lane>.zippingLower(a, b)
+    package static func zippingLower(_ lhs: SIMD<Source>, _ rhs: SIMD<Source>) -> SIMD<Lane> {
+        SIMD<Lane>.zippingLower(lhs, rhs)
     }
 }
 
 package enum GenericWideningBySource<Source: SIMDWidenableElement> {
-    package static func vector(widening a: SIMD<Source>.HalfVector) -> SIMD<Source.WideLane> {
-        SIMD<Source.WideLane>.vector(widening: a)
+    package static func vector(widening vector: SIMD<Source>.HalfVector) -> SIMD<Source.WideLane> {
+        SIMD<Source.WideLane>.vector(widening: vector)
     }
 
-    package static func vector(wideningLower a: SIMD<Source>) -> SIMD<Source.WideLane> {
-        SIMD<Source.WideLane>.vector(wideningLower: a)
+    package static func vector(wideningLower vector: SIMD<Source>) -> SIMD<Source.WideLane> {
+        SIMD<Source.WideLane>.vector(wideningLower: vector)
     }
 
-    package static func vector(wideningUpper a: SIMD<Source>) -> SIMD<Source.WideLane> {
-        SIMD<Source.WideLane>.vector(wideningUpper: a)
+    package static func vector(wideningUpper vector: SIMD<Source>) -> SIMD<Source.WideLane> {
+        SIMD<Source.WideLane>.vector(wideningUpper: vector)
     }
 
-    package static func vector(wideningEven a: SIMD<Source>) -> SIMD<Source.WideLane> {
-        SIMD<Source.WideLane>.vector(wideningEven: a)
+    package static func vector(wideningEven vector: SIMD<Source>) -> SIMD<Source.WideLane> {
+        SIMD<Source.WideLane>.vector(wideningEven: vector)
     }
 
-    package static func vector(wideningOdd a: SIMD<Source>) -> SIMD<Source.WideLane> {
-        SIMD<Source.WideLane>.vector(wideningOdd: a)
+    package static func vector(wideningOdd vector: SIMD<Source>) -> SIMD<Source.WideLane> {
+        SIMD<Source.WideLane>.vector(wideningOdd: vector)
     }
 
-    package static func sumsOf2(_ a: SIMD<Source>) -> SIMD<Source.WideLane> {
-        SIMD<Source.WideLane>.sumsOf2(a)
+    package static func sumsOf2(_ vector: SIMD<Source>) -> SIMD<Source.WideLane> {
+        SIMD<Source.WideLane>.sumsOf2(vector)
     }
 
-    package static func zippingLower(_ a: SIMD<Source>, _ b: SIMD<Source>) -> SIMD<Source.WideLane>
-    {
-        SIMD<Source.WideLane>.zippingLower(a, b)
+    package static func zippingLower(
+        _ lhs: SIMD<Source>,
+        _ rhs: SIMD<Source>
+    ) -> SIMD<Source.WideLane> {
+        SIMD<Source.WideLane>.zippingLower(lhs, rhs)
     }
 }
 
 package enum GenericWideningByLane<Lane: SIMDNarrowableElement> {
-    package static func vector(widening a: SIMD<Lane.NarrowLane>.HalfVector) -> SIMD<Lane> {
-        SIMD<Lane>.vector(widening: a)
+    package static func vector(widening vector: SIMD<Lane.NarrowLane>.HalfVector) -> SIMD<Lane> {
+        SIMD<Lane>.vector(widening: vector)
     }
 
-    package static func vector(wideningLower a: SIMD<Lane.NarrowLane>) -> SIMD<Lane> {
-        SIMD<Lane>.vector(wideningLower: a)
+    package static func vector(wideningLower vector: SIMD<Lane.NarrowLane>) -> SIMD<Lane> {
+        SIMD<Lane>.vector(wideningLower: vector)
     }
 
-    package static func vector(wideningUpper a: SIMD<Lane.NarrowLane>) -> SIMD<Lane> {
-        SIMD<Lane>.vector(wideningUpper: a)
+    package static func vector(wideningUpper vector: SIMD<Lane.NarrowLane>) -> SIMD<Lane> {
+        SIMD<Lane>.vector(wideningUpper: vector)
     }
 
-    package static func vector(wideningEven a: SIMD<Lane.NarrowLane>) -> SIMD<Lane> {
-        SIMD<Lane>.vector(wideningEven: a)
+    package static func vector(wideningEven vector: SIMD<Lane.NarrowLane>) -> SIMD<Lane> {
+        SIMD<Lane>.vector(wideningEven: vector)
     }
 
-    package static func vector(wideningOdd a: SIMD<Lane.NarrowLane>) -> SIMD<Lane> {
-        SIMD<Lane>.vector(wideningOdd: a)
+    package static func vector(wideningOdd vector: SIMD<Lane.NarrowLane>) -> SIMD<Lane> {
+        SIMD<Lane>.vector(wideningOdd: vector)
     }
 
-    package static func sumsOf2(_ a: SIMD<Lane.NarrowLane>) -> SIMD<Lane> {
-        SIMD<Lane>.sumsOf2(a)
+    package static func sumsOf2(_ vector: SIMD<Lane.NarrowLane>) -> SIMD<Lane> {
+        SIMD<Lane>.sumsOf2(vector)
     }
 
     package static func zippingLower(
-        _ a: SIMD<Lane.NarrowLane>,
-        _ b: SIMD<Lane.NarrowLane>
+        _ lhs: SIMD<Lane.NarrowLane>,
+        _ rhs: SIMD<Lane.NarrowLane>
     ) -> SIMD<Lane> {
-        SIMD<Lane>.zippingLower(a, b)
+        SIMD<Lane>.zippingLower(lhs, rhs)
     }
 }
 
 package enum GenericNarrowOperandsBySource<Source: SIMDWidenableIntegerElement> {
     package static func multiplyingEven(
-        _ a: SIMD<Source>,
-        _ b: SIMD<Source>
+        _ lhs: SIMD<Source>,
+        _ rhs: SIMD<Source>
     ) -> SIMD<Source.WideLane> {
-        SIMD<Source.WideLane>.multiplyingEven(a, b)
+        SIMD<Source.WideLane>.multiplyingEven(lhs, rhs)
     }
 
     package static func multiplyingOdd(
-        _ a: SIMD<Source>,
-        _ b: SIMD<Source>
+        _ lhs: SIMD<Source>,
+        _ rhs: SIMD<Source>
     ) -> SIMD<Source.WideLane> {
-        SIMD<Source.WideLane>.multiplyingOdd(a, b)
+        SIMD<Source.WideLane>.multiplyingOdd(lhs, rhs)
     }
 
     package static func multiplyAccumulating(
-        _ a: SIMD<Source>,
-        _ b: SIMD<Source>,
-        _ c: SIMD<Source.WideLane>,
-        _ v0: inout SIMD<Source.WideLane>
+        _ lhs: SIMD<Source>,
+        _ rhs: SIMD<Source>,
+        _ low: SIMD<Source.WideLane>,
+        _ high: inout SIMD<Source.WideLane>
     ) -> SIMD<Source.WideLane> {
-        SIMD<Source.WideLane>.multiplyAccumulating(a, b, c, &v0)
+        SIMD<Source.WideLane>.multiplyAccumulating(lhs, rhs, low, &high)
     }
 
-    package static func zippingUpper(_ a: SIMD<Source>, _ b: SIMD<Source>) -> SIMD<Source.WideLane>
-    {
-        SIMD<Source.WideLane>.zippingUpper(a, b)
+    package static func zippingUpper(
+        _ lhs: SIMD<Source>,
+        _ rhs: SIMD<Source>
+    ) -> SIMD<Source.WideLane> {
+        SIMD<Source.WideLane>.zippingUpper(lhs, rhs)
     }
 }
 
 package enum GenericNarrowOperandsByLane<Lane: SIMDWideIntegerElement> {
     package static func multiplyingEven(
-        _ a: SIMD<Lane.NarrowLane>,
-        _ b: SIMD<Lane.NarrowLane>
+        _ lhs: SIMD<Lane.NarrowLane>,
+        _ rhs: SIMD<Lane.NarrowLane>
     ) -> SIMD<Lane> {
-        SIMD<Lane>.multiplyingEven(a, b)
+        SIMD<Lane>.multiplyingEven(lhs, rhs)
     }
 
     package static func multiplyingOdd(
-        _ a: SIMD<Lane.NarrowLane>,
-        _ b: SIMD<Lane.NarrowLane>
+        _ lhs: SIMD<Lane.NarrowLane>,
+        _ rhs: SIMD<Lane.NarrowLane>
     ) -> SIMD<Lane> {
-        SIMD<Lane>.multiplyingOdd(a, b)
+        SIMD<Lane>.multiplyingOdd(lhs, rhs)
     }
 
     package static func multiplyAccumulating(
-        _ a: SIMD<Lane.NarrowLane>,
-        _ b: SIMD<Lane.NarrowLane>,
-        _ c: SIMD<Lane>,
-        _ v0: inout SIMD<Lane>
+        _ lhs: SIMD<Lane.NarrowLane>,
+        _ rhs: SIMD<Lane.NarrowLane>,
+        _ low: SIMD<Lane>,
+        _ high: inout SIMD<Lane>
     ) -> SIMD<Lane> {
-        SIMD<Lane>.multiplyAccumulating(a, b, c, &v0)
+        SIMD<Lane>.multiplyAccumulating(lhs, rhs, low, &high)
     }
 
     package static func zippingUpper(
-        _ a: SIMD<Lane.NarrowLane>,
-        _ b: SIMD<Lane.NarrowLane>
+        _ lhs: SIMD<Lane.NarrowLane>,
+        _ rhs: SIMD<Lane.NarrowLane>
     ) -> SIMD<Lane> {
-        SIMD<Lane>.zippingUpper(a, b)
+        SIMD<Lane>.zippingUpper(lhs, rhs)
     }
 }
 
 package enum GenericClampingToSignedPair<Lane: SIMDElement, Source: SIMDWideIntegerElement>
 where Source.NarrowLane.SignedLane == Lane {
-    package static func halfVector(clamping a: SIMD<Source>) -> SIMD<Lane>.HalfVector {
-        SIMD<Lane>.halfVector(clamping: a)
+    package static func halfVector(clamping vector: SIMD<Source>) -> SIMD<Lane>.HalfVector {
+        SIMD<Lane>.halfVector(clamping: vector)
     }
 
     package static func halfVector(
-        clamping a: SIMD<Source>,
+        clamping vector: SIMD<Source>,
         shiftedRightBy bits: Int
     ) -> SIMD<Lane>.HalfVector {
-        SIMD<Lane>.halfVector(clamping: a, shiftedRightBy: bits)
+        SIMD<Lane>.halfVector(clamping: vector, shiftedRightBy: bits)
     }
 
     @unsafe package static func halfVector(
-        clamping a: SIMD<Source>,
+        clamping vector: SIMD<Source>,
         shiftedRightByUnchecked bits: Int
     ) -> SIMD<Lane>.HalfVector {
-        unsafe SIMD<Lane>.halfVector(clamping: a, shiftedRightByUnchecked: bits)
+        unsafe SIMD<Lane>.halfVector(clamping: vector, shiftedRightByUnchecked: bits)
     }
 
     package static func halfVector(
-        clamping a: SIMD<Source>,
+        clamping vector: SIMD<Source>,
         roundingShiftedRightBy bits: Int
     ) -> SIMD<Lane>.HalfVector {
-        SIMD<Lane>.halfVector(clamping: a, roundingShiftedRightBy: bits)
+        SIMD<Lane>.halfVector(clamping: vector, roundingShiftedRightBy: bits)
     }
 
     @unsafe package static func halfVector(
-        clamping a: SIMD<Source>,
+        clamping vector: SIMD<Source>,
         roundingShiftedRightByUnchecked bits: Int
     ) -> SIMD<Lane>.HalfVector {
-        unsafe SIMD<Lane>.halfVector(clamping: a, roundingShiftedRightByUnchecked: bits)
+        unsafe SIMD<Lane>.halfVector(clamping: vector, roundingShiftedRightByUnchecked: bits)
     }
 
-    package static func vector(clamping a: SIMD<Source>, _ b: SIMD<Source>) -> SIMD<Lane> {
-        SIMD<Lane>.vector(clamping: a, b)
-    }
-
-    package static func vector(clampingInAnyOrder a: SIMD<Source>, _ b: SIMD<Source>) -> SIMD<Lane>
-    {
-        SIMD<Lane>.vector(clampingInAnyOrder: a, b)
+    package static func vector(clamping lower: SIMD<Source>, _ upper: SIMD<Source>) -> SIMD<Lane> {
+        SIMD<Lane>.vector(clamping: lower, upper)
     }
 
     package static func vector(
-        clamping a: SIMD<Source>,
-        _ b: SIMD<Source>,
+        clampingInAnyOrder lhs: SIMD<Source>,
+        _ rhs: SIMD<Source>
+    ) -> SIMD<Lane> {
+        SIMD<Lane>.vector(clampingInAnyOrder: lhs, rhs)
+    }
+
+    package static func vector(
+        clamping lower: SIMD<Source>,
+        _ upper: SIMD<Source>,
         shiftedRightBy bits: Int
     ) -> SIMD<Lane> {
-        SIMD<Lane>.vector(clamping: a, b, shiftedRightBy: bits)
+        SIMD<Lane>.vector(clamping: lower, upper, shiftedRightBy: bits)
     }
 
     @unsafe package static func vector(
-        clamping a: SIMD<Source>,
-        _ b: SIMD<Source>,
+        clamping lower: SIMD<Source>,
+        _ upper: SIMD<Source>,
         shiftedRightByUnchecked bits: Int
     ) -> SIMD<Lane> {
-        unsafe SIMD<Lane>.vector(clamping: a, b, shiftedRightByUnchecked: bits)
+        unsafe SIMD<Lane>.vector(clamping: lower, upper, shiftedRightByUnchecked: bits)
     }
 
     package static func vector(
-        clamping a: SIMD<Source>,
-        _ b: SIMD<Source>,
+        clamping lower: SIMD<Source>,
+        _ upper: SIMD<Source>,
         roundingShiftedRightBy bits: Int
     ) -> SIMD<Lane> {
-        SIMD<Lane>.vector(clamping: a, b, roundingShiftedRightBy: bits)
+        SIMD<Lane>.vector(clamping: lower, upper, roundingShiftedRightBy: bits)
     }
 
     @unsafe package static func vector(
-        clamping a: SIMD<Source>,
-        _ b: SIMD<Source>,
+        clamping lower: SIMD<Source>,
+        _ upper: SIMD<Source>,
         roundingShiftedRightByUnchecked bits: Int
     ) -> SIMD<Lane> {
-        unsafe SIMD<Lane>.vector(clamping: a, b, roundingShiftedRightByUnchecked: bits)
+        unsafe SIMD<Lane>.vector(clamping: lower, upper, roundingShiftedRightByUnchecked: bits)
     }
 
     package static func vector(
-        clampingInAnyOrder a: SIMD<Source>,
-        _ b: SIMD<Source>,
+        clampingInAnyOrder lhs: SIMD<Source>,
+        _ rhs: SIMD<Source>,
         shiftedRightBy bits: Int
     ) -> SIMD<Lane> {
-        SIMD<Lane>.vector(clampingInAnyOrder: a, b, shiftedRightBy: bits)
+        SIMD<Lane>.vector(clampingInAnyOrder: lhs, rhs, shiftedRightBy: bits)
     }
 
     @unsafe package static func vector(
-        clampingInAnyOrder a: SIMD<Source>,
-        _ b: SIMD<Source>,
+        clampingInAnyOrder lhs: SIMD<Source>,
+        _ rhs: SIMD<Source>,
         shiftedRightByUnchecked bits: Int
     ) -> SIMD<Lane> {
-        unsafe SIMD<Lane>.vector(clampingInAnyOrder: a, b, shiftedRightByUnchecked: bits)
+        unsafe SIMD<Lane>.vector(clampingInAnyOrder: lhs, rhs, shiftedRightByUnchecked: bits)
     }
 
     package static func vector(
-        clampingInAnyOrder a: SIMD<Source>,
-        _ b: SIMD<Source>,
+        clampingInAnyOrder lhs: SIMD<Source>,
+        _ rhs: SIMD<Source>,
         roundingShiftedRightBy bits: Int
     ) -> SIMD<Lane> {
-        SIMD<Lane>.vector(clampingInAnyOrder: a, b, roundingShiftedRightBy: bits)
+        SIMD<Lane>.vector(clampingInAnyOrder: lhs, rhs, roundingShiftedRightBy: bits)
     }
 
     @unsafe package static func vector(
-        clampingInAnyOrder a: SIMD<Source>,
-        _ b: SIMD<Source>,
+        clampingInAnyOrder lhs: SIMD<Source>,
+        _ rhs: SIMD<Source>,
         roundingShiftedRightByUnchecked bits: Int
     ) -> SIMD<Lane> {
-        unsafe SIMD<Lane>.vector(clampingInAnyOrder: a, b, roundingShiftedRightByUnchecked: bits)
+        unsafe SIMD<Lane>.vector(
+            clampingInAnyOrder: lhs,
+            rhs,
+            roundingShiftedRightByUnchecked: bits
+        )
     }
 }
 
 package enum GenericClampingToSignedBySource<Source: SIMDWideIntegerElement> {
     package static func halfVector(
-        clamping a: SIMD<Source>
+        clamping vector: SIMD<Source>
     ) -> SIMD<Source.NarrowLane.SignedLane>.HalfVector {
-        SIMD<Source.NarrowLane.SignedLane>.halfVector(clamping: a)
+        SIMD<Source.NarrowLane.SignedLane>.halfVector(clamping: vector)
     }
 
     package static func halfVector(
-        clamping a: SIMD<Source>,
+        clamping vector: SIMD<Source>,
         shiftedRightBy bits: Int
     ) -> SIMD<Source.NarrowLane.SignedLane>.HalfVector {
-        SIMD<Source.NarrowLane.SignedLane>.halfVector(clamping: a, shiftedRightBy: bits)
+        SIMD<Source.NarrowLane.SignedLane>.halfVector(clamping: vector, shiftedRightBy: bits)
     }
 
     @unsafe package static func halfVector(
-        clamping a: SIMD<Source>,
+        clamping vector: SIMD<Source>,
         shiftedRightByUnchecked bits: Int
     ) -> SIMD<Source.NarrowLane.SignedLane>.HalfVector {
         unsafe SIMD<Source.NarrowLane.SignedLane>.halfVector(
-            clamping: a,
+            clamping: vector,
             shiftedRightByUnchecked: bits
         )
     }
 
     package static func halfVector(
-        clamping a: SIMD<Source>,
+        clamping vector: SIMD<Source>,
         roundingShiftedRightBy bits: Int
     ) -> SIMD<Source.NarrowLane.SignedLane>.HalfVector {
-        SIMD<Source.NarrowLane.SignedLane>.halfVector(clamping: a, roundingShiftedRightBy: bits)
+        SIMD<Source.NarrowLane.SignedLane>.halfVector(
+            clamping: vector,
+            roundingShiftedRightBy: bits
+        )
     }
 
     @unsafe package static func halfVector(
-        clamping a: SIMD<Source>,
+        clamping vector: SIMD<Source>,
         roundingShiftedRightByUnchecked bits: Int
     ) -> SIMD<Source.NarrowLane.SignedLane>.HalfVector {
         unsafe SIMD<Source.NarrowLane.SignedLane>.halfVector(
-            clamping: a,
+            clamping: vector,
             roundingShiftedRightByUnchecked: bits
         )
     }
 
     package static func vector(
-        clamping a: SIMD<Source>,
-        _ b: SIMD<Source>
+        clamping lower: SIMD<Source>,
+        _ upper: SIMD<Source>
     ) -> SIMD<Source.NarrowLane.SignedLane> {
-        SIMD<Source.NarrowLane.SignedLane>.vector(clamping: a, b)
+        SIMD<Source.NarrowLane.SignedLane>.vector(clamping: lower, upper)
     }
 
     package static func vector(
-        clampingInAnyOrder a: SIMD<Source>,
-        _ b: SIMD<Source>
+        clampingInAnyOrder lhs: SIMD<Source>,
+        _ rhs: SIMD<Source>
     ) -> SIMD<Source.NarrowLane.SignedLane> {
-        SIMD<Source.NarrowLane.SignedLane>.vector(clampingInAnyOrder: a, b)
+        SIMD<Source.NarrowLane.SignedLane>.vector(clampingInAnyOrder: lhs, rhs)
     }
 
     package static func vector(
-        clamping a: SIMD<Source>,
-        _ b: SIMD<Source>,
+        clamping lower: SIMD<Source>,
+        _ upper: SIMD<Source>,
         shiftedRightBy bits: Int
     ) -> SIMD<Source.NarrowLane.SignedLane> {
-        SIMD<Source.NarrowLane.SignedLane>.vector(clamping: a, b, shiftedRightBy: bits)
+        SIMD<Source.NarrowLane.SignedLane>.vector(clamping: lower, upper, shiftedRightBy: bits)
     }
 
     @unsafe package static func vector(
-        clamping a: SIMD<Source>,
-        _ b: SIMD<Source>,
+        clamping lower: SIMD<Source>,
+        _ upper: SIMD<Source>,
         shiftedRightByUnchecked bits: Int
     ) -> SIMD<Source.NarrowLane.SignedLane> {
         unsafe SIMD<Source.NarrowLane.SignedLane>.vector(
-            clamping: a,
-            b,
+            clamping: lower,
+            upper,
             shiftedRightByUnchecked: bits
         )
     }
 
     package static func vector(
-        clamping a: SIMD<Source>,
-        _ b: SIMD<Source>,
-        roundingShiftedRightBy bits: Int
-    ) -> SIMD<Source.NarrowLane.SignedLane> {
-        SIMD<Source.NarrowLane.SignedLane>.vector(clamping: a, b, roundingShiftedRightBy: bits)
-    }
-
-    @unsafe package static func vector(
-        clamping a: SIMD<Source>,
-        _ b: SIMD<Source>,
-        roundingShiftedRightByUnchecked bits: Int
-    ) -> SIMD<Source.NarrowLane.SignedLane> {
-        unsafe SIMD<Source.NarrowLane.SignedLane>.vector(
-            clamping: a,
-            b,
-            roundingShiftedRightByUnchecked: bits
-        )
-    }
-
-    package static func vector(
-        clampingInAnyOrder a: SIMD<Source>,
-        _ b: SIMD<Source>,
-        shiftedRightBy bits: Int
-    ) -> SIMD<Source.NarrowLane.SignedLane> {
-        SIMD<Source.NarrowLane.SignedLane>.vector(clampingInAnyOrder: a, b, shiftedRightBy: bits)
-    }
-
-    @unsafe package static func vector(
-        clampingInAnyOrder a: SIMD<Source>,
-        _ b: SIMD<Source>,
-        shiftedRightByUnchecked bits: Int
-    ) -> SIMD<Source.NarrowLane.SignedLane> {
-        unsafe SIMD<Source.NarrowLane.SignedLane>.vector(
-            clampingInAnyOrder: a,
-            b,
-            shiftedRightByUnchecked: bits
-        )
-    }
-
-    package static func vector(
-        clampingInAnyOrder a: SIMD<Source>,
-        _ b: SIMD<Source>,
+        clamping lower: SIMD<Source>,
+        _ upper: SIMD<Source>,
         roundingShiftedRightBy bits: Int
     ) -> SIMD<Source.NarrowLane.SignedLane> {
         SIMD<Source.NarrowLane.SignedLane>.vector(
-            clampingInAnyOrder: a,
-            b,
+            clamping: lower,
+            upper,
             roundingShiftedRightBy: bits
         )
     }
 
     @unsafe package static func vector(
-        clampingInAnyOrder a: SIMD<Source>,
-        _ b: SIMD<Source>,
+        clamping lower: SIMD<Source>,
+        _ upper: SIMD<Source>,
         roundingShiftedRightByUnchecked bits: Int
     ) -> SIMD<Source.NarrowLane.SignedLane> {
         unsafe SIMD<Source.NarrowLane.SignedLane>.vector(
-            clampingInAnyOrder: a,
-            b,
+            clamping: lower,
+            upper,
+            roundingShiftedRightByUnchecked: bits
+        )
+    }
+
+    package static func vector(
+        clampingInAnyOrder lhs: SIMD<Source>,
+        _ rhs: SIMD<Source>,
+        shiftedRightBy bits: Int
+    ) -> SIMD<Source.NarrowLane.SignedLane> {
+        SIMD<Source.NarrowLane.SignedLane>.vector(
+            clampingInAnyOrder: lhs,
+            rhs,
+            shiftedRightBy: bits
+        )
+    }
+
+    @unsafe package static func vector(
+        clampingInAnyOrder lhs: SIMD<Source>,
+        _ rhs: SIMD<Source>,
+        shiftedRightByUnchecked bits: Int
+    ) -> SIMD<Source.NarrowLane.SignedLane> {
+        unsafe SIMD<Source.NarrowLane.SignedLane>.vector(
+            clampingInAnyOrder: lhs,
+            rhs,
+            shiftedRightByUnchecked: bits
+        )
+    }
+
+    package static func vector(
+        clampingInAnyOrder lhs: SIMD<Source>,
+        _ rhs: SIMD<Source>,
+        roundingShiftedRightBy bits: Int
+    ) -> SIMD<Source.NarrowLane.SignedLane> {
+        SIMD<Source.NarrowLane.SignedLane>.vector(
+            clampingInAnyOrder: lhs,
+            rhs,
+            roundingShiftedRightBy: bits
+        )
+    }
+
+    @unsafe package static func vector(
+        clampingInAnyOrder lhs: SIMD<Source>,
+        _ rhs: SIMD<Source>,
+        roundingShiftedRightByUnchecked bits: Int
+    ) -> SIMD<Source.NarrowLane.SignedLane> {
+        unsafe SIMD<Source.NarrowLane.SignedLane>.vector(
+            clampingInAnyOrder: lhs,
+            rhs,
             roundingShiftedRightByUnchecked: bits
         )
     }
@@ -599,247 +630,264 @@ package enum GenericClampingToSignedBySource<Source: SIMDWideIntegerElement> {
 
 package enum GenericClampingToUnsignedPair<Lane: SIMDElement, Source: SIMDWideIntegerElement>
 where Source.NarrowLane.UnsignedLane == Lane {
-    package static func halfVector(clamping a: SIMD<Source>) -> SIMD<Lane>.HalfVector {
-        SIMD<Lane>.halfVector(clamping: a)
+    package static func halfVector(clamping vector: SIMD<Source>) -> SIMD<Lane>.HalfVector {
+        SIMD<Lane>.halfVector(clamping: vector)
     }
 
     package static func halfVector(
-        clamping a: SIMD<Source>,
+        clamping vector: SIMD<Source>,
         shiftedRightBy bits: Int
     ) -> SIMD<Lane>.HalfVector {
-        SIMD<Lane>.halfVector(clamping: a, shiftedRightBy: bits)
+        SIMD<Lane>.halfVector(clamping: vector, shiftedRightBy: bits)
     }
 
     @unsafe package static func halfVector(
-        clamping a: SIMD<Source>,
+        clamping vector: SIMD<Source>,
         shiftedRightByUnchecked bits: Int
     ) -> SIMD<Lane>.HalfVector {
-        unsafe SIMD<Lane>.halfVector(clamping: a, shiftedRightByUnchecked: bits)
+        unsafe SIMD<Lane>.halfVector(clamping: vector, shiftedRightByUnchecked: bits)
     }
 
     package static func halfVector(
-        clamping a: SIMD<Source>,
+        clamping vector: SIMD<Source>,
         roundingShiftedRightBy bits: Int
     ) -> SIMD<Lane>.HalfVector {
-        SIMD<Lane>.halfVector(clamping: a, roundingShiftedRightBy: bits)
+        SIMD<Lane>.halfVector(clamping: vector, roundingShiftedRightBy: bits)
     }
 
     @unsafe package static func halfVector(
-        clamping a: SIMD<Source>,
+        clamping vector: SIMD<Source>,
         roundingShiftedRightByUnchecked bits: Int
     ) -> SIMD<Lane>.HalfVector {
-        unsafe SIMD<Lane>.halfVector(clamping: a, roundingShiftedRightByUnchecked: bits)
+        unsafe SIMD<Lane>.halfVector(clamping: vector, roundingShiftedRightByUnchecked: bits)
     }
 
-    package static func vector(clamping a: SIMD<Source>, _ b: SIMD<Source>) -> SIMD<Lane> {
-        SIMD<Lane>.vector(clamping: a, b)
-    }
-
-    package static func vector(clampingInAnyOrder a: SIMD<Source>, _ b: SIMD<Source>) -> SIMD<Lane>
-    {
-        SIMD<Lane>.vector(clampingInAnyOrder: a, b)
+    package static func vector(clamping lower: SIMD<Source>, _ upper: SIMD<Source>) -> SIMD<Lane> {
+        SIMD<Lane>.vector(clamping: lower, upper)
     }
 
     package static func vector(
-        clamping a: SIMD<Source>,
-        _ b: SIMD<Source>,
+        clampingInAnyOrder lhs: SIMD<Source>,
+        _ rhs: SIMD<Source>
+    ) -> SIMD<Lane> {
+        SIMD<Lane>.vector(clampingInAnyOrder: lhs, rhs)
+    }
+
+    package static func vector(
+        clamping lower: SIMD<Source>,
+        _ upper: SIMD<Source>,
         shiftedRightBy bits: Int
     ) -> SIMD<Lane> {
-        SIMD<Lane>.vector(clamping: a, b, shiftedRightBy: bits)
+        SIMD<Lane>.vector(clamping: lower, upper, shiftedRightBy: bits)
     }
 
     @unsafe package static func vector(
-        clamping a: SIMD<Source>,
-        _ b: SIMD<Source>,
+        clamping lower: SIMD<Source>,
+        _ upper: SIMD<Source>,
         shiftedRightByUnchecked bits: Int
     ) -> SIMD<Lane> {
-        unsafe SIMD<Lane>.vector(clamping: a, b, shiftedRightByUnchecked: bits)
+        unsafe SIMD<Lane>.vector(clamping: lower, upper, shiftedRightByUnchecked: bits)
     }
 
     package static func vector(
-        clamping a: SIMD<Source>,
-        _ b: SIMD<Source>,
+        clamping lower: SIMD<Source>,
+        _ upper: SIMD<Source>,
         roundingShiftedRightBy bits: Int
     ) -> SIMD<Lane> {
-        SIMD<Lane>.vector(clamping: a, b, roundingShiftedRightBy: bits)
+        SIMD<Lane>.vector(clamping: lower, upper, roundingShiftedRightBy: bits)
     }
 
     @unsafe package static func vector(
-        clamping a: SIMD<Source>,
-        _ b: SIMD<Source>,
+        clamping lower: SIMD<Source>,
+        _ upper: SIMD<Source>,
         roundingShiftedRightByUnchecked bits: Int
     ) -> SIMD<Lane> {
-        unsafe SIMD<Lane>.vector(clamping: a, b, roundingShiftedRightByUnchecked: bits)
+        unsafe SIMD<Lane>.vector(clamping: lower, upper, roundingShiftedRightByUnchecked: bits)
     }
 
     package static func vector(
-        clampingInAnyOrder a: SIMD<Source>,
-        _ b: SIMD<Source>,
+        clampingInAnyOrder lhs: SIMD<Source>,
+        _ rhs: SIMD<Source>,
         shiftedRightBy bits: Int
     ) -> SIMD<Lane> {
-        SIMD<Lane>.vector(clampingInAnyOrder: a, b, shiftedRightBy: bits)
+        SIMD<Lane>.vector(clampingInAnyOrder: lhs, rhs, shiftedRightBy: bits)
     }
 
     @unsafe package static func vector(
-        clampingInAnyOrder a: SIMD<Source>,
-        _ b: SIMD<Source>,
+        clampingInAnyOrder lhs: SIMD<Source>,
+        _ rhs: SIMD<Source>,
         shiftedRightByUnchecked bits: Int
     ) -> SIMD<Lane> {
-        unsafe SIMD<Lane>.vector(clampingInAnyOrder: a, b, shiftedRightByUnchecked: bits)
+        unsafe SIMD<Lane>.vector(clampingInAnyOrder: lhs, rhs, shiftedRightByUnchecked: bits)
     }
 
     package static func vector(
-        clampingInAnyOrder a: SIMD<Source>,
-        _ b: SIMD<Source>,
+        clampingInAnyOrder lhs: SIMD<Source>,
+        _ rhs: SIMD<Source>,
         roundingShiftedRightBy bits: Int
     ) -> SIMD<Lane> {
-        SIMD<Lane>.vector(clampingInAnyOrder: a, b, roundingShiftedRightBy: bits)
+        SIMD<Lane>.vector(clampingInAnyOrder: lhs, rhs, roundingShiftedRightBy: bits)
     }
 
     @unsafe package static func vector(
-        clampingInAnyOrder a: SIMD<Source>,
-        _ b: SIMD<Source>,
+        clampingInAnyOrder lhs: SIMD<Source>,
+        _ rhs: SIMD<Source>,
         roundingShiftedRightByUnchecked bits: Int
     ) -> SIMD<Lane> {
-        unsafe SIMD<Lane>.vector(clampingInAnyOrder: a, b, roundingShiftedRightByUnchecked: bits)
+        unsafe SIMD<Lane>.vector(
+            clampingInAnyOrder: lhs,
+            rhs,
+            roundingShiftedRightByUnchecked: bits
+        )
     }
 }
 
 package enum GenericClampingToUnsignedBySource<Source: SIMDWideIntegerElement> {
     package static func halfVector(
-        clamping a: SIMD<Source>
+        clamping vector: SIMD<Source>
     ) -> SIMD<Source.NarrowLane.UnsignedLane>.HalfVector {
-        SIMD<Source.NarrowLane.UnsignedLane>.halfVector(clamping: a)
+        SIMD<Source.NarrowLane.UnsignedLane>.halfVector(clamping: vector)
     }
 
     package static func halfVector(
-        clamping a: SIMD<Source>,
+        clamping vector: SIMD<Source>,
         shiftedRightBy bits: Int
     ) -> SIMD<Source.NarrowLane.UnsignedLane>.HalfVector {
-        SIMD<Source.NarrowLane.UnsignedLane>.halfVector(clamping: a, shiftedRightBy: bits)
+        SIMD<Source.NarrowLane.UnsignedLane>.halfVector(clamping: vector, shiftedRightBy: bits)
     }
 
     @unsafe package static func halfVector(
-        clamping a: SIMD<Source>,
+        clamping vector: SIMD<Source>,
         shiftedRightByUnchecked bits: Int
     ) -> SIMD<Source.NarrowLane.UnsignedLane>.HalfVector {
         unsafe SIMD<Source.NarrowLane.UnsignedLane>.halfVector(
-            clamping: a,
+            clamping: vector,
             shiftedRightByUnchecked: bits
         )
     }
 
     package static func halfVector(
-        clamping a: SIMD<Source>,
+        clamping vector: SIMD<Source>,
         roundingShiftedRightBy bits: Int
     ) -> SIMD<Source.NarrowLane.UnsignedLane>.HalfVector {
-        SIMD<Source.NarrowLane.UnsignedLane>.halfVector(clamping: a, roundingShiftedRightBy: bits)
+        SIMD<Source.NarrowLane.UnsignedLane>.halfVector(
+            clamping: vector,
+            roundingShiftedRightBy: bits
+        )
     }
 
     @unsafe package static func halfVector(
-        clamping a: SIMD<Source>,
+        clamping vector: SIMD<Source>,
         roundingShiftedRightByUnchecked bits: Int
     ) -> SIMD<Source.NarrowLane.UnsignedLane>.HalfVector {
         unsafe SIMD<Source.NarrowLane.UnsignedLane>.halfVector(
-            clamping: a,
+            clamping: vector,
             roundingShiftedRightByUnchecked: bits
         )
     }
 
     package static func vector(
-        clamping a: SIMD<Source>,
-        _ b: SIMD<Source>
+        clamping lower: SIMD<Source>,
+        _ upper: SIMD<Source>
     ) -> SIMD<Source.NarrowLane.UnsignedLane> {
-        SIMD<Source.NarrowLane.UnsignedLane>.vector(clamping: a, b)
+        SIMD<Source.NarrowLane.UnsignedLane>.vector(clamping: lower, upper)
     }
 
     package static func vector(
-        clampingInAnyOrder a: SIMD<Source>,
-        _ b: SIMD<Source>
+        clampingInAnyOrder lhs: SIMD<Source>,
+        _ rhs: SIMD<Source>
     ) -> SIMD<Source.NarrowLane.UnsignedLane> {
-        SIMD<Source.NarrowLane.UnsignedLane>.vector(clampingInAnyOrder: a, b)
+        SIMD<Source.NarrowLane.UnsignedLane>.vector(clampingInAnyOrder: lhs, rhs)
     }
 
     package static func vector(
-        clamping a: SIMD<Source>,
-        _ b: SIMD<Source>,
+        clamping lower: SIMD<Source>,
+        _ upper: SIMD<Source>,
         shiftedRightBy bits: Int
     ) -> SIMD<Source.NarrowLane.UnsignedLane> {
-        SIMD<Source.NarrowLane.UnsignedLane>.vector(clamping: a, b, shiftedRightBy: bits)
+        SIMD<Source.NarrowLane.UnsignedLane>.vector(clamping: lower, upper, shiftedRightBy: bits)
     }
 
     @unsafe package static func vector(
-        clamping a: SIMD<Source>,
-        _ b: SIMD<Source>,
+        clamping lower: SIMD<Source>,
+        _ upper: SIMD<Source>,
         shiftedRightByUnchecked bits: Int
     ) -> SIMD<Source.NarrowLane.UnsignedLane> {
         unsafe SIMD<Source.NarrowLane.UnsignedLane>.vector(
-            clamping: a,
-            b,
+            clamping: lower,
+            upper,
             shiftedRightByUnchecked: bits
         )
     }
 
     package static func vector(
-        clamping a: SIMD<Source>,
-        _ b: SIMD<Source>,
-        roundingShiftedRightBy bits: Int
-    ) -> SIMD<Source.NarrowLane.UnsignedLane> {
-        SIMD<Source.NarrowLane.UnsignedLane>.vector(clamping: a, b, roundingShiftedRightBy: bits)
-    }
-
-    @unsafe package static func vector(
-        clamping a: SIMD<Source>,
-        _ b: SIMD<Source>,
-        roundingShiftedRightByUnchecked bits: Int
-    ) -> SIMD<Source.NarrowLane.UnsignedLane> {
-        unsafe SIMD<Source.NarrowLane.UnsignedLane>.vector(
-            clamping: a,
-            b,
-            roundingShiftedRightByUnchecked: bits
-        )
-    }
-
-    package static func vector(
-        clampingInAnyOrder a: SIMD<Source>,
-        _ b: SIMD<Source>,
-        shiftedRightBy bits: Int
-    ) -> SIMD<Source.NarrowLane.UnsignedLane> {
-        SIMD<Source.NarrowLane.UnsignedLane>.vector(clampingInAnyOrder: a, b, shiftedRightBy: bits)
-    }
-
-    @unsafe package static func vector(
-        clampingInAnyOrder a: SIMD<Source>,
-        _ b: SIMD<Source>,
-        shiftedRightByUnchecked bits: Int
-    ) -> SIMD<Source.NarrowLane.UnsignedLane> {
-        unsafe SIMD<Source.NarrowLane.UnsignedLane>.vector(
-            clampingInAnyOrder: a,
-            b,
-            shiftedRightByUnchecked: bits
-        )
-    }
-
-    package static func vector(
-        clampingInAnyOrder a: SIMD<Source>,
-        _ b: SIMD<Source>,
+        clamping lower: SIMD<Source>,
+        _ upper: SIMD<Source>,
         roundingShiftedRightBy bits: Int
     ) -> SIMD<Source.NarrowLane.UnsignedLane> {
         SIMD<Source.NarrowLane.UnsignedLane>.vector(
-            clampingInAnyOrder: a,
-            b,
+            clamping: lower,
+            upper,
             roundingShiftedRightBy: bits
         )
     }
 
     @unsafe package static func vector(
-        clampingInAnyOrder a: SIMD<Source>,
-        _ b: SIMD<Source>,
+        clamping lower: SIMD<Source>,
+        _ upper: SIMD<Source>,
         roundingShiftedRightByUnchecked bits: Int
     ) -> SIMD<Source.NarrowLane.UnsignedLane> {
         unsafe SIMD<Source.NarrowLane.UnsignedLane>.vector(
-            clampingInAnyOrder: a,
-            b,
+            clamping: lower,
+            upper,
+            roundingShiftedRightByUnchecked: bits
+        )
+    }
+
+    package static func vector(
+        clampingInAnyOrder lhs: SIMD<Source>,
+        _ rhs: SIMD<Source>,
+        shiftedRightBy bits: Int
+    ) -> SIMD<Source.NarrowLane.UnsignedLane> {
+        SIMD<Source.NarrowLane.UnsignedLane>.vector(
+            clampingInAnyOrder: lhs,
+            rhs,
+            shiftedRightBy: bits
+        )
+    }
+
+    @unsafe package static func vector(
+        clampingInAnyOrder lhs: SIMD<Source>,
+        _ rhs: SIMD<Source>,
+        shiftedRightByUnchecked bits: Int
+    ) -> SIMD<Source.NarrowLane.UnsignedLane> {
+        unsafe SIMD<Source.NarrowLane.UnsignedLane>.vector(
+            clampingInAnyOrder: lhs,
+            rhs,
+            shiftedRightByUnchecked: bits
+        )
+    }
+
+    package static func vector(
+        clampingInAnyOrder lhs: SIMD<Source>,
+        _ rhs: SIMD<Source>,
+        roundingShiftedRightBy bits: Int
+    ) -> SIMD<Source.NarrowLane.UnsignedLane> {
+        SIMD<Source.NarrowLane.UnsignedLane>.vector(
+            clampingInAnyOrder: lhs,
+            rhs,
+            roundingShiftedRightBy: bits
+        )
+    }
+
+    @unsafe package static func vector(
+        clampingInAnyOrder lhs: SIMD<Source>,
+        _ rhs: SIMD<Source>,
+        roundingShiftedRightByUnchecked bits: Int
+    ) -> SIMD<Source.NarrowLane.UnsignedLane> {
+        unsafe SIMD<Source.NarrowLane.UnsignedLane>.vector(
+            clampingInAnyOrder: lhs,
+            rhs,
             roundingShiftedRightByUnchecked: bits
         )
     }
@@ -849,96 +897,98 @@ package enum GenericConvertingToFloatPair<
     Lane: SIMDFloatElement,
     Source: SIMDFloatConvertibleElement
 > where Source.FloatLane == Lane {
-    package static func vector(converting a: SIMD<Source>) -> SIMD<Lane> {
-        SIMD<Lane>.vector(converting: a)
+    package static func vector(converting vector: SIMD<Source>) -> SIMD<Lane> {
+        SIMD<Lane>.vector(converting: vector)
     }
 
     package static func vector(
-        converting a: SIMD<Source>,
+        converting vector: SIMD<Source>,
         where mask: SIMD<Lane>.Mask
     ) -> SIMD<Lane> {
-        SIMD<Lane>.vector(converting: a, where: mask)
+        SIMD<Lane>.vector(converting: vector, where: mask)
     }
 }
 
 package enum GenericConvertingToFloatBySource<Source: SIMDFloatConvertibleElement> {
-    package static func vector(converting a: SIMD<Source>) -> SIMD<Source.FloatLane> {
-        SIMD<Source.FloatLane>.vector(converting: a)
+    package static func vector(converting vector: SIMD<Source>) -> SIMD<Source.FloatLane> {
+        SIMD<Source.FloatLane>.vector(converting: vector)
     }
 
     package static func vector(
-        converting a: SIMD<Source>,
+        converting vector: SIMD<Source>,
         where mask: SIMD<Source.FloatLane>.Mask
     ) -> SIMD<Source.FloatLane> {
-        SIMD<Source.FloatLane>.vector(converting: a, where: mask)
+        SIMD<Source.FloatLane>.vector(converting: vector, where: mask)
     }
 }
 
 package enum GenericConvertingFromFloatByLane<Lane: SIMDFloatConvertibleElement> {
-    package static func vector(converting a: SIMD<Lane.FloatLane>) -> SIMD<Lane> {
-        SIMD<Lane>.vector(converting: a)
+    package static func vector(converting vector: SIMD<Lane.FloatLane>) -> SIMD<Lane> {
+        SIMD<Lane>.vector(converting: vector)
     }
 
     package static func vector(
-        converting a: SIMD<Lane.FloatLane>,
+        converting vector: SIMD<Lane.FloatLane>,
         where mask: SIMD<Lane>.Mask
     ) -> SIMD<Lane> {
-        SIMD<Lane>.vector(converting: a, where: mask)
+        SIMD<Lane>.vector(converting: vector, where: mask)
     }
 
-    package static func vector(convertingInRange a: SIMD<Lane.FloatLane>) -> SIMD<Lane> {
-        SIMD<Lane>.vector(convertingInRange: a)
+    package static func vector(convertingInRange vector: SIMD<Lane.FloatLane>) -> SIMD<Lane> {
+        SIMD<Lane>.vector(convertingInRange: vector)
     }
 }
 
 package enum GenericRoundingPair<Lane: SIMDIntegerElement, Source: SIMDFloatElement>
 where Source.SignedLane == Lane {
-    package static func vector(roundingToNearestOrEven a: SIMD<Source>) -> SIMD<Lane> {
-        SIMD<Lane>.vector(roundingToNearestOrEven: a)
+    package static func vector(roundingToNearestOrEven vector: SIMD<Source>) -> SIMD<Lane> {
+        SIMD<Lane>.vector(roundingToNearestOrEven: vector)
     }
 
-    package static func vector(roundingUp a: SIMD<Source>) -> SIMD<Lane> {
-        SIMD<Lane>.vector(roundingUp: a)
+    package static func vector(roundingUp vector: SIMD<Source>) -> SIMD<Lane> {
+        SIMD<Lane>.vector(roundingUp: vector)
     }
 
-    package static func vector(roundingDown a: SIMD<Source>) -> SIMD<Lane> {
-        SIMD<Lane>.vector(roundingDown: a)
+    package static func vector(roundingDown vector: SIMD<Source>) -> SIMD<Lane> {
+        SIMD<Lane>.vector(roundingDown: vector)
     }
 }
 
 package enum GenericRoundingBySource<Source: SIMDFloatElement> {
-    package static func vector(roundingToNearestOrEven a: SIMD<Source>) -> SIMD<Source.SignedLane> {
-        SIMD<Source.SignedLane>.vector(roundingToNearestOrEven: a)
+    package static func vector(
+        roundingToNearestOrEven vector: SIMD<Source>
+    ) -> SIMD<Source.SignedLane> {
+        SIMD<Source.SignedLane>.vector(roundingToNearestOrEven: vector)
     }
 
-    package static func vector(roundingUp a: SIMD<Source>) -> SIMD<Source.SignedLane> {
-        SIMD<Source.SignedLane>.vector(roundingUp: a)
+    package static func vector(roundingUp vector: SIMD<Source>) -> SIMD<Source.SignedLane> {
+        SIMD<Source.SignedLane>.vector(roundingUp: vector)
     }
 
-    package static func vector(roundingDown a: SIMD<Source>) -> SIMD<Source.SignedLane> {
-        SIMD<Source.SignedLane>.vector(roundingDown: a)
+    package static func vector(roundingDown vector: SIMD<Source>) -> SIMD<Source.SignedLane> {
+        SIMD<Source.SignedLane>.vector(roundingDown: vector)
     }
 }
 
 package enum GenericExponentsByLane<Lane: SIMDFloatElement> {
     package static func multiplyingByPowerOf2(
-        _ a: SIMD<Lane>,
-        _ b: SIMD<Lane.SignedLane>
+        _ vector: SIMD<Lane>,
+        _ exponent: SIMD<Lane.SignedLane>
     ) -> SIMD<Lane> {
-        SIMD<Lane>.multiplyingByPowerOf2(a, b)
+        SIMD<Lane>.multiplyingByPowerOf2(vector, exponent)
     }
 }
 
 package enum GenericBiasedExponentPair<Lane: SIMDIntegerElement, Source: SIMDFloatElement>
 where Source.UnsignedLane == Lane {
-    package static func biasedExponent(_ a: SIMD<Source>) -> SIMD<Lane> {
-        SIMD<Lane>.biasedExponent(a)
+    package static func biasedExponent(_ vector: SIMD<Source>) -> SIMD<Lane> {
+        SIMD<Lane>.biasedExponent(vector)
     }
 }
 
 package enum GenericBiasedExponentBySource<Source: SIMDFloatElement> {
-    package static func biasedExponent(_ a: SIMD<Source>) -> SIMD<Source.UnsignedLane> {
-        SIMD<Source.UnsignedLane>.biasedExponent(a)
+    package static func biasedExponent(_ vector: SIMD<Source>) -> SIMD<Source.UnsignedLane> {
+        SIMD<Source.UnsignedLane>.biasedExponent(vector)
     }
 }
 
@@ -946,39 +996,42 @@ package enum GenericTruncatingPair<
     Lane: SIMDElement,
     Source: SIMDUnsignedIntegerElement & SIMDWideIntegerElement
 > where Source.NarrowLane == Lane {
-    package static func halfVector(truncatingIfNeeded a: SIMD<Source>) -> SIMD<Lane>.HalfVector {
-        SIMD<Lane>.halfVector(truncatingIfNeeded: a)
+    package static func halfVector(truncatingIfNeeded vector: SIMD<Source>) -> SIMD<Lane>.HalfVector
+    {
+        SIMD<Lane>.halfVector(truncatingIfNeeded: vector)
     }
 
-    package static func vector(truncatingIfNeeded a: SIMD<Source>, _ b: SIMD<Source>) -> SIMD<Lane>
-    {
-        SIMD<Lane>.vector(truncatingIfNeeded: a, b)
+    package static func vector(
+        truncatingIfNeeded lower: SIMD<Source>,
+        _ upper: SIMD<Source>
+    ) -> SIMD<Lane> {
+        SIMD<Lane>.vector(truncatingIfNeeded: lower, upper)
     }
 }
 
 package enum GenericTruncatingBySource<Source: SIMDUnsignedIntegerElement & SIMDWideIntegerElement>
 {
     package static func halfVector(
-        truncatingIfNeeded a: SIMD<Source>
+        truncatingIfNeeded vector: SIMD<Source>
     ) -> SIMD<Source.NarrowLane>.HalfVector {
-        SIMD<Source.NarrowLane>.halfVector(truncatingIfNeeded: a)
+        SIMD<Source.NarrowLane>.halfVector(truncatingIfNeeded: vector)
     }
 
     package static func vector(
-        truncatingIfNeeded a: SIMD<Source>,
-        _ b: SIMD<Source>
+        truncatingIfNeeded lower: SIMD<Source>,
+        _ upper: SIMD<Source>
     ) -> SIMD<Source.NarrowLane> {
-        SIMD<Source.NarrowLane>.vector(truncatingIfNeeded: a, b)
+        SIMD<Source.NarrowLane>.vector(truncatingIfNeeded: lower, upper)
     }
 }
 
 package enum GenericMaskNarrowingPair<Lane: SIMDWidenableElement, Source: SIMDElement>
 where Source.UnsignedLane == Lane.WideLane.UnsignedLane {
     package static func mask(
-        narrowing a: SIMD<Source>.Mask,
-        _ b: SIMD<Source>.Mask
+        narrowing lower: SIMD<Source>.Mask,
+        _ upper: SIMD<Source>.Mask
     ) -> SIMD<Lane>.Mask {
-        SIMD<Lane>.mask(narrowing: a, b)
+        SIMD<Lane>.mask(narrowing: lower, upper)
     }
 
     package static func halfMask(narrowing mask: SIMD<Source>.Mask) -> SIMD<Lane>.HalfMask {
@@ -988,10 +1041,10 @@ where Source.UnsignedLane == Lane.WideLane.UnsignedLane {
 
 package enum GenericMaskNarrowingByLane<Lane: SIMDWidenableElement> {
     package static func mask(
-        narrowing a: SIMD<Lane.WideLane>.Mask,
-        _ b: SIMD<Lane.WideLane>.Mask
+        narrowing lower: SIMD<Lane.WideLane>.Mask,
+        _ upper: SIMD<Lane.WideLane>.Mask
     ) -> SIMD<Lane>.Mask {
-        SIMD<Lane>.mask(narrowing: a, b)
+        SIMD<Lane>.mask(narrowing: lower, upper)
     }
 
     package static func halfMask(narrowing mask: SIMD<Lane.WideLane>.Mask) -> SIMD<Lane>.HalfMask {
@@ -1014,10 +1067,10 @@ package enum GenericMaskWideningBySource<Source: SIMDWidenableElement> {
 
 package enum GenericGatherByLane<Lane: SIMDGatherableElement> {
     package static func gather(
-        from: UnsafePointer<Lane>,
+        from source: UnsafePointer<Lane>,
         indices: SIMD<Lane.SignedLane>
     ) -> SIMD<Lane> {
-        unsafe SIMD<Lane>.gather(from: from, indices: indices)
+        unsafe SIMD<Lane>.gather(from: source, indices: indices)
     }
 
     @available(SwiftStdlib 5.1, *)
@@ -1035,10 +1088,10 @@ package enum GenericGatherByLane<Lane: SIMDGatherableElement> {
     }
 
     package static func gather(
-        from: UnsafePointer<Lane>,
+        from source: UnsafePointer<Lane>,
         byteOffsets: SIMD<Lane.SignedLane>
     ) -> SIMD<Lane> {
-        unsafe SIMD<Lane>.gather(from: from, byteOffsets: byteOffsets)
+        unsafe SIMD<Lane>.gather(from: source, byteOffsets: byteOffsets)
     }
 
     @available(SwiftStdlib 5.1, *)
@@ -1058,11 +1111,11 @@ package enum GenericGatherByLane<Lane: SIMDGatherableElement> {
     }
 
     package static func gather(
-        from: UnsafePointer<Lane>,
+        from source: UnsafePointer<Lane>,
         indices: SIMD<Lane.SignedLane>,
         count: Int
     ) -> SIMD<Lane> {
-        unsafe SIMD<Lane>.gather(from: from, indices: indices, count: count)
+        unsafe SIMD<Lane>.gather(from: source, indices: indices, count: count)
     }
 
     @available(SwiftStdlib 5.1, *)
@@ -1084,12 +1137,12 @@ package enum GenericGatherByLane<Lane: SIMDGatherableElement> {
     }
 
     package static func gather(
-        from: UnsafePointer<Lane>,
+        from source: UnsafePointer<Lane>,
         indices: SIMD<Lane.SignedLane>,
         count: Int,
         otherwise: SIMD<Lane>
     ) -> SIMD<Lane> {
-        unsafe SIMD<Lane>.gather(from: from, indices: indices, count: count, otherwise: otherwise)
+        unsafe SIMD<Lane>.gather(from: source, indices: indices, count: count, otherwise: otherwise)
     }
 
     @available(SwiftStdlib 5.1, *)
@@ -1118,11 +1171,11 @@ package enum GenericGatherByLane<Lane: SIMDGatherableElement> {
     }
 
     package static func gather(
-        from: UnsafePointer<Lane>,
+        from source: UnsafePointer<Lane>,
         indices: SIMD<Lane.SignedLane>,
         where mask: SIMD<Lane>.Mask
     ) -> SIMD<Lane> {
-        unsafe SIMD<Lane>.gather(from: from, indices: indices, where: mask)
+        unsafe SIMD<Lane>.gather(from: source, indices: indices, where: mask)
     }
 
     @available(SwiftStdlib 5.1, *)
@@ -1144,12 +1197,12 @@ package enum GenericGatherByLane<Lane: SIMDGatherableElement> {
     }
 
     package static func gather(
-        from: UnsafePointer<Lane>,
+        from source: UnsafePointer<Lane>,
         indices: SIMD<Lane.SignedLane>,
         where mask: SIMD<Lane>.Mask,
         otherwise: SIMD<Lane>
     ) -> SIMD<Lane> {
-        unsafe SIMD<Lane>.gather(from: from, indices: indices, where: mask, otherwise: otherwise)
+        unsafe SIMD<Lane>.gather(from: source, indices: indices, where: mask, otherwise: otherwise)
     }
 
     @available(SwiftStdlib 5.1, *)
@@ -1178,112 +1231,112 @@ package enum GenericGatherByLane<Lane: SIMDGatherableElement> {
     }
 
     package static func scatter(
-        _ a: SIMD<Lane>,
-        to: UnsafeMutablePointer<Lane>,
+        _ vector: SIMD<Lane>,
+        to target: UnsafeMutablePointer<Lane>,
         indices: SIMD<Lane.SignedLane>
     ) {
-        unsafe SIMD<Lane>.scatter(a, to: to, indices: indices)
+        unsafe SIMD<Lane>.scatter(vector, to: target, indices: indices)
     }
 
     @available(SwiftStdlib 5.1, *)
     package static func scatter(
-        _ a: SIMD<Lane>,
+        _ vector: SIMD<Lane>,
         to span: inout MutableSpan<Lane>,
         indices: SIMD<Lane.SignedLane>
     ) {
-        SIMD<Lane>.scatter(a, to: &span, indices: indices)
+        SIMD<Lane>.scatter(vector, to: &span, indices: indices)
     }
 
     @available(SwiftStdlib 5.1, *)
     @unsafe package static func scatter(
-        _ a: SIMD<Lane>,
+        _ vector: SIMD<Lane>,
         toUnchecked span: inout MutableSpan<Lane>,
         indices: SIMD<Lane.SignedLane>
     ) {
-        unsafe SIMD<Lane>.scatter(a, toUnchecked: &span, indices: indices)
+        unsafe SIMD<Lane>.scatter(vector, toUnchecked: &span, indices: indices)
     }
 
     package static func scatter(
-        _ a: SIMD<Lane>,
-        to: UnsafeMutablePointer<Lane>,
+        _ vector: SIMD<Lane>,
+        to target: UnsafeMutablePointer<Lane>,
         byteOffsets: SIMD<Lane.SignedLane>
     ) {
-        unsafe SIMD<Lane>.scatter(a, to: to, byteOffsets: byteOffsets)
+        unsafe SIMD<Lane>.scatter(vector, to: target, byteOffsets: byteOffsets)
     }
 
     @available(SwiftStdlib 5.1, *)
     package static func scatter(
-        _ a: SIMD<Lane>,
+        _ vector: SIMD<Lane>,
         to span: inout MutableSpan<Lane>,
         byteOffsets: SIMD<Lane.SignedLane>
     ) {
-        SIMD<Lane>.scatter(a, to: &span, byteOffsets: byteOffsets)
+        SIMD<Lane>.scatter(vector, to: &span, byteOffsets: byteOffsets)
     }
 
     @available(SwiftStdlib 5.1, *)
     @unsafe package static func scatter(
-        _ a: SIMD<Lane>,
+        _ vector: SIMD<Lane>,
         toUnchecked span: inout MutableSpan<Lane>,
         byteOffsets: SIMD<Lane.SignedLane>
     ) {
-        unsafe SIMD<Lane>.scatter(a, toUnchecked: &span, byteOffsets: byteOffsets)
+        unsafe SIMD<Lane>.scatter(vector, toUnchecked: &span, byteOffsets: byteOffsets)
     }
 
     package static func scatter(
-        _ a: SIMD<Lane>,
-        to: UnsafeMutablePointer<Lane>,
+        _ vector: SIMD<Lane>,
+        to target: UnsafeMutablePointer<Lane>,
         indices: SIMD<Lane.SignedLane>,
         count: Int
     ) {
-        unsafe SIMD<Lane>.scatter(a, to: to, indices: indices, count: count)
+        unsafe SIMD<Lane>.scatter(vector, to: target, indices: indices, count: count)
     }
 
     @available(SwiftStdlib 5.1, *)
     package static func scatter(
-        _ a: SIMD<Lane>,
+        _ vector: SIMD<Lane>,
         to span: inout MutableSpan<Lane>,
         indices: SIMD<Lane.SignedLane>,
         count: Int
     ) {
-        SIMD<Lane>.scatter(a, to: &span, indices: indices, count: count)
+        SIMD<Lane>.scatter(vector, to: &span, indices: indices, count: count)
     }
 
     @available(SwiftStdlib 5.1, *)
     @unsafe package static func scatter(
-        _ a: SIMD<Lane>,
+        _ vector: SIMD<Lane>,
         toUnchecked span: inout MutableSpan<Lane>,
         indices: SIMD<Lane.SignedLane>,
         count: Int
     ) {
-        unsafe SIMD<Lane>.scatter(a, toUnchecked: &span, indices: indices, count: count)
+        unsafe SIMD<Lane>.scatter(vector, toUnchecked: &span, indices: indices, count: count)
     }
 
     package static func scatter(
-        _ a: SIMD<Lane>,
-        to: UnsafeMutablePointer<Lane>,
+        _ vector: SIMD<Lane>,
+        to target: UnsafeMutablePointer<Lane>,
         indices: SIMD<Lane.SignedLane>,
         where mask: SIMD<Lane>.Mask
     ) {
-        unsafe SIMD<Lane>.scatter(a, to: to, indices: indices, where: mask)
+        unsafe SIMD<Lane>.scatter(vector, to: target, indices: indices, where: mask)
     }
 
     @available(SwiftStdlib 5.1, *)
     package static func scatter(
-        _ a: SIMD<Lane>,
+        _ vector: SIMD<Lane>,
         to span: inout MutableSpan<Lane>,
         indices: SIMD<Lane.SignedLane>,
         where mask: SIMD<Lane>.Mask
     ) {
-        SIMD<Lane>.scatter(a, to: &span, indices: indices, where: mask)
+        SIMD<Lane>.scatter(vector, to: &span, indices: indices, where: mask)
     }
 
     @available(SwiftStdlib 5.1, *)
     @unsafe package static func scatter(
-        _ a: SIMD<Lane>,
+        _ vector: SIMD<Lane>,
         toUnchecked span: inout MutableSpan<Lane>,
         indices: SIMD<Lane.SignedLane>,
         where mask: SIMD<Lane>.Mask
     ) {
-        unsafe SIMD<Lane>.scatter(a, toUnchecked: &span, indices: indices, where: mask)
+        unsafe SIMD<Lane>.scatter(vector, toUnchecked: &span, indices: indices, where: mask)
     }
 }

@@ -49,6 +49,32 @@ private func expectIsAligned<Lane: SIMDElement>(_ type: Lane.Type) {
     #expect(isEmptySpanAligned, "\(H.self) empty span")
 }
 
+private func expectLoadFirstOtherwise<Lane: SIMDElement & Equatable>(
+    _ type: Lane.Type,
+    counts: [Int],
+    making make: (Int) -> Lane
+) {
+    typealias H = SIMD<Lane>
+
+    let laneCount = H.laneCount
+    let filler = (0..<laneCount).map { make(100 + $0) }
+    let otherwise = load(filler)
+
+    for count in counts + [laneCount - 1, laneCount, laneCount + 1] {
+        let source = ContiguousArray((0..<count).map { make($0 % 100 + 1) })
+        let expected = Array(source.prefix(laneCount)) + filler.dropFirst(count)
+        let fromSpan = lanes(H.loadFirst(from: source.span, otherwise: otherwise))
+        let fromPointer = lanes(
+            source.withUnsafeBufferPointer {
+                unsafe H.loadFirst(from: $0.baseAddress!, count: count, otherwise: otherwise)
+            }
+        )
+
+        #expect(fromSpan == expected, "\(H.self) span of \(count) elements")
+        #expect(fromPointer == expected, "\(H.self) pointer with count \(count)")
+    }
+}
+
 @Suite("Memory ops")
 struct MemoryOpsTests {
     typealias H = SIMD<Int32>
@@ -108,6 +134,26 @@ struct MemoryOpsTests {
 
         #expect(zeroed == (0..<lanes).map { $0 < lanes - 1 ? Int32($0) + 1 : 0 })
         #expect(merged == (0..<lanes).map { $0 < lanes - 1 ? Int32($0) + 1 : -5 })
+    }
+
+    @Test("A load with otherwise takes every lane from memory for any count of 8-bit lanes")
+    func loadFirstOtherwiseOfByteLanes() {
+        let counts = [15, 16, 17, 127, 128, 200, 255, 256, 300]
+
+        expectLoadFirstOtherwise(UInt8.self, counts: counts) { UInt8(truncatingIfNeeded: $0) }
+        expectLoadFirstOtherwise(Int8.self, counts: counts) { Int8(truncatingIfNeeded: $0) }
+    }
+
+    @Test("A load with otherwise takes every lane from memory for any count of 16-bit lanes")
+    func loadFirstOtherwiseOfShortLanes() {
+        let counts = [7, 8, 9, 32_767, 32_768, 40_000, 65_536, 70_000]
+
+        expectLoadFirstOtherwise(UInt16.self, counts: counts) { UInt16(truncatingIfNeeded: $0) }
+        expectLoadFirstOtherwise(Int16.self, counts: counts) { Int16(truncatingIfNeeded: $0) }
+        expectLoadFirstOtherwise(BFloat16.self, counts: counts) { BFloat16(Float($0)) }
+        #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
+        expectLoadFirstOtherwise(Float16.self, counts: counts) { Float16($0) }
+        #endif
     }
 
     @Test("A blended store only writes the lanes of the mask")

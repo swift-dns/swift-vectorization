@@ -387,8 +387,8 @@ extension SIMDInt16ConstantTests {
                 H.sumsOfAdjacentQuadAbsoluteDifferences(
                     SIMD<Int8>.repeating(aValue),
                     b,
-                    aOffset: aOffset,
-                    bOffset: bOffset
+                    lhsOffset: aOffset,
+                    rhsOffset: bOffset
                 ),
                 H(
                     raw: HighwayReference.sumsOfAdjacentQuadAbsoluteDifferencesI8ToI16(
@@ -456,8 +456,8 @@ extension SIMDInt16ConstantTests {
                 H.sumsOfAdjacentQuadAbsoluteDifferences(
                     a,
                     SIMD<Int8>.repeating(bValue),
-                    aOffset: aOffset,
-                    bOffset: bOffset
+                    lhsOffset: aOffset,
+                    rhsOffset: bOffset
                 ),
                 H(
                     raw: HighwayReference.sumsOfAdjacentQuadAbsoluteDifferencesI8ToI16(
@@ -517,7 +517,12 @@ extension SIMDInt16ConstantTests {
         let bInputs = Inputs.conversions(SIMD<Int8>.self, seed: 0x3998_34A0_EB61_575E)
         for (a, b) in everyPair(aInputs, bInputs) {
             mismatches.check(
-                H.sumsOfAdjacentQuadAbsoluteDifferences(a, b, aOffset: aOffset, bOffset: bOffset),
+                H.sumsOfAdjacentQuadAbsoluteDifferences(
+                    a,
+                    b,
+                    lhsOffset: aOffset,
+                    rhsOffset: bOffset
+                ),
                 H(
                     raw: HighwayReference.sumsOfAdjacentQuadAbsoluteDifferencesI8ToI16(
                         a.raw,
@@ -579,8 +584,8 @@ extension SIMDInt16ConstantTests {
                 unsafe H.sumsOfAdjacentQuadAbsoluteDifferences(
                     a,
                     b,
-                    aOffsetUnchecked: aOffset,
-                    bOffsetUnchecked: bOffset
+                    lhsOffsetUnchecked: aOffset,
+                    rhsOffsetUnchecked: bOffset
                 ),
                 H(
                     raw: HighwayReference.sumsOfAdjacentQuadAbsoluteDifferencesI8ToI16(
@@ -651,8 +656,8 @@ extension SIMDInt16ConstantTests {
                 H.sumsOfAdjacentQuadAbsoluteDifferences(
                     SIMD<Int8>.repeating(value),
                     b,
-                    aOffset: aOffset,
-                    bOffset: bOffset
+                    lhsOffset: aOffset,
+                    rhsOffset: bOffset
                 ),
                 H(
                     raw: HighwayReference.sumsOfAdjacentQuadAbsoluteDifferencesI8ToI16(
@@ -691,8 +696,8 @@ extension SIMDInt16ConstantTests {
                 H.sumsOfAdjacentQuadAbsoluteDifferences(
                     a,
                     SIMD<Int8>.repeating(value),
-                    aOffset: aOffset,
-                    bOffset: bOffset
+                    lhsOffset: aOffset,
+                    rhsOffset: bOffset
                 ),
                 H(
                     raw: HighwayReference.sumsOfAdjacentQuadAbsoluteDifferencesI8ToI16(
@@ -837,8 +842,8 @@ extension SIMDInt16ConstantTests {
                         odd
                     ),
                     b,
-                    aOffset: aOffset,
-                    bOffset: bOffset
+                    lhsOffset: aOffset,
+                    rhsOffset: bOffset
                 ),
                 H(
                     raw: HighwayReference.sumsOfAdjacentQuadAbsoluteDifferencesI8ToI16(
@@ -962,8 +967,8 @@ extension SIMDInt16ConstantTests {
                         even,
                         odd
                     ),
-                    aOffset: aOffset,
-                    bOffset: bOffset
+                    lhsOffset: aOffset,
+                    rhsOffset: bOffset
                 ),
                 H(
                     raw: HighwayReference.sumsOfAdjacentQuadAbsoluteDifferencesI8ToI16(
