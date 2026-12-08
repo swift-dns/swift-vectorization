@@ -919,6 +919,7 @@ struct Op {
     let swiftOrdering: [Int]?
     let appendsToOutputSpan: Bool
     let clampsSpanCount: Bool
+    let limitsCountToSignedMaximum: Applies?
     let leavesLanesUnspecified: Bool
     let mightFaultOnMaskedOffLanes: Bool
     let storesThroughSpanElementAddress: Bool
@@ -960,6 +961,7 @@ struct Op {
         swiftOrdering: [Int]? = nil,
         appendsToOutputSpan: Bool = true,
         clampsSpanCount: Bool = false,
+        limitsCountToSignedMaximum: Applies? = nil,
         leavesLanesUnspecified: Bool = false,
         mightFaultOnMaskedOffLanes: Bool = false,
         storesThroughSpanElementAddress: Bool = false,
@@ -1013,6 +1015,7 @@ struct Op {
         self.swiftOrdering = swiftOrdering
         self.appendsToOutputSpan = appendsToOutputSpan
         self.clampsSpanCount = clampsSpanCount
+        self.limitsCountToSignedMaximum = limitsCountToSignedMaximum
         self.leavesLanesUnspecified = leavesLanesUnspecified
         self.mightFaultOnMaskedOffLanes = mightFaultOnMaskedOffLanes
         self.storesThroughSpanElementAddress = storesThroughSpanElementAddress
@@ -29623,10 +29626,7 @@ enum LoadFirstStyle {
     case adaptive
 }
 
-/// With `wrapping`, a count above the signed maximum of a lane selects no lanes, like Highway's
-/// NEON `FirstN`.
 func vectorLoadFirstOtherwise(
-    wrapping: Bool = false,
     style: LoadFirstStyle = .lanes,
     for element: Element
 ) -> String? {
@@ -29704,16 +29704,9 @@ func vectorLoadFirstOtherwise(
             """
     default:
         let loaded = "\(cFunctionName("loadFirst", element))(from, count)"
-        let mask =
-            wrapping
-            ? "(\(element.cRawMask))active" : "\(cFunctionName("firstLanes", element))(count)"
+        let mask = "\(cFunctionName("firstLanes", element))(count)"
         let selected = "\(cFunctionName("selecting", element))(\(mask), \(loaded), rawOtherwise)"
-        let lanes = element.laneCount
-        let wrapped = """
-            const \(element.cMaskLane) n = (\(element.cMaskLane))count;
-            const \(element.cMask) active = \(iota(as: element.cMask, lanes: lanes)) < \(splat("n", as: element.cMask, lanes: lanes));
-            """
-        return "\(wrapping ? wrapped : "")\nreturn \(selected);"
+        return "return \(selected);"
     }
 }
 
@@ -30367,7 +30360,7 @@ let memoryOps: [Op] =
             section: .load,
             span: .first,
             targets: TargetBodies(
-                neon: { element in vectorLoadFirstOtherwise(wrapping: true, for: element) },
+                neon: { element in vectorLoadFirstOtherwise(for: element) },
                 sve2_128: { element in sveLoadFirstOtherwise(for: element) },
                 sve: { element in sveLoadFirstOtherwise(for: element) },
                 avx3: { element in x86Avx3LoadFirstOtherwise(for: element) },
@@ -30379,7 +30372,8 @@ let memoryOps: [Op] =
                         for: element
                     )
                 }
-            )
+            ),
+            limitsCountToSignedMaximum: .allAndHalfPrecision(bits: [8, 16])
         ) { element in
             portableLoadFirstOtherwise(for: element)
         },
@@ -57203,7 +57197,7 @@ func referenceInputs(
             values = "Inputs.tupleIndices(count: \(tupleCount(of: op)))"
         case .count where op.clampsSpanCount:
             values = "Inputs.counts(through: \(guarded ? "H.laneCount" : "2 * H.laneCount"))"
-        case .count where op.span != nil:
+        case .count where usesSpanCounts(of: op, for: element):
             values = "Inputs.bufferCounts(lanes: H.laneCount)"
         case .count:
             values = "Inputs.maskCounts(lanes: H.laneCount, lane: \(element.swiftMaskLane).self)"
@@ -61094,6 +61088,10 @@ func constantGroups(of op: Op, for element: Element) -> [[Int]] {
     }.sorted { $0.lexicographicallyPrecedes($1) }
 }
 
+func usesSpanCounts(of op: Op, for element: Element) -> Bool {
+    op.span != nil && op.limitsCountToSignedMaximum?.matches(element) != true
+}
+
 func constantCounts(spanned: Bool, for element: Element) -> [Int] {
     let laneCounts = [16, 32, 64].map { element.at(width: $0).laneCount }
     let beyond32Bits = laneCounts.flatMap { [1 << 32, (1 << 32) + 1, (1 << 32) + $0] }
@@ -62287,7 +62285,9 @@ func constantTests(of op: Op, for element: Element) -> [String] {
         let values: [ConstantValue]
         switch op.parameters[index] {
         case .count:
-            values = integerConstants(constantCounts(spanned: op.span != nil, for: element))
+            values = integerConstants(
+                constantCounts(spanned: usesSpanCounts(of: op, for: element), for: element)
+            )
         case .laneAmount:
             values = integerConstants(Array(0...element.at(width: 64).laneCount))
         case .laneIndex:

@@ -173,32 +173,8 @@ extension SIMDInt16ConstantTests {
         checkLoadFirstOtherwiseConstantCount(33)
     }
 
-    @Test func loadFirstOtherwiseConstantCount64() {
-        checkLoadFirstOtherwiseConstantCount(64)
-    }
-
-    @Test func loadFirstOtherwiseConstantCount1000() {
-        checkLoadFirstOtherwiseConstantCount(1000)
-    }
-
-    @Test func loadFirstOtherwiseConstantCount4294967296() {
-        checkLoadFirstOtherwiseConstantCount(4_294_967_296)
-    }
-
-    @Test func loadFirstOtherwiseConstantCount4294967297() {
-        checkLoadFirstOtherwiseConstantCount(4_294_967_297)
-    }
-
-    @Test func loadFirstOtherwiseConstantCount4294967304() {
-        checkLoadFirstOtherwiseConstantCount(4_294_967_304)
-    }
-
-    @Test func loadFirstOtherwiseConstantCount4294967312() {
-        checkLoadFirstOtherwiseConstantCount(4_294_967_312)
-    }
-
-    @Test func loadFirstOtherwiseConstantCount4294967328() {
-        checkLoadFirstOtherwiseConstantCount(4_294_967_328)
+    @Test func loadFirstOtherwiseConstantCount32767() {
+        checkLoadFirstOtherwiseConstantCount(32767)
     }
 
     @inline(__always)
@@ -361,31 +337,7 @@ extension SIMDInt16ConstantTests {
         checkLoadFirstOtherwiseConstantCountBeforeGuardPage(33)
     }
 
-    @Test func loadFirstOtherwiseConstantCount64BeforeGuardPage() {
-        checkLoadFirstOtherwiseConstantCountBeforeGuardPage(64)
-    }
-
-    @Test func loadFirstOtherwiseConstantCount1000BeforeGuardPage() {
-        checkLoadFirstOtherwiseConstantCountBeforeGuardPage(1000)
-    }
-
-    @Test func loadFirstOtherwiseConstantCount4294967296BeforeGuardPage() {
-        checkLoadFirstOtherwiseConstantCountBeforeGuardPage(4_294_967_296)
-    }
-
-    @Test func loadFirstOtherwiseConstantCount4294967297BeforeGuardPage() {
-        checkLoadFirstOtherwiseConstantCountBeforeGuardPage(4_294_967_297)
-    }
-
-    @Test func loadFirstOtherwiseConstantCount4294967304BeforeGuardPage() {
-        checkLoadFirstOtherwiseConstantCountBeforeGuardPage(4_294_967_304)
-    }
-
-    @Test func loadFirstOtherwiseConstantCount4294967312BeforeGuardPage() {
-        checkLoadFirstOtherwiseConstantCountBeforeGuardPage(4_294_967_312)
-    }
-
-    @Test func loadFirstOtherwiseConstantCount4294967328BeforeGuardPage() {
-        checkLoadFirstOtherwiseConstantCountBeforeGuardPage(4_294_967_328)
+    @Test func loadFirstOtherwiseConstantCount32767BeforeGuardPage() {
+        checkLoadFirstOtherwiseConstantCountBeforeGuardPage(32767)
     }
 }

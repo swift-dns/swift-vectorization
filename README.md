@@ -205,9 +205,9 @@ are not compared.
 
 These differences are deliberate:
 
-- `firstLanes(count:)` on NEON selects every lane for any count of at least `laneCount`, as
-  Highway's x86 and EMU128 ops do. Highway's NEON op wraps counts above the lane type's signed
-  maximum.
+- `firstLanes(count:)` and the `otherwise:` forms of `loadFirst` on NEON select every lane for any
+  count of at least `laneCount`, as Highway's x86 and EMU128 ops do. Highway's NEON `FirstN`, and
+  its `LoadNOr` of 8-bit and 16-bit lanes, wrap counts above the lane type's signed maximum.
 - The slide ops' `by:` forms trap on lane amounts outside `0...laneCount`, and the lookup ops'
   `at:` forms on indices outside the range Highway defines. The span forms of `lookup8` through
   `lookup64` also trap where `canLookup8` through `canLookup64` is false. The `@unsafe`

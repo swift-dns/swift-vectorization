@@ -122,7 +122,7 @@ extension SIMDBFloat16ConstantTests {
     private func checkLoadFirstOtherwiseConstantOtherwise(_ value: Lane) {
         let mismatches = Mismatches("loadFirstOtherwise with otherwise repeating \(hex(value))")
         let fromInputs = Inputs.buffers(Lane.self, count: H.laneCount, seed: 0x91D0_7F2C_8875_F4F1)
-        let countInputs = Inputs.bufferCounts(lanes: H.laneCount)
+        let countInputs = Inputs.maskCounts(lanes: H.laneCount, lane: Int16.self)
         mismatches.check(
             H.repeating(value),
             H(raw: HighwayReference.repeatingBF16(value.bitPattern)),
