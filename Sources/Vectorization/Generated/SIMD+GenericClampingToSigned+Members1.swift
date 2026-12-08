@@ -13,7 +13,11 @@ extension SIMD {
         clamping a: SIMD<Source>,
         shiftedRightBy bits: Int
     ) -> HalfVector where Source.NarrowLane.SignedLane == Lane {
-        Source._halfVector(clampingToSigned: a, shiftedRightBy: bits)
+        precondition(
+            bits >= 0 && bits < 8 * MemoryLayout<Source>.stride,
+            "Shift amount is negative or at least as many as a source lane has bits"
+        )
+        return unsafe Source._halfVector(clampingToSigned: a, shiftedRightByUnchecked: bits)
     }
 
     @unsafe @_disfavoredOverload @export(implementation) @inline(always)
@@ -29,7 +33,11 @@ extension SIMD {
         clamping a: SIMD<Source>,
         roundingShiftedRightBy bits: Int
     ) -> HalfVector where Source.NarrowLane.SignedLane == Lane {
-        Source._halfVector(clampingToSigned: a, roundingShiftedRightBy: bits)
+        precondition(
+            bits >= 0 && bits < 8 * MemoryLayout<Source>.stride,
+            "Shift amount is negative or at least as many as a source lane has bits"
+        )
+        return unsafe Source._halfVector(clampingToSigned: a, roundingShiftedRightByUnchecked: bits)
     }
 
     @unsafe @_disfavoredOverload @export(implementation) @inline(always)
@@ -62,7 +70,11 @@ extension SIMD {
         _ b: SIMD<Source>,
         shiftedRightBy bits: Int
     ) -> SIMD where Source.NarrowLane.SignedLane == Lane {
-        Source._vector(clampingToSigned: a, b, shiftedRightBy: bits)
+        precondition(
+            bits >= 0 && bits < 8 * MemoryLayout<Source>.stride,
+            "Shift amount is negative or at least as many as a source lane has bits"
+        )
+        return unsafe Source._vector(clampingToSigned: a, b, shiftedRightByUnchecked: bits)
     }
 
     @unsafe @_disfavoredOverload @export(implementation) @inline(always)
@@ -80,7 +92,11 @@ extension SIMD {
         _ b: SIMD<Source>,
         roundingShiftedRightBy bits: Int
     ) -> SIMD where Source.NarrowLane.SignedLane == Lane {
-        Source._vector(clampingToSigned: a, b, roundingShiftedRightBy: bits)
+        precondition(
+            bits >= 0 && bits < 8 * MemoryLayout<Source>.stride,
+            "Shift amount is negative or at least as many as a source lane has bits"
+        )
+        return unsafe Source._vector(clampingToSigned: a, b, roundingShiftedRightByUnchecked: bits)
     }
 
     @unsafe @_disfavoredOverload @export(implementation) @inline(always)
@@ -98,7 +114,15 @@ extension SIMD {
         _ b: SIMD<Source>,
         shiftedRightBy bits: Int
     ) -> SIMD where Source.NarrowLane.SignedLane == Lane {
-        Source._vector(clampingInAnyOrderToSigned: a, b, shiftedRightBy: bits)
+        precondition(
+            bits >= 0 && bits < 8 * MemoryLayout<Source>.stride,
+            "Shift amount is negative or at least as many as a source lane has bits"
+        )
+        return unsafe Source._vector(
+            clampingInAnyOrderToSigned: a,
+            b,
+            shiftedRightByUnchecked: bits
+        )
     }
 
     @unsafe @_disfavoredOverload @export(implementation) @inline(always)
@@ -116,7 +140,15 @@ extension SIMD {
         _ b: SIMD<Source>,
         roundingShiftedRightBy bits: Int
     ) -> SIMD where Source.NarrowLane.SignedLane == Lane {
-        Source._vector(clampingInAnyOrderToSigned: a, b, roundingShiftedRightBy: bits)
+        precondition(
+            bits >= 0 && bits < 8 * MemoryLayout<Source>.stride,
+            "Shift amount is negative or at least as many as a source lane has bits"
+        )
+        return unsafe Source._vector(
+            clampingInAnyOrderToSigned: a,
+            b,
+            roundingShiftedRightByUnchecked: bits
+        )
     }
 
     @unsafe @_disfavoredOverload @export(implementation) @inline(always)

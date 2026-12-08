@@ -2,139 +2,6 @@
 
 extension Double {
     @export(implementation) @inline(always)
-    public static func _multiplySubtracting(
-        _ a: SIMD<Double>,
-        _ b: SIMD<Double>,
-        _ c: SIMD<Double>,
-        where mask: SIMD<Double>.Mask,
-        otherwise: SIMD<Double>
-    ) -> SIMD<Double> {
-        SIMD<Double>.multiplySubtracting(a, b, c, where: mask, otherwise: otherwise)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _negatedMultiplyAdding(
-        _ a: SIMD<Double>,
-        _ b: SIMD<Double>,
-        _ c: SIMD<Double>,
-        where mask: SIMD<Double>.Mask,
-        otherwise: SIMD<Double>
-    ) -> SIMD<Double> {
-        SIMD<Double>.negatedMultiplyAdding(a, b, c, where: mask, otherwise: otherwise)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _negatedMultiplySubtracting(
-        _ a: SIMD<Double>,
-        _ b: SIMD<Double>,
-        _ c: SIMD<Double>,
-        where mask: SIMD<Double>.Mask,
-        otherwise: SIMD<Double>
-    ) -> SIMD<Double> {
-        SIMD<Double>.negatedMultiplySubtracting(a, b, c, where: mask, otherwise: otherwise)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _squareRoot(
-        _ a: SIMD<Double>,
-        where mask: SIMD<Double>.Mask,
-        otherwise: SIMD<Double>
-    ) -> SIMD<Double> {
-        SIMD<Double>.squareRoot(a, where: mask, otherwise: otherwise)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _maximum(
-        _ a: SIMD<Double>,
-        _ b: SIMD<Double>,
-        where mask: SIMD<Double>.Mask
-    ) -> SIMD<Double> {
-        SIMD<Double>.maximum(a, b, where: mask)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _adding(
-        _ a: SIMD<Double>,
-        _ b: SIMD<Double>,
-        where mask: SIMD<Double>.Mask
-    ) -> SIMD<Double> {
-        SIMD<Double>.adding(a, b, where: mask)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _subtracting(
-        _ a: SIMD<Double>,
-        _ b: SIMD<Double>,
-        where mask: SIMD<Double>.Mask
-    ) -> SIMD<Double> {
-        SIMD<Double>.subtracting(a, b, where: mask)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _multiplying(
-        _ a: SIMD<Double>,
-        _ b: SIMD<Double>,
-        where mask: SIMD<Double>.Mask
-    ) -> SIMD<Double> {
-        SIMD<Double>.multiplying(a, b, where: mask)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _dividing(
-        _ a: SIMD<Double>,
-        _ b: SIMD<Double>,
-        where mask: SIMD<Double>.Mask
-    ) -> SIMD<Double> {
-        SIMD<Double>.dividing(a, b, where: mask)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _multiplyAdding(
-        _ a: SIMD<Double>,
-        _ b: SIMD<Double>,
-        _ c: SIMD<Double>,
-        where mask: SIMD<Double>.Mask
-    ) -> SIMD<Double> {
-        SIMD<Double>.multiplyAdding(a, b, c, where: mask)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _multiplySubtracting(
-        _ a: SIMD<Double>,
-        _ b: SIMD<Double>,
-        _ c: SIMD<Double>,
-        where mask: SIMD<Double>.Mask
-    ) -> SIMD<Double> {
-        SIMD<Double>.multiplySubtracting(a, b, c, where: mask)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _negatedMultiplyAdding(
-        _ a: SIMD<Double>,
-        _ b: SIMD<Double>,
-        _ c: SIMD<Double>,
-        where mask: SIMD<Double>.Mask
-    ) -> SIMD<Double> {
-        SIMD<Double>.negatedMultiplyAdding(a, b, c, where: mask)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _negatedMultiplySubtracting(
-        _ a: SIMD<Double>,
-        _ b: SIMD<Double>,
-        _ c: SIMD<Double>,
-        where mask: SIMD<Double>.Mask
-    ) -> SIMD<Double> {
-        SIMD<Double>.negatedMultiplySubtracting(a, b, c, where: mask)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _squareRoot(_ a: SIMD<Double>, where mask: SIMD<Double>.Mask) -> SIMD<Double>
-    {
-        SIMD<Double>.squareRoot(a, where: mask)
-    }
-
-    @export(implementation) @inline(always)
     public static func _approximateReciprocal(
         _ a: SIMD<Double>,
         where mask: SIMD<Double>.Mask
@@ -225,24 +92,10 @@ extension Double {
         SIMD<Double>.largest(a, where: mask)
     }
 
-    @export(implementation) @inline(always)
-    public static func _block(_ a: SIMD<Double>, at index: Int) -> SIMD<Double>.BlockVector {
-        SIMD<Double>.block(a, at: index)
-    }
-
     @unsafe @export(implementation) @inline(always)
     public static func _block(_ a: SIMD<Double>, atUnchecked index: Int) -> SIMD<Double>.BlockVector
     {
         unsafe SIMD<Double>.block(a, atUnchecked: index)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _replacingBlock(
-        _ a: SIMD<Double>,
-        at index: Int,
-        with b: SIMD<Double>.BlockVector
-    ) -> SIMD<Double> {
-        SIMD<Double>.replacingBlock(a, at: index, with: b)
     }
 
     @unsafe @export(implementation) @inline(always)
@@ -262,26 +115,12 @@ extension Double {
         SIMD<Double>.create2(a, b)
     }
 
-    @export(implementation) @inline(always)
-    public static func _get2(_ tuple: (SIMD<Double>, SIMD<Double>), at index: Int) -> SIMD<Double> {
-        SIMD<Double>.get2(tuple, at: index)
-    }
-
     @unsafe @export(implementation) @inline(always)
     public static func _get2(
         _ tuple: (SIMD<Double>, SIMD<Double>),
         atUnchecked index: Int
     ) -> SIMD<Double> {
         unsafe SIMD<Double>.get2(tuple, atUnchecked: index)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _set2(
-        _ tuple: (SIMD<Double>, SIMD<Double>),
-        at index: Int,
-        to a: SIMD<Double>
-    ) -> (SIMD<Double>, SIMD<Double>) {
-        SIMD<Double>.set2(tuple, at: index, to: a)
     }
 
     @unsafe @export(implementation) @inline(always)
@@ -302,29 +141,12 @@ extension Double {
         SIMD<Double>.create3(a, b, c)
     }
 
-    @export(implementation) @inline(always)
-    public static func _get3(
-        _ tuple: (SIMD<Double>, SIMD<Double>, SIMD<Double>),
-        at index: Int
-    ) -> SIMD<Double> {
-        SIMD<Double>.get3(tuple, at: index)
-    }
-
     @unsafe @export(implementation) @inline(always)
     public static func _get3(
         _ tuple: (SIMD<Double>, SIMD<Double>, SIMD<Double>),
         atUnchecked index: Int
     ) -> SIMD<Double> {
         unsafe SIMD<Double>.get3(tuple, atUnchecked: index)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _set3(
-        _ tuple: (SIMD<Double>, SIMD<Double>, SIMD<Double>),
-        at index: Int,
-        to a: SIMD<Double>
-    ) -> (SIMD<Double>, SIMD<Double>, SIMD<Double>) {
-        SIMD<Double>.set3(tuple, at: index, to: a)
     }
 
     @unsafe @export(implementation) @inline(always)
@@ -346,29 +168,12 @@ extension Double {
         SIMD<Double>.create4(a, b, c, d)
     }
 
-    @export(implementation) @inline(always)
-    public static func _get4(
-        _ tuple: (SIMD<Double>, SIMD<Double>, SIMD<Double>, SIMD<Double>),
-        at index: Int
-    ) -> SIMD<Double> {
-        SIMD<Double>.get4(tuple, at: index)
-    }
-
     @unsafe @export(implementation) @inline(always)
     public static func _get4(
         _ tuple: (SIMD<Double>, SIMD<Double>, SIMD<Double>, SIMD<Double>),
         atUnchecked index: Int
     ) -> SIMD<Double> {
         unsafe SIMD<Double>.get4(tuple, atUnchecked: index)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _set4(
-        _ tuple: (SIMD<Double>, SIMD<Double>, SIMD<Double>, SIMD<Double>),
-        at index: Int,
-        to a: SIMD<Double>
-    ) -> (SIMD<Double>, SIMD<Double>, SIMD<Double>, SIMD<Double>) {
-        SIMD<Double>.set4(tuple, at: index, to: a)
     }
 
     @unsafe @export(implementation) @inline(always)
@@ -683,12 +488,6 @@ extension Double {
     }
 
     @available(SwiftStdlib 5.1, *)
-    @export(implementation) @inline(always)
-    public static func _storeStreaming(_ a: SIMD<Double>, to span: inout MutableSpan<Double>) {
-        SIMD<Double>.storeStreaming(a, to: &span)
-    }
-
-    @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _storeStreaming(
         _ a: SIMD<Double>,
@@ -714,12 +513,6 @@ extension Double {
     @export(implementation) @inline(always)
     public static func _compressed(_ a: SIMD<Double>, bits: UnsafePointer<UInt8>) -> SIMD<Double> {
         unsafe SIMD<Double>.compressed(a, bits: bits)
-    }
-
-    @available(SwiftStdlib 5.1, *)
-    @export(implementation) @inline(always)
-    public static func _compressed(_ a: SIMD<Double>, bits span: Span<UInt8>) -> SIMD<Double> {
-        SIMD<Double>.compressed(a, bits: span)
     }
 
     @available(SwiftStdlib 5.1, *)
@@ -749,16 +542,6 @@ extension Double {
     }
 
     @available(SwiftStdlib 5.1, *)
-    @export(implementation) @inline(always)
-    public static func _storeCompressed(
-        _ a: SIMD<Double>,
-        where mask: SIMD<Double>.Mask,
-        to span: inout MutableSpan<Double>
-    ) -> Int {
-        SIMD<Double>.storeCompressed(a, where: mask, to: &span)
-    }
-
-    @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _storeCompressed(
         _ a: SIMD<Double>,
@@ -778,16 +561,6 @@ extension Double {
     }
 
     @available(SwiftStdlib 5.1, *)
-    @export(implementation) @inline(always)
-    public static func _storeCompressedBlended(
-        _ a: SIMD<Double>,
-        where mask: SIMD<Double>.Mask,
-        to span: inout MutableSpan<Double>
-    ) -> Int {
-        SIMD<Double>.storeCompressedBlended(a, where: mask, to: &span)
-    }
-
-    @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _storeCompressedBlended(
         _ a: SIMD<Double>,
@@ -804,16 +577,6 @@ extension Double {
         to: UnsafeMutablePointer<Double>
     ) -> Int {
         unsafe SIMD<Double>.storeCompressed(a, bits: bits, to: to)
-    }
-
-    @available(SwiftStdlib 5.1, *)
-    @export(implementation) @inline(always)
-    public static func _storeCompressed(
-        _ a: SIMD<Double>,
-        bits: Span<UInt8>,
-        to: inout MutableSpan<Double>
-    ) -> Int {
-        SIMD<Double>.storeCompressed(a, bits: bits, to: &to)
     }
 
     @available(SwiftStdlib 5.1, *)
@@ -840,15 +603,6 @@ extension Double {
     }
 
     @available(SwiftStdlib 5.1, *)
-    @export(implementation) @inline(always)
-    public static func _loadExpanded(
-        from span: Span<Double>,
-        where mask: SIMD<Double>.Mask
-    ) -> SIMD<Double> {
-        SIMD<Double>.loadExpanded(from: span, where: mask)
-    }
-
-    @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _loadExpanded(
         fromUnchecked span: Span<Double>,
@@ -864,16 +618,6 @@ extension Double {
         otherwise: SIMD<Double>
     ) -> SIMD<Double> {
         unsafe SIMD<Double>.loadExpanded(from: from, where: mask, otherwise: otherwise)
-    }
-
-    @available(SwiftStdlib 5.1, *)
-    @export(implementation) @inline(always)
-    public static func _loadExpanded(
-        from span: Span<Double>,
-        where mask: SIMD<Double>.Mask,
-        otherwise: SIMD<Double>
-    ) -> SIMD<Double> {
-        SIMD<Double>.loadExpanded(from: span, where: mask, otherwise: otherwise)
     }
 
     @available(SwiftStdlib 5.1, *)
@@ -959,19 +703,9 @@ extension Double {
         SIMD<Double>.interleavingUpperBlocks(a, b)
     }
 
-    @export(implementation) @inline(always)
-    public static func _broadcasting(_ a: SIMD<Double>, block: Int) -> SIMD<Double> {
-        SIMD<Double>.broadcasting(a, block: block)
-    }
-
     @unsafe @export(implementation) @inline(always)
     public static func _broadcasting(_ a: SIMD<Double>, blockUnchecked block: Int) -> SIMD<Double> {
         unsafe SIMD<Double>.broadcasting(a, blockUnchecked: block)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _broadcasting(_ a: SIMD<Double>, lane: Int) -> SIMD<Double> {
-        SIMD<Double>.broadcasting(a, lane: lane)
     }
 
     @unsafe @export(implementation) @inline(always)

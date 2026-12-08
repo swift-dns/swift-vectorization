@@ -2,89 +2,6 @@
 
 extension Int32 {
     @export(implementation) @inline(always)
-    public static func _shiftedLeft(
-        _ a: SIMD<Int32>,
-        by bits: Int,
-        where mask: SIMD<Int32>.Mask
-    ) -> SIMD<Int32> {
-        SIMD<Int32>.shiftedLeft(a, by: bits, where: mask)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _shiftedLeft(
-        _ a: SIMD<Int32>,
-        by bits: Int,
-        where mask: SIMD<Int32>.Mask,
-        otherwise: SIMD<Int32>
-    ) -> SIMD<Int32> {
-        SIMD<Int32>.shiftedLeft(a, by: bits, where: mask, otherwise: otherwise)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _shiftedRight(
-        _ a: SIMD<Int32>,
-        by bits: Int,
-        where mask: SIMD<Int32>.Mask
-    ) -> SIMD<Int32> {
-        SIMD<Int32>.shiftedRight(a, by: bits, where: mask)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _shiftedRight(
-        _ a: SIMD<Int32>,
-        by bits: Int,
-        where mask: SIMD<Int32>.Mask,
-        otherwise: SIMD<Int32>
-    ) -> SIMD<Int32> {
-        SIMD<Int32>.shiftedRight(a, by: bits, where: mask, otherwise: otherwise)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _equalTo(
-        _ a: SIMD<Int32>,
-        _ b: SIMD<Int32>,
-        where mask: SIMD<Int32>.Mask
-    ) -> SIMD<Int32>.Mask {
-        SIMD<Int32>.equalTo(a, b, where: mask)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _notEqualTo(
-        _ a: SIMD<Int32>,
-        _ b: SIMD<Int32>,
-        where mask: SIMD<Int32>.Mask
-    ) -> SIMD<Int32>.Mask {
-        SIMD<Int32>.notEqualTo(a, b, where: mask)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _lessThan(
-        _ a: SIMD<Int32>,
-        _ b: SIMD<Int32>,
-        where mask: SIMD<Int32>.Mask
-    ) -> SIMD<Int32>.Mask {
-        SIMD<Int32>.lessThan(a, b, where: mask)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _greaterThan(
-        _ a: SIMD<Int32>,
-        _ b: SIMD<Int32>,
-        where mask: SIMD<Int32>.Mask
-    ) -> SIMD<Int32>.Mask {
-        SIMD<Int32>.greaterThan(a, b, where: mask)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _lessThanOrEqualTo(
-        _ a: SIMD<Int32>,
-        _ b: SIMD<Int32>,
-        where mask: SIMD<Int32>.Mask
-    ) -> SIMD<Int32>.Mask {
-        SIMD<Int32>.lessThanOrEqualTo(a, b, where: mask)
-    }
-
-    @export(implementation) @inline(always)
     public static func _greaterThanOrEqualTo(
         _ a: SIMD<Int32>,
         _ b: SIMD<Int32>,
@@ -108,23 +25,9 @@ extension Int32 {
         SIMD<Int32>.largest(a, where: mask)
     }
 
-    @export(implementation) @inline(always)
-    public static func _block(_ a: SIMD<Int32>, at index: Int) -> SIMD<Int32>.BlockVector {
-        SIMD<Int32>.block(a, at: index)
-    }
-
     @unsafe @export(implementation) @inline(always)
     public static func _block(_ a: SIMD<Int32>, atUnchecked index: Int) -> SIMD<Int32>.BlockVector {
         unsafe SIMD<Int32>.block(a, atUnchecked: index)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _replacingBlock(
-        _ a: SIMD<Int32>,
-        at index: Int,
-        with b: SIMD<Int32>.BlockVector
-    ) -> SIMD<Int32> {
-        SIMD<Int32>.replacingBlock(a, at: index, with: b)
     }
 
     @unsafe @export(implementation) @inline(always)
@@ -141,26 +44,12 @@ extension Int32 {
         SIMD<Int32>.create2(a, b)
     }
 
-    @export(implementation) @inline(always)
-    public static func _get2(_ tuple: (SIMD<Int32>, SIMD<Int32>), at index: Int) -> SIMD<Int32> {
-        SIMD<Int32>.get2(tuple, at: index)
-    }
-
     @unsafe @export(implementation) @inline(always)
     public static func _get2(
         _ tuple: (SIMD<Int32>, SIMD<Int32>),
         atUnchecked index: Int
     ) -> SIMD<Int32> {
         unsafe SIMD<Int32>.get2(tuple, atUnchecked: index)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _set2(
-        _ tuple: (SIMD<Int32>, SIMD<Int32>),
-        at index: Int,
-        to a: SIMD<Int32>
-    ) -> (SIMD<Int32>, SIMD<Int32>) {
-        SIMD<Int32>.set2(tuple, at: index, to: a)
     }
 
     @unsafe @export(implementation) @inline(always)
@@ -181,29 +70,12 @@ extension Int32 {
         SIMD<Int32>.create3(a, b, c)
     }
 
-    @export(implementation) @inline(always)
-    public static func _get3(
-        _ tuple: (SIMD<Int32>, SIMD<Int32>, SIMD<Int32>),
-        at index: Int
-    ) -> SIMD<Int32> {
-        SIMD<Int32>.get3(tuple, at: index)
-    }
-
     @unsafe @export(implementation) @inline(always)
     public static func _get3(
         _ tuple: (SIMD<Int32>, SIMD<Int32>, SIMD<Int32>),
         atUnchecked index: Int
     ) -> SIMD<Int32> {
         unsafe SIMD<Int32>.get3(tuple, atUnchecked: index)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _set3(
-        _ tuple: (SIMD<Int32>, SIMD<Int32>, SIMD<Int32>),
-        at index: Int,
-        to a: SIMD<Int32>
-    ) -> (SIMD<Int32>, SIMD<Int32>, SIMD<Int32>) {
-        SIMD<Int32>.set3(tuple, at: index, to: a)
     }
 
     @unsafe @export(implementation) @inline(always)
@@ -225,29 +97,12 @@ extension Int32 {
         SIMD<Int32>.create4(a, b, c, d)
     }
 
-    @export(implementation) @inline(always)
-    public static func _get4(
-        _ tuple: (SIMD<Int32>, SIMD<Int32>, SIMD<Int32>, SIMD<Int32>),
-        at index: Int
-    ) -> SIMD<Int32> {
-        SIMD<Int32>.get4(tuple, at: index)
-    }
-
     @unsafe @export(implementation) @inline(always)
     public static func _get4(
         _ tuple: (SIMD<Int32>, SIMD<Int32>, SIMD<Int32>, SIMD<Int32>),
         atUnchecked index: Int
     ) -> SIMD<Int32> {
         unsafe SIMD<Int32>.get4(tuple, atUnchecked: index)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _set4(
-        _ tuple: (SIMD<Int32>, SIMD<Int32>, SIMD<Int32>, SIMD<Int32>),
-        at index: Int,
-        to a: SIMD<Int32>
-    ) -> (SIMD<Int32>, SIMD<Int32>, SIMD<Int32>, SIMD<Int32>) {
-        SIMD<Int32>.set4(tuple, at: index, to: a)
     }
 
     @unsafe @export(implementation) @inline(always)
@@ -558,12 +413,6 @@ extension Int32 {
     }
 
     @available(SwiftStdlib 5.1, *)
-    @export(implementation) @inline(always)
-    public static func _storeStreaming(_ a: SIMD<Int32>, to span: inout MutableSpan<Int32>) {
-        SIMD<Int32>.storeStreaming(a, to: &span)
-    }
-
-    @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _storeStreaming(_ a: SIMD<Int32>, toUnchecked span: inout MutableSpan<Int32>)
     {
@@ -584,12 +433,6 @@ extension Int32 {
     @export(implementation) @inline(always)
     public static func _compressed(_ a: SIMD<Int32>, bits: UnsafePointer<UInt8>) -> SIMD<Int32> {
         unsafe SIMD<Int32>.compressed(a, bits: bits)
-    }
-
-    @available(SwiftStdlib 5.1, *)
-    @export(implementation) @inline(always)
-    public static func _compressed(_ a: SIMD<Int32>, bits span: Span<UInt8>) -> SIMD<Int32> {
-        SIMD<Int32>.compressed(a, bits: span)
     }
 
     @available(SwiftStdlib 5.1, *)
@@ -614,16 +457,6 @@ extension Int32 {
     }
 
     @available(SwiftStdlib 5.1, *)
-    @export(implementation) @inline(always)
-    public static func _storeCompressed(
-        _ a: SIMD<Int32>,
-        where mask: SIMD<Int32>.Mask,
-        to span: inout MutableSpan<Int32>
-    ) -> Int {
-        SIMD<Int32>.storeCompressed(a, where: mask, to: &span)
-    }
-
-    @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _storeCompressed(
         _ a: SIMD<Int32>,
@@ -643,16 +476,6 @@ extension Int32 {
     }
 
     @available(SwiftStdlib 5.1, *)
-    @export(implementation) @inline(always)
-    public static func _storeCompressedBlended(
-        _ a: SIMD<Int32>,
-        where mask: SIMD<Int32>.Mask,
-        to span: inout MutableSpan<Int32>
-    ) -> Int {
-        SIMD<Int32>.storeCompressedBlended(a, where: mask, to: &span)
-    }
-
-    @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _storeCompressedBlended(
         _ a: SIMD<Int32>,
@@ -669,16 +492,6 @@ extension Int32 {
         to: UnsafeMutablePointer<Int32>
     ) -> Int {
         unsafe SIMD<Int32>.storeCompressed(a, bits: bits, to: to)
-    }
-
-    @available(SwiftStdlib 5.1, *)
-    @export(implementation) @inline(always)
-    public static func _storeCompressed(
-        _ a: SIMD<Int32>,
-        bits: Span<UInt8>,
-        to: inout MutableSpan<Int32>
-    ) -> Int {
-        SIMD<Int32>.storeCompressed(a, bits: bits, to: &to)
     }
 
     @available(SwiftStdlib 5.1, *)
@@ -705,15 +518,6 @@ extension Int32 {
     }
 
     @available(SwiftStdlib 5.1, *)
-    @export(implementation) @inline(always)
-    public static func _loadExpanded(
-        from span: Span<Int32>,
-        where mask: SIMD<Int32>.Mask
-    ) -> SIMD<Int32> {
-        SIMD<Int32>.loadExpanded(from: span, where: mask)
-    }
-
-    @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _loadExpanded(
         fromUnchecked span: Span<Int32>,
@@ -729,16 +533,6 @@ extension Int32 {
         otherwise: SIMD<Int32>
     ) -> SIMD<Int32> {
         unsafe SIMD<Int32>.loadExpanded(from: from, where: mask, otherwise: otherwise)
-    }
-
-    @available(SwiftStdlib 5.1, *)
-    @export(implementation) @inline(always)
-    public static func _loadExpanded(
-        from span: Span<Int32>,
-        where mask: SIMD<Int32>.Mask,
-        otherwise: SIMD<Int32>
-    ) -> SIMD<Int32> {
-        SIMD<Int32>.loadExpanded(from: span, where: mask, otherwise: otherwise)
     }
 
     @available(SwiftStdlib 5.1, *)
@@ -816,19 +610,9 @@ extension Int32 {
         SIMD<Int32>.interleavingUpperBlocks(a, b)
     }
 
-    @export(implementation) @inline(always)
-    public static func _broadcasting(_ a: SIMD<Int32>, block: Int) -> SIMD<Int32> {
-        SIMD<Int32>.broadcasting(a, block: block)
-    }
-
     @unsafe @export(implementation) @inline(always)
     public static func _broadcasting(_ a: SIMD<Int32>, blockUnchecked block: Int) -> SIMD<Int32> {
         unsafe SIMD<Int32>.broadcasting(a, blockUnchecked: block)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _broadcasting(_ a: SIMD<Int32>, lane: Int) -> SIMD<Int32> {
-        SIMD<Int32>.broadcasting(a, lane: lane)
     }
 
     @unsafe @export(implementation) @inline(always)
@@ -1943,28 +1727,12 @@ extension Int32 {
         SIMD<Int16>.halfVector(clamping: a)
     }
 
-    @export(implementation) @inline(always)
-    public static func _halfVector(
-        clampingToSigned a: SIMD<Int32>,
-        shiftedRightBy bits: Int
-    ) -> SIMD<Int16>.HalfVector {
-        SIMD<Int16>.halfVector(clamping: a, shiftedRightBy: bits)
-    }
-
     @unsafe @export(implementation) @inline(always)
     public static func _halfVector(
         clampingToSigned a: SIMD<Int32>,
         shiftedRightByUnchecked bits: Int
     ) -> SIMD<Int16>.HalfVector {
         unsafe SIMD<Int16>.halfVector(clamping: a, shiftedRightByUnchecked: bits)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _halfVector(
-        clampingToSigned a: SIMD<Int32>,
-        roundingShiftedRightBy bits: Int
-    ) -> SIMD<Int16>.HalfVector {
-        SIMD<Int16>.halfVector(clamping: a, roundingShiftedRightBy: bits)
     }
 
     @unsafe @export(implementation) @inline(always)
@@ -1980,28 +1748,12 @@ extension Int32 {
         SIMD<UInt16>.halfVector(clamping: a)
     }
 
-    @export(implementation) @inline(always)
-    public static func _halfVector(
-        clampingToUnsigned a: SIMD<Int32>,
-        shiftedRightBy bits: Int
-    ) -> SIMD<UInt16>.HalfVector {
-        SIMD<UInt16>.halfVector(clamping: a, shiftedRightBy: bits)
-    }
-
     @unsafe @export(implementation) @inline(always)
     public static func _halfVector(
         clampingToUnsigned a: SIMD<Int32>,
         shiftedRightByUnchecked bits: Int
     ) -> SIMD<UInt16>.HalfVector {
         unsafe SIMD<UInt16>.halfVector(clamping: a, shiftedRightByUnchecked: bits)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _halfVector(
-        clampingToUnsigned a: SIMD<Int32>,
-        roundingShiftedRightBy bits: Int
-    ) -> SIMD<UInt16>.HalfVector {
-        SIMD<UInt16>.halfVector(clamping: a, roundingShiftedRightBy: bits)
     }
 
     @unsafe @export(implementation) @inline(always)
@@ -2055,15 +1807,6 @@ extension Int32 {
         SIMD<Int16>.vector(clampingInAnyOrder: a, b)
     }
 
-    @export(implementation) @inline(always)
-    public static func _vector(
-        clampingToSigned a: SIMD<Int32>,
-        _ b: SIMD<Int32>,
-        shiftedRightBy bits: Int
-    ) -> SIMD<Int16> {
-        SIMD<Int16>.vector(clamping: a, b, shiftedRightBy: bits)
-    }
-
     @unsafe @export(implementation) @inline(always)
     public static func _vector(
         clampingToSigned a: SIMD<Int32>,
@@ -2071,15 +1814,6 @@ extension Int32 {
         shiftedRightByUnchecked bits: Int
     ) -> SIMD<Int16> {
         unsafe SIMD<Int16>.vector(clamping: a, b, shiftedRightByUnchecked: bits)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _vector(
-        clampingToSigned a: SIMD<Int32>,
-        _ b: SIMD<Int32>,
-        roundingShiftedRightBy bits: Int
-    ) -> SIMD<Int16> {
-        SIMD<Int16>.vector(clamping: a, b, roundingShiftedRightBy: bits)
     }
 
     @unsafe @export(implementation) @inline(always)
@@ -2091,15 +1825,6 @@ extension Int32 {
         unsafe SIMD<Int16>.vector(clamping: a, b, roundingShiftedRightByUnchecked: bits)
     }
 
-    @export(implementation) @inline(always)
-    public static func _vector(
-        clampingInAnyOrderToSigned a: SIMD<Int32>,
-        _ b: SIMD<Int32>,
-        shiftedRightBy bits: Int
-    ) -> SIMD<Int16> {
-        SIMD<Int16>.vector(clampingInAnyOrder: a, b, shiftedRightBy: bits)
-    }
-
     @unsafe @export(implementation) @inline(always)
     public static func _vector(
         clampingInAnyOrderToSigned a: SIMD<Int32>,
@@ -2107,15 +1832,6 @@ extension Int32 {
         shiftedRightByUnchecked bits: Int
     ) -> SIMD<Int16> {
         unsafe SIMD<Int16>.vector(clampingInAnyOrder: a, b, shiftedRightByUnchecked: bits)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _vector(
-        clampingInAnyOrderToSigned a: SIMD<Int32>,
-        _ b: SIMD<Int32>,
-        roundingShiftedRightBy bits: Int
-    ) -> SIMD<Int16> {
-        SIMD<Int16>.vector(clampingInAnyOrder: a, b, roundingShiftedRightBy: bits)
     }
 
     @unsafe @export(implementation) @inline(always)
@@ -2141,15 +1857,6 @@ extension Int32 {
         SIMD<UInt16>.vector(clampingInAnyOrder: a, b)
     }
 
-    @export(implementation) @inline(always)
-    public static func _vector(
-        clampingToUnsigned a: SIMD<Int32>,
-        _ b: SIMD<Int32>,
-        shiftedRightBy bits: Int
-    ) -> SIMD<UInt16> {
-        SIMD<UInt16>.vector(clamping: a, b, shiftedRightBy: bits)
-    }
-
     @unsafe @export(implementation) @inline(always)
     public static func _vector(
         clampingToUnsigned a: SIMD<Int32>,
@@ -2157,15 +1864,6 @@ extension Int32 {
         shiftedRightByUnchecked bits: Int
     ) -> SIMD<UInt16> {
         unsafe SIMD<UInt16>.vector(clamping: a, b, shiftedRightByUnchecked: bits)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _vector(
-        clampingToUnsigned a: SIMD<Int32>,
-        _ b: SIMD<Int32>,
-        roundingShiftedRightBy bits: Int
-    ) -> SIMD<UInt16> {
-        SIMD<UInt16>.vector(clamping: a, b, roundingShiftedRightBy: bits)
     }
 
     @unsafe @export(implementation) @inline(always)
@@ -2177,15 +1875,6 @@ extension Int32 {
         unsafe SIMD<UInt16>.vector(clamping: a, b, roundingShiftedRightByUnchecked: bits)
     }
 
-    @export(implementation) @inline(always)
-    public static func _vector(
-        clampingInAnyOrderToUnsigned a: SIMD<Int32>,
-        _ b: SIMD<Int32>,
-        shiftedRightBy bits: Int
-    ) -> SIMD<UInt16> {
-        SIMD<UInt16>.vector(clampingInAnyOrder: a, b, shiftedRightBy: bits)
-    }
-
     @unsafe @export(implementation) @inline(always)
     public static func _vector(
         clampingInAnyOrderToUnsigned a: SIMD<Int32>,
@@ -2193,15 +1882,6 @@ extension Int32 {
         shiftedRightByUnchecked bits: Int
     ) -> SIMD<UInt16> {
         unsafe SIMD<UInt16>.vector(clampingInAnyOrder: a, b, shiftedRightByUnchecked: bits)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _vector(
-        clampingInAnyOrderToUnsigned a: SIMD<Int32>,
-        _ b: SIMD<Int32>,
-        roundingShiftedRightBy bits: Int
-    ) -> SIMD<UInt16> {
-        SIMD<UInt16>.vector(clampingInAnyOrder: a, b, roundingShiftedRightBy: bits)
     }
 
     @unsafe @export(implementation) @inline(always)

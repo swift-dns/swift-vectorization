@@ -27,36 +27,41 @@ extension UInt64 {
     @export(implementation) @inline(always)
     public static func _description(_ a: SIMD<UInt64>) -> String {
         let lanes = a.simd
-        let described = (0..<lanes.scalarCount).map { "\(lanes[$0])" }
-        return "SIMD<UInt64>(\(described.joined(separator: ", ")))"
+        return withUnsafePointer(to: lanes) {
+            unsafe _describeLanes("SIMD<UInt64>", $0, lanes.scalarCount, .unsigned64)
+        }
     }
 
     @export(implementation) @inline(always)
     public static func _description(_ a: SIMD<UInt64>.Mask) -> String {
         let lanes = a.simd
-        let described = (0..<lanes.scalarCount).map { "\(lanes[$0])" }
-        return "SIMD<UInt64>.Mask(\(described.joined(separator: ", ")))"
+        return withUnsafePointer(to: lanes) {
+            unsafe _describeLanes("SIMD<UInt64>.Mask", $0, lanes.scalarCount, .mask64)
+        }
     }
 
     @export(implementation) @inline(always)
     public static func _description(_ a: SIMD<UInt64>.HalfVector) -> String {
         let lanes = SIMD<UInt64>.combining(a, a).simd
-        let described = (0..<lanes.scalarCount / 2).map { "\(lanes[$0])" }
-        return "SIMD<UInt64>.HalfVector(\(described.joined(separator: ", ")))"
+        return withUnsafePointer(to: lanes) {
+            unsafe _describeLanes("SIMD<UInt64>.HalfVector", $0, lanes.scalarCount / 2, .unsigned64)
+        }
     }
 
     @export(implementation) @inline(always)
     public static func _description(_ a: SIMD<UInt64>.HalfMask) -> String {
         let lanes = SIMD<UInt64>.combining(a, a).simd
-        let described = (0..<lanes.scalarCount / 2).map { "\(lanes[$0])" }
-        return "SIMD<UInt64>.HalfMask(\(described.joined(separator: ", ")))"
+        return withUnsafePointer(to: lanes) {
+            unsafe _describeLanes("SIMD<UInt64>.HalfMask", $0, lanes.scalarCount / 2, .mask64)
+        }
     }
 
     @export(implementation) @inline(always)
     public static func _description(_ a: SIMD<UInt64>.BlockVector) -> String {
         let lanes = a.simd
-        let described = (0..<lanes.scalarCount).map { "\(lanes[$0])" }
-        return "SIMD<UInt64>.BlockVector(\(described.joined(separator: ", ")))"
+        return withUnsafePointer(to: lanes) {
+            unsafe _describeLanes("SIMD<UInt64>.BlockVector", $0, lanes.scalarCount, .unsigned64)
+        }
     }
 
     @export(implementation) @inline(always)
@@ -98,15 +103,6 @@ extension UInt64 {
         SIMD<UInt64>.iota(value)
     }
 
-    @export(implementation) @inline(always)
-    public static func _replacingLane(
-        _ a: SIMD<UInt64>,
-        at index: Int,
-        with value: UInt64
-    ) -> SIMD<UInt64> {
-        SIMD<UInt64>.replacingLane(a, at: index, with: value)
-    }
-
     @unsafe @export(implementation) @inline(always)
     public static func _replacingLane(
         _ a: SIMD<UInt64>,
@@ -119,11 +115,6 @@ extension UInt64 {
     @export(implementation) @inline(always)
     public static func _firstLane(_ a: SIMD<UInt64>) -> UInt64 {
         SIMD<UInt64>.firstLane(a)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _lane(_ a: SIMD<UInt64>, at index: Int) -> UInt64 {
-        SIMD<UInt64>.lane(a, at: index)
     }
 
     @unsafe @export(implementation) @inline(always)
@@ -621,12 +612,6 @@ extension UInt64 {
     }
 
     @available(SwiftStdlib 5.1, *)
-    @export(implementation) @inline(always)
-    public static func _loadMask(from span: Span<UInt8>) -> SIMD<UInt64>.Mask {
-        SIMD<UInt64>.loadMask(from: span)
-    }
-
-    @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _loadMask(fromUnchecked span: Span<UInt8>) -> SIMD<UInt64>.Mask {
         unsafe SIMD<UInt64>.loadMask(fromUnchecked: span)
@@ -654,27 +639,12 @@ extension UInt64 {
     }
 
     @available(SwiftStdlib 5.1, *)
-    @export(implementation) @inline(always)
-    public static func _storeMask(
-        _ mask: SIMD<UInt64>.Mask,
-        to span: inout MutableSpan<UInt8>
-    ) -> Int {
-        SIMD<UInt64>.storeMask(mask, to: &span)
-    }
-
-    @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _storeMask(
         _ mask: SIMD<UInt64>.Mask,
         toUnchecked span: inout MutableSpan<UInt8>
     ) -> Int {
         unsafe SIMD<UInt64>.storeMask(mask, toUnchecked: &span)
-    }
-
-    @available(SwiftStdlib 5.1, *)
-    @export(implementation) @inline(always)
-    public static func _appendMask(_ mask: SIMD<UInt64>.Mask, to output: inout OutputSpan<UInt8>) {
-        SIMD<UInt64>.appendMask(mask, to: &output)
     }
 
     @available(SwiftStdlib 5.1, *)
@@ -714,26 +684,12 @@ extension UInt64 {
         SIMD<UInt64>.combining(a, b)
     }
 
-    @export(implementation) @inline(always)
-    public static func _slideUpLanes(_ mask: SIMD<UInt64>.Mask, by lanes: Int) -> SIMD<UInt64>.Mask
-    {
-        SIMD<UInt64>.slideUpLanes(mask, by: lanes)
-    }
-
     @unsafe @export(implementation) @inline(always)
     public static func _slideUpLanes(
         _ mask: SIMD<UInt64>.Mask,
         byUnchecked lanes: Int
     ) -> SIMD<UInt64>.Mask {
         unsafe SIMD<UInt64>.slideUpLanes(mask, byUnchecked: lanes)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _slideDownLanes(
-        _ mask: SIMD<UInt64>.Mask,
-        by lanes: Int
-    ) -> SIMD<UInt64>.Mask {
-        SIMD<UInt64>.slideDownLanes(mask, by: lanes)
     }
 
     @unsafe @export(implementation) @inline(always)
@@ -944,12 +900,6 @@ extension UInt64 {
     }
 
     @available(SwiftStdlib 5.1, *)
-    @export(implementation) @inline(always)
-    public static func _load(from span: Span<UInt64>) -> SIMD<UInt64> {
-        SIMD<UInt64>.load(from: span)
-    }
-
-    @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _load(fromUnchecked span: Span<UInt64>) -> SIMD<UInt64> {
         unsafe SIMD<UInt64>.load(fromUnchecked: span)
@@ -958,12 +908,6 @@ extension UInt64 {
     @export(implementation) @inline(always)
     public static func _loadAligned(from: UnsafePointer<UInt64>) -> SIMD<UInt64> {
         unsafe SIMD<UInt64>.loadAligned(from: from)
-    }
-
-    @available(SwiftStdlib 5.1, *)
-    @export(implementation) @inline(always)
-    public static func _loadAligned(from span: Span<UInt64>) -> SIMD<UInt64> {
-        SIMD<UInt64>.loadAligned(from: span)
     }
 
     @available(SwiftStdlib 5.1, *)
@@ -989,12 +933,6 @@ extension UInt64 {
     }
 
     @available(SwiftStdlib 5.1, *)
-    @export(implementation) @inline(always)
-    public static func _loadRepeatingBlock(from span: Span<UInt64>) -> SIMD<UInt64> {
-        SIMD<UInt64>.loadRepeatingBlock(from: span)
-    }
-
-    @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _loadRepeatingBlock(fromUnchecked span: Span<UInt64>) -> SIMD<UInt64> {
         unsafe SIMD<UInt64>.loadRepeatingBlock(fromUnchecked: span)
@@ -1006,13 +944,6 @@ extension UInt64 {
         where mask: SIMD<UInt64>.Mask
     ) -> SIMD<UInt64> {
         unsafe SIMD<UInt64>.load(from: from, where: mask)
-    }
-
-    @available(SwiftStdlib 5.1, *)
-    @export(implementation) @inline(always)
-    public static func _load(from span: Span<UInt64>, where mask: SIMD<UInt64>.Mask) -> SIMD<UInt64>
-    {
-        SIMD<UInt64>.load(from: span, where: mask)
     }
 
     @available(SwiftStdlib 5.1, *)
@@ -1031,16 +962,6 @@ extension UInt64 {
         otherwise: SIMD<UInt64>
     ) -> SIMD<UInt64> {
         unsafe SIMD<UInt64>.load(from: from, where: mask, otherwise: otherwise)
-    }
-
-    @available(SwiftStdlib 5.1, *)
-    @export(implementation) @inline(always)
-    public static func _load(
-        from span: Span<UInt64>,
-        where mask: SIMD<UInt64>.Mask,
-        otherwise: SIMD<UInt64>
-    ) -> SIMD<UInt64> {
-        SIMD<UInt64>.load(from: span, where: mask, otherwise: otherwise)
     }
 
     @available(SwiftStdlib 5.1, *)
@@ -1078,13 +999,6 @@ extension UInt64 {
     }
 
     @available(SwiftStdlib 5.1, *)
-    @export(implementation) @inline(always)
-    public static func _loadingUpperHalf(_ a: SIMD<UInt64>, from span: Span<UInt64>) -> SIMD<UInt64>
-    {
-        SIMD<UInt64>.loadingUpperHalf(a, from: span)
-    }
-
-    @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _loadingUpperHalf(
         _ a: SIMD<UInt64>,
@@ -1099,12 +1013,6 @@ extension UInt64 {
     }
 
     @available(SwiftStdlib 5.1, *)
-    @export(implementation) @inline(always)
-    public static func _loadHalf(from span: Span<UInt64>) -> SIMD<UInt64>.HalfVector {
-        SIMD<UInt64>.loadHalf(from: span)
-    }
-
-    @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _loadHalf(fromUnchecked span: Span<UInt64>) -> SIMD<UInt64>.HalfVector {
         unsafe SIMD<UInt64>.loadHalf(fromUnchecked: span)
@@ -1113,12 +1021,6 @@ extension UInt64 {
     @export(implementation) @inline(always)
     public static func _loadBlock(from: UnsafePointer<UInt64>) -> SIMD<UInt64>.BlockVector {
         unsafe SIMD<UInt64>.loadBlock(from: from)
-    }
-
-    @available(SwiftStdlib 5.1, *)
-    @export(implementation) @inline(always)
-    public static func _loadBlock(from span: Span<UInt64>) -> SIMD<UInt64>.BlockVector {
-        SIMD<UInt64>.loadBlock(from: span)
     }
 
     @available(SwiftStdlib 5.1, *)
@@ -1133,21 +1035,9 @@ extension UInt64 {
     }
 
     @available(SwiftStdlib 5.1, *)
-    @export(implementation) @inline(always)
-    public static func _store(_ a: SIMD<UInt64>, to span: inout MutableSpan<UInt64>) {
-        SIMD<UInt64>.store(a, to: &span)
-    }
-
-    @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _store(_ a: SIMD<UInt64>, toUnchecked span: inout MutableSpan<UInt64>) {
         unsafe SIMD<UInt64>.store(a, toUnchecked: &span)
-    }
-
-    @available(SwiftStdlib 5.1, *)
-    @export(implementation) @inline(always)
-    public static func _append(_ a: SIMD<UInt64>, to output: inout OutputSpan<UInt64>) {
-        SIMD<UInt64>.append(a, to: &output)
     }
 
     @available(SwiftStdlib 5.1, *)
@@ -1162,22 +1052,10 @@ extension UInt64 {
     }
 
     @available(SwiftStdlib 5.1, *)
-    @export(implementation) @inline(always)
-    public static func _storeAligned(_ a: SIMD<UInt64>, to span: inout MutableSpan<UInt64>) {
-        SIMD<UInt64>.storeAligned(a, to: &span)
-    }
-
-    @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _storeAligned(_ a: SIMD<UInt64>, toUnchecked span: inout MutableSpan<UInt64>)
     {
         unsafe SIMD<UInt64>.storeAligned(a, toUnchecked: &span)
-    }
-
-    @available(SwiftStdlib 5.1, *)
-    @export(implementation) @inline(always)
-    public static func _appendAligned(_ a: SIMD<UInt64>, to output: inout OutputSpan<UInt64>) {
-        SIMD<UInt64>.appendAligned(a, to: &output)
     }
 
     @available(SwiftStdlib 5.1, *)
@@ -1202,16 +1080,6 @@ extension UInt64 {
     }
 
     @available(SwiftStdlib 5.1, *)
-    @export(implementation) @inline(always)
-    public static func _append(
-        _ a: SIMD<UInt64>,
-        addingCount: Int,
-        to output: inout OutputSpan<UInt64>
-    ) {
-        SIMD<UInt64>.append(a, addingCount: addingCount, to: &output)
-    }
-
-    @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _append(
         _ a: SIMD<UInt64>,
@@ -1228,16 +1096,6 @@ extension UInt64 {
         where mask: SIMD<UInt64>.Mask
     ) {
         unsafe SIMD<UInt64>.store(a, to: to, where: mask)
-    }
-
-    @available(SwiftStdlib 5.1, *)
-    @export(implementation) @inline(always)
-    public static func _store(
-        _ a: SIMD<UInt64>,
-        to span: inout MutableSpan<UInt64>,
-        where mask: SIMD<UInt64>.Mask
-    ) {
-        SIMD<UInt64>.store(a, to: &span, where: mask)
     }
 
     @available(SwiftStdlib 5.1, *)
@@ -1286,24 +1144,12 @@ extension UInt64 {
     }
 
     @available(SwiftStdlib 5.1, *)
-    @export(implementation) @inline(always)
-    public static func _store(_ a: SIMD<UInt64>.HalfVector, to span: inout MutableSpan<UInt64>) {
-        SIMD<UInt64>.store(a, to: &span)
-    }
-
-    @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _store(
         _ a: SIMD<UInt64>.HalfVector,
         toUnchecked span: inout MutableSpan<UInt64>
     ) {
         unsafe SIMD<UInt64>.store(a, toUnchecked: &span)
-    }
-
-    @available(SwiftStdlib 5.1, *)
-    @export(implementation) @inline(always)
-    public static func _append(_ a: SIMD<UInt64>.HalfVector, to output: inout OutputSpan<UInt64>) {
-        SIMD<UInt64>.append(a, to: &output)
     }
 
     @available(SwiftStdlib 5.1, *)
@@ -1321,24 +1167,12 @@ extension UInt64 {
     }
 
     @available(SwiftStdlib 5.1, *)
-    @export(implementation) @inline(always)
-    public static func _store(_ a: SIMD<UInt64>.BlockVector, to span: inout MutableSpan<UInt64>) {
-        SIMD<UInt64>.store(a, to: &span)
-    }
-
-    @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _store(
         _ a: SIMD<UInt64>.BlockVector,
         toUnchecked span: inout MutableSpan<UInt64>
     ) {
         unsafe SIMD<UInt64>.store(a, toUnchecked: &span)
-    }
-
-    @available(SwiftStdlib 5.1, *)
-    @export(implementation) @inline(always)
-    public static func _append(_ a: SIMD<UInt64>.BlockVector, to output: inout OutputSpan<UInt64>) {
-        SIMD<UInt64>.append(a, to: &output)
     }
 
     @available(SwiftStdlib 5.1, *)
@@ -1360,16 +1194,6 @@ extension UInt64 {
     }
 
     @available(SwiftStdlib 5.1, *)
-    @export(implementation) @inline(always)
-    public static func _loadInterleaved2(
-        from span: Span<UInt64>,
-        _ v0: inout SIMD<UInt64>,
-        _ v1: inout SIMD<UInt64>
-    ) {
-        SIMD<UInt64>.loadInterleaved2(from: span, &v0, &v1)
-    }
-
-    @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _loadInterleaved2(
         fromUnchecked span: Span<UInt64>,
@@ -1387,17 +1211,6 @@ extension UInt64 {
         _ v2: inout SIMD<UInt64>
     ) {
         unsafe SIMD<UInt64>.loadInterleaved3(from: from, &v0, &v1, &v2)
-    }
-
-    @available(SwiftStdlib 5.1, *)
-    @export(implementation) @inline(always)
-    public static func _loadInterleaved3(
-        from span: Span<UInt64>,
-        _ v0: inout SIMD<UInt64>,
-        _ v1: inout SIMD<UInt64>,
-        _ v2: inout SIMD<UInt64>
-    ) {
-        SIMD<UInt64>.loadInterleaved3(from: span, &v0, &v1, &v2)
     }
 
     @available(SwiftStdlib 5.1, *)
@@ -1423,18 +1236,6 @@ extension UInt64 {
     }
 
     @available(SwiftStdlib 5.1, *)
-    @export(implementation) @inline(always)
-    public static func _loadInterleaved4(
-        from span: Span<UInt64>,
-        _ v0: inout SIMD<UInt64>,
-        _ v1: inout SIMD<UInt64>,
-        _ v2: inout SIMD<UInt64>,
-        _ v3: inout SIMD<UInt64>
-    ) {
-        SIMD<UInt64>.loadInterleaved4(from: span, &v0, &v1, &v2, &v3)
-    }
-
-    @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _loadInterleaved4(
         fromUnchecked span: Span<UInt64>,
@@ -1456,16 +1257,6 @@ extension UInt64 {
     }
 
     @available(SwiftStdlib 5.1, *)
-    @export(implementation) @inline(always)
-    public static func _storeInterleaved2(
-        _ a: SIMD<UInt64>,
-        _ b: SIMD<UInt64>,
-        to span: inout MutableSpan<UInt64>
-    ) {
-        SIMD<UInt64>.storeInterleaved2(a, b, to: &span)
-    }
-
-    @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _storeInterleaved2(
         _ a: SIMD<UInt64>,
@@ -1473,16 +1264,6 @@ extension UInt64 {
         toUnchecked span: inout MutableSpan<UInt64>
     ) {
         unsafe SIMD<UInt64>.storeInterleaved2(a, b, toUnchecked: &span)
-    }
-
-    @available(SwiftStdlib 5.1, *)
-    @export(implementation) @inline(always)
-    public static func _appendInterleaved2(
-        _ a: SIMD<UInt64>,
-        _ b: SIMD<UInt64>,
-        to output: inout OutputSpan<UInt64>
-    ) {
-        SIMD<UInt64>.appendInterleaved2(a, b, to: &output)
     }
 
     @available(SwiftStdlib 5.1, *)
@@ -1506,17 +1287,6 @@ extension UInt64 {
     }
 
     @available(SwiftStdlib 5.1, *)
-    @export(implementation) @inline(always)
-    public static func _storeInterleaved3(
-        _ a: SIMD<UInt64>,
-        _ b: SIMD<UInt64>,
-        _ c: SIMD<UInt64>,
-        to span: inout MutableSpan<UInt64>
-    ) {
-        SIMD<UInt64>.storeInterleaved3(a, b, c, to: &span)
-    }
-
-    @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _storeInterleaved3(
         _ a: SIMD<UInt64>,
@@ -1525,17 +1295,6 @@ extension UInt64 {
         toUnchecked span: inout MutableSpan<UInt64>
     ) {
         unsafe SIMD<UInt64>.storeInterleaved3(a, b, c, toUnchecked: &span)
-    }
-
-    @available(SwiftStdlib 5.1, *)
-    @export(implementation) @inline(always)
-    public static func _appendInterleaved3(
-        _ a: SIMD<UInt64>,
-        _ b: SIMD<UInt64>,
-        _ c: SIMD<UInt64>,
-        to output: inout OutputSpan<UInt64>
-    ) {
-        SIMD<UInt64>.appendInterleaved3(a, b, c, to: &output)
     }
 
     @available(SwiftStdlib 5.1, *)
@@ -1561,18 +1320,6 @@ extension UInt64 {
     }
 
     @available(SwiftStdlib 5.1, *)
-    @export(implementation) @inline(always)
-    public static func _storeInterleaved4(
-        _ a: SIMD<UInt64>,
-        _ b: SIMD<UInt64>,
-        _ c: SIMD<UInt64>,
-        _ d: SIMD<UInt64>,
-        to span: inout MutableSpan<UInt64>
-    ) {
-        SIMD<UInt64>.storeInterleaved4(a, b, c, d, to: &span)
-    }
-
-    @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _storeInterleaved4(
         _ a: SIMD<UInt64>,
@@ -1582,18 +1329,6 @@ extension UInt64 {
         toUnchecked span: inout MutableSpan<UInt64>
     ) {
         unsafe SIMD<UInt64>.storeInterleaved4(a, b, c, d, toUnchecked: &span)
-    }
-
-    @available(SwiftStdlib 5.1, *)
-    @export(implementation) @inline(always)
-    public static func _appendInterleaved4(
-        _ a: SIMD<UInt64>,
-        _ b: SIMD<UInt64>,
-        _ c: SIMD<UInt64>,
-        _ d: SIMD<UInt64>,
-        to output: inout OutputSpan<UInt64>
-    ) {
-        SIMD<UInt64>.appendInterleaved4(a, b, c, d, to: &output)
     }
 
     @available(SwiftStdlib 5.1, *)
@@ -1653,11 +1388,6 @@ extension UInt64 {
         SIMD<UInt64>.pairwiseSubtractingBlocks(a, b)
     }
 
-    @export(implementation) @inline(always)
-    public static func _broadcastingInBlocks(_ a: SIMD<UInt64>, lane: Int) -> SIMD<UInt64> {
-        SIMD<UInt64>.broadcastingInBlocks(a, lane: lane)
-    }
-
     @unsafe @export(implementation) @inline(always)
     public static func _broadcastingInBlocks(
         _ a: SIMD<UInt64>,
@@ -1666,24 +1396,10 @@ extension UInt64 {
         unsafe SIMD<UInt64>.broadcastingInBlocks(a, laneUnchecked: lane)
     }
 
-    @export(implementation) @inline(always)
-    public static func _shiftedLeftLanes(_ a: SIMD<UInt64>, by lanes: Int) -> SIMD<UInt64> {
-        SIMD<UInt64>.shiftedLeftLanes(a, by: lanes)
-    }
-
     @unsafe @export(implementation) @inline(always)
     public static func _shiftedLeftLanes(_ a: SIMD<UInt64>, byUnchecked lanes: Int) -> SIMD<UInt64>
     {
         unsafe SIMD<UInt64>.shiftedLeftLanes(a, byUnchecked: lanes)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _combinedShiftedRightBytes(
-        _ a: SIMD<UInt64>,
-        _ b: SIMD<UInt64>,
-        by bytes: Int
-    ) -> SIMD<UInt64> {
-        SIMD<UInt64>.combinedShiftedRightBytes(a, b, by: bytes)
     }
 
     @unsafe @export(implementation) @inline(always)
@@ -1695,15 +1411,6 @@ extension UInt64 {
         unsafe SIMD<UInt64>.combinedShiftedRightBytes(a, b, byUnchecked: bytes)
     }
 
-    @export(implementation) @inline(always)
-    public static func _combinedShiftedRightLanes(
-        _ a: SIMD<UInt64>,
-        _ b: SIMD<UInt64>,
-        by lanes: Int
-    ) -> SIMD<UInt64> {
-        SIMD<UInt64>.combinedShiftedRightLanes(a, b, by: lanes)
-    }
-
     @unsafe @export(implementation) @inline(always)
     public static func _combinedShiftedRightLanes(
         _ a: SIMD<UInt64>,
@@ -1713,31 +1420,16 @@ extension UInt64 {
         unsafe SIMD<UInt64>.combinedShiftedRightLanes(a, b, byUnchecked: lanes)
     }
 
-    @export(implementation) @inline(always)
-    public static func _shiftedLeftBytes(_ a: SIMD<UInt64>, by bytes: Int) -> SIMD<UInt64> {
-        SIMD<UInt64>.shiftedLeftBytes(a, by: bytes)
-    }
-
     @unsafe @export(implementation) @inline(always)
     public static func _shiftedLeftBytes(_ a: SIMD<UInt64>, byUnchecked bytes: Int) -> SIMD<UInt64>
     {
         unsafe SIMD<UInt64>.shiftedLeftBytes(a, byUnchecked: bytes)
     }
 
-    @export(implementation) @inline(always)
-    public static func _shiftedRightBytes(_ a: SIMD<UInt64>, by bytes: Int) -> SIMD<UInt64> {
-        SIMD<UInt64>.shiftedRightBytes(a, by: bytes)
-    }
-
     @unsafe @export(implementation) @inline(always)
     public static func _shiftedRightBytes(_ a: SIMD<UInt64>, byUnchecked bytes: Int) -> SIMD<UInt64>
     {
         unsafe SIMD<UInt64>.shiftedRightBytes(a, byUnchecked: bytes)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _shiftedRightLanes(_ a: SIMD<UInt64>, by lanes: Int) -> SIMD<UInt64> {
-        SIMD<UInt64>.shiftedRightLanes(a, by: lanes)
     }
 
     @unsafe @export(implementation) @inline(always)
@@ -1873,17 +1565,6 @@ extension UInt64 {
         unsafe SIMD<UInt64>.lookup16(at: indices, fromUnchecked: span)
     }
 
-    @export(implementation) @inline(always)
-    public static func _shuffledPer4Lanes(
-        _ a: SIMD<UInt64>,
-        _ i3: Int,
-        _ i2: Int,
-        _ i1: Int,
-        _ i0: Int
-    ) -> SIMD<UInt64> {
-        SIMD<UInt64>.shuffledPer4Lanes(a, i3, i2, i1, i0)
-    }
-
     @unsafe @export(implementation) @inline(always)
     public static func _shuffledPer4Lanes(
         _ a: SIMD<UInt64>,
@@ -1910,34 +1591,15 @@ extension UInt64 {
         SIMD<UInt64>.slide1Down(a, fillingWith: fill)
     }
 
-    @export(implementation) @inline(always)
-    public static func _slideUpBlocks(_ a: SIMD<UInt64>, by blocks: Int) -> SIMD<UInt64> {
-        SIMD<UInt64>.slideUpBlocks(a, by: blocks)
-    }
-
     @unsafe @export(implementation) @inline(always)
     public static func _slideUpBlocks(_ a: SIMD<UInt64>, byUnchecked blocks: Int) -> SIMD<UInt64> {
         unsafe SIMD<UInt64>.slideUpBlocks(a, byUnchecked: blocks)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _slideDownBlocks(_ a: SIMD<UInt64>, by blocks: Int) -> SIMD<UInt64> {
-        SIMD<UInt64>.slideDownBlocks(a, by: blocks)
     }
 
     @unsafe @export(implementation) @inline(always)
     public static func _slideDownBlocks(_ a: SIMD<UInt64>, byUnchecked blocks: Int) -> SIMD<UInt64>
     {
         unsafe SIMD<UInt64>.slideDownBlocks(a, byUnchecked: blocks)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _combinedSlideDownLanes(
-        _ a: SIMD<UInt64>,
-        _ b: SIMD<UInt64>,
-        by lanes: Int
-    ) -> SIMD<UInt64> {
-        SIMD<UInt64>.combinedSlideDownLanes(a, b, by: lanes)
     }
 
     @unsafe @export(implementation) @inline(always)
@@ -1949,23 +1611,9 @@ extension UInt64 {
         unsafe SIMD<UInt64>.combinedSlideDownLanes(a, b, byUnchecked: lanes)
     }
 
-    @export(implementation) @inline(always)
-    public static func _slideUpLanes(_ a: SIMD<UInt64>, by lanes: Int) -> SIMD<UInt64> {
-        SIMD<UInt64>.slideUpLanes(a, by: lanes)
-    }
-
     @unsafe @export(implementation) @inline(always)
     public static func _slideUpLanes(_ a: SIMD<UInt64>, byUnchecked lanes: Int) -> SIMD<UInt64> {
         unsafe SIMD<UInt64>.slideUpLanes(a, byUnchecked: lanes)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _slideUpLanes(
-        _ a: SIMD<UInt64>,
-        by lanes: Int,
-        fillingWith fill: SIMD<UInt64>
-    ) -> SIMD<UInt64> {
-        SIMD<UInt64>.slideUpLanes(a, by: lanes, fillingWith: fill)
     }
 
     @unsafe @export(implementation) @inline(always)
@@ -1977,23 +1625,9 @@ extension UInt64 {
         unsafe SIMD<UInt64>.slideUpLanes(a, byUnchecked: lanes, fillingWith: fill)
     }
 
-    @export(implementation) @inline(always)
-    public static func _slideDownLanes(_ a: SIMD<UInt64>, by lanes: Int) -> SIMD<UInt64> {
-        SIMD<UInt64>.slideDownLanes(a, by: lanes)
-    }
-
     @unsafe @export(implementation) @inline(always)
     public static func _slideDownLanes(_ a: SIMD<UInt64>, byUnchecked lanes: Int) -> SIMD<UInt64> {
         unsafe SIMD<UInt64>.slideDownLanes(a, byUnchecked: lanes)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _slideDownLanes(
-        _ a: SIMD<UInt64>,
-        by lanes: Int,
-        fillingWith fill: SIMD<UInt64>
-    ) -> SIMD<UInt64> {
-        SIMD<UInt64>.slideDownLanes(a, by: lanes, fillingWith: fill)
     }
 
     @unsafe @export(implementation) @inline(always)
@@ -2313,5 +1947,74 @@ extension UInt64 {
         otherwise: SIMD<UInt64>
     ) -> SIMD<UInt64> {
         SIMD<UInt64>.shiftedRight(a, by: bits, where: mask, otherwise: otherwise)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _equalTo(
+        _ a: SIMD<UInt64>,
+        _ b: SIMD<UInt64>,
+        where mask: SIMD<UInt64>.Mask
+    ) -> SIMD<UInt64>.Mask {
+        SIMD<UInt64>.equalTo(a, b, where: mask)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _notEqualTo(
+        _ a: SIMD<UInt64>,
+        _ b: SIMD<UInt64>,
+        where mask: SIMD<UInt64>.Mask
+    ) -> SIMD<UInt64>.Mask {
+        SIMD<UInt64>.notEqualTo(a, b, where: mask)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _lessThan(
+        _ a: SIMD<UInt64>,
+        _ b: SIMD<UInt64>,
+        where mask: SIMD<UInt64>.Mask
+    ) -> SIMD<UInt64>.Mask {
+        SIMD<UInt64>.lessThan(a, b, where: mask)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _greaterThan(
+        _ a: SIMD<UInt64>,
+        _ b: SIMD<UInt64>,
+        where mask: SIMD<UInt64>.Mask
+    ) -> SIMD<UInt64>.Mask {
+        SIMD<UInt64>.greaterThan(a, b, where: mask)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _lessThanOrEqualTo(
+        _ a: SIMD<UInt64>,
+        _ b: SIMD<UInt64>,
+        where mask: SIMD<UInt64>.Mask
+    ) -> SIMD<UInt64>.Mask {
+        SIMD<UInt64>.lessThanOrEqualTo(a, b, where: mask)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _greaterThanOrEqualTo(
+        _ a: SIMD<UInt64>,
+        _ b: SIMD<UInt64>,
+        where mask: SIMD<UInt64>.Mask
+    ) -> SIMD<UInt64>.Mask {
+        SIMD<UInt64>.greaterThanOrEqualTo(a, b, where: mask)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _sum(_ a: SIMD<UInt64>, where mask: SIMD<UInt64>.Mask) -> UInt64 {
+        SIMD<UInt64>.sum(a, where: mask)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _smallest(_ a: SIMD<UInt64>, where mask: SIMD<UInt64>.Mask) -> UInt64 {
+        SIMD<UInt64>.smallest(a, where: mask)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _largest(_ a: SIMD<UInt64>, where mask: SIMD<UInt64>.Mask) -> UInt64 {
+        SIMD<UInt64>.largest(a, where: mask)
     }
 }

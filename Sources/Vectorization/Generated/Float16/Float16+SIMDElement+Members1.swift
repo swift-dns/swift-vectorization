@@ -29,36 +29,41 @@ extension Float16 {
     @export(implementation) @inline(always)
     public static func _description(_ a: SIMD<Float16>) -> String {
         let lanes = a.simd
-        let described = (0..<lanes.scalarCount).map { "\(lanes[$0])" }
-        return "SIMD<Float16>(\(described.joined(separator: ", ")))"
+        return withUnsafePointer(to: lanes) {
+            unsafe _describeFloat16Lanes("SIMD<Float16>", $0, lanes.scalarCount)
+        }
     }
 
     @export(implementation) @inline(always)
     public static func _description(_ a: SIMD<Float16>.Mask) -> String {
         let lanes = a.simd
-        let described = (0..<lanes.scalarCount).map { "\(lanes[$0])" }
-        return "SIMD<Float16>.Mask(\(described.joined(separator: ", ")))"
+        return withUnsafePointer(to: lanes) {
+            unsafe _describeLanes("SIMD<Float16>.Mask", $0, lanes.scalarCount, .mask16)
+        }
     }
 
     @export(implementation) @inline(always)
     public static func _description(_ a: SIMD<Float16>.HalfVector) -> String {
         let lanes = a.simd
-        let described = (0..<lanes.scalarCount).map { "\(lanes[$0])" }
-        return "SIMD<Float16>.HalfVector(\(described.joined(separator: ", ")))"
+        return withUnsafePointer(to: lanes) {
+            unsafe _describeFloat16Lanes("SIMD<Float16>.HalfVector", $0, lanes.scalarCount)
+        }
     }
 
     @export(implementation) @inline(always)
     public static func _description(_ a: SIMD<Float16>.HalfMask) -> String {
         let lanes = a.simd
-        let described = (0..<lanes.scalarCount).map { "\(lanes[$0] < 0)" }
-        return "SIMD<Float16>.HalfMask(\(described.joined(separator: ", ")))"
+        return withUnsafePointer(to: lanes) {
+            unsafe _describeLanes("SIMD<Float16>.HalfMask", $0, lanes.scalarCount, .mask16)
+        }
     }
 
     @export(implementation) @inline(always)
     public static func _description(_ a: SIMD<Float16>.BlockVector) -> String {
         let lanes = a.simd
-        let described = (0..<lanes.scalarCount).map { "\(lanes[$0])" }
-        return "SIMD<Float16>.BlockVector(\(described.joined(separator: ", ")))"
+        return withUnsafePointer(to: lanes) {
+            unsafe _describeFloat16Lanes("SIMD<Float16>.BlockVector", $0, lanes.scalarCount)
+        }
     }
 
     @export(implementation) @inline(always)
@@ -114,24 +119,17 @@ extension Float16 {
     @export(implementation) @inline(always)
     public static func _description(_ a: SIMD<Float16>.QuarterVector) -> String {
         let lanes = a.simd
-        let described = (0..<lanes.scalarCount).map { "\(lanes[$0])" }
-        return "SIMD<Float16>.QuarterVector(\(described.joined(separator: ", ")))"
+        return withUnsafePointer(to: lanes) {
+            unsafe _describeFloat16Lanes("SIMD<Float16>.QuarterVector", $0, lanes.scalarCount)
+        }
     }
 
     @export(implementation) @inline(always)
     public static func _description(_ a: SIMD<Float16>.QuarterMask) -> String {
         let lanes = a.simd
-        let described = (0..<lanes.scalarCount).map { "\(lanes[$0] < 0)" }
-        return "SIMD<Float16>.QuarterMask(\(described.joined(separator: ", ")))"
-    }
-
-    @export(implementation) @inline(always)
-    public static func _replacingLane(
-        _ a: SIMD<Float16>,
-        at index: Int,
-        with value: Float16
-    ) -> SIMD<Float16> {
-        SIMD<Float16>.replacingLane(a, at: index, with: value)
+        return withUnsafePointer(to: lanes) {
+            unsafe _describeLanes("SIMD<Float16>.QuarterMask", $0, lanes.scalarCount, .mask16)
+        }
     }
 
     @unsafe @export(implementation) @inline(always)
@@ -146,11 +144,6 @@ extension Float16 {
     @export(implementation) @inline(always)
     public static func _firstLane(_ a: SIMD<Float16>) -> Float16 {
         SIMD<Float16>.firstLane(a)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _lane(_ a: SIMD<Float16>, at index: Int) -> Float16 {
-        SIMD<Float16>.lane(a, at: index)
     }
 
     @unsafe @export(implementation) @inline(always)
@@ -671,11 +664,6 @@ extension Float16 {
         unsafe SIMD<Float16>.loadMask(from: from)
     }
 
-    @export(implementation) @inline(always)
-    public static func _loadMask(from span: Span<UInt8>) -> SIMD<Float16>.Mask {
-        SIMD<Float16>.loadMask(from: span)
-    }
-
     @unsafe @export(implementation) @inline(always)
     public static func _loadMask(fromUnchecked span: Span<UInt8>) -> SIMD<Float16>.Mask {
         unsafe SIMD<Float16>.loadMask(fromUnchecked: span)
@@ -704,25 +692,12 @@ extension Float16 {
         unsafe SIMD<Float16>.storeMask(mask, to: to)
     }
 
-    @export(implementation) @inline(always)
-    public static func _storeMask(
-        _ mask: SIMD<Float16>.Mask,
-        to span: inout MutableSpan<UInt8>
-    ) -> Int {
-        SIMD<Float16>.storeMask(mask, to: &span)
-    }
-
     @unsafe @export(implementation) @inline(always)
     public static func _storeMask(
         _ mask: SIMD<Float16>.Mask,
         toUnchecked span: inout MutableSpan<UInt8>
     ) -> Int {
         unsafe SIMD<Float16>.storeMask(mask, toUnchecked: &span)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _appendMask(_ mask: SIMD<Float16>.Mask, to output: inout OutputSpan<UInt8>) {
-        SIMD<Float16>.appendMask(mask, to: &output)
     }
 
     @unsafe @export(implementation) @inline(always)
@@ -779,28 +754,12 @@ extension Float16 {
         SIMD<Float16>.combining(a, b)
     }
 
-    @export(implementation) @inline(always)
-    public static func _slideUpLanes(
-        _ mask: SIMD<Float16>.Mask,
-        by lanes: Int
-    ) -> SIMD<Float16>.Mask {
-        SIMD<Float16>.slideUpLanes(mask, by: lanes)
-    }
-
     @unsafe @export(implementation) @inline(always)
     public static func _slideUpLanes(
         _ mask: SIMD<Float16>.Mask,
         byUnchecked lanes: Int
     ) -> SIMD<Float16>.Mask {
         unsafe SIMD<Float16>.slideUpLanes(mask, byUnchecked: lanes)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _slideDownLanes(
-        _ mask: SIMD<Float16>.Mask,
-        by lanes: Int
-    ) -> SIMD<Float16>.Mask {
-        SIMD<Float16>.slideDownLanes(mask, by: lanes)
     }
 
     @unsafe @export(implementation) @inline(always)
@@ -1011,11 +970,6 @@ extension Float16 {
         unsafe SIMD<Float16>.load(from: from)
     }
 
-    @export(implementation) @inline(always)
-    public static func _load(from span: Span<Float16>) -> SIMD<Float16> {
-        SIMD<Float16>.load(from: span)
-    }
-
     @unsafe @export(implementation) @inline(always)
     public static func _load(fromUnchecked span: Span<Float16>) -> SIMD<Float16> {
         unsafe SIMD<Float16>.load(fromUnchecked: span)
@@ -1024,11 +978,6 @@ extension Float16 {
     @export(implementation) @inline(always)
     public static func _loadAligned(from: UnsafePointer<Float16>) -> SIMD<Float16> {
         unsafe SIMD<Float16>.loadAligned(from: from)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _loadAligned(from span: Span<Float16>) -> SIMD<Float16> {
-        SIMD<Float16>.loadAligned(from: span)
     }
 
     @unsafe @export(implementation) @inline(always)
@@ -1051,11 +1000,6 @@ extension Float16 {
         unsafe SIMD<Float16>.loadRepeatingBlock(from: from)
     }
 
-    @export(implementation) @inline(always)
-    public static func _loadRepeatingBlock(from span: Span<Float16>) -> SIMD<Float16> {
-        SIMD<Float16>.loadRepeatingBlock(from: span)
-    }
-
     @unsafe @export(implementation) @inline(always)
     public static func _loadRepeatingBlock(fromUnchecked span: Span<Float16>) -> SIMD<Float16> {
         unsafe SIMD<Float16>.loadRepeatingBlock(fromUnchecked: span)
@@ -1067,14 +1011,6 @@ extension Float16 {
         where mask: SIMD<Float16>.Mask
     ) -> SIMD<Float16> {
         unsafe SIMD<Float16>.load(from: from, where: mask)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _load(
-        from span: Span<Float16>,
-        where mask: SIMD<Float16>.Mask
-    ) -> SIMD<Float16> {
-        SIMD<Float16>.load(from: span, where: mask)
     }
 
     @unsafe @export(implementation) @inline(always)
@@ -1092,15 +1028,6 @@ extension Float16 {
         otherwise: SIMD<Float16>
     ) -> SIMD<Float16> {
         unsafe SIMD<Float16>.load(from: from, where: mask, otherwise: otherwise)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _load(
-        from span: Span<Float16>,
-        where mask: SIMD<Float16>.Mask,
-        otherwise: SIMD<Float16>
-    ) -> SIMD<Float16> {
-        SIMD<Float16>.load(from: span, where: mask, otherwise: otherwise)
     }
 
     @unsafe @export(implementation) @inline(always)
@@ -1137,14 +1064,6 @@ extension Float16 {
         unsafe SIMD<Float16>.loadingUpperHalf(a, from: from)
     }
 
-    @export(implementation) @inline(always)
-    public static func _loadingUpperHalf(
-        _ a: SIMD<Float16>,
-        from span: Span<Float16>
-    ) -> SIMD<Float16> {
-        SIMD<Float16>.loadingUpperHalf(a, from: span)
-    }
-
     @unsafe @export(implementation) @inline(always)
     public static func _loadingUpperHalf(
         _ a: SIMD<Float16>,
@@ -1158,11 +1077,6 @@ extension Float16 {
         unsafe SIMD<Float16>.loadHalf(from: from)
     }
 
-    @export(implementation) @inline(always)
-    public static func _loadHalf(from span: Span<Float16>) -> SIMD<Float16>.HalfVector {
-        SIMD<Float16>.loadHalf(from: span)
-    }
-
     @unsafe @export(implementation) @inline(always)
     public static func _loadHalf(fromUnchecked span: Span<Float16>) -> SIMD<Float16>.HalfVector {
         unsafe SIMD<Float16>.loadHalf(fromUnchecked: span)
@@ -1173,11 +1087,6 @@ extension Float16 {
         unsafe SIMD<Float16>.loadBlock(from: from)
     }
 
-    @export(implementation) @inline(always)
-    public static func _loadBlock(from span: Span<Float16>) -> SIMD<Float16>.BlockVector {
-        SIMD<Float16>.loadBlock(from: span)
-    }
-
     @unsafe @export(implementation) @inline(always)
     public static func _loadBlock(fromUnchecked span: Span<Float16>) -> SIMD<Float16>.BlockVector {
         unsafe SIMD<Float16>.loadBlock(fromUnchecked: span)
@@ -1186,11 +1095,6 @@ extension Float16 {
     @export(implementation) @inline(always)
     public static func _loadQuarter(from: UnsafePointer<Float16>) -> SIMD<Float16>.QuarterVector {
         unsafe SIMD<Float16>.loadQuarter(from: from)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _loadQuarter(from span: Span<Float16>) -> SIMD<Float16>.QuarterVector {
-        SIMD<Float16>.loadQuarter(from: span)
     }
 
     @unsafe @export(implementation) @inline(always)
@@ -1205,19 +1109,9 @@ extension Float16 {
         unsafe SIMD<Float16>.store(a, to: to)
     }
 
-    @export(implementation) @inline(always)
-    public static func _store(_ a: SIMD<Float16>, to span: inout MutableSpan<Float16>) {
-        SIMD<Float16>.store(a, to: &span)
-    }
-
     @unsafe @export(implementation) @inline(always)
     public static func _store(_ a: SIMD<Float16>, toUnchecked span: inout MutableSpan<Float16>) {
         unsafe SIMD<Float16>.store(a, toUnchecked: &span)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _append(_ a: SIMD<Float16>, to output: inout OutputSpan<Float16>) {
-        SIMD<Float16>.append(a, to: &output)
     }
 
     @unsafe @export(implementation) @inline(always)
@@ -1230,22 +1124,12 @@ extension Float16 {
         unsafe SIMD<Float16>.storeAligned(a, to: to)
     }
 
-    @export(implementation) @inline(always)
-    public static func _storeAligned(_ a: SIMD<Float16>, to span: inout MutableSpan<Float16>) {
-        SIMD<Float16>.storeAligned(a, to: &span)
-    }
-
     @unsafe @export(implementation) @inline(always)
     public static func _storeAligned(
         _ a: SIMD<Float16>,
         toUnchecked span: inout MutableSpan<Float16>
     ) {
         unsafe SIMD<Float16>.storeAligned(a, toUnchecked: &span)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _appendAligned(_ a: SIMD<Float16>, to output: inout OutputSpan<Float16>) {
-        SIMD<Float16>.appendAligned(a, to: &output)
     }
 
     @unsafe @export(implementation) @inline(always)
@@ -1270,15 +1154,6 @@ extension Float16 {
         SIMD<Float16>.storeFirst(a, to: &span)
     }
 
-    @export(implementation) @inline(always)
-    public static func _append(
-        _ a: SIMD<Float16>,
-        addingCount: Int,
-        to output: inout OutputSpan<Float16>
-    ) {
-        SIMD<Float16>.append(a, addingCount: addingCount, to: &output)
-    }
-
     @unsafe @export(implementation) @inline(always)
     public static func _append(
         _ a: SIMD<Float16>,
@@ -1295,15 +1170,6 @@ extension Float16 {
         where mask: SIMD<Float16>.Mask
     ) {
         unsafe SIMD<Float16>.store(a, to: to, where: mask)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _store(
-        _ a: SIMD<Float16>,
-        to span: inout MutableSpan<Float16>,
-        where mask: SIMD<Float16>.Mask
-    ) {
-        SIMD<Float16>.store(a, to: &span, where: mask)
     }
 
     @unsafe @export(implementation) @inline(always)
@@ -1348,23 +1214,12 @@ extension Float16 {
         unsafe SIMD<Float16>.store(a, to: to)
     }
 
-    @export(implementation) @inline(always)
-    public static func _store(_ a: SIMD<Float16>.HalfVector, to span: inout MutableSpan<Float16>) {
-        SIMD<Float16>.store(a, to: &span)
-    }
-
     @unsafe @export(implementation) @inline(always)
     public static func _store(
         _ a: SIMD<Float16>.HalfVector,
         toUnchecked span: inout MutableSpan<Float16>
     ) {
         unsafe SIMD<Float16>.store(a, toUnchecked: &span)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _append(_ a: SIMD<Float16>.HalfVector, to output: inout OutputSpan<Float16>)
-    {
-        SIMD<Float16>.append(a, to: &output)
     }
 
     @unsafe @export(implementation) @inline(always)
@@ -1380,23 +1235,12 @@ extension Float16 {
         unsafe SIMD<Float16>.store(a, to: to)
     }
 
-    @export(implementation) @inline(always)
-    public static func _store(_ a: SIMD<Float16>.BlockVector, to span: inout MutableSpan<Float16>) {
-        SIMD<Float16>.store(a, to: &span)
-    }
-
     @unsafe @export(implementation) @inline(always)
     public static func _store(
         _ a: SIMD<Float16>.BlockVector,
         toUnchecked span: inout MutableSpan<Float16>
     ) {
         unsafe SIMD<Float16>.store(a, toUnchecked: &span)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _append(_ a: SIMD<Float16>.BlockVector, to output: inout OutputSpan<Float16>)
-    {
-        SIMD<Float16>.append(a, to: &output)
     }
 
     @unsafe @export(implementation) @inline(always)
@@ -1412,26 +1256,12 @@ extension Float16 {
         unsafe SIMD<Float16>.store(a, to: to)
     }
 
-    @export(implementation) @inline(always)
-    public static func _store(_ a: SIMD<Float16>.QuarterVector, to span: inout MutableSpan<Float16>)
-    {
-        SIMD<Float16>.store(a, to: &span)
-    }
-
     @unsafe @export(implementation) @inline(always)
     public static func _store(
         _ a: SIMD<Float16>.QuarterVector,
         toUnchecked span: inout MutableSpan<Float16>
     ) {
         unsafe SIMD<Float16>.store(a, toUnchecked: &span)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _append(
-        _ a: SIMD<Float16>.QuarterVector,
-        to output: inout OutputSpan<Float16>
-    ) {
-        SIMD<Float16>.append(a, to: &output)
     }
 
     @unsafe @export(implementation) @inline(always)
@@ -1451,15 +1281,6 @@ extension Float16 {
         unsafe SIMD<Float16>.loadInterleaved2(from: from, &v0, &v1)
     }
 
-    @export(implementation) @inline(always)
-    public static func _loadInterleaved2(
-        from span: Span<Float16>,
-        _ v0: inout SIMD<Float16>,
-        _ v1: inout SIMD<Float16>
-    ) {
-        SIMD<Float16>.loadInterleaved2(from: span, &v0, &v1)
-    }
-
     @unsafe @export(implementation) @inline(always)
     public static func _loadInterleaved2(
         fromUnchecked span: Span<Float16>,
@@ -1477,16 +1298,6 @@ extension Float16 {
         _ v2: inout SIMD<Float16>
     ) {
         unsafe SIMD<Float16>.loadInterleaved3(from: from, &v0, &v1, &v2)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _loadInterleaved3(
-        from span: Span<Float16>,
-        _ v0: inout SIMD<Float16>,
-        _ v1: inout SIMD<Float16>,
-        _ v2: inout SIMD<Float16>
-    ) {
-        SIMD<Float16>.loadInterleaved3(from: span, &v0, &v1, &v2)
     }
 
     @unsafe @export(implementation) @inline(always)
@@ -1510,17 +1321,6 @@ extension Float16 {
         unsafe SIMD<Float16>.loadInterleaved4(from: from, &v0, &v1, &v2, &v3)
     }
 
-    @export(implementation) @inline(always)
-    public static func _loadInterleaved4(
-        from span: Span<Float16>,
-        _ v0: inout SIMD<Float16>,
-        _ v1: inout SIMD<Float16>,
-        _ v2: inout SIMD<Float16>,
-        _ v3: inout SIMD<Float16>
-    ) {
-        SIMD<Float16>.loadInterleaved4(from: span, &v0, &v1, &v2, &v3)
-    }
-
     @unsafe @export(implementation) @inline(always)
     public static func _loadInterleaved4(
         fromUnchecked span: Span<Float16>,
@@ -1541,15 +1341,6 @@ extension Float16 {
         unsafe SIMD<Float16>.storeInterleaved2(a, b, to: to)
     }
 
-    @export(implementation) @inline(always)
-    public static func _storeInterleaved2(
-        _ a: SIMD<Float16>,
-        _ b: SIMD<Float16>,
-        to span: inout MutableSpan<Float16>
-    ) {
-        SIMD<Float16>.storeInterleaved2(a, b, to: &span)
-    }
-
     @unsafe @export(implementation) @inline(always)
     public static func _storeInterleaved2(
         _ a: SIMD<Float16>,
@@ -1557,15 +1348,6 @@ extension Float16 {
         toUnchecked span: inout MutableSpan<Float16>
     ) {
         unsafe SIMD<Float16>.storeInterleaved2(a, b, toUnchecked: &span)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _appendInterleaved2(
-        _ a: SIMD<Float16>,
-        _ b: SIMD<Float16>,
-        to output: inout OutputSpan<Float16>
-    ) {
-        SIMD<Float16>.appendInterleaved2(a, b, to: &output)
     }
 
     @unsafe @export(implementation) @inline(always)
@@ -1587,16 +1369,6 @@ extension Float16 {
         unsafe SIMD<Float16>.storeInterleaved3(a, b, c, to: to)
     }
 
-    @export(implementation) @inline(always)
-    public static func _storeInterleaved3(
-        _ a: SIMD<Float16>,
-        _ b: SIMD<Float16>,
-        _ c: SIMD<Float16>,
-        to span: inout MutableSpan<Float16>
-    ) {
-        SIMD<Float16>.storeInterleaved3(a, b, c, to: &span)
-    }
-
     @unsafe @export(implementation) @inline(always)
     public static func _storeInterleaved3(
         _ a: SIMD<Float16>,
@@ -1605,16 +1377,6 @@ extension Float16 {
         toUnchecked span: inout MutableSpan<Float16>
     ) {
         unsafe SIMD<Float16>.storeInterleaved3(a, b, c, toUnchecked: &span)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _appendInterleaved3(
-        _ a: SIMD<Float16>,
-        _ b: SIMD<Float16>,
-        _ c: SIMD<Float16>,
-        to output: inout OutputSpan<Float16>
-    ) {
-        SIMD<Float16>.appendInterleaved3(a, b, c, to: &output)
     }
 
     @unsafe @export(implementation) @inline(always)
@@ -1638,17 +1400,6 @@ extension Float16 {
         unsafe SIMD<Float16>.storeInterleaved4(a, b, c, d, to: to)
     }
 
-    @export(implementation) @inline(always)
-    public static func _storeInterleaved4(
-        _ a: SIMD<Float16>,
-        _ b: SIMD<Float16>,
-        _ c: SIMD<Float16>,
-        _ d: SIMD<Float16>,
-        to span: inout MutableSpan<Float16>
-    ) {
-        SIMD<Float16>.storeInterleaved4(a, b, c, d, to: &span)
-    }
-
     @unsafe @export(implementation) @inline(always)
     public static func _storeInterleaved4(
         _ a: SIMD<Float16>,
@@ -1658,17 +1409,6 @@ extension Float16 {
         toUnchecked span: inout MutableSpan<Float16>
     ) {
         unsafe SIMD<Float16>.storeInterleaved4(a, b, c, d, toUnchecked: &span)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _appendInterleaved4(
-        _ a: SIMD<Float16>,
-        _ b: SIMD<Float16>,
-        _ c: SIMD<Float16>,
-        _ d: SIMD<Float16>,
-        to output: inout OutputSpan<Float16>
-    ) {
-        SIMD<Float16>.appendInterleaved4(a, b, c, d, to: &output)
     }
 
     @unsafe @export(implementation) @inline(always)
@@ -1730,11 +1470,6 @@ extension Float16 {
         SIMD<Float16>.pairwiseSubtractingBlocks(a, b)
     }
 
-    @export(implementation) @inline(always)
-    public static func _broadcastingInBlocks(_ a: SIMD<Float16>, lane: Int) -> SIMD<Float16> {
-        SIMD<Float16>.broadcastingInBlocks(a, lane: lane)
-    }
-
     @unsafe @export(implementation) @inline(always)
     public static func _broadcastingInBlocks(
         _ a: SIMD<Float16>,
@@ -1743,26 +1478,12 @@ extension Float16 {
         unsafe SIMD<Float16>.broadcastingInBlocks(a, laneUnchecked: lane)
     }
 
-    @export(implementation) @inline(always)
-    public static func _shiftedLeftLanes(_ a: SIMD<Float16>, by lanes: Int) -> SIMD<Float16> {
-        SIMD<Float16>.shiftedLeftLanes(a, by: lanes)
-    }
-
     @unsafe @export(implementation) @inline(always)
     public static func _shiftedLeftLanes(
         _ a: SIMD<Float16>,
         byUnchecked lanes: Int
     ) -> SIMD<Float16> {
         unsafe SIMD<Float16>.shiftedLeftLanes(a, byUnchecked: lanes)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _combinedShiftedRightBytes(
-        _ a: SIMD<Float16>,
-        _ b: SIMD<Float16>,
-        by bytes: Int
-    ) -> SIMD<Float16> {
-        SIMD<Float16>.combinedShiftedRightBytes(a, b, by: bytes)
     }
 
     @unsafe @export(implementation) @inline(always)
@@ -1774,15 +1495,6 @@ extension Float16 {
         unsafe SIMD<Float16>.combinedShiftedRightBytes(a, b, byUnchecked: bytes)
     }
 
-    @export(implementation) @inline(always)
-    public static func _combinedShiftedRightLanes(
-        _ a: SIMD<Float16>,
-        _ b: SIMD<Float16>,
-        by lanes: Int
-    ) -> SIMD<Float16> {
-        SIMD<Float16>.combinedShiftedRightLanes(a, b, by: lanes)
-    }
-
     @unsafe @export(implementation) @inline(always)
     public static func _combinedShiftedRightLanes(
         _ a: SIMD<Float16>,
@@ -1790,11 +1502,6 @@ extension Float16 {
         byUnchecked lanes: Int
     ) -> SIMD<Float16> {
         unsafe SIMD<Float16>.combinedShiftedRightLanes(a, b, byUnchecked: lanes)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _shiftedLeftBytes(_ a: SIMD<Float16>, by bytes: Int) -> SIMD<Float16> {
-        SIMD<Float16>.shiftedLeftBytes(a, by: bytes)
     }
 
     @unsafe @export(implementation) @inline(always)
@@ -1805,22 +1512,12 @@ extension Float16 {
         unsafe SIMD<Float16>.shiftedLeftBytes(a, byUnchecked: bytes)
     }
 
-    @export(implementation) @inline(always)
-    public static func _shiftedRightBytes(_ a: SIMD<Float16>, by bytes: Int) -> SIMD<Float16> {
-        SIMD<Float16>.shiftedRightBytes(a, by: bytes)
-    }
-
     @unsafe @export(implementation) @inline(always)
     public static func _shiftedRightBytes(
         _ a: SIMD<Float16>,
         byUnchecked bytes: Int
     ) -> SIMD<Float16> {
         unsafe SIMD<Float16>.shiftedRightBytes(a, byUnchecked: bytes)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _shiftedRightLanes(_ a: SIMD<Float16>, by lanes: Int) -> SIMD<Float16> {
-        SIMD<Float16>.shiftedRightLanes(a, by: lanes)
     }
 
     @unsafe @export(implementation) @inline(always)
@@ -1955,17 +1652,6 @@ extension Float16 {
         unsafe SIMD<Float16>.lookup16(at: indices, fromUnchecked: span)
     }
 
-    @export(implementation) @inline(always)
-    public static func _shuffledPer4Lanes(
-        _ a: SIMD<Float16>,
-        _ i3: Int,
-        _ i2: Int,
-        _ i1: Int,
-        _ i0: Int
-    ) -> SIMD<Float16> {
-        SIMD<Float16>.shuffledPer4Lanes(a, i3, i2, i1, i0)
-    }
-
     @unsafe @export(implementation) @inline(always)
     public static func _shuffledPer4Lanes(
         _ a: SIMD<Float16>,
@@ -1992,20 +1678,10 @@ extension Float16 {
         SIMD<Float16>.slide1Down(a, fillingWith: fill)
     }
 
-    @export(implementation) @inline(always)
-    public static func _slideUpBlocks(_ a: SIMD<Float16>, by blocks: Int) -> SIMD<Float16> {
-        SIMD<Float16>.slideUpBlocks(a, by: blocks)
-    }
-
     @unsafe @export(implementation) @inline(always)
     public static func _slideUpBlocks(_ a: SIMD<Float16>, byUnchecked blocks: Int) -> SIMD<Float16>
     {
         unsafe SIMD<Float16>.slideUpBlocks(a, byUnchecked: blocks)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _slideDownBlocks(_ a: SIMD<Float16>, by blocks: Int) -> SIMD<Float16> {
-        SIMD<Float16>.slideDownBlocks(a, by: blocks)
     }
 
     @unsafe @export(implementation) @inline(always)
@@ -2014,15 +1690,6 @@ extension Float16 {
         byUnchecked blocks: Int
     ) -> SIMD<Float16> {
         unsafe SIMD<Float16>.slideDownBlocks(a, byUnchecked: blocks)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _combinedSlideDownLanes(
-        _ a: SIMD<Float16>,
-        _ b: SIMD<Float16>,
-        by lanes: Int
-    ) -> SIMD<Float16> {
-        SIMD<Float16>.combinedSlideDownLanes(a, b, by: lanes)
     }
 
     @unsafe @export(implementation) @inline(always)
@@ -2034,23 +1701,9 @@ extension Float16 {
         unsafe SIMD<Float16>.combinedSlideDownLanes(a, b, byUnchecked: lanes)
     }
 
-    @export(implementation) @inline(always)
-    public static func _slideUpLanes(_ a: SIMD<Float16>, by lanes: Int) -> SIMD<Float16> {
-        SIMD<Float16>.slideUpLanes(a, by: lanes)
-    }
-
     @unsafe @export(implementation) @inline(always)
     public static func _slideUpLanes(_ a: SIMD<Float16>, byUnchecked lanes: Int) -> SIMD<Float16> {
         unsafe SIMD<Float16>.slideUpLanes(a, byUnchecked: lanes)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _slideUpLanes(
-        _ a: SIMD<Float16>,
-        by lanes: Int,
-        fillingWith fill: SIMD<Float16>
-    ) -> SIMD<Float16> {
-        SIMD<Float16>.slideUpLanes(a, by: lanes, fillingWith: fill)
     }
 
     @unsafe @export(implementation) @inline(always)
@@ -2062,24 +1715,10 @@ extension Float16 {
         unsafe SIMD<Float16>.slideUpLanes(a, byUnchecked: lanes, fillingWith: fill)
     }
 
-    @export(implementation) @inline(always)
-    public static func _slideDownLanes(_ a: SIMD<Float16>, by lanes: Int) -> SIMD<Float16> {
-        SIMD<Float16>.slideDownLanes(a, by: lanes)
-    }
-
     @unsafe @export(implementation) @inline(always)
     public static func _slideDownLanes(_ a: SIMD<Float16>, byUnchecked lanes: Int) -> SIMD<Float16>
     {
         unsafe SIMD<Float16>.slideDownLanes(a, byUnchecked: lanes)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _slideDownLanes(
-        _ a: SIMD<Float16>,
-        by lanes: Int,
-        fillingWith fill: SIMD<Float16>
-    ) -> SIMD<Float16> {
-        SIMD<Float16>.slideDownLanes(a, by: lanes, fillingWith: fill)
     }
 
     @unsafe @export(implementation) @inline(always)
@@ -2283,6 +1922,151 @@ extension Float16 {
         where mask: SIMD<Float16>.Mask
     ) -> SIMD<Float16> {
         SIMD<Float16>.multiplying(a, b, where: mask)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _dividing(
+        _ a: SIMD<Float16>,
+        _ b: SIMD<Float16>,
+        where mask: SIMD<Float16>.Mask
+    ) -> SIMD<Float16> {
+        SIMD<Float16>.dividing(a, b, where: mask)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _multiplyAdding(
+        _ a: SIMD<Float16>,
+        _ b: SIMD<Float16>,
+        _ c: SIMD<Float16>,
+        where mask: SIMD<Float16>.Mask
+    ) -> SIMD<Float16> {
+        SIMD<Float16>.multiplyAdding(a, b, c, where: mask)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _multiplySubtracting(
+        _ a: SIMD<Float16>,
+        _ b: SIMD<Float16>,
+        _ c: SIMD<Float16>,
+        where mask: SIMD<Float16>.Mask
+    ) -> SIMD<Float16> {
+        SIMD<Float16>.multiplySubtracting(a, b, c, where: mask)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _negatedMultiplyAdding(
+        _ a: SIMD<Float16>,
+        _ b: SIMD<Float16>,
+        _ c: SIMD<Float16>,
+        where mask: SIMD<Float16>.Mask
+    ) -> SIMD<Float16> {
+        SIMD<Float16>.negatedMultiplyAdding(a, b, c, where: mask)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _negatedMultiplySubtracting(
+        _ a: SIMD<Float16>,
+        _ b: SIMD<Float16>,
+        _ c: SIMD<Float16>,
+        where mask: SIMD<Float16>.Mask
+    ) -> SIMD<Float16> {
+        SIMD<Float16>.negatedMultiplySubtracting(a, b, c, where: mask)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _squareRoot(
+        _ a: SIMD<Float16>,
+        where mask: SIMD<Float16>.Mask
+    ) -> SIMD<Float16> {
+        SIMD<Float16>.squareRoot(a, where: mask)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _approximateReciprocal(
+        _ a: SIMD<Float16>,
+        where mask: SIMD<Float16>.Mask
+    ) -> SIMD<Float16> {
+        SIMD<Float16>.approximateReciprocal(a, where: mask)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _approximateReciprocalSquareRoot(
+        _ a: SIMD<Float16>,
+        where mask: SIMD<Float16>.Mask
+    ) -> SIMD<Float16> {
+        SIMD<Float16>.approximateReciprocalSquareRoot(a, where: mask)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _isNaN(
+        _ a: SIMD<Float16>,
+        where mask: SIMD<Float16>.Mask
+    ) -> SIMD<Float16>.Mask {
+        SIMD<Float16>.isNaN(a, where: mask)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _equalTo(
+        _ a: SIMD<Float16>,
+        _ b: SIMD<Float16>,
+        where mask: SIMD<Float16>.Mask
+    ) -> SIMD<Float16>.Mask {
+        SIMD<Float16>.equalTo(a, b, where: mask)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _notEqualTo(
+        _ a: SIMD<Float16>,
+        _ b: SIMD<Float16>,
+        where mask: SIMD<Float16>.Mask
+    ) -> SIMD<Float16>.Mask {
+        SIMD<Float16>.notEqualTo(a, b, where: mask)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _lessThan(
+        _ a: SIMD<Float16>,
+        _ b: SIMD<Float16>,
+        where mask: SIMD<Float16>.Mask
+    ) -> SIMD<Float16>.Mask {
+        SIMD<Float16>.lessThan(a, b, where: mask)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _greaterThan(
+        _ a: SIMD<Float16>,
+        _ b: SIMD<Float16>,
+        where mask: SIMD<Float16>.Mask
+    ) -> SIMD<Float16>.Mask {
+        SIMD<Float16>.greaterThan(a, b, where: mask)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _lessThanOrEqualTo(
+        _ a: SIMD<Float16>,
+        _ b: SIMD<Float16>,
+        where mask: SIMD<Float16>.Mask
+    ) -> SIMD<Float16>.Mask {
+        SIMD<Float16>.lessThanOrEqualTo(a, b, where: mask)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _greaterThanOrEqualTo(
+        _ a: SIMD<Float16>,
+        _ b: SIMD<Float16>,
+        where mask: SIMD<Float16>.Mask
+    ) -> SIMD<Float16>.Mask {
+        SIMD<Float16>.greaterThanOrEqualTo(a, b, where: mask)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _sum(_ a: SIMD<Float16>, where mask: SIMD<Float16>.Mask) -> Float16 {
+        SIMD<Float16>.sum(a, where: mask)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _smallest(_ a: SIMD<Float16>, where mask: SIMD<Float16>.Mask) -> Float16 {
+        SIMD<Float16>.smallest(a, where: mask)
     }
 }
 #endif
