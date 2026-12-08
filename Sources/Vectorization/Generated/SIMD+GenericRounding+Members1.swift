@@ -3,20 +3,20 @@
 extension SIMD where Lane: SIMDIntegerElement {
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func vector<Source: SIMDFloatElement>(
-        roundingToNearestOrEven a: SIMD<Source>
+        roundingToNearestOrEven vector: SIMD<Source>
     ) -> SIMD where Source.SignedLane == Lane {
-        Source._vector(roundingToNearestOrEven: a)
+        Source._vector(roundingToNearestOrEven: vector)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func vector<Source: SIMDFloatElement>(roundingUp a: SIMD<Source>) -> SIMD
+    public static func vector<Source: SIMDFloatElement>(roundingUp vector: SIMD<Source>) -> SIMD
     where Source.SignedLane == Lane {
-        Source._vector(roundingUp: a)
+        Source._vector(roundingUp: vector)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func vector<Source: SIMDFloatElement>(roundingDown a: SIMD<Source>) -> SIMD
+    public static func vector<Source: SIMDFloatElement>(roundingDown vector: SIMD<Source>) -> SIMD
     where Source.SignedLane == Lane {
-        Source._vector(roundingDown: a)
+        Source._vector(roundingDown: vector)
     }
 }

@@ -60,22 +60,26 @@ extension SIMD {
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func replacingLane(_ a: SIMD, at index: Int, with value: Lane) -> SIMD {
+    public static func replacingLane(_ vector: SIMD, at index: Int, with value: Lane) -> SIMD {
         precondition(
             index >= 0 && index < laneCount,
             "Lane index is negative or at least as many as a vector has lanes"
         )
-        return unsafe Lane._replacingLane(a, atUnchecked: index, with: value)
+        return unsafe Lane._replacingLane(vector, atUnchecked: index, with: value)
     }
 
     @unsafe @_disfavoredOverload @export(implementation) @inline(always)
-    public static func replacingLane(_ a: SIMD, atUnchecked index: Int, with value: Lane) -> SIMD {
-        unsafe Lane._replacingLane(a, atUnchecked: index, with: value)
+    public static func replacingLane(
+        _ vector: SIMD,
+        atUnchecked index: Int,
+        with value: Lane
+    ) -> SIMD {
+        unsafe Lane._replacingLane(vector, atUnchecked: index, with: value)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func allBitsSet(_ a: SIMD) -> Bool {
-        Lane._allBitsSet(a)
+    public static func allBitsSet(_ vector: SIMD) -> Bool {
+        Lane._allBitsSet(vector)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
@@ -99,8 +103,8 @@ extension SIMD {
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func loadMask(from: UnsafePointer<UInt8>) -> Mask {
-        unsafe Lane._loadMask(from: from)
+    public static func loadMask(from source: UnsafePointer<UInt8>) -> Mask {
+        unsafe Lane._loadMask(from: source)
     }
 
     @available(SwiftStdlib 5.1, *)
@@ -127,8 +131,8 @@ extension SIMD {
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func storeMask(_ mask: Mask, to: UnsafeMutablePointer<UInt8>) -> Int {
-        unsafe Lane._storeMask(mask, to: to)
+    public static func storeMask(_ mask: Mask, to target: UnsafeMutablePointer<UInt8>) -> Int {
+        unsafe Lane._storeMask(mask, to: target)
     }
 
     @available(SwiftStdlib 5.1, *)
@@ -181,18 +185,18 @@ extension SIMD {
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func selecting(_ mask: Mask, _ a: SIMD, _ b: SIMD) -> SIMD {
-        Lane._selecting(mask, a, b)
+    public static func selecting(_ mask: Mask, _ ifTrue: SIMD, _ ifFalse: SIMD) -> SIMD {
+        Lane._selecting(mask, ifTrue, ifFalse)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func selectingOrZero(_ mask: Mask, _ a: SIMD) -> SIMD {
-        Lane._selectingOrZero(mask, a)
+    public static func selectingOrZero(_ mask: Mask, _ ifTrue: SIMD) -> SIMD {
+        Lane._selectingOrZero(mask, ifTrue)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func zeroingSelected(_ mask: Mask, _ a: SIMD) -> SIMD {
-        Lane._zeroingSelected(mask, a)
+    public static func zeroingSelected(_ mask: Mask, _ ifFalse: SIMD) -> SIMD {
+        Lane._zeroingSelected(mask, ifFalse)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
@@ -232,8 +236,8 @@ extension SIMD {
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func load(from: UnsafePointer<Lane>) -> SIMD {
-        unsafe Lane._load(from: from)
+    public static func load(from source: UnsafePointer<Lane>) -> SIMD {
+        unsafe Lane._load(from: source)
     }
 
     @available(SwiftStdlib 5.1, *)
@@ -250,8 +254,8 @@ extension SIMD {
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func loadAligned(from: UnsafePointer<Lane>) -> SIMD {
-        unsafe Lane._loadAligned(from: from)
+    public static func loadAligned(from source: UnsafePointer<Lane>) -> SIMD {
+        unsafe Lane._loadAligned(from: source)
     }
 
     @available(SwiftStdlib 5.1, *)
@@ -274,8 +278,8 @@ extension SIMD {
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func loadFirst(from: UnsafePointer<Lane>, count: Int) -> SIMD {
-        unsafe Lane._loadFirst(from: from, count: count)
+    public static func loadFirst(from source: UnsafePointer<Lane>, count: Int) -> SIMD {
+        unsafe Lane._loadFirst(from: source, count: count)
     }
 
     @available(SwiftStdlib 5.1, *)
@@ -285,8 +289,8 @@ extension SIMD {
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func loadRepeatingBlock(from: UnsafePointer<Lane>) -> SIMD {
-        unsafe Lane._loadRepeatingBlock(from: from)
+    public static func loadRepeatingBlock(from source: UnsafePointer<Lane>) -> SIMD {
+        unsafe Lane._loadRepeatingBlock(from: source)
     }
 
     @available(SwiftStdlib 5.1, *)
@@ -306,8 +310,8 @@ extension SIMD {
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func load(from: UnsafePointer<Lane>, where mask: Mask) -> SIMD {
-        unsafe Lane._load(from: from, where: mask)
+    public static func load(from source: UnsafePointer<Lane>, where mask: Mask) -> SIMD {
+        unsafe Lane._load(from: source, where: mask)
     }
 
     @available(SwiftStdlib 5.1, *)
@@ -324,8 +328,12 @@ extension SIMD {
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func load(from: UnsafePointer<Lane>, where mask: Mask, otherwise: SIMD) -> SIMD {
-        unsafe Lane._load(from: from, where: mask, otherwise: otherwise)
+    public static func load(
+        from source: UnsafePointer<Lane>,
+        where mask: Mask,
+        otherwise: SIMD
+    ) -> SIMD {
+        unsafe Lane._load(from: source, where: mask, otherwise: otherwise)
     }
 
     @available(SwiftStdlib 5.1, *)
@@ -346,8 +354,12 @@ extension SIMD {
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func loadFirst(from: UnsafePointer<Lane>, count: Int, otherwise: SIMD) -> SIMD {
-        unsafe Lane._loadFirst(from: from, count: count, otherwise: otherwise)
+    public static func loadFirst(
+        from source: UnsafePointer<Lane>,
+        count: Int,
+        otherwise: SIMD
+    ) -> SIMD {
+        unsafe Lane._loadFirst(from: source, count: count, otherwise: otherwise)
     }
 
     @available(SwiftStdlib 5.1, *)
@@ -357,29 +369,29 @@ extension SIMD {
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func loadingUpperHalf(_ a: SIMD, from: UnsafePointer<Lane>) -> SIMD {
-        unsafe Lane._loadingUpperHalf(a, from: from)
+    public static func loadingUpperHalf(_ vector: SIMD, from source: UnsafePointer<Lane>) -> SIMD {
+        unsafe Lane._loadingUpperHalf(vector, from: source)
     }
 
     @available(SwiftStdlib 5.1, *)
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func loadingUpperHalf(_ a: SIMD, from span: Span<Lane>) -> SIMD {
+    public static func loadingUpperHalf(_ vector: SIMD, from span: Span<Lane>) -> SIMD {
         precondition(
             span.count >= laneCount / 2,
             "Span has fewer elements than half a vector has lanes"
         )
-        return unsafe Lane._loadingUpperHalf(a, fromUnchecked: span)
+        return unsafe Lane._loadingUpperHalf(vector, fromUnchecked: span)
     }
 
     @available(SwiftStdlib 5.1, *)
     @unsafe @_disfavoredOverload @export(implementation) @inline(always)
-    public static func loadingUpperHalf(_ a: SIMD, fromUnchecked span: Span<Lane>) -> SIMD {
-        unsafe Lane._loadingUpperHalf(a, fromUnchecked: span)
+    public static func loadingUpperHalf(_ vector: SIMD, fromUnchecked span: Span<Lane>) -> SIMD {
+        unsafe Lane._loadingUpperHalf(vector, fromUnchecked: span)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func loadHalf(from: UnsafePointer<Lane>) -> HalfVector {
-        unsafe Lane._loadHalf(from: from)
+    public static func loadHalf(from source: UnsafePointer<Lane>) -> HalfVector {
+        unsafe Lane._loadHalf(from: source)
     }
 
     @available(SwiftStdlib 5.1, *)
@@ -399,8 +411,8 @@ extension SIMD {
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func loadBlock(from: UnsafePointer<Lane>) -> BlockVector {
-        unsafe Lane._loadBlock(from: from)
+    public static func loadBlock(from source: UnsafePointer<Lane>) -> BlockVector {
+        unsafe Lane._loadBlock(from: source)
     }
 
     @available(SwiftStdlib 5.1, *)
@@ -420,47 +432,47 @@ extension SIMD {
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func store(_ a: SIMD, to: UnsafeMutablePointer<Lane>) {
-        unsafe Lane._store(a, to: to)
+    public static func store(_ vector: SIMD, to target: UnsafeMutablePointer<Lane>) {
+        unsafe Lane._store(vector, to: target)
     }
 
     @available(SwiftStdlib 5.1, *)
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func store(_ a: SIMD, to span: inout MutableSpan<Lane>) {
+    public static func store(_ vector: SIMD, to span: inout MutableSpan<Lane>) {
         precondition(span.count >= laneCount, "Span has fewer elements than a vector has lanes")
-        unsafe Lane._store(a, toUnchecked: &span)
+        unsafe Lane._store(vector, toUnchecked: &span)
     }
 
     @available(SwiftStdlib 5.1, *)
     @unsafe @_disfavoredOverload @export(implementation) @inline(always)
-    public static func store(_ a: SIMD, toUnchecked span: inout MutableSpan<Lane>) {
-        unsafe Lane._store(a, toUnchecked: &span)
+    public static func store(_ vector: SIMD, toUnchecked span: inout MutableSpan<Lane>) {
+        unsafe Lane._store(vector, toUnchecked: &span)
     }
 
     @available(SwiftStdlib 5.1, *)
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func append(_ a: SIMD, to output: inout OutputSpan<Lane>) {
+    public static func append(_ vector: SIMD, to output: inout OutputSpan<Lane>) {
         precondition(
             output.freeCapacity >= laneCount,
             "OutputSpan has less free capacity than a vector has lanes"
         )
-        unsafe Lane._append(a, toUnchecked: &output)
+        unsafe Lane._append(vector, toUnchecked: &output)
     }
 
     @available(SwiftStdlib 5.1, *)
     @unsafe @_disfavoredOverload @export(implementation) @inline(always)
-    public static func append(_ a: SIMD, toUnchecked output: inout OutputSpan<Lane>) {
-        unsafe Lane._append(a, toUnchecked: &output)
+    public static func append(_ vector: SIMD, toUnchecked output: inout OutputSpan<Lane>) {
+        unsafe Lane._append(vector, toUnchecked: &output)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func storeAligned(_ a: SIMD, to: UnsafeMutablePointer<Lane>) {
-        unsafe Lane._storeAligned(a, to: to)
+    public static func storeAligned(_ vector: SIMD, to target: UnsafeMutablePointer<Lane>) {
+        unsafe Lane._storeAligned(vector, to: target)
     }
 
     @available(SwiftStdlib 5.1, *)
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func storeAligned(_ a: SIMD, to span: inout MutableSpan<Lane>) {
+    public static func storeAligned(_ vector: SIMD, to span: inout MutableSpan<Lane>) {
         precondition(span.count >= laneCount, "Span has fewer elements than a vector has lanes")
         precondition(
             span.withUnsafeBufferPointer {
@@ -468,18 +480,18 @@ extension SIMD {
             },
             "Span does not start at an address aligned to the vector size"
         )
-        unsafe Lane._storeAligned(a, toUnchecked: &span)
+        unsafe Lane._storeAligned(vector, toUnchecked: &span)
     }
 
     @available(SwiftStdlib 5.1, *)
     @unsafe @_disfavoredOverload @export(implementation) @inline(always)
-    public static func storeAligned(_ a: SIMD, toUnchecked span: inout MutableSpan<Lane>) {
-        unsafe Lane._storeAligned(a, toUnchecked: &span)
+    public static func storeAligned(_ vector: SIMD, toUnchecked span: inout MutableSpan<Lane>) {
+        unsafe Lane._storeAligned(vector, toUnchecked: &span)
     }
 
     @available(SwiftStdlib 5.1, *)
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func appendAligned(_ a: SIMD, to output: inout OutputSpan<Lane>) {
+    public static func appendAligned(_ vector: SIMD, to output: inout OutputSpan<Lane>) {
         precondition(
             output.freeCapacity >= laneCount,
             "OutputSpan has less free capacity than a vector has lanes"
@@ -491,29 +503,30 @@ extension SIMD {
             },
             "OutputSpan does not continue at an address aligned to the vector size"
         )
-        unsafe Lane._appendAligned(a, toUnchecked: &output)
+        unsafe Lane._appendAligned(vector, toUnchecked: &output)
     }
 
     @available(SwiftStdlib 5.1, *)
     @unsafe @_disfavoredOverload @export(implementation) @inline(always)
-    public static func appendAligned(_ a: SIMD, toUnchecked output: inout OutputSpan<Lane>) {
-        unsafe Lane._appendAligned(a, toUnchecked: &output)
+    public static func appendAligned(_ vector: SIMD, toUnchecked output: inout OutputSpan<Lane>) {
+        unsafe Lane._appendAligned(vector, toUnchecked: &output)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func storeFirst(_ a: SIMD, to: UnsafeMutablePointer<Lane>, count: Int) {
-        unsafe Lane._storeFirst(a, to: to, count: count)
-    }
-
-    @available(SwiftStdlib 5.1, *)
-    @_disfavoredOverload @export(implementation) @inline(always)
-    public static func storeFirst(_ a: SIMD, to span: inout MutableSpan<Lane>) {
-        Lane._storeFirst(a, to: &span)
+    public static func storeFirst(_ vector: SIMD, to target: UnsafeMutablePointer<Lane>, count: Int)
+    {
+        unsafe Lane._storeFirst(vector, to: target, count: count)
     }
 
     @available(SwiftStdlib 5.1, *)
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func append(_ a: SIMD, addingCount: Int, to output: inout OutputSpan<Lane>) {
+    public static func storeFirst(_ vector: SIMD, to span: inout MutableSpan<Lane>) {
+        Lane._storeFirst(vector, to: &span)
+    }
+
+    @available(SwiftStdlib 5.1, *)
+    @_disfavoredOverload @export(implementation) @inline(always)
+    public static func append(_ vector: SIMD, addingCount: Int, to output: inout OutputSpan<Lane>) {
         precondition(
             addingCount >= 0 && addingCount <= laneCount,
             "Count is negative or more than a vector has lanes"
@@ -522,41 +535,52 @@ extension SIMD {
             addingCount <= output.freeCapacity,
             "OutputSpan has less free capacity than the count"
         )
-        unsafe Lane._append(a, addingCount: addingCount, toUnchecked: &output)
+        unsafe Lane._append(vector, addingCount: addingCount, toUnchecked: &output)
     }
 
     @available(SwiftStdlib 5.1, *)
     @unsafe @_disfavoredOverload @export(implementation) @inline(always)
     public static func append(
-        _ a: SIMD,
+        _ vector: SIMD,
         addingCount: Int,
         toUnchecked output: inout OutputSpan<Lane>
     ) {
-        unsafe Lane._append(a, addingCount: addingCount, toUnchecked: &output)
+        unsafe Lane._append(vector, addingCount: addingCount, toUnchecked: &output)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func store(_ a: SIMD, to: UnsafeMutablePointer<Lane>, where mask: Mask) {
-        unsafe Lane._store(a, to: to, where: mask)
+    public static func store(
+        _ vector: SIMD,
+        to target: UnsafeMutablePointer<Lane>,
+        where mask: Mask
+    ) {
+        unsafe Lane._store(vector, to: target, where: mask)
     }
 
     @available(SwiftStdlib 5.1, *)
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func store(_ a: SIMD, to span: inout MutableSpan<Lane>, where mask: Mask) {
+    public static func store(_ vector: SIMD, to span: inout MutableSpan<Lane>, where mask: Mask) {
         precondition(span.count >= laneCount, "Span has fewer elements than a vector has lanes")
-        unsafe Lane._store(a, toUnchecked: &span, where: mask)
+        unsafe Lane._store(vector, toUnchecked: &span, where: mask)
     }
 
     @available(SwiftStdlib 5.1, *)
     @unsafe @_disfavoredOverload @export(implementation) @inline(always)
-    public static func store(_ a: SIMD, toUnchecked span: inout MutableSpan<Lane>, where mask: Mask)
-    {
-        unsafe Lane._store(a, toUnchecked: &span, where: mask)
+    public static func store(
+        _ vector: SIMD,
+        toUnchecked span: inout MutableSpan<Lane>,
+        where mask: Mask
+    ) {
+        unsafe Lane._store(vector, toUnchecked: &span, where: mask)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func storeRepeating(_ value: Lane, count: Int, to: UnsafeMutablePointer<Lane>) {
-        unsafe Lane._storeRepeating(value, count: count, to: to)
+    public static func storeRepeating(
+        _ value: Lane,
+        count: Int,
+        to target: UnsafeMutablePointer<Lane>
+    ) {
+        unsafe Lane._storeRepeating(value, count: count, to: target)
     }
 
     @available(SwiftStdlib 5.1, *)
@@ -566,458 +590,486 @@ extension SIMD {
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func copy(count: Int, from: UnsafePointer<Lane>, to: UnsafeMutablePointer<Lane>) {
-        unsafe Lane._copy(count: count, from: from, to: to)
+    public static func copy(
+        count: Int,
+        from source: UnsafePointer<Lane>,
+        to target: UnsafeMutablePointer<Lane>
+    ) {
+        unsafe Lane._copy(count: count, from: source, to: target)
     }
 
     @available(SwiftStdlib 5.1, *)
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func copy(from: Span<Lane>, to: inout MutableSpan<Lane>) {
-        Lane._copy(from: from, to: &to)
+    public static func copy(from source: Span<Lane>, to target: inout MutableSpan<Lane>) {
+        Lane._copy(from: source, to: &target)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func store(_ a: HalfVector, to: UnsafeMutablePointer<Lane>) {
-        unsafe Lane._store(a, to: to)
+    public static func store(_ vector: HalfVector, to target: UnsafeMutablePointer<Lane>) {
+        unsafe Lane._store(vector, to: target)
     }
 
     @available(SwiftStdlib 5.1, *)
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func store(_ a: HalfVector, to span: inout MutableSpan<Lane>) {
+    public static func store(_ vector: HalfVector, to span: inout MutableSpan<Lane>) {
         precondition(
             span.count >= laneCount / 2,
             "Span has fewer elements than half a vector has lanes"
         )
-        unsafe Lane._store(a, toUnchecked: &span)
+        unsafe Lane._store(vector, toUnchecked: &span)
     }
 
     @available(SwiftStdlib 5.1, *)
     @unsafe @_disfavoredOverload @export(implementation) @inline(always)
-    public static func store(_ a: HalfVector, toUnchecked span: inout MutableSpan<Lane>) {
-        unsafe Lane._store(a, toUnchecked: &span)
+    public static func store(_ vector: HalfVector, toUnchecked span: inout MutableSpan<Lane>) {
+        unsafe Lane._store(vector, toUnchecked: &span)
     }
 
     @available(SwiftStdlib 5.1, *)
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func append(_ a: HalfVector, to output: inout OutputSpan<Lane>) {
+    public static func append(_ vector: HalfVector, to output: inout OutputSpan<Lane>) {
         precondition(
             output.freeCapacity >= laneCount / 2,
             "OutputSpan has less free capacity than half a vector has lanes"
         )
-        unsafe Lane._append(a, toUnchecked: &output)
+        unsafe Lane._append(vector, toUnchecked: &output)
     }
 
     @available(SwiftStdlib 5.1, *)
     @unsafe @_disfavoredOverload @export(implementation) @inline(always)
-    public static func append(_ a: HalfVector, toUnchecked output: inout OutputSpan<Lane>) {
-        unsafe Lane._append(a, toUnchecked: &output)
+    public static func append(_ vector: HalfVector, toUnchecked output: inout OutputSpan<Lane>) {
+        unsafe Lane._append(vector, toUnchecked: &output)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func store(_ a: BlockVector, to: UnsafeMutablePointer<Lane>) {
-        unsafe Lane._store(a, to: to)
+    public static func store(_ vector: BlockVector, to target: UnsafeMutablePointer<Lane>) {
+        unsafe Lane._store(vector, to: target)
     }
 
     @available(SwiftStdlib 5.1, *)
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func store(_ a: BlockVector, to span: inout MutableSpan<Lane>) {
+    public static func store(_ vector: BlockVector, to span: inout MutableSpan<Lane>) {
         precondition(
             span.count >= 16 / MemoryLayout<Lane>.stride,
             "Span has fewer elements than a block has lanes"
         )
-        unsafe Lane._store(a, toUnchecked: &span)
+        unsafe Lane._store(vector, toUnchecked: &span)
     }
 
     @available(SwiftStdlib 5.1, *)
     @unsafe @_disfavoredOverload @export(implementation) @inline(always)
-    public static func store(_ a: BlockVector, toUnchecked span: inout MutableSpan<Lane>) {
-        unsafe Lane._store(a, toUnchecked: &span)
+    public static func store(_ vector: BlockVector, toUnchecked span: inout MutableSpan<Lane>) {
+        unsafe Lane._store(vector, toUnchecked: &span)
     }
 
     @available(SwiftStdlib 5.1, *)
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func append(_ a: BlockVector, to output: inout OutputSpan<Lane>) {
+    public static func append(_ vector: BlockVector, to output: inout OutputSpan<Lane>) {
         precondition(
             output.freeCapacity >= 16 / MemoryLayout<Lane>.stride,
             "OutputSpan has less free capacity than a block has lanes"
         )
-        unsafe Lane._append(a, toUnchecked: &output)
+        unsafe Lane._append(vector, toUnchecked: &output)
     }
 
     @available(SwiftStdlib 5.1, *)
     @unsafe @_disfavoredOverload @export(implementation) @inline(always)
-    public static func append(_ a: BlockVector, toUnchecked output: inout OutputSpan<Lane>) {
-        unsafe Lane._append(a, toUnchecked: &output)
+    public static func append(_ vector: BlockVector, toUnchecked output: inout OutputSpan<Lane>) {
+        unsafe Lane._append(vector, toUnchecked: &output)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func loadInterleaved2(
-        from: UnsafePointer<Lane>,
-        _ v0: inout SIMD,
-        _ v1: inout SIMD
+        from source: UnsafePointer<Lane>,
+        _ first: inout SIMD,
+        _ second: inout SIMD
     ) {
-        unsafe Lane._loadInterleaved2(from: from, &v0, &v1)
+        unsafe Lane._loadInterleaved2(from: source, &first, &second)
     }
 
     @available(SwiftStdlib 5.1, *)
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func loadInterleaved2(from span: Span<Lane>, _ v0: inout SIMD, _ v1: inout SIMD) {
+    public static func loadInterleaved2(
+        from span: Span<Lane>,
+        _ first: inout SIMD,
+        _ second: inout SIMD
+    ) {
         precondition(
             span.count >= 2 * laneCount,
             "Span has fewer elements than 2 vectors have lanes"
         )
-        unsafe Lane._loadInterleaved2(fromUnchecked: span, &v0, &v1)
+        unsafe Lane._loadInterleaved2(fromUnchecked: span, &first, &second)
     }
 
     @available(SwiftStdlib 5.1, *)
     @unsafe @_disfavoredOverload @export(implementation) @inline(always)
     public static func loadInterleaved2(
         fromUnchecked span: Span<Lane>,
-        _ v0: inout SIMD,
-        _ v1: inout SIMD
+        _ first: inout SIMD,
+        _ second: inout SIMD
     ) {
-        unsafe Lane._loadInterleaved2(fromUnchecked: span, &v0, &v1)
+        unsafe Lane._loadInterleaved2(fromUnchecked: span, &first, &second)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func loadInterleaved3(
-        from: UnsafePointer<Lane>,
-        _ v0: inout SIMD,
-        _ v1: inout SIMD,
-        _ v2: inout SIMD
+        from source: UnsafePointer<Lane>,
+        _ first: inout SIMD,
+        _ second: inout SIMD,
+        _ third: inout SIMD
     ) {
-        unsafe Lane._loadInterleaved3(from: from, &v0, &v1, &v2)
+        unsafe Lane._loadInterleaved3(from: source, &first, &second, &third)
     }
 
     @available(SwiftStdlib 5.1, *)
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func loadInterleaved3(
         from span: Span<Lane>,
-        _ v0: inout SIMD,
-        _ v1: inout SIMD,
-        _ v2: inout SIMD
+        _ first: inout SIMD,
+        _ second: inout SIMD,
+        _ third: inout SIMD
     ) {
         precondition(
             span.count >= 3 * laneCount,
             "Span has fewer elements than 3 vectors have lanes"
         )
-        unsafe Lane._loadInterleaved3(fromUnchecked: span, &v0, &v1, &v2)
+        unsafe Lane._loadInterleaved3(fromUnchecked: span, &first, &second, &third)
     }
 
     @available(SwiftStdlib 5.1, *)
     @unsafe @_disfavoredOverload @export(implementation) @inline(always)
     public static func loadInterleaved3(
         fromUnchecked span: Span<Lane>,
-        _ v0: inout SIMD,
-        _ v1: inout SIMD,
-        _ v2: inout SIMD
+        _ first: inout SIMD,
+        _ second: inout SIMD,
+        _ third: inout SIMD
     ) {
-        unsafe Lane._loadInterleaved3(fromUnchecked: span, &v0, &v1, &v2)
+        unsafe Lane._loadInterleaved3(fromUnchecked: span, &first, &second, &third)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func loadInterleaved4(
-        from: UnsafePointer<Lane>,
-        _ v0: inout SIMD,
-        _ v1: inout SIMD,
-        _ v2: inout SIMD,
-        _ v3: inout SIMD
+        from source: UnsafePointer<Lane>,
+        _ first: inout SIMD,
+        _ second: inout SIMD,
+        _ third: inout SIMD,
+        _ fourth: inout SIMD
     ) {
-        unsafe Lane._loadInterleaved4(from: from, &v0, &v1, &v2, &v3)
+        unsafe Lane._loadInterleaved4(from: source, &first, &second, &third, &fourth)
     }
 
     @available(SwiftStdlib 5.1, *)
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func loadInterleaved4(
         from span: Span<Lane>,
-        _ v0: inout SIMD,
-        _ v1: inout SIMD,
-        _ v2: inout SIMD,
-        _ v3: inout SIMD
+        _ first: inout SIMD,
+        _ second: inout SIMD,
+        _ third: inout SIMD,
+        _ fourth: inout SIMD
     ) {
         precondition(
             span.count >= 4 * laneCount,
             "Span has fewer elements than 4 vectors have lanes"
         )
-        unsafe Lane._loadInterleaved4(fromUnchecked: span, &v0, &v1, &v2, &v3)
+        unsafe Lane._loadInterleaved4(fromUnchecked: span, &first, &second, &third, &fourth)
     }
 
     @available(SwiftStdlib 5.1, *)
     @unsafe @_disfavoredOverload @export(implementation) @inline(always)
     public static func loadInterleaved4(
         fromUnchecked span: Span<Lane>,
-        _ v0: inout SIMD,
-        _ v1: inout SIMD,
-        _ v2: inout SIMD,
-        _ v3: inout SIMD
+        _ first: inout SIMD,
+        _ second: inout SIMD,
+        _ third: inout SIMD,
+        _ fourth: inout SIMD
     ) {
-        unsafe Lane._loadInterleaved4(fromUnchecked: span, &v0, &v1, &v2, &v3)
+        unsafe Lane._loadInterleaved4(fromUnchecked: span, &first, &second, &third, &fourth)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func storeInterleaved2(_ a: SIMD, _ b: SIMD, to: UnsafeMutablePointer<Lane>) {
-        unsafe Lane._storeInterleaved2(a, b, to: to)
+    public static func storeInterleaved2(
+        _ first: SIMD,
+        _ second: SIMD,
+        to target: UnsafeMutablePointer<Lane>
+    ) {
+        unsafe Lane._storeInterleaved2(first, second, to: target)
     }
 
     @available(SwiftStdlib 5.1, *)
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func storeInterleaved2(_ a: SIMD, _ b: SIMD, to span: inout MutableSpan<Lane>) {
+    public static func storeInterleaved2(
+        _ first: SIMD,
+        _ second: SIMD,
+        to span: inout MutableSpan<Lane>
+    ) {
         precondition(
             span.count >= 2 * laneCount,
             "Span has fewer elements than 2 vectors have lanes"
         )
-        unsafe Lane._storeInterleaved2(a, b, toUnchecked: &span)
+        unsafe Lane._storeInterleaved2(first, second, toUnchecked: &span)
     }
 
     @available(SwiftStdlib 5.1, *)
     @unsafe @_disfavoredOverload @export(implementation) @inline(always)
     public static func storeInterleaved2(
-        _ a: SIMD,
-        _ b: SIMD,
+        _ first: SIMD,
+        _ second: SIMD,
         toUnchecked span: inout MutableSpan<Lane>
     ) {
-        unsafe Lane._storeInterleaved2(a, b, toUnchecked: &span)
+        unsafe Lane._storeInterleaved2(first, second, toUnchecked: &span)
     }
 
     @available(SwiftStdlib 5.1, *)
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func appendInterleaved2(_ a: SIMD, _ b: SIMD, to output: inout OutputSpan<Lane>) {
+    public static func appendInterleaved2(
+        _ first: SIMD,
+        _ second: SIMD,
+        to output: inout OutputSpan<Lane>
+    ) {
         precondition(
             output.freeCapacity >= 2 * laneCount,
             "OutputSpan has less free capacity than 2 vectors have lanes"
         )
-        unsafe Lane._appendInterleaved2(a, b, toUnchecked: &output)
+        unsafe Lane._appendInterleaved2(first, second, toUnchecked: &output)
     }
 
     @available(SwiftStdlib 5.1, *)
     @unsafe @_disfavoredOverload @export(implementation) @inline(always)
     public static func appendInterleaved2(
-        _ a: SIMD,
-        _ b: SIMD,
+        _ first: SIMD,
+        _ second: SIMD,
         toUnchecked output: inout OutputSpan<Lane>
     ) {
-        unsafe Lane._appendInterleaved2(a, b, toUnchecked: &output)
+        unsafe Lane._appendInterleaved2(first, second, toUnchecked: &output)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func storeInterleaved3(
-        _ a: SIMD,
-        _ b: SIMD,
-        _ c: SIMD,
-        to: UnsafeMutablePointer<Lane>
+        _ first: SIMD,
+        _ second: SIMD,
+        _ third: SIMD,
+        to target: UnsafeMutablePointer<Lane>
     ) {
-        unsafe Lane._storeInterleaved3(a, b, c, to: to)
+        unsafe Lane._storeInterleaved3(first, second, third, to: target)
     }
 
     @available(SwiftStdlib 5.1, *)
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func storeInterleaved3(
-        _ a: SIMD,
-        _ b: SIMD,
-        _ c: SIMD,
+        _ first: SIMD,
+        _ second: SIMD,
+        _ third: SIMD,
         to span: inout MutableSpan<Lane>
     ) {
         precondition(
             span.count >= 3 * laneCount,
             "Span has fewer elements than 3 vectors have lanes"
         )
-        unsafe Lane._storeInterleaved3(a, b, c, toUnchecked: &span)
+        unsafe Lane._storeInterleaved3(first, second, third, toUnchecked: &span)
     }
 
     @available(SwiftStdlib 5.1, *)
     @unsafe @_disfavoredOverload @export(implementation) @inline(always)
     public static func storeInterleaved3(
-        _ a: SIMD,
-        _ b: SIMD,
-        _ c: SIMD,
+        _ first: SIMD,
+        _ second: SIMD,
+        _ third: SIMD,
         toUnchecked span: inout MutableSpan<Lane>
     ) {
-        unsafe Lane._storeInterleaved3(a, b, c, toUnchecked: &span)
+        unsafe Lane._storeInterleaved3(first, second, third, toUnchecked: &span)
     }
 
     @available(SwiftStdlib 5.1, *)
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func appendInterleaved3(
-        _ a: SIMD,
-        _ b: SIMD,
-        _ c: SIMD,
+        _ first: SIMD,
+        _ second: SIMD,
+        _ third: SIMD,
         to output: inout OutputSpan<Lane>
     ) {
         precondition(
             output.freeCapacity >= 3 * laneCount,
             "OutputSpan has less free capacity than 3 vectors have lanes"
         )
-        unsafe Lane._appendInterleaved3(a, b, c, toUnchecked: &output)
+        unsafe Lane._appendInterleaved3(first, second, third, toUnchecked: &output)
     }
 
     @available(SwiftStdlib 5.1, *)
     @unsafe @_disfavoredOverload @export(implementation) @inline(always)
     public static func appendInterleaved3(
-        _ a: SIMD,
-        _ b: SIMD,
-        _ c: SIMD,
+        _ first: SIMD,
+        _ second: SIMD,
+        _ third: SIMD,
         toUnchecked output: inout OutputSpan<Lane>
     ) {
-        unsafe Lane._appendInterleaved3(a, b, c, toUnchecked: &output)
+        unsafe Lane._appendInterleaved3(first, second, third, toUnchecked: &output)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func storeInterleaved4(
-        _ a: SIMD,
-        _ b: SIMD,
-        _ c: SIMD,
-        _ d: SIMD,
-        to: UnsafeMutablePointer<Lane>
+        _ first: SIMD,
+        _ second: SIMD,
+        _ third: SIMD,
+        _ fourth: SIMD,
+        to target: UnsafeMutablePointer<Lane>
     ) {
-        unsafe Lane._storeInterleaved4(a, b, c, d, to: to)
+        unsafe Lane._storeInterleaved4(first, second, third, fourth, to: target)
     }
 
     @available(SwiftStdlib 5.1, *)
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func storeInterleaved4(
-        _ a: SIMD,
-        _ b: SIMD,
-        _ c: SIMD,
-        _ d: SIMD,
+        _ first: SIMD,
+        _ second: SIMD,
+        _ third: SIMD,
+        _ fourth: SIMD,
         to span: inout MutableSpan<Lane>
     ) {
         precondition(
             span.count >= 4 * laneCount,
             "Span has fewer elements than 4 vectors have lanes"
         )
-        unsafe Lane._storeInterleaved4(a, b, c, d, toUnchecked: &span)
+        unsafe Lane._storeInterleaved4(first, second, third, fourth, toUnchecked: &span)
     }
 
     @available(SwiftStdlib 5.1, *)
     @unsafe @_disfavoredOverload @export(implementation) @inline(always)
     public static func storeInterleaved4(
-        _ a: SIMD,
-        _ b: SIMD,
-        _ c: SIMD,
-        _ d: SIMD,
+        _ first: SIMD,
+        _ second: SIMD,
+        _ third: SIMD,
+        _ fourth: SIMD,
         toUnchecked span: inout MutableSpan<Lane>
     ) {
-        unsafe Lane._storeInterleaved4(a, b, c, d, toUnchecked: &span)
+        unsafe Lane._storeInterleaved4(first, second, third, fourth, toUnchecked: &span)
     }
 
     @available(SwiftStdlib 5.1, *)
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func appendInterleaved4(
-        _ a: SIMD,
-        _ b: SIMD,
-        _ c: SIMD,
-        _ d: SIMD,
+        _ first: SIMD,
+        _ second: SIMD,
+        _ third: SIMD,
+        _ fourth: SIMD,
         to output: inout OutputSpan<Lane>
     ) {
         precondition(
             output.freeCapacity >= 4 * laneCount,
             "OutputSpan has less free capacity than 4 vectors have lanes"
         )
-        unsafe Lane._appendInterleaved4(a, b, c, d, toUnchecked: &output)
+        unsafe Lane._appendInterleaved4(first, second, third, fourth, toUnchecked: &output)
     }
 
     @available(SwiftStdlib 5.1, *)
     @unsafe @_disfavoredOverload @export(implementation) @inline(always)
     public static func appendInterleaved4(
-        _ a: SIMD,
-        _ b: SIMD,
-        _ c: SIMD,
-        _ d: SIMD,
+        _ first: SIMD,
+        _ second: SIMD,
+        _ third: SIMD,
+        _ fourth: SIMD,
         toUnchecked output: inout OutputSpan<Lane>
     ) {
-        unsafe Lane._appendInterleaved4(a, b, c, d, toUnchecked: &output)
+        unsafe Lane._appendInterleaved4(first, second, third, fourth, toUnchecked: &output)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func tableLookupBytes(_ a: SIMD, at indices: SIMD) -> SIMD {
-        Lane._tableLookupBytes(a, at: indices)
+    public static func tableLookupBytes(_ table: SIMD, at indices: SIMD) -> SIMD {
+        Lane._tableLookupBytes(table, at: indices)
     }
 
     @unsafe @_disfavoredOverload @export(implementation) @inline(always)
-    public static func tableLookupBytes(_ a: SIMD, atUnchecked indices: SIMD) -> SIMD {
-        unsafe Lane._tableLookupBytes(a, atUnchecked: indices)
+    public static func tableLookupBytes(_ table: SIMD, atUnchecked indices: SIMD) -> SIMD {
+        unsafe Lane._tableLookupBytes(table, atUnchecked: indices)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func tableLookupBytesOrZero(_ a: SIMD, at indices: SIMD) -> SIMD {
-        Lane._tableLookupBytesOrZero(a, at: indices)
+    public static func tableLookupBytesOrZero(_ table: SIMD, at indices: SIMD) -> SIMD {
+        Lane._tableLookupBytesOrZero(table, at: indices)
     }
 
     @unsafe @_disfavoredOverload @export(implementation) @inline(always)
-    public static func tableLookupBytesOrZero(_ a: SIMD, atUnchecked indices: SIMD) -> SIMD {
-        unsafe Lane._tableLookupBytesOrZero(a, atUnchecked: indices)
+    public static func tableLookupBytesOrZero(_ table: SIMD, atUnchecked indices: SIMD) -> SIMD {
+        unsafe Lane._tableLookupBytesOrZero(table, atUnchecked: indices)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func shiftedLeftLanes(_ a: SIMD, by lanes: Int) -> SIMD {
+    public static func shiftedLeftLanes(_ vector: SIMD, by lanes: Int) -> SIMD {
         precondition(
             lanes >= 0 && lanes <= 16 / MemoryLayout<Lane>.stride,
             "Lane count is negative or more than a block has lanes"
         )
-        return unsafe Lane._shiftedLeftLanes(a, byUnchecked: lanes)
+        return unsafe Lane._shiftedLeftLanes(vector, byUnchecked: lanes)
     }
 
     @unsafe @_disfavoredOverload @export(implementation) @inline(always)
-    public static func shiftedLeftLanes(_ a: SIMD, byUnchecked lanes: Int) -> SIMD {
-        unsafe Lane._shiftedLeftLanes(a, byUnchecked: lanes)
+    public static func shiftedLeftLanes(_ vector: SIMD, byUnchecked lanes: Int) -> SIMD {
+        unsafe Lane._shiftedLeftLanes(vector, byUnchecked: lanes)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func combinedShiftedRightBytes(_ a: SIMD, _ b: SIMD, by bytes: Int) -> SIMD {
+    public static func combinedShiftedRightBytes(
+        _ upper: SIMD,
+        _ lower: SIMD,
+        by bytes: Int
+    ) -> SIMD {
         precondition(bytes >= 1 && bytes <= 15, "Byte count is not between 1 and 15")
-        return unsafe Lane._combinedShiftedRightBytes(a, b, byUnchecked: bytes)
+        return unsafe Lane._combinedShiftedRightBytes(upper, lower, byUnchecked: bytes)
     }
 
     @unsafe @_disfavoredOverload @export(implementation) @inline(always)
     public static func combinedShiftedRightBytes(
-        _ a: SIMD,
-        _ b: SIMD,
+        _ upper: SIMD,
+        _ lower: SIMD,
         byUnchecked bytes: Int
     ) -> SIMD {
-        unsafe Lane._combinedShiftedRightBytes(a, b, byUnchecked: bytes)
+        unsafe Lane._combinedShiftedRightBytes(upper, lower, byUnchecked: bytes)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func combinedShiftedRightLanes(_ a: SIMD, _ b: SIMD, by lanes: Int) -> SIMD {
+    public static func combinedShiftedRightLanes(
+        _ upper: SIMD,
+        _ lower: SIMD,
+        by lanes: Int
+    ) -> SIMD {
         precondition(
             lanes >= 1 && lanes < 16 / MemoryLayout<Lane>.stride,
             "Lane count is not between 1 and one less than a block has lanes"
         )
-        return unsafe Lane._combinedShiftedRightLanes(a, b, byUnchecked: lanes)
+        return unsafe Lane._combinedShiftedRightLanes(upper, lower, byUnchecked: lanes)
     }
 
     @unsafe @_disfavoredOverload @export(implementation) @inline(always)
     public static func combinedShiftedRightLanes(
-        _ a: SIMD,
-        _ b: SIMD,
+        _ upper: SIMD,
+        _ lower: SIMD,
         byUnchecked lanes: Int
     ) -> SIMD {
-        unsafe Lane._combinedShiftedRightLanes(a, b, byUnchecked: lanes)
+        unsafe Lane._combinedShiftedRightLanes(upper, lower, byUnchecked: lanes)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func reversed(_ a: SIMD) -> SIMD {
-        Lane._reversed(a)
+    public static func reversed(_ vector: SIMD) -> SIMD {
+        Lane._reversed(vector)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func reversedBlocks(_ a: SIMD) -> SIMD {
-        Lane._reversedBlocks(a)
+    public static func reversedBlocks(_ vector: SIMD) -> SIMD {
+        Lane._reversedBlocks(vector)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func reversed2(_ a: SIMD) -> SIMD {
-        Lane._reversed2(a)
+    public static func reversed2(_ vector: SIMD) -> SIMD {
+        Lane._reversed2(vector)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func reversed4(_ a: SIMD) -> SIMD {
-        Lane._reversed4(a)
+    public static func reversed4(_ vector: SIMD) -> SIMD {
+        Lane._reversed4(vector)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func reversed8(_ a: SIMD) -> SIMD {
-        Lane._reversed8(a)
+    public static func reversed8(_ vector: SIMD) -> SIMD {
+        Lane._reversed8(vector)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
@@ -1031,92 +1083,99 @@ extension SIMD {
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func slide1Up(_ a: SIMD) -> SIMD {
-        Lane._slide1Up(a)
+    public static func slide1Up(_ vector: SIMD) -> SIMD {
+        Lane._slide1Up(vector)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func slide1Up(_ a: SIMD, fillingWith fill: Lane) -> SIMD {
-        Lane._slide1Up(a, fillingWith: fill)
+    public static func slide1Up(_ vector: SIMD, fillingWith fill: Lane) -> SIMD {
+        Lane._slide1Up(vector, fillingWith: fill)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func slide1Down(_ a: SIMD, fillingWith fill: Lane) -> SIMD {
-        Lane._slide1Down(a, fillingWith: fill)
+    public static func slide1Down(_ vector: SIMD, fillingWith fill: Lane) -> SIMD {
+        Lane._slide1Down(vector, fillingWith: fill)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func slideUpBlocks(_ a: SIMD, by blocks: Int) -> SIMD {
+    public static func slideUpBlocks(_ vector: SIMD, by blocks: Int) -> SIMD {
         precondition(
             blocks >= 0 && blocks < blockCount,
             "Block count is negative or not less than the number of blocks of a vector"
         )
-        return unsafe Lane._slideUpBlocks(a, byUnchecked: blocks)
+        return unsafe Lane._slideUpBlocks(vector, byUnchecked: blocks)
     }
 
     @unsafe @_disfavoredOverload @export(implementation) @inline(always)
-    public static func slideUpBlocks(_ a: SIMD, byUnchecked blocks: Int) -> SIMD {
-        unsafe Lane._slideUpBlocks(a, byUnchecked: blocks)
+    public static func slideUpBlocks(_ vector: SIMD, byUnchecked blocks: Int) -> SIMD {
+        unsafe Lane._slideUpBlocks(vector, byUnchecked: blocks)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func slideDownBlocks(_ a: SIMD, by blocks: Int) -> SIMD {
+    public static func slideDownBlocks(_ vector: SIMD, by blocks: Int) -> SIMD {
         precondition(
             blocks >= 0 && blocks < blockCount,
             "Block count is negative or not less than the number of blocks of a vector"
         )
-        return unsafe Lane._slideDownBlocks(a, byUnchecked: blocks)
+        return unsafe Lane._slideDownBlocks(vector, byUnchecked: blocks)
     }
 
     @unsafe @_disfavoredOverload @export(implementation) @inline(always)
-    public static func slideDownBlocks(_ a: SIMD, byUnchecked blocks: Int) -> SIMD {
-        unsafe Lane._slideDownBlocks(a, byUnchecked: blocks)
+    public static func slideDownBlocks(_ vector: SIMD, byUnchecked blocks: Int) -> SIMD {
+        unsafe Lane._slideDownBlocks(vector, byUnchecked: blocks)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func combinedSlideDownLanes(_ a: SIMD, _ b: SIMD, by lanes: Int) -> SIMD {
+    public static func combinedSlideDownLanes(_ upper: SIMD, _ lower: SIMD, by lanes: Int) -> SIMD {
         precondition(
             lanes >= 1 && lanes < laneCount,
             "Lane count is not between 1 and one less than a vector has lanes"
         )
-        return unsafe Lane._combinedSlideDownLanes(a, b, byUnchecked: lanes)
+        return unsafe Lane._combinedSlideDownLanes(upper, lower, byUnchecked: lanes)
     }
 
     @unsafe @_disfavoredOverload @export(implementation) @inline(always)
-    public static func combinedSlideDownLanes(_ a: SIMD, _ b: SIMD, byUnchecked lanes: Int) -> SIMD
-    {
-        unsafe Lane._combinedSlideDownLanes(a, b, byUnchecked: lanes)
+    public static func combinedSlideDownLanes(
+        _ upper: SIMD,
+        _ lower: SIMD,
+        byUnchecked lanes: Int
+    ) -> SIMD {
+        unsafe Lane._combinedSlideDownLanes(upper, lower, byUnchecked: lanes)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func block(_ a: SIMD, at index: Int) -> BlockVector {
+    public static func block(_ vector: SIMD, at index: Int) -> BlockVector {
         precondition(index >= 0 && index < blockCount, "Block is negative or not in the vector")
-        return unsafe Lane._block(a, atUnchecked: index)
+        return unsafe Lane._block(vector, atUnchecked: index)
     }
 
     @unsafe @_disfavoredOverload @export(implementation) @inline(always)
-    public static func block(_ a: SIMD, atUnchecked index: Int) -> BlockVector {
-        unsafe Lane._block(a, atUnchecked: index)
+    public static func block(_ vector: SIMD, atUnchecked index: Int) -> BlockVector {
+        unsafe Lane._block(vector, atUnchecked: index)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func replacingBlock(_ a: SIMD, at index: Int, with b: BlockVector) -> SIMD {
+    public static func replacingBlock(
+        _ vector: SIMD,
+        at index: Int,
+        with block: BlockVector
+    ) -> SIMD {
         precondition(index >= 0 && index < blockCount, "Block is negative or not in the vector")
-        return unsafe Lane._replacingBlock(a, atUnchecked: index, with: b)
+        return unsafe Lane._replacingBlock(vector, atUnchecked: index, with: block)
     }
 
     @unsafe @_disfavoredOverload @export(implementation) @inline(always)
     public static func replacingBlock(
-        _ a: SIMD,
+        _ vector: SIMD,
         atUnchecked index: Int,
-        with b: BlockVector
+        with block: BlockVector
     ) -> SIMD {
-        unsafe Lane._replacingBlock(a, atUnchecked: index, with: b)
+        unsafe Lane._replacingBlock(vector, atUnchecked: index, with: block)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func create2(_ a: SIMD, _ b: SIMD) -> (SIMD, SIMD) {
-        Lane._create2(a, b)
+    public static func create2(_ first: SIMD, _ second: SIMD) -> (SIMD, SIMD) {
+        Lane._create2(first, second)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
@@ -1131,23 +1190,23 @@ extension SIMD {
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func set2(_ tuple: (SIMD, SIMD), at index: Int, to a: SIMD) -> (SIMD, SIMD) {
+    public static func set2(_ tuple: (SIMD, SIMD), at index: Int, to vector: SIMD) -> (SIMD, SIMD) {
         precondition(index >= 0 && index < 2, "Tuple index is negative or at least 2")
-        return unsafe Lane._set2(tuple, atUnchecked: index, to: a)
+        return unsafe Lane._set2(tuple, atUnchecked: index, to: vector)
     }
 
     @unsafe @_disfavoredOverload @export(implementation) @inline(always)
     public static func set2(
         _ tuple: (SIMD, SIMD),
         atUnchecked index: Int,
-        to a: SIMD
+        to vector: SIMD
     ) -> (SIMD, SIMD) {
-        unsafe Lane._set2(tuple, atUnchecked: index, to: a)
+        unsafe Lane._set2(tuple, atUnchecked: index, to: vector)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func create3(_ a: SIMD, _ b: SIMD, _ c: SIMD) -> (SIMD, SIMD, SIMD) {
-        Lane._create3(a, b, c)
+    public static func create3(_ first: SIMD, _ second: SIMD, _ third: SIMD) -> (SIMD, SIMD, SIMD) {
+        Lane._create3(first, second, third)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
@@ -1165,29 +1224,29 @@ extension SIMD {
     public static func set3(
         _ tuple: (SIMD, SIMD, SIMD),
         at index: Int,
-        to a: SIMD
+        to vector: SIMD
     ) -> (SIMD, SIMD, SIMD) {
         precondition(index >= 0 && index < 3, "Tuple index is negative or at least 3")
-        return unsafe Lane._set3(tuple, atUnchecked: index, to: a)
+        return unsafe Lane._set3(tuple, atUnchecked: index, to: vector)
     }
 
     @unsafe @_disfavoredOverload @export(implementation) @inline(always)
     public static func set3(
         _ tuple: (SIMD, SIMD, SIMD),
         atUnchecked index: Int,
-        to a: SIMD
+        to vector: SIMD
     ) -> (SIMD, SIMD, SIMD) {
-        unsafe Lane._set3(tuple, atUnchecked: index, to: a)
+        unsafe Lane._set3(tuple, atUnchecked: index, to: vector)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func create4(
-        _ a: SIMD,
-        _ b: SIMD,
-        _ c: SIMD,
-        _ d: SIMD
+        _ first: SIMD,
+        _ second: SIMD,
+        _ third: SIMD,
+        _ fourth: SIMD
     ) -> (SIMD, SIMD, SIMD, SIMD) {
-        Lane._create4(a, b, c, d)
+        Lane._create4(first, second, third, fourth)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
@@ -1205,29 +1264,29 @@ extension SIMD {
     public static func set4(
         _ tuple: (SIMD, SIMD, SIMD, SIMD),
         at index: Int,
-        to a: SIMD
+        to vector: SIMD
     ) -> (SIMD, SIMD, SIMD, SIMD) {
         precondition(index >= 0 && index < 4, "Tuple index is negative or at least 4")
-        return unsafe Lane._set4(tuple, atUnchecked: index, to: a)
+        return unsafe Lane._set4(tuple, atUnchecked: index, to: vector)
     }
 
     @unsafe @_disfavoredOverload @export(implementation) @inline(always)
     public static func set4(
         _ tuple: (SIMD, SIMD, SIMD, SIMD),
         atUnchecked index: Int,
-        to a: SIMD
+        to vector: SIMD
     ) -> (SIMD, SIMD, SIMD, SIMD) {
-        unsafe Lane._set4(tuple, atUnchecked: index, to: a)
+        unsafe Lane._set4(tuple, atUnchecked: index, to: vector)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func storeStreaming(_ a: SIMD, to: UnsafeMutablePointer<Lane>) {
-        unsafe Lane._storeStreaming(a, to: to)
+    public static func storeStreaming(_ vector: SIMD, to target: UnsafeMutablePointer<Lane>) {
+        unsafe Lane._storeStreaming(vector, to: target)
     }
 
     @available(SwiftStdlib 5.1, *)
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func storeStreaming(_ a: SIMD, to span: inout MutableSpan<Lane>) {
+    public static func storeStreaming(_ vector: SIMD, to span: inout MutableSpan<Lane>) {
         precondition(span.count >= laneCount, "Span has fewer elements than a vector has lanes")
         precondition(
             span.withUnsafeBufferPointer {
@@ -1235,51 +1294,51 @@ extension SIMD {
             },
             "Span does not start at an address aligned to the vector size"
         )
-        unsafe Lane._storeStreaming(a, toUnchecked: &span)
+        unsafe Lane._storeStreaming(vector, toUnchecked: &span)
     }
 
     @available(SwiftStdlib 5.1, *)
     @unsafe @_disfavoredOverload @export(implementation) @inline(always)
-    public static func storeStreaming(_ a: SIMD, toUnchecked span: inout MutableSpan<Lane>) {
-        unsafe Lane._storeStreaming(a, toUnchecked: &span)
+    public static func storeStreaming(_ vector: SIMD, toUnchecked span: inout MutableSpan<Lane>) {
+        unsafe Lane._storeStreaming(vector, toUnchecked: &span)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func compressed(_ a: SIMD, where mask: Mask) -> SIMD {
-        Lane._compressed(a, where: mask)
+    public static func compressed(_ vector: SIMD, where mask: Mask) -> SIMD {
+        Lane._compressed(vector, where: mask)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func compressedNot(_ a: SIMD, where mask: Mask) -> SIMD {
-        Lane._compressedNot(a, where: mask)
+    public static func compressedNot(_ vector: SIMD, where mask: Mask) -> SIMD {
+        Lane._compressedNot(vector, where: mask)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func compressed(_ a: SIMD, bits: UnsafePointer<UInt8>) -> SIMD {
-        unsafe Lane._compressed(a, bits: bits)
+    public static func compressed(_ vector: SIMD, bits: UnsafePointer<UInt8>) -> SIMD {
+        unsafe Lane._compressed(vector, bits: bits)
     }
 
     @available(SwiftStdlib 5.1, *)
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func compressed(_ a: SIMD, bits span: Span<UInt8>) -> SIMD {
+    public static func compressed(_ vector: SIMD, bits span: Span<UInt8>) -> SIMD {
         precondition(span.count >= (laneCount + 7) / 8, "Span has fewer bytes than a mask has bits")
-        return unsafe Lane._compressed(a, bitsUnchecked: span)
+        return unsafe Lane._compressed(vector, bitsUnchecked: span)
     }
 
     @available(SwiftStdlib 5.1, *)
     @unsafe @_disfavoredOverload @export(implementation) @inline(always)
-    public static func compressed(_ a: SIMD, bitsUnchecked span: Span<UInt8>) -> SIMD {
-        unsafe Lane._compressed(a, bitsUnchecked: span)
+    public static func compressed(_ vector: SIMD, bitsUnchecked span: Span<UInt8>) -> SIMD {
+        unsafe Lane._compressed(vector, bitsUnchecked: span)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func expanded(_ a: SIMD, where mask: Mask) -> SIMD {
-        Lane._expanded(a, where: mask)
+    public static func expanded(_ vector: SIMD, where mask: Mask) -> SIMD {
+        Lane._expanded(vector, where: mask)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func loadExpanded(from: UnsafePointer<Lane>, where mask: Mask) -> SIMD {
-        unsafe Lane._loadExpanded(from: from, where: mask)
+    public static func loadExpanded(from source: UnsafePointer<Lane>, where mask: Mask) -> SIMD {
+        unsafe Lane._loadExpanded(from: source, where: mask)
     }
 
     @available(SwiftStdlib 5.1, *)
@@ -1297,11 +1356,11 @@ extension SIMD {
 
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func loadExpanded(
-        from: UnsafePointer<Lane>,
+        from source: UnsafePointer<Lane>,
         where mask: Mask,
         otherwise: SIMD
     ) -> SIMD {
-        unsafe Lane._loadExpanded(from: from, where: mask, otherwise: otherwise)
+        unsafe Lane._loadExpanded(from: source, where: mask, otherwise: otherwise)
     }
 
     @available(SwiftStdlib 5.1, *)
@@ -1326,78 +1385,78 @@ extension SIMD {
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func oddEvenBlocks(_ a: SIMD, _ b: SIMD) -> SIMD {
-        Lane._oddEvenBlocks(a, b)
+    public static func oddEvenBlocks(_ odd: SIMD, _ even: SIMD) -> SIMD {
+        Lane._oddEvenBlocks(odd, even)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func swappingAdjacentBlocks(_ a: SIMD) -> SIMD {
-        Lane._swappingAdjacentBlocks(a)
+    public static func swappingAdjacentBlocks(_ vector: SIMD) -> SIMD {
+        Lane._swappingAdjacentBlocks(vector)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func interleavingEvenBlocks(_ a: SIMD, _ b: SIMD) -> SIMD {
-        Lane._interleavingEvenBlocks(a, b)
+    public static func interleavingEvenBlocks(_ lhs: SIMD, _ rhs: SIMD) -> SIMD {
+        Lane._interleavingEvenBlocks(lhs, rhs)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func interleavingOddBlocks(_ a: SIMD, _ b: SIMD) -> SIMD {
-        Lane._interleavingOddBlocks(a, b)
+    public static func interleavingOddBlocks(_ lhs: SIMD, _ rhs: SIMD) -> SIMD {
+        Lane._interleavingOddBlocks(lhs, rhs)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func interleavingLowerBlocks(_ a: SIMD, _ b: SIMD) -> SIMD {
-        Lane._interleavingLowerBlocks(a, b)
+    public static func interleavingLowerBlocks(_ lhs: SIMD, _ rhs: SIMD) -> SIMD {
+        Lane._interleavingLowerBlocks(lhs, rhs)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func interleavingUpperBlocks(_ a: SIMD, _ b: SIMD) -> SIMD {
-        Lane._interleavingUpperBlocks(a, b)
+    public static func interleavingUpperBlocks(_ lhs: SIMD, _ rhs: SIMD) -> SIMD {
+        Lane._interleavingUpperBlocks(lhs, rhs)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func broadcasting(_ a: SIMD, block: Int) -> SIMD {
+    public static func broadcasting(_ vector: SIMD, block: Int) -> SIMD {
         precondition(block >= 0 && block < blockCount, "Block is negative or not in the vector")
-        return unsafe Lane._broadcasting(a, blockUnchecked: block)
+        return unsafe Lane._broadcasting(vector, blockUnchecked: block)
     }
 
     @unsafe @_disfavoredOverload @export(implementation) @inline(always)
-    public static func broadcasting(_ a: SIMD, blockUnchecked block: Int) -> SIMD {
-        unsafe Lane._broadcasting(a, blockUnchecked: block)
+    public static func broadcasting(_ vector: SIMD, blockUnchecked block: Int) -> SIMD {
+        unsafe Lane._broadcasting(vector, blockUnchecked: block)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func concatenatingLowerLower(_ a: SIMD, _ b: SIMD) -> SIMD {
-        Lane._concatenatingLowerLower(a, b)
+    public static func concatenatingLowerLower(_ upper: SIMD, _ lower: SIMD) -> SIMD {
+        Lane._concatenatingLowerLower(upper, lower)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func concatenatingUpperUpper(_ a: SIMD, _ b: SIMD) -> SIMD {
-        Lane._concatenatingUpperUpper(a, b)
+    public static func concatenatingUpperUpper(_ upper: SIMD, _ lower: SIMD) -> SIMD {
+        Lane._concatenatingUpperUpper(upper, lower)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func concatenatingUpperLower(_ a: SIMD, _ b: SIMD) -> SIMD {
-        Lane._concatenatingUpperLower(a, b)
+    public static func concatenatingUpperLower(_ upper: SIMD, _ lower: SIMD) -> SIMD {
+        Lane._concatenatingUpperLower(upper, lower)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func lowerHalf(_ a: SIMD) -> HalfVector {
-        Lane._lowerHalf(a)
+    public static func lowerHalf(_ vector: SIMD) -> HalfVector {
+        Lane._lowerHalf(vector)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func upperHalf(_ a: SIMD) -> HalfVector {
-        Lane._upperHalf(a)
+    public static func upperHalf(_ vector: SIMD) -> HalfVector {
+        Lane._upperHalf(vector)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func combining(_ a: HalfVector, _ b: HalfVector) -> SIMD {
-        Lane._combining(a, b)
+    public static func combining(_ upper: HalfVector, _ lower: HalfVector) -> SIMD {
+        Lane._combining(upper, lower)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func zeroExtending(_ a: HalfVector) -> SIMD {
-        Lane._zeroExtending(a)
+    public static func zeroExtending(_ vector: HalfVector) -> SIMD {
+        Lane._zeroExtending(vector)
     }
 }

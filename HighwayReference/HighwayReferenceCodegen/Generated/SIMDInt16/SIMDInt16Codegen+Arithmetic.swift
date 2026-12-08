@@ -636,8 +636,8 @@ public func portSumsOfAdjacentQuadAbsoluteDifferencesI8ToI16ConstantA(
     unsafe SIMD<Int16>.sumsOfAdjacentQuadAbsoluteDifferences(
         SIMD<Int8>.repeating(26),
         b,
-        aOffsetUnchecked: 1,
-        bOffsetUnchecked: 1
+        lhsOffsetUnchecked: 1,
+        rhsOffsetUnchecked: 1
     )
 }
 
@@ -662,8 +662,8 @@ public func portSumsOfAdjacentQuadAbsoluteDifferencesI8ToI16ConstantB(
     unsafe SIMD<Int16>.sumsOfAdjacentQuadAbsoluteDifferences(
         a,
         SIMD<Int8>.repeating(26),
-        aOffsetUnchecked: 1,
-        bOffsetUnchecked: 1
+        lhsOffsetUnchecked: 1,
+        rhsOffsetUnchecked: 1
     )
 }
 
@@ -689,8 +689,8 @@ public func portSumsOfAdjacentQuadAbsoluteDifferencesI8ToI16ConstantAOffset(
     unsafe SIMD<Int16>.sumsOfAdjacentQuadAbsoluteDifferences(
         a,
         b,
-        aOffsetUnchecked: 1,
-        bOffsetUnchecked: 1
+        lhsOffsetUnchecked: 1,
+        rhsOffsetUnchecked: 1
     )
 }
 

@@ -7,262 +7,290 @@ extension SIMD where Lane: SIMDNumericElement {
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func firstLane(_ a: SIMD) -> Lane {
-        Lane._firstLane(a)
+    public static func firstLane(_ vector: SIMD) -> Lane {
+        Lane._firstLane(vector)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func lane(_ a: SIMD, at index: Int) -> Lane {
+    public static func lane(_ vector: SIMD, at index: Int) -> Lane {
         precondition(
             index >= 0 && index < laneCount,
             "Lane index is negative or at least as many as a vector has lanes"
         )
-        return unsafe Lane._lane(a, atUnchecked: index)
+        return unsafe Lane._lane(vector, atUnchecked: index)
     }
 
     @unsafe @_disfavoredOverload @export(implementation) @inline(always)
-    public static func lane(_ a: SIMD, atUnchecked index: Int) -> Lane {
-        unsafe Lane._lane(a, atUnchecked: index)
+    public static func lane(_ vector: SIMD, atUnchecked index: Int) -> Lane {
+        unsafe Lane._lane(vector, atUnchecked: index)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func adding(_ a: SIMD, _ b: SIMD) -> SIMD {
-        Lane._adding(a, b)
+    public static func adding(_ lhs: SIMD, _ rhs: SIMD) -> SIMD {
+        Lane._adding(lhs, rhs)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func subtracting(_ a: SIMD, _ b: SIMD) -> SIMD {
-        Lane._subtracting(a, b)
+    public static func subtracting(_ lhs: SIMD, _ rhs: SIMD) -> SIMD {
+        Lane._subtracting(lhs, rhs)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func addingSubtracting(_ a: SIMD, _ b: SIMD) -> SIMD {
-        Lane._addingSubtracting(a, b)
+    public static func addingSubtracting(_ lhs: SIMD, _ rhs: SIMD) -> SIMD {
+        Lane._addingSubtracting(lhs, rhs)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func dividing(_ a: SIMD, _ b: SIMD) -> SIMD {
-        Lane._dividing(a, b)
+    public static func dividing(_ lhs: SIMD, _ rhs: SIMD) -> SIMD {
+        Lane._dividing(lhs, rhs)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func clamped(_ a: SIMD, between b: SIMD, and c: SIMD) -> SIMD {
-        Lane._clamped(a, between: b, and: c)
-    }
-
-    @_disfavoredOverload @export(implementation) @inline(always)
-    public static func absoluteDifference(_ a: SIMD, _ b: SIMD) -> SIMD {
-        Lane._absoluteDifference(a, b)
-    }
-
-    @_disfavoredOverload @export(implementation) @inline(always)
-    public static func pairwiseAdding(_ a: SIMD, _ b: SIMD) -> SIMD {
-        Lane._pairwiseAdding(a, b)
-    }
-
-    @_disfavoredOverload @export(implementation) @inline(always)
-    public static func pairwiseSubtracting(_ a: SIMD, _ b: SIMD) -> SIMD {
-        Lane._pairwiseSubtracting(a, b)
-    }
-
-    @_disfavoredOverload @export(implementation) @inline(always)
-    public static func minimum(_ a: SIMD, _ b: SIMD) -> SIMD {
-        Lane._minimum(a, b)
-    }
-
-    @_disfavoredOverload @export(implementation) @inline(always)
-    public static func maximum(_ a: SIMD, _ b: SIMD) -> SIMD {
-        Lane._maximum(a, b)
-    }
-
-    @_disfavoredOverload @export(implementation) @inline(always)
-    public static func minimumNumber(_ a: SIMD, _ b: SIMD) -> SIMD {
-        Lane._minimumNumber(a, b)
-    }
-
-    @_disfavoredOverload @export(implementation) @inline(always)
-    public static func maximumNumber(_ a: SIMD, _ b: SIMD) -> SIMD {
-        Lane._maximumNumber(a, b)
-    }
-
-    @_disfavoredOverload @export(implementation) @inline(always)
-    public static func minimumMagnitude(_ a: SIMD, _ b: SIMD) -> SIMD {
-        Lane._minimumMagnitude(a, b)
-    }
-
-    @_disfavoredOverload @export(implementation) @inline(always)
-    public static func maximumMagnitude(_ a: SIMD, _ b: SIMD) -> SIMD {
-        Lane._maximumMagnitude(a, b)
-    }
-
-    @_disfavoredOverload @export(implementation) @inline(always)
-    public static func multiplying(_ a: SIMD, _ b: SIMD) -> SIMD {
-        Lane._multiplying(a, b)
-    }
-
-    @_disfavoredOverload @export(implementation) @inline(always)
-    public static func multiplyAdding(_ a: SIMD, _ b: SIMD, _ c: SIMD) -> SIMD {
-        Lane._multiplyAdding(a, b, c)
-    }
-
-    @_disfavoredOverload @export(implementation) @inline(always)
-    public static func negatedMultiplyAdding(_ a: SIMD, _ b: SIMD, _ c: SIMD) -> SIMD {
-        Lane._negatedMultiplyAdding(a, b, c)
-    }
-
-    @_disfavoredOverload @export(implementation) @inline(always)
-    public static func multiplySubtracting(_ a: SIMD, _ b: SIMD, _ c: SIMD) -> SIMD {
-        Lane._multiplySubtracting(a, b, c)
-    }
-
-    @_disfavoredOverload @export(implementation) @inline(always)
-    public static func negatedMultiplySubtracting(_ a: SIMD, _ b: SIMD, _ c: SIMD) -> SIMD {
-        Lane._negatedMultiplySubtracting(a, b, c)
-    }
-
-    @_disfavoredOverload @export(implementation) @inline(always)
-    public static func multiplyAddingSubtracting(_ a: SIMD, _ b: SIMD, _ c: SIMD) -> SIMD {
-        Lane._multiplyAddingSubtracting(a, b, c)
-    }
-
-    @_disfavoredOverload @export(implementation) @inline(always)
-    public static func multiplySubtractingAdding(_ a: SIMD, _ b: SIMD, _ c: SIMD) -> SIMD {
-        Lane._multiplySubtractingAdding(a, b, c)
-    }
-
-    @_disfavoredOverload @export(implementation) @inline(always)
-    public static func multiplyingComplex(_ a: SIMD, _ b: SIMD) -> SIMD {
-        Lane._multiplyingComplex(a, b)
-    }
-
-    @_disfavoredOverload @export(implementation) @inline(always)
-    public static func multiplyingComplexConjugate(_ a: SIMD, _ b: SIMD) -> SIMD {
-        Lane._multiplyingComplexConjugate(a, b)
-    }
-
-    @_disfavoredOverload @export(implementation) @inline(always)
-    public static func multiplyAddingComplex(_ a: SIMD, _ b: SIMD, _ c: SIMD) -> SIMD {
-        Lane._multiplyAddingComplex(a, b, c)
-    }
-
-    @_disfavoredOverload @export(implementation) @inline(always)
-    public static func multiplyAddingComplexConjugate(_ a: SIMD, _ b: SIMD, _ c: SIMD) -> SIMD {
-        Lane._multiplyAddingComplexConjugate(a, b, c)
-    }
-
-    @_disfavoredOverload @export(implementation) @inline(always)
-    public static func multiplyingComplex(
-        _ a: SIMD,
-        _ b: SIMD,
-        where mask: Mask,
-        otherwise: SIMD
+    public static func clamped(
+        _ vector: SIMD,
+        between lowerBound: SIMD,
+        and upperBound: SIMD
     ) -> SIMD {
-        Lane._multiplyingComplex(a, b, where: mask, otherwise: otherwise)
+        Lane._clamped(vector, between: lowerBound, and: upperBound)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func multiplyingComplexConjugate(_ a: SIMD, _ b: SIMD, where mask: Mask) -> SIMD {
-        Lane._multiplyingComplexConjugate(a, b, where: mask)
+    public static func absoluteDifference(_ lhs: SIMD, _ rhs: SIMD) -> SIMD {
+        Lane._absoluteDifference(lhs, rhs)
+    }
+
+    @_disfavoredOverload @export(implementation) @inline(always)
+    public static func pairwiseAdding(_ lhs: SIMD, _ rhs: SIMD) -> SIMD {
+        Lane._pairwiseAdding(lhs, rhs)
+    }
+
+    @_disfavoredOverload @export(implementation) @inline(always)
+    public static func pairwiseSubtracting(_ lhs: SIMD, _ rhs: SIMD) -> SIMD {
+        Lane._pairwiseSubtracting(lhs, rhs)
+    }
+
+    @_disfavoredOverload @export(implementation) @inline(always)
+    public static func minimum(_ lhs: SIMD, _ rhs: SIMD) -> SIMD {
+        Lane._minimum(lhs, rhs)
+    }
+
+    @_disfavoredOverload @export(implementation) @inline(always)
+    public static func maximum(_ lhs: SIMD, _ rhs: SIMD) -> SIMD {
+        Lane._maximum(lhs, rhs)
+    }
+
+    @_disfavoredOverload @export(implementation) @inline(always)
+    public static func minimumNumber(_ lhs: SIMD, _ rhs: SIMD) -> SIMD {
+        Lane._minimumNumber(lhs, rhs)
+    }
+
+    @_disfavoredOverload @export(implementation) @inline(always)
+    public static func maximumNumber(_ lhs: SIMD, _ rhs: SIMD) -> SIMD {
+        Lane._maximumNumber(lhs, rhs)
+    }
+
+    @_disfavoredOverload @export(implementation) @inline(always)
+    public static func minimumMagnitude(_ lhs: SIMD, _ rhs: SIMD) -> SIMD {
+        Lane._minimumMagnitude(lhs, rhs)
+    }
+
+    @_disfavoredOverload @export(implementation) @inline(always)
+    public static func maximumMagnitude(_ lhs: SIMD, _ rhs: SIMD) -> SIMD {
+        Lane._maximumMagnitude(lhs, rhs)
+    }
+
+    @_disfavoredOverload @export(implementation) @inline(always)
+    public static func multiplying(_ lhs: SIMD, _ rhs: SIMD) -> SIMD {
+        Lane._multiplying(lhs, rhs)
+    }
+
+    @_disfavoredOverload @export(implementation) @inline(always)
+    public static func multiplyAdding(_ lhs: SIMD, _ rhs: SIMD, _ addend: SIMD) -> SIMD {
+        Lane._multiplyAdding(lhs, rhs, addend)
+    }
+
+    @_disfavoredOverload @export(implementation) @inline(always)
+    public static func negatedMultiplyAdding(_ lhs: SIMD, _ rhs: SIMD, _ addend: SIMD) -> SIMD {
+        Lane._negatedMultiplyAdding(lhs, rhs, addend)
+    }
+
+    @_disfavoredOverload @export(implementation) @inline(always)
+    public static func multiplySubtracting(_ lhs: SIMD, _ rhs: SIMD, _ addend: SIMD) -> SIMD {
+        Lane._multiplySubtracting(lhs, rhs, addend)
+    }
+
+    @_disfavoredOverload @export(implementation) @inline(always)
+    public static func negatedMultiplySubtracting(_ lhs: SIMD, _ rhs: SIMD, _ addend: SIMD) -> SIMD
+    {
+        Lane._negatedMultiplySubtracting(lhs, rhs, addend)
+    }
+
+    @_disfavoredOverload @export(implementation) @inline(always)
+    public static func multiplyAddingSubtracting(_ lhs: SIMD, _ rhs: SIMD, _ addend: SIMD) -> SIMD {
+        Lane._multiplyAddingSubtracting(lhs, rhs, addend)
+    }
+
+    @_disfavoredOverload @export(implementation) @inline(always)
+    public static func multiplySubtractingAdding(_ lhs: SIMD, _ rhs: SIMD, _ addend: SIMD) -> SIMD {
+        Lane._multiplySubtractingAdding(lhs, rhs, addend)
+    }
+
+    @_disfavoredOverload @export(implementation) @inline(always)
+    public static func multiplyingComplex(_ lhs: SIMD, _ rhs: SIMD) -> SIMD {
+        Lane._multiplyingComplex(lhs, rhs)
+    }
+
+    @_disfavoredOverload @export(implementation) @inline(always)
+    public static func multiplyingComplexConjugate(_ lhs: SIMD, _ rhs: SIMD) -> SIMD {
+        Lane._multiplyingComplexConjugate(lhs, rhs)
+    }
+
+    @_disfavoredOverload @export(implementation) @inline(always)
+    public static func multiplyAddingComplex(_ lhs: SIMD, _ rhs: SIMD, _ addend: SIMD) -> SIMD {
+        Lane._multiplyAddingComplex(lhs, rhs, addend)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func multiplyAddingComplexConjugate(
-        _ a: SIMD,
-        _ b: SIMD,
-        _ c: SIMD,
+        _ lhs: SIMD,
+        _ rhs: SIMD,
+        _ addend: SIMD
+    ) -> SIMD {
+        Lane._multiplyAddingComplexConjugate(lhs, rhs, addend)
+    }
+
+    @_disfavoredOverload @export(implementation) @inline(always)
+    public static func multiplyingComplex(
+        _ lhs: SIMD,
+        _ rhs: SIMD,
+        where mask: Mask,
+        otherwise: SIMD
+    ) -> SIMD {
+        Lane._multiplyingComplex(lhs, rhs, where: mask, otherwise: otherwise)
+    }
+
+    @_disfavoredOverload @export(implementation) @inline(always)
+    public static func multiplyingComplexConjugate(
+        _ lhs: SIMD,
+        _ rhs: SIMD,
         where mask: Mask
     ) -> SIMD {
-        Lane._multiplyAddingComplexConjugate(a, b, c, where: mask)
+        Lane._multiplyingComplexConjugate(lhs, rhs, where: mask)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func bitwiseAnd(_ a: SIMD, _ b: SIMD) -> SIMD {
-        Lane._bitwiseAnd(a, b)
+    public static func multiplyAddingComplexConjugate(
+        _ lhs: SIMD,
+        _ rhs: SIMD,
+        _ addend: SIMD,
+        where mask: Mask
+    ) -> SIMD {
+        Lane._multiplyAddingComplexConjugate(lhs, rhs, addend, where: mask)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func bitwiseOr(_ a: SIMD, _ b: SIMD) -> SIMD {
-        Lane._bitwiseOr(a, b)
+    public static func bitwiseAnd(_ lhs: SIMD, _ rhs: SIMD) -> SIMD {
+        Lane._bitwiseAnd(lhs, rhs)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func bitwiseXor(_ a: SIMD, _ b: SIMD) -> SIMD {
-        Lane._bitwiseXor(a, b)
+    public static func bitwiseOr(_ lhs: SIMD, _ rhs: SIMD) -> SIMD {
+        Lane._bitwiseOr(lhs, rhs)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func bitwiseAndNot(_ a: SIMD, _ b: SIMD) -> SIMD {
-        Lane._bitwiseAndNot(a, b)
+    public static func bitwiseXor(_ lhs: SIMD, _ rhs: SIMD) -> SIMD {
+        Lane._bitwiseXor(lhs, rhs)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func bitwiseAndXor(_ a: SIMD, _ b: SIMD, _ c: SIMD) -> SIMD {
-        Lane._bitwiseAndXor(a, b, c)
+    public static func bitwiseAndNot(_ lhs: SIMD, _ rhs: SIMD) -> SIMD {
+        Lane._bitwiseAndNot(lhs, rhs)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func bitwiseXor(_ a: SIMD, _ b: SIMD, _ c: SIMD) -> SIMD {
-        Lane._bitwiseXor(a, b, c)
+    public static func bitwiseAndXor(_ first: SIMD, _ second: SIMD, _ third: SIMD) -> SIMD {
+        Lane._bitwiseAndXor(first, second, third)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func bitwiseOr(_ a: SIMD, _ b: SIMD, _ c: SIMD) -> SIMD {
-        Lane._bitwiseOr(a, b, c)
+    public static func bitwiseXor(_ first: SIMD, _ second: SIMD, _ third: SIMD) -> SIMD {
+        Lane._bitwiseXor(first, second, third)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func bitwiseOrAnd(_ a: SIMD, _ b: SIMD, _ c: SIMD) -> SIMD {
-        Lane._bitwiseOrAnd(a, b, c)
+    public static func bitwiseOr(_ first: SIMD, _ second: SIMD, _ third: SIMD) -> SIMD {
+        Lane._bitwiseOr(first, second, third)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func bitwiseXorAndNot(_ a: SIMD, _ b: SIMD, _ c: SIMD) -> SIMD {
-        Lane._bitwiseXorAndNot(a, b, c)
+    public static func bitwiseOrAnd(_ first: SIMD, _ second: SIMD, _ third: SIMD) -> SIMD {
+        Lane._bitwiseOrAnd(first, second, third)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func bitwiseSelecting(_ a: SIMD, _ b: SIMD, _ c: SIMD) -> SIMD {
-        Lane._bitwiseSelecting(a, b, c)
+    public static func bitwiseXorAndNot(_ first: SIMD, _ second: SIMD, _ third: SIMD) -> SIMD {
+        Lane._bitwiseXorAndNot(first, second, third)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func bitwiseAnd(_ a: SIMD, _ b: SIMD, where mask: Mask) -> SIMD {
-        Lane._bitwiseAnd(a, b, where: mask)
+    public static func bitwiseSelecting(_ mask: SIMD, _ ifTrue: SIMD, _ ifFalse: SIMD) -> SIMD {
+        Lane._bitwiseSelecting(mask, ifTrue, ifFalse)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func bitwiseOr(_ a: SIMD, _ b: SIMD, where mask: Mask) -> SIMD {
-        Lane._bitwiseOr(a, b, where: mask)
+    public static func bitwiseAnd(_ lhs: SIMD, _ rhs: SIMD, where mask: Mask) -> SIMD {
+        Lane._bitwiseAnd(lhs, rhs, where: mask)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func bitwiseXor(_ a: SIMD, _ b: SIMD, where mask: Mask) -> SIMD {
-        Lane._bitwiseXor(a, b, where: mask)
+    public static func bitwiseOr(_ lhs: SIMD, _ rhs: SIMD, where mask: Mask) -> SIMD {
+        Lane._bitwiseOr(lhs, rhs, where: mask)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func bitwiseAnd(_ a: SIMD, _ b: SIMD, where mask: Mask, otherwise: SIMD) -> SIMD {
-        Lane._bitwiseAnd(a, b, where: mask, otherwise: otherwise)
+    public static func bitwiseXor(_ lhs: SIMD, _ rhs: SIMD, where mask: Mask) -> SIMD {
+        Lane._bitwiseXor(lhs, rhs, where: mask)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func bitwiseOr(_ a: SIMD, _ b: SIMD, where mask: Mask, otherwise: SIMD) -> SIMD {
-        Lane._bitwiseOr(a, b, where: mask, otherwise: otherwise)
+    public static func bitwiseAnd(
+        _ lhs: SIMD,
+        _ rhs: SIMD,
+        where mask: Mask,
+        otherwise: SIMD
+    ) -> SIMD {
+        Lane._bitwiseAnd(lhs, rhs, where: mask, otherwise: otherwise)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func bitwiseXor(_ a: SIMD, _ b: SIMD, where mask: Mask, otherwise: SIMD) -> SIMD {
-        Lane._bitwiseXor(a, b, where: mask, otherwise: otherwise)
+    public static func bitwiseOr(
+        _ lhs: SIMD,
+        _ rhs: SIMD,
+        where mask: Mask,
+        otherwise: SIMD
+    ) -> SIMD {
+        Lane._bitwiseOr(lhs, rhs, where: mask, otherwise: otherwise)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func allBitsClear(_ a: SIMD) -> Bool {
-        Lane._allBitsClear(a)
+    public static func bitwiseXor(
+        _ lhs: SIMD,
+        _ rhs: SIMD,
+        where mask: Mask,
+        otherwise: SIMD
+    ) -> SIMD {
+        Lane._bitwiseXor(lhs, rhs, where: mask, otherwise: otherwise)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func mask(from a: SIMD) -> Mask {
-        Lane._mask(from: a)
+    public static func allBitsClear(_ vector: SIMD) -> Bool {
+        Lane._allBitsClear(vector)
+    }
+
+    @_disfavoredOverload @export(implementation) @inline(always)
+    public static func mask(from vector: SIMD) -> Mask {
+        Lane._mask(from: vector)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
@@ -271,8 +299,8 @@ extension SIMD where Lane: SIMDNumericElement {
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func combining(_ a: HalfMask, _ b: HalfMask) -> Mask {
-        Lane._combining(a, b)
+    public static func combining(_ upper: HalfMask, _ lower: HalfMask) -> Mask {
+        Lane._combining(upper, lower)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
@@ -334,158 +362,162 @@ extension SIMD where Lane: SIMDNumericElement {
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func selecting(_ a: SIMD, _ b: SIMD, _ c: SIMD) -> SIMD {
-        Lane._selecting(a, b, c)
+    public static func selecting(_ mask: SIMD, _ ifTrue: SIMD, _ ifFalse: SIMD) -> SIMD {
+        Lane._selecting(mask, ifTrue, ifFalse)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func bitwiseAnd(_ a: Mask, _ b: Mask) -> Mask {
-        Lane._bitwiseAnd(a, b)
+    public static func bitwiseAnd(_ lhs: Mask, _ rhs: Mask) -> Mask {
+        Lane._bitwiseAnd(lhs, rhs)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func bitwiseAndNot(_ a: Mask, _ b: Mask) -> Mask {
-        Lane._bitwiseAndNot(a, b)
+    public static func bitwiseAndNot(_ lhs: Mask, _ rhs: Mask) -> Mask {
+        Lane._bitwiseAndNot(lhs, rhs)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func bitwiseOr(_ a: Mask, _ b: Mask) -> Mask {
-        Lane._bitwiseOr(a, b)
+    public static func bitwiseOr(_ lhs: Mask, _ rhs: Mask) -> Mask {
+        Lane._bitwiseOr(lhs, rhs)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func bitwiseXor(_ a: Mask, _ b: Mask) -> Mask {
-        Lane._bitwiseXor(a, b)
+    public static func bitwiseXor(_ lhs: Mask, _ rhs: Mask) -> Mask {
+        Lane._bitwiseXor(lhs, rhs)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func neitherTrue(_ a: Mask, _ b: Mask) -> Mask {
-        Lane._neitherTrue(a, b)
+    public static func neitherTrue(_ lhs: Mask, _ rhs: Mask) -> Mask {
+        Lane._neitherTrue(lhs, rhs)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func equalTo(_ a: SIMD, _ b: SIMD) -> Mask {
-        Lane._equalTo(a, b)
+    public static func equalTo(_ lhs: SIMD, _ rhs: SIMD) -> Mask {
+        Lane._equalTo(lhs, rhs)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func notEqualTo(_ a: SIMD, _ b: SIMD) -> Mask {
-        Lane._notEqualTo(a, b)
+    public static func notEqualTo(_ lhs: SIMD, _ rhs: SIMD) -> Mask {
+        Lane._notEqualTo(lhs, rhs)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func lessThan(_ a: SIMD, _ b: SIMD) -> Mask {
-        Lane._lessThan(a, b)
+    public static func lessThan(_ lhs: SIMD, _ rhs: SIMD) -> Mask {
+        Lane._lessThan(lhs, rhs)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func greaterThan(_ a: SIMD, _ b: SIMD) -> Mask {
-        Lane._greaterThan(a, b)
+    public static func greaterThan(_ lhs: SIMD, _ rhs: SIMD) -> Mask {
+        Lane._greaterThan(lhs, rhs)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func lessThanOrEqualTo(_ a: SIMD, _ b: SIMD) -> Mask {
-        Lane._lessThanOrEqualTo(a, b)
+    public static func lessThanOrEqualTo(_ lhs: SIMD, _ rhs: SIMD) -> Mask {
+        Lane._lessThanOrEqualTo(lhs, rhs)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func greaterThanOrEqualTo(_ a: SIMD, _ b: SIMD) -> Mask {
-        Lane._greaterThanOrEqualTo(a, b)
+    public static func greaterThanOrEqualTo(_ lhs: SIMD, _ rhs: SIMD) -> Mask {
+        Lane._greaterThanOrEqualTo(lhs, rhs)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func pairwiseAddingBlocks(_ a: SIMD, _ b: SIMD) -> SIMD {
-        Lane._pairwiseAddingBlocks(a, b)
+    public static func pairwiseAddingBlocks(_ lhs: SIMD, _ rhs: SIMD) -> SIMD {
+        Lane._pairwiseAddingBlocks(lhs, rhs)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func pairwiseSubtractingBlocks(_ a: SIMD, _ b: SIMD) -> SIMD {
-        Lane._pairwiseSubtractingBlocks(a, b)
+    public static func pairwiseSubtractingBlocks(_ lhs: SIMD, _ rhs: SIMD) -> SIMD {
+        Lane._pairwiseSubtractingBlocks(lhs, rhs)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func broadcastingInBlocks(_ a: SIMD, lane: Int) -> SIMD {
+    public static func broadcastingInBlocks(_ vector: SIMD, lane: Int) -> SIMD {
         precondition(
             lane >= 0 && lane < 16 / MemoryLayout<Lane>.stride,
             "Lane is negative or not in a block"
         )
-        return unsafe Lane._broadcastingInBlocks(a, laneUnchecked: lane)
+        return unsafe Lane._broadcastingInBlocks(vector, laneUnchecked: lane)
     }
 
     @unsafe @_disfavoredOverload @export(implementation) @inline(always)
-    public static func broadcastingInBlocks(_ a: SIMD, laneUnchecked lane: Int) -> SIMD {
-        unsafe Lane._broadcastingInBlocks(a, laneUnchecked: lane)
+    public static func broadcastingInBlocks(_ vector: SIMD, laneUnchecked lane: Int) -> SIMD {
+        unsafe Lane._broadcastingInBlocks(vector, laneUnchecked: lane)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func shiftedLeftBytes(_ a: SIMD, by bytes: Int) -> SIMD {
+    public static func shiftedLeftBytes(_ vector: SIMD, by bytes: Int) -> SIMD {
         precondition(
             bytes >= 0 && bytes <= 16,
             "Byte count is negative or more than a block has bytes"
         )
-        return unsafe Lane._shiftedLeftBytes(a, byUnchecked: bytes)
+        return unsafe Lane._shiftedLeftBytes(vector, byUnchecked: bytes)
     }
 
     @unsafe @_disfavoredOverload @export(implementation) @inline(always)
-    public static func shiftedLeftBytes(_ a: SIMD, byUnchecked bytes: Int) -> SIMD {
-        unsafe Lane._shiftedLeftBytes(a, byUnchecked: bytes)
+    public static func shiftedLeftBytes(_ vector: SIMD, byUnchecked bytes: Int) -> SIMD {
+        unsafe Lane._shiftedLeftBytes(vector, byUnchecked: bytes)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func shiftedRightBytes(_ a: SIMD, by bytes: Int) -> SIMD {
+    public static func shiftedRightBytes(_ vector: SIMD, by bytes: Int) -> SIMD {
         precondition(
             bytes >= 0 && bytes <= 16,
             "Byte count is negative or more than a block has bytes"
         )
-        return unsafe Lane._shiftedRightBytes(a, byUnchecked: bytes)
+        return unsafe Lane._shiftedRightBytes(vector, byUnchecked: bytes)
     }
 
     @unsafe @_disfavoredOverload @export(implementation) @inline(always)
-    public static func shiftedRightBytes(_ a: SIMD, byUnchecked bytes: Int) -> SIMD {
-        unsafe Lane._shiftedRightBytes(a, byUnchecked: bytes)
+    public static func shiftedRightBytes(_ vector: SIMD, byUnchecked bytes: Int) -> SIMD {
+        unsafe Lane._shiftedRightBytes(vector, byUnchecked: bytes)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func shiftedRightLanes(_ a: SIMD, by lanes: Int) -> SIMD {
+    public static func shiftedRightLanes(_ vector: SIMD, by lanes: Int) -> SIMD {
         precondition(
             lanes >= 0 && lanes <= 16 / MemoryLayout<Lane>.stride,
             "Lane count is negative or more than a block has lanes"
         )
-        return unsafe Lane._shiftedRightLanes(a, byUnchecked: lanes)
+        return unsafe Lane._shiftedRightLanes(vector, byUnchecked: lanes)
     }
 
     @unsafe @_disfavoredOverload @export(implementation) @inline(always)
-    public static func shiftedRightLanes(_ a: SIMD, byUnchecked lanes: Int) -> SIMD {
-        unsafe Lane._shiftedRightLanes(a, byUnchecked: lanes)
+    public static func shiftedRightLanes(_ vector: SIMD, byUnchecked lanes: Int) -> SIMD {
+        unsafe Lane._shiftedRightLanes(vector, byUnchecked: lanes)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func tableLookupLanes(_ a: SIMD, at indices: Indices) -> SIMD {
-        Lane._tableLookupLanes(a, at: indices)
+    public static func tableLookupLanes(_ table: SIMD, at indices: Indices) -> SIMD {
+        Lane._tableLookupLanes(table, at: indices)
     }
 
     @unsafe @_disfavoredOverload @export(implementation) @inline(always)
-    public static func tableLookupLanes(_ a: SIMD, atUnchecked indices: Indices) -> SIMD {
-        unsafe Lane._tableLookupLanes(a, atUnchecked: indices)
+    public static func tableLookupLanes(_ table: SIMD, atUnchecked indices: Indices) -> SIMD {
+        unsafe Lane._tableLookupLanes(table, atUnchecked: indices)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func twoTablesLookupLanes(_ a: SIMD, _ b: SIMD, at indices: Indices) -> SIMD {
-        Lane._twoTablesLookupLanes(a, b, at: indices)
+    public static func twoTablesLookupLanes(
+        _ lowerTable: SIMD,
+        _ upperTable: SIMD,
+        at indices: Indices
+    ) -> SIMD {
+        Lane._twoTablesLookupLanes(lowerTable, upperTable, at: indices)
     }
 
     @unsafe @_disfavoredOverload @export(implementation) @inline(always)
     public static func twoTablesLookupLanes(
-        _ a: SIMD,
-        _ b: SIMD,
+        _ lowerTable: SIMD,
+        _ upperTable: SIMD,
         atUnchecked indices: Indices
     ) -> SIMD {
-        unsafe Lane._twoTablesLookupLanes(a, b, atUnchecked: indices)
+        unsafe Lane._twoTablesLookupLanes(lowerTable, upperTable, atUnchecked: indices)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func lookup8(at indices: Indices, from: UnsafePointer<Lane>) -> SIMD {
-        unsafe Lane._lookup8(at: indices, from: from)
+    public static func lookup8(at indices: Indices, from source: UnsafePointer<Lane>) -> SIMD {
+        unsafe Lane._lookup8(at: indices, from: source)
     }
 
     @available(SwiftStdlib 5.1, *)
@@ -501,8 +533,8 @@ extension SIMD where Lane: SIMDNumericElement {
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func lookup16(at indices: Indices, from: UnsafePointer<Lane>) -> SIMD {
-        unsafe Lane._lookup16(at: indices, from: from)
+    public static func lookup16(at indices: Indices, from source: UnsafePointer<Lane>) -> SIMD {
+        unsafe Lane._lookup16(at: indices, from: source)
     }
 
     @available(SwiftStdlib 5.1, *)
@@ -519,474 +551,491 @@ extension SIMD where Lane: SIMDNumericElement {
 
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func shuffledPer4Lanes(
-        _ a: SIMD,
-        _ i3: Int,
-        _ i2: Int,
-        _ i1: Int,
-        _ i0: Int
+        _ vector: SIMD,
+        _ index3: Int,
+        _ index2: Int,
+        _ index1: Int,
+        _ index0: Int
     ) -> SIMD {
-        precondition(i3 >= 0 && i3 <= 3, "Lane index is not between 0 and 3")
-        precondition(i2 >= 0 && i2 <= 3, "Lane index is not between 0 and 3")
-        precondition(i1 >= 0 && i1 <= 3, "Lane index is not between 0 and 3")
-        precondition(i0 >= 0 && i0 <= 3, "Lane index is not between 0 and 3")
-        return unsafe Lane._shuffledPer4Lanes(a, unchecked: i3, i2, i1, i0)
+        precondition(index3 >= 0 && index3 <= 3, "Lane index is not between 0 and 3")
+        precondition(index2 >= 0 && index2 <= 3, "Lane index is not between 0 and 3")
+        precondition(index1 >= 0 && index1 <= 3, "Lane index is not between 0 and 3")
+        precondition(index0 >= 0 && index0 <= 3, "Lane index is not between 0 and 3")
+        return unsafe Lane._shuffledPer4Lanes(vector, unchecked: index3, index2, index1, index0)
     }
 
     @unsafe @_disfavoredOverload @export(implementation) @inline(always)
     public static func shuffledPer4Lanes(
-        _ a: SIMD,
-        unchecked i3: Int,
-        _ i2: Int,
-        _ i1: Int,
-        _ i0: Int
+        _ vector: SIMD,
+        unchecked index3: Int,
+        _ index2: Int,
+        _ index1: Int,
+        _ index0: Int
     ) -> SIMD {
-        unsafe Lane._shuffledPer4Lanes(a, unchecked: i3, i2, i1, i0)
+        unsafe Lane._shuffledPer4Lanes(vector, unchecked: index3, index2, index1, index0)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func slideUpLanes(_ a: SIMD, by lanes: Int) -> SIMD {
+    public static func slideUpLanes(_ vector: SIMD, by lanes: Int) -> SIMD {
         precondition(
             lanes >= 0 && lanes <= laneCount,
             "Lane amount is negative or more than a vector has lanes"
         )
-        return unsafe Lane._slideUpLanes(a, byUnchecked: lanes)
+        return unsafe Lane._slideUpLanes(vector, byUnchecked: lanes)
     }
 
     @unsafe @_disfavoredOverload @export(implementation) @inline(always)
-    public static func slideUpLanes(_ a: SIMD, byUnchecked lanes: Int) -> SIMD {
-        unsafe Lane._slideUpLanes(a, byUnchecked: lanes)
+    public static func slideUpLanes(_ vector: SIMD, byUnchecked lanes: Int) -> SIMD {
+        unsafe Lane._slideUpLanes(vector, byUnchecked: lanes)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func slideUpLanes(_ a: SIMD, by lanes: Int, fillingWith fill: SIMD) -> SIMD {
+    public static func slideUpLanes(_ vector: SIMD, by lanes: Int, fillingWith fill: SIMD) -> SIMD {
         precondition(
             lanes >= 0 && lanes <= laneCount,
             "Lane amount is negative or more than a vector has lanes"
         )
-        return unsafe Lane._slideUpLanes(a, byUnchecked: lanes, fillingWith: fill)
+        return unsafe Lane._slideUpLanes(vector, byUnchecked: lanes, fillingWith: fill)
     }
 
     @unsafe @_disfavoredOverload @export(implementation) @inline(always)
     public static func slideUpLanes(
-        _ a: SIMD,
+        _ vector: SIMD,
         byUnchecked lanes: Int,
         fillingWith fill: SIMD
     ) -> SIMD {
-        unsafe Lane._slideUpLanes(a, byUnchecked: lanes, fillingWith: fill)
+        unsafe Lane._slideUpLanes(vector, byUnchecked: lanes, fillingWith: fill)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func slideDownLanes(_ a: SIMD, by lanes: Int) -> SIMD {
+    public static func slideDownLanes(_ vector: SIMD, by lanes: Int) -> SIMD {
         precondition(
             lanes >= 0 && lanes <= laneCount,
             "Lane amount is negative or more than a vector has lanes"
         )
-        return unsafe Lane._slideDownLanes(a, byUnchecked: lanes)
+        return unsafe Lane._slideDownLanes(vector, byUnchecked: lanes)
     }
 
     @unsafe @_disfavoredOverload @export(implementation) @inline(always)
-    public static func slideDownLanes(_ a: SIMD, byUnchecked lanes: Int) -> SIMD {
-        unsafe Lane._slideDownLanes(a, byUnchecked: lanes)
+    public static func slideDownLanes(_ vector: SIMD, byUnchecked lanes: Int) -> SIMD {
+        unsafe Lane._slideDownLanes(vector, byUnchecked: lanes)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func slideDownLanes(_ a: SIMD, by lanes: Int, fillingWith fill: SIMD) -> SIMD {
+    public static func slideDownLanes(_ vector: SIMD, by lanes: Int, fillingWith fill: SIMD) -> SIMD
+    {
         precondition(
             lanes >= 0 && lanes <= laneCount,
             "Lane amount is negative or more than a vector has lanes"
         )
-        return unsafe Lane._slideDownLanes(a, byUnchecked: lanes, fillingWith: fill)
+        return unsafe Lane._slideDownLanes(vector, byUnchecked: lanes, fillingWith: fill)
     }
 
     @unsafe @_disfavoredOverload @export(implementation) @inline(always)
     public static func slideDownLanes(
-        _ a: SIMD,
+        _ vector: SIMD,
         byUnchecked lanes: Int,
         fillingWith fill: SIMD
     ) -> SIMD {
-        unsafe Lane._slideDownLanes(a, byUnchecked: lanes, fillingWith: fill)
+        unsafe Lane._slideDownLanes(vector, byUnchecked: lanes, fillingWith: fill)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func slide1Down(_ a: SIMD) -> SIMD {
-        Lane._slide1Down(a)
+    public static func slide1Down(_ vector: SIMD) -> SIMD {
+        Lane._slide1Down(vector)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func sum(_ a: SIMD) -> Lane {
-        Lane._sum(a)
+    public static func sum(_ vector: SIMD) -> Lane {
+        Lane._sum(vector)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func smallest(_ a: SIMD) -> Lane {
-        Lane._smallest(a)
+    public static func smallest(_ vector: SIMD) -> Lane {
+        Lane._smallest(vector)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func largest(_ a: SIMD) -> Lane {
-        Lane._largest(a)
+    public static func largest(_ vector: SIMD) -> Lane {
+        Lane._largest(vector)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func repeatingSum(_ a: SIMD) -> SIMD {
-        Lane._repeatingSum(a)
+    public static func repeatingSum(_ vector: SIMD) -> SIMD {
+        Lane._repeatingSum(vector)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func repeatingSmallest(_ a: SIMD) -> SIMD {
-        Lane._repeatingSmallest(a)
+    public static func repeatingSmallest(_ vector: SIMD) -> SIMD {
+        Lane._repeatingSmallest(vector)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func repeatingLargest(_ a: SIMD) -> SIMD {
-        Lane._repeatingLargest(a)
+    public static func repeatingLargest(_ vector: SIMD) -> SIMD {
+        Lane._repeatingLargest(vector)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func minimum(_ a: SIMD, _ b: SIMD, where mask: Mask, otherwise: SIMD) -> SIMD {
-        Lane._minimum(a, b, where: mask, otherwise: otherwise)
-    }
-
-    @_disfavoredOverload @export(implementation) @inline(always)
-    public static func maximum(_ a: SIMD, _ b: SIMD, where mask: Mask, otherwise: SIMD) -> SIMD {
-        Lane._maximum(a, b, where: mask, otherwise: otherwise)
-    }
-
-    @_disfavoredOverload @export(implementation) @inline(always)
-    public static func adding(_ a: SIMD, _ b: SIMD, where mask: Mask, otherwise: SIMD) -> SIMD {
-        Lane._adding(a, b, where: mask, otherwise: otherwise)
-    }
-
-    @_disfavoredOverload @export(implementation) @inline(always)
-    public static func subtracting(_ a: SIMD, _ b: SIMD, where mask: Mask, otherwise: SIMD) -> SIMD
+    public static func minimum(_ lhs: SIMD, _ rhs: SIMD, where mask: Mask, otherwise: SIMD) -> SIMD
     {
-        Lane._subtracting(a, b, where: mask, otherwise: otherwise)
+        Lane._minimum(lhs, rhs, where: mask, otherwise: otherwise)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func multiplying(_ a: SIMD, _ b: SIMD, where mask: Mask, otherwise: SIMD) -> SIMD
+    public static func maximum(_ lhs: SIMD, _ rhs: SIMD, where mask: Mask, otherwise: SIMD) -> SIMD
     {
-        Lane._multiplying(a, b, where: mask, otherwise: otherwise)
+        Lane._maximum(lhs, rhs, where: mask, otherwise: otherwise)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func dividing(_ a: SIMD, _ b: SIMD, where mask: Mask, otherwise: SIMD) -> SIMD {
-        Lane._dividing(a, b, where: mask, otherwise: otherwise)
+    public static func adding(_ lhs: SIMD, _ rhs: SIMD, where mask: Mask, otherwise: SIMD) -> SIMD {
+        Lane._adding(lhs, rhs, where: mask, otherwise: otherwise)
+    }
+
+    @_disfavoredOverload @export(implementation) @inline(always)
+    public static func subtracting(
+        _ lhs: SIMD,
+        _ rhs: SIMD,
+        where mask: Mask,
+        otherwise: SIMD
+    ) -> SIMD {
+        Lane._subtracting(lhs, rhs, where: mask, otherwise: otherwise)
+    }
+
+    @_disfavoredOverload @export(implementation) @inline(always)
+    public static func multiplying(
+        _ lhs: SIMD,
+        _ rhs: SIMD,
+        where mask: Mask,
+        otherwise: SIMD
+    ) -> SIMD {
+        Lane._multiplying(lhs, rhs, where: mask, otherwise: otherwise)
+    }
+
+    @_disfavoredOverload @export(implementation) @inline(always)
+    public static func dividing(_ lhs: SIMD, _ rhs: SIMD, where mask: Mask, otherwise: SIMD) -> SIMD
+    {
+        Lane._dividing(lhs, rhs, where: mask, otherwise: otherwise)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func multiplyAdding(
-        _ a: SIMD,
-        _ b: SIMD,
-        _ c: SIMD,
+        _ lhs: SIMD,
+        _ rhs: SIMD,
+        _ addend: SIMD,
         where mask: Mask,
         otherwise: SIMD
     ) -> SIMD {
-        Lane._multiplyAdding(a, b, c, where: mask, otherwise: otherwise)
+        Lane._multiplyAdding(lhs, rhs, addend, where: mask, otherwise: otherwise)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func multiplySubtracting(
-        _ a: SIMD,
-        _ b: SIMD,
-        _ c: SIMD,
+        _ lhs: SIMD,
+        _ rhs: SIMD,
+        _ addend: SIMD,
         where mask: Mask,
         otherwise: SIMD
     ) -> SIMD {
-        Lane._multiplySubtracting(a, b, c, where: mask, otherwise: otherwise)
+        Lane._multiplySubtracting(lhs, rhs, addend, where: mask, otherwise: otherwise)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func negatedMultiplyAdding(
-        _ a: SIMD,
-        _ b: SIMD,
-        _ c: SIMD,
+        _ lhs: SIMD,
+        _ rhs: SIMD,
+        _ addend: SIMD,
         where mask: Mask,
         otherwise: SIMD
     ) -> SIMD {
-        Lane._negatedMultiplyAdding(a, b, c, where: mask, otherwise: otherwise)
+        Lane._negatedMultiplyAdding(lhs, rhs, addend, where: mask, otherwise: otherwise)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func negatedMultiplySubtracting(
-        _ a: SIMD,
-        _ b: SIMD,
-        _ c: SIMD,
+        _ lhs: SIMD,
+        _ rhs: SIMD,
+        _ addend: SIMD,
         where mask: Mask,
         otherwise: SIMD
     ) -> SIMD {
-        Lane._negatedMultiplySubtracting(a, b, c, where: mask, otherwise: otherwise)
+        Lane._negatedMultiplySubtracting(lhs, rhs, addend, where: mask, otherwise: otherwise)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func maximum(_ a: SIMD, _ b: SIMD, where mask: Mask) -> SIMD {
-        Lane._maximum(a, b, where: mask)
+    public static func maximum(_ lhs: SIMD, _ rhs: SIMD, where mask: Mask) -> SIMD {
+        Lane._maximum(lhs, rhs, where: mask)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func adding(_ a: SIMD, _ b: SIMD, where mask: Mask) -> SIMD {
-        Lane._adding(a, b, where: mask)
+    public static func adding(_ lhs: SIMD, _ rhs: SIMD, where mask: Mask) -> SIMD {
+        Lane._adding(lhs, rhs, where: mask)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func subtracting(_ a: SIMD, _ b: SIMD, where mask: Mask) -> SIMD {
-        Lane._subtracting(a, b, where: mask)
+    public static func subtracting(_ lhs: SIMD, _ rhs: SIMD, where mask: Mask) -> SIMD {
+        Lane._subtracting(lhs, rhs, where: mask)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func multiplying(_ a: SIMD, _ b: SIMD, where mask: Mask) -> SIMD {
-        Lane._multiplying(a, b, where: mask)
+    public static func multiplying(_ lhs: SIMD, _ rhs: SIMD, where mask: Mask) -> SIMD {
+        Lane._multiplying(lhs, rhs, where: mask)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func dividing(_ a: SIMD, _ b: SIMD, where mask: Mask) -> SIMD {
-        Lane._dividing(a, b, where: mask)
+    public static func dividing(_ lhs: SIMD, _ rhs: SIMD, where mask: Mask) -> SIMD {
+        Lane._dividing(lhs, rhs, where: mask)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func multiplyAdding(_ a: SIMD, _ b: SIMD, _ c: SIMD, where mask: Mask) -> SIMD {
-        Lane._multiplyAdding(a, b, c, where: mask)
+    public static func multiplyAdding(
+        _ lhs: SIMD,
+        _ rhs: SIMD,
+        _ addend: SIMD,
+        where mask: Mask
+    ) -> SIMD {
+        Lane._multiplyAdding(lhs, rhs, addend, where: mask)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func multiplySubtracting(
-        _ a: SIMD,
-        _ b: SIMD,
-        _ c: SIMD,
+        _ lhs: SIMD,
+        _ rhs: SIMD,
+        _ addend: SIMD,
         where mask: Mask
     ) -> SIMD {
-        Lane._multiplySubtracting(a, b, c, where: mask)
+        Lane._multiplySubtracting(lhs, rhs, addend, where: mask)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func negatedMultiplyAdding(
-        _ a: SIMD,
-        _ b: SIMD,
-        _ c: SIMD,
+        _ lhs: SIMD,
+        _ rhs: SIMD,
+        _ addend: SIMD,
         where mask: Mask
     ) -> SIMD {
-        Lane._negatedMultiplyAdding(a, b, c, where: mask)
+        Lane._negatedMultiplyAdding(lhs, rhs, addend, where: mask)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func negatedMultiplySubtracting(
-        _ a: SIMD,
-        _ b: SIMD,
-        _ c: SIMD,
+        _ lhs: SIMD,
+        _ rhs: SIMD,
+        _ addend: SIMD,
         where mask: Mask
     ) -> SIMD {
-        Lane._negatedMultiplySubtracting(a, b, c, where: mask)
+        Lane._negatedMultiplySubtracting(lhs, rhs, addend, where: mask)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func equalTo(_ a: SIMD, _ b: SIMD, where mask: Mask) -> Mask {
-        Lane._equalTo(a, b, where: mask)
+    public static func equalTo(_ lhs: SIMD, _ rhs: SIMD, where mask: Mask) -> Mask {
+        Lane._equalTo(lhs, rhs, where: mask)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func notEqualTo(_ a: SIMD, _ b: SIMD, where mask: Mask) -> Mask {
-        Lane._notEqualTo(a, b, where: mask)
+    public static func notEqualTo(_ lhs: SIMD, _ rhs: SIMD, where mask: Mask) -> Mask {
+        Lane._notEqualTo(lhs, rhs, where: mask)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func lessThan(_ a: SIMD, _ b: SIMD, where mask: Mask) -> Mask {
-        Lane._lessThan(a, b, where: mask)
+    public static func lessThan(_ lhs: SIMD, _ rhs: SIMD, where mask: Mask) -> Mask {
+        Lane._lessThan(lhs, rhs, where: mask)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func greaterThan(_ a: SIMD, _ b: SIMD, where mask: Mask) -> Mask {
-        Lane._greaterThan(a, b, where: mask)
+    public static func greaterThan(_ lhs: SIMD, _ rhs: SIMD, where mask: Mask) -> Mask {
+        Lane._greaterThan(lhs, rhs, where: mask)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func lessThanOrEqualTo(_ a: SIMD, _ b: SIMD, where mask: Mask) -> Mask {
-        Lane._lessThanOrEqualTo(a, b, where: mask)
+    public static func lessThanOrEqualTo(_ lhs: SIMD, _ rhs: SIMD, where mask: Mask) -> Mask {
+        Lane._lessThanOrEqualTo(lhs, rhs, where: mask)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func greaterThanOrEqualTo(_ a: SIMD, _ b: SIMD, where mask: Mask) -> Mask {
-        Lane._greaterThanOrEqualTo(a, b, where: mask)
+    public static func greaterThanOrEqualTo(_ lhs: SIMD, _ rhs: SIMD, where mask: Mask) -> Mask {
+        Lane._greaterThanOrEqualTo(lhs, rhs, where: mask)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func sum(_ a: SIMD, where mask: Mask) -> Lane {
-        Lane._sum(a, where: mask)
+    public static func sum(_ vector: SIMD, where mask: Mask) -> Lane {
+        Lane._sum(vector, where: mask)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func smallest(_ a: SIMD, where mask: Mask) -> Lane {
-        Lane._smallest(a, where: mask)
+    public static func smallest(_ vector: SIMD, where mask: Mask) -> Lane {
+        Lane._smallest(vector, where: mask)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func largest(_ a: SIMD, where mask: Mask) -> Lane {
-        Lane._largest(a, where: mask)
+    public static func largest(_ vector: SIMD, where mask: Mask) -> Lane {
+        Lane._largest(vector, where: mask)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func partitioned(_ a: SIMD, where mask: Mask) -> SIMD {
-        Lane._partitioned(a, where: mask)
+    public static func partitioned(_ vector: SIMD, where mask: Mask) -> SIMD {
+        Lane._partitioned(vector, where: mask)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func storeCompressed(
-        _ a: SIMD,
+        _ vector: SIMD,
         where mask: Mask,
-        to: UnsafeMutablePointer<Lane>
+        to target: UnsafeMutablePointer<Lane>
     ) -> Int {
-        unsafe Lane._storeCompressed(a, where: mask, to: to)
+        unsafe Lane._storeCompressed(vector, where: mask, to: target)
     }
 
     @available(SwiftStdlib 5.1, *)
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func storeCompressed(
-        _ a: SIMD,
+        _ vector: SIMD,
         where mask: Mask,
         to span: inout MutableSpan<Lane>
     ) -> Int {
         precondition(span.count >= laneCount, "Span has fewer elements than a vector has lanes")
-        return unsafe Lane._storeCompressed(a, where: mask, toUnchecked: &span)
+        return unsafe Lane._storeCompressed(vector, where: mask, toUnchecked: &span)
     }
 
     @available(SwiftStdlib 5.1, *)
     @unsafe @_disfavoredOverload @export(implementation) @inline(always)
     public static func storeCompressed(
-        _ a: SIMD,
+        _ vector: SIMD,
         where mask: Mask,
         toUnchecked span: inout MutableSpan<Lane>
     ) -> Int {
-        unsafe Lane._storeCompressed(a, where: mask, toUnchecked: &span)
+        unsafe Lane._storeCompressed(vector, where: mask, toUnchecked: &span)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func storeCompressedBlended(
-        _ a: SIMD,
+        _ vector: SIMD,
         where mask: Mask,
-        to: UnsafeMutablePointer<Lane>
+        to target: UnsafeMutablePointer<Lane>
     ) -> Int {
-        unsafe Lane._storeCompressedBlended(a, where: mask, to: to)
+        unsafe Lane._storeCompressedBlended(vector, where: mask, to: target)
     }
 
     @available(SwiftStdlib 5.1, *)
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func storeCompressedBlended(
-        _ a: SIMD,
+        _ vector: SIMD,
         where mask: Mask,
         to span: inout MutableSpan<Lane>
     ) -> Int {
         precondition(span.count >= laneCount, "Span has fewer elements than a vector has lanes")
-        return unsafe Lane._storeCompressedBlended(a, where: mask, toUnchecked: &span)
+        return unsafe Lane._storeCompressedBlended(vector, where: mask, toUnchecked: &span)
     }
 
     @available(SwiftStdlib 5.1, *)
     @unsafe @_disfavoredOverload @export(implementation) @inline(always)
     public static func storeCompressedBlended(
-        _ a: SIMD,
+        _ vector: SIMD,
         where mask: Mask,
         toUnchecked span: inout MutableSpan<Lane>
     ) -> Int {
-        unsafe Lane._storeCompressedBlended(a, where: mask, toUnchecked: &span)
+        unsafe Lane._storeCompressedBlended(vector, where: mask, toUnchecked: &span)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func storeCompressed(
-        _ a: SIMD,
+        _ vector: SIMD,
         bits: UnsafePointer<UInt8>,
-        to: UnsafeMutablePointer<Lane>
+        to target: UnsafeMutablePointer<Lane>
     ) -> Int {
-        unsafe Lane._storeCompressed(a, bits: bits, to: to)
+        unsafe Lane._storeCompressed(vector, bits: bits, to: target)
     }
 
     @available(SwiftStdlib 5.1, *)
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func storeCompressed(
-        _ a: SIMD,
+        _ vector: SIMD,
         bits: Span<UInt8>,
-        to: inout MutableSpan<Lane>
+        to target: inout MutableSpan<Lane>
     ) -> Int {
         precondition(bits.count >= (laneCount + 7) / 8, "Span has fewer bytes than a mask has bits")
-        precondition(to.count >= laneCount, "Span has fewer elements than a vector has lanes")
-        return unsafe Lane._storeCompressed(a, bitsUnchecked: bits, toUnchecked: &to)
+        precondition(target.count >= laneCount, "Span has fewer elements than a vector has lanes")
+        return unsafe Lane._storeCompressed(vector, bitsUnchecked: bits, toUnchecked: &target)
     }
 
     @available(SwiftStdlib 5.1, *)
     @unsafe @_disfavoredOverload @export(implementation) @inline(always)
     public static func storeCompressed(
-        _ a: SIMD,
+        _ vector: SIMD,
         bitsUnchecked bits: Span<UInt8>,
-        toUnchecked to: inout MutableSpan<Lane>
+        toUnchecked target: inout MutableSpan<Lane>
     ) -> Int {
-        unsafe Lane._storeCompressed(a, bitsUnchecked: bits, toUnchecked: &to)
+        unsafe Lane._storeCompressed(vector, bitsUnchecked: bits, toUnchecked: &target)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func interleavingLower(_ a: SIMD, _ b: SIMD) -> SIMD {
-        Lane._interleavingLower(a, b)
+    public static func interleavingLower(_ lhs: SIMD, _ rhs: SIMD) -> SIMD {
+        Lane._interleavingLower(lhs, rhs)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func interleavingUpper(_ a: SIMD, _ b: SIMD) -> SIMD {
-        Lane._interleavingUpper(a, b)
+    public static func interleavingUpper(_ lhs: SIMD, _ rhs: SIMD) -> SIMD {
+        Lane._interleavingUpper(lhs, rhs)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func interleavingEven(_ a: SIMD, _ b: SIMD) -> SIMD {
-        Lane._interleavingEven(a, b)
+    public static func interleavingEven(_ lhs: SIMD, _ rhs: SIMD) -> SIMD {
+        Lane._interleavingEven(lhs, rhs)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func interleavingOdd(_ a: SIMD, _ b: SIMD) -> SIMD {
-        Lane._interleavingOdd(a, b)
+    public static func interleavingOdd(_ lhs: SIMD, _ rhs: SIMD) -> SIMD {
+        Lane._interleavingOdd(lhs, rhs)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func oddEven(_ a: SIMD, _ b: SIMD) -> SIMD {
-        Lane._oddEven(a, b)
+    public static func oddEven(_ odd: SIMD, _ even: SIMD) -> SIMD {
+        Lane._oddEven(odd, even)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func duplicatingEven(_ a: SIMD) -> SIMD {
-        Lane._duplicatingEven(a)
+    public static func duplicatingEven(_ vector: SIMD) -> SIMD {
+        Lane._duplicatingEven(vector)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func duplicatingOdd(_ a: SIMD) -> SIMD {
-        Lane._duplicatingOdd(a)
+    public static func duplicatingOdd(_ vector: SIMD) -> SIMD {
+        Lane._duplicatingOdd(vector)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func broadcasting(_ a: SIMD, lane: Int) -> SIMD {
+    public static func broadcasting(_ vector: SIMD, lane: Int) -> SIMD {
         precondition(lane >= 0 && lane < laneCount, "Lane is negative or not in the vector")
-        return unsafe Lane._broadcasting(a, laneUnchecked: lane)
+        return unsafe Lane._broadcasting(vector, laneUnchecked: lane)
     }
 
     @unsafe @_disfavoredOverload @export(implementation) @inline(always)
-    public static func broadcasting(_ a: SIMD, laneUnchecked lane: Int) -> SIMD {
-        unsafe Lane._broadcasting(a, laneUnchecked: lane)
+    public static func broadcasting(_ vector: SIMD, laneUnchecked lane: Int) -> SIMD {
+        unsafe Lane._broadcasting(vector, laneUnchecked: lane)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func concatenatingLowerUpper(_ a: SIMD, _ b: SIMD) -> SIMD {
-        Lane._concatenatingLowerUpper(a, b)
+    public static func concatenatingLowerUpper(_ upper: SIMD, _ lower: SIMD) -> SIMD {
+        Lane._concatenatingLowerUpper(upper, lower)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func concatenatingOdd(_ a: SIMD, _ b: SIMD) -> SIMD {
-        Lane._concatenatingOdd(a, b)
+    public static func concatenatingOdd(_ upper: SIMD, _ lower: SIMD) -> SIMD {
+        Lane._concatenatingOdd(upper, lower)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func concatenatingEven(_ a: SIMD, _ b: SIMD) -> SIMD {
-        Lane._concatenatingEven(a, b)
+    public static func concatenatingEven(_ upper: SIMD, _ lower: SIMD) -> SIMD {
+        Lane._concatenatingEven(upper, lower)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func interleavingWholeLower(_ a: SIMD, _ b: SIMD) -> SIMD {
-        Lane._interleavingWholeLower(a, b)
+    public static func interleavingWholeLower(_ lhs: SIMD, _ rhs: SIMD) -> SIMD {
+        Lane._interleavingWholeLower(lhs, rhs)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func interleavingWholeUpper(_ a: SIMD, _ b: SIMD) -> SIMD {
-        Lane._interleavingWholeUpper(a, b)
+    public static func interleavingWholeUpper(_ lhs: SIMD, _ rhs: SIMD) -> SIMD {
+        Lane._interleavingWholeUpper(lhs, rhs)
     }
 }

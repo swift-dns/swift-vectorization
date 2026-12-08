@@ -58,249 +58,268 @@ extension SIMD where Lane == Float16 {
 
     @export(implementation) @inline(always)
     public static func repeatingBlock(
-        _ v0: Lane,
-        _ v1: Lane,
-        _ v2: Lane,
-        _ v3: Lane,
-        _ v4: Lane,
-        _ v5: Lane,
-        _ v6: Lane,
-        _ v7: Lane
+        _ lane0: Lane,
+        _ lane1: Lane,
+        _ lane2: Lane,
+        _ lane3: Lane,
+        _ lane4: Lane,
+        _ lane5: Lane,
+        _ lane6: Lane,
+        _ lane7: Lane
     ) -> SIMD {
         SIMD(
             raw: cvectorization_ops_repeating_block_f16(
-                v0.bitPattern,
-                v1.bitPattern,
-                v2.bitPattern,
-                v3.bitPattern,
-                v4.bitPattern,
-                v5.bitPattern,
-                v6.bitPattern,
-                v7.bitPattern
+                lane0.bitPattern,
+                lane1.bitPattern,
+                lane2.bitPattern,
+                lane3.bitPattern,
+                lane4.bitPattern,
+                lane5.bitPattern,
+                lane6.bitPattern,
+                lane7.bitPattern
             )
         )
     }
 
     @export(implementation) @inline(always)
-    public static func firstLane(_ a: SIMD) -> Lane {
-        Lane(bitPattern: cvectorization_ops_first_lane_f16(a.raw))
+    public static func firstLane(_ vector: SIMD) -> Lane {
+        Lane(bitPattern: cvectorization_ops_first_lane_f16(vector.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func lane(_ a: SIMD, at index: Int) -> Lane {
+    public static func lane(_ vector: SIMD, at index: Int) -> Lane {
         precondition(
             index >= 0 && index < laneCount,
             "Lane index is negative or at least as many as a vector has lanes"
         )
-        return unsafe lane(a, atUnchecked: index)
+        return unsafe lane(vector, atUnchecked: index)
     }
 
     @unsafe @export(implementation) @inline(always)
-    public static func lane(_ a: SIMD, atUnchecked index: Int) -> Lane {
+    public static func lane(_ vector: SIMD, atUnchecked index: Int) -> Lane {
         assert(
             index >= 0 && index < laneCount,
             "Lane index is negative or at least as many as a vector has lanes"
         )
-        return Lane(bitPattern: cvectorization_ops_lane_f16(a.raw, index))
+        return Lane(bitPattern: cvectorization_ops_lane_f16(vector.raw, index))
     }
 
     @export(implementation) @inline(always)
-    public static func replacingLane(_ a: SIMD, at index: Int, with value: Lane) -> SIMD {
+    public static func replacingLane(_ vector: SIMD, at index: Int, with value: Lane) -> SIMD {
         precondition(
             index >= 0 && index < laneCount,
             "Lane index is negative or at least as many as a vector has lanes"
         )
-        return unsafe replacingLane(a, atUnchecked: index, with: value)
+        return unsafe replacingLane(vector, atUnchecked: index, with: value)
     }
 
     @unsafe @export(implementation) @inline(always)
-    public static func replacingLane(_ a: SIMD, atUnchecked index: Int, with value: Lane) -> SIMD {
+    public static func replacingLane(
+        _ vector: SIMD,
+        atUnchecked index: Int,
+        with value: Lane
+    ) -> SIMD {
         assert(
             index >= 0 && index < laneCount,
             "Lane index is negative or at least as many as a vector has lanes"
         )
-        return SIMD(raw: cvectorization_ops_replacing_lane_f16(a.raw, index, value.bitPattern))
+        return SIMD(raw: cvectorization_ops_replacing_lane_f16(vector.raw, index, value.bitPattern))
     }
 
     @export(implementation) @inline(always)
-    public static func negated(_ a: SIMD) -> SIMD {
-        SIMD(raw: cvectorization_ops_negated_f16(a.raw))
+    public static func negated(_ vector: SIMD) -> SIMD {
+        SIMD(raw: cvectorization_ops_negated_f16(vector.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func magnitude(_ a: SIMD) -> SIMD {
-        SIMD(raw: cvectorization_ops_magnitude_f16(a.raw))
+    public static func magnitude(_ vector: SIMD) -> SIMD {
+        SIMD(raw: cvectorization_ops_magnitude_f16(vector.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func adding(_ a: SIMD, _ b: SIMD) -> SIMD {
-        SIMD(raw: cvectorization_ops_adding_f16(a.raw, b.raw))
+    public static func adding(_ lhs: SIMD, _ rhs: SIMD) -> SIMD {
+        SIMD(raw: cvectorization_ops_adding_f16(lhs.raw, rhs.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func subtracting(_ a: SIMD, _ b: SIMD) -> SIMD {
-        SIMD(raw: cvectorization_ops_subtracting_f16(a.raw, b.raw))
+    public static func subtracting(_ lhs: SIMD, _ rhs: SIMD) -> SIMD {
+        SIMD(raw: cvectorization_ops_subtracting_f16(lhs.raw, rhs.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func dividing(_ a: SIMD, _ b: SIMD) -> SIMD {
-        SIMD(raw: cvectorization_ops_dividing_f16(a.raw, b.raw))
+    public static func dividing(_ lhs: SIMD, _ rhs: SIMD) -> SIMD {
+        SIMD(raw: cvectorization_ops_dividing_f16(lhs.raw, rhs.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func squareRoot(_ a: SIMD) -> SIMD {
-        SIMD(raw: cvectorization_ops_square_root_f16(a.raw))
+    public static func squareRoot(_ vector: SIMD) -> SIMD {
+        SIMD(raw: cvectorization_ops_square_root_f16(vector.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func absoluteDifference(_ a: SIMD, _ b: SIMD) -> SIMD {
-        SIMD(raw: cvectorization_ops_absolute_difference_f16(a.raw, b.raw))
+    public static func absoluteDifference(_ lhs: SIMD, _ rhs: SIMD) -> SIMD {
+        SIMD(raw: cvectorization_ops_absolute_difference_f16(lhs.raw, rhs.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func addingSubtracting(_ a: SIMD, _ b: SIMD) -> SIMD {
-        SIMD(raw: cvectorization_ops_adding_subtracting_f16(a.raw, b.raw))
+    public static func addingSubtracting(_ lhs: SIMD, _ rhs: SIMD) -> SIMD {
+        SIMD(raw: cvectorization_ops_adding_subtracting_f16(lhs.raw, rhs.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func clamped(_ a: SIMD, between b: SIMD, and c: SIMD) -> SIMD {
-        SIMD(raw: cvectorization_ops_clamped_f16(a.raw, b.raw, c.raw))
+    public static func clamped(
+        _ vector: SIMD,
+        between lowerBound: SIMD,
+        and upperBound: SIMD
+    ) -> SIMD {
+        SIMD(raw: cvectorization_ops_clamped_f16(vector.raw, lowerBound.raw, upperBound.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func approximateReciprocal(_ a: SIMD) -> SIMD {
-        SIMD(raw: cvectorization_ops_approximate_reciprocal_f16(a.raw))
+    public static func approximateReciprocal(_ vector: SIMD) -> SIMD {
+        SIMD(raw: cvectorization_ops_approximate_reciprocal_f16(vector.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func approximateReciprocalSquareRoot(_ a: SIMD) -> SIMD {
-        SIMD(raw: cvectorization_ops_approximate_reciprocal_square_root_f16(a.raw))
+    public static func approximateReciprocalSquareRoot(_ vector: SIMD) -> SIMD {
+        SIMD(raw: cvectorization_ops_approximate_reciprocal_square_root_f16(vector.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func pairwiseAdding(_ a: SIMD, _ b: SIMD) -> SIMD {
-        SIMD(raw: cvectorization_ops_pairwise_adding_f16(a.raw, b.raw))
+    public static func pairwiseAdding(_ lhs: SIMD, _ rhs: SIMD) -> SIMD {
+        SIMD(raw: cvectorization_ops_pairwise_adding_f16(lhs.raw, rhs.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func pairwiseSubtracting(_ a: SIMD, _ b: SIMD) -> SIMD {
-        SIMD(raw: cvectorization_ops_pairwise_subtracting_f16(a.raw, b.raw))
+    public static func pairwiseSubtracting(_ lhs: SIMD, _ rhs: SIMD) -> SIMD {
+        SIMD(raw: cvectorization_ops_pairwise_subtracting_f16(lhs.raw, rhs.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func exponent(_ a: SIMD) -> SIMD {
-        SIMD(raw: cvectorization_ops_exponent_f16(a.raw))
+    public static func exponent(_ vector: SIMD) -> SIMD {
+        SIMD(raw: cvectorization_ops_exponent_f16(vector.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func minimum(_ a: SIMD, _ b: SIMD) -> SIMD {
-        SIMD(raw: cvectorization_ops_minimum_f16(a.raw, b.raw))
+    public static func minimum(_ lhs: SIMD, _ rhs: SIMD) -> SIMD {
+        SIMD(raw: cvectorization_ops_minimum_f16(lhs.raw, rhs.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func maximum(_ a: SIMD, _ b: SIMD) -> SIMD {
-        SIMD(raw: cvectorization_ops_maximum_f16(a.raw, b.raw))
+    public static func maximum(_ lhs: SIMD, _ rhs: SIMD) -> SIMD {
+        SIMD(raw: cvectorization_ops_maximum_f16(lhs.raw, rhs.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func minimumNumber(_ a: SIMD, _ b: SIMD) -> SIMD {
-        SIMD(raw: cvectorization_ops_minimum_number_f16(a.raw, b.raw))
+    public static func minimumNumber(_ lhs: SIMD, _ rhs: SIMD) -> SIMD {
+        SIMD(raw: cvectorization_ops_minimum_number_f16(lhs.raw, rhs.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func maximumNumber(_ a: SIMD, _ b: SIMD) -> SIMD {
-        SIMD(raw: cvectorization_ops_maximum_number_f16(a.raw, b.raw))
+    public static func maximumNumber(_ lhs: SIMD, _ rhs: SIMD) -> SIMD {
+        SIMD(raw: cvectorization_ops_maximum_number_f16(lhs.raw, rhs.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func minimumMagnitude(_ a: SIMD, _ b: SIMD) -> SIMD {
-        SIMD(raw: cvectorization_ops_minimum_magnitude_f16(a.raw, b.raw))
+    public static func minimumMagnitude(_ lhs: SIMD, _ rhs: SIMD) -> SIMD {
+        SIMD(raw: cvectorization_ops_minimum_magnitude_f16(lhs.raw, rhs.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func maximumMagnitude(_ a: SIMD, _ b: SIMD) -> SIMD {
-        SIMD(raw: cvectorization_ops_maximum_magnitude_f16(a.raw, b.raw))
+    public static func maximumMagnitude(_ lhs: SIMD, _ rhs: SIMD) -> SIMD {
+        SIMD(raw: cvectorization_ops_maximum_magnitude_f16(lhs.raw, rhs.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func multiplyingByPowerOf2(_ a: SIMD, _ b: SIMD<Int16>) -> SIMD {
-        SIMD(raw: cvectorization_ops_multiplying_by_power_of2_i16_to_f16(a.raw, b.raw))
+    public static func multiplyingByPowerOf2(_ vector: SIMD, _ exponent: SIMD<Int16>) -> SIMD {
+        SIMD(raw: cvectorization_ops_multiplying_by_power_of2_i16_to_f16(vector.raw, exponent.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func multiplying(_ a: SIMD, _ b: SIMD) -> SIMD {
-        SIMD(raw: cvectorization_ops_multiplying_f16(a.raw, b.raw))
+    public static func multiplying(_ lhs: SIMD, _ rhs: SIMD) -> SIMD {
+        SIMD(raw: cvectorization_ops_multiplying_f16(lhs.raw, rhs.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func multiplyingRounded(_ a: SIMD, _ b: SIMD) -> SIMD {
-        SIMD(raw: cvectorization_ops_multiplying_rounded_f16(a.raw, b.raw))
+    public static func multiplyingRounded(_ lhs: SIMD, _ rhs: SIMD) -> SIMD {
+        SIMD(raw: cvectorization_ops_multiplying_rounded_f16(lhs.raw, rhs.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func multiplyingByFloorPowerOf2(_ a: SIMD, _ b: SIMD) -> SIMD {
-        SIMD(raw: cvectorization_ops_multiplying_by_floor_power_of2_f16(a.raw, b.raw))
+    public static func multiplyingByFloorPowerOf2(_ vector: SIMD, _ exponent: SIMD) -> SIMD {
+        SIMD(raw: cvectorization_ops_multiplying_by_floor_power_of2_f16(vector.raw, exponent.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func multiplyAdding(_ a: SIMD, _ b: SIMD, _ c: SIMD) -> SIMD {
-        SIMD(raw: cvectorization_ops_multiply_adding_f16(a.raw, b.raw, c.raw))
+    public static func multiplyAdding(_ lhs: SIMD, _ rhs: SIMD, _ addend: SIMD) -> SIMD {
+        SIMD(raw: cvectorization_ops_multiply_adding_f16(lhs.raw, rhs.raw, addend.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func negatedMultiplyAdding(_ a: SIMD, _ b: SIMD, _ c: SIMD) -> SIMD {
-        SIMD(raw: cvectorization_ops_negated_multiply_adding_f16(a.raw, b.raw, c.raw))
+    public static func negatedMultiplyAdding(_ lhs: SIMD, _ rhs: SIMD, _ addend: SIMD) -> SIMD {
+        SIMD(raw: cvectorization_ops_negated_multiply_adding_f16(lhs.raw, rhs.raw, addend.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func multiplySubtracting(_ a: SIMD, _ b: SIMD, _ c: SIMD) -> SIMD {
-        SIMD(raw: cvectorization_ops_multiply_subtracting_f16(a.raw, b.raw, c.raw))
+    public static func multiplySubtracting(_ lhs: SIMD, _ rhs: SIMD, _ addend: SIMD) -> SIMD {
+        SIMD(raw: cvectorization_ops_multiply_subtracting_f16(lhs.raw, rhs.raw, addend.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func negatedMultiplySubtracting(_ a: SIMD, _ b: SIMD, _ c: SIMD) -> SIMD {
-        SIMD(raw: cvectorization_ops_negated_multiply_subtracting_f16(a.raw, b.raw, c.raw))
+    public static func negatedMultiplySubtracting(_ lhs: SIMD, _ rhs: SIMD, _ addend: SIMD) -> SIMD
+    {
+        SIMD(raw: cvectorization_ops_negated_multiply_subtracting_f16(lhs.raw, rhs.raw, addend.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func multiplyAddingSubtracting(_ a: SIMD, _ b: SIMD, _ c: SIMD) -> SIMD {
-        SIMD(raw: cvectorization_ops_multiply_adding_subtracting_f16(a.raw, b.raw, c.raw))
+    public static func multiplyAddingSubtracting(_ lhs: SIMD, _ rhs: SIMD, _ addend: SIMD) -> SIMD {
+        SIMD(raw: cvectorization_ops_multiply_adding_subtracting_f16(lhs.raw, rhs.raw, addend.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func multiplySubtractingAdding(_ a: SIMD, _ b: SIMD, _ c: SIMD) -> SIMD {
-        SIMD(raw: cvectorization_ops_multiply_subtracting_adding_f16(a.raw, b.raw, c.raw))
+    public static func multiplySubtractingAdding(_ lhs: SIMD, _ rhs: SIMD, _ addend: SIMD) -> SIMD {
+        SIMD(raw: cvectorization_ops_multiply_subtracting_adding_f16(lhs.raw, rhs.raw, addend.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func complexConjugate(_ a: SIMD) -> SIMD {
-        SIMD(raw: cvectorization_ops_complex_conjugate_f16(a.raw))
+    public static func complexConjugate(_ vector: SIMD) -> SIMD {
+        SIMD(raw: cvectorization_ops_complex_conjugate_f16(vector.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func multiplyingComplex(_ a: SIMD, _ b: SIMD) -> SIMD {
-        SIMD(raw: cvectorization_ops_multiplying_complex_f16(a.raw, b.raw))
+    public static func multiplyingComplex(_ lhs: SIMD, _ rhs: SIMD) -> SIMD {
+        SIMD(raw: cvectorization_ops_multiplying_complex_f16(lhs.raw, rhs.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func multiplyingComplexConjugate(_ a: SIMD, _ b: SIMD) -> SIMD {
-        SIMD(raw: cvectorization_ops_multiplying_complex_conjugate_f16(a.raw, b.raw))
+    public static func multiplyingComplexConjugate(_ lhs: SIMD, _ rhs: SIMD) -> SIMD {
+        SIMD(raw: cvectorization_ops_multiplying_complex_conjugate_f16(lhs.raw, rhs.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func multiplyAddingComplex(_ a: SIMD, _ b: SIMD, _ c: SIMD) -> SIMD {
-        SIMD(raw: cvectorization_ops_multiply_adding_complex_f16(a.raw, b.raw, c.raw))
+    public static func multiplyAddingComplex(_ lhs: SIMD, _ rhs: SIMD, _ addend: SIMD) -> SIMD {
+        SIMD(raw: cvectorization_ops_multiply_adding_complex_f16(lhs.raw, rhs.raw, addend.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func multiplyAddingComplexConjugate(_ a: SIMD, _ b: SIMD, _ c: SIMD) -> SIMD {
-        SIMD(raw: cvectorization_ops_multiply_adding_complex_conjugate_f16(a.raw, b.raw, c.raw))
+    public static func multiplyAddingComplexConjugate(
+        _ lhs: SIMD,
+        _ rhs: SIMD,
+        _ addend: SIMD
+    ) -> SIMD {
+        SIMD(
+            raw: cvectorization_ops_multiply_adding_complex_conjugate_f16(
+                lhs.raw,
+                rhs.raw,
+                addend.raw
+            )
+        )
     }
 
     @export(implementation) @inline(always)
     public static func multiplyingComplex(
-        _ a: SIMD,
-        _ b: SIMD,
+        _ lhs: SIMD,
+        _ rhs: SIMD,
         where mask: Mask,
         otherwise: SIMD
     ) -> SIMD {
@@ -308,220 +327,244 @@ extension SIMD where Lane == Float16 {
             raw: cvectorization_ops_multiplying_complex_where_otherwise_f16(
                 otherwise.raw,
                 mask.raw,
-                a.raw,
-                b.raw
+                lhs.raw,
+                rhs.raw
             )
         )
     }
 
     @export(implementation) @inline(always)
-    public static func multiplyingComplexConjugate(_ a: SIMD, _ b: SIMD, where mask: Mask) -> SIMD {
+    public static func multiplyingComplexConjugate(
+        _ lhs: SIMD,
+        _ rhs: SIMD,
+        where mask: Mask
+    ) -> SIMD {
         SIMD(
-            raw: cvectorization_ops_multiplying_complex_conjugate_where_f16(mask.raw, a.raw, b.raw)
+            raw: cvectorization_ops_multiplying_complex_conjugate_where_f16(
+                mask.raw,
+                lhs.raw,
+                rhs.raw
+            )
         )
     }
 
     @export(implementation) @inline(always)
     public static func multiplyAddingComplexConjugate(
-        _ a: SIMD,
-        _ b: SIMD,
-        _ c: SIMD,
+        _ lhs: SIMD,
+        _ rhs: SIMD,
+        _ addend: SIMD,
         where mask: Mask
     ) -> SIMD {
         SIMD(
             raw: cvectorization_ops_multiply_adding_complex_conjugate_where_f16(
                 mask.raw,
-                a.raw,
-                b.raw,
-                c.raw
+                lhs.raw,
+                rhs.raw,
+                addend.raw
             )
         )
     }
 
     @export(implementation) @inline(always)
-    public static func roundedToNearestOrEven(_ a: SIMD) -> SIMD {
-        SIMD(raw: cvectorization_ops_rounded_to_nearest_or_even_f16(a.raw))
+    public static func roundedToNearestOrEven(_ vector: SIMD) -> SIMD {
+        SIMD(raw: cvectorization_ops_rounded_to_nearest_or_even_f16(vector.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func roundedTowardZero(_ a: SIMD) -> SIMD {
-        SIMD(raw: cvectorization_ops_rounded_toward_zero_f16(a.raw))
+    public static func roundedTowardZero(_ vector: SIMD) -> SIMD {
+        SIMD(raw: cvectorization_ops_rounded_toward_zero_f16(vector.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func roundedUp(_ a: SIMD) -> SIMD {
-        SIMD(raw: cvectorization_ops_rounded_up_f16(a.raw))
+    public static func roundedUp(_ vector: SIMD) -> SIMD {
+        SIMD(raw: cvectorization_ops_rounded_up_f16(vector.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func roundedDown(_ a: SIMD) -> SIMD {
-        SIMD(raw: cvectorization_ops_rounded_down_f16(a.raw))
+    public static func roundedDown(_ vector: SIMD) -> SIMD {
+        SIMD(raw: cvectorization_ops_rounded_down_f16(vector.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func isNaN(_ a: SIMD) -> Mask {
-        Mask(raw: cvectorization_ops_is_nan_f16(a.raw))
+    public static func isNaN(_ vector: SIMD) -> Mask {
+        Mask(raw: cvectorization_ops_is_nan_f16(vector.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func isEitherNaN(_ a: SIMD, _ b: SIMD) -> Mask {
-        Mask(raw: cvectorization_ops_is_either_nan_f16(a.raw, b.raw))
+    public static func isEitherNaN(_ lhs: SIMD, _ rhs: SIMD) -> Mask {
+        Mask(raw: cvectorization_ops_is_either_nan_f16(lhs.raw, rhs.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func isInfinite(_ a: SIMD) -> Mask {
-        Mask(raw: cvectorization_ops_is_infinite_f16(a.raw))
+    public static func isInfinite(_ vector: SIMD) -> Mask {
+        Mask(raw: cvectorization_ops_is_infinite_f16(vector.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func isFinite(_ a: SIMD) -> Mask {
-        Mask(raw: cvectorization_ops_is_finite_f16(a.raw))
+    public static func isFinite(_ vector: SIMD) -> Mask {
+        Mask(raw: cvectorization_ops_is_finite_f16(vector.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func copyingSign(_ a: SIMD, from b: SIMD) -> SIMD {
-        SIMD(raw: cvectorization_ops_copying_sign_f16(a.raw, b.raw))
+    public static func copyingSign(_ magnitude: SIMD, from sign: SIMD) -> SIMD {
+        SIMD(raw: cvectorization_ops_copying_sign_f16(magnitude.raw, sign.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func copyingSignToMagnitude(_ a: SIMD, from b: SIMD) -> SIMD {
-        SIMD(raw: cvectorization_ops_copying_sign_to_magnitude_f16(a.raw, b.raw))
+    public static func copyingSignToMagnitude(_ magnitude: SIMD, from sign: SIMD) -> SIMD {
+        SIMD(raw: cvectorization_ops_copying_sign_to_magnitude_f16(magnitude.raw, sign.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func bitwiseAnd(_ a: SIMD, _ b: SIMD) -> SIMD {
-        SIMD(raw: cvectorization_ops_bitwise_and_f16(a.raw, b.raw))
+    public static func bitwiseAnd(_ lhs: SIMD, _ rhs: SIMD) -> SIMD {
+        SIMD(raw: cvectorization_ops_bitwise_and_f16(lhs.raw, rhs.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func bitwiseOr(_ a: SIMD, _ b: SIMD) -> SIMD {
-        SIMD(raw: cvectorization_ops_bitwise_or_f16(a.raw, b.raw))
+    public static func bitwiseOr(_ lhs: SIMD, _ rhs: SIMD) -> SIMD {
+        SIMD(raw: cvectorization_ops_bitwise_or_f16(lhs.raw, rhs.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func bitwiseXor(_ a: SIMD, _ b: SIMD) -> SIMD {
-        SIMD(raw: cvectorization_ops_bitwise_xor_f16(a.raw, b.raw))
+    public static func bitwiseXor(_ lhs: SIMD, _ rhs: SIMD) -> SIMD {
+        SIMD(raw: cvectorization_ops_bitwise_xor_f16(lhs.raw, rhs.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func bitwiseAndNot(_ a: SIMD, _ b: SIMD) -> SIMD {
-        SIMD(raw: cvectorization_ops_bitwise_and_not_f16(a.raw, b.raw))
+    public static func bitwiseAndNot(_ lhs: SIMD, _ rhs: SIMD) -> SIMD {
+        SIMD(raw: cvectorization_ops_bitwise_and_not_f16(lhs.raw, rhs.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func bitwiseAndXor(_ a: SIMD, _ b: SIMD, _ c: SIMD) -> SIMD {
-        SIMD(raw: cvectorization_ops_bitwise_and_xor_f16(a.raw, b.raw, c.raw))
+    public static func bitwiseAndXor(_ first: SIMD, _ second: SIMD, _ third: SIMD) -> SIMD {
+        SIMD(raw: cvectorization_ops_bitwise_and_xor_f16(first.raw, second.raw, third.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func bitwiseXor(_ a: SIMD, _ b: SIMD, _ c: SIMD) -> SIMD {
-        SIMD(raw: cvectorization_ops_bitwise_xor3_f16(a.raw, b.raw, c.raw))
+    public static func bitwiseXor(_ first: SIMD, _ second: SIMD, _ third: SIMD) -> SIMD {
+        SIMD(raw: cvectorization_ops_bitwise_xor3_f16(first.raw, second.raw, third.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func bitwiseOr(_ a: SIMD, _ b: SIMD, _ c: SIMD) -> SIMD {
-        SIMD(raw: cvectorization_ops_bitwise_or3_f16(a.raw, b.raw, c.raw))
+    public static func bitwiseOr(_ first: SIMD, _ second: SIMD, _ third: SIMD) -> SIMD {
+        SIMD(raw: cvectorization_ops_bitwise_or3_f16(first.raw, second.raw, third.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func bitwiseOrAnd(_ a: SIMD, _ b: SIMD, _ c: SIMD) -> SIMD {
-        SIMD(raw: cvectorization_ops_bitwise_or_and_f16(a.raw, b.raw, c.raw))
+    public static func bitwiseOrAnd(_ first: SIMD, _ second: SIMD, _ third: SIMD) -> SIMD {
+        SIMD(raw: cvectorization_ops_bitwise_or_and_f16(first.raw, second.raw, third.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func bitwiseXorAndNot(_ a: SIMD, _ b: SIMD, _ c: SIMD) -> SIMD {
-        SIMD(raw: cvectorization_ops_bitwise_xor_and_not_f16(a.raw, b.raw, c.raw))
+    public static func bitwiseXorAndNot(_ first: SIMD, _ second: SIMD, _ third: SIMD) -> SIMD {
+        SIMD(raw: cvectorization_ops_bitwise_xor_and_not_f16(first.raw, second.raw, third.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func bitwiseSelecting(_ a: SIMD, _ b: SIMD, _ c: SIMD) -> SIMD {
-        SIMD(raw: cvectorization_ops_bitwise_selecting_f16(a.raw, b.raw, c.raw))
+    public static func bitwiseSelecting(_ mask: SIMD, _ ifTrue: SIMD, _ ifFalse: SIMD) -> SIMD {
+        SIMD(raw: cvectorization_ops_bitwise_selecting_f16(mask.raw, ifTrue.raw, ifFalse.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func bitwiseAnd(_ a: SIMD, _ b: SIMD, where mask: Mask) -> SIMD {
-        SIMD(raw: cvectorization_ops_bitwise_and_where_f16(mask.raw, a.raw, b.raw))
+    public static func bitwiseAnd(_ lhs: SIMD, _ rhs: SIMD, where mask: Mask) -> SIMD {
+        SIMD(raw: cvectorization_ops_bitwise_and_where_f16(mask.raw, lhs.raw, rhs.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func bitwiseOr(_ a: SIMD, _ b: SIMD, where mask: Mask) -> SIMD {
-        SIMD(raw: cvectorization_ops_bitwise_or_where_f16(mask.raw, a.raw, b.raw))
+    public static func bitwiseOr(_ lhs: SIMD, _ rhs: SIMD, where mask: Mask) -> SIMD {
+        SIMD(raw: cvectorization_ops_bitwise_or_where_f16(mask.raw, lhs.raw, rhs.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func bitwiseXor(_ a: SIMD, _ b: SIMD, where mask: Mask) -> SIMD {
-        SIMD(raw: cvectorization_ops_bitwise_xor_where_f16(mask.raw, a.raw, b.raw))
+    public static func bitwiseXor(_ lhs: SIMD, _ rhs: SIMD, where mask: Mask) -> SIMD {
+        SIMD(raw: cvectorization_ops_bitwise_xor_where_f16(mask.raw, lhs.raw, rhs.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func bitwiseAnd(_ a: SIMD, _ b: SIMD, where mask: Mask, otherwise: SIMD) -> SIMD {
+    public static func bitwiseAnd(
+        _ lhs: SIMD,
+        _ rhs: SIMD,
+        where mask: Mask,
+        otherwise: SIMD
+    ) -> SIMD {
         SIMD(
             raw: cvectorization_ops_bitwise_and_where_otherwise_f16(
                 otherwise.raw,
                 mask.raw,
-                a.raw,
-                b.raw
+                lhs.raw,
+                rhs.raw
             )
         )
     }
 
     @export(implementation) @inline(always)
-    public static func bitwiseOr(_ a: SIMD, _ b: SIMD, where mask: Mask, otherwise: SIMD) -> SIMD {
+    public static func bitwiseOr(
+        _ lhs: SIMD,
+        _ rhs: SIMD,
+        where mask: Mask,
+        otherwise: SIMD
+    ) -> SIMD {
         SIMD(
             raw: cvectorization_ops_bitwise_or_where_otherwise_f16(
                 otherwise.raw,
                 mask.raw,
-                a.raw,
-                b.raw
+                lhs.raw,
+                rhs.raw
             )
         )
     }
 
     @export(implementation) @inline(always)
-    public static func bitwiseXor(_ a: SIMD, _ b: SIMD, where mask: Mask, otherwise: SIMD) -> SIMD {
+    public static func bitwiseXor(
+        _ lhs: SIMD,
+        _ rhs: SIMD,
+        where mask: Mask,
+        otherwise: SIMD
+    ) -> SIMD {
         SIMD(
             raw: cvectorization_ops_bitwise_xor_where_otherwise_f16(
                 otherwise.raw,
                 mask.raw,
-                a.raw,
-                b.raw
+                lhs.raw,
+                rhs.raw
             )
         )
     }
 
     @export(implementation) @inline(always)
-    public static func allBitsSet(_ a: SIMD) -> Bool {
-        cvectorization_ops_all_bits_set_f16(a.raw)
+    public static func allBitsSet(_ vector: SIMD) -> Bool {
+        cvectorization_ops_all_bits_set_f16(vector.raw)
     }
 
     @export(implementation) @inline(always)
-    public static func allBitsClear(_ a: SIMD) -> Bool {
-        cvectorization_ops_all_bits_clear_f16(a.raw)
+    public static func allBitsClear(_ vector: SIMD) -> Bool {
+        cvectorization_ops_all_bits_clear_f16(vector.raw)
     }
 
     @export(implementation) @inline(always)
-    public static func zeroingNegative(_ a: SIMD) -> SIMD {
-        SIMD(raw: cvectorization_ops_zeroing_negative_f16(a.raw))
+    public static func zeroingNegative(_ vector: SIMD) -> SIMD {
+        SIMD(raw: cvectorization_ops_zeroing_negative_f16(vector.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func selectingIfNegative(_ a: SIMD, _ b: SIMD, _ c: SIMD) -> SIMD {
-        SIMD(raw: cvectorization_ops_selecting_if_negative_f16(a.raw, b.raw, c.raw))
+    public static func selectingIfNegative(_ vector: SIMD, _ ifTrue: SIMD, _ ifFalse: SIMD) -> SIMD
+    {
+        SIMD(raw: cvectorization_ops_selecting_if_negative_f16(vector.raw, ifTrue.raw, ifFalse.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func selectingIfNegativeOrZero(_ a: SIMD, _ b: SIMD) -> SIMD {
-        SIMD(raw: cvectorization_ops_selecting_if_negative_or_zero_f16(a.raw, b.raw))
+    public static func selectingIfNegativeOrZero(_ vector: SIMD, _ ifTrue: SIMD) -> SIMD {
+        SIMD(raw: cvectorization_ops_selecting_if_negative_or_zero_f16(vector.raw, ifTrue.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func zeroingIfNegative(_ a: SIMD, _ b: SIMD) -> SIMD {
-        SIMD(raw: cvectorization_ops_zeroing_if_negative_f16(a.raw, b.raw))
+    public static func zeroingIfNegative(_ vector: SIMD, _ ifFalse: SIMD) -> SIMD {
+        SIMD(raw: cvectorization_ops_zeroing_if_negative_f16(vector.raw, ifFalse.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func negatingIfNegative(_ a: SIMD, _ b: SIMD) -> SIMD {
-        SIMD(raw: cvectorization_ops_negating_if_negative_f16(a.raw, b.raw))
+    public static func negatingIfNegative(_ sign: SIMD, _ vector: SIMD) -> SIMD {
+        SIMD(raw: cvectorization_ops_negating_if_negative_f16(sign.raw, vector.raw))
     }
 
     @export(implementation) @inline(always)
@@ -530,8 +573,8 @@ extension SIMD where Lane == Float16 {
     }
 
     @export(implementation) @inline(always)
-    public static func mask(from a: SIMD) -> Mask {
-        Mask(raw: cvectorization_ops_mask_from_vector_f16(a.raw))
+    public static func mask(from vector: SIMD) -> Mask {
+        Mask(raw: cvectorization_ops_mask_from_vector_f16(vector.raw))
     }
 
     @export(implementation) @inline(always)
@@ -550,8 +593,8 @@ extension SIMD where Lane == Float16 {
     }
 
     @export(implementation) @inline(always)
-    public static func loadMask(from: UnsafePointer<UInt8>) -> Mask {
-        Mask(raw: unsafe cvectorization_ops_load_mask_f16(from))
+    public static func loadMask(from source: UnsafePointer<UInt8>) -> Mask {
+        Mask(raw: unsafe cvectorization_ops_load_mask_f16(source))
     }
 
     @export(implementation) @inline(always)
@@ -579,8 +622,8 @@ extension SIMD where Lane == Float16 {
     }
 
     @export(implementation) @inline(always)
-    public static func storeMask(_ mask: Mask, to: UnsafeMutablePointer<UInt8>) -> Int {
-        unsafe cvectorization_ops_store_mask_f16(mask.raw, to)
+    public static func storeMask(_ mask: Mask, to target: UnsafeMutablePointer<UInt8>) -> Int {
+        unsafe cvectorization_ops_store_mask_f16(mask.raw, target)
     }
 
     @export(implementation) @inline(always)
@@ -622,18 +665,19 @@ extension SIMD where Lane == Float16 {
     }
 
     @export(implementation) @inline(always)
-    public static func mask(narrowing a: SIMD<UInt32>.Mask, _ b: SIMD<UInt32>.Mask) -> Mask {
-        Mask(raw: cvectorization_ops_mask_narrowing_u32_to_f16(a.raw, b.raw))
+    public static func mask(narrowing lower: SIMD<UInt32>.Mask, _ upper: SIMD<UInt32>.Mask) -> Mask
+    {
+        Mask(raw: cvectorization_ops_mask_narrowing_u32_to_f16(lower.raw, upper.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func mask(narrowing a: SIMD<Int32>.Mask, _ b: SIMD<Int32>.Mask) -> Mask {
-        Mask(raw: cvectorization_ops_mask_narrowing_i32_to_f16(a.raw, b.raw))
+    public static func mask(narrowing lower: SIMD<Int32>.Mask, _ upper: SIMD<Int32>.Mask) -> Mask {
+        Mask(raw: cvectorization_ops_mask_narrowing_i32_to_f16(lower.raw, upper.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func mask(narrowing a: SIMD<Float>.Mask, _ b: SIMD<Float>.Mask) -> Mask {
-        Mask(raw: cvectorization_ops_mask_narrowing_f32_to_f16(a.raw, b.raw))
+    public static func mask(narrowing lower: SIMD<Float>.Mask, _ upper: SIMD<Float>.Mask) -> Mask {
+        Mask(raw: cvectorization_ops_mask_narrowing_f32_to_f16(lower.raw, upper.raw))
     }
 
     @export(implementation) @inline(always)
@@ -702,8 +746,8 @@ extension SIMD where Lane == Float16 {
     }
 
     @export(implementation) @inline(always)
-    public static func combining(_ a: HalfMask, _ b: HalfMask) -> Mask {
-        Mask(raw: cvectorization_ops_combining_masks_f16(a.raw, b.raw))
+    public static func combining(_ upper: HalfMask, _ lower: HalfMask) -> Mask {
+        Mask(raw: cvectorization_ops_combining_masks_f16(upper.raw, lower.raw))
     }
 
     @export(implementation) @inline(always)
@@ -788,23 +832,23 @@ extension SIMD where Lane == Float16 {
     }
 
     @export(implementation) @inline(always)
-    public static func selecting(_ mask: Mask, _ a: SIMD, _ b: SIMD) -> SIMD {
-        SIMD(raw: cvectorization_ops_selecting_f16(mask.raw, a.raw, b.raw))
+    public static func selecting(_ mask: Mask, _ ifTrue: SIMD, _ ifFalse: SIMD) -> SIMD {
+        SIMD(raw: cvectorization_ops_selecting_f16(mask.raw, ifTrue.raw, ifFalse.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func selectingOrZero(_ mask: Mask, _ a: SIMD) -> SIMD {
-        SIMD(raw: cvectorization_ops_selecting_or_zero_f16(mask.raw, a.raw))
+    public static func selectingOrZero(_ mask: Mask, _ ifTrue: SIMD) -> SIMD {
+        SIMD(raw: cvectorization_ops_selecting_or_zero_f16(mask.raw, ifTrue.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func zeroingSelected(_ mask: Mask, _ a: SIMD) -> SIMD {
-        SIMD(raw: cvectorization_ops_zeroing_selected_f16(mask.raw, a.raw))
+    public static func zeroingSelected(_ mask: Mask, _ ifFalse: SIMD) -> SIMD {
+        SIMD(raw: cvectorization_ops_zeroing_selected_f16(mask.raw, ifFalse.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func selecting(_ a: SIMD, _ b: SIMD, _ c: SIMD) -> SIMD {
-        SIMD(raw: cvectorization_ops_selecting_by_vector_f16(a.raw, b.raw, c.raw))
+    public static func selecting(_ mask: SIMD, _ ifTrue: SIMD, _ ifFalse: SIMD) -> SIMD {
+        SIMD(raw: cvectorization_ops_selecting_by_vector_f16(mask.raw, ifTrue.raw, ifFalse.raw))
     }
 
     @export(implementation) @inline(always)
@@ -813,28 +857,28 @@ extension SIMD where Lane == Float16 {
     }
 
     @export(implementation) @inline(always)
-    public static func bitwiseAnd(_ a: Mask, _ b: Mask) -> Mask {
-        Mask(raw: cvectorization_ops_bitwise_and_mask_f16(a.raw, b.raw))
+    public static func bitwiseAnd(_ lhs: Mask, _ rhs: Mask) -> Mask {
+        Mask(raw: cvectorization_ops_bitwise_and_mask_f16(lhs.raw, rhs.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func bitwiseAndNot(_ a: Mask, _ b: Mask) -> Mask {
-        Mask(raw: cvectorization_ops_bitwise_and_not_mask_f16(a.raw, b.raw))
+    public static func bitwiseAndNot(_ lhs: Mask, _ rhs: Mask) -> Mask {
+        Mask(raw: cvectorization_ops_bitwise_and_not_mask_f16(lhs.raw, rhs.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func bitwiseOr(_ a: Mask, _ b: Mask) -> Mask {
-        Mask(raw: cvectorization_ops_bitwise_or_mask_f16(a.raw, b.raw))
+    public static func bitwiseOr(_ lhs: Mask, _ rhs: Mask) -> Mask {
+        Mask(raw: cvectorization_ops_bitwise_or_mask_f16(lhs.raw, rhs.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func bitwiseXor(_ a: Mask, _ b: Mask) -> Mask {
-        Mask(raw: cvectorization_ops_bitwise_xor_mask_f16(a.raw, b.raw))
+    public static func bitwiseXor(_ lhs: Mask, _ rhs: Mask) -> Mask {
+        Mask(raw: cvectorization_ops_bitwise_xor_mask_f16(lhs.raw, rhs.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func neitherTrue(_ a: Mask, _ b: Mask) -> Mask {
-        Mask(raw: cvectorization_ops_neither_true_f16(a.raw, b.raw))
+    public static func neitherTrue(_ lhs: Mask, _ rhs: Mask) -> Mask {
+        Mask(raw: cvectorization_ops_neither_true_f16(lhs.raw, rhs.raw))
     }
 
     @export(implementation) @inline(always)
@@ -858,43 +902,43 @@ extension SIMD where Lane == Float16 {
     }
 
     @export(implementation) @inline(always)
-    public static func isNegative(_ a: SIMD) -> Mask {
-        Mask(raw: cvectorization_ops_is_negative_f16(a.raw))
+    public static func isNegative(_ vector: SIMD) -> Mask {
+        Mask(raw: cvectorization_ops_is_negative_f16(vector.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func equalTo(_ a: SIMD, _ b: SIMD) -> Mask {
-        Mask(raw: cvectorization_ops_equal_to_f16(a.raw, b.raw))
+    public static func equalTo(_ lhs: SIMD, _ rhs: SIMD) -> Mask {
+        Mask(raw: cvectorization_ops_equal_to_f16(lhs.raw, rhs.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func notEqualTo(_ a: SIMD, _ b: SIMD) -> Mask {
-        Mask(raw: cvectorization_ops_not_equal_to_f16(a.raw, b.raw))
+    public static func notEqualTo(_ lhs: SIMD, _ rhs: SIMD) -> Mask {
+        Mask(raw: cvectorization_ops_not_equal_to_f16(lhs.raw, rhs.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func lessThan(_ a: SIMD, _ b: SIMD) -> Mask {
-        Mask(raw: cvectorization_ops_less_than_f16(a.raw, b.raw))
+    public static func lessThan(_ lhs: SIMD, _ rhs: SIMD) -> Mask {
+        Mask(raw: cvectorization_ops_less_than_f16(lhs.raw, rhs.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func greaterThan(_ a: SIMD, _ b: SIMD) -> Mask {
-        Mask(raw: cvectorization_ops_greater_than_f16(a.raw, b.raw))
+    public static func greaterThan(_ lhs: SIMD, _ rhs: SIMD) -> Mask {
+        Mask(raw: cvectorization_ops_greater_than_f16(lhs.raw, rhs.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func lessThanOrEqualTo(_ a: SIMD, _ b: SIMD) -> Mask {
-        Mask(raw: cvectorization_ops_less_than_or_equal_to_f16(a.raw, b.raw))
+    public static func lessThanOrEqualTo(_ lhs: SIMD, _ rhs: SIMD) -> Mask {
+        Mask(raw: cvectorization_ops_less_than_or_equal_to_f16(lhs.raw, rhs.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func greaterThanOrEqualTo(_ a: SIMD, _ b: SIMD) -> Mask {
-        Mask(raw: cvectorization_ops_greater_than_or_equal_to_f16(a.raw, b.raw))
+    public static func greaterThanOrEqualTo(_ lhs: SIMD, _ rhs: SIMD) -> Mask {
+        Mask(raw: cvectorization_ops_greater_than_or_equal_to_f16(lhs.raw, rhs.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func load(from: UnsafePointer<Lane>) -> SIMD {
-        SIMD(raw: unsafe cvectorization_ops_load_f16(from))
+    public static func load(from source: UnsafePointer<Lane>) -> SIMD {
+        SIMD(raw: unsafe cvectorization_ops_load_f16(source))
     }
 
     @export(implementation) @inline(always)
@@ -912,8 +956,8 @@ extension SIMD where Lane == Float16 {
     }
 
     @export(implementation) @inline(always)
-    public static func loadAligned(from: UnsafePointer<Lane>) -> SIMD {
-        SIMD(raw: unsafe cvectorization_ops_load_aligned_f16(from))
+    public static func loadAligned(from source: UnsafePointer<Lane>) -> SIMD {
+        SIMD(raw: unsafe cvectorization_ops_load_aligned_f16(source))
     }
 
     @export(implementation) @inline(always)
@@ -943,8 +987,8 @@ extension SIMD where Lane == Float16 {
     }
 
     @export(implementation) @inline(always)
-    public static func loadFirst(from: UnsafePointer<Lane>, count: Int) -> SIMD {
-        SIMD(raw: unsafe cvectorization_ops_load_first_f16(from, count))
+    public static func loadFirst(from source: UnsafePointer<Lane>, count: Int) -> SIMD {
+        SIMD(raw: unsafe cvectorization_ops_load_first_f16(source, count))
     }
 
     @export(implementation) @inline(always)
@@ -955,8 +999,8 @@ extension SIMD where Lane == Float16 {
     }
 
     @export(implementation) @inline(always)
-    public static func loadRepeatingBlock(from: UnsafePointer<Lane>) -> SIMD {
-        SIMD(raw: unsafe cvectorization_ops_load_repeating_block_f16(from))
+    public static func loadRepeatingBlock(from source: UnsafePointer<Lane>) -> SIMD {
+        SIMD(raw: unsafe cvectorization_ops_load_repeating_block_f16(source))
     }
 
     @export(implementation) @inline(always)
@@ -984,8 +1028,8 @@ extension SIMD where Lane == Float16 {
     }
 
     @export(implementation) @inline(always)
-    public static func load(from: UnsafePointer<Lane>, where mask: Mask) -> SIMD {
-        SIMD(raw: unsafe cvectorization_ops_load_where_f16(mask.raw, from))
+    public static func load(from source: UnsafePointer<Lane>, where mask: Mask) -> SIMD {
+        SIMD(raw: unsafe cvectorization_ops_load_where_f16(mask.raw, source))
     }
 
     @export(implementation) @inline(always)
@@ -1008,8 +1052,14 @@ extension SIMD where Lane == Float16 {
     }
 
     @export(implementation) @inline(always)
-    public static func load(from: UnsafePointer<Lane>, where mask: Mask, otherwise: SIMD) -> SIMD {
-        SIMD(raw: unsafe cvectorization_ops_load_where_otherwise_f16(otherwise.raw, mask.raw, from))
+    public static func load(
+        from source: UnsafePointer<Lane>,
+        where mask: Mask,
+        otherwise: SIMD
+    ) -> SIMD {
+        SIMD(
+            raw: unsafe cvectorization_ops_load_where_otherwise_f16(otherwise.raw, mask.raw, source)
+        )
     }
 
     @export(implementation) @inline(always)
@@ -1037,8 +1087,12 @@ extension SIMD where Lane == Float16 {
     }
 
     @export(implementation) @inline(always)
-    public static func loadFirst(from: UnsafePointer<Lane>, count: Int, otherwise: SIMD) -> SIMD {
-        SIMD(raw: unsafe cvectorization_ops_load_first_otherwise_f16(otherwise.raw, from, count))
+    public static func loadFirst(
+        from source: UnsafePointer<Lane>,
+        count: Int,
+        otherwise: SIMD
+    ) -> SIMD {
+        SIMD(raw: unsafe cvectorization_ops_load_first_otherwise_f16(otherwise.raw, source, count))
     }
 
     @export(implementation) @inline(always)
@@ -1055,35 +1109,35 @@ extension SIMD where Lane == Float16 {
     }
 
     @export(implementation) @inline(always)
-    public static func loadingUpperHalf(_ a: SIMD, from: UnsafePointer<Lane>) -> SIMD {
-        SIMD(raw: unsafe cvectorization_ops_loading_upper_half_f16(from, a.raw))
+    public static func loadingUpperHalf(_ vector: SIMD, from source: UnsafePointer<Lane>) -> SIMD {
+        SIMD(raw: unsafe cvectorization_ops_loading_upper_half_f16(source, vector.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func loadingUpperHalf(_ a: SIMD, from span: Span<Lane>) -> SIMD {
+    public static func loadingUpperHalf(_ vector: SIMD, from span: Span<Lane>) -> SIMD {
         precondition(
             span.count >= laneCount / 2,
             "Span has fewer elements than half a vector has lanes"
         )
-        return unsafe loadingUpperHalf(a, fromUnchecked: span)
+        return unsafe loadingUpperHalf(vector, fromUnchecked: span)
     }
 
     @unsafe @export(implementation) @inline(always)
-    public static func loadingUpperHalf(_ a: SIMD, fromUnchecked span: Span<Lane>) -> SIMD {
+    public static func loadingUpperHalf(_ vector: SIMD, fromUnchecked span: Span<Lane>) -> SIMD {
         assert(span.count >= laneCount / 2, "Span has fewer elements than half a vector has lanes")
         return span.withUnsafeBufferPointer {
             SIMD(
                 raw: unsafe cvectorization_ops_loading_upper_half_f16(
                     $0.baseAddress.unsafelyUnwrapped,
-                    a.raw
+                    vector.raw
                 )
             )
         }
     }
 
     @export(implementation) @inline(always)
-    public static func loadHalf(from: UnsafePointer<Lane>) -> HalfVector {
-        HalfVector(raw: unsafe cvectorization_ops_load_half_f16(from))
+    public static func loadHalf(from source: UnsafePointer<Lane>) -> HalfVector {
+        HalfVector(raw: unsafe cvectorization_ops_load_half_f16(source))
     }
 
     @export(implementation) @inline(always)
@@ -1106,8 +1160,8 @@ extension SIMD where Lane == Float16 {
     }
 
     @export(implementation) @inline(always)
-    public static func loadQuarter(from: UnsafePointer<Lane>) -> QuarterVector {
-        QuarterVector(raw: unsafe cvectorization_ops_load_quarter_f16(from))
+    public static func loadQuarter(from source: UnsafePointer<Lane>) -> QuarterVector {
+        QuarterVector(raw: unsafe cvectorization_ops_load_quarter_f16(source))
     }
 
     @export(implementation) @inline(always)
@@ -1133,8 +1187,8 @@ extension SIMD where Lane == Float16 {
     }
 
     @export(implementation) @inline(always)
-    public static func loadBlock(from: UnsafePointer<Lane>) -> BlockVector {
-        BlockVector(raw: unsafe cvectorization_ops_load_block_f16(from))
+    public static func loadBlock(from source: UnsafePointer<Lane>) -> BlockVector {
+        BlockVector(raw: unsafe cvectorization_ops_load_block_f16(source))
     }
 
     @export(implementation) @inline(always)
@@ -1172,46 +1226,46 @@ extension SIMD where Lane == Float16 {
     }
 
     @export(implementation) @inline(always)
-    public static func store(_ a: SIMD, to: UnsafeMutablePointer<Lane>) {
-        unsafe cvectorization_ops_store_f16(a.raw, to)
+    public static func store(_ vector: SIMD, to target: UnsafeMutablePointer<Lane>) {
+        unsafe cvectorization_ops_store_f16(vector.raw, target)
     }
 
     @export(implementation) @inline(always)
-    public static func store(_ a: SIMD, to span: inout MutableSpan<Lane>) {
+    public static func store(_ vector: SIMD, to span: inout MutableSpan<Lane>) {
         precondition(span.count >= laneCount, "Span has fewer elements than a vector has lanes")
-        unsafe store(a, toUnchecked: &span)
+        unsafe store(vector, toUnchecked: &span)
     }
 
     @unsafe @export(implementation) @inline(always)
-    public static func store(_ a: SIMD, toUnchecked span: inout MutableSpan<Lane>) {
+    public static func store(_ vector: SIMD, toUnchecked span: inout MutableSpan<Lane>) {
         assert(span.count >= laneCount, "Span has fewer elements than a vector has lanes")
         #if compiler(>=6.4)
-        unsafe cvectorization_ops_store_non_null_f16(a.raw, &span[unchecked: 0])
+        unsafe cvectorization_ops_store_non_null_f16(vector.raw, &span[unchecked: 0])
         #else
         span.withUnsafeMutableBufferPointer {
-            unsafe cvectorization_ops_store_f16(a.raw, $0.baseAddress.unsafelyUnwrapped)
+            unsafe cvectorization_ops_store_f16(vector.raw, $0.baseAddress.unsafelyUnwrapped)
         }
         #endif
     }
 
     @export(implementation) @inline(always)
-    public static func append(_ a: SIMD, to output: inout OutputSpan<Lane>) {
+    public static func append(_ vector: SIMD, to output: inout OutputSpan<Lane>) {
         precondition(
             output.freeCapacity >= laneCount,
             "OutputSpan has less free capacity than a vector has lanes"
         )
-        unsafe append(a, toUnchecked: &output)
+        unsafe append(vector, toUnchecked: &output)
     }
 
     @unsafe @export(implementation) @inline(always)
-    public static func append(_ a: SIMD, toUnchecked output: inout OutputSpan<Lane>) {
+    public static func append(_ vector: SIMD, toUnchecked output: inout OutputSpan<Lane>) {
         assert(
             output.freeCapacity >= laneCount,
             "OutputSpan has less free capacity than a vector has lanes"
         )
         unsafe output.withUnsafeMutableBufferPointer { buffer, initializedCount in
             unsafe cvectorization_ops_store_f16(
-                a.raw,
+                vector.raw,
                 buffer.baseAddress.unsafelyUnwrapped + initializedCount
             )
             initializedCount &+= laneCount
@@ -1219,12 +1273,12 @@ extension SIMD where Lane == Float16 {
     }
 
     @export(implementation) @inline(always)
-    public static func storeAligned(_ a: SIMD, to: UnsafeMutablePointer<Lane>) {
-        unsafe cvectorization_ops_store_aligned_f16(a.raw, to)
+    public static func storeAligned(_ vector: SIMD, to target: UnsafeMutablePointer<Lane>) {
+        unsafe cvectorization_ops_store_aligned_f16(vector.raw, target)
     }
 
     @export(implementation) @inline(always)
-    public static func storeAligned(_ a: SIMD, to span: inout MutableSpan<Lane>) {
+    public static func storeAligned(_ vector: SIMD, to span: inout MutableSpan<Lane>) {
         precondition(span.count >= laneCount, "Span has fewer elements than a vector has lanes")
         precondition(
             span.withUnsafeBufferPointer {
@@ -1232,11 +1286,11 @@ extension SIMD where Lane == Float16 {
             },
             "Span does not start at an address aligned to the vector size"
         )
-        unsafe storeAligned(a, toUnchecked: &span)
+        unsafe storeAligned(vector, toUnchecked: &span)
     }
 
     @unsafe @export(implementation) @inline(always)
-    public static func storeAligned(_ a: SIMD, toUnchecked span: inout MutableSpan<Lane>) {
+    public static func storeAligned(_ vector: SIMD, toUnchecked span: inout MutableSpan<Lane>) {
         assert(span.count >= laneCount, "Span has fewer elements than a vector has lanes")
         assert(
             span.withUnsafeBufferPointer {
@@ -1245,12 +1299,15 @@ extension SIMD where Lane == Float16 {
             "Span does not start at an address aligned to the vector size"
         )
         span.withUnsafeMutableBufferPointer {
-            unsafe cvectorization_ops_store_aligned_f16(a.raw, $0.baseAddress.unsafelyUnwrapped)
+            unsafe cvectorization_ops_store_aligned_f16(
+                vector.raw,
+                $0.baseAddress.unsafelyUnwrapped
+            )
         }
     }
 
     @export(implementation) @inline(always)
-    public static func appendAligned(_ a: SIMD, to output: inout OutputSpan<Lane>) {
+    public static func appendAligned(_ vector: SIMD, to output: inout OutputSpan<Lane>) {
         precondition(
             output.freeCapacity >= laneCount,
             "OutputSpan has less free capacity than a vector has lanes"
@@ -1262,11 +1319,11 @@ extension SIMD where Lane == Float16 {
             },
             "OutputSpan does not continue at an address aligned to the vector size"
         )
-        unsafe appendAligned(a, toUnchecked: &output)
+        unsafe appendAligned(vector, toUnchecked: &output)
     }
 
     @unsafe @export(implementation) @inline(always)
-    public static func appendAligned(_ a: SIMD, toUnchecked output: inout OutputSpan<Lane>) {
+    public static func appendAligned(_ vector: SIMD, toUnchecked output: inout OutputSpan<Lane>) {
         assert(
             output.freeCapacity >= laneCount,
             "OutputSpan has less free capacity than a vector has lanes"
@@ -1280,7 +1337,7 @@ extension SIMD where Lane == Float16 {
         )
         unsafe output.withUnsafeMutableBufferPointer { buffer, initializedCount in
             unsafe cvectorization_ops_store_aligned_f16(
-                a.raw,
+                vector.raw,
                 buffer.baseAddress.unsafelyUnwrapped + initializedCount
             )
             initializedCount &+= laneCount
@@ -1288,19 +1345,20 @@ extension SIMD where Lane == Float16 {
     }
 
     @export(implementation) @inline(always)
-    public static func storeFirst(_ a: SIMD, to: UnsafeMutablePointer<Lane>, count: Int) {
-        unsafe cvectorization_ops_store_first_f16(a.raw, to, count)
+    public static func storeFirst(_ vector: SIMD, to target: UnsafeMutablePointer<Lane>, count: Int)
+    {
+        unsafe cvectorization_ops_store_first_f16(vector.raw, target, count)
     }
 
     @export(implementation) @inline(always)
-    public static func storeFirst(_ a: SIMD, to span: inout MutableSpan<Lane>) {
+    public static func storeFirst(_ vector: SIMD, to span: inout MutableSpan<Lane>) {
         span.withUnsafeMutableBufferPointer {
-            unsafe cvectorization_ops_store_first_f16(a.raw, $0.baseAddress, $0.count)
+            unsafe cvectorization_ops_store_first_f16(vector.raw, $0.baseAddress, $0.count)
         }
     }
 
     @export(implementation) @inline(always)
-    public static func append(_ a: SIMD, addingCount: Int, to output: inout OutputSpan<Lane>) {
+    public static func append(_ vector: SIMD, addingCount: Int, to output: inout OutputSpan<Lane>) {
         precondition(
             addingCount >= 0 && addingCount <= laneCount,
             "Count is negative or more than a vector has lanes"
@@ -1309,12 +1367,12 @@ extension SIMD where Lane == Float16 {
             addingCount <= output.freeCapacity,
             "OutputSpan has less free capacity than the count"
         )
-        unsafe append(a, addingCount: addingCount, toUnchecked: &output)
+        unsafe append(vector, addingCount: addingCount, toUnchecked: &output)
     }
 
     @unsafe @export(implementation) @inline(always)
     public static func append(
-        _ a: SIMD,
+        _ vector: SIMD,
         addingCount: Int,
         toUnchecked output: inout OutputSpan<Lane>
     ) {
@@ -1328,7 +1386,7 @@ extension SIMD where Lane == Float16 {
         )
         unsafe output.withUnsafeMutableBufferPointer { buffer, initializedCount in
             unsafe cvectorization_ops_store_first_f16(
-                a.raw,
+                vector.raw,
                 buffer.baseAddress?.advanced(by: initializedCount),
                 addingCount
             )
@@ -1337,26 +1395,37 @@ extension SIMD where Lane == Float16 {
     }
 
     @export(implementation) @inline(always)
-    public static func store(_ a: SIMD, to: UnsafeMutablePointer<Lane>, where mask: Mask) {
-        unsafe cvectorization_ops_store_where_f16(a.raw, mask.raw, to)
+    public static func store(
+        _ vector: SIMD,
+        to target: UnsafeMutablePointer<Lane>,
+        where mask: Mask
+    ) {
+        unsafe cvectorization_ops_store_where_f16(vector.raw, mask.raw, target)
     }
 
     @export(implementation) @inline(always)
-    public static func store(_ a: SIMD, to span: inout MutableSpan<Lane>, where mask: Mask) {
+    public static func store(_ vector: SIMD, to span: inout MutableSpan<Lane>, where mask: Mask) {
         precondition(span.count >= laneCount, "Span has fewer elements than a vector has lanes")
-        unsafe store(a, toUnchecked: &span, where: mask)
+        unsafe store(vector, toUnchecked: &span, where: mask)
     }
 
     @unsafe @export(implementation) @inline(always)
-    public static func store(_ a: SIMD, toUnchecked span: inout MutableSpan<Lane>, where mask: Mask)
-    {
+    public static func store(
+        _ vector: SIMD,
+        toUnchecked span: inout MutableSpan<Lane>,
+        where mask: Mask
+    ) {
         assert(span.count >= laneCount, "Span has fewer elements than a vector has lanes")
         #if compiler(>=6.4)
-        unsafe cvectorization_ops_store_where_non_null_f16(a.raw, mask.raw, &span[unchecked: 0])
+        unsafe cvectorization_ops_store_where_non_null_f16(
+            vector.raw,
+            mask.raw,
+            &span[unchecked: 0]
+        )
         #else
         span.withUnsafeMutableBufferPointer {
             unsafe cvectorization_ops_store_where_f16(
-                a.raw,
+                vector.raw,
                 mask.raw,
                 $0.baseAddress.unsafelyUnwrapped
             )
@@ -1365,8 +1434,12 @@ extension SIMD where Lane == Float16 {
     }
 
     @export(implementation) @inline(always)
-    public static func storeRepeating(_ value: Lane, count: Int, to: UnsafeMutablePointer<Lane>) {
-        unsafe cvectorization_ops_store_repeating_f16(count, value.bitPattern, to)
+    public static func storeRepeating(
+        _ value: Lane,
+        count: Int,
+        to target: UnsafeMutablePointer<Lane>
+    ) {
+        unsafe cvectorization_ops_store_repeating_f16(count, value.bitPattern, target)
     }
 
     @export(implementation) @inline(always)
@@ -1381,63 +1454,67 @@ extension SIMD where Lane == Float16 {
     }
 
     @export(implementation) @inline(always)
-    public static func copy(count: Int, from: UnsafePointer<Lane>, to: UnsafeMutablePointer<Lane>) {
-        unsafe cvectorization_ops_copy_f16(count, from, to)
+    public static func copy(
+        count: Int,
+        from source: UnsafePointer<Lane>,
+        to target: UnsafeMutablePointer<Lane>
+    ) {
+        unsafe cvectorization_ops_copy_f16(count, source, target)
     }
 
     @export(implementation) @inline(always)
-    public static func copy(from: Span<Lane>, to: inout MutableSpan<Lane>) {
-        from.withUnsafeBufferPointer { fromBuffer in
-            to.withUnsafeMutableBufferPointer { toBuffer in
+    public static func copy(from source: Span<Lane>, to target: inout MutableSpan<Lane>) {
+        source.withUnsafeBufferPointer { sourceBuffer in
+            target.withUnsafeMutableBufferPointer { targetBuffer in
                 unsafe cvectorization_ops_copy_f16(
-                    Swift.min(fromBuffer.count, toBuffer.count, laneCount),
-                    fromBuffer.baseAddress,
-                    toBuffer.baseAddress
+                    Swift.min(sourceBuffer.count, targetBuffer.count, laneCount),
+                    sourceBuffer.baseAddress,
+                    targetBuffer.baseAddress
                 )
             }
         }
     }
 
     @export(implementation) @inline(always)
-    public static func store(_ a: HalfVector, to: UnsafeMutablePointer<Lane>) {
-        unsafe cvectorization_ops_store_half_f16(a.raw, to)
+    public static func store(_ vector: HalfVector, to target: UnsafeMutablePointer<Lane>) {
+        unsafe cvectorization_ops_store_half_f16(vector.raw, target)
     }
 
     @export(implementation) @inline(always)
-    public static func store(_ a: HalfVector, to span: inout MutableSpan<Lane>) {
+    public static func store(_ vector: HalfVector, to span: inout MutableSpan<Lane>) {
         precondition(
             span.count >= laneCount / 2,
             "Span has fewer elements than half a vector has lanes"
         )
-        unsafe store(a, toUnchecked: &span)
+        unsafe store(vector, toUnchecked: &span)
     }
 
     @unsafe @export(implementation) @inline(always)
-    public static func store(_ a: HalfVector, toUnchecked span: inout MutableSpan<Lane>) {
+    public static func store(_ vector: HalfVector, toUnchecked span: inout MutableSpan<Lane>) {
         assert(span.count >= laneCount / 2, "Span has fewer elements than half a vector has lanes")
         span.withUnsafeMutableBufferPointer {
-            unsafe cvectorization_ops_store_half_f16(a.raw, $0.baseAddress.unsafelyUnwrapped)
+            unsafe cvectorization_ops_store_half_f16(vector.raw, $0.baseAddress.unsafelyUnwrapped)
         }
     }
 
     @export(implementation) @inline(always)
-    public static func append(_ a: HalfVector, to output: inout OutputSpan<Lane>) {
+    public static func append(_ vector: HalfVector, to output: inout OutputSpan<Lane>) {
         precondition(
             output.freeCapacity >= laneCount / 2,
             "OutputSpan has less free capacity than half a vector has lanes"
         )
-        unsafe append(a, toUnchecked: &output)
+        unsafe append(vector, toUnchecked: &output)
     }
 
     @unsafe @export(implementation) @inline(always)
-    public static func append(_ a: HalfVector, toUnchecked output: inout OutputSpan<Lane>) {
+    public static func append(_ vector: HalfVector, toUnchecked output: inout OutputSpan<Lane>) {
         assert(
             output.freeCapacity >= laneCount / 2,
             "OutputSpan has less free capacity than half a vector has lanes"
         )
         unsafe output.withUnsafeMutableBufferPointer { buffer, initializedCount in
             unsafe cvectorization_ops_store_half_f16(
-                a.raw,
+                vector.raw,
                 buffer.baseAddress.unsafelyUnwrapped + initializedCount
             )
             initializedCount &+= laneCount / 2
@@ -1445,48 +1522,51 @@ extension SIMD where Lane == Float16 {
     }
 
     @export(implementation) @inline(always)
-    public static func store(_ a: QuarterVector, to: UnsafeMutablePointer<Lane>) {
-        unsafe cvectorization_ops_store_quarter_f16(a.raw, to)
+    public static func store(_ vector: QuarterVector, to target: UnsafeMutablePointer<Lane>) {
+        unsafe cvectorization_ops_store_quarter_f16(vector.raw, target)
     }
 
     @export(implementation) @inline(always)
-    public static func store(_ a: QuarterVector, to span: inout MutableSpan<Lane>) {
+    public static func store(_ vector: QuarterVector, to span: inout MutableSpan<Lane>) {
         precondition(
             span.count >= laneCount / 4,
             "Span has fewer elements than a quarter of a vector has lanes"
         )
-        unsafe store(a, toUnchecked: &span)
+        unsafe store(vector, toUnchecked: &span)
     }
 
     @unsafe @export(implementation) @inline(always)
-    public static func store(_ a: QuarterVector, toUnchecked span: inout MutableSpan<Lane>) {
+    public static func store(_ vector: QuarterVector, toUnchecked span: inout MutableSpan<Lane>) {
         assert(
             span.count >= laneCount / 4,
             "Span has fewer elements than a quarter of a vector has lanes"
         )
         span.withUnsafeMutableBufferPointer {
-            unsafe cvectorization_ops_store_quarter_f16(a.raw, $0.baseAddress.unsafelyUnwrapped)
+            unsafe cvectorization_ops_store_quarter_f16(
+                vector.raw,
+                $0.baseAddress.unsafelyUnwrapped
+            )
         }
     }
 
     @export(implementation) @inline(always)
-    public static func append(_ a: QuarterVector, to output: inout OutputSpan<Lane>) {
+    public static func append(_ vector: QuarterVector, to output: inout OutputSpan<Lane>) {
         precondition(
             output.freeCapacity >= laneCount / 4,
             "OutputSpan has less free capacity than a quarter of a vector has lanes"
         )
-        unsafe append(a, toUnchecked: &output)
+        unsafe append(vector, toUnchecked: &output)
     }
 
     @unsafe @export(implementation) @inline(always)
-    public static func append(_ a: QuarterVector, toUnchecked output: inout OutputSpan<Lane>) {
+    public static func append(_ vector: QuarterVector, toUnchecked output: inout OutputSpan<Lane>) {
         assert(
             output.freeCapacity >= laneCount / 4,
             "OutputSpan has less free capacity than a quarter of a vector has lanes"
         )
         unsafe output.withUnsafeMutableBufferPointer { buffer, initializedCount in
             unsafe cvectorization_ops_store_quarter_f16(
-                a.raw,
+                vector.raw,
                 buffer.baseAddress.unsafelyUnwrapped + initializedCount
             )
             initializedCount &+= laneCount / 4

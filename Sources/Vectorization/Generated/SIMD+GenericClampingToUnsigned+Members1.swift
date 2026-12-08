@@ -3,34 +3,34 @@
 extension SIMD {
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func halfVector<Source: SIMDWideIntegerElement>(
-        clamping a: SIMD<Source>
+        clamping vector: SIMD<Source>
     ) -> HalfVector where Source.NarrowLane.UnsignedLane == Lane {
-        Source._halfVector(clampingToUnsigned: a)
+        Source._halfVector(clampingToUnsigned: vector)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func halfVector<Source: SIMDWideIntegerElement>(
-        clamping a: SIMD<Source>,
+        clamping vector: SIMD<Source>,
         shiftedRightBy bits: Int
     ) -> HalfVector where Source.NarrowLane.UnsignedLane == Lane {
         precondition(
             bits >= 0 && bits < 8 * MemoryLayout<Source>.stride,
             "Shift amount is negative or at least as many as a source lane has bits"
         )
-        return unsafe Source._halfVector(clampingToUnsigned: a, shiftedRightByUnchecked: bits)
+        return unsafe Source._halfVector(clampingToUnsigned: vector, shiftedRightByUnchecked: bits)
     }
 
     @unsafe @_disfavoredOverload @export(implementation) @inline(always)
     public static func halfVector<Source: SIMDWideIntegerElement>(
-        clamping a: SIMD<Source>,
+        clamping vector: SIMD<Source>,
         shiftedRightByUnchecked bits: Int
     ) -> HalfVector where Source.NarrowLane.UnsignedLane == Lane {
-        unsafe Source._halfVector(clampingToUnsigned: a, shiftedRightByUnchecked: bits)
+        unsafe Source._halfVector(clampingToUnsigned: vector, shiftedRightByUnchecked: bits)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func halfVector<Source: SIMDWideIntegerElement>(
-        clamping a: SIMD<Source>,
+        clamping vector: SIMD<Source>,
         roundingShiftedRightBy bits: Int
     ) -> HalfVector where Source.NarrowLane.UnsignedLane == Lane {
         precondition(
@@ -38,87 +38,39 @@ extension SIMD {
             "Shift amount is negative or at least as many as a source lane has bits"
         )
         return unsafe Source._halfVector(
-            clampingToUnsigned: a,
+            clampingToUnsigned: vector,
             roundingShiftedRightByUnchecked: bits
         )
     }
 
     @unsafe @_disfavoredOverload @export(implementation) @inline(always)
     public static func halfVector<Source: SIMDWideIntegerElement>(
-        clamping a: SIMD<Source>,
+        clamping vector: SIMD<Source>,
         roundingShiftedRightByUnchecked bits: Int
     ) -> HalfVector where Source.NarrowLane.UnsignedLane == Lane {
-        unsafe Source._halfVector(clampingToUnsigned: a, roundingShiftedRightByUnchecked: bits)
+        unsafe Source._halfVector(clampingToUnsigned: vector, roundingShiftedRightByUnchecked: bits)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func vector<Source: SIMDWideIntegerElement>(
-        clamping a: SIMD<Source>,
-        _ b: SIMD<Source>
+        clamping lower: SIMD<Source>,
+        _ upper: SIMD<Source>
     ) -> SIMD where Source.NarrowLane.UnsignedLane == Lane {
-        Source._vector(clampingToUnsigned: a, b)
+        Source._vector(clampingToUnsigned: lower, upper)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func vector<Source: SIMDWideIntegerElement>(
-        clampingInAnyOrder a: SIMD<Source>,
-        _ b: SIMD<Source>
+        clampingInAnyOrder lhs: SIMD<Source>,
+        _ rhs: SIMD<Source>
     ) -> SIMD where Source.NarrowLane.UnsignedLane == Lane {
-        Source._vector(clampingInAnyOrderToUnsigned: a, b)
+        Source._vector(clampingInAnyOrderToUnsigned: lhs, rhs)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func vector<Source: SIMDWideIntegerElement>(
-        clamping a: SIMD<Source>,
-        _ b: SIMD<Source>,
-        shiftedRightBy bits: Int
-    ) -> SIMD where Source.NarrowLane.UnsignedLane == Lane {
-        precondition(
-            bits >= 0 && bits < 8 * MemoryLayout<Source>.stride,
-            "Shift amount is negative or at least as many as a source lane has bits"
-        )
-        return unsafe Source._vector(clampingToUnsigned: a, b, shiftedRightByUnchecked: bits)
-    }
-
-    @unsafe @_disfavoredOverload @export(implementation) @inline(always)
-    public static func vector<Source: SIMDWideIntegerElement>(
-        clamping a: SIMD<Source>,
-        _ b: SIMD<Source>,
-        shiftedRightByUnchecked bits: Int
-    ) -> SIMD where Source.NarrowLane.UnsignedLane == Lane {
-        unsafe Source._vector(clampingToUnsigned: a, b, shiftedRightByUnchecked: bits)
-    }
-
-    @_disfavoredOverload @export(implementation) @inline(always)
-    public static func vector<Source: SIMDWideIntegerElement>(
-        clamping a: SIMD<Source>,
-        _ b: SIMD<Source>,
-        roundingShiftedRightBy bits: Int
-    ) -> SIMD where Source.NarrowLane.UnsignedLane == Lane {
-        precondition(
-            bits >= 0 && bits < 8 * MemoryLayout<Source>.stride,
-            "Shift amount is negative or at least as many as a source lane has bits"
-        )
-        return unsafe Source._vector(
-            clampingToUnsigned: a,
-            b,
-            roundingShiftedRightByUnchecked: bits
-        )
-    }
-
-    @unsafe @_disfavoredOverload @export(implementation) @inline(always)
-    public static func vector<Source: SIMDWideIntegerElement>(
-        clamping a: SIMD<Source>,
-        _ b: SIMD<Source>,
-        roundingShiftedRightByUnchecked bits: Int
-    ) -> SIMD where Source.NarrowLane.UnsignedLane == Lane {
-        unsafe Source._vector(clampingToUnsigned: a, b, roundingShiftedRightByUnchecked: bits)
-    }
-
-    @_disfavoredOverload @export(implementation) @inline(always)
-    public static func vector<Source: SIMDWideIntegerElement>(
-        clampingInAnyOrder a: SIMD<Source>,
-        _ b: SIMD<Source>,
+        clamping lower: SIMD<Source>,
+        _ upper: SIMD<Source>,
         shiftedRightBy bits: Int
     ) -> SIMD where Source.NarrowLane.UnsignedLane == Lane {
         precondition(
@@ -126,25 +78,25 @@ extension SIMD {
             "Shift amount is negative or at least as many as a source lane has bits"
         )
         return unsafe Source._vector(
-            clampingInAnyOrderToUnsigned: a,
-            b,
+            clampingToUnsigned: lower,
+            upper,
             shiftedRightByUnchecked: bits
         )
     }
 
     @unsafe @_disfavoredOverload @export(implementation) @inline(always)
     public static func vector<Source: SIMDWideIntegerElement>(
-        clampingInAnyOrder a: SIMD<Source>,
-        _ b: SIMD<Source>,
+        clamping lower: SIMD<Source>,
+        _ upper: SIMD<Source>,
         shiftedRightByUnchecked bits: Int
     ) -> SIMD where Source.NarrowLane.UnsignedLane == Lane {
-        unsafe Source._vector(clampingInAnyOrderToUnsigned: a, b, shiftedRightByUnchecked: bits)
+        unsafe Source._vector(clampingToUnsigned: lower, upper, shiftedRightByUnchecked: bits)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func vector<Source: SIMDWideIntegerElement>(
-        clampingInAnyOrder a: SIMD<Source>,
-        _ b: SIMD<Source>,
+        clamping lower: SIMD<Source>,
+        _ upper: SIMD<Source>,
         roundingShiftedRightBy bits: Int
     ) -> SIMD where Source.NarrowLane.UnsignedLane == Lane {
         precondition(
@@ -152,21 +104,77 @@ extension SIMD {
             "Shift amount is negative or at least as many as a source lane has bits"
         )
         return unsafe Source._vector(
-            clampingInAnyOrderToUnsigned: a,
-            b,
+            clampingToUnsigned: lower,
+            upper,
             roundingShiftedRightByUnchecked: bits
         )
     }
 
     @unsafe @_disfavoredOverload @export(implementation) @inline(always)
     public static func vector<Source: SIMDWideIntegerElement>(
-        clampingInAnyOrder a: SIMD<Source>,
-        _ b: SIMD<Source>,
+        clamping lower: SIMD<Source>,
+        _ upper: SIMD<Source>,
         roundingShiftedRightByUnchecked bits: Int
     ) -> SIMD where Source.NarrowLane.UnsignedLane == Lane {
         unsafe Source._vector(
-            clampingInAnyOrderToUnsigned: a,
-            b,
+            clampingToUnsigned: lower,
+            upper,
+            roundingShiftedRightByUnchecked: bits
+        )
+    }
+
+    @_disfavoredOverload @export(implementation) @inline(always)
+    public static func vector<Source: SIMDWideIntegerElement>(
+        clampingInAnyOrder lhs: SIMD<Source>,
+        _ rhs: SIMD<Source>,
+        shiftedRightBy bits: Int
+    ) -> SIMD where Source.NarrowLane.UnsignedLane == Lane {
+        precondition(
+            bits >= 0 && bits < 8 * MemoryLayout<Source>.stride,
+            "Shift amount is negative or at least as many as a source lane has bits"
+        )
+        return unsafe Source._vector(
+            clampingInAnyOrderToUnsigned: lhs,
+            rhs,
+            shiftedRightByUnchecked: bits
+        )
+    }
+
+    @unsafe @_disfavoredOverload @export(implementation) @inline(always)
+    public static func vector<Source: SIMDWideIntegerElement>(
+        clampingInAnyOrder lhs: SIMD<Source>,
+        _ rhs: SIMD<Source>,
+        shiftedRightByUnchecked bits: Int
+    ) -> SIMD where Source.NarrowLane.UnsignedLane == Lane {
+        unsafe Source._vector(clampingInAnyOrderToUnsigned: lhs, rhs, shiftedRightByUnchecked: bits)
+    }
+
+    @_disfavoredOverload @export(implementation) @inline(always)
+    public static func vector<Source: SIMDWideIntegerElement>(
+        clampingInAnyOrder lhs: SIMD<Source>,
+        _ rhs: SIMD<Source>,
+        roundingShiftedRightBy bits: Int
+    ) -> SIMD where Source.NarrowLane.UnsignedLane == Lane {
+        precondition(
+            bits >= 0 && bits < 8 * MemoryLayout<Source>.stride,
+            "Shift amount is negative or at least as many as a source lane has bits"
+        )
+        return unsafe Source._vector(
+            clampingInAnyOrderToUnsigned: lhs,
+            rhs,
+            roundingShiftedRightByUnchecked: bits
+        )
+    }
+
+    @unsafe @_disfavoredOverload @export(implementation) @inline(always)
+    public static func vector<Source: SIMDWideIntegerElement>(
+        clampingInAnyOrder lhs: SIMD<Source>,
+        _ rhs: SIMD<Source>,
+        roundingShiftedRightByUnchecked bits: Int
+    ) -> SIMD where Source.NarrowLane.UnsignedLane == Lane {
+        unsafe Source._vector(
+            clampingInAnyOrderToUnsigned: lhs,
+            rhs,
             roundingShiftedRightByUnchecked: bits
         )
     }

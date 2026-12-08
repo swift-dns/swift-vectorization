@@ -119,16 +119,16 @@ extension BFloat16 {
 
     @unsafe @export(implementation) @inline(always)
     public static func _replacingLane(
-        _ a: SIMD<BFloat16>,
+        _ vector: SIMD<BFloat16>,
         atUnchecked index: Int,
         with value: BFloat16
     ) -> SIMD<BFloat16> {
-        unsafe SIMD<BFloat16>.replacingLane(a, atUnchecked: index, with: value)
+        unsafe SIMD<BFloat16>.replacingLane(vector, atUnchecked: index, with: value)
     }
 
     @export(implementation) @inline(always)
-    public static func _allBitsSet(_ a: SIMD<BFloat16>) -> Bool {
-        SIMD<BFloat16>.allBitsSet(a)
+    public static func _allBitsSet(_ vector: SIMD<BFloat16>) -> Bool {
+        SIMD<BFloat16>.allBitsSet(vector)
     }
 
     @export(implementation) @inline(always)
@@ -152,8 +152,8 @@ extension BFloat16 {
     }
 
     @export(implementation) @inline(always)
-    public static func _loadMask(from: UnsafePointer<UInt8>) -> SIMD<BFloat16>.Mask {
-        unsafe SIMD<BFloat16>.loadMask(from: from)
+    public static func _loadMask(from source: UnsafePointer<UInt8>) -> SIMD<BFloat16>.Mask {
+        unsafe SIMD<BFloat16>.loadMask(from: source)
     }
 
     @available(SwiftStdlib 5.1, *)
@@ -175,9 +175,9 @@ extension BFloat16 {
     @export(implementation) @inline(always)
     public static func _storeMask(
         _ mask: SIMD<BFloat16>.Mask,
-        to: UnsafeMutablePointer<UInt8>
+        to target: UnsafeMutablePointer<UInt8>
     ) -> Int {
-        unsafe SIMD<BFloat16>.storeMask(mask, to: to)
+        unsafe SIMD<BFloat16>.storeMask(mask, to: target)
     }
 
     @available(SwiftStdlib 5.1, *)
@@ -231,26 +231,26 @@ extension BFloat16 {
     @export(implementation) @inline(always)
     public static func _selecting(
         _ mask: SIMD<BFloat16>.Mask,
-        _ a: SIMD<BFloat16>,
-        _ b: SIMD<BFloat16>
+        _ ifTrue: SIMD<BFloat16>,
+        _ ifFalse: SIMD<BFloat16>
     ) -> SIMD<BFloat16> {
-        SIMD<BFloat16>.selecting(mask, a, b)
+        SIMD<BFloat16>.selecting(mask, ifTrue, ifFalse)
     }
 
     @export(implementation) @inline(always)
     public static func _selectingOrZero(
         _ mask: SIMD<BFloat16>.Mask,
-        _ a: SIMD<BFloat16>
+        _ ifTrue: SIMD<BFloat16>
     ) -> SIMD<BFloat16> {
-        SIMD<BFloat16>.selectingOrZero(mask, a)
+        SIMD<BFloat16>.selectingOrZero(mask, ifTrue)
     }
 
     @export(implementation) @inline(always)
     public static func _zeroingSelected(
         _ mask: SIMD<BFloat16>.Mask,
-        _ a: SIMD<BFloat16>
+        _ ifFalse: SIMD<BFloat16>
     ) -> SIMD<BFloat16> {
-        SIMD<BFloat16>.zeroingSelected(mask, a)
+        SIMD<BFloat16>.zeroingSelected(mask, ifFalse)
     }
 
     @export(implementation) @inline(always)
@@ -290,8 +290,8 @@ extension BFloat16 {
     }
 
     @export(implementation) @inline(always)
-    public static func _load(from: UnsafePointer<BFloat16>) -> SIMD<BFloat16> {
-        unsafe SIMD<BFloat16>.load(from: from)
+    public static func _load(from source: UnsafePointer<BFloat16>) -> SIMD<BFloat16> {
+        unsafe SIMD<BFloat16>.load(from: source)
     }
 
     @available(SwiftStdlib 5.1, *)
@@ -301,8 +301,8 @@ extension BFloat16 {
     }
 
     @export(implementation) @inline(always)
-    public static func _loadAligned(from: UnsafePointer<BFloat16>) -> SIMD<BFloat16> {
-        unsafe SIMD<BFloat16>.loadAligned(from: from)
+    public static func _loadAligned(from source: UnsafePointer<BFloat16>) -> SIMD<BFloat16> {
+        unsafe SIMD<BFloat16>.loadAligned(from: source)
     }
 
     @available(SwiftStdlib 5.1, *)
@@ -312,8 +312,11 @@ extension BFloat16 {
     }
 
     @export(implementation) @inline(always)
-    public static func _loadFirst(from: UnsafePointer<BFloat16>, count: Int) -> SIMD<BFloat16> {
-        unsafe SIMD<BFloat16>.loadFirst(from: from, count: count)
+    public static func _loadFirst(
+        from source: UnsafePointer<BFloat16>,
+        count: Int
+    ) -> SIMD<BFloat16> {
+        unsafe SIMD<BFloat16>.loadFirst(from: source, count: count)
     }
 
     @available(SwiftStdlib 5.1, *)
@@ -323,8 +326,8 @@ extension BFloat16 {
     }
 
     @export(implementation) @inline(always)
-    public static func _loadRepeatingBlock(from: UnsafePointer<BFloat16>) -> SIMD<BFloat16> {
-        unsafe SIMD<BFloat16>.loadRepeatingBlock(from: from)
+    public static func _loadRepeatingBlock(from source: UnsafePointer<BFloat16>) -> SIMD<BFloat16> {
+        unsafe SIMD<BFloat16>.loadRepeatingBlock(from: source)
     }
 
     @available(SwiftStdlib 5.1, *)
@@ -335,10 +338,10 @@ extension BFloat16 {
 
     @export(implementation) @inline(always)
     public static func _load(
-        from: UnsafePointer<BFloat16>,
+        from source: UnsafePointer<BFloat16>,
         where mask: SIMD<BFloat16>.Mask
     ) -> SIMD<BFloat16> {
-        unsafe SIMD<BFloat16>.load(from: from, where: mask)
+        unsafe SIMD<BFloat16>.load(from: source, where: mask)
     }
 
     @available(SwiftStdlib 5.1, *)
@@ -352,11 +355,11 @@ extension BFloat16 {
 
     @export(implementation) @inline(always)
     public static func _load(
-        from: UnsafePointer<BFloat16>,
+        from source: UnsafePointer<BFloat16>,
         where mask: SIMD<BFloat16>.Mask,
         otherwise: SIMD<BFloat16>
     ) -> SIMD<BFloat16> {
-        unsafe SIMD<BFloat16>.load(from: from, where: mask, otherwise: otherwise)
+        unsafe SIMD<BFloat16>.load(from: source, where: mask, otherwise: otherwise)
     }
 
     @available(SwiftStdlib 5.1, *)
@@ -371,11 +374,11 @@ extension BFloat16 {
 
     @export(implementation) @inline(always)
     public static func _loadFirst(
-        from: UnsafePointer<BFloat16>,
+        from source: UnsafePointer<BFloat16>,
         count: Int,
         otherwise: SIMD<BFloat16>
     ) -> SIMD<BFloat16> {
-        unsafe SIMD<BFloat16>.loadFirst(from: from, count: count, otherwise: otherwise)
+        unsafe SIMD<BFloat16>.loadFirst(from: source, count: count, otherwise: otherwise)
     }
 
     @available(SwiftStdlib 5.1, *)
@@ -389,24 +392,25 @@ extension BFloat16 {
 
     @export(implementation) @inline(always)
     public static func _loadingUpperHalf(
-        _ a: SIMD<BFloat16>,
-        from: UnsafePointer<BFloat16>
+        _ vector: SIMD<BFloat16>,
+        from source: UnsafePointer<BFloat16>
     ) -> SIMD<BFloat16> {
-        unsafe SIMD<BFloat16>.loadingUpperHalf(a, from: from)
+        unsafe SIMD<BFloat16>.loadingUpperHalf(vector, from: source)
     }
 
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _loadingUpperHalf(
-        _ a: SIMD<BFloat16>,
+        _ vector: SIMD<BFloat16>,
         fromUnchecked span: Span<BFloat16>
     ) -> SIMD<BFloat16> {
-        unsafe SIMD<BFloat16>.loadingUpperHalf(a, fromUnchecked: span)
+        unsafe SIMD<BFloat16>.loadingUpperHalf(vector, fromUnchecked: span)
     }
 
     @export(implementation) @inline(always)
-    public static func _loadHalf(from: UnsafePointer<BFloat16>) -> SIMD<BFloat16>.HalfVector {
-        unsafe SIMD<BFloat16>.loadHalf(from: from)
+    public static func _loadHalf(from source: UnsafePointer<BFloat16>) -> SIMD<BFloat16>.HalfVector
+    {
+        unsafe SIMD<BFloat16>.loadHalf(from: source)
     }
 
     @available(SwiftStdlib 5.1, *)
@@ -416,8 +420,10 @@ extension BFloat16 {
     }
 
     @export(implementation) @inline(always)
-    public static func _loadBlock(from: UnsafePointer<BFloat16>) -> SIMD<BFloat16>.BlockVector {
-        unsafe SIMD<BFloat16>.loadBlock(from: from)
+    public static func _loadBlock(
+        from source: UnsafePointer<BFloat16>
+    ) -> SIMD<BFloat16>.BlockVector {
+        unsafe SIMD<BFloat16>.loadBlock(from: source)
     }
 
     @available(SwiftStdlib 5.1, *)
@@ -428,8 +434,10 @@ extension BFloat16 {
     }
 
     @export(implementation) @inline(always)
-    public static func _loadQuarter(from: UnsafePointer<BFloat16>) -> SIMD<BFloat16>.QuarterVector {
-        unsafe SIMD<BFloat16>.loadQuarter(from: from)
+    public static func _loadQuarter(
+        from source: UnsafePointer<BFloat16>
+    ) -> SIMD<BFloat16>.QuarterVector {
+        unsafe SIMD<BFloat16>.loadQuarter(from: source)
     }
 
     @available(SwiftStdlib 5.1, *)
@@ -441,97 +449,105 @@ extension BFloat16 {
     }
 
     @export(implementation) @inline(always)
-    public static func _store(_ a: SIMD<BFloat16>, to: UnsafeMutablePointer<BFloat16>) {
-        unsafe SIMD<BFloat16>.store(a, to: to)
+    public static func _store(_ vector: SIMD<BFloat16>, to target: UnsafeMutablePointer<BFloat16>) {
+        unsafe SIMD<BFloat16>.store(vector, to: target)
     }
 
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
-    public static func _store(_ a: SIMD<BFloat16>, toUnchecked span: inout MutableSpan<BFloat16>) {
-        unsafe SIMD<BFloat16>.store(a, toUnchecked: &span)
-    }
-
-    @available(SwiftStdlib 5.1, *)
-    @unsafe @export(implementation) @inline(always)
-    public static func _append(_ a: SIMD<BFloat16>, toUnchecked output: inout OutputSpan<BFloat16>)
-    {
-        unsafe SIMD<BFloat16>.append(a, toUnchecked: &output)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _storeAligned(_ a: SIMD<BFloat16>, to: UnsafeMutablePointer<BFloat16>) {
-        unsafe SIMD<BFloat16>.storeAligned(a, to: to)
-    }
-
-    @available(SwiftStdlib 5.1, *)
-    @unsafe @export(implementation) @inline(always)
-    public static func _storeAligned(
-        _ a: SIMD<BFloat16>,
+    public static func _store(
+        _ vector: SIMD<BFloat16>,
         toUnchecked span: inout MutableSpan<BFloat16>
     ) {
-        unsafe SIMD<BFloat16>.storeAligned(a, toUnchecked: &span)
-    }
-
-    @available(SwiftStdlib 5.1, *)
-    @unsafe @export(implementation) @inline(always)
-    public static func _appendAligned(
-        _ a: SIMD<BFloat16>,
-        toUnchecked output: inout OutputSpan<BFloat16>
-    ) {
-        unsafe SIMD<BFloat16>.appendAligned(a, toUnchecked: &output)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _storeFirst(
-        _ a: SIMD<BFloat16>,
-        to: UnsafeMutablePointer<BFloat16>,
-        count: Int
-    ) {
-        unsafe SIMD<BFloat16>.storeFirst(a, to: to, count: count)
-    }
-
-    @available(SwiftStdlib 5.1, *)
-    @export(implementation) @inline(always)
-    public static func _storeFirst(_ a: SIMD<BFloat16>, to span: inout MutableSpan<BFloat16>) {
-        SIMD<BFloat16>.storeFirst(a, to: &span)
+        unsafe SIMD<BFloat16>.store(vector, toUnchecked: &span)
     }
 
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _append(
-        _ a: SIMD<BFloat16>,
+        _ vector: SIMD<BFloat16>,
+        toUnchecked output: inout OutputSpan<BFloat16>
+    ) {
+        unsafe SIMD<BFloat16>.append(vector, toUnchecked: &output)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _storeAligned(
+        _ vector: SIMD<BFloat16>,
+        to target: UnsafeMutablePointer<BFloat16>
+    ) {
+        unsafe SIMD<BFloat16>.storeAligned(vector, to: target)
+    }
+
+    @available(SwiftStdlib 5.1, *)
+    @unsafe @export(implementation) @inline(always)
+    public static func _storeAligned(
+        _ vector: SIMD<BFloat16>,
+        toUnchecked span: inout MutableSpan<BFloat16>
+    ) {
+        unsafe SIMD<BFloat16>.storeAligned(vector, toUnchecked: &span)
+    }
+
+    @available(SwiftStdlib 5.1, *)
+    @unsafe @export(implementation) @inline(always)
+    public static func _appendAligned(
+        _ vector: SIMD<BFloat16>,
+        toUnchecked output: inout OutputSpan<BFloat16>
+    ) {
+        unsafe SIMD<BFloat16>.appendAligned(vector, toUnchecked: &output)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _storeFirst(
+        _ vector: SIMD<BFloat16>,
+        to target: UnsafeMutablePointer<BFloat16>,
+        count: Int
+    ) {
+        unsafe SIMD<BFloat16>.storeFirst(vector, to: target, count: count)
+    }
+
+    @available(SwiftStdlib 5.1, *)
+    @export(implementation) @inline(always)
+    public static func _storeFirst(_ vector: SIMD<BFloat16>, to span: inout MutableSpan<BFloat16>) {
+        SIMD<BFloat16>.storeFirst(vector, to: &span)
+    }
+
+    @available(SwiftStdlib 5.1, *)
+    @unsafe @export(implementation) @inline(always)
+    public static func _append(
+        _ vector: SIMD<BFloat16>,
         addingCount: Int,
         toUnchecked output: inout OutputSpan<BFloat16>
     ) {
-        unsafe SIMD<BFloat16>.append(a, addingCount: addingCount, toUnchecked: &output)
+        unsafe SIMD<BFloat16>.append(vector, addingCount: addingCount, toUnchecked: &output)
     }
 
     @export(implementation) @inline(always)
     public static func _store(
-        _ a: SIMD<BFloat16>,
-        to: UnsafeMutablePointer<BFloat16>,
+        _ vector: SIMD<BFloat16>,
+        to target: UnsafeMutablePointer<BFloat16>,
         where mask: SIMD<BFloat16>.Mask
     ) {
-        unsafe SIMD<BFloat16>.store(a, to: to, where: mask)
+        unsafe SIMD<BFloat16>.store(vector, to: target, where: mask)
     }
 
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _store(
-        _ a: SIMD<BFloat16>,
+        _ vector: SIMD<BFloat16>,
         toUnchecked span: inout MutableSpan<BFloat16>,
         where mask: SIMD<BFloat16>.Mask
     ) {
-        unsafe SIMD<BFloat16>.store(a, toUnchecked: &span, where: mask)
+        unsafe SIMD<BFloat16>.store(vector, toUnchecked: &span, where: mask)
     }
 
     @export(implementation) @inline(always)
     public static func _storeRepeating(
         _ value: BFloat16,
         count: Int,
-        to: UnsafeMutablePointer<BFloat16>
+        to target: UnsafeMutablePointer<BFloat16>
     ) {
-        unsafe SIMD<BFloat16>.storeRepeating(value, count: count, to: to)
+        unsafe SIMD<BFloat16>.storeRepeating(value, count: count, to: target)
     }
 
     @available(SwiftStdlib 5.1, *)
@@ -543,328 +559,342 @@ extension BFloat16 {
     @export(implementation) @inline(always)
     public static func _copy(
         count: Int,
-        from: UnsafePointer<BFloat16>,
-        to: UnsafeMutablePointer<BFloat16>
+        from source: UnsafePointer<BFloat16>,
+        to target: UnsafeMutablePointer<BFloat16>
     ) {
-        unsafe SIMD<BFloat16>.copy(count: count, from: from, to: to)
+        unsafe SIMD<BFloat16>.copy(count: count, from: source, to: target)
     }
 
     @available(SwiftStdlib 5.1, *)
     @export(implementation) @inline(always)
-    public static func _copy(from: Span<BFloat16>, to: inout MutableSpan<BFloat16>) {
-        SIMD<BFloat16>.copy(from: from, to: &to)
+    public static func _copy(from source: Span<BFloat16>, to target: inout MutableSpan<BFloat16>) {
+        SIMD<BFloat16>.copy(from: source, to: &target)
     }
 
     @export(implementation) @inline(always)
-    public static func _store(_ a: SIMD<BFloat16>.HalfVector, to: UnsafeMutablePointer<BFloat16>) {
-        unsafe SIMD<BFloat16>.store(a, to: to)
+    public static func _store(
+        _ vector: SIMD<BFloat16>.HalfVector,
+        to target: UnsafeMutablePointer<BFloat16>
+    ) {
+        unsafe SIMD<BFloat16>.store(vector, to: target)
     }
 
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _store(
-        _ a: SIMD<BFloat16>.HalfVector,
+        _ vector: SIMD<BFloat16>.HalfVector,
         toUnchecked span: inout MutableSpan<BFloat16>
     ) {
-        unsafe SIMD<BFloat16>.store(a, toUnchecked: &span)
+        unsafe SIMD<BFloat16>.store(vector, toUnchecked: &span)
     }
 
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _append(
-        _ a: SIMD<BFloat16>.HalfVector,
+        _ vector: SIMD<BFloat16>.HalfVector,
         toUnchecked output: inout OutputSpan<BFloat16>
     ) {
-        unsafe SIMD<BFloat16>.append(a, toUnchecked: &output)
+        unsafe SIMD<BFloat16>.append(vector, toUnchecked: &output)
     }
 
     @export(implementation) @inline(always)
-    public static func _store(_ a: SIMD<BFloat16>.BlockVector, to: UnsafeMutablePointer<BFloat16>) {
-        unsafe SIMD<BFloat16>.store(a, to: to)
+    public static func _store(
+        _ vector: SIMD<BFloat16>.BlockVector,
+        to target: UnsafeMutablePointer<BFloat16>
+    ) {
+        unsafe SIMD<BFloat16>.store(vector, to: target)
     }
 
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _store(
-        _ a: SIMD<BFloat16>.BlockVector,
+        _ vector: SIMD<BFloat16>.BlockVector,
         toUnchecked span: inout MutableSpan<BFloat16>
     ) {
-        unsafe SIMD<BFloat16>.store(a, toUnchecked: &span)
+        unsafe SIMD<BFloat16>.store(vector, toUnchecked: &span)
     }
 
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _append(
-        _ a: SIMD<BFloat16>.BlockVector,
+        _ vector: SIMD<BFloat16>.BlockVector,
         toUnchecked output: inout OutputSpan<BFloat16>
     ) {
-        unsafe SIMD<BFloat16>.append(a, toUnchecked: &output)
+        unsafe SIMD<BFloat16>.append(vector, toUnchecked: &output)
     }
 
     @export(implementation) @inline(always)
-    public static func _store(_ a: SIMD<BFloat16>.QuarterVector, to: UnsafeMutablePointer<BFloat16>)
-    {
-        unsafe SIMD<BFloat16>.store(a, to: to)
+    public static func _store(
+        _ vector: SIMD<BFloat16>.QuarterVector,
+        to target: UnsafeMutablePointer<BFloat16>
+    ) {
+        unsafe SIMD<BFloat16>.store(vector, to: target)
     }
 
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _store(
-        _ a: SIMD<BFloat16>.QuarterVector,
+        _ vector: SIMD<BFloat16>.QuarterVector,
         toUnchecked span: inout MutableSpan<BFloat16>
     ) {
-        unsafe SIMD<BFloat16>.store(a, toUnchecked: &span)
+        unsafe SIMD<BFloat16>.store(vector, toUnchecked: &span)
     }
 
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _append(
-        _ a: SIMD<BFloat16>.QuarterVector,
+        _ vector: SIMD<BFloat16>.QuarterVector,
         toUnchecked output: inout OutputSpan<BFloat16>
     ) {
-        unsafe SIMD<BFloat16>.append(a, toUnchecked: &output)
+        unsafe SIMD<BFloat16>.append(vector, toUnchecked: &output)
     }
 
     @export(implementation) @inline(always)
     public static func _loadInterleaved2(
-        from: UnsafePointer<BFloat16>,
-        _ v0: inout SIMD<BFloat16>,
-        _ v1: inout SIMD<BFloat16>
+        from source: UnsafePointer<BFloat16>,
+        _ first: inout SIMD<BFloat16>,
+        _ second: inout SIMD<BFloat16>
     ) {
-        unsafe SIMD<BFloat16>.loadInterleaved2(from: from, &v0, &v1)
+        unsafe SIMD<BFloat16>.loadInterleaved2(from: source, &first, &second)
     }
 
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _loadInterleaved2(
         fromUnchecked span: Span<BFloat16>,
-        _ v0: inout SIMD<BFloat16>,
-        _ v1: inout SIMD<BFloat16>
+        _ first: inout SIMD<BFloat16>,
+        _ second: inout SIMD<BFloat16>
     ) {
-        unsafe SIMD<BFloat16>.loadInterleaved2(fromUnchecked: span, &v0, &v1)
+        unsafe SIMD<BFloat16>.loadInterleaved2(fromUnchecked: span, &first, &second)
     }
 
     @export(implementation) @inline(always)
     public static func _loadInterleaved3(
-        from: UnsafePointer<BFloat16>,
-        _ v0: inout SIMD<BFloat16>,
-        _ v1: inout SIMD<BFloat16>,
-        _ v2: inout SIMD<BFloat16>
+        from source: UnsafePointer<BFloat16>,
+        _ first: inout SIMD<BFloat16>,
+        _ second: inout SIMD<BFloat16>,
+        _ third: inout SIMD<BFloat16>
     ) {
-        unsafe SIMD<BFloat16>.loadInterleaved3(from: from, &v0, &v1, &v2)
+        unsafe SIMD<BFloat16>.loadInterleaved3(from: source, &first, &second, &third)
     }
 
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _loadInterleaved3(
         fromUnchecked span: Span<BFloat16>,
-        _ v0: inout SIMD<BFloat16>,
-        _ v1: inout SIMD<BFloat16>,
-        _ v2: inout SIMD<BFloat16>
+        _ first: inout SIMD<BFloat16>,
+        _ second: inout SIMD<BFloat16>,
+        _ third: inout SIMD<BFloat16>
     ) {
-        unsafe SIMD<BFloat16>.loadInterleaved3(fromUnchecked: span, &v0, &v1, &v2)
+        unsafe SIMD<BFloat16>.loadInterleaved3(fromUnchecked: span, &first, &second, &third)
     }
 
     @export(implementation) @inline(always)
     public static func _loadInterleaved4(
-        from: UnsafePointer<BFloat16>,
-        _ v0: inout SIMD<BFloat16>,
-        _ v1: inout SIMD<BFloat16>,
-        _ v2: inout SIMD<BFloat16>,
-        _ v3: inout SIMD<BFloat16>
+        from source: UnsafePointer<BFloat16>,
+        _ first: inout SIMD<BFloat16>,
+        _ second: inout SIMD<BFloat16>,
+        _ third: inout SIMD<BFloat16>,
+        _ fourth: inout SIMD<BFloat16>
     ) {
-        unsafe SIMD<BFloat16>.loadInterleaved4(from: from, &v0, &v1, &v2, &v3)
+        unsafe SIMD<BFloat16>.loadInterleaved4(from: source, &first, &second, &third, &fourth)
     }
 
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _loadInterleaved4(
         fromUnchecked span: Span<BFloat16>,
-        _ v0: inout SIMD<BFloat16>,
-        _ v1: inout SIMD<BFloat16>,
-        _ v2: inout SIMD<BFloat16>,
-        _ v3: inout SIMD<BFloat16>
+        _ first: inout SIMD<BFloat16>,
+        _ second: inout SIMD<BFloat16>,
+        _ third: inout SIMD<BFloat16>,
+        _ fourth: inout SIMD<BFloat16>
     ) {
-        unsafe SIMD<BFloat16>.loadInterleaved4(fromUnchecked: span, &v0, &v1, &v2, &v3)
+        unsafe SIMD<BFloat16>.loadInterleaved4(
+            fromUnchecked: span,
+            &first,
+            &second,
+            &third,
+            &fourth
+        )
     }
 
     @export(implementation) @inline(always)
     public static func _storeInterleaved2(
-        _ a: SIMD<BFloat16>,
-        _ b: SIMD<BFloat16>,
-        to: UnsafeMutablePointer<BFloat16>
+        _ first: SIMD<BFloat16>,
+        _ second: SIMD<BFloat16>,
+        to target: UnsafeMutablePointer<BFloat16>
     ) {
-        unsafe SIMD<BFloat16>.storeInterleaved2(a, b, to: to)
+        unsafe SIMD<BFloat16>.storeInterleaved2(first, second, to: target)
     }
 
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _storeInterleaved2(
-        _ a: SIMD<BFloat16>,
-        _ b: SIMD<BFloat16>,
+        _ first: SIMD<BFloat16>,
+        _ second: SIMD<BFloat16>,
         toUnchecked span: inout MutableSpan<BFloat16>
     ) {
-        unsafe SIMD<BFloat16>.storeInterleaved2(a, b, toUnchecked: &span)
+        unsafe SIMD<BFloat16>.storeInterleaved2(first, second, toUnchecked: &span)
     }
 
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _appendInterleaved2(
-        _ a: SIMD<BFloat16>,
-        _ b: SIMD<BFloat16>,
+        _ first: SIMD<BFloat16>,
+        _ second: SIMD<BFloat16>,
         toUnchecked output: inout OutputSpan<BFloat16>
     ) {
-        unsafe SIMD<BFloat16>.appendInterleaved2(a, b, toUnchecked: &output)
+        unsafe SIMD<BFloat16>.appendInterleaved2(first, second, toUnchecked: &output)
     }
 
     @export(implementation) @inline(always)
     public static func _storeInterleaved3(
-        _ a: SIMD<BFloat16>,
-        _ b: SIMD<BFloat16>,
-        _ c: SIMD<BFloat16>,
-        to: UnsafeMutablePointer<BFloat16>
+        _ first: SIMD<BFloat16>,
+        _ second: SIMD<BFloat16>,
+        _ third: SIMD<BFloat16>,
+        to target: UnsafeMutablePointer<BFloat16>
     ) {
-        unsafe SIMD<BFloat16>.storeInterleaved3(a, b, c, to: to)
+        unsafe SIMD<BFloat16>.storeInterleaved3(first, second, third, to: target)
     }
 
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _storeInterleaved3(
-        _ a: SIMD<BFloat16>,
-        _ b: SIMD<BFloat16>,
-        _ c: SIMD<BFloat16>,
+        _ first: SIMD<BFloat16>,
+        _ second: SIMD<BFloat16>,
+        _ third: SIMD<BFloat16>,
         toUnchecked span: inout MutableSpan<BFloat16>
     ) {
-        unsafe SIMD<BFloat16>.storeInterleaved3(a, b, c, toUnchecked: &span)
+        unsafe SIMD<BFloat16>.storeInterleaved3(first, second, third, toUnchecked: &span)
     }
 
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _appendInterleaved3(
-        _ a: SIMD<BFloat16>,
-        _ b: SIMD<BFloat16>,
-        _ c: SIMD<BFloat16>,
+        _ first: SIMD<BFloat16>,
+        _ second: SIMD<BFloat16>,
+        _ third: SIMD<BFloat16>,
         toUnchecked output: inout OutputSpan<BFloat16>
     ) {
-        unsafe SIMD<BFloat16>.appendInterleaved3(a, b, c, toUnchecked: &output)
+        unsafe SIMD<BFloat16>.appendInterleaved3(first, second, third, toUnchecked: &output)
     }
 
     @export(implementation) @inline(always)
     public static func _storeInterleaved4(
-        _ a: SIMD<BFloat16>,
-        _ b: SIMD<BFloat16>,
-        _ c: SIMD<BFloat16>,
-        _ d: SIMD<BFloat16>,
-        to: UnsafeMutablePointer<BFloat16>
+        _ first: SIMD<BFloat16>,
+        _ second: SIMD<BFloat16>,
+        _ third: SIMD<BFloat16>,
+        _ fourth: SIMD<BFloat16>,
+        to target: UnsafeMutablePointer<BFloat16>
     ) {
-        unsafe SIMD<BFloat16>.storeInterleaved4(a, b, c, d, to: to)
+        unsafe SIMD<BFloat16>.storeInterleaved4(first, second, third, fourth, to: target)
     }
 
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _storeInterleaved4(
-        _ a: SIMD<BFloat16>,
-        _ b: SIMD<BFloat16>,
-        _ c: SIMD<BFloat16>,
-        _ d: SIMD<BFloat16>,
+        _ first: SIMD<BFloat16>,
+        _ second: SIMD<BFloat16>,
+        _ third: SIMD<BFloat16>,
+        _ fourth: SIMD<BFloat16>,
         toUnchecked span: inout MutableSpan<BFloat16>
     ) {
-        unsafe SIMD<BFloat16>.storeInterleaved4(a, b, c, d, toUnchecked: &span)
+        unsafe SIMD<BFloat16>.storeInterleaved4(first, second, third, fourth, toUnchecked: &span)
     }
 
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _appendInterleaved4(
-        _ a: SIMD<BFloat16>,
-        _ b: SIMD<BFloat16>,
-        _ c: SIMD<BFloat16>,
-        _ d: SIMD<BFloat16>,
+        _ first: SIMD<BFloat16>,
+        _ second: SIMD<BFloat16>,
+        _ third: SIMD<BFloat16>,
+        _ fourth: SIMD<BFloat16>,
         toUnchecked output: inout OutputSpan<BFloat16>
     ) {
-        unsafe SIMD<BFloat16>.appendInterleaved4(a, b, c, d, toUnchecked: &output)
+        unsafe SIMD<BFloat16>.appendInterleaved4(first, second, third, fourth, toUnchecked: &output)
     }
 
     @export(implementation) @inline(always)
     public static func _tableLookupBytes(
-        _ a: SIMD<BFloat16>,
+        _ table: SIMD<BFloat16>,
         at indices: SIMD<BFloat16>
     ) -> SIMD<BFloat16> {
-        SIMD<BFloat16>.tableLookupBytes(a, at: indices)
+        SIMD<BFloat16>.tableLookupBytes(table, at: indices)
     }
 
     @unsafe @export(implementation) @inline(always)
     public static func _tableLookupBytes(
-        _ a: SIMD<BFloat16>,
+        _ table: SIMD<BFloat16>,
         atUnchecked indices: SIMD<BFloat16>
     ) -> SIMD<BFloat16> {
-        unsafe SIMD<BFloat16>.tableLookupBytes(a, atUnchecked: indices)
+        unsafe SIMD<BFloat16>.tableLookupBytes(table, atUnchecked: indices)
     }
 
     @export(implementation) @inline(always)
     public static func _tableLookupBytesOrZero(
-        _ a: SIMD<BFloat16>,
+        _ table: SIMD<BFloat16>,
         at indices: SIMD<BFloat16>
     ) -> SIMD<BFloat16> {
-        SIMD<BFloat16>.tableLookupBytesOrZero(a, at: indices)
+        SIMD<BFloat16>.tableLookupBytesOrZero(table, at: indices)
     }
 
     @unsafe @export(implementation) @inline(always)
     public static func _tableLookupBytesOrZero(
-        _ a: SIMD<BFloat16>,
+        _ table: SIMD<BFloat16>,
         atUnchecked indices: SIMD<BFloat16>
     ) -> SIMD<BFloat16> {
-        unsafe SIMD<BFloat16>.tableLookupBytesOrZero(a, atUnchecked: indices)
+        unsafe SIMD<BFloat16>.tableLookupBytesOrZero(table, atUnchecked: indices)
     }
 
     @unsafe @export(implementation) @inline(always)
     public static func _shiftedLeftLanes(
-        _ a: SIMD<BFloat16>,
+        _ vector: SIMD<BFloat16>,
         byUnchecked lanes: Int
     ) -> SIMD<BFloat16> {
-        unsafe SIMD<BFloat16>.shiftedLeftLanes(a, byUnchecked: lanes)
+        unsafe SIMD<BFloat16>.shiftedLeftLanes(vector, byUnchecked: lanes)
     }
 
     @unsafe @export(implementation) @inline(always)
     public static func _combinedShiftedRightBytes(
-        _ a: SIMD<BFloat16>,
-        _ b: SIMD<BFloat16>,
+        _ upper: SIMD<BFloat16>,
+        _ lower: SIMD<BFloat16>,
         byUnchecked bytes: Int
     ) -> SIMD<BFloat16> {
-        unsafe SIMD<BFloat16>.combinedShiftedRightBytes(a, b, byUnchecked: bytes)
+        unsafe SIMD<BFloat16>.combinedShiftedRightBytes(upper, lower, byUnchecked: bytes)
     }
 
     @unsafe @export(implementation) @inline(always)
     public static func _combinedShiftedRightLanes(
-        _ a: SIMD<BFloat16>,
-        _ b: SIMD<BFloat16>,
+        _ upper: SIMD<BFloat16>,
+        _ lower: SIMD<BFloat16>,
         byUnchecked lanes: Int
     ) -> SIMD<BFloat16> {
-        unsafe SIMD<BFloat16>.combinedShiftedRightLanes(a, b, byUnchecked: lanes)
+        unsafe SIMD<BFloat16>.combinedShiftedRightLanes(upper, lower, byUnchecked: lanes)
     }
 
     @export(implementation) @inline(always)
-    public static func _reversed(_ a: SIMD<BFloat16>) -> SIMD<BFloat16> {
-        SIMD<BFloat16>.reversed(a)
+    public static func _reversed(_ vector: SIMD<BFloat16>) -> SIMD<BFloat16> {
+        SIMD<BFloat16>.reversed(vector)
     }
 
     @export(implementation) @inline(always)
-    public static func _reversedBlocks(_ a: SIMD<BFloat16>) -> SIMD<BFloat16> {
-        SIMD<BFloat16>.reversedBlocks(a)
+    public static func _reversedBlocks(_ vector: SIMD<BFloat16>) -> SIMD<BFloat16> {
+        SIMD<BFloat16>.reversedBlocks(vector)
     }
 
     @export(implementation) @inline(always)
-    public static func _reversed2(_ a: SIMD<BFloat16>) -> SIMD<BFloat16> {
-        SIMD<BFloat16>.reversed2(a)
+    public static func _reversed2(_ vector: SIMD<BFloat16>) -> SIMD<BFloat16> {
+        SIMD<BFloat16>.reversed2(vector)
     }
 
     @export(implementation) @inline(always)
-    public static func _reversed4(_ a: SIMD<BFloat16>) -> SIMD<BFloat16> {
-        SIMD<BFloat16>.reversed4(a)
+    public static func _reversed4(_ vector: SIMD<BFloat16>) -> SIMD<BFloat16> {
+        SIMD<BFloat16>.reversed4(vector)
     }
 
     @export(implementation) @inline(always)
-    public static func _reversed8(_ a: SIMD<BFloat16>) -> SIMD<BFloat16> {
-        SIMD<BFloat16>.reversed8(a)
+    public static func _reversed8(_ vector: SIMD<BFloat16>) -> SIMD<BFloat16> {
+        SIMD<BFloat16>.reversed8(vector)
     }
 
     @export(implementation) @inline(always)
@@ -880,72 +910,74 @@ extension BFloat16 {
     }
 
     @export(implementation) @inline(always)
-    public static func _slide1Up(_ a: SIMD<BFloat16>) -> SIMD<BFloat16> {
-        SIMD<BFloat16>.slide1Up(a)
+    public static func _slide1Up(_ vector: SIMD<BFloat16>) -> SIMD<BFloat16> {
+        SIMD<BFloat16>.slide1Up(vector)
     }
 
     @export(implementation) @inline(always)
-    public static func _slide1Up(_ a: SIMD<BFloat16>, fillingWith fill: BFloat16) -> SIMD<BFloat16>
-    {
-        SIMD<BFloat16>.slide1Up(a, fillingWith: fill)
+    public static func _slide1Up(
+        _ vector: SIMD<BFloat16>,
+        fillingWith fill: BFloat16
+    ) -> SIMD<BFloat16> {
+        SIMD<BFloat16>.slide1Up(vector, fillingWith: fill)
     }
 
     @export(implementation) @inline(always)
     public static func _slide1Down(
-        _ a: SIMD<BFloat16>,
+        _ vector: SIMD<BFloat16>,
         fillingWith fill: BFloat16
     ) -> SIMD<BFloat16> {
-        SIMD<BFloat16>.slide1Down(a, fillingWith: fill)
+        SIMD<BFloat16>.slide1Down(vector, fillingWith: fill)
     }
 
     @unsafe @export(implementation) @inline(always)
     public static func _slideUpBlocks(
-        _ a: SIMD<BFloat16>,
+        _ vector: SIMD<BFloat16>,
         byUnchecked blocks: Int
     ) -> SIMD<BFloat16> {
-        unsafe SIMD<BFloat16>.slideUpBlocks(a, byUnchecked: blocks)
+        unsafe SIMD<BFloat16>.slideUpBlocks(vector, byUnchecked: blocks)
     }
 
     @unsafe @export(implementation) @inline(always)
     public static func _slideDownBlocks(
-        _ a: SIMD<BFloat16>,
+        _ vector: SIMD<BFloat16>,
         byUnchecked blocks: Int
     ) -> SIMD<BFloat16> {
-        unsafe SIMD<BFloat16>.slideDownBlocks(a, byUnchecked: blocks)
+        unsafe SIMD<BFloat16>.slideDownBlocks(vector, byUnchecked: blocks)
     }
 
     @unsafe @export(implementation) @inline(always)
     public static func _combinedSlideDownLanes(
-        _ a: SIMD<BFloat16>,
-        _ b: SIMD<BFloat16>,
+        _ upper: SIMD<BFloat16>,
+        _ lower: SIMD<BFloat16>,
         byUnchecked lanes: Int
     ) -> SIMD<BFloat16> {
-        unsafe SIMD<BFloat16>.combinedSlideDownLanes(a, b, byUnchecked: lanes)
+        unsafe SIMD<BFloat16>.combinedSlideDownLanes(upper, lower, byUnchecked: lanes)
     }
 
     @unsafe @export(implementation) @inline(always)
     public static func _block(
-        _ a: SIMD<BFloat16>,
+        _ vector: SIMD<BFloat16>,
         atUnchecked index: Int
     ) -> SIMD<BFloat16>.BlockVector {
-        unsafe SIMD<BFloat16>.block(a, atUnchecked: index)
+        unsafe SIMD<BFloat16>.block(vector, atUnchecked: index)
     }
 
     @unsafe @export(implementation) @inline(always)
     public static func _replacingBlock(
-        _ a: SIMD<BFloat16>,
+        _ vector: SIMD<BFloat16>,
         atUnchecked index: Int,
-        with b: SIMD<BFloat16>.BlockVector
+        with block: SIMD<BFloat16>.BlockVector
     ) -> SIMD<BFloat16> {
-        unsafe SIMD<BFloat16>.replacingBlock(a, atUnchecked: index, with: b)
+        unsafe SIMD<BFloat16>.replacingBlock(vector, atUnchecked: index, with: block)
     }
 
     @export(implementation) @inline(always)
     public static func _create2(
-        _ a: SIMD<BFloat16>,
-        _ b: SIMD<BFloat16>
+        _ first: SIMD<BFloat16>,
+        _ second: SIMD<BFloat16>
     ) -> (SIMD<BFloat16>, SIMD<BFloat16>) {
-        SIMD<BFloat16>.create2(a, b)
+        SIMD<BFloat16>.create2(first, second)
     }
 
     @unsafe @export(implementation) @inline(always)
@@ -960,18 +992,18 @@ extension BFloat16 {
     public static func _set2(
         _ tuple: (SIMD<BFloat16>, SIMD<BFloat16>),
         atUnchecked index: Int,
-        to a: SIMD<BFloat16>
+        to vector: SIMD<BFloat16>
     ) -> (SIMD<BFloat16>, SIMD<BFloat16>) {
-        unsafe SIMD<BFloat16>.set2(tuple, atUnchecked: index, to: a)
+        unsafe SIMD<BFloat16>.set2(tuple, atUnchecked: index, to: vector)
     }
 
     @export(implementation) @inline(always)
     public static func _create3(
-        _ a: SIMD<BFloat16>,
-        _ b: SIMD<BFloat16>,
-        _ c: SIMD<BFloat16>
+        _ first: SIMD<BFloat16>,
+        _ second: SIMD<BFloat16>,
+        _ third: SIMD<BFloat16>
     ) -> (SIMD<BFloat16>, SIMD<BFloat16>, SIMD<BFloat16>) {
-        SIMD<BFloat16>.create3(a, b, c)
+        SIMD<BFloat16>.create3(first, second, third)
     }
 
     @unsafe @export(implementation) @inline(always)
@@ -986,19 +1018,19 @@ extension BFloat16 {
     public static func _set3(
         _ tuple: (SIMD<BFloat16>, SIMD<BFloat16>, SIMD<BFloat16>),
         atUnchecked index: Int,
-        to a: SIMD<BFloat16>
+        to vector: SIMD<BFloat16>
     ) -> (SIMD<BFloat16>, SIMD<BFloat16>, SIMD<BFloat16>) {
-        unsafe SIMD<BFloat16>.set3(tuple, atUnchecked: index, to: a)
+        unsafe SIMD<BFloat16>.set3(tuple, atUnchecked: index, to: vector)
     }
 
     @export(implementation) @inline(always)
     public static func _create4(
-        _ a: SIMD<BFloat16>,
-        _ b: SIMD<BFloat16>,
-        _ c: SIMD<BFloat16>,
-        _ d: SIMD<BFloat16>
+        _ first: SIMD<BFloat16>,
+        _ second: SIMD<BFloat16>,
+        _ third: SIMD<BFloat16>,
+        _ fourth: SIMD<BFloat16>
     ) -> (SIMD<BFloat16>, SIMD<BFloat16>, SIMD<BFloat16>, SIMD<BFloat16>) {
-        SIMD<BFloat16>.create4(a, b, c, d)
+        SIMD<BFloat16>.create4(first, second, third, fourth)
     }
 
     @unsafe @export(implementation) @inline(always)
@@ -1013,72 +1045,75 @@ extension BFloat16 {
     public static func _set4(
         _ tuple: (SIMD<BFloat16>, SIMD<BFloat16>, SIMD<BFloat16>, SIMD<BFloat16>),
         atUnchecked index: Int,
-        to a: SIMD<BFloat16>
+        to vector: SIMD<BFloat16>
     ) -> (SIMD<BFloat16>, SIMD<BFloat16>, SIMD<BFloat16>, SIMD<BFloat16>) {
-        unsafe SIMD<BFloat16>.set4(tuple, atUnchecked: index, to: a)
+        unsafe SIMD<BFloat16>.set4(tuple, atUnchecked: index, to: vector)
     }
 
     @export(implementation) @inline(always)
-    public static func _storeStreaming(_ a: SIMD<BFloat16>, to: UnsafeMutablePointer<BFloat16>) {
-        unsafe SIMD<BFloat16>.storeStreaming(a, to: to)
+    public static func _storeStreaming(
+        _ vector: SIMD<BFloat16>,
+        to target: UnsafeMutablePointer<BFloat16>
+    ) {
+        unsafe SIMD<BFloat16>.storeStreaming(vector, to: target)
     }
 
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _storeStreaming(
-        _ a: SIMD<BFloat16>,
+        _ vector: SIMD<BFloat16>,
         toUnchecked span: inout MutableSpan<BFloat16>
     ) {
-        unsafe SIMD<BFloat16>.storeStreaming(a, toUnchecked: &span)
+        unsafe SIMD<BFloat16>.storeStreaming(vector, toUnchecked: &span)
     }
 
     @export(implementation) @inline(always)
     public static func _compressed(
-        _ a: SIMD<BFloat16>,
+        _ vector: SIMD<BFloat16>,
         where mask: SIMD<BFloat16>.Mask
     ) -> SIMD<BFloat16> {
-        SIMD<BFloat16>.compressed(a, where: mask)
+        SIMD<BFloat16>.compressed(vector, where: mask)
     }
 
     @export(implementation) @inline(always)
     public static func _compressedNot(
-        _ a: SIMD<BFloat16>,
+        _ vector: SIMD<BFloat16>,
         where mask: SIMD<BFloat16>.Mask
     ) -> SIMD<BFloat16> {
-        SIMD<BFloat16>.compressedNot(a, where: mask)
+        SIMD<BFloat16>.compressedNot(vector, where: mask)
     }
 
     @export(implementation) @inline(always)
     public static func _compressed(
-        _ a: SIMD<BFloat16>,
+        _ vector: SIMD<BFloat16>,
         bits: UnsafePointer<UInt8>
     ) -> SIMD<BFloat16> {
-        unsafe SIMD<BFloat16>.compressed(a, bits: bits)
+        unsafe SIMD<BFloat16>.compressed(vector, bits: bits)
     }
 
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _compressed(
-        _ a: SIMD<BFloat16>,
+        _ vector: SIMD<BFloat16>,
         bitsUnchecked span: Span<UInt8>
     ) -> SIMD<BFloat16> {
-        unsafe SIMD<BFloat16>.compressed(a, bitsUnchecked: span)
+        unsafe SIMD<BFloat16>.compressed(vector, bitsUnchecked: span)
     }
 
     @export(implementation) @inline(always)
     public static func _expanded(
-        _ a: SIMD<BFloat16>,
+        _ vector: SIMD<BFloat16>,
         where mask: SIMD<BFloat16>.Mask
     ) -> SIMD<BFloat16> {
-        SIMD<BFloat16>.expanded(a, where: mask)
+        SIMD<BFloat16>.expanded(vector, where: mask)
     }
 
     @export(implementation) @inline(always)
     public static func _loadExpanded(
-        from: UnsafePointer<BFloat16>,
+        from source: UnsafePointer<BFloat16>,
         where mask: SIMD<BFloat16>.Mask
     ) -> SIMD<BFloat16> {
-        unsafe SIMD<BFloat16>.loadExpanded(from: from, where: mask)
+        unsafe SIMD<BFloat16>.loadExpanded(from: source, where: mask)
     }
 
     @available(SwiftStdlib 5.1, *)
@@ -1092,11 +1127,11 @@ extension BFloat16 {
 
     @export(implementation) @inline(always)
     public static func _loadExpanded(
-        from: UnsafePointer<BFloat16>,
+        from source: UnsafePointer<BFloat16>,
         where mask: SIMD<BFloat16>.Mask,
         otherwise: SIMD<BFloat16>
     ) -> SIMD<BFloat16> {
-        unsafe SIMD<BFloat16>.loadExpanded(from: from, where: mask, otherwise: otherwise)
+        unsafe SIMD<BFloat16>.loadExpanded(from: source, where: mask, otherwise: otherwise)
     }
 
     @available(SwiftStdlib 5.1, *)
@@ -1110,303 +1145,321 @@ extension BFloat16 {
     }
 
     @export(implementation) @inline(always)
-    public static func _oddEvenBlocks(_ a: SIMD<BFloat16>, _ b: SIMD<BFloat16>) -> SIMD<BFloat16> {
-        SIMD<BFloat16>.oddEvenBlocks(a, b)
+    public static func _oddEvenBlocks(
+        _ odd: SIMD<BFloat16>,
+        _ even: SIMD<BFloat16>
+    ) -> SIMD<BFloat16> {
+        SIMD<BFloat16>.oddEvenBlocks(odd, even)
     }
 
     @export(implementation) @inline(always)
-    public static func _swappingAdjacentBlocks(_ a: SIMD<BFloat16>) -> SIMD<BFloat16> {
-        SIMD<BFloat16>.swappingAdjacentBlocks(a)
+    public static func _swappingAdjacentBlocks(_ vector: SIMD<BFloat16>) -> SIMD<BFloat16> {
+        SIMD<BFloat16>.swappingAdjacentBlocks(vector)
     }
 
     @export(implementation) @inline(always)
     public static func _interleavingEvenBlocks(
-        _ a: SIMD<BFloat16>,
-        _ b: SIMD<BFloat16>
+        _ lhs: SIMD<BFloat16>,
+        _ rhs: SIMD<BFloat16>
     ) -> SIMD<BFloat16> {
-        SIMD<BFloat16>.interleavingEvenBlocks(a, b)
+        SIMD<BFloat16>.interleavingEvenBlocks(lhs, rhs)
     }
 
     @export(implementation) @inline(always)
     public static func _interleavingOddBlocks(
-        _ a: SIMD<BFloat16>,
-        _ b: SIMD<BFloat16>
+        _ lhs: SIMD<BFloat16>,
+        _ rhs: SIMD<BFloat16>
     ) -> SIMD<BFloat16> {
-        SIMD<BFloat16>.interleavingOddBlocks(a, b)
+        SIMD<BFloat16>.interleavingOddBlocks(lhs, rhs)
     }
 
     @export(implementation) @inline(always)
     public static func _interleavingLowerBlocks(
-        _ a: SIMD<BFloat16>,
-        _ b: SIMD<BFloat16>
+        _ lhs: SIMD<BFloat16>,
+        _ rhs: SIMD<BFloat16>
     ) -> SIMD<BFloat16> {
-        SIMD<BFloat16>.interleavingLowerBlocks(a, b)
+        SIMD<BFloat16>.interleavingLowerBlocks(lhs, rhs)
     }
 
     @export(implementation) @inline(always)
     public static func _interleavingUpperBlocks(
-        _ a: SIMD<BFloat16>,
-        _ b: SIMD<BFloat16>
+        _ lhs: SIMD<BFloat16>,
+        _ rhs: SIMD<BFloat16>
     ) -> SIMD<BFloat16> {
-        SIMD<BFloat16>.interleavingUpperBlocks(a, b)
+        SIMD<BFloat16>.interleavingUpperBlocks(lhs, rhs)
     }
 
     @unsafe @export(implementation) @inline(always)
     public static func _broadcasting(
-        _ a: SIMD<BFloat16>,
+        _ vector: SIMD<BFloat16>,
         blockUnchecked block: Int
     ) -> SIMD<BFloat16> {
-        unsafe SIMD<BFloat16>.broadcasting(a, blockUnchecked: block)
+        unsafe SIMD<BFloat16>.broadcasting(vector, blockUnchecked: block)
     }
 
     @export(implementation) @inline(always)
     public static func _concatenatingLowerLower(
-        _ a: SIMD<BFloat16>,
-        _ b: SIMD<BFloat16>
+        _ upper: SIMD<BFloat16>,
+        _ lower: SIMD<BFloat16>
     ) -> SIMD<BFloat16> {
-        SIMD<BFloat16>.concatenatingLowerLower(a, b)
+        SIMD<BFloat16>.concatenatingLowerLower(upper, lower)
     }
 
     @export(implementation) @inline(always)
     public static func _concatenatingUpperUpper(
-        _ a: SIMD<BFloat16>,
-        _ b: SIMD<BFloat16>
+        _ upper: SIMD<BFloat16>,
+        _ lower: SIMD<BFloat16>
     ) -> SIMD<BFloat16> {
-        SIMD<BFloat16>.concatenatingUpperUpper(a, b)
+        SIMD<BFloat16>.concatenatingUpperUpper(upper, lower)
     }
 
     @export(implementation) @inline(always)
     public static func _concatenatingUpperLower(
-        _ a: SIMD<BFloat16>,
-        _ b: SIMD<BFloat16>
+        _ upper: SIMD<BFloat16>,
+        _ lower: SIMD<BFloat16>
     ) -> SIMD<BFloat16> {
-        SIMD<BFloat16>.concatenatingUpperLower(a, b)
+        SIMD<BFloat16>.concatenatingUpperLower(upper, lower)
     }
 
     @export(implementation) @inline(always)
-    public static func _lowerHalf(_ a: SIMD<BFloat16>) -> SIMD<BFloat16>.HalfVector {
-        SIMD<BFloat16>.lowerHalf(a)
+    public static func _lowerHalf(_ vector: SIMD<BFloat16>) -> SIMD<BFloat16>.HalfVector {
+        SIMD<BFloat16>.lowerHalf(vector)
     }
 
     @export(implementation) @inline(always)
-    public static func _upperHalf(_ a: SIMD<BFloat16>) -> SIMD<BFloat16>.HalfVector {
-        SIMD<BFloat16>.upperHalf(a)
+    public static func _upperHalf(_ vector: SIMD<BFloat16>) -> SIMD<BFloat16>.HalfVector {
+        SIMD<BFloat16>.upperHalf(vector)
     }
 
     @export(implementation) @inline(always)
     public static func _combining(
-        _ a: SIMD<BFloat16>.HalfVector,
-        _ b: SIMD<BFloat16>.HalfVector
+        _ upper: SIMD<BFloat16>.HalfVector,
+        _ lower: SIMD<BFloat16>.HalfVector
     ) -> SIMD<BFloat16> {
-        SIMD<BFloat16>.combining(a, b)
+        SIMD<BFloat16>.combining(upper, lower)
     }
 
     @export(implementation) @inline(always)
-    public static func _zeroExtending(_ a: SIMD<BFloat16>.HalfVector) -> SIMD<BFloat16> {
-        SIMD<BFloat16>.zeroExtending(a)
+    public static func _zeroExtending(_ vector: SIMD<BFloat16>.HalfVector) -> SIMD<BFloat16> {
+        SIMD<BFloat16>.zeroExtending(vector)
     }
 
     @export(implementation) @inline(always)
-    public static func _vector(bitPatternOfUInt8 a: SIMD<UInt8>) -> SIMD<BFloat16> {
-        SIMD<BFloat16>.vector(bitPattern: a)
+    public static func _vector(bitPatternOfUInt8 vector: SIMD<UInt8>) -> SIMD<BFloat16> {
+        SIMD<BFloat16>.vector(bitPattern: vector)
     }
 
     @export(implementation) @inline(always)
-    public static func _vector(bitPatternOfUInt16 a: SIMD<UInt16>) -> SIMD<BFloat16> {
-        SIMD<BFloat16>.vector(bitPattern: a)
+    public static func _vector(bitPatternOfUInt16 vector: SIMD<UInt16>) -> SIMD<BFloat16> {
+        SIMD<BFloat16>.vector(bitPattern: vector)
     }
 
     @export(implementation) @inline(always)
-    public static func _vector(bitPatternOfUInt32 a: SIMD<UInt32>) -> SIMD<BFloat16> {
-        SIMD<BFloat16>.vector(bitPattern: a)
+    public static func _vector(bitPatternOfUInt32 vector: SIMD<UInt32>) -> SIMD<BFloat16> {
+        SIMD<BFloat16>.vector(bitPattern: vector)
     }
 
     @export(implementation) @inline(always)
-    public static func _vector(bitPatternOfUInt64 a: SIMD<UInt64>) -> SIMD<BFloat16> {
-        SIMD<BFloat16>.vector(bitPattern: a)
+    public static func _vector(bitPatternOfUInt64 vector: SIMD<UInt64>) -> SIMD<BFloat16> {
+        SIMD<BFloat16>.vector(bitPattern: vector)
     }
 
     @export(implementation) @inline(always)
-    public static func _vector(bitPatternOfInt8 a: SIMD<Int8>) -> SIMD<BFloat16> {
-        SIMD<BFloat16>.vector(bitPattern: a)
+    public static func _vector(bitPatternOfInt8 vector: SIMD<Int8>) -> SIMD<BFloat16> {
+        SIMD<BFloat16>.vector(bitPattern: vector)
     }
 
     @export(implementation) @inline(always)
-    public static func _vector(bitPatternOfInt16 a: SIMD<Int16>) -> SIMD<BFloat16> {
-        SIMD<BFloat16>.vector(bitPattern: a)
+    public static func _vector(bitPatternOfInt16 vector: SIMD<Int16>) -> SIMD<BFloat16> {
+        SIMD<BFloat16>.vector(bitPattern: vector)
     }
 
     @export(implementation) @inline(always)
-    public static func _vector(bitPatternOfInt32 a: SIMD<Int32>) -> SIMD<BFloat16> {
-        SIMD<BFloat16>.vector(bitPattern: a)
+    public static func _vector(bitPatternOfInt32 vector: SIMD<Int32>) -> SIMD<BFloat16> {
+        SIMD<BFloat16>.vector(bitPattern: vector)
     }
 
     @export(implementation) @inline(always)
-    public static func _vector(bitPatternOfInt64 a: SIMD<Int64>) -> SIMD<BFloat16> {
-        SIMD<BFloat16>.vector(bitPattern: a)
+    public static func _vector(bitPatternOfInt64 vector: SIMD<Int64>) -> SIMD<BFloat16> {
+        SIMD<BFloat16>.vector(bitPattern: vector)
     }
 
     @export(implementation) @inline(always)
-    public static func _vector(bitPatternOfFloat a: SIMD<Float>) -> SIMD<BFloat16> {
-        SIMD<BFloat16>.vector(bitPattern: a)
+    public static func _vector(bitPatternOfFloat vector: SIMD<Float>) -> SIMD<BFloat16> {
+        SIMD<BFloat16>.vector(bitPattern: vector)
     }
 
     @export(implementation) @inline(always)
-    public static func _vector(bitPatternOfDouble a: SIMD<Double>) -> SIMD<BFloat16> {
-        SIMD<BFloat16>.vector(bitPattern: a)
+    public static func _vector(bitPatternOfDouble vector: SIMD<Double>) -> SIMD<BFloat16> {
+        SIMD<BFloat16>.vector(bitPattern: vector)
     }
 
     #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @available(SwiftStdlib 5.3, *)
     @export(implementation) @inline(always)
-    public static func _vector(bitPatternOfFloat16 a: SIMD<Float16>) -> SIMD<BFloat16> {
-        SIMD<BFloat16>.vector(bitPattern: a)
+    public static func _vector(bitPatternOfFloat16 vector: SIMD<Float16>) -> SIMD<BFloat16> {
+        SIMD<BFloat16>.vector(bitPattern: vector)
     }
     #endif
 
     @export(implementation) @inline(always)
-    public static func _vector(bitPatternOfBFloat16 a: SIMD<BFloat16>) -> SIMD<BFloat16> {
-        a
+    public static func _vector(bitPatternOfBFloat16 vector: SIMD<BFloat16>) -> SIMD<BFloat16> {
+        vector
     }
 
     @export(implementation) @inline(always)
     public static func _vector<Result: SIMDElement>(
-        bitPattern a: SIMD<BFloat16>,
+        bitPattern vector: SIMD<BFloat16>,
         as result: Result.Type
     ) -> SIMD<Result> {
-        Result._vector(bitPatternOfBFloat16: a)
+        Result._vector(bitPatternOfBFloat16: vector)
     }
 
     @export(implementation) @inline(always)
-    public static func _vector(resizingOfUInt8 a: SIMD<UInt8>) -> SIMD<BFloat16> {
-        SIMD<BFloat16>.vector(resizing: a)
+    public static func _vector(resizingOfUInt8 vector: SIMD<UInt8>) -> SIMD<BFloat16> {
+        SIMD<BFloat16>.vector(resizing: vector)
     }
 
     @export(implementation) @inline(always)
-    public static func _vector(resizingOfHalfUInt8 a: SIMD<UInt8>.HalfVector) -> SIMD<BFloat16> {
-        SIMD<BFloat16>.vector(resizing: a)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _vector(
-        resizingOfQuarterUInt8 a: SIMD<UInt8>.QuarterVector
-    ) -> SIMD<BFloat16> {
-        SIMD<BFloat16>.vector(resizing: a)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _vector(resizingOfEighthUInt8 a: SIMD<UInt8>.EighthVector) -> SIMD<BFloat16>
+    public static func _vector(resizingOfHalfUInt8 vector: SIMD<UInt8>.HalfVector) -> SIMD<BFloat16>
     {
-        SIMD<BFloat16>.vector(resizing: a)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _vector(resizingOfUInt16 a: SIMD<UInt16>) -> SIMD<BFloat16> {
-        SIMD<BFloat16>.vector(resizing: a)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _vector(resizingOfHalfUInt16 a: SIMD<UInt16>.HalfVector) -> SIMD<BFloat16> {
-        SIMD<BFloat16>.vector(resizing: a)
+        SIMD<BFloat16>.vector(resizing: vector)
     }
 
     @export(implementation) @inline(always)
     public static func _vector(
-        resizingOfQuarterUInt16 a: SIMD<UInt16>.QuarterVector
+        resizingOfQuarterUInt8 vector: SIMD<UInt8>.QuarterVector
     ) -> SIMD<BFloat16> {
-        SIMD<BFloat16>.vector(resizing: a)
+        SIMD<BFloat16>.vector(resizing: vector)
     }
 
     @export(implementation) @inline(always)
-    public static func _vector(resizingOfUInt32 a: SIMD<UInt32>) -> SIMD<BFloat16> {
-        SIMD<BFloat16>.vector(resizing: a)
+    public static func _vector(
+        resizingOfEighthUInt8 vector: SIMD<UInt8>.EighthVector
+    ) -> SIMD<BFloat16> {
+        SIMD<BFloat16>.vector(resizing: vector)
     }
 
     @export(implementation) @inline(always)
-    public static func _vector(resizingOfHalfUInt32 a: SIMD<UInt32>.HalfVector) -> SIMD<BFloat16> {
-        SIMD<BFloat16>.vector(resizing: a)
+    public static func _vector(resizingOfUInt16 vector: SIMD<UInt16>) -> SIMD<BFloat16> {
+        SIMD<BFloat16>.vector(resizing: vector)
     }
 
     @export(implementation) @inline(always)
-    public static func _vector(resizingOfUInt64 a: SIMD<UInt64>) -> SIMD<BFloat16> {
-        SIMD<BFloat16>.vector(resizing: a)
+    public static func _vector(
+        resizingOfHalfUInt16 vector: SIMD<UInt16>.HalfVector
+    ) -> SIMD<BFloat16> {
+        SIMD<BFloat16>.vector(resizing: vector)
     }
 
     @export(implementation) @inline(always)
-    public static func _vector(resizingOfHalfUInt64 a: SIMD<UInt64>.HalfVector) -> SIMD<BFloat16> {
-        SIMD<BFloat16>.vector(resizing: a)
+    public static func _vector(
+        resizingOfQuarterUInt16 vector: SIMD<UInt16>.QuarterVector
+    ) -> SIMD<BFloat16> {
+        SIMD<BFloat16>.vector(resizing: vector)
     }
 
     @export(implementation) @inline(always)
-    public static func _vector(resizingOfInt8 a: SIMD<Int8>) -> SIMD<BFloat16> {
-        SIMD<BFloat16>.vector(resizing: a)
+    public static func _vector(resizingOfUInt32 vector: SIMD<UInt32>) -> SIMD<BFloat16> {
+        SIMD<BFloat16>.vector(resizing: vector)
     }
 
     @export(implementation) @inline(always)
-    public static func _vector(resizingOfHalfInt8 a: SIMD<Int8>.HalfVector) -> SIMD<BFloat16> {
-        SIMD<BFloat16>.vector(resizing: a)
+    public static func _vector(
+        resizingOfHalfUInt32 vector: SIMD<UInt32>.HalfVector
+    ) -> SIMD<BFloat16> {
+        SIMD<BFloat16>.vector(resizing: vector)
     }
 
     @export(implementation) @inline(always)
-    public static func _vector(resizingOfQuarterInt8 a: SIMD<Int8>.QuarterVector) -> SIMD<BFloat16>
+    public static func _vector(resizingOfUInt64 vector: SIMD<UInt64>) -> SIMD<BFloat16> {
+        SIMD<BFloat16>.vector(resizing: vector)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _vector(
+        resizingOfHalfUInt64 vector: SIMD<UInt64>.HalfVector
+    ) -> SIMD<BFloat16> {
+        SIMD<BFloat16>.vector(resizing: vector)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _vector(resizingOfInt8 vector: SIMD<Int8>) -> SIMD<BFloat16> {
+        SIMD<BFloat16>.vector(resizing: vector)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _vector(resizingOfHalfInt8 vector: SIMD<Int8>.HalfVector) -> SIMD<BFloat16> {
+        SIMD<BFloat16>.vector(resizing: vector)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _vector(
+        resizingOfQuarterInt8 vector: SIMD<Int8>.QuarterVector
+    ) -> SIMD<BFloat16> {
+        SIMD<BFloat16>.vector(resizing: vector)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _vector(
+        resizingOfEighthInt8 vector: SIMD<Int8>.EighthVector
+    ) -> SIMD<BFloat16> {
+        SIMD<BFloat16>.vector(resizing: vector)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _vector(resizingOfInt16 vector: SIMD<Int16>) -> SIMD<BFloat16> {
+        SIMD<BFloat16>.vector(resizing: vector)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _vector(resizingOfHalfInt16 vector: SIMD<Int16>.HalfVector) -> SIMD<BFloat16>
     {
-        SIMD<BFloat16>.vector(resizing: a)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _vector(resizingOfEighthInt8 a: SIMD<Int8>.EighthVector) -> SIMD<BFloat16> {
-        SIMD<BFloat16>.vector(resizing: a)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _vector(resizingOfInt16 a: SIMD<Int16>) -> SIMD<BFloat16> {
-        SIMD<BFloat16>.vector(resizing: a)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _vector(resizingOfHalfInt16 a: SIMD<Int16>.HalfVector) -> SIMD<BFloat16> {
-        SIMD<BFloat16>.vector(resizing: a)
+        SIMD<BFloat16>.vector(resizing: vector)
     }
 
     @export(implementation) @inline(always)
     public static func _vector(
-        resizingOfQuarterInt16 a: SIMD<Int16>.QuarterVector
+        resizingOfQuarterInt16 vector: SIMD<Int16>.QuarterVector
     ) -> SIMD<BFloat16> {
-        SIMD<BFloat16>.vector(resizing: a)
+        SIMD<BFloat16>.vector(resizing: vector)
     }
 
     @export(implementation) @inline(always)
-    public static func _vector(resizingOfInt32 a: SIMD<Int32>) -> SIMD<BFloat16> {
-        SIMD<BFloat16>.vector(resizing: a)
+    public static func _vector(resizingOfInt32 vector: SIMD<Int32>) -> SIMD<BFloat16> {
+        SIMD<BFloat16>.vector(resizing: vector)
     }
 
     @export(implementation) @inline(always)
-    public static func _vector(resizingOfHalfInt32 a: SIMD<Int32>.HalfVector) -> SIMD<BFloat16> {
-        SIMD<BFloat16>.vector(resizing: a)
+    public static func _vector(resizingOfHalfInt32 vector: SIMD<Int32>.HalfVector) -> SIMD<BFloat16>
+    {
+        SIMD<BFloat16>.vector(resizing: vector)
     }
 
     @export(implementation) @inline(always)
-    public static func _vector(resizingOfInt64 a: SIMD<Int64>) -> SIMD<BFloat16> {
-        SIMD<BFloat16>.vector(resizing: a)
+    public static func _vector(resizingOfInt64 vector: SIMD<Int64>) -> SIMD<BFloat16> {
+        SIMD<BFloat16>.vector(resizing: vector)
     }
 
     @export(implementation) @inline(always)
-    public static func _vector(resizingOfHalfInt64 a: SIMD<Int64>.HalfVector) -> SIMD<BFloat16> {
-        SIMD<BFloat16>.vector(resizing: a)
+    public static func _vector(resizingOfHalfInt64 vector: SIMD<Int64>.HalfVector) -> SIMD<BFloat16>
+    {
+        SIMD<BFloat16>.vector(resizing: vector)
     }
 
     @export(implementation) @inline(always)
-    public static func _vector(resizingOfFloat a: SIMD<Float>) -> SIMD<BFloat16> {
-        SIMD<BFloat16>.vector(resizing: a)
+    public static func _vector(resizingOfFloat vector: SIMD<Float>) -> SIMD<BFloat16> {
+        SIMD<BFloat16>.vector(resizing: vector)
     }
 
     @export(implementation) @inline(always)
-    public static func _vector(resizingOfHalfFloat a: SIMD<Float>.HalfVector) -> SIMD<BFloat16> {
-        SIMD<BFloat16>.vector(resizing: a)
+    public static func _vector(resizingOfHalfFloat vector: SIMD<Float>.HalfVector) -> SIMD<BFloat16>
+    {
+        SIMD<BFloat16>.vector(resizing: vector)
     }
 
     @export(implementation) @inline(always)
-    public static func _vector(resizingOfDouble a: SIMD<Double>) -> SIMD<BFloat16> {
-        SIMD<BFloat16>.vector(resizing: a)
+    public static func _vector(resizingOfDouble vector: SIMD<Double>) -> SIMD<BFloat16> {
+        SIMD<BFloat16>.vector(resizing: vector)
     }
 }

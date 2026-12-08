@@ -3,16 +3,16 @@
 extension SIMD {
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func halfVector<Source: SIMDUnsignedIntegerElement & SIMDWideIntegerElement>(
-        truncatingIfNeeded a: SIMD<Source>
+        truncatingIfNeeded vector: SIMD<Source>
     ) -> HalfVector where Source.NarrowLane == Lane {
-        Source._halfVector(truncatingIfNeeded: a)
+        Source._halfVector(truncatingIfNeeded: vector)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func vector<Source: SIMDUnsignedIntegerElement & SIMDWideIntegerElement>(
-        truncatingIfNeeded a: SIMD<Source>,
-        _ b: SIMD<Source>
+        truncatingIfNeeded lower: SIMD<Source>,
+        _ upper: SIMD<Source>
     ) -> SIMD where Source.NarrowLane == Lane {
-        Source._vector(truncatingIfNeeded: a, b)
+        Source._vector(truncatingIfNeeded: lower, upper)
     }
 }

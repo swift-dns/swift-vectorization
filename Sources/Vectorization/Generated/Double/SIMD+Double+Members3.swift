@@ -4,54 +4,18 @@ public import CVectorizationOps
 
 extension SIMD where Lane == Double {
     @export(implementation) @inline(always)
-    public static func scatter(_ a: SIMD, to: UnsafeMutablePointer<Lane>, indices: SIMD<Int64>) {
-        unsafe cvectorization_ops_scatter_f64(a.raw, to, indices.raw)
-    }
-
-    @available(SwiftStdlib 5.1, *)
-    @export(implementation) @inline(always)
-    public static func scatter(_ a: SIMD, to span: inout MutableSpan<Lane>, indices: SIMD<Int64>) {
-        precondition(
-            cvectorization_ops_indices_within_i64(
-                indices.raw,
-                0,
-                SIMD<Int64>.indexLimit(count: span.count, stride: 1)
-            ),
-            "Index is negative or past the end of the span"
-        )
-        unsafe scatter(a, toUnchecked: &span, indices: indices)
-    }
-
-    @available(SwiftStdlib 5.1, *)
-    @unsafe @export(implementation) @inline(always)
     public static func scatter(
-        _ a: SIMD,
-        toUnchecked span: inout MutableSpan<Lane>,
-        indices: SIMD<Int64>
+        _ vector: SIMD,
+        to target: UnsafeMutablePointer<Lane>,
+        byteOffsets: SIMD<Int64>
     ) {
-        assert(
-            cvectorization_ops_indices_within_i64(
-                indices.raw,
-                0,
-                SIMD<Int64>.indexLimit(count: span.count, stride: 1)
-            ),
-            "Index is negative or past the end of the span"
-        )
-        span.withUnsafeMutableBufferPointer {
-            unsafe cvectorization_ops_scatter_f64(a.raw, $0.baseAddress, indices.raw)
-        }
-    }
-
-    @export(implementation) @inline(always)
-    public static func scatter(_ a: SIMD, to: UnsafeMutablePointer<Lane>, byteOffsets: SIMD<Int64>)
-    {
-        unsafe cvectorization_ops_scatter_byte_offsets_f64(a.raw, to, byteOffsets.raw)
+        unsafe cvectorization_ops_scatter_byte_offsets_f64(vector.raw, target, byteOffsets.raw)
     }
 
     @available(SwiftStdlib 5.1, *)
     @export(implementation) @inline(always)
     public static func scatter(
-        _ a: SIMD,
+        _ vector: SIMD,
         to span: inout MutableSpan<Lane>,
         byteOffsets: SIMD<Int64>
     ) {
@@ -63,13 +27,13 @@ extension SIMD where Lane == Double {
             ),
             "Byte offset is negative or leaves no room for a lane in the span"
         )
-        unsafe scatter(a, toUnchecked: &span, byteOffsets: byteOffsets)
+        unsafe scatter(vector, toUnchecked: &span, byteOffsets: byteOffsets)
     }
 
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func scatter(
-        _ a: SIMD,
+        _ vector: SIMD,
         toUnchecked span: inout MutableSpan<Lane>,
         byteOffsets: SIMD<Int64>
     ) {
@@ -83,7 +47,7 @@ extension SIMD where Lane == Double {
         )
         span.withUnsafeMutableBufferPointer {
             unsafe cvectorization_ops_scatter_byte_offsets_f64(
-                a.raw,
+                vector.raw,
                 $0.baseAddress,
                 byteOffsets.raw
             )
@@ -92,18 +56,18 @@ extension SIMD where Lane == Double {
 
     @export(implementation) @inline(always)
     public static func scatter(
-        _ a: SIMD,
-        to: UnsafeMutablePointer<Lane>,
+        _ vector: SIMD,
+        to target: UnsafeMutablePointer<Lane>,
         indices: SIMD<Int64>,
         count: Int
     ) {
-        unsafe cvectorization_ops_scatter_first_f64(a.raw, to, indices.raw, count)
+        unsafe cvectorization_ops_scatter_first_f64(vector.raw, target, indices.raw, count)
     }
 
     @available(SwiftStdlib 5.1, *)
     @export(implementation) @inline(always)
     public static func scatter(
-        _ a: SIMD,
+        _ vector: SIMD,
         to span: inout MutableSpan<Lane>,
         indices: SIMD<Int64>,
         count: Int
@@ -116,13 +80,13 @@ extension SIMD where Lane == Double {
             ),
             "Index is negative or past the end of the span, for a lane in use"
         )
-        unsafe scatter(a, toUnchecked: &span, indices: indices, count: count)
+        unsafe scatter(vector, toUnchecked: &span, indices: indices, count: count)
     }
 
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func scatter(
-        _ a: SIMD,
+        _ vector: SIMD,
         toUnchecked span: inout MutableSpan<Lane>,
         indices: SIMD<Int64>,
         count: Int
@@ -136,24 +100,29 @@ extension SIMD where Lane == Double {
             "Index is negative or past the end of the span, for a lane in use"
         )
         span.withUnsafeMutableBufferPointer {
-            unsafe cvectorization_ops_scatter_first_f64(a.raw, $0.baseAddress, indices.raw, count)
+            unsafe cvectorization_ops_scatter_first_f64(
+                vector.raw,
+                $0.baseAddress,
+                indices.raw,
+                count
+            )
         }
     }
 
     @export(implementation) @inline(always)
     public static func scatter(
-        _ a: SIMD,
-        to: UnsafeMutablePointer<Lane>,
+        _ vector: SIMD,
+        to target: UnsafeMutablePointer<Lane>,
         indices: SIMD<Int64>,
         where mask: Mask
     ) {
-        unsafe cvectorization_ops_scatter_where_f64(a.raw, mask.raw, to, indices.raw)
+        unsafe cvectorization_ops_scatter_where_f64(vector.raw, mask.raw, target, indices.raw)
     }
 
     @available(SwiftStdlib 5.1, *)
     @export(implementation) @inline(always)
     public static func scatter(
-        _ a: SIMD,
+        _ vector: SIMD,
         to span: inout MutableSpan<Lane>,
         indices: SIMD<Int64>,
         where mask: Mask
@@ -166,13 +135,13 @@ extension SIMD where Lane == Double {
             ),
             "Index is negative or past the end of the span, for a lane in use"
         )
-        unsafe scatter(a, toUnchecked: &span, indices: indices, where: mask)
+        unsafe scatter(vector, toUnchecked: &span, indices: indices, where: mask)
     }
 
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func scatter(
-        _ a: SIMD,
+        _ vector: SIMD,
         toUnchecked span: inout MutableSpan<Lane>,
         indices: SIMD<Int64>,
         where mask: Mask
@@ -187,7 +156,7 @@ extension SIMD where Lane == Double {
         )
         span.withUnsafeMutableBufferPointer {
             unsafe cvectorization_ops_scatter_where_f64(
-                a.raw,
+                vector.raw,
                 mask.raw,
                 $0.baseAddress,
                 indices.raw
@@ -196,13 +165,13 @@ extension SIMD where Lane == Double {
     }
 
     @export(implementation) @inline(always)
-    public static func storeStreaming(_ a: SIMD, to: UnsafeMutablePointer<Lane>) {
-        unsafe cvectorization_ops_store_streaming_f64(a.raw, to)
+    public static func storeStreaming(_ vector: SIMD, to target: UnsafeMutablePointer<Lane>) {
+        unsafe cvectorization_ops_store_streaming_f64(vector.raw, target)
     }
 
     @available(SwiftStdlib 5.1, *)
     @export(implementation) @inline(always)
-    public static func storeStreaming(_ a: SIMD, to span: inout MutableSpan<Lane>) {
+    public static func storeStreaming(_ vector: SIMD, to span: inout MutableSpan<Lane>) {
         precondition(span.count >= laneCount, "Span has fewer elements than a vector has lanes")
         precondition(
             span.withUnsafeBufferPointer {
@@ -210,12 +179,12 @@ extension SIMD where Lane == Double {
             },
             "Span does not start at an address aligned to the vector size"
         )
-        unsafe storeStreaming(a, toUnchecked: &span)
+        unsafe storeStreaming(vector, toUnchecked: &span)
     }
 
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
-    public static func storeStreaming(_ a: SIMD, toUnchecked span: inout MutableSpan<Lane>) {
+    public static func storeStreaming(_ vector: SIMD, toUnchecked span: inout MutableSpan<Lane>) {
         assert(span.count >= laneCount, "Span has fewer elements than a vector has lanes")
         assert(
             span.withUnsafeBufferPointer {
@@ -224,56 +193,59 @@ extension SIMD where Lane == Double {
             "Span does not start at an address aligned to the vector size"
         )
         span.withUnsafeMutableBufferPointer {
-            unsafe cvectorization_ops_store_streaming_f64(a.raw, $0.baseAddress.unsafelyUnwrapped)
+            unsafe cvectorization_ops_store_streaming_f64(
+                vector.raw,
+                $0.baseAddress.unsafelyUnwrapped
+            )
         }
     }
 
     @export(implementation) @inline(always)
-    public static func compressed(_ a: SIMD, where mask: Mask) -> SIMD {
-        SIMD(raw: cvectorization_ops_compressed_f64(a.raw, mask.raw))
+    public static func compressed(_ vector: SIMD, where mask: Mask) -> SIMD {
+        SIMD(raw: cvectorization_ops_compressed_f64(vector.raw, mask.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func compressedNot(_ a: SIMD, where mask: Mask) -> SIMD {
-        SIMD(raw: cvectorization_ops_compressed_not_f64(a.raw, mask.raw))
+    public static func compressedNot(_ vector: SIMD, where mask: Mask) -> SIMD {
+        SIMD(raw: cvectorization_ops_compressed_not_f64(vector.raw, mask.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func partitioned(_ a: SIMD, where mask: Mask) -> SIMD {
-        SIMD(raw: cvectorization_ops_partitioned_f64(a.raw, mask.raw))
+    public static func partitioned(_ vector: SIMD, where mask: Mask) -> SIMD {
+        SIMD(raw: cvectorization_ops_partitioned_f64(vector.raw, mask.raw))
     }
 
     @export(implementation) @inline(always)
     public static func storeCompressed(
-        _ a: SIMD,
+        _ vector: SIMD,
         where mask: Mask,
-        to: UnsafeMutablePointer<Lane>
+        to target: UnsafeMutablePointer<Lane>
     ) -> Int {
-        unsafe cvectorization_ops_store_compressed_f64(a.raw, mask.raw, to)
+        unsafe cvectorization_ops_store_compressed_f64(vector.raw, mask.raw, target)
     }
 
     @available(SwiftStdlib 5.1, *)
     @export(implementation) @inline(always)
     public static func storeCompressed(
-        _ a: SIMD,
+        _ vector: SIMD,
         where mask: Mask,
         to span: inout MutableSpan<Lane>
     ) -> Int {
         precondition(span.count >= laneCount, "Span has fewer elements than a vector has lanes")
-        return unsafe storeCompressed(a, where: mask, toUnchecked: &span)
+        return unsafe storeCompressed(vector, where: mask, toUnchecked: &span)
     }
 
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func storeCompressed(
-        _ a: SIMD,
+        _ vector: SIMD,
         where mask: Mask,
         toUnchecked span: inout MutableSpan<Lane>
     ) -> Int {
         assert(span.count >= laneCount, "Span has fewer elements than a vector has lanes")
         return span.withUnsafeMutableBufferPointer {
             unsafe cvectorization_ops_store_compressed_f64(
-                a.raw,
+                vector.raw,
                 mask.raw,
                 $0.baseAddress.unsafelyUnwrapped
             )
@@ -282,35 +254,35 @@ extension SIMD where Lane == Double {
 
     @export(implementation) @inline(always)
     public static func storeCompressedBlended(
-        _ a: SIMD,
+        _ vector: SIMD,
         where mask: Mask,
-        to: UnsafeMutablePointer<Lane>
+        to target: UnsafeMutablePointer<Lane>
     ) -> Int {
-        unsafe cvectorization_ops_store_compressed_blended_f64(a.raw, mask.raw, to)
+        unsafe cvectorization_ops_store_compressed_blended_f64(vector.raw, mask.raw, target)
     }
 
     @available(SwiftStdlib 5.1, *)
     @export(implementation) @inline(always)
     public static func storeCompressedBlended(
-        _ a: SIMD,
+        _ vector: SIMD,
         where mask: Mask,
         to span: inout MutableSpan<Lane>
     ) -> Int {
         precondition(span.count >= laneCount, "Span has fewer elements than a vector has lanes")
-        return unsafe storeCompressedBlended(a, where: mask, toUnchecked: &span)
+        return unsafe storeCompressedBlended(vector, where: mask, toUnchecked: &span)
     }
 
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func storeCompressedBlended(
-        _ a: SIMD,
+        _ vector: SIMD,
         where mask: Mask,
         toUnchecked span: inout MutableSpan<Lane>
     ) -> Int {
         assert(span.count >= laneCount, "Span has fewer elements than a vector has lanes")
         return span.withUnsafeMutableBufferPointer {
             unsafe cvectorization_ops_store_compressed_blended_f64(
-                a.raw,
+                vector.raw,
                 mask.raw,
                 $0.baseAddress.unsafelyUnwrapped
             )
@@ -318,25 +290,25 @@ extension SIMD where Lane == Double {
     }
 
     @export(implementation) @inline(always)
-    public static func compressed(_ a: SIMD, bits: UnsafePointer<UInt8>) -> SIMD {
-        SIMD(raw: unsafe cvectorization_ops_compressed_bits_f64(a.raw, bits))
+    public static func compressed(_ vector: SIMD, bits: UnsafePointer<UInt8>) -> SIMD {
+        SIMD(raw: unsafe cvectorization_ops_compressed_bits_f64(vector.raw, bits))
     }
 
     @available(SwiftStdlib 5.1, *)
     @export(implementation) @inline(always)
-    public static func compressed(_ a: SIMD, bits span: Span<UInt8>) -> SIMD {
+    public static func compressed(_ vector: SIMD, bits span: Span<UInt8>) -> SIMD {
         precondition(span.count >= (laneCount + 7) / 8, "Span has fewer bytes than a mask has bits")
-        return unsafe compressed(a, bitsUnchecked: span)
+        return unsafe compressed(vector, bitsUnchecked: span)
     }
 
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
-    public static func compressed(_ a: SIMD, bitsUnchecked span: Span<UInt8>) -> SIMD {
+    public static func compressed(_ vector: SIMD, bitsUnchecked span: Span<UInt8>) -> SIMD {
         assert(span.count >= (laneCount + 7) / 8, "Span has fewer bytes than a mask has bits")
         return span.withUnsafeBufferPointer {
             SIMD(
                 raw: unsafe cvectorization_ops_compressed_bits_f64(
-                    a.raw,
+                    vector.raw,
                     $0.baseAddress.unsafelyUnwrapped
                 )
             )
@@ -345,53 +317,53 @@ extension SIMD where Lane == Double {
 
     @export(implementation) @inline(always)
     public static func storeCompressed(
-        _ a: SIMD,
+        _ vector: SIMD,
         bits: UnsafePointer<UInt8>,
-        to: UnsafeMutablePointer<Lane>
+        to target: UnsafeMutablePointer<Lane>
     ) -> Int {
-        unsafe cvectorization_ops_store_compressed_bits_f64(a.raw, bits, to)
+        unsafe cvectorization_ops_store_compressed_bits_f64(vector.raw, bits, target)
     }
 
     @available(SwiftStdlib 5.1, *)
     @export(implementation) @inline(always)
     public static func storeCompressed(
-        _ a: SIMD,
+        _ vector: SIMD,
         bits: Span<UInt8>,
-        to: inout MutableSpan<Lane>
+        to target: inout MutableSpan<Lane>
     ) -> Int {
         precondition(bits.count >= (laneCount + 7) / 8, "Span has fewer bytes than a mask has bits")
-        precondition(to.count >= laneCount, "Span has fewer elements than a vector has lanes")
-        return unsafe storeCompressed(a, bitsUnchecked: bits, toUnchecked: &to)
+        precondition(target.count >= laneCount, "Span has fewer elements than a vector has lanes")
+        return unsafe storeCompressed(vector, bitsUnchecked: bits, toUnchecked: &target)
     }
 
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func storeCompressed(
-        _ a: SIMD,
+        _ vector: SIMD,
         bitsUnchecked bits: Span<UInt8>,
-        toUnchecked to: inout MutableSpan<Lane>
+        toUnchecked target: inout MutableSpan<Lane>
     ) -> Int {
         assert(bits.count >= (laneCount + 7) / 8, "Span has fewer bytes than a mask has bits")
-        assert(to.count >= laneCount, "Span has fewer elements than a vector has lanes")
+        assert(target.count >= laneCount, "Span has fewer elements than a vector has lanes")
         return bits.withUnsafeBufferPointer { bitsBuffer in
-            to.withUnsafeMutableBufferPointer { toBuffer in
+            target.withUnsafeMutableBufferPointer { targetBuffer in
                 unsafe cvectorization_ops_store_compressed_bits_f64(
-                    a.raw,
+                    vector.raw,
                     bitsBuffer.baseAddress.unsafelyUnwrapped,
-                    toBuffer.baseAddress.unsafelyUnwrapped
+                    targetBuffer.baseAddress.unsafelyUnwrapped
                 )
             }
         }
     }
 
     @export(implementation) @inline(always)
-    public static func expanded(_ a: SIMD, where mask: Mask) -> SIMD {
-        SIMD(raw: cvectorization_ops_expanded_f64(a.raw, mask.raw))
+    public static func expanded(_ vector: SIMD, where mask: Mask) -> SIMD {
+        SIMD(raw: cvectorization_ops_expanded_f64(vector.raw, mask.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func loadExpanded(from: UnsafePointer<Lane>, where mask: Mask) -> SIMD {
-        SIMD(raw: unsafe cvectorization_ops_load_expanded_where_f64(mask.raw, from))
+    public static func loadExpanded(from source: UnsafePointer<Lane>, where mask: Mask) -> SIMD {
+        SIMD(raw: unsafe cvectorization_ops_load_expanded_where_f64(mask.raw, source))
     }
 
     @available(SwiftStdlib 5.1, *)
@@ -417,7 +389,7 @@ extension SIMD where Lane == Double {
 
     @export(implementation) @inline(always)
     public static func loadExpanded(
-        from: UnsafePointer<Lane>,
+        from source: UnsafePointer<Lane>,
         where mask: Mask,
         otherwise: SIMD
     ) -> SIMD {
@@ -425,7 +397,7 @@ extension SIMD where Lane == Double {
             raw: unsafe cvectorization_ops_load_expanded_where_otherwise_f64(
                 otherwise.raw,
                 mask.raw,
-                from
+                source
             )
         )
     }
@@ -461,1061 +433,1204 @@ extension SIMD where Lane == Double {
     }
 
     @export(implementation) @inline(always)
-    public static func interleavingLower(_ a: SIMD, _ b: SIMD) -> SIMD {
-        SIMD(raw: cvectorization_ops_interleaving_lower_f64(a.raw, b.raw))
+    public static func interleavingLower(_ lhs: SIMD, _ rhs: SIMD) -> SIMD {
+        SIMD(raw: cvectorization_ops_interleaving_lower_f64(lhs.raw, rhs.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func interleavingUpper(_ a: SIMD, _ b: SIMD) -> SIMD {
-        SIMD(raw: cvectorization_ops_interleaving_upper_f64(a.raw, b.raw))
+    public static func interleavingUpper(_ lhs: SIMD, _ rhs: SIMD) -> SIMD {
+        SIMD(raw: cvectorization_ops_interleaving_upper_f64(lhs.raw, rhs.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func interleavingEven(_ a: SIMD, _ b: SIMD) -> SIMD {
-        SIMD(raw: cvectorization_ops_interleaving_even_f64(a.raw, b.raw))
+    public static func interleavingEven(_ lhs: SIMD, _ rhs: SIMD) -> SIMD {
+        SIMD(raw: cvectorization_ops_interleaving_even_f64(lhs.raw, rhs.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func interleavingOdd(_ a: SIMD, _ b: SIMD) -> SIMD {
-        SIMD(raw: cvectorization_ops_interleaving_odd_f64(a.raw, b.raw))
+    public static func interleavingOdd(_ lhs: SIMD, _ rhs: SIMD) -> SIMD {
+        SIMD(raw: cvectorization_ops_interleaving_odd_f64(lhs.raw, rhs.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func oddEven(_ a: SIMD, _ b: SIMD) -> SIMD {
-        SIMD(raw: cvectorization_ops_odd_even_f64(a.raw, b.raw))
+    public static func oddEven(_ odd: SIMD, _ even: SIMD) -> SIMD {
+        SIMD(raw: cvectorization_ops_odd_even_f64(odd.raw, even.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func duplicatingEven(_ a: SIMD) -> SIMD {
-        SIMD(raw: cvectorization_ops_duplicating_even_f64(a.raw))
+    public static func duplicatingEven(_ vector: SIMD) -> SIMD {
+        SIMD(raw: cvectorization_ops_duplicating_even_f64(vector.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func duplicatingOdd(_ a: SIMD) -> SIMD {
-        SIMD(raw: cvectorization_ops_duplicating_odd_f64(a.raw))
+    public static func duplicatingOdd(_ vector: SIMD) -> SIMD {
+        SIMD(raw: cvectorization_ops_duplicating_odd_f64(vector.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func shuffled01(_ a: SIMD) -> SIMD {
-        SIMD(raw: cvectorization_ops_shuffled01_f64(a.raw))
+    public static func shuffled01(_ vector: SIMD) -> SIMD {
+        SIMD(raw: cvectorization_ops_shuffled01_f64(vector.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func oddEvenBlocks(_ a: SIMD, _ b: SIMD) -> SIMD {
-        SIMD(raw: cvectorization_ops_odd_even_blocks_f64(a.raw, b.raw))
+    public static func oddEvenBlocks(_ odd: SIMD, _ even: SIMD) -> SIMD {
+        SIMD(raw: cvectorization_ops_odd_even_blocks_f64(odd.raw, even.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func swappingAdjacentBlocks(_ a: SIMD) -> SIMD {
-        SIMD(raw: cvectorization_ops_swapping_adjacent_blocks_f64(a.raw))
+    public static func swappingAdjacentBlocks(_ vector: SIMD) -> SIMD {
+        SIMD(raw: cvectorization_ops_swapping_adjacent_blocks_f64(vector.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func interleavingEvenBlocks(_ a: SIMD, _ b: SIMD) -> SIMD {
-        SIMD(raw: cvectorization_ops_interleaving_even_blocks_f64(a.raw, b.raw))
+    public static func interleavingEvenBlocks(_ lhs: SIMD, _ rhs: SIMD) -> SIMD {
+        SIMD(raw: cvectorization_ops_interleaving_even_blocks_f64(lhs.raw, rhs.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func interleavingOddBlocks(_ a: SIMD, _ b: SIMD) -> SIMD {
-        SIMD(raw: cvectorization_ops_interleaving_odd_blocks_f64(a.raw, b.raw))
+    public static func interleavingOddBlocks(_ lhs: SIMD, _ rhs: SIMD) -> SIMD {
+        SIMD(raw: cvectorization_ops_interleaving_odd_blocks_f64(lhs.raw, rhs.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func interleavingLowerBlocks(_ a: SIMD, _ b: SIMD) -> SIMD {
-        SIMD(raw: cvectorization_ops_interleaving_lower_blocks_f64(a.raw, b.raw))
+    public static func interleavingLowerBlocks(_ lhs: SIMD, _ rhs: SIMD) -> SIMD {
+        SIMD(raw: cvectorization_ops_interleaving_lower_blocks_f64(lhs.raw, rhs.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func interleavingUpperBlocks(_ a: SIMD, _ b: SIMD) -> SIMD {
-        SIMD(raw: cvectorization_ops_interleaving_upper_blocks_f64(a.raw, b.raw))
+    public static func interleavingUpperBlocks(_ lhs: SIMD, _ rhs: SIMD) -> SIMD {
+        SIMD(raw: cvectorization_ops_interleaving_upper_blocks_f64(lhs.raw, rhs.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func broadcasting(_ a: SIMD, lane: Int) -> SIMD {
+    public static func broadcasting(_ vector: SIMD, lane: Int) -> SIMD {
         precondition(lane >= 0 && lane < laneCount, "Lane is negative or not in the vector")
-        return unsafe broadcasting(a, laneUnchecked: lane)
+        return unsafe broadcasting(vector, laneUnchecked: lane)
     }
 
     @unsafe @export(implementation) @inline(always)
-    public static func broadcasting(_ a: SIMD, laneUnchecked lane: Int) -> SIMD {
+    public static func broadcasting(_ vector: SIMD, laneUnchecked lane: Int) -> SIMD {
         assert(lane >= 0 && lane < laneCount, "Lane is negative or not in the vector")
         return SIMD(
-            raw: cvectorization_ops_broadcasting_lane_f64(a.raw, Int32(truncatingIfNeeded: lane))
+            raw: cvectorization_ops_broadcasting_lane_f64(
+                vector.raw,
+                Int32(truncatingIfNeeded: lane)
+            )
         )
     }
 
     @export(implementation) @inline(always)
-    public static func broadcasting(_ a: SIMD, block: Int) -> SIMD {
+    public static func broadcasting(_ vector: SIMD, block: Int) -> SIMD {
         precondition(block >= 0 && block < blockCount, "Block is negative or not in the vector")
-        return unsafe broadcasting(a, blockUnchecked: block)
+        return unsafe broadcasting(vector, blockUnchecked: block)
     }
 
     @unsafe @export(implementation) @inline(always)
-    public static func broadcasting(_ a: SIMD, blockUnchecked block: Int) -> SIMD {
+    public static func broadcasting(_ vector: SIMD, blockUnchecked block: Int) -> SIMD {
         assert(block >= 0 && block < blockCount, "Block is negative or not in the vector")
         return SIMD(
-            raw: cvectorization_ops_broadcasting_block_f64(a.raw, Int32(truncatingIfNeeded: block))
+            raw: cvectorization_ops_broadcasting_block_f64(
+                vector.raw,
+                Int32(truncatingIfNeeded: block)
+            )
         )
     }
 
     @export(implementation) @inline(always)
-    public static func concatenatingLowerLower(_ a: SIMD, _ b: SIMD) -> SIMD {
-        SIMD(raw: cvectorization_ops_concatenating_lower_lower_f64(a.raw, b.raw))
+    public static func concatenatingLowerLower(_ upper: SIMD, _ lower: SIMD) -> SIMD {
+        SIMD(raw: cvectorization_ops_concatenating_lower_lower_f64(upper.raw, lower.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func concatenatingUpperUpper(_ a: SIMD, _ b: SIMD) -> SIMD {
-        SIMD(raw: cvectorization_ops_concatenating_upper_upper_f64(a.raw, b.raw))
+    public static func concatenatingUpperUpper(_ upper: SIMD, _ lower: SIMD) -> SIMD {
+        SIMD(raw: cvectorization_ops_concatenating_upper_upper_f64(upper.raw, lower.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func concatenatingLowerUpper(_ a: SIMD, _ b: SIMD) -> SIMD {
-        SIMD(raw: cvectorization_ops_concatenating_lower_upper_f64(a.raw, b.raw))
+    public static func concatenatingLowerUpper(_ upper: SIMD, _ lower: SIMD) -> SIMD {
+        SIMD(raw: cvectorization_ops_concatenating_lower_upper_f64(upper.raw, lower.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func concatenatingUpperLower(_ a: SIMD, _ b: SIMD) -> SIMD {
-        SIMD(raw: cvectorization_ops_concatenating_upper_lower_f64(a.raw, b.raw))
+    public static func concatenatingUpperLower(_ upper: SIMD, _ lower: SIMD) -> SIMD {
+        SIMD(raw: cvectorization_ops_concatenating_upper_lower_f64(upper.raw, lower.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func concatenatingOdd(_ a: SIMD, _ b: SIMD) -> SIMD {
-        SIMD(raw: cvectorization_ops_concatenating_odd_f64(a.raw, b.raw))
+    public static func concatenatingOdd(_ upper: SIMD, _ lower: SIMD) -> SIMD {
+        SIMD(raw: cvectorization_ops_concatenating_odd_f64(upper.raw, lower.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func concatenatingEven(_ a: SIMD, _ b: SIMD) -> SIMD {
-        SIMD(raw: cvectorization_ops_concatenating_even_f64(a.raw, b.raw))
+    public static func concatenatingEven(_ upper: SIMD, _ lower: SIMD) -> SIMD {
+        SIMD(raw: cvectorization_ops_concatenating_even_f64(upper.raw, lower.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func interleavingWholeLower(_ a: SIMD, _ b: SIMD) -> SIMD {
-        SIMD(raw: cvectorization_ops_interleaving_whole_lower_f64(a.raw, b.raw))
+    public static func interleavingWholeLower(_ lhs: SIMD, _ rhs: SIMD) -> SIMD {
+        SIMD(raw: cvectorization_ops_interleaving_whole_lower_f64(lhs.raw, rhs.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func interleavingWholeUpper(_ a: SIMD, _ b: SIMD) -> SIMD {
-        SIMD(raw: cvectorization_ops_interleaving_whole_upper_f64(a.raw, b.raw))
+    public static func interleavingWholeUpper(_ lhs: SIMD, _ rhs: SIMD) -> SIMD {
+        SIMD(raw: cvectorization_ops_interleaving_whole_upper_f64(lhs.raw, rhs.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func lowerHalf(_ a: SIMD) -> HalfVector {
-        HalfVector(raw: cvectorization_ops_lower_half_f64(a.raw))
+    public static func lowerHalf(_ vector: SIMD) -> HalfVector {
+        HalfVector(raw: cvectorization_ops_lower_half_f64(vector.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func upperHalf(_ a: SIMD) -> HalfVector {
-        HalfVector(raw: cvectorization_ops_upper_half_f64(a.raw))
+    public static func upperHalf(_ vector: SIMD) -> HalfVector {
+        HalfVector(raw: cvectorization_ops_upper_half_f64(vector.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func combining(_ a: HalfVector, _ b: HalfVector) -> SIMD {
-        SIMD(raw: cvectorization_ops_combining_f64(a.raw, b.raw))
+    public static func combining(_ upper: HalfVector, _ lower: HalfVector) -> SIMD {
+        SIMD(raw: cvectorization_ops_combining_f64(upper.raw, lower.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func zeroExtending(_ a: HalfVector) -> SIMD {
-        SIMD(raw: cvectorization_ops_zero_extending_f64(a.raw))
+    public static func zeroExtending(_ vector: HalfVector) -> SIMD {
+        SIMD(raw: cvectorization_ops_zero_extending_f64(vector.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func vector(bitPattern a: SIMD<UInt8>) -> SIMD {
-        SIMD(raw: cvectorization_ops_vector_bit_pattern_u8_to_f64(a.raw))
+    public static func vector(bitPattern vector: SIMD<UInt8>) -> SIMD {
+        SIMD(raw: cvectorization_ops_vector_bit_pattern_u8_to_f64(vector.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func vector(bitPattern a: SIMD<UInt16>) -> SIMD {
-        SIMD(raw: cvectorization_ops_vector_bit_pattern_u16_to_f64(a.raw))
+    public static func vector(bitPattern vector: SIMD<UInt16>) -> SIMD {
+        SIMD(raw: cvectorization_ops_vector_bit_pattern_u16_to_f64(vector.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func vector(bitPattern a: SIMD<UInt32>) -> SIMD {
-        SIMD(raw: cvectorization_ops_vector_bit_pattern_u32_to_f64(a.raw))
+    public static func vector(bitPattern vector: SIMD<UInt32>) -> SIMD {
+        SIMD(raw: cvectorization_ops_vector_bit_pattern_u32_to_f64(vector.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func vector(bitPattern a: SIMD<UInt64>) -> SIMD {
-        SIMD(raw: cvectorization_ops_vector_bit_pattern_u64_to_f64(a.raw))
+    public static func vector(bitPattern vector: SIMD<UInt64>) -> SIMD {
+        SIMD(raw: cvectorization_ops_vector_bit_pattern_u64_to_f64(vector.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func vector(bitPattern a: SIMD<Int8>) -> SIMD {
-        SIMD(raw: cvectorization_ops_vector_bit_pattern_i8_to_f64(a.raw))
+    public static func vector(bitPattern vector: SIMD<Int8>) -> SIMD {
+        SIMD(raw: cvectorization_ops_vector_bit_pattern_i8_to_f64(vector.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func vector(bitPattern a: SIMD<Int16>) -> SIMD {
-        SIMD(raw: cvectorization_ops_vector_bit_pattern_i16_to_f64(a.raw))
+    public static func vector(bitPattern vector: SIMD<Int16>) -> SIMD {
+        SIMD(raw: cvectorization_ops_vector_bit_pattern_i16_to_f64(vector.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func vector(bitPattern a: SIMD<Int32>) -> SIMD {
-        SIMD(raw: cvectorization_ops_vector_bit_pattern_i32_to_f64(a.raw))
+    public static func vector(bitPattern vector: SIMD<Int32>) -> SIMD {
+        SIMD(raw: cvectorization_ops_vector_bit_pattern_i32_to_f64(vector.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func vector(bitPattern a: SIMD<Int64>) -> SIMD {
-        SIMD(raw: cvectorization_ops_vector_bit_pattern_i64_to_f64(a.raw))
+    public static func vector(bitPattern vector: SIMD<Int64>) -> SIMD {
+        SIMD(raw: cvectorization_ops_vector_bit_pattern_i64_to_f64(vector.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func vector(bitPattern a: SIMD<Float>) -> SIMD {
-        SIMD(raw: cvectorization_ops_vector_bit_pattern_f32_to_f64(a.raw))
+    public static func vector(bitPattern vector: SIMD<Float>) -> SIMD {
+        SIMD(raw: cvectorization_ops_vector_bit_pattern_f32_to_f64(vector.raw))
     }
 
     #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @available(SwiftStdlib 5.3, *)
     @export(implementation) @inline(always)
-    public static func vector(bitPattern a: SIMD<Float16>) -> SIMD {
-        SIMD(raw: cvectorization_ops_vector_bit_pattern_f16_to_f64(a.raw))
+    public static func vector(bitPattern vector: SIMD<Float16>) -> SIMD {
+        SIMD(raw: cvectorization_ops_vector_bit_pattern_f16_to_f64(vector.raw))
     }
     #endif
 
     @export(implementation) @inline(always)
-    public static func vector(bitPattern a: SIMD<BFloat16>) -> SIMD {
-        SIMD(raw: cvectorization_ops_vector_bit_pattern_bf16_to_f64(a.raw))
+    public static func vector(bitPattern vector: SIMD<BFloat16>) -> SIMD {
+        SIMD(raw: cvectorization_ops_vector_bit_pattern_bf16_to_f64(vector.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func vector(converting a: SIMD<UInt64>) -> SIMD {
-        SIMD(raw: cvectorization_ops_vector_converting_u64_to_f64(a.raw))
+    public static func vector(converting vector: SIMD<UInt64>) -> SIMD {
+        SIMD(raw: cvectorization_ops_vector_converting_u64_to_f64(vector.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func vector(converting a: SIMD<Int64>) -> SIMD {
-        SIMD(raw: cvectorization_ops_vector_converting_i64_to_f64(a.raw))
+    public static func vector(converting vector: SIMD<Int64>) -> SIMD {
+        SIMD(raw: cvectorization_ops_vector_converting_i64_to_f64(vector.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func vector(converting a: SIMD<UInt64>, where mask: Mask) -> SIMD {
-        SIMD(raw: cvectorization_ops_vector_converting_where_u64_to_f64(mask.raw, a.raw))
+    public static func vector(converting vector: SIMD<UInt64>, where mask: Mask) -> SIMD {
+        SIMD(raw: cvectorization_ops_vector_converting_where_u64_to_f64(mask.raw, vector.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func vector(converting a: SIMD<Int64>, where mask: Mask) -> SIMD {
-        SIMD(raw: cvectorization_ops_vector_converting_where_i64_to_f64(mask.raw, a.raw))
+    public static func vector(converting vector: SIMD<Int64>, where mask: Mask) -> SIMD {
+        SIMD(raw: cvectorization_ops_vector_converting_where_i64_to_f64(mask.raw, vector.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func vector(resizing a: SIMD<UInt8>) -> SIMD {
-        SIMD(raw: cvectorization_ops_vector_resizing_u8_to_f64(a.raw))
+    public static func vector(resizing vector: SIMD<UInt8>) -> SIMD {
+        SIMD(raw: cvectorization_ops_vector_resizing_u8_to_f64(vector.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func halfVector(resizing a: SIMD<UInt8>) -> HalfVector {
-        HalfVector(raw: cvectorization_ops_half_vector_resizing_u8_to_f64(a.raw))
+    public static func halfVector(resizing vector: SIMD<UInt8>) -> HalfVector {
+        HalfVector(raw: cvectorization_ops_half_vector_resizing_u8_to_f64(vector.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func vector(resizing a: SIMD<UInt8>.HalfVector) -> SIMD {
-        SIMD(raw: cvectorization_ops_vector_resizing_half_vector_u8_to_f64(a.raw))
+    public static func vector(resizing vector: SIMD<UInt8>.HalfVector) -> SIMD {
+        SIMD(raw: cvectorization_ops_vector_resizing_half_vector_u8_to_f64(vector.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func halfVector(resizing a: SIMD<UInt8>.HalfVector) -> HalfVector {
-        HalfVector(raw: cvectorization_ops_half_vector_resizing_half_vector_u8_to_f64(a.raw))
+    public static func halfVector(resizing vector: SIMD<UInt8>.HalfVector) -> HalfVector {
+        HalfVector(raw: cvectorization_ops_half_vector_resizing_half_vector_u8_to_f64(vector.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func vector(resizing a: SIMD<UInt8>.QuarterVector) -> SIMD {
-        SIMD(raw: cvectorization_ops_vector_resizing_quarter_vector_u8_to_f64(a.raw))
+    public static func vector(resizing vector: SIMD<UInt8>.QuarterVector) -> SIMD {
+        SIMD(raw: cvectorization_ops_vector_resizing_quarter_vector_u8_to_f64(vector.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func halfVector(resizing a: SIMD<UInt8>.QuarterVector) -> HalfVector {
-        HalfVector(raw: cvectorization_ops_half_vector_resizing_quarter_vector_u8_to_f64(a.raw))
-    }
-
-    @export(implementation) @inline(always)
-    public static func vector(resizing a: SIMD<UInt8>.EighthVector) -> SIMD {
-        SIMD(raw: cvectorization_ops_vector_resizing_eighth_vector_u8_to_f64(a.raw))
-    }
-
-    @export(implementation) @inline(always)
-    public static func halfVector(resizing a: SIMD<UInt8>.EighthVector) -> HalfVector {
-        HalfVector(raw: cvectorization_ops_half_vector_resizing_eighth_vector_u8_to_f64(a.raw))
-    }
-
-    @export(implementation) @inline(always)
-    public static func vector(resizing a: SIMD<UInt16>) -> SIMD {
-        SIMD(raw: cvectorization_ops_vector_resizing_u16_to_f64(a.raw))
-    }
-
-    @export(implementation) @inline(always)
-    public static func halfVector(resizing a: SIMD<UInt16>) -> HalfVector {
-        HalfVector(raw: cvectorization_ops_half_vector_resizing_u16_to_f64(a.raw))
-    }
-
-    @export(implementation) @inline(always)
-    public static func vector(resizing a: SIMD<UInt16>.HalfVector) -> SIMD {
-        SIMD(raw: cvectorization_ops_vector_resizing_half_vector_u16_to_f64(a.raw))
-    }
-
-    @export(implementation) @inline(always)
-    public static func halfVector(resizing a: SIMD<UInt16>.HalfVector) -> HalfVector {
-        HalfVector(raw: cvectorization_ops_half_vector_resizing_half_vector_u16_to_f64(a.raw))
-    }
-
-    @export(implementation) @inline(always)
-    public static func vector(resizing a: SIMD<UInt16>.QuarterVector) -> SIMD {
-        SIMD(raw: cvectorization_ops_vector_resizing_quarter_vector_u16_to_f64(a.raw))
-    }
-
-    @export(implementation) @inline(always)
-    public static func halfVector(resizing a: SIMD<UInt16>.QuarterVector) -> HalfVector {
-        HalfVector(raw: cvectorization_ops_half_vector_resizing_quarter_vector_u16_to_f64(a.raw))
-    }
-
-    @export(implementation) @inline(always)
-    public static func vector(resizing a: SIMD<UInt32>) -> SIMD {
-        SIMD(raw: cvectorization_ops_vector_resizing_u32_to_f64(a.raw))
-    }
-
-    @export(implementation) @inline(always)
-    public static func halfVector(resizing a: SIMD<UInt32>) -> HalfVector {
-        HalfVector(raw: cvectorization_ops_half_vector_resizing_u32_to_f64(a.raw))
-    }
-
-    @export(implementation) @inline(always)
-    public static func vector(resizing a: SIMD<UInt32>.HalfVector) -> SIMD {
-        SIMD(raw: cvectorization_ops_vector_resizing_half_vector_u32_to_f64(a.raw))
-    }
-
-    @export(implementation) @inline(always)
-    public static func halfVector(resizing a: SIMD<UInt32>.HalfVector) -> HalfVector {
-        HalfVector(raw: cvectorization_ops_half_vector_resizing_half_vector_u32_to_f64(a.raw))
-    }
-
-    @export(implementation) @inline(always)
-    public static func vector(resizing a: SIMD<UInt64>) -> SIMD {
-        SIMD(raw: cvectorization_ops_vector_resizing_u64_to_f64(a.raw))
-    }
-
-    @export(implementation) @inline(always)
-    public static func halfVector(resizing a: SIMD<UInt64>) -> HalfVector {
-        HalfVector(raw: cvectorization_ops_half_vector_resizing_u64_to_f64(a.raw))
-    }
-
-    @export(implementation) @inline(always)
-    public static func vector(resizing a: SIMD<UInt64>.HalfVector) -> SIMD {
-        SIMD(raw: cvectorization_ops_vector_resizing_half_vector_u64_to_f64(a.raw))
-    }
-
-    @export(implementation) @inline(always)
-    public static func halfVector(resizing a: SIMD<UInt64>.HalfVector) -> HalfVector {
-        HalfVector(raw: cvectorization_ops_half_vector_resizing_half_vector_u64_to_f64(a.raw))
-    }
-
-    @export(implementation) @inline(always)
-    public static func vector(resizing a: SIMD<Int8>) -> SIMD {
-        SIMD(raw: cvectorization_ops_vector_resizing_i8_to_f64(a.raw))
-    }
-
-    @export(implementation) @inline(always)
-    public static func halfVector(resizing a: SIMD<Int8>) -> HalfVector {
-        HalfVector(raw: cvectorization_ops_half_vector_resizing_i8_to_f64(a.raw))
-    }
-
-    @export(implementation) @inline(always)
-    public static func vector(resizing a: SIMD<Int8>.HalfVector) -> SIMD {
-        SIMD(raw: cvectorization_ops_vector_resizing_half_vector_i8_to_f64(a.raw))
-    }
-
-    @export(implementation) @inline(always)
-    public static func halfVector(resizing a: SIMD<Int8>.HalfVector) -> HalfVector {
-        HalfVector(raw: cvectorization_ops_half_vector_resizing_half_vector_i8_to_f64(a.raw))
-    }
-
-    @export(implementation) @inline(always)
-    public static func vector(resizing a: SIMD<Int8>.QuarterVector) -> SIMD {
-        SIMD(raw: cvectorization_ops_vector_resizing_quarter_vector_i8_to_f64(a.raw))
-    }
-
-    @export(implementation) @inline(always)
-    public static func halfVector(resizing a: SIMD<Int8>.QuarterVector) -> HalfVector {
-        HalfVector(raw: cvectorization_ops_half_vector_resizing_quarter_vector_i8_to_f64(a.raw))
-    }
-
-    @export(implementation) @inline(always)
-    public static func vector(resizing a: SIMD<Int8>.EighthVector) -> SIMD {
-        SIMD(raw: cvectorization_ops_vector_resizing_eighth_vector_i8_to_f64(a.raw))
-    }
-
-    @export(implementation) @inline(always)
-    public static func halfVector(resizing a: SIMD<Int8>.EighthVector) -> HalfVector {
-        HalfVector(raw: cvectorization_ops_half_vector_resizing_eighth_vector_i8_to_f64(a.raw))
-    }
-
-    @export(implementation) @inline(always)
-    public static func vector(resizing a: SIMD<Int16>) -> SIMD {
-        SIMD(raw: cvectorization_ops_vector_resizing_i16_to_f64(a.raw))
-    }
-
-    @export(implementation) @inline(always)
-    public static func halfVector(resizing a: SIMD<Int16>) -> HalfVector {
-        HalfVector(raw: cvectorization_ops_half_vector_resizing_i16_to_f64(a.raw))
-    }
-
-    @export(implementation) @inline(always)
-    public static func vector(resizing a: SIMD<Int16>.HalfVector) -> SIMD {
-        SIMD(raw: cvectorization_ops_vector_resizing_half_vector_i16_to_f64(a.raw))
-    }
-
-    @export(implementation) @inline(always)
-    public static func halfVector(resizing a: SIMD<Int16>.HalfVector) -> HalfVector {
-        HalfVector(raw: cvectorization_ops_half_vector_resizing_half_vector_i16_to_f64(a.raw))
-    }
-
-    @export(implementation) @inline(always)
-    public static func vector(resizing a: SIMD<Int16>.QuarterVector) -> SIMD {
-        SIMD(raw: cvectorization_ops_vector_resizing_quarter_vector_i16_to_f64(a.raw))
-    }
-
-    @export(implementation) @inline(always)
-    public static func halfVector(resizing a: SIMD<Int16>.QuarterVector) -> HalfVector {
-        HalfVector(raw: cvectorization_ops_half_vector_resizing_quarter_vector_i16_to_f64(a.raw))
-    }
-
-    @export(implementation) @inline(always)
-    public static func vector(resizing a: SIMD<Int32>) -> SIMD {
-        SIMD(raw: cvectorization_ops_vector_resizing_i32_to_f64(a.raw))
-    }
-
-    @export(implementation) @inline(always)
-    public static func halfVector(resizing a: SIMD<Int32>) -> HalfVector {
-        HalfVector(raw: cvectorization_ops_half_vector_resizing_i32_to_f64(a.raw))
-    }
-
-    @export(implementation) @inline(always)
-    public static func vector(resizing a: SIMD<Int32>.HalfVector) -> SIMD {
-        SIMD(raw: cvectorization_ops_vector_resizing_half_vector_i32_to_f64(a.raw))
-    }
-
-    @export(implementation) @inline(always)
-    public static func halfVector(resizing a: SIMD<Int32>.HalfVector) -> HalfVector {
-        HalfVector(raw: cvectorization_ops_half_vector_resizing_half_vector_i32_to_f64(a.raw))
-    }
-
-    @export(implementation) @inline(always)
-    public static func vector(resizing a: SIMD<Int64>) -> SIMD {
-        SIMD(raw: cvectorization_ops_vector_resizing_i64_to_f64(a.raw))
-    }
-
-    @export(implementation) @inline(always)
-    public static func halfVector(resizing a: SIMD<Int64>) -> HalfVector {
-        HalfVector(raw: cvectorization_ops_half_vector_resizing_i64_to_f64(a.raw))
-    }
-
-    @export(implementation) @inline(always)
-    public static func vector(resizing a: SIMD<Int64>.HalfVector) -> SIMD {
-        SIMD(raw: cvectorization_ops_vector_resizing_half_vector_i64_to_f64(a.raw))
-    }
-
-    @export(implementation) @inline(always)
-    public static func halfVector(resizing a: SIMD<Int64>.HalfVector) -> HalfVector {
-        HalfVector(raw: cvectorization_ops_half_vector_resizing_half_vector_i64_to_f64(a.raw))
-    }
-
-    @export(implementation) @inline(always)
-    public static func vector(resizing a: SIMD<Float>) -> SIMD {
-        SIMD(raw: cvectorization_ops_vector_resizing_f32_to_f64(a.raw))
-    }
-
-    @export(implementation) @inline(always)
-    public static func halfVector(resizing a: SIMD<Float>) -> HalfVector {
-        HalfVector(raw: cvectorization_ops_half_vector_resizing_f32_to_f64(a.raw))
-    }
-
-    @export(implementation) @inline(always)
-    public static func vector(resizing a: SIMD<Float>.HalfVector) -> SIMD {
-        SIMD(raw: cvectorization_ops_vector_resizing_half_vector_f32_to_f64(a.raw))
-    }
-
-    @export(implementation) @inline(always)
-    public static func halfVector(resizing a: SIMD<Float>.HalfVector) -> HalfVector {
-        HalfVector(raw: cvectorization_ops_half_vector_resizing_half_vector_f32_to_f64(a.raw))
-    }
-
-    @export(implementation) @inline(always)
-    public static func halfVector(resizing a: SIMD<Double>) -> HalfVector {
-        HalfVector(raw: cvectorization_ops_half_vector_resizing_f64_to_f64(a.raw))
-    }
-
-    @export(implementation) @inline(always)
-    public static func vector(resizing a: SIMD<Double>.HalfVector) -> SIMD {
-        SIMD(raw: cvectorization_ops_vector_resizing_half_vector_f64_to_f64(a.raw))
-    }
-
-    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
-    @available(SwiftStdlib 5.3, *)
-    @export(implementation) @inline(always)
-    public static func vector(resizing a: SIMD<Float16>) -> SIMD {
-        SIMD(raw: cvectorization_ops_vector_resizing_f16_to_f64(a.raw))
-    }
-
-    @available(SwiftStdlib 5.3, *)
-    @export(implementation) @inline(always)
-    public static func halfVector(resizing a: SIMD<Float16>) -> HalfVector {
-        HalfVector(raw: cvectorization_ops_half_vector_resizing_f16_to_f64(a.raw))
-    }
-
-    @available(SwiftStdlib 5.3, *)
-    @export(implementation) @inline(always)
-    public static func vector(resizing a: SIMD<Float16>.HalfVector) -> SIMD {
-        SIMD(raw: cvectorization_ops_vector_resizing_half_vector_f16_to_f64(a.raw))
-    }
-
-    @available(SwiftStdlib 5.3, *)
-    @export(implementation) @inline(always)
-    public static func halfVector(resizing a: SIMD<Float16>.HalfVector) -> HalfVector {
-        HalfVector(raw: cvectorization_ops_half_vector_resizing_half_vector_f16_to_f64(a.raw))
-    }
-
-    @available(SwiftStdlib 5.3, *)
-    @export(implementation) @inline(always)
-    public static func vector(resizing a: SIMD<Float16>.QuarterVector) -> SIMD {
-        SIMD(raw: cvectorization_ops_vector_resizing_quarter_vector_f16_to_f64(a.raw))
-    }
-
-    @available(SwiftStdlib 5.3, *)
-    @export(implementation) @inline(always)
-    public static func halfVector(resizing a: SIMD<Float16>.QuarterVector) -> HalfVector {
-        HalfVector(raw: cvectorization_ops_half_vector_resizing_quarter_vector_f16_to_f64(a.raw))
-    }
-    #endif
-
-    @export(implementation) @inline(always)
-    public static func vector(resizing a: SIMD<BFloat16>) -> SIMD {
-        SIMD(raw: cvectorization_ops_vector_resizing_bf16_to_f64(a.raw))
-    }
-
-    @export(implementation) @inline(always)
-    public static func halfVector(resizing a: SIMD<BFloat16>) -> HalfVector {
-        HalfVector(raw: cvectorization_ops_half_vector_resizing_bf16_to_f64(a.raw))
-    }
-
-    @export(implementation) @inline(always)
-    public static func vector(resizing a: SIMD<BFloat16>.HalfVector) -> SIMD {
-        SIMD(raw: cvectorization_ops_vector_resizing_half_vector_bf16_to_f64(a.raw))
-    }
-
-    @export(implementation) @inline(always)
-    public static func halfVector(resizing a: SIMD<BFloat16>.HalfVector) -> HalfVector {
-        HalfVector(raw: cvectorization_ops_half_vector_resizing_half_vector_bf16_to_f64(a.raw))
-    }
-
-    @export(implementation) @inline(always)
-    public static func vector(resizing a: SIMD<BFloat16>.QuarterVector) -> SIMD {
-        SIMD(raw: cvectorization_ops_vector_resizing_quarter_vector_bf16_to_f64(a.raw))
-    }
-
-    @export(implementation) @inline(always)
-    public static func halfVector(resizing a: SIMD<BFloat16>.QuarterVector) -> HalfVector {
-        HalfVector(raw: cvectorization_ops_half_vector_resizing_quarter_vector_bf16_to_f64(a.raw))
-    }
-
-    @export(implementation) @inline(always)
-    public static func vector(zeroExtendingResizing a: SIMD<UInt8>) -> SIMD {
-        SIMD(raw: cvectorization_ops_vector_zero_extending_resizing_u8_to_f64(a.raw))
-    }
-
-    @export(implementation) @inline(always)
-    public static func halfVector(zeroExtendingResizing a: SIMD<UInt8>) -> HalfVector {
-        HalfVector(raw: cvectorization_ops_half_vector_zero_extending_resizing_u8_to_f64(a.raw))
-    }
-
-    @export(implementation) @inline(always)
-    public static func vector(zeroExtendingResizing a: SIMD<UInt8>.HalfVector) -> SIMD {
-        SIMD(raw: cvectorization_ops_vector_zero_extending_resizing_half_vector_u8_to_f64(a.raw))
-    }
-
-    @export(implementation) @inline(always)
-    public static func halfVector(zeroExtendingResizing a: SIMD<UInt8>.HalfVector) -> HalfVector {
+    public static func halfVector(resizing vector: SIMD<UInt8>.QuarterVector) -> HalfVector {
         HalfVector(
-            raw: cvectorization_ops_half_vector_zero_extending_resizing_half_vector_u8_to_f64(a.raw)
+            raw: cvectorization_ops_half_vector_resizing_quarter_vector_u8_to_f64(vector.raw)
         )
     }
 
     @export(implementation) @inline(always)
-    public static func vector(zeroExtendingResizing a: SIMD<UInt8>.QuarterVector) -> SIMD {
-        SIMD(raw: cvectorization_ops_vector_zero_extending_resizing_quarter_vector_u8_to_f64(a.raw))
+    public static func vector(resizing vector: SIMD<UInt8>.EighthVector) -> SIMD {
+        SIMD(raw: cvectorization_ops_vector_resizing_eighth_vector_u8_to_f64(vector.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func halfVector(zeroExtendingResizing a: SIMD<UInt8>.QuarterVector) -> HalfVector
-    {
+    public static func halfVector(resizing vector: SIMD<UInt8>.EighthVector) -> HalfVector {
+        HalfVector(raw: cvectorization_ops_half_vector_resizing_eighth_vector_u8_to_f64(vector.raw))
+    }
+
+    @export(implementation) @inline(always)
+    public static func vector(resizing vector: SIMD<UInt16>) -> SIMD {
+        SIMD(raw: cvectorization_ops_vector_resizing_u16_to_f64(vector.raw))
+    }
+
+    @export(implementation) @inline(always)
+    public static func halfVector(resizing vector: SIMD<UInt16>) -> HalfVector {
+        HalfVector(raw: cvectorization_ops_half_vector_resizing_u16_to_f64(vector.raw))
+    }
+
+    @export(implementation) @inline(always)
+    public static func vector(resizing vector: SIMD<UInt16>.HalfVector) -> SIMD {
+        SIMD(raw: cvectorization_ops_vector_resizing_half_vector_u16_to_f64(vector.raw))
+    }
+
+    @export(implementation) @inline(always)
+    public static func halfVector(resizing vector: SIMD<UInt16>.HalfVector) -> HalfVector {
+        HalfVector(raw: cvectorization_ops_half_vector_resizing_half_vector_u16_to_f64(vector.raw))
+    }
+
+    @export(implementation) @inline(always)
+    public static func vector(resizing vector: SIMD<UInt16>.QuarterVector) -> SIMD {
+        SIMD(raw: cvectorization_ops_vector_resizing_quarter_vector_u16_to_f64(vector.raw))
+    }
+
+    @export(implementation) @inline(always)
+    public static func halfVector(resizing vector: SIMD<UInt16>.QuarterVector) -> HalfVector {
+        HalfVector(
+            raw: cvectorization_ops_half_vector_resizing_quarter_vector_u16_to_f64(vector.raw)
+        )
+    }
+
+    @export(implementation) @inline(always)
+    public static func vector(resizing vector: SIMD<UInt32>) -> SIMD {
+        SIMD(raw: cvectorization_ops_vector_resizing_u32_to_f64(vector.raw))
+    }
+
+    @export(implementation) @inline(always)
+    public static func halfVector(resizing vector: SIMD<UInt32>) -> HalfVector {
+        HalfVector(raw: cvectorization_ops_half_vector_resizing_u32_to_f64(vector.raw))
+    }
+
+    @export(implementation) @inline(always)
+    public static func vector(resizing vector: SIMD<UInt32>.HalfVector) -> SIMD {
+        SIMD(raw: cvectorization_ops_vector_resizing_half_vector_u32_to_f64(vector.raw))
+    }
+
+    @export(implementation) @inline(always)
+    public static func halfVector(resizing vector: SIMD<UInt32>.HalfVector) -> HalfVector {
+        HalfVector(raw: cvectorization_ops_half_vector_resizing_half_vector_u32_to_f64(vector.raw))
+    }
+
+    @export(implementation) @inline(always)
+    public static func vector(resizing vector: SIMD<UInt64>) -> SIMD {
+        SIMD(raw: cvectorization_ops_vector_resizing_u64_to_f64(vector.raw))
+    }
+
+    @export(implementation) @inline(always)
+    public static func halfVector(resizing vector: SIMD<UInt64>) -> HalfVector {
+        HalfVector(raw: cvectorization_ops_half_vector_resizing_u64_to_f64(vector.raw))
+    }
+
+    @export(implementation) @inline(always)
+    public static func vector(resizing vector: SIMD<UInt64>.HalfVector) -> SIMD {
+        SIMD(raw: cvectorization_ops_vector_resizing_half_vector_u64_to_f64(vector.raw))
+    }
+
+    @export(implementation) @inline(always)
+    public static func halfVector(resizing vector: SIMD<UInt64>.HalfVector) -> HalfVector {
+        HalfVector(raw: cvectorization_ops_half_vector_resizing_half_vector_u64_to_f64(vector.raw))
+    }
+
+    @export(implementation) @inline(always)
+    public static func vector(resizing vector: SIMD<Int8>) -> SIMD {
+        SIMD(raw: cvectorization_ops_vector_resizing_i8_to_f64(vector.raw))
+    }
+
+    @export(implementation) @inline(always)
+    public static func halfVector(resizing vector: SIMD<Int8>) -> HalfVector {
+        HalfVector(raw: cvectorization_ops_half_vector_resizing_i8_to_f64(vector.raw))
+    }
+
+    @export(implementation) @inline(always)
+    public static func vector(resizing vector: SIMD<Int8>.HalfVector) -> SIMD {
+        SIMD(raw: cvectorization_ops_vector_resizing_half_vector_i8_to_f64(vector.raw))
+    }
+
+    @export(implementation) @inline(always)
+    public static func halfVector(resizing vector: SIMD<Int8>.HalfVector) -> HalfVector {
+        HalfVector(raw: cvectorization_ops_half_vector_resizing_half_vector_i8_to_f64(vector.raw))
+    }
+
+    @export(implementation) @inline(always)
+    public static func vector(resizing vector: SIMD<Int8>.QuarterVector) -> SIMD {
+        SIMD(raw: cvectorization_ops_vector_resizing_quarter_vector_i8_to_f64(vector.raw))
+    }
+
+    @export(implementation) @inline(always)
+    public static func halfVector(resizing vector: SIMD<Int8>.QuarterVector) -> HalfVector {
+        HalfVector(
+            raw: cvectorization_ops_half_vector_resizing_quarter_vector_i8_to_f64(vector.raw)
+        )
+    }
+
+    @export(implementation) @inline(always)
+    public static func vector(resizing vector: SIMD<Int8>.EighthVector) -> SIMD {
+        SIMD(raw: cvectorization_ops_vector_resizing_eighth_vector_i8_to_f64(vector.raw))
+    }
+
+    @export(implementation) @inline(always)
+    public static func halfVector(resizing vector: SIMD<Int8>.EighthVector) -> HalfVector {
+        HalfVector(raw: cvectorization_ops_half_vector_resizing_eighth_vector_i8_to_f64(vector.raw))
+    }
+
+    @export(implementation) @inline(always)
+    public static func vector(resizing vector: SIMD<Int16>) -> SIMD {
+        SIMD(raw: cvectorization_ops_vector_resizing_i16_to_f64(vector.raw))
+    }
+
+    @export(implementation) @inline(always)
+    public static func halfVector(resizing vector: SIMD<Int16>) -> HalfVector {
+        HalfVector(raw: cvectorization_ops_half_vector_resizing_i16_to_f64(vector.raw))
+    }
+
+    @export(implementation) @inline(always)
+    public static func vector(resizing vector: SIMD<Int16>.HalfVector) -> SIMD {
+        SIMD(raw: cvectorization_ops_vector_resizing_half_vector_i16_to_f64(vector.raw))
+    }
+
+    @export(implementation) @inline(always)
+    public static func halfVector(resizing vector: SIMD<Int16>.HalfVector) -> HalfVector {
+        HalfVector(raw: cvectorization_ops_half_vector_resizing_half_vector_i16_to_f64(vector.raw))
+    }
+
+    @export(implementation) @inline(always)
+    public static func vector(resizing vector: SIMD<Int16>.QuarterVector) -> SIMD {
+        SIMD(raw: cvectorization_ops_vector_resizing_quarter_vector_i16_to_f64(vector.raw))
+    }
+
+    @export(implementation) @inline(always)
+    public static func halfVector(resizing vector: SIMD<Int16>.QuarterVector) -> HalfVector {
+        HalfVector(
+            raw: cvectorization_ops_half_vector_resizing_quarter_vector_i16_to_f64(vector.raw)
+        )
+    }
+
+    @export(implementation) @inline(always)
+    public static func vector(resizing vector: SIMD<Int32>) -> SIMD {
+        SIMD(raw: cvectorization_ops_vector_resizing_i32_to_f64(vector.raw))
+    }
+
+    @export(implementation) @inline(always)
+    public static func halfVector(resizing vector: SIMD<Int32>) -> HalfVector {
+        HalfVector(raw: cvectorization_ops_half_vector_resizing_i32_to_f64(vector.raw))
+    }
+
+    @export(implementation) @inline(always)
+    public static func vector(resizing vector: SIMD<Int32>.HalfVector) -> SIMD {
+        SIMD(raw: cvectorization_ops_vector_resizing_half_vector_i32_to_f64(vector.raw))
+    }
+
+    @export(implementation) @inline(always)
+    public static func halfVector(resizing vector: SIMD<Int32>.HalfVector) -> HalfVector {
+        HalfVector(raw: cvectorization_ops_half_vector_resizing_half_vector_i32_to_f64(vector.raw))
+    }
+
+    @export(implementation) @inline(always)
+    public static func vector(resizing vector: SIMD<Int64>) -> SIMD {
+        SIMD(raw: cvectorization_ops_vector_resizing_i64_to_f64(vector.raw))
+    }
+
+    @export(implementation) @inline(always)
+    public static func halfVector(resizing vector: SIMD<Int64>) -> HalfVector {
+        HalfVector(raw: cvectorization_ops_half_vector_resizing_i64_to_f64(vector.raw))
+    }
+
+    @export(implementation) @inline(always)
+    public static func vector(resizing vector: SIMD<Int64>.HalfVector) -> SIMD {
+        SIMD(raw: cvectorization_ops_vector_resizing_half_vector_i64_to_f64(vector.raw))
+    }
+
+    @export(implementation) @inline(always)
+    public static func halfVector(resizing vector: SIMD<Int64>.HalfVector) -> HalfVector {
+        HalfVector(raw: cvectorization_ops_half_vector_resizing_half_vector_i64_to_f64(vector.raw))
+    }
+
+    @export(implementation) @inline(always)
+    public static func vector(resizing vector: SIMD<Float>) -> SIMD {
+        SIMD(raw: cvectorization_ops_vector_resizing_f32_to_f64(vector.raw))
+    }
+
+    @export(implementation) @inline(always)
+    public static func halfVector(resizing vector: SIMD<Float>) -> HalfVector {
+        HalfVector(raw: cvectorization_ops_half_vector_resizing_f32_to_f64(vector.raw))
+    }
+
+    @export(implementation) @inline(always)
+    public static func vector(resizing vector: SIMD<Float>.HalfVector) -> SIMD {
+        SIMD(raw: cvectorization_ops_vector_resizing_half_vector_f32_to_f64(vector.raw))
+    }
+
+    @export(implementation) @inline(always)
+    public static func halfVector(resizing vector: SIMD<Float>.HalfVector) -> HalfVector {
+        HalfVector(raw: cvectorization_ops_half_vector_resizing_half_vector_f32_to_f64(vector.raw))
+    }
+
+    @export(implementation) @inline(always)
+    public static func halfVector(resizing vector: SIMD<Double>) -> HalfVector {
+        HalfVector(raw: cvectorization_ops_half_vector_resizing_f64_to_f64(vector.raw))
+    }
+
+    @export(implementation) @inline(always)
+    public static func vector(resizing vector: SIMD<Double>.HalfVector) -> SIMD {
+        SIMD(raw: cvectorization_ops_vector_resizing_half_vector_f64_to_f64(vector.raw))
+    }
+
+    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
+    @available(SwiftStdlib 5.3, *)
+    @export(implementation) @inline(always)
+    public static func vector(resizing vector: SIMD<Float16>) -> SIMD {
+        SIMD(raw: cvectorization_ops_vector_resizing_f16_to_f64(vector.raw))
+    }
+
+    @available(SwiftStdlib 5.3, *)
+    @export(implementation) @inline(always)
+    public static func halfVector(resizing vector: SIMD<Float16>) -> HalfVector {
+        HalfVector(raw: cvectorization_ops_half_vector_resizing_f16_to_f64(vector.raw))
+    }
+
+    @available(SwiftStdlib 5.3, *)
+    @export(implementation) @inline(always)
+    public static func vector(resizing vector: SIMD<Float16>.HalfVector) -> SIMD {
+        SIMD(raw: cvectorization_ops_vector_resizing_half_vector_f16_to_f64(vector.raw))
+    }
+
+    @available(SwiftStdlib 5.3, *)
+    @export(implementation) @inline(always)
+    public static func halfVector(resizing vector: SIMD<Float16>.HalfVector) -> HalfVector {
+        HalfVector(raw: cvectorization_ops_half_vector_resizing_half_vector_f16_to_f64(vector.raw))
+    }
+
+    @available(SwiftStdlib 5.3, *)
+    @export(implementation) @inline(always)
+    public static func vector(resizing vector: SIMD<Float16>.QuarterVector) -> SIMD {
+        SIMD(raw: cvectorization_ops_vector_resizing_quarter_vector_f16_to_f64(vector.raw))
+    }
+
+    @available(SwiftStdlib 5.3, *)
+    @export(implementation) @inline(always)
+    public static func halfVector(resizing vector: SIMD<Float16>.QuarterVector) -> HalfVector {
+        HalfVector(
+            raw: cvectorization_ops_half_vector_resizing_quarter_vector_f16_to_f64(vector.raw)
+        )
+    }
+    #endif
+
+    @export(implementation) @inline(always)
+    public static func vector(resizing vector: SIMD<BFloat16>) -> SIMD {
+        SIMD(raw: cvectorization_ops_vector_resizing_bf16_to_f64(vector.raw))
+    }
+
+    @export(implementation) @inline(always)
+    public static func halfVector(resizing vector: SIMD<BFloat16>) -> HalfVector {
+        HalfVector(raw: cvectorization_ops_half_vector_resizing_bf16_to_f64(vector.raw))
+    }
+
+    @export(implementation) @inline(always)
+    public static func vector(resizing vector: SIMD<BFloat16>.HalfVector) -> SIMD {
+        SIMD(raw: cvectorization_ops_vector_resizing_half_vector_bf16_to_f64(vector.raw))
+    }
+
+    @export(implementation) @inline(always)
+    public static func halfVector(resizing vector: SIMD<BFloat16>.HalfVector) -> HalfVector {
+        HalfVector(raw: cvectorization_ops_half_vector_resizing_half_vector_bf16_to_f64(vector.raw))
+    }
+
+    @export(implementation) @inline(always)
+    public static func vector(resizing vector: SIMD<BFloat16>.QuarterVector) -> SIMD {
+        SIMD(raw: cvectorization_ops_vector_resizing_quarter_vector_bf16_to_f64(vector.raw))
+    }
+
+    @export(implementation) @inline(always)
+    public static func halfVector(resizing vector: SIMD<BFloat16>.QuarterVector) -> HalfVector {
+        HalfVector(
+            raw: cvectorization_ops_half_vector_resizing_quarter_vector_bf16_to_f64(vector.raw)
+        )
+    }
+
+    @export(implementation) @inline(always)
+    public static func vector(zeroExtendingResizing vector: SIMD<UInt8>) -> SIMD {
+        SIMD(raw: cvectorization_ops_vector_zero_extending_resizing_u8_to_f64(vector.raw))
+    }
+
+    @export(implementation) @inline(always)
+    public static func halfVector(zeroExtendingResizing vector: SIMD<UInt8>) -> HalfVector {
+        HalfVector(
+            raw: cvectorization_ops_half_vector_zero_extending_resizing_u8_to_f64(vector.raw)
+        )
+    }
+
+    @export(implementation) @inline(always)
+    public static func vector(zeroExtendingResizing vector: SIMD<UInt8>.HalfVector) -> SIMD {
+        SIMD(
+            raw: cvectorization_ops_vector_zero_extending_resizing_half_vector_u8_to_f64(vector.raw)
+        )
+    }
+
+    @export(implementation) @inline(always)
+    public static func halfVector(
+        zeroExtendingResizing vector: SIMD<UInt8>.HalfVector
+    ) -> HalfVector {
+        HalfVector(
+            raw: cvectorization_ops_half_vector_zero_extending_resizing_half_vector_u8_to_f64(
+                vector.raw
+            )
+        )
+    }
+
+    @export(implementation) @inline(always)
+    public static func vector(zeroExtendingResizing vector: SIMD<UInt8>.QuarterVector) -> SIMD {
+        SIMD(
+            raw: cvectorization_ops_vector_zero_extending_resizing_quarter_vector_u8_to_f64(
+                vector.raw
+            )
+        )
+    }
+
+    @export(implementation) @inline(always)
+    public static func halfVector(
+        zeroExtendingResizing vector: SIMD<UInt8>.QuarterVector
+    ) -> HalfVector {
         HalfVector(
             raw: cvectorization_ops_half_vector_zero_extending_resizing_quarter_vector_u8_to_f64(
-                a.raw
+                vector.raw
             )
         )
     }
 
     @export(implementation) @inline(always)
-    public static func vector(zeroExtendingResizing a: SIMD<UInt8>.EighthVector) -> SIMD {
-        SIMD(raw: cvectorization_ops_vector_zero_extending_resizing_eighth_vector_u8_to_f64(a.raw))
+    public static func vector(zeroExtendingResizing vector: SIMD<UInt8>.EighthVector) -> SIMD {
+        SIMD(
+            raw: cvectorization_ops_vector_zero_extending_resizing_eighth_vector_u8_to_f64(
+                vector.raw
+            )
+        )
     }
 
     @export(implementation) @inline(always)
-    public static func halfVector(zeroExtendingResizing a: SIMD<UInt8>.EighthVector) -> HalfVector {
+    public static func halfVector(
+        zeroExtendingResizing vector: SIMD<UInt8>.EighthVector
+    ) -> HalfVector {
         HalfVector(
             raw: cvectorization_ops_half_vector_zero_extending_resizing_eighth_vector_u8_to_f64(
-                a.raw
+                vector.raw
             )
         )
     }
 
     @export(implementation) @inline(always)
-    public static func vector(zeroExtendingResizing a: SIMD<UInt16>) -> SIMD {
-        SIMD(raw: cvectorization_ops_vector_zero_extending_resizing_u16_to_f64(a.raw))
+    public static func vector(zeroExtendingResizing vector: SIMD<UInt16>) -> SIMD {
+        SIMD(raw: cvectorization_ops_vector_zero_extending_resizing_u16_to_f64(vector.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func halfVector(zeroExtendingResizing a: SIMD<UInt16>) -> HalfVector {
-        HalfVector(raw: cvectorization_ops_half_vector_zero_extending_resizing_u16_to_f64(a.raw))
+    public static func halfVector(zeroExtendingResizing vector: SIMD<UInt16>) -> HalfVector {
+        HalfVector(
+            raw: cvectorization_ops_half_vector_zero_extending_resizing_u16_to_f64(vector.raw)
+        )
     }
 
     @export(implementation) @inline(always)
-    public static func vector(zeroExtendingResizing a: SIMD<UInt16>.HalfVector) -> SIMD {
-        SIMD(raw: cvectorization_ops_vector_zero_extending_resizing_half_vector_u16_to_f64(a.raw))
+    public static func vector(zeroExtendingResizing vector: SIMD<UInt16>.HalfVector) -> SIMD {
+        SIMD(
+            raw: cvectorization_ops_vector_zero_extending_resizing_half_vector_u16_to_f64(
+                vector.raw
+            )
+        )
     }
 
     @export(implementation) @inline(always)
-    public static func halfVector(zeroExtendingResizing a: SIMD<UInt16>.HalfVector) -> HalfVector {
+    public static func halfVector(
+        zeroExtendingResizing vector: SIMD<UInt16>.HalfVector
+    ) -> HalfVector {
         HalfVector(
             raw: cvectorization_ops_half_vector_zero_extending_resizing_half_vector_u16_to_f64(
-                a.raw
+                vector.raw
             )
         )
     }
 
     @export(implementation) @inline(always)
-    public static func vector(zeroExtendingResizing a: SIMD<UInt16>.QuarterVector) -> SIMD {
+    public static func vector(zeroExtendingResizing vector: SIMD<UInt16>.QuarterVector) -> SIMD {
         SIMD(
-            raw: cvectorization_ops_vector_zero_extending_resizing_quarter_vector_u16_to_f64(a.raw)
+            raw: cvectorization_ops_vector_zero_extending_resizing_quarter_vector_u16_to_f64(
+                vector.raw
+            )
         )
     }
 
     @export(implementation) @inline(always)
-    public static func halfVector(zeroExtendingResizing a: SIMD<UInt16>.QuarterVector) -> HalfVector
-    {
+    public static func halfVector(
+        zeroExtendingResizing vector: SIMD<UInt16>.QuarterVector
+    ) -> HalfVector {
         HalfVector(
             raw: cvectorization_ops_half_vector_zero_extending_resizing_quarter_vector_u16_to_f64(
-                a.raw
+                vector.raw
             )
         )
     }
 
     @export(implementation) @inline(always)
-    public static func vector(zeroExtendingResizing a: SIMD<UInt32>) -> SIMD {
-        SIMD(raw: cvectorization_ops_vector_zero_extending_resizing_u32_to_f64(a.raw))
+    public static func vector(zeroExtendingResizing vector: SIMD<UInt32>) -> SIMD {
+        SIMD(raw: cvectorization_ops_vector_zero_extending_resizing_u32_to_f64(vector.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func halfVector(zeroExtendingResizing a: SIMD<UInt32>) -> HalfVector {
-        HalfVector(raw: cvectorization_ops_half_vector_zero_extending_resizing_u32_to_f64(a.raw))
+    public static func halfVector(zeroExtendingResizing vector: SIMD<UInt32>) -> HalfVector {
+        HalfVector(
+            raw: cvectorization_ops_half_vector_zero_extending_resizing_u32_to_f64(vector.raw)
+        )
     }
 
     @export(implementation) @inline(always)
-    public static func vector(zeroExtendingResizing a: SIMD<UInt32>.HalfVector) -> SIMD {
-        SIMD(raw: cvectorization_ops_vector_zero_extending_resizing_half_vector_u32_to_f64(a.raw))
+    public static func vector(zeroExtendingResizing vector: SIMD<UInt32>.HalfVector) -> SIMD {
+        SIMD(
+            raw: cvectorization_ops_vector_zero_extending_resizing_half_vector_u32_to_f64(
+                vector.raw
+            )
+        )
     }
 
     @export(implementation) @inline(always)
-    public static func halfVector(zeroExtendingResizing a: SIMD<UInt32>.HalfVector) -> HalfVector {
+    public static func halfVector(
+        zeroExtendingResizing vector: SIMD<UInt32>.HalfVector
+    ) -> HalfVector {
         HalfVector(
             raw: cvectorization_ops_half_vector_zero_extending_resizing_half_vector_u32_to_f64(
-                a.raw
+                vector.raw
             )
         )
     }
 
     @export(implementation) @inline(always)
-    public static func vector(zeroExtendingResizing a: SIMD<UInt64>) -> SIMD {
-        SIMD(raw: cvectorization_ops_vector_zero_extending_resizing_u64_to_f64(a.raw))
+    public static func vector(zeroExtendingResizing vector: SIMD<UInt64>) -> SIMD {
+        SIMD(raw: cvectorization_ops_vector_zero_extending_resizing_u64_to_f64(vector.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func halfVector(zeroExtendingResizing a: SIMD<UInt64>) -> HalfVector {
-        HalfVector(raw: cvectorization_ops_half_vector_zero_extending_resizing_u64_to_f64(a.raw))
+    public static func halfVector(zeroExtendingResizing vector: SIMD<UInt64>) -> HalfVector {
+        HalfVector(
+            raw: cvectorization_ops_half_vector_zero_extending_resizing_u64_to_f64(vector.raw)
+        )
     }
 
     @export(implementation) @inline(always)
-    public static func vector(zeroExtendingResizing a: SIMD<UInt64>.HalfVector) -> SIMD {
-        SIMD(raw: cvectorization_ops_vector_zero_extending_resizing_half_vector_u64_to_f64(a.raw))
+    public static func vector(zeroExtendingResizing vector: SIMD<UInt64>.HalfVector) -> SIMD {
+        SIMD(
+            raw: cvectorization_ops_vector_zero_extending_resizing_half_vector_u64_to_f64(
+                vector.raw
+            )
+        )
     }
 
     @export(implementation) @inline(always)
-    public static func halfVector(zeroExtendingResizing a: SIMD<UInt64>.HalfVector) -> HalfVector {
+    public static func halfVector(
+        zeroExtendingResizing vector: SIMD<UInt64>.HalfVector
+    ) -> HalfVector {
         HalfVector(
             raw: cvectorization_ops_half_vector_zero_extending_resizing_half_vector_u64_to_f64(
-                a.raw
+                vector.raw
             )
         )
     }
 
     @export(implementation) @inline(always)
-    public static func vector(zeroExtendingResizing a: SIMD<Int8>) -> SIMD {
-        SIMD(raw: cvectorization_ops_vector_zero_extending_resizing_i8_to_f64(a.raw))
+    public static func vector(zeroExtendingResizing vector: SIMD<Int8>) -> SIMD {
+        SIMD(raw: cvectorization_ops_vector_zero_extending_resizing_i8_to_f64(vector.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func halfVector(zeroExtendingResizing a: SIMD<Int8>) -> HalfVector {
-        HalfVector(raw: cvectorization_ops_half_vector_zero_extending_resizing_i8_to_f64(a.raw))
-    }
-
-    @export(implementation) @inline(always)
-    public static func vector(zeroExtendingResizing a: SIMD<Int8>.HalfVector) -> SIMD {
-        SIMD(raw: cvectorization_ops_vector_zero_extending_resizing_half_vector_i8_to_f64(a.raw))
-    }
-
-    @export(implementation) @inline(always)
-    public static func halfVector(zeroExtendingResizing a: SIMD<Int8>.HalfVector) -> HalfVector {
+    public static func halfVector(zeroExtendingResizing vector: SIMD<Int8>) -> HalfVector {
         HalfVector(
-            raw: cvectorization_ops_half_vector_zero_extending_resizing_half_vector_i8_to_f64(a.raw)
+            raw: cvectorization_ops_half_vector_zero_extending_resizing_i8_to_f64(vector.raw)
         )
     }
 
     @export(implementation) @inline(always)
-    public static func vector(zeroExtendingResizing a: SIMD<Int8>.QuarterVector) -> SIMD {
-        SIMD(raw: cvectorization_ops_vector_zero_extending_resizing_quarter_vector_i8_to_f64(a.raw))
-    }
-
-    @export(implementation) @inline(always)
-    public static func halfVector(zeroExtendingResizing a: SIMD<Int8>.QuarterVector) -> HalfVector {
-        HalfVector(
-            raw: cvectorization_ops_half_vector_zero_extending_resizing_quarter_vector_i8_to_f64(
-                a.raw
-            )
-        )
-    }
-
-    @export(implementation) @inline(always)
-    public static func vector(zeroExtendingResizing a: SIMD<Int8>.EighthVector) -> SIMD {
-        SIMD(raw: cvectorization_ops_vector_zero_extending_resizing_eighth_vector_i8_to_f64(a.raw))
-    }
-
-    @export(implementation) @inline(always)
-    public static func halfVector(zeroExtendingResizing a: SIMD<Int8>.EighthVector) -> HalfVector {
-        HalfVector(
-            raw: cvectorization_ops_half_vector_zero_extending_resizing_eighth_vector_i8_to_f64(
-                a.raw
-            )
-        )
-    }
-
-    @export(implementation) @inline(always)
-    public static func vector(zeroExtendingResizing a: SIMD<Int16>) -> SIMD {
-        SIMD(raw: cvectorization_ops_vector_zero_extending_resizing_i16_to_f64(a.raw))
-    }
-
-    @export(implementation) @inline(always)
-    public static func halfVector(zeroExtendingResizing a: SIMD<Int16>) -> HalfVector {
-        HalfVector(raw: cvectorization_ops_half_vector_zero_extending_resizing_i16_to_f64(a.raw))
-    }
-
-    @export(implementation) @inline(always)
-    public static func vector(zeroExtendingResizing a: SIMD<Int16>.HalfVector) -> SIMD {
-        SIMD(raw: cvectorization_ops_vector_zero_extending_resizing_half_vector_i16_to_f64(a.raw))
-    }
-
-    @export(implementation) @inline(always)
-    public static func halfVector(zeroExtendingResizing a: SIMD<Int16>.HalfVector) -> HalfVector {
-        HalfVector(
-            raw: cvectorization_ops_half_vector_zero_extending_resizing_half_vector_i16_to_f64(
-                a.raw
-            )
-        )
-    }
-
-    @export(implementation) @inline(always)
-    public static func vector(zeroExtendingResizing a: SIMD<Int16>.QuarterVector) -> SIMD {
+    public static func vector(zeroExtendingResizing vector: SIMD<Int8>.HalfVector) -> SIMD {
         SIMD(
-            raw: cvectorization_ops_vector_zero_extending_resizing_quarter_vector_i16_to_f64(a.raw)
+            raw: cvectorization_ops_vector_zero_extending_resizing_half_vector_i8_to_f64(vector.raw)
         )
     }
 
     @export(implementation) @inline(always)
-    public static func halfVector(zeroExtendingResizing a: SIMD<Int16>.QuarterVector) -> HalfVector
+    public static func halfVector(zeroExtendingResizing vector: SIMD<Int8>.HalfVector) -> HalfVector
     {
         HalfVector(
-            raw: cvectorization_ops_half_vector_zero_extending_resizing_quarter_vector_i16_to_f64(
-                a.raw
+            raw: cvectorization_ops_half_vector_zero_extending_resizing_half_vector_i8_to_f64(
+                vector.raw
             )
         )
     }
 
     @export(implementation) @inline(always)
-    public static func vector(zeroExtendingResizing a: SIMD<Int32>) -> SIMD {
-        SIMD(raw: cvectorization_ops_vector_zero_extending_resizing_i32_to_f64(a.raw))
+    public static func vector(zeroExtendingResizing vector: SIMD<Int8>.QuarterVector) -> SIMD {
+        SIMD(
+            raw: cvectorization_ops_vector_zero_extending_resizing_quarter_vector_i8_to_f64(
+                vector.raw
+            )
+        )
     }
 
     @export(implementation) @inline(always)
-    public static func halfVector(zeroExtendingResizing a: SIMD<Int32>) -> HalfVector {
-        HalfVector(raw: cvectorization_ops_half_vector_zero_extending_resizing_i32_to_f64(a.raw))
+    public static func halfVector(
+        zeroExtendingResizing vector: SIMD<Int8>.QuarterVector
+    ) -> HalfVector {
+        HalfVector(
+            raw: cvectorization_ops_half_vector_zero_extending_resizing_quarter_vector_i8_to_f64(
+                vector.raw
+            )
+        )
     }
 
     @export(implementation) @inline(always)
-    public static func vector(zeroExtendingResizing a: SIMD<Int32>.HalfVector) -> SIMD {
-        SIMD(raw: cvectorization_ops_vector_zero_extending_resizing_half_vector_i32_to_f64(a.raw))
+    public static func vector(zeroExtendingResizing vector: SIMD<Int8>.EighthVector) -> SIMD {
+        SIMD(
+            raw: cvectorization_ops_vector_zero_extending_resizing_eighth_vector_i8_to_f64(
+                vector.raw
+            )
+        )
     }
 
     @export(implementation) @inline(always)
-    public static func halfVector(zeroExtendingResizing a: SIMD<Int32>.HalfVector) -> HalfVector {
+    public static func halfVector(
+        zeroExtendingResizing vector: SIMD<Int8>.EighthVector
+    ) -> HalfVector {
+        HalfVector(
+            raw: cvectorization_ops_half_vector_zero_extending_resizing_eighth_vector_i8_to_f64(
+                vector.raw
+            )
+        )
+    }
+
+    @export(implementation) @inline(always)
+    public static func vector(zeroExtendingResizing vector: SIMD<Int16>) -> SIMD {
+        SIMD(raw: cvectorization_ops_vector_zero_extending_resizing_i16_to_f64(vector.raw))
+    }
+
+    @export(implementation) @inline(always)
+    public static func halfVector(zeroExtendingResizing vector: SIMD<Int16>) -> HalfVector {
+        HalfVector(
+            raw: cvectorization_ops_half_vector_zero_extending_resizing_i16_to_f64(vector.raw)
+        )
+    }
+
+    @export(implementation) @inline(always)
+    public static func vector(zeroExtendingResizing vector: SIMD<Int16>.HalfVector) -> SIMD {
+        SIMD(
+            raw: cvectorization_ops_vector_zero_extending_resizing_half_vector_i16_to_f64(
+                vector.raw
+            )
+        )
+    }
+
+    @export(implementation) @inline(always)
+    public static func halfVector(
+        zeroExtendingResizing vector: SIMD<Int16>.HalfVector
+    ) -> HalfVector {
+        HalfVector(
+            raw: cvectorization_ops_half_vector_zero_extending_resizing_half_vector_i16_to_f64(
+                vector.raw
+            )
+        )
+    }
+
+    @export(implementation) @inline(always)
+    public static func vector(zeroExtendingResizing vector: SIMD<Int16>.QuarterVector) -> SIMD {
+        SIMD(
+            raw: cvectorization_ops_vector_zero_extending_resizing_quarter_vector_i16_to_f64(
+                vector.raw
+            )
+        )
+    }
+
+    @export(implementation) @inline(always)
+    public static func halfVector(
+        zeroExtendingResizing vector: SIMD<Int16>.QuarterVector
+    ) -> HalfVector {
+        HalfVector(
+            raw: cvectorization_ops_half_vector_zero_extending_resizing_quarter_vector_i16_to_f64(
+                vector.raw
+            )
+        )
+    }
+
+    @export(implementation) @inline(always)
+    public static func vector(zeroExtendingResizing vector: SIMD<Int32>) -> SIMD {
+        SIMD(raw: cvectorization_ops_vector_zero_extending_resizing_i32_to_f64(vector.raw))
+    }
+
+    @export(implementation) @inline(always)
+    public static func halfVector(zeroExtendingResizing vector: SIMD<Int32>) -> HalfVector {
+        HalfVector(
+            raw: cvectorization_ops_half_vector_zero_extending_resizing_i32_to_f64(vector.raw)
+        )
+    }
+
+    @export(implementation) @inline(always)
+    public static func vector(zeroExtendingResizing vector: SIMD<Int32>.HalfVector) -> SIMD {
+        SIMD(
+            raw: cvectorization_ops_vector_zero_extending_resizing_half_vector_i32_to_f64(
+                vector.raw
+            )
+        )
+    }
+
+    @export(implementation) @inline(always)
+    public static func halfVector(
+        zeroExtendingResizing vector: SIMD<Int32>.HalfVector
+    ) -> HalfVector {
         HalfVector(
             raw: cvectorization_ops_half_vector_zero_extending_resizing_half_vector_i32_to_f64(
-                a.raw
+                vector.raw
             )
         )
     }
 
     @export(implementation) @inline(always)
-    public static func vector(zeroExtendingResizing a: SIMD<Int64>) -> SIMD {
-        SIMD(raw: cvectorization_ops_vector_zero_extending_resizing_i64_to_f64(a.raw))
+    public static func vector(zeroExtendingResizing vector: SIMD<Int64>) -> SIMD {
+        SIMD(raw: cvectorization_ops_vector_zero_extending_resizing_i64_to_f64(vector.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func halfVector(zeroExtendingResizing a: SIMD<Int64>) -> HalfVector {
-        HalfVector(raw: cvectorization_ops_half_vector_zero_extending_resizing_i64_to_f64(a.raw))
+    public static func halfVector(zeroExtendingResizing vector: SIMD<Int64>) -> HalfVector {
+        HalfVector(
+            raw: cvectorization_ops_half_vector_zero_extending_resizing_i64_to_f64(vector.raw)
+        )
     }
 
     @export(implementation) @inline(always)
-    public static func vector(zeroExtendingResizing a: SIMD<Int64>.HalfVector) -> SIMD {
-        SIMD(raw: cvectorization_ops_vector_zero_extending_resizing_half_vector_i64_to_f64(a.raw))
+    public static func vector(zeroExtendingResizing vector: SIMD<Int64>.HalfVector) -> SIMD {
+        SIMD(
+            raw: cvectorization_ops_vector_zero_extending_resizing_half_vector_i64_to_f64(
+                vector.raw
+            )
+        )
     }
 
     @export(implementation) @inline(always)
-    public static func halfVector(zeroExtendingResizing a: SIMD<Int64>.HalfVector) -> HalfVector {
+    public static func halfVector(
+        zeroExtendingResizing vector: SIMD<Int64>.HalfVector
+    ) -> HalfVector {
         HalfVector(
             raw: cvectorization_ops_half_vector_zero_extending_resizing_half_vector_i64_to_f64(
-                a.raw
+                vector.raw
             )
         )
     }
 
     @export(implementation) @inline(always)
-    public static func vector(zeroExtendingResizing a: SIMD<Float>) -> SIMD {
-        SIMD(raw: cvectorization_ops_vector_zero_extending_resizing_f32_to_f64(a.raw))
+    public static func vector(zeroExtendingResizing vector: SIMD<Float>) -> SIMD {
+        SIMD(raw: cvectorization_ops_vector_zero_extending_resizing_f32_to_f64(vector.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func halfVector(zeroExtendingResizing a: SIMD<Float>) -> HalfVector {
-        HalfVector(raw: cvectorization_ops_half_vector_zero_extending_resizing_f32_to_f64(a.raw))
+    public static func halfVector(zeroExtendingResizing vector: SIMD<Float>) -> HalfVector {
+        HalfVector(
+            raw: cvectorization_ops_half_vector_zero_extending_resizing_f32_to_f64(vector.raw)
+        )
     }
 
     @export(implementation) @inline(always)
-    public static func vector(zeroExtendingResizing a: SIMD<Float>.HalfVector) -> SIMD {
-        SIMD(raw: cvectorization_ops_vector_zero_extending_resizing_half_vector_f32_to_f64(a.raw))
+    public static func vector(zeroExtendingResizing vector: SIMD<Float>.HalfVector) -> SIMD {
+        SIMD(
+            raw: cvectorization_ops_vector_zero_extending_resizing_half_vector_f32_to_f64(
+                vector.raw
+            )
+        )
     }
 
     @export(implementation) @inline(always)
-    public static func halfVector(zeroExtendingResizing a: SIMD<Float>.HalfVector) -> HalfVector {
+    public static func halfVector(
+        zeroExtendingResizing vector: SIMD<Float>.HalfVector
+    ) -> HalfVector {
         HalfVector(
             raw: cvectorization_ops_half_vector_zero_extending_resizing_half_vector_f32_to_f64(
-                a.raw
+                vector.raw
             )
         )
     }
 
     @export(implementation) @inline(always)
-    public static func halfVector(zeroExtendingResizing a: SIMD<Double>) -> HalfVector {
-        HalfVector(raw: cvectorization_ops_half_vector_zero_extending_resizing_f64_to_f64(a.raw))
+    public static func halfVector(zeroExtendingResizing vector: SIMD<Double>) -> HalfVector {
+        HalfVector(
+            raw: cvectorization_ops_half_vector_zero_extending_resizing_f64_to_f64(vector.raw)
+        )
     }
 
     @export(implementation) @inline(always)
-    public static func vector(zeroExtendingResizing a: SIMD<Double>.HalfVector) -> SIMD {
-        SIMD(raw: cvectorization_ops_vector_zero_extending_resizing_half_vector_f64_to_f64(a.raw))
+    public static func vector(zeroExtendingResizing vector: SIMD<Double>.HalfVector) -> SIMD {
+        SIMD(
+            raw: cvectorization_ops_vector_zero_extending_resizing_half_vector_f64_to_f64(
+                vector.raw
+            )
+        )
     }
 
     #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @available(SwiftStdlib 5.3, *)
     @export(implementation) @inline(always)
-    public static func vector(zeroExtendingResizing a: SIMD<Float16>) -> SIMD {
-        SIMD(raw: cvectorization_ops_vector_zero_extending_resizing_f16_to_f64(a.raw))
+    public static func vector(zeroExtendingResizing vector: SIMD<Float16>) -> SIMD {
+        SIMD(raw: cvectorization_ops_vector_zero_extending_resizing_f16_to_f64(vector.raw))
     }
 
     @available(SwiftStdlib 5.3, *)
     @export(implementation) @inline(always)
-    public static func halfVector(zeroExtendingResizing a: SIMD<Float16>) -> HalfVector {
-        HalfVector(raw: cvectorization_ops_half_vector_zero_extending_resizing_f16_to_f64(a.raw))
-    }
-
-    @available(SwiftStdlib 5.3, *)
-    @export(implementation) @inline(always)
-    public static func vector(zeroExtendingResizing a: SIMD<Float16>.HalfVector) -> SIMD {
-        SIMD(raw: cvectorization_ops_vector_zero_extending_resizing_half_vector_f16_to_f64(a.raw))
-    }
-
-    @available(SwiftStdlib 5.3, *)
-    @export(implementation) @inline(always)
-    public static func halfVector(zeroExtendingResizing a: SIMD<Float16>.HalfVector) -> HalfVector {
+    public static func halfVector(zeroExtendingResizing vector: SIMD<Float16>) -> HalfVector {
         HalfVector(
-            raw: cvectorization_ops_half_vector_zero_extending_resizing_half_vector_f16_to_f64(
-                a.raw
-            )
+            raw: cvectorization_ops_half_vector_zero_extending_resizing_f16_to_f64(vector.raw)
         )
     }
 
     @available(SwiftStdlib 5.3, *)
     @export(implementation) @inline(always)
-    public static func vector(zeroExtendingResizing a: SIMD<Float16>.QuarterVector) -> SIMD {
+    public static func vector(zeroExtendingResizing vector: SIMD<Float16>.HalfVector) -> SIMD {
         SIMD(
-            raw: cvectorization_ops_vector_zero_extending_resizing_quarter_vector_f16_to_f64(a.raw)
+            raw: cvectorization_ops_vector_zero_extending_resizing_half_vector_f16_to_f64(
+                vector.raw
+            )
         )
     }
 
     @available(SwiftStdlib 5.3, *)
     @export(implementation) @inline(always)
     public static func halfVector(
-        zeroExtendingResizing a: SIMD<Float16>.QuarterVector
+        zeroExtendingResizing vector: SIMD<Float16>.HalfVector
+    ) -> HalfVector {
+        HalfVector(
+            raw: cvectorization_ops_half_vector_zero_extending_resizing_half_vector_f16_to_f64(
+                vector.raw
+            )
+        )
+    }
+
+    @available(SwiftStdlib 5.3, *)
+    @export(implementation) @inline(always)
+    public static func vector(zeroExtendingResizing vector: SIMD<Float16>.QuarterVector) -> SIMD {
+        SIMD(
+            raw: cvectorization_ops_vector_zero_extending_resizing_quarter_vector_f16_to_f64(
+                vector.raw
+            )
+        )
+    }
+
+    @available(SwiftStdlib 5.3, *)
+    @export(implementation) @inline(always)
+    public static func halfVector(
+        zeroExtendingResizing vector: SIMD<Float16>.QuarterVector
     ) -> HalfVector {
         HalfVector(
             raw: cvectorization_ops_half_vector_zero_extending_resizing_quarter_vector_f16_to_f64(
-                a.raw
+                vector.raw
             )
         )
     }
     #endif
 
     @export(implementation) @inline(always)
-    public static func vector(zeroExtendingResizing a: SIMD<BFloat16>) -> SIMD {
-        SIMD(raw: cvectorization_ops_vector_zero_extending_resizing_bf16_to_f64(a.raw))
+    public static func vector(zeroExtendingResizing vector: SIMD<BFloat16>) -> SIMD {
+        SIMD(raw: cvectorization_ops_vector_zero_extending_resizing_bf16_to_f64(vector.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func halfVector(zeroExtendingResizing a: SIMD<BFloat16>) -> HalfVector {
-        HalfVector(raw: cvectorization_ops_half_vector_zero_extending_resizing_bf16_to_f64(a.raw))
-    }
-
-    @export(implementation) @inline(always)
-    public static func vector(zeroExtendingResizing a: SIMD<BFloat16>.HalfVector) -> SIMD {
-        SIMD(raw: cvectorization_ops_vector_zero_extending_resizing_half_vector_bf16_to_f64(a.raw))
-    }
-
-    @export(implementation) @inline(always)
-    public static func halfVector(zeroExtendingResizing a: SIMD<BFloat16>.HalfVector) -> HalfVector
-    {
+    public static func halfVector(zeroExtendingResizing vector: SIMD<BFloat16>) -> HalfVector {
         HalfVector(
-            raw: cvectorization_ops_half_vector_zero_extending_resizing_half_vector_bf16_to_f64(
-                a.raw
-            )
+            raw: cvectorization_ops_half_vector_zero_extending_resizing_bf16_to_f64(vector.raw)
         )
     }
 
     @export(implementation) @inline(always)
-    public static func vector(zeroExtendingResizing a: SIMD<BFloat16>.QuarterVector) -> SIMD {
+    public static func vector(zeroExtendingResizing vector: SIMD<BFloat16>.HalfVector) -> SIMD {
         SIMD(
-            raw: cvectorization_ops_vector_zero_extending_resizing_quarter_vector_bf16_to_f64(a.raw)
+            raw: cvectorization_ops_vector_zero_extending_resizing_half_vector_bf16_to_f64(
+                vector.raw
+            )
         )
     }
 
     @export(implementation) @inline(always)
     public static func halfVector(
-        zeroExtendingResizing a: SIMD<BFloat16>.QuarterVector
+        zeroExtendingResizing vector: SIMD<BFloat16>.HalfVector
     ) -> HalfVector {
         HalfVector(
-            raw: cvectorization_ops_half_vector_zero_extending_resizing_quarter_vector_bf16_to_f64(
-                a.raw
+            raw: cvectorization_ops_half_vector_zero_extending_resizing_half_vector_bf16_to_f64(
+                vector.raw
             )
         )
     }
 
     @export(implementation) @inline(always)
-    public static func vector(wideningLower a: SIMD<UInt32>) -> SIMD {
-        SIMD(raw: cvectorization_ops_vector_widening_lower_u32_to_f64(a.raw))
+    public static func vector(zeroExtendingResizing vector: SIMD<BFloat16>.QuarterVector) -> SIMD {
+        SIMD(
+            raw: cvectorization_ops_vector_zero_extending_resizing_quarter_vector_bf16_to_f64(
+                vector.raw
+            )
+        )
     }
 
     @export(implementation) @inline(always)
-    public static func vector(wideningLower a: SIMD<Int32>) -> SIMD {
-        SIMD(raw: cvectorization_ops_vector_widening_lower_i32_to_f64(a.raw))
+    public static func halfVector(
+        zeroExtendingResizing vector: SIMD<BFloat16>.QuarterVector
+    ) -> HalfVector {
+        HalfVector(
+            raw: cvectorization_ops_half_vector_zero_extending_resizing_quarter_vector_bf16_to_f64(
+                vector.raw
+            )
+        )
     }
 
     @export(implementation) @inline(always)
-    public static func vector(wideningLower a: SIMD<Float>) -> SIMD {
-        SIMD(raw: cvectorization_ops_vector_widening_lower_f32_to_f64(a.raw))
+    public static func vector(wideningLower vector: SIMD<UInt32>) -> SIMD {
+        SIMD(raw: cvectorization_ops_vector_widening_lower_u32_to_f64(vector.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func vector(wideningUpper a: SIMD<UInt32>) -> SIMD {
-        SIMD(raw: cvectorization_ops_vector_widening_upper_u32_to_f64(a.raw))
+    public static func vector(wideningLower vector: SIMD<Int32>) -> SIMD {
+        SIMD(raw: cvectorization_ops_vector_widening_lower_i32_to_f64(vector.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func vector(wideningUpper a: SIMD<Int32>) -> SIMD {
-        SIMD(raw: cvectorization_ops_vector_widening_upper_i32_to_f64(a.raw))
+    public static func vector(wideningLower vector: SIMD<Float>) -> SIMD {
+        SIMD(raw: cvectorization_ops_vector_widening_lower_f32_to_f64(vector.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func vector(wideningUpper a: SIMD<Float>) -> SIMD {
-        SIMD(raw: cvectorization_ops_vector_widening_upper_f32_to_f64(a.raw))
+    public static func vector(wideningUpper vector: SIMD<UInt32>) -> SIMD {
+        SIMD(raw: cvectorization_ops_vector_widening_upper_u32_to_f64(vector.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func vector(wideningEven a: SIMD<UInt32>) -> SIMD {
-        SIMD(raw: cvectorization_ops_vector_widening_even_u32_to_f64(a.raw))
+    public static func vector(wideningUpper vector: SIMD<Int32>) -> SIMD {
+        SIMD(raw: cvectorization_ops_vector_widening_upper_i32_to_f64(vector.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func vector(wideningEven a: SIMD<Int32>) -> SIMD {
-        SIMD(raw: cvectorization_ops_vector_widening_even_i32_to_f64(a.raw))
+    public static func vector(wideningUpper vector: SIMD<Float>) -> SIMD {
+        SIMD(raw: cvectorization_ops_vector_widening_upper_f32_to_f64(vector.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func vector(wideningEven a: SIMD<Float>) -> SIMD {
-        SIMD(raw: cvectorization_ops_vector_widening_even_f32_to_f64(a.raw))
+    public static func vector(wideningEven vector: SIMD<UInt32>) -> SIMD {
+        SIMD(raw: cvectorization_ops_vector_widening_even_u32_to_f64(vector.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func vector(wideningOdd a: SIMD<UInt32>) -> SIMD {
-        SIMD(raw: cvectorization_ops_vector_widening_odd_u32_to_f64(a.raw))
+    public static func vector(wideningEven vector: SIMD<Int32>) -> SIMD {
+        SIMD(raw: cvectorization_ops_vector_widening_even_i32_to_f64(vector.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func vector(wideningOdd a: SIMD<Int32>) -> SIMD {
-        SIMD(raw: cvectorization_ops_vector_widening_odd_i32_to_f64(a.raw))
+    public static func vector(wideningEven vector: SIMD<Float>) -> SIMD {
+        SIMD(raw: cvectorization_ops_vector_widening_even_f32_to_f64(vector.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func vector(wideningOdd a: SIMD<Float>) -> SIMD {
-        SIMD(raw: cvectorization_ops_vector_widening_odd_f32_to_f64(a.raw))
+    public static func vector(wideningOdd vector: SIMD<UInt32>) -> SIMD {
+        SIMD(raw: cvectorization_ops_vector_widening_odd_u32_to_f64(vector.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func vector(widening a: SIMD<UInt32>.HalfVector) -> SIMD {
-        SIMD(raw: cvectorization_ops_vector_widening_half_vector_u32_to_f64(a.raw))
+    public static func vector(wideningOdd vector: SIMD<Int32>) -> SIMD {
+        SIMD(raw: cvectorization_ops_vector_widening_odd_i32_to_f64(vector.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func vector(widening a: SIMD<Int32>.HalfVector) -> SIMD {
-        SIMD(raw: cvectorization_ops_vector_widening_half_vector_i32_to_f64(a.raw))
+    public static func vector(wideningOdd vector: SIMD<Float>) -> SIMD {
+        SIMD(raw: cvectorization_ops_vector_widening_odd_f32_to_f64(vector.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func vector(widening a: SIMD<Float>.HalfVector) -> SIMD {
-        SIMD(raw: cvectorization_ops_vector_widening_half_vector_f32_to_f64(a.raw))
+    public static func vector(widening vector: SIMD<UInt32>.HalfVector) -> SIMD {
+        SIMD(raw: cvectorization_ops_vector_widening_half_vector_u32_to_f64(vector.raw))
+    }
+
+    @export(implementation) @inline(always)
+    public static func vector(widening vector: SIMD<Int32>.HalfVector) -> SIMD {
+        SIMD(raw: cvectorization_ops_vector_widening_half_vector_i32_to_f64(vector.raw))
+    }
+
+    @export(implementation) @inline(always)
+    public static func vector(widening vector: SIMD<Float>.HalfVector) -> SIMD {
+        SIMD(raw: cvectorization_ops_vector_widening_half_vector_f32_to_f64(vector.raw))
     }
 
     #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @available(SwiftStdlib 5.3, *)
     @export(implementation) @inline(always)
-    public static func vector(widening a: SIMD<Float16>.QuarterVector) -> SIMD {
-        SIMD(raw: cvectorization_ops_vector_widening_quarter_vector_f16_to_f64(a.raw))
+    public static func vector(widening vector: SIMD<Float16>.QuarterVector) -> SIMD {
+        SIMD(raw: cvectorization_ops_vector_widening_quarter_vector_f16_to_f64(vector.raw))
     }
 
     @available(SwiftStdlib 5.3, *)
     @export(implementation) @inline(always)
-    public static func vector(wideningLower a: SIMD<Float16>.HalfVector) -> SIMD {
-        SIMD(raw: cvectorization_ops_vector_widening_lower_half_vector_f16_to_f64(a.raw))
+    public static func vector(wideningLower vector: SIMD<Float16>.HalfVector) -> SIMD {
+        SIMD(raw: cvectorization_ops_vector_widening_lower_half_vector_f16_to_f64(vector.raw))
     }
     #endif
 
     @export(implementation) @inline(always)
-    public static func zippingLower(_ a: SIMD<Float>, _ b: SIMD<Float>) -> SIMD {
-        SIMD(raw: cvectorization_ops_zipping_lower_f32_to_f64(a.raw, b.raw))
+    public static func zippingLower(_ lhs: SIMD<Float>, _ rhs: SIMD<Float>) -> SIMD {
+        SIMD(raw: cvectorization_ops_zipping_lower_f32_to_f64(lhs.raw, rhs.raw))
     }
 
     @export(implementation) @inline(always)
-    public static func zippingUpper(_ a: SIMD<Float>, _ b: SIMD<Float>) -> SIMD {
-        SIMD(raw: cvectorization_ops_zipping_upper_f32_to_f64(a.raw, b.raw))
+    public static func zippingUpper(_ lhs: SIMD<Float>, _ rhs: SIMD<Float>) -> SIMD {
+        SIMD(raw: cvectorization_ops_zipping_upper_f32_to_f64(lhs.raw, rhs.raw))
     }
 }

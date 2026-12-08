@@ -2,7 +2,10 @@
 
 extension SIMD where Lane: SIMDFloatElement {
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func multiplyingByPowerOf2(_ a: SIMD, _ b: SIMD<Lane.SignedLane>) -> SIMD {
-        Lane._multiplyingByPowerOf2(a, b)
+    public static func multiplyingByPowerOf2(
+        _ vector: SIMD,
+        _ exponent: SIMD<Lane.SignedLane>
+    ) -> SIMD {
+        Lane._multiplyingByPowerOf2(vector, exponent)
     }
 }

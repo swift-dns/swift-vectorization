@@ -2,7 +2,7 @@
 
 extension SIMD where Lane: SIMDUnsignedIntegerElement {
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func nonzeroBitCount(_ a: SIMD) -> SIMD {
-        Lane._nonzeroBitCount(a)
+    public static func nonzeroBitCount(_ vector: SIMD) -> SIMD {
+        Lane._nonzeroBitCount(vector)
     }
 }

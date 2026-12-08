@@ -1427,8 +1427,8 @@ public func portSumsOfAdjacentQuadAbsoluteDifferencesI8ToI16ConstantAInVectorCod
     unsafe result.pointee = SIMD<Int16>.sumsOfAdjacentQuadAbsoluteDifferences(
         SIMD<Int8>.repeating(26),
         b,
-        aOffsetUnchecked: 1,
-        bOffsetUnchecked: 1
+        lhsOffsetUnchecked: 1,
+        rhsOffsetUnchecked: 1
     )
 }
 
@@ -1457,8 +1457,8 @@ public func portSumsOfAdjacentQuadAbsoluteDifferencesI8ToI16ConstantBInVectorCod
     unsafe result.pointee = SIMD<Int16>.sumsOfAdjacentQuadAbsoluteDifferences(
         a,
         SIMD<Int8>.repeating(26),
-        aOffsetUnchecked: 1,
-        bOffsetUnchecked: 1
+        lhsOffsetUnchecked: 1,
+        rhsOffsetUnchecked: 1
     )
 }
 
@@ -1489,8 +1489,8 @@ public func portSumsOfAdjacentQuadAbsoluteDifferencesI8ToI16ConstantAOffsetInVec
     unsafe result.pointee = SIMD<Int16>.sumsOfAdjacentQuadAbsoluteDifferences(
         a,
         b,
-        aOffsetUnchecked: 1,
-        bOffsetUnchecked: 1
+        lhsOffsetUnchecked: 1,
+        rhsOffsetUnchecked: 1
     )
 }
 

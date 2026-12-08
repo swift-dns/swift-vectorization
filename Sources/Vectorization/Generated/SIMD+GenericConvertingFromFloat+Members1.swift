@@ -2,17 +2,17 @@
 
 extension SIMD where Lane: SIMDFloatConvertibleElement {
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func vector(converting a: SIMD<Lane.FloatLane>) -> SIMD {
-        Lane._vector(convertingFromFloat: a)
+    public static func vector(converting vector: SIMD<Lane.FloatLane>) -> SIMD {
+        Lane._vector(convertingFromFloat: vector)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func vector(converting a: SIMD<Lane.FloatLane>, where mask: Mask) -> SIMD {
-        Lane._vector(convertingFromFloat: a, where: mask)
+    public static func vector(converting vector: SIMD<Lane.FloatLane>, where mask: Mask) -> SIMD {
+        Lane._vector(convertingFromFloat: vector, where: mask)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func vector(convertingInRange a: SIMD<Lane.FloatLane>) -> SIMD {
-        Lane._vector(convertingInRangeFromFloat: a)
+    public static func vector(convertingInRange vector: SIMD<Lane.FloatLane>) -> SIMD {
+        Lane._vector(convertingInRangeFromFloat: vector)
     }
 }

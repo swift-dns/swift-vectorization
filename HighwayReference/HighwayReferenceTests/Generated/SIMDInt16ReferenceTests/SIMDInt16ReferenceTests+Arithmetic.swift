@@ -264,7 +264,12 @@ extension SIMDInt16ReferenceTests {
             seed: 0xB9D3_34AB_CEB1_4A69
         ) {
             mismatches.check(
-                H.sumsOfAdjacentQuadAbsoluteDifferences(a, b, aOffset: aOffset, bOffset: bOffset),
+                H.sumsOfAdjacentQuadAbsoluteDifferences(
+                    a,
+                    b,
+                    lhsOffset: aOffset,
+                    rhsOffset: bOffset
+                ),
                 H(
                     raw: HighwayReference.sumsOfAdjacentQuadAbsoluteDifferencesI8ToI16(
                         a.raw,
@@ -296,8 +301,8 @@ extension SIMDInt16ReferenceTests {
                 unsafe H.sumsOfAdjacentQuadAbsoluteDifferences(
                     a,
                     b,
-                    aOffsetUnchecked: aOffset,
-                    bOffsetUnchecked: bOffset
+                    lhsOffsetUnchecked: aOffset,
+                    rhsOffsetUnchecked: bOffset
                 ),
                 H(
                     raw: HighwayReference.sumsOfAdjacentQuadAbsoluteDifferencesI8ToI16(

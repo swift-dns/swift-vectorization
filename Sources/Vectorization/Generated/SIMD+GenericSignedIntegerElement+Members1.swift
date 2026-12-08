@@ -2,27 +2,27 @@
 
 extension SIMD where Lane: SIMDSignedIntegerElement {
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func saturatingNegated(_ a: SIMD) -> SIMD {
-        Lane._saturatingNegated(a)
+    public static func saturatingNegated(_ vector: SIMD) -> SIMD {
+        Lane._saturatingNegated(vector)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func saturatingMagnitude(_ a: SIMD) -> SIMD {
-        Lane._saturatingMagnitude(a)
+    public static func saturatingMagnitude(_ vector: SIMD) -> SIMD {
+        Lane._saturatingMagnitude(vector)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func broadcastingSignBit(_ a: SIMD) -> SIMD {
-        Lane._broadcastingSignBit(a)
+    public static func broadcastingSignBit(_ vector: SIMD) -> SIMD {
+        Lane._broadcastingSignBit(vector)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func magnitude(_ a: SIMD, where mask: Mask, otherwise: SIMD) -> SIMD {
-        Lane._magnitude(a, where: mask, otherwise: otherwise)
+    public static func magnitude(_ vector: SIMD, where mask: Mask, otherwise: SIMD) -> SIMD {
+        Lane._magnitude(vector, where: mask, otherwise: otherwise)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func magnitude(_ a: SIMD, where mask: Mask) -> SIMD {
-        Lane._magnitude(a, where: mask)
+    public static func magnitude(_ vector: SIMD, where mask: Mask) -> SIMD {
+        Lane._magnitude(vector, where: mask)
     }
 }

@@ -12,122 +12,122 @@ extension SIMD where Lane: SIMDFloatElement {
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func squareRoot(_ a: SIMD) -> SIMD {
-        Lane._squareRoot(a)
+    public static func squareRoot(_ vector: SIMD) -> SIMD {
+        Lane._squareRoot(vector)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func approximateReciprocalSquareRoot(_ a: SIMD) -> SIMD {
-        Lane._approximateReciprocalSquareRoot(a)
+    public static func approximateReciprocalSquareRoot(_ vector: SIMD) -> SIMD {
+        Lane._approximateReciprocalSquareRoot(vector)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func approximateReciprocal(_ a: SIMD) -> SIMD {
-        Lane._approximateReciprocal(a)
+    public static func approximateReciprocal(_ vector: SIMD) -> SIMD {
+        Lane._approximateReciprocal(vector)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func exponent(_ a: SIMD) -> SIMD {
-        Lane._exponent(a)
+    public static func exponent(_ vector: SIMD) -> SIMD {
+        Lane._exponent(vector)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func multiplyingRounded(_ a: SIMD, _ b: SIMD) -> SIMD {
-        Lane._multiplyingRounded(a, b)
+    public static func multiplyingRounded(_ lhs: SIMD, _ rhs: SIMD) -> SIMD {
+        Lane._multiplyingRounded(lhs, rhs)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func multiplyingByFloorPowerOf2(_ a: SIMD, _ b: SIMD) -> SIMD {
-        Lane._multiplyingByFloorPowerOf2(a, b)
+    public static func multiplyingByFloorPowerOf2(_ vector: SIMD, _ exponent: SIMD) -> SIMD {
+        Lane._multiplyingByFloorPowerOf2(vector, exponent)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func roundedToNearestOrEven(_ a: SIMD) -> SIMD {
-        Lane._roundedToNearestOrEven(a)
+    public static func roundedToNearestOrEven(_ vector: SIMD) -> SIMD {
+        Lane._roundedToNearestOrEven(vector)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func roundedTowardZero(_ a: SIMD) -> SIMD {
-        Lane._roundedTowardZero(a)
+    public static func roundedTowardZero(_ vector: SIMD) -> SIMD {
+        Lane._roundedTowardZero(vector)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func roundedUp(_ a: SIMD) -> SIMD {
-        Lane._roundedUp(a)
+    public static func roundedUp(_ vector: SIMD) -> SIMD {
+        Lane._roundedUp(vector)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func roundedDown(_ a: SIMD) -> SIMD {
-        Lane._roundedDown(a)
+    public static func roundedDown(_ vector: SIMD) -> SIMD {
+        Lane._roundedDown(vector)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func isNaN(_ a: SIMD) -> Mask {
-        Lane._isNaN(a)
+    public static func isNaN(_ vector: SIMD) -> Mask {
+        Lane._isNaN(vector)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func isEitherNaN(_ a: SIMD, _ b: SIMD) -> Mask {
-        Lane._isEitherNaN(a, b)
+    public static func isEitherNaN(_ lhs: SIMD, _ rhs: SIMD) -> Mask {
+        Lane._isEitherNaN(lhs, rhs)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func isInfinite(_ a: SIMD) -> Mask {
-        Lane._isInfinite(a)
+    public static func isInfinite(_ vector: SIMD) -> Mask {
+        Lane._isInfinite(vector)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func isFinite(_ a: SIMD) -> Mask {
-        Lane._isFinite(a)
+    public static func isFinite(_ vector: SIMD) -> Mask {
+        Lane._isFinite(vector)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func copyingSign(_ a: SIMD, from b: SIMD) -> SIMD {
-        Lane._copyingSign(a, from: b)
+    public static func copyingSign(_ magnitude: SIMD, from sign: SIMD) -> SIMD {
+        Lane._copyingSign(magnitude, from: sign)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func copyingSignToMagnitude(_ a: SIMD, from b: SIMD) -> SIMD {
-        Lane._copyingSignToMagnitude(a, from: b)
+    public static func copyingSignToMagnitude(_ magnitude: SIMD, from sign: SIMD) -> SIMD {
+        Lane._copyingSignToMagnitude(magnitude, from: sign)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func byteSwapped(_ a: SIMD) -> SIMD {
-        Lane._byteSwapped(a)
+    public static func byteSwapped(_ vector: SIMD) -> SIMD {
+        Lane._byteSwapped(vector)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func smallestOrNaN(_ a: SIMD) -> Lane {
-        Lane._smallestOrNaN(a)
+    public static func smallestOrNaN(_ vector: SIMD) -> Lane {
+        Lane._smallestOrNaN(vector)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func largestOrNaN(_ a: SIMD) -> Lane {
-        Lane._largestOrNaN(a)
+    public static func largestOrNaN(_ vector: SIMD) -> Lane {
+        Lane._largestOrNaN(vector)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func squareRoot(_ a: SIMD, where mask: Mask, otherwise: SIMD) -> SIMD {
-        Lane._squareRoot(a, where: mask, otherwise: otherwise)
+    public static func squareRoot(_ vector: SIMD, where mask: Mask, otherwise: SIMD) -> SIMD {
+        Lane._squareRoot(vector, where: mask, otherwise: otherwise)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func squareRoot(_ a: SIMD, where mask: Mask) -> SIMD {
-        Lane._squareRoot(a, where: mask)
+    public static func squareRoot(_ vector: SIMD, where mask: Mask) -> SIMD {
+        Lane._squareRoot(vector, where: mask)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func approximateReciprocal(_ a: SIMD, where mask: Mask) -> SIMD {
-        Lane._approximateReciprocal(a, where: mask)
+    public static func approximateReciprocal(_ vector: SIMD, where mask: Mask) -> SIMD {
+        Lane._approximateReciprocal(vector, where: mask)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func approximateReciprocalSquareRoot(_ a: SIMD, where mask: Mask) -> SIMD {
-        Lane._approximateReciprocalSquareRoot(a, where: mask)
+    public static func approximateReciprocalSquareRoot(_ vector: SIMD, where mask: Mask) -> SIMD {
+        Lane._approximateReciprocalSquareRoot(vector, where: mask)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func isNaN(_ a: SIMD, where mask: Mask) -> Mask {
-        Lane._isNaN(a, where: mask)
+    public static func isNaN(_ vector: SIMD, where mask: Mask) -> Mask {
+        Lane._isNaN(vector, where: mask)
     }
 }

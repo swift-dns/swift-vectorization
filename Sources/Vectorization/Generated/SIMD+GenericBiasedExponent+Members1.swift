@@ -2,8 +2,8 @@
 
 extension SIMD where Lane: SIMDIntegerElement {
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func biasedExponent<Source: SIMDFloatElement>(_ a: SIMD<Source>) -> SIMD
+    public static func biasedExponent<Source: SIMDFloatElement>(_ vector: SIMD<Source>) -> SIMD
     where Source.UnsignedLane == Lane {
-        Source._biasedExponent(a)
+        Source._biasedExponent(vector)
     }
 }

@@ -38,147 +38,161 @@ public protocol SIMDElement {
     static func _description(_ a: SIMD<Self>.BlockVector) -> String
     static func _zero() -> SIMD<Self>
     static func _repeating(_ value: Self) -> SIMD<Self>
-    static func _load(from: UnsafePointer<Self>) -> SIMD<Self>
+    static func _load(from source: UnsafePointer<Self>) -> SIMD<Self>
     @available(SwiftStdlib 5.1, *)
     @unsafe static func _load(fromUnchecked span: Span<Self>) -> SIMD<Self>
-    static func _loadAligned(from: UnsafePointer<Self>) -> SIMD<Self>
+    static func _loadAligned(from source: UnsafePointer<Self>) -> SIMD<Self>
     @available(SwiftStdlib 5.1, *)
     @unsafe static func _loadAligned(fromUnchecked span: Span<Self>) -> SIMD<Self>
-    static func _loadFirst(from: UnsafePointer<Self>, count: Int) -> SIMD<Self>
+    static func _loadFirst(from source: UnsafePointer<Self>, count: Int) -> SIMD<Self>
     @available(SwiftStdlib 5.1, *)
     static func _loadFirst(from span: Span<Self>) -> SIMD<Self>
-    static func _store(_ a: SIMD<Self>, to: UnsafeMutablePointer<Self>)
+    static func _store(_ vector: SIMD<Self>, to target: UnsafeMutablePointer<Self>)
     @available(SwiftStdlib 5.1, *)
-    @unsafe static func _store(_ a: SIMD<Self>, toUnchecked span: inout MutableSpan<Self>)
+    @unsafe static func _store(_ vector: SIMD<Self>, toUnchecked span: inout MutableSpan<Self>)
     @available(SwiftStdlib 5.1, *)
-    @unsafe static func _append(_ a: SIMD<Self>, toUnchecked output: inout OutputSpan<Self>)
-    static func _storeAligned(_ a: SIMD<Self>, to: UnsafeMutablePointer<Self>)
+    @unsafe static func _append(_ vector: SIMD<Self>, toUnchecked output: inout OutputSpan<Self>)
+    static func _storeAligned(_ vector: SIMD<Self>, to target: UnsafeMutablePointer<Self>)
     @available(SwiftStdlib 5.1, *)
-    @unsafe static func _storeAligned(_ a: SIMD<Self>, toUnchecked span: inout MutableSpan<Self>)
+    @unsafe static func _storeAligned(
+        _ vector: SIMD<Self>,
+        toUnchecked span: inout MutableSpan<Self>
+    )
     @available(SwiftStdlib 5.1, *)
-    @unsafe static func _appendAligned(_ a: SIMD<Self>, toUnchecked output: inout OutputSpan<Self>)
-    static func _storeFirst(_ a: SIMD<Self>, to: UnsafeMutablePointer<Self>, count: Int)
+    @unsafe static func _appendAligned(
+        _ vector: SIMD<Self>,
+        toUnchecked output: inout OutputSpan<Self>
+    )
+    static func _storeFirst(_ vector: SIMD<Self>, to target: UnsafeMutablePointer<Self>, count: Int)
     @available(SwiftStdlib 5.1, *)
-    static func _storeFirst(_ a: SIMD<Self>, to span: inout MutableSpan<Self>)
+    static func _storeFirst(_ vector: SIMD<Self>, to span: inout MutableSpan<Self>)
     @available(SwiftStdlib 5.1, *)
     @unsafe static func _append(
-        _ a: SIMD<Self>,
+        _ vector: SIMD<Self>,
         addingCount: Int,
         toUnchecked output: inout OutputSpan<Self>
     )
-    static func _selecting(_ mask: SIMD<Self>.Mask, _ a: SIMD<Self>, _ b: SIMD<Self>) -> SIMD<Self>
-    static func _selectingOrZero(_ mask: SIMD<Self>.Mask, _ a: SIMD<Self>) -> SIMD<Self>
-    static func _zeroingSelected(_ mask: SIMD<Self>.Mask, _ a: SIMD<Self>) -> SIMD<Self>
+    static func _selecting(
+        _ mask: SIMD<Self>.Mask,
+        _ ifTrue: SIMD<Self>,
+        _ ifFalse: SIMD<Self>
+    ) -> SIMD<Self>
+    static func _selectingOrZero(_ mask: SIMD<Self>.Mask, _ ifTrue: SIMD<Self>) -> SIMD<Self>
+    static func _zeroingSelected(_ mask: SIMD<Self>.Mask, _ ifFalse: SIMD<Self>) -> SIMD<Self>
     static func _firstLanes(count: Int) -> SIMD<Self>.Mask
     static func _allFalse(_ mask: SIMD<Self>.Mask) -> Bool
-    static func _allBitsSet(_ a: SIMD<Self>) -> Bool
-    static func _reversed(_ a: SIMD<Self>) -> SIMD<Self>
-    static func _slide1Up(_ a: SIMD<Self>) -> SIMD<Self>
-    static func _slide1Up(_ a: SIMD<Self>, fillingWith fill: Self) -> SIMD<Self>
-    static func _slide1Down(_ a: SIMD<Self>, fillingWith fill: Self) -> SIMD<Self>
-    static func _tableLookupBytes(_ a: SIMD<Self>, at indices: SIMD<Self>) -> SIMD<Self>
+    static func _allBitsSet(_ vector: SIMD<Self>) -> Bool
+    static func _reversed(_ vector: SIMD<Self>) -> SIMD<Self>
+    static func _slide1Up(_ vector: SIMD<Self>) -> SIMD<Self>
+    static func _slide1Up(_ vector: SIMD<Self>, fillingWith fill: Self) -> SIMD<Self>
+    static func _slide1Down(_ vector: SIMD<Self>, fillingWith fill: Self) -> SIMD<Self>
+    static func _tableLookupBytes(_ table: SIMD<Self>, at indices: SIMD<Self>) -> SIMD<Self>
     @unsafe static func _tableLookupBytes(
-        _ a: SIMD<Self>,
+        _ table: SIMD<Self>,
         atUnchecked indices: SIMD<Self>
     ) -> SIMD<Self>
-    static func _tableLookupBytesOrZero(_ a: SIMD<Self>, at indices: SIMD<Self>) -> SIMD<Self>
+    static func _tableLookupBytesOrZero(_ table: SIMD<Self>, at indices: SIMD<Self>) -> SIMD<Self>
     @unsafe static func _tableLookupBytesOrZero(
-        _ a: SIMD<Self>,
+        _ table: SIMD<Self>,
         atUnchecked indices: SIMD<Self>
     ) -> SIMD<Self>
     static func _loadInterleaved2(
-        from: UnsafePointer<Self>,
-        _ v0: inout SIMD<Self>,
-        _ v1: inout SIMD<Self>
+        from source: UnsafePointer<Self>,
+        _ first: inout SIMD<Self>,
+        _ second: inout SIMD<Self>
     )
     @available(SwiftStdlib 5.1, *)
     @unsafe static func _loadInterleaved2(
         fromUnchecked span: Span<Self>,
-        _ v0: inout SIMD<Self>,
-        _ v1: inout SIMD<Self>
+        _ first: inout SIMD<Self>,
+        _ second: inout SIMD<Self>
     )
     static func _loadInterleaved3(
-        from: UnsafePointer<Self>,
-        _ v0: inout SIMD<Self>,
-        _ v1: inout SIMD<Self>,
-        _ v2: inout SIMD<Self>
+        from source: UnsafePointer<Self>,
+        _ first: inout SIMD<Self>,
+        _ second: inout SIMD<Self>,
+        _ third: inout SIMD<Self>
     )
     @available(SwiftStdlib 5.1, *)
     @unsafe static func _loadInterleaved3(
         fromUnchecked span: Span<Self>,
-        _ v0: inout SIMD<Self>,
-        _ v1: inout SIMD<Self>,
-        _ v2: inout SIMD<Self>
+        _ first: inout SIMD<Self>,
+        _ second: inout SIMD<Self>,
+        _ third: inout SIMD<Self>
     )
     static func _loadInterleaved4(
-        from: UnsafePointer<Self>,
-        _ v0: inout SIMD<Self>,
-        _ v1: inout SIMD<Self>,
-        _ v2: inout SIMD<Self>,
-        _ v3: inout SIMD<Self>
+        from source: UnsafePointer<Self>,
+        _ first: inout SIMD<Self>,
+        _ second: inout SIMD<Self>,
+        _ third: inout SIMD<Self>,
+        _ fourth: inout SIMD<Self>
     )
     @available(SwiftStdlib 5.1, *)
     @unsafe static func _loadInterleaved4(
         fromUnchecked span: Span<Self>,
-        _ v0: inout SIMD<Self>,
-        _ v1: inout SIMD<Self>,
-        _ v2: inout SIMD<Self>,
-        _ v3: inout SIMD<Self>
+        _ first: inout SIMD<Self>,
+        _ second: inout SIMD<Self>,
+        _ third: inout SIMD<Self>,
+        _ fourth: inout SIMD<Self>
     )
-    static func _storeInterleaved2(_ a: SIMD<Self>, _ b: SIMD<Self>, to: UnsafeMutablePointer<Self>)
+    static func _storeInterleaved2(
+        _ first: SIMD<Self>,
+        _ second: SIMD<Self>,
+        to target: UnsafeMutablePointer<Self>
+    )
     @available(SwiftStdlib 5.1, *)
     @unsafe static func _storeInterleaved2(
-        _ a: SIMD<Self>,
-        _ b: SIMD<Self>,
+        _ first: SIMD<Self>,
+        _ second: SIMD<Self>,
         toUnchecked span: inout MutableSpan<Self>
     )
     @available(SwiftStdlib 5.1, *)
     @unsafe static func _appendInterleaved2(
-        _ a: SIMD<Self>,
-        _ b: SIMD<Self>,
+        _ first: SIMD<Self>,
+        _ second: SIMD<Self>,
         toUnchecked output: inout OutputSpan<Self>
     )
     static func _storeInterleaved3(
-        _ a: SIMD<Self>,
-        _ b: SIMD<Self>,
-        _ c: SIMD<Self>,
-        to: UnsafeMutablePointer<Self>
+        _ first: SIMD<Self>,
+        _ second: SIMD<Self>,
+        _ third: SIMD<Self>,
+        to target: UnsafeMutablePointer<Self>
     )
     @available(SwiftStdlib 5.1, *)
     @unsafe static func _storeInterleaved3(
-        _ a: SIMD<Self>,
-        _ b: SIMD<Self>,
-        _ c: SIMD<Self>,
+        _ first: SIMD<Self>,
+        _ second: SIMD<Self>,
+        _ third: SIMD<Self>,
         toUnchecked span: inout MutableSpan<Self>
     )
     @available(SwiftStdlib 5.1, *)
     @unsafe static func _appendInterleaved3(
-        _ a: SIMD<Self>,
-        _ b: SIMD<Self>,
-        _ c: SIMD<Self>,
+        _ first: SIMD<Self>,
+        _ second: SIMD<Self>,
+        _ third: SIMD<Self>,
         toUnchecked output: inout OutputSpan<Self>
     )
     static func _storeInterleaved4(
-        _ a: SIMD<Self>,
-        _ b: SIMD<Self>,
-        _ c: SIMD<Self>,
-        _ d: SIMD<Self>,
-        to: UnsafeMutablePointer<Self>
+        _ first: SIMD<Self>,
+        _ second: SIMD<Self>,
+        _ third: SIMD<Self>,
+        _ fourth: SIMD<Self>,
+        to target: UnsafeMutablePointer<Self>
     )
     @available(SwiftStdlib 5.1, *)
     @unsafe static func _storeInterleaved4(
-        _ a: SIMD<Self>,
-        _ b: SIMD<Self>,
-        _ c: SIMD<Self>,
-        _ d: SIMD<Self>,
+        _ first: SIMD<Self>,
+        _ second: SIMD<Self>,
+        _ third: SIMD<Self>,
+        _ fourth: SIMD<Self>,
         toUnchecked span: inout MutableSpan<Self>
     )
     @available(SwiftStdlib 5.1, *)
     @unsafe static func _appendInterleaved4(
-        _ a: SIMD<Self>,
-        _ b: SIMD<Self>,
-        _ c: SIMD<Self>,
-        _ d: SIMD<Self>,
+        _ first: SIMD<Self>,
+        _ second: SIMD<Self>,
+        _ third: SIMD<Self>,
+        _ fourth: SIMD<Self>,
         toUnchecked output: inout OutputSpan<Self>
     )
     static func _signBit() -> SIMD<Self>
@@ -186,12 +200,12 @@ public protocol SIMDElement {
     static func _falseMask() -> SIMD<Self>.Mask
     static func _repeatingMask(_ value: Bool) -> SIMD<Self>.Mask
     static func _repeatingBlockMask(bits: UInt) -> SIMD<Self>.Mask
-    static func _loadMask(from: UnsafePointer<UInt8>) -> SIMD<Self>.Mask
+    static func _loadMask(from source: UnsafePointer<UInt8>) -> SIMD<Self>.Mask
     @available(SwiftStdlib 5.1, *)
     @unsafe static func _loadMask(fromUnchecked span: Span<UInt8>) -> SIMD<Self>.Mask
     static func _vector(from mask: SIMD<Self>.Mask) -> SIMD<Self>
     static func _bits(of mask: SIMD<Self>.Mask) -> UInt64
-    static func _storeMask(_ mask: SIMD<Self>.Mask, to: UnsafeMutablePointer<UInt8>) -> Int
+    static func _storeMask(_ mask: SIMD<Self>.Mask, to target: UnsafeMutablePointer<UInt8>) -> Int
     @available(SwiftStdlib 5.1, *)
     @unsafe static func _storeMask(
         _ mask: SIMD<Self>.Mask,
@@ -210,24 +224,24 @@ public protocol SIMDElement {
     static func _atOrBeforeFirstTrue(_ mask: SIMD<Self>.Mask) -> SIMD<Self>.Mask
     static func _atOrAfterFirstTrue(_ mask: SIMD<Self>.Mask) -> SIMD<Self>.Mask
     @unsafe static func _replacingLane(
-        _ a: SIMD<Self>,
+        _ vector: SIMD<Self>,
         atUnchecked index: Int,
         with value: Self
     ) -> SIMD<Self>
-    static func _concatenatingLowerLower(_ a: SIMD<Self>, _ b: SIMD<Self>) -> SIMD<Self>
-    static func _concatenatingUpperUpper(_ a: SIMD<Self>, _ b: SIMD<Self>) -> SIMD<Self>
-    static func _concatenatingUpperLower(_ a: SIMD<Self>, _ b: SIMD<Self>) -> SIMD<Self>
-    static func _reversedBlocks(_ a: SIMD<Self>) -> SIMD<Self>
-    static func _reversed2(_ a: SIMD<Self>) -> SIMD<Self>
-    static func _reversed4(_ a: SIMD<Self>) -> SIMD<Self>
-    static func _reversed8(_ a: SIMD<Self>) -> SIMD<Self>
-    static func _oddEvenBlocks(_ a: SIMD<Self>, _ b: SIMD<Self>) -> SIMD<Self>
-    static func _swappingAdjacentBlocks(_ a: SIMD<Self>) -> SIMD<Self>
-    static func _interleavingEvenBlocks(_ a: SIMD<Self>, _ b: SIMD<Self>) -> SIMD<Self>
-    static func _interleavingOddBlocks(_ a: SIMD<Self>, _ b: SIMD<Self>) -> SIMD<Self>
-    static func _interleavingLowerBlocks(_ a: SIMD<Self>, _ b: SIMD<Self>) -> SIMD<Self>
-    static func _interleavingUpperBlocks(_ a: SIMD<Self>, _ b: SIMD<Self>) -> SIMD<Self>
-    static func _create2(_ a: SIMD<Self>, _ b: SIMD<Self>) -> (SIMD<Self>, SIMD<Self>)
+    static func _concatenatingLowerLower(_ upper: SIMD<Self>, _ lower: SIMD<Self>) -> SIMD<Self>
+    static func _concatenatingUpperUpper(_ upper: SIMD<Self>, _ lower: SIMD<Self>) -> SIMD<Self>
+    static func _concatenatingUpperLower(_ upper: SIMD<Self>, _ lower: SIMD<Self>) -> SIMD<Self>
+    static func _reversedBlocks(_ vector: SIMD<Self>) -> SIMD<Self>
+    static func _reversed2(_ vector: SIMD<Self>) -> SIMD<Self>
+    static func _reversed4(_ vector: SIMD<Self>) -> SIMD<Self>
+    static func _reversed8(_ vector: SIMD<Self>) -> SIMD<Self>
+    static func _oddEvenBlocks(_ odd: SIMD<Self>, _ even: SIMD<Self>) -> SIMD<Self>
+    static func _swappingAdjacentBlocks(_ vector: SIMD<Self>) -> SIMD<Self>
+    static func _interleavingEvenBlocks(_ lhs: SIMD<Self>, _ rhs: SIMD<Self>) -> SIMD<Self>
+    static func _interleavingOddBlocks(_ lhs: SIMD<Self>, _ rhs: SIMD<Self>) -> SIMD<Self>
+    static func _interleavingLowerBlocks(_ lhs: SIMD<Self>, _ rhs: SIMD<Self>) -> SIMD<Self>
+    static func _interleavingUpperBlocks(_ lhs: SIMD<Self>, _ rhs: SIMD<Self>) -> SIMD<Self>
+    static func _create2(_ first: SIMD<Self>, _ second: SIMD<Self>) -> (SIMD<Self>, SIMD<Self>)
     @unsafe static func _get2(
         _ tuple: (SIMD<Self>, SIMD<Self>),
         atUnchecked index: Int
@@ -235,12 +249,12 @@ public protocol SIMDElement {
     @unsafe static func _set2(
         _ tuple: (SIMD<Self>, SIMD<Self>),
         atUnchecked index: Int,
-        to a: SIMD<Self>
+        to vector: SIMD<Self>
     ) -> (SIMD<Self>, SIMD<Self>)
     static func _create3(
-        _ a: SIMD<Self>,
-        _ b: SIMD<Self>,
-        _ c: SIMD<Self>
+        _ first: SIMD<Self>,
+        _ second: SIMD<Self>,
+        _ third: SIMD<Self>
     ) -> (SIMD<Self>, SIMD<Self>, SIMD<Self>)
     @unsafe static func _get3(
         _ tuple: (SIMD<Self>, SIMD<Self>, SIMD<Self>),
@@ -249,13 +263,13 @@ public protocol SIMDElement {
     @unsafe static func _set3(
         _ tuple: (SIMD<Self>, SIMD<Self>, SIMD<Self>),
         atUnchecked index: Int,
-        to a: SIMD<Self>
+        to vector: SIMD<Self>
     ) -> (SIMD<Self>, SIMD<Self>, SIMD<Self>)
     static func _create4(
-        _ a: SIMD<Self>,
-        _ b: SIMD<Self>,
-        _ c: SIMD<Self>,
-        _ d: SIMD<Self>
+        _ first: SIMD<Self>,
+        _ second: SIMD<Self>,
+        _ third: SIMD<Self>,
+        _ fourth: SIMD<Self>
     ) -> (SIMD<Self>, SIMD<Self>, SIMD<Self>, SIMD<Self>)
     @unsafe static func _get4(
         _ tuple: (SIMD<Self>, SIMD<Self>, SIMD<Self>, SIMD<Self>),
@@ -264,49 +278,55 @@ public protocol SIMDElement {
     @unsafe static func _set4(
         _ tuple: (SIMD<Self>, SIMD<Self>, SIMD<Self>, SIMD<Self>),
         atUnchecked index: Int,
-        to a: SIMD<Self>
+        to vector: SIMD<Self>
     ) -> (SIMD<Self>, SIMD<Self>, SIMD<Self>, SIMD<Self>)
     static func _indices(from vector: SIMD<Self>.Indices) -> SIMD<Self>.Indices
     @unsafe static func _indices(fromUnchecked vector: SIMD<Self>.Indices) -> SIMD<Self>.Indices
-    static func _compressed(_ a: SIMD<Self>, where mask: SIMD<Self>.Mask) -> SIMD<Self>
-    static func _compressedNot(_ a: SIMD<Self>, where mask: SIMD<Self>.Mask) -> SIMD<Self>
-    static func _expanded(_ a: SIMD<Self>, where mask: SIMD<Self>.Mask) -> SIMD<Self>
+    static func _compressed(_ vector: SIMD<Self>, where mask: SIMD<Self>.Mask) -> SIMD<Self>
+    static func _compressedNot(_ vector: SIMD<Self>, where mask: SIMD<Self>.Mask) -> SIMD<Self>
+    static func _expanded(_ vector: SIMD<Self>, where mask: SIMD<Self>.Mask) -> SIMD<Self>
     static func _repeating(_ value: Self, where mask: SIMD<Self>.Mask) -> SIMD<Self>
     static func _repeating(
         _ value: Self,
         where mask: SIMD<Self>.Mask,
         otherwise: SIMD<Self>
     ) -> SIMD<Self>
-    @unsafe static func _shiftedLeftLanes(_ a: SIMD<Self>, byUnchecked lanes: Int) -> SIMD<Self>
+    @unsafe static func _shiftedLeftLanes(
+        _ vector: SIMD<Self>,
+        byUnchecked lanes: Int
+    ) -> SIMD<Self>
     @unsafe static func _combinedShiftedRightBytes(
-        _ a: SIMD<Self>,
-        _ b: SIMD<Self>,
+        _ upper: SIMD<Self>,
+        _ lower: SIMD<Self>,
         byUnchecked bytes: Int
     ) -> SIMD<Self>
     @unsafe static func _combinedShiftedRightLanes(
-        _ a: SIMD<Self>,
-        _ b: SIMD<Self>,
+        _ upper: SIMD<Self>,
+        _ lower: SIMD<Self>,
         byUnchecked lanes: Int
     ) -> SIMD<Self>
-    @unsafe static func _broadcasting(_ a: SIMD<Self>, blockUnchecked block: Int) -> SIMD<Self>
-    @unsafe static func _slideUpBlocks(_ a: SIMD<Self>, byUnchecked blocks: Int) -> SIMD<Self>
-    @unsafe static func _slideDownBlocks(_ a: SIMD<Self>, byUnchecked blocks: Int) -> SIMD<Self>
+    @unsafe static func _broadcasting(_ vector: SIMD<Self>, blockUnchecked block: Int) -> SIMD<Self>
+    @unsafe static func _slideUpBlocks(_ vector: SIMD<Self>, byUnchecked blocks: Int) -> SIMD<Self>
+    @unsafe static func _slideDownBlocks(
+        _ vector: SIMD<Self>,
+        byUnchecked blocks: Int
+    ) -> SIMD<Self>
     @unsafe static func _combinedSlideDownLanes(
-        _ a: SIMD<Self>,
-        _ b: SIMD<Self>,
+        _ upper: SIMD<Self>,
+        _ lower: SIMD<Self>,
         byUnchecked lanes: Int
     ) -> SIMD<Self>
-    static func _loadRepeatingBlock(from: UnsafePointer<Self>) -> SIMD<Self>
+    static func _loadRepeatingBlock(from source: UnsafePointer<Self>) -> SIMD<Self>
     @available(SwiftStdlib 5.1, *)
     @unsafe static func _loadRepeatingBlock(fromUnchecked span: Span<Self>) -> SIMD<Self>
-    static func _load(from: UnsafePointer<Self>, where mask: SIMD<Self>.Mask) -> SIMD<Self>
+    static func _load(from source: UnsafePointer<Self>, where mask: SIMD<Self>.Mask) -> SIMD<Self>
     @available(SwiftStdlib 5.1, *)
     @unsafe static func _load(
         fromUnchecked span: Span<Self>,
         where mask: SIMD<Self>.Mask
     ) -> SIMD<Self>
     static func _load(
-        from: UnsafePointer<Self>,
+        from source: UnsafePointer<Self>,
         where mask: SIMD<Self>.Mask,
         otherwise: SIMD<Self>
     ) -> SIMD<Self>
@@ -317,42 +337,59 @@ public protocol SIMDElement {
         otherwise: SIMD<Self>
     ) -> SIMD<Self>
     static func _loadFirst(
-        from: UnsafePointer<Self>,
+        from source: UnsafePointer<Self>,
         count: Int,
         otherwise: SIMD<Self>
     ) -> SIMD<Self>
     @available(SwiftStdlib 5.1, *)
     static func _loadFirst(from span: Span<Self>, otherwise: SIMD<Self>) -> SIMD<Self>
-    static func _loadingUpperHalf(_ a: SIMD<Self>, from: UnsafePointer<Self>) -> SIMD<Self>
+    static func _loadingUpperHalf(
+        _ vector: SIMD<Self>,
+        from source: UnsafePointer<Self>
+    ) -> SIMD<Self>
     @available(SwiftStdlib 5.1, *)
     @unsafe static func _loadingUpperHalf(
-        _ a: SIMD<Self>,
+        _ vector: SIMD<Self>,
         fromUnchecked span: Span<Self>
     ) -> SIMD<Self>
-    static func _store(_ a: SIMD<Self>, to: UnsafeMutablePointer<Self>, where mask: SIMD<Self>.Mask)
+    static func _store(
+        _ vector: SIMD<Self>,
+        to target: UnsafeMutablePointer<Self>,
+        where mask: SIMD<Self>.Mask
+    )
     @available(SwiftStdlib 5.1, *)
     @unsafe static func _store(
-        _ a: SIMD<Self>,
+        _ vector: SIMD<Self>,
         toUnchecked span: inout MutableSpan<Self>,
         where mask: SIMD<Self>.Mask
     )
-    static func _storeRepeating(_ value: Self, count: Int, to: UnsafeMutablePointer<Self>)
+    static func _storeRepeating(_ value: Self, count: Int, to target: UnsafeMutablePointer<Self>)
     @available(SwiftStdlib 5.1, *)
     static func _storeRepeating(_ value: Self, to span: inout MutableSpan<Self>)
-    static func _copy(count: Int, from: UnsafePointer<Self>, to: UnsafeMutablePointer<Self>)
+    static func _copy(
+        count: Int,
+        from source: UnsafePointer<Self>,
+        to target: UnsafeMutablePointer<Self>
+    )
     @available(SwiftStdlib 5.1, *)
-    static func _copy(from: Span<Self>, to: inout MutableSpan<Self>)
-    static func _compressed(_ a: SIMD<Self>, bits: UnsafePointer<UInt8>) -> SIMD<Self>
+    static func _copy(from source: Span<Self>, to target: inout MutableSpan<Self>)
+    static func _compressed(_ vector: SIMD<Self>, bits: UnsafePointer<UInt8>) -> SIMD<Self>
     @available(SwiftStdlib 5.1, *)
-    @unsafe static func _compressed(_ a: SIMD<Self>, bitsUnchecked span: Span<UInt8>) -> SIMD<Self>
-    static func _loadExpanded(from: UnsafePointer<Self>, where mask: SIMD<Self>.Mask) -> SIMD<Self>
+    @unsafe static func _compressed(
+        _ vector: SIMD<Self>,
+        bitsUnchecked span: Span<UInt8>
+    ) -> SIMD<Self>
+    static func _loadExpanded(
+        from source: UnsafePointer<Self>,
+        where mask: SIMD<Self>.Mask
+    ) -> SIMD<Self>
     @available(SwiftStdlib 5.1, *)
     @unsafe static func _loadExpanded(
         fromUnchecked span: Span<Self>,
         where mask: SIMD<Self>.Mask
     ) -> SIMD<Self>
     static func _loadExpanded(
-        from: UnsafePointer<Self>,
+        from source: UnsafePointer<Self>,
         where mask: SIMD<Self>.Mask,
         otherwise: SIMD<Self>
     ) -> SIMD<Self>
@@ -362,368 +399,429 @@ public protocol SIMDElement {
         where mask: SIMD<Self>.Mask,
         otherwise: SIMD<Self>
     ) -> SIMD<Self>
-    static func _storeStreaming(_ a: SIMD<Self>, to: UnsafeMutablePointer<Self>)
+    static func _storeStreaming(_ vector: SIMD<Self>, to target: UnsafeMutablePointer<Self>)
     @available(SwiftStdlib 5.1, *)
-    @unsafe static func _storeStreaming(_ a: SIMD<Self>, toUnchecked span: inout MutableSpan<Self>)
-    static func _loadHalf(from: UnsafePointer<Self>) -> SIMD<Self>.HalfVector
+    @unsafe static func _storeStreaming(
+        _ vector: SIMD<Self>,
+        toUnchecked span: inout MutableSpan<Self>
+    )
+    static func _loadHalf(from source: UnsafePointer<Self>) -> SIMD<Self>.HalfVector
     @available(SwiftStdlib 5.1, *)
     @unsafe static func _loadHalf(fromUnchecked span: Span<Self>) -> SIMD<Self>.HalfVector
-    static func _store(_ a: SIMD<Self>.HalfVector, to: UnsafeMutablePointer<Self>)
+    static func _store(_ vector: SIMD<Self>.HalfVector, to target: UnsafeMutablePointer<Self>)
     @available(SwiftStdlib 5.1, *)
     @unsafe static func _store(
-        _ a: SIMD<Self>.HalfVector,
+        _ vector: SIMD<Self>.HalfVector,
         toUnchecked span: inout MutableSpan<Self>
     )
     @available(SwiftStdlib 5.1, *)
     @unsafe static func _append(
-        _ a: SIMD<Self>.HalfVector,
+        _ vector: SIMD<Self>.HalfVector,
         toUnchecked output: inout OutputSpan<Self>
     )
-    static func _loadBlock(from: UnsafePointer<Self>) -> SIMD<Self>.BlockVector
+    static func _loadBlock(from source: UnsafePointer<Self>) -> SIMD<Self>.BlockVector
     @available(SwiftStdlib 5.1, *)
     @unsafe static func _loadBlock(fromUnchecked span: Span<Self>) -> SIMD<Self>.BlockVector
-    static func _store(_ a: SIMD<Self>.BlockVector, to: UnsafeMutablePointer<Self>)
+    static func _store(_ vector: SIMD<Self>.BlockVector, to target: UnsafeMutablePointer<Self>)
     @available(SwiftStdlib 5.1, *)
     @unsafe static func _store(
-        _ a: SIMD<Self>.BlockVector,
+        _ vector: SIMD<Self>.BlockVector,
         toUnchecked span: inout MutableSpan<Self>
     )
     @available(SwiftStdlib 5.1, *)
     @unsafe static func _append(
-        _ a: SIMD<Self>.BlockVector,
+        _ vector: SIMD<Self>.BlockVector,
         toUnchecked output: inout OutputSpan<Self>
     )
-    static func _lowerHalf(_ a: SIMD<Self>) -> SIMD<Self>.HalfVector
-    static func _upperHalf(_ a: SIMD<Self>) -> SIMD<Self>.HalfVector
-    static func _combining(_ a: SIMD<Self>.HalfVector, _ b: SIMD<Self>.HalfVector) -> SIMD<Self>
-    static func _zeroExtending(_ a: SIMD<Self>.HalfVector) -> SIMD<Self>
+    static func _lowerHalf(_ vector: SIMD<Self>) -> SIMD<Self>.HalfVector
+    static func _upperHalf(_ vector: SIMD<Self>) -> SIMD<Self>.HalfVector
+    static func _combining(
+        _ upper: SIMD<Self>.HalfVector,
+        _ lower: SIMD<Self>.HalfVector
+    ) -> SIMD<Self>
+    static func _zeroExtending(_ vector: SIMD<Self>.HalfVector) -> SIMD<Self>
     static func _lowerHalf(_ mask: SIMD<Self>.Mask) -> SIMD<Self>.HalfMask
-    @unsafe static func _block(_ a: SIMD<Self>, atUnchecked index: Int) -> SIMD<Self>.BlockVector
+    @unsafe static func _block(
+        _ vector: SIMD<Self>,
+        atUnchecked index: Int
+    ) -> SIMD<Self>.BlockVector
     @unsafe static func _replacingBlock(
-        _ a: SIMD<Self>,
+        _ vector: SIMD<Self>,
         atUnchecked index: Int,
-        with b: SIMD<Self>.BlockVector
+        with block: SIMD<Self>.BlockVector
     ) -> SIMD<Self>
 
-    static func _vector(bitPatternOfUInt8 a: SIMD<UInt8>) -> SIMD<Self>
-    static func _vector(bitPatternOfUInt16 a: SIMD<UInt16>) -> SIMD<Self>
-    static func _vector(bitPatternOfUInt32 a: SIMD<UInt32>) -> SIMD<Self>
-    static func _vector(bitPatternOfUInt64 a: SIMD<UInt64>) -> SIMD<Self>
-    static func _vector(bitPatternOfInt8 a: SIMD<Int8>) -> SIMD<Self>
-    static func _vector(bitPatternOfInt16 a: SIMD<Int16>) -> SIMD<Self>
-    static func _vector(bitPatternOfInt32 a: SIMD<Int32>) -> SIMD<Self>
-    static func _vector(bitPatternOfInt64 a: SIMD<Int64>) -> SIMD<Self>
-    static func _vector(bitPatternOfFloat a: SIMD<Float>) -> SIMD<Self>
-    static func _vector(bitPatternOfDouble a: SIMD<Double>) -> SIMD<Self>
+    static func _vector(bitPatternOfUInt8 vector: SIMD<UInt8>) -> SIMD<Self>
+    static func _vector(bitPatternOfUInt16 vector: SIMD<UInt16>) -> SIMD<Self>
+    static func _vector(bitPatternOfUInt32 vector: SIMD<UInt32>) -> SIMD<Self>
+    static func _vector(bitPatternOfUInt64 vector: SIMD<UInt64>) -> SIMD<Self>
+    static func _vector(bitPatternOfInt8 vector: SIMD<Int8>) -> SIMD<Self>
+    static func _vector(bitPatternOfInt16 vector: SIMD<Int16>) -> SIMD<Self>
+    static func _vector(bitPatternOfInt32 vector: SIMD<Int32>) -> SIMD<Self>
+    static func _vector(bitPatternOfInt64 vector: SIMD<Int64>) -> SIMD<Self>
+    static func _vector(bitPatternOfFloat vector: SIMD<Float>) -> SIMD<Self>
+    static func _vector(bitPatternOfDouble vector: SIMD<Double>) -> SIMD<Self>
     #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @available(SwiftStdlib 5.3, *)
-    static func _vector(bitPatternOfFloat16 a: SIMD<Float16>) -> SIMD<Self>
+    static func _vector(bitPatternOfFloat16 vector: SIMD<Float16>) -> SIMD<Self>
     #endif
-    static func _vector(bitPatternOfBFloat16 a: SIMD<BFloat16>) -> SIMD<Self>
+    static func _vector(bitPatternOfBFloat16 vector: SIMD<BFloat16>) -> SIMD<Self>
     static func _vector<Result: SIMDElement>(
-        bitPattern a: SIMD<Self>,
+        bitPattern vector: SIMD<Self>,
         as result: Result.Type
     ) -> SIMD<Result>
-    static func _vector(resizingOfUInt8 a: SIMD<UInt8>) -> SIMD<Self>
-    static func _vector(resizingOfHalfUInt8 a: SIMD<UInt8>.HalfVector) -> SIMD<Self>
-    static func _vector(resizingOfQuarterUInt8 a: SIMD<UInt8>.QuarterVector) -> SIMD<Self>
-    static func _vector(resizingOfEighthUInt8 a: SIMD<UInt8>.EighthVector) -> SIMD<Self>
-    static func _vector(resizingOfUInt16 a: SIMD<UInt16>) -> SIMD<Self>
-    static func _vector(resizingOfHalfUInt16 a: SIMD<UInt16>.HalfVector) -> SIMD<Self>
-    static func _vector(resizingOfQuarterUInt16 a: SIMD<UInt16>.QuarterVector) -> SIMD<Self>
-    static func _vector(resizingOfUInt32 a: SIMD<UInt32>) -> SIMD<Self>
-    static func _vector(resizingOfHalfUInt32 a: SIMD<UInt32>.HalfVector) -> SIMD<Self>
-    static func _vector(resizingOfUInt64 a: SIMD<UInt64>) -> SIMD<Self>
-    static func _vector(resizingOfHalfUInt64 a: SIMD<UInt64>.HalfVector) -> SIMD<Self>
-    static func _vector(resizingOfInt8 a: SIMD<Int8>) -> SIMD<Self>
-    static func _vector(resizingOfHalfInt8 a: SIMD<Int8>.HalfVector) -> SIMD<Self>
-    static func _vector(resizingOfQuarterInt8 a: SIMD<Int8>.QuarterVector) -> SIMD<Self>
-    static func _vector(resizingOfEighthInt8 a: SIMD<Int8>.EighthVector) -> SIMD<Self>
-    static func _vector(resizingOfInt16 a: SIMD<Int16>) -> SIMD<Self>
-    static func _vector(resizingOfHalfInt16 a: SIMD<Int16>.HalfVector) -> SIMD<Self>
-    static func _vector(resizingOfQuarterInt16 a: SIMD<Int16>.QuarterVector) -> SIMD<Self>
-    static func _vector(resizingOfInt32 a: SIMD<Int32>) -> SIMD<Self>
-    static func _vector(resizingOfHalfInt32 a: SIMD<Int32>.HalfVector) -> SIMD<Self>
-    static func _vector(resizingOfInt64 a: SIMD<Int64>) -> SIMD<Self>
-    static func _vector(resizingOfHalfInt64 a: SIMD<Int64>.HalfVector) -> SIMD<Self>
-    static func _vector(resizingOfFloat a: SIMD<Float>) -> SIMD<Self>
-    static func _vector(resizingOfHalfFloat a: SIMD<Float>.HalfVector) -> SIMD<Self>
-    static func _vector(resizingOfDouble a: SIMD<Double>) -> SIMD<Self>
-    static func _vector(resizingOfHalfDouble a: SIMD<Double>.HalfVector) -> SIMD<Self>
+    static func _vector(resizingOfUInt8 vector: SIMD<UInt8>) -> SIMD<Self>
+    static func _vector(resizingOfHalfUInt8 vector: SIMD<UInt8>.HalfVector) -> SIMD<Self>
+    static func _vector(resizingOfQuarterUInt8 vector: SIMD<UInt8>.QuarterVector) -> SIMD<Self>
+    static func _vector(resizingOfEighthUInt8 vector: SIMD<UInt8>.EighthVector) -> SIMD<Self>
+    static func _vector(resizingOfUInt16 vector: SIMD<UInt16>) -> SIMD<Self>
+    static func _vector(resizingOfHalfUInt16 vector: SIMD<UInt16>.HalfVector) -> SIMD<Self>
+    static func _vector(resizingOfQuarterUInt16 vector: SIMD<UInt16>.QuarterVector) -> SIMD<Self>
+    static func _vector(resizingOfUInt32 vector: SIMD<UInt32>) -> SIMD<Self>
+    static func _vector(resizingOfHalfUInt32 vector: SIMD<UInt32>.HalfVector) -> SIMD<Self>
+    static func _vector(resizingOfUInt64 vector: SIMD<UInt64>) -> SIMD<Self>
+    static func _vector(resizingOfHalfUInt64 vector: SIMD<UInt64>.HalfVector) -> SIMD<Self>
+    static func _vector(resizingOfInt8 vector: SIMD<Int8>) -> SIMD<Self>
+    static func _vector(resizingOfHalfInt8 vector: SIMD<Int8>.HalfVector) -> SIMD<Self>
+    static func _vector(resizingOfQuarterInt8 vector: SIMD<Int8>.QuarterVector) -> SIMD<Self>
+    static func _vector(resizingOfEighthInt8 vector: SIMD<Int8>.EighthVector) -> SIMD<Self>
+    static func _vector(resizingOfInt16 vector: SIMD<Int16>) -> SIMD<Self>
+    static func _vector(resizingOfHalfInt16 vector: SIMD<Int16>.HalfVector) -> SIMD<Self>
+    static func _vector(resizingOfQuarterInt16 vector: SIMD<Int16>.QuarterVector) -> SIMD<Self>
+    static func _vector(resizingOfInt32 vector: SIMD<Int32>) -> SIMD<Self>
+    static func _vector(resizingOfHalfInt32 vector: SIMD<Int32>.HalfVector) -> SIMD<Self>
+    static func _vector(resizingOfInt64 vector: SIMD<Int64>) -> SIMD<Self>
+    static func _vector(resizingOfHalfInt64 vector: SIMD<Int64>.HalfVector) -> SIMD<Self>
+    static func _vector(resizingOfFloat vector: SIMD<Float>) -> SIMD<Self>
+    static func _vector(resizingOfHalfFloat vector: SIMD<Float>.HalfVector) -> SIMD<Self>
+    static func _vector(resizingOfDouble vector: SIMD<Double>) -> SIMD<Self>
+    static func _vector(resizingOfHalfDouble vector: SIMD<Double>.HalfVector) -> SIMD<Self>
     #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @available(SwiftStdlib 5.3, *)
-    static func _vector(resizingOfFloat16 a: SIMD<Float16>) -> SIMD<Self>
+    static func _vector(resizingOfFloat16 vector: SIMD<Float16>) -> SIMD<Self>
     @available(SwiftStdlib 5.3, *)
-    static func _vector(resizingOfHalfFloat16 a: SIMD<Float16>.HalfVector) -> SIMD<Self>
+    static func _vector(resizingOfHalfFloat16 vector: SIMD<Float16>.HalfVector) -> SIMD<Self>
     @available(SwiftStdlib 5.3, *)
-    static func _vector(resizingOfQuarterFloat16 a: SIMD<Float16>.QuarterVector) -> SIMD<Self>
+    static func _vector(resizingOfQuarterFloat16 vector: SIMD<Float16>.QuarterVector) -> SIMD<Self>
     #endif
-    static func _vector(resizingOfBFloat16 a: SIMD<BFloat16>) -> SIMD<Self>
-    static func _vector(resizingOfHalfBFloat16 a: SIMD<BFloat16>.HalfVector) -> SIMD<Self>
-    static func _vector(resizingOfQuarterBFloat16 a: SIMD<BFloat16>.QuarterVector) -> SIMD<Self>
+    static func _vector(resizingOfBFloat16 vector: SIMD<BFloat16>) -> SIMD<Self>
+    static func _vector(resizingOfHalfBFloat16 vector: SIMD<BFloat16>.HalfVector) -> SIMD<Self>
+    static func _vector(
+        resizingOfQuarterBFloat16 vector: SIMD<BFloat16>.QuarterVector
+    ) -> SIMD<Self>
     static func _vector<Result: SIMDElement>(
-        resizing a: SIMD<Self>,
+        resizing vector: SIMD<Self>,
         as result: Result.Type
     ) -> SIMD<Result>
     static func _vector<Result: SIMDElement>(
-        resizing a: SIMD<Self>.HalfVector,
+        resizing vector: SIMD<Self>.HalfVector,
         as result: Result.Type
     ) -> SIMD<Result>
-    static func _vector(zeroExtendingResizingOfUInt8 a: SIMD<UInt8>) -> SIMD<Self>
-    static func _vector(zeroExtendingResizingOfHalfUInt8 a: SIMD<UInt8>.HalfVector) -> SIMD<Self>
+    static func _vector(zeroExtendingResizingOfUInt8 vector: SIMD<UInt8>) -> SIMD<Self>
     static func _vector(
-        zeroExtendingResizingOfQuarterUInt8 a: SIMD<UInt8>.QuarterVector
+        zeroExtendingResizingOfHalfUInt8 vector: SIMD<UInt8>.HalfVector
     ) -> SIMD<Self>
     static func _vector(
-        zeroExtendingResizingOfEighthUInt8 a: SIMD<UInt8>.EighthVector
+        zeroExtendingResizingOfQuarterUInt8 vector: SIMD<UInt8>.QuarterVector
     ) -> SIMD<Self>
-    static func _vector(zeroExtendingResizingOfUInt16 a: SIMD<UInt16>) -> SIMD<Self>
-    static func _vector(zeroExtendingResizingOfHalfUInt16 a: SIMD<UInt16>.HalfVector) -> SIMD<Self>
     static func _vector(
-        zeroExtendingResizingOfQuarterUInt16 a: SIMD<UInt16>.QuarterVector
+        zeroExtendingResizingOfEighthUInt8 vector: SIMD<UInt8>.EighthVector
     ) -> SIMD<Self>
-    static func _vector(zeroExtendingResizingOfUInt32 a: SIMD<UInt32>) -> SIMD<Self>
-    static func _vector(zeroExtendingResizingOfHalfUInt32 a: SIMD<UInt32>.HalfVector) -> SIMD<Self>
-    static func _vector(zeroExtendingResizingOfUInt64 a: SIMD<UInt64>) -> SIMD<Self>
-    static func _vector(zeroExtendingResizingOfHalfUInt64 a: SIMD<UInt64>.HalfVector) -> SIMD<Self>
-    static func _vector(zeroExtendingResizingOfInt8 a: SIMD<Int8>) -> SIMD<Self>
-    static func _vector(zeroExtendingResizingOfHalfInt8 a: SIMD<Int8>.HalfVector) -> SIMD<Self>
+    static func _vector(zeroExtendingResizingOfUInt16 vector: SIMD<UInt16>) -> SIMD<Self>
     static func _vector(
-        zeroExtendingResizingOfQuarterInt8 a: SIMD<Int8>.QuarterVector
+        zeroExtendingResizingOfHalfUInt16 vector: SIMD<UInt16>.HalfVector
     ) -> SIMD<Self>
-    static func _vector(zeroExtendingResizingOfEighthInt8 a: SIMD<Int8>.EighthVector) -> SIMD<Self>
-    static func _vector(zeroExtendingResizingOfInt16 a: SIMD<Int16>) -> SIMD<Self>
-    static func _vector(zeroExtendingResizingOfHalfInt16 a: SIMD<Int16>.HalfVector) -> SIMD<Self>
     static func _vector(
-        zeroExtendingResizingOfQuarterInt16 a: SIMD<Int16>.QuarterVector
+        zeroExtendingResizingOfQuarterUInt16 vector: SIMD<UInt16>.QuarterVector
     ) -> SIMD<Self>
-    static func _vector(zeroExtendingResizingOfInt32 a: SIMD<Int32>) -> SIMD<Self>
-    static func _vector(zeroExtendingResizingOfHalfInt32 a: SIMD<Int32>.HalfVector) -> SIMD<Self>
-    static func _vector(zeroExtendingResizingOfInt64 a: SIMD<Int64>) -> SIMD<Self>
-    static func _vector(zeroExtendingResizingOfHalfInt64 a: SIMD<Int64>.HalfVector) -> SIMD<Self>
-    static func _vector(zeroExtendingResizingOfFloat a: SIMD<Float>) -> SIMD<Self>
-    static func _vector(zeroExtendingResizingOfHalfFloat a: SIMD<Float>.HalfVector) -> SIMD<Self>
-    static func _vector(zeroExtendingResizingOfDouble a: SIMD<Double>) -> SIMD<Self>
-    static func _vector(zeroExtendingResizingOfHalfDouble a: SIMD<Double>.HalfVector) -> SIMD<Self>
+    static func _vector(zeroExtendingResizingOfUInt32 vector: SIMD<UInt32>) -> SIMD<Self>
+    static func _vector(
+        zeroExtendingResizingOfHalfUInt32 vector: SIMD<UInt32>.HalfVector
+    ) -> SIMD<Self>
+    static func _vector(zeroExtendingResizingOfUInt64 vector: SIMD<UInt64>) -> SIMD<Self>
+    static func _vector(
+        zeroExtendingResizingOfHalfUInt64 vector: SIMD<UInt64>.HalfVector
+    ) -> SIMD<Self>
+    static func _vector(zeroExtendingResizingOfInt8 vector: SIMD<Int8>) -> SIMD<Self>
+    static func _vector(zeroExtendingResizingOfHalfInt8 vector: SIMD<Int8>.HalfVector) -> SIMD<Self>
+    static func _vector(
+        zeroExtendingResizingOfQuarterInt8 vector: SIMD<Int8>.QuarterVector
+    ) -> SIMD<Self>
+    static func _vector(
+        zeroExtendingResizingOfEighthInt8 vector: SIMD<Int8>.EighthVector
+    ) -> SIMD<Self>
+    static func _vector(zeroExtendingResizingOfInt16 vector: SIMD<Int16>) -> SIMD<Self>
+    static func _vector(
+        zeroExtendingResizingOfHalfInt16 vector: SIMD<Int16>.HalfVector
+    ) -> SIMD<Self>
+    static func _vector(
+        zeroExtendingResizingOfQuarterInt16 vector: SIMD<Int16>.QuarterVector
+    ) -> SIMD<Self>
+    static func _vector(zeroExtendingResizingOfInt32 vector: SIMD<Int32>) -> SIMD<Self>
+    static func _vector(
+        zeroExtendingResizingOfHalfInt32 vector: SIMD<Int32>.HalfVector
+    ) -> SIMD<Self>
+    static func _vector(zeroExtendingResizingOfInt64 vector: SIMD<Int64>) -> SIMD<Self>
+    static func _vector(
+        zeroExtendingResizingOfHalfInt64 vector: SIMD<Int64>.HalfVector
+    ) -> SIMD<Self>
+    static func _vector(zeroExtendingResizingOfFloat vector: SIMD<Float>) -> SIMD<Self>
+    static func _vector(
+        zeroExtendingResizingOfHalfFloat vector: SIMD<Float>.HalfVector
+    ) -> SIMD<Self>
+    static func _vector(zeroExtendingResizingOfDouble vector: SIMD<Double>) -> SIMD<Self>
+    static func _vector(
+        zeroExtendingResizingOfHalfDouble vector: SIMD<Double>.HalfVector
+    ) -> SIMD<Self>
     #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @available(SwiftStdlib 5.3, *)
-    static func _vector(zeroExtendingResizingOfFloat16 a: SIMD<Float16>) -> SIMD<Self>
+    static func _vector(zeroExtendingResizingOfFloat16 vector: SIMD<Float16>) -> SIMD<Self>
     @available(SwiftStdlib 5.3, *)
     static func _vector(
-        zeroExtendingResizingOfHalfFloat16 a: SIMD<Float16>.HalfVector
+        zeroExtendingResizingOfHalfFloat16 vector: SIMD<Float16>.HalfVector
     ) -> SIMD<Self>
     @available(SwiftStdlib 5.3, *)
     static func _vector(
-        zeroExtendingResizingOfQuarterFloat16 a: SIMD<Float16>.QuarterVector
+        zeroExtendingResizingOfQuarterFloat16 vector: SIMD<Float16>.QuarterVector
     ) -> SIMD<Self>
     #endif
-    static func _vector(zeroExtendingResizingOfBFloat16 a: SIMD<BFloat16>) -> SIMD<Self>
+    static func _vector(zeroExtendingResizingOfBFloat16 vector: SIMD<BFloat16>) -> SIMD<Self>
     static func _vector(
-        zeroExtendingResizingOfHalfBFloat16 a: SIMD<BFloat16>.HalfVector
+        zeroExtendingResizingOfHalfBFloat16 vector: SIMD<BFloat16>.HalfVector
     ) -> SIMD<Self>
     static func _vector(
-        zeroExtendingResizingOfQuarterBFloat16 a: SIMD<BFloat16>.QuarterVector
+        zeroExtendingResizingOfQuarterBFloat16 vector: SIMD<BFloat16>.QuarterVector
     ) -> SIMD<Self>
     static func _vector<Result: SIMDElement>(
-        zeroExtendingResizing a: SIMD<Self>,
+        zeroExtendingResizing vector: SIMD<Self>,
         as result: Result.Type
     ) -> SIMD<Result>
     static func _vector<Result: SIMDElement>(
-        zeroExtendingResizing a: SIMD<Self>.HalfVector,
+        zeroExtendingResizing vector: SIMD<Self>.HalfVector,
         as result: Result.Type
     ) -> SIMD<Result>
-    static func _halfVector(resizingOfUInt8 a: SIMD<UInt8>) -> SIMD<Self>.HalfVector
-    static func _halfVector(resizingOfHalfUInt8 a: SIMD<UInt8>.HalfVector) -> SIMD<Self>.HalfVector
+    static func _halfVector(resizingOfUInt8 vector: SIMD<UInt8>) -> SIMD<Self>.HalfVector
     static func _halfVector(
-        resizingOfQuarterUInt8 a: SIMD<UInt8>.QuarterVector
+        resizingOfHalfUInt8 vector: SIMD<UInt8>.HalfVector
     ) -> SIMD<Self>.HalfVector
     static func _halfVector(
-        resizingOfEighthUInt8 a: SIMD<UInt8>.EighthVector
-    ) -> SIMD<Self>.HalfVector
-    static func _halfVector(resizingOfUInt16 a: SIMD<UInt16>) -> SIMD<Self>.HalfVector
-    static func _halfVector(
-        resizingOfHalfUInt16 a: SIMD<UInt16>.HalfVector
+        resizingOfQuarterUInt8 vector: SIMD<UInt8>.QuarterVector
     ) -> SIMD<Self>.HalfVector
     static func _halfVector(
-        resizingOfQuarterUInt16 a: SIMD<UInt16>.QuarterVector
+        resizingOfEighthUInt8 vector: SIMD<UInt8>.EighthVector
     ) -> SIMD<Self>.HalfVector
-    static func _halfVector(resizingOfUInt32 a: SIMD<UInt32>) -> SIMD<Self>.HalfVector
+    static func _halfVector(resizingOfUInt16 vector: SIMD<UInt16>) -> SIMD<Self>.HalfVector
     static func _halfVector(
-        resizingOfHalfUInt32 a: SIMD<UInt32>.HalfVector
-    ) -> SIMD<Self>.HalfVector
-    static func _halfVector(resizingOfUInt64 a: SIMD<UInt64>) -> SIMD<Self>.HalfVector
-    static func _halfVector(
-        resizingOfHalfUInt64 a: SIMD<UInt64>.HalfVector
-    ) -> SIMD<Self>.HalfVector
-    static func _halfVector(resizingOfInt8 a: SIMD<Int8>) -> SIMD<Self>.HalfVector
-    static func _halfVector(resizingOfHalfInt8 a: SIMD<Int8>.HalfVector) -> SIMD<Self>.HalfVector
-    static func _halfVector(
-        resizingOfQuarterInt8 a: SIMD<Int8>.QuarterVector
+        resizingOfHalfUInt16 vector: SIMD<UInt16>.HalfVector
     ) -> SIMD<Self>.HalfVector
     static func _halfVector(
-        resizingOfEighthInt8 a: SIMD<Int8>.EighthVector
+        resizingOfQuarterUInt16 vector: SIMD<UInt16>.QuarterVector
     ) -> SIMD<Self>.HalfVector
-    static func _halfVector(resizingOfInt16 a: SIMD<Int16>) -> SIMD<Self>.HalfVector
-    static func _halfVector(resizingOfHalfInt16 a: SIMD<Int16>.HalfVector) -> SIMD<Self>.HalfVector
+    static func _halfVector(resizingOfUInt32 vector: SIMD<UInt32>) -> SIMD<Self>.HalfVector
     static func _halfVector(
-        resizingOfQuarterInt16 a: SIMD<Int16>.QuarterVector
+        resizingOfHalfUInt32 vector: SIMD<UInt32>.HalfVector
     ) -> SIMD<Self>.HalfVector
-    static func _halfVector(resizingOfInt32 a: SIMD<Int32>) -> SIMD<Self>.HalfVector
-    static func _halfVector(resizingOfHalfInt32 a: SIMD<Int32>.HalfVector) -> SIMD<Self>.HalfVector
-    static func _halfVector(resizingOfInt64 a: SIMD<Int64>) -> SIMD<Self>.HalfVector
-    static func _halfVector(resizingOfHalfInt64 a: SIMD<Int64>.HalfVector) -> SIMD<Self>.HalfVector
-    static func _halfVector(resizingOfFloat a: SIMD<Float>) -> SIMD<Self>.HalfVector
-    static func _halfVector(resizingOfHalfFloat a: SIMD<Float>.HalfVector) -> SIMD<Self>.HalfVector
-    static func _halfVector(resizingOfDouble a: SIMD<Double>) -> SIMD<Self>.HalfVector
+    static func _halfVector(resizingOfUInt64 vector: SIMD<UInt64>) -> SIMD<Self>.HalfVector
     static func _halfVector(
-        resizingOfHalfDouble a: SIMD<Double>.HalfVector
+        resizingOfHalfUInt64 vector: SIMD<UInt64>.HalfVector
+    ) -> SIMD<Self>.HalfVector
+    static func _halfVector(resizingOfInt8 vector: SIMD<Int8>) -> SIMD<Self>.HalfVector
+    static func _halfVector(
+        resizingOfHalfInt8 vector: SIMD<Int8>.HalfVector
+    ) -> SIMD<Self>.HalfVector
+    static func _halfVector(
+        resizingOfQuarterInt8 vector: SIMD<Int8>.QuarterVector
+    ) -> SIMD<Self>.HalfVector
+    static func _halfVector(
+        resizingOfEighthInt8 vector: SIMD<Int8>.EighthVector
+    ) -> SIMD<Self>.HalfVector
+    static func _halfVector(resizingOfInt16 vector: SIMD<Int16>) -> SIMD<Self>.HalfVector
+    static func _halfVector(
+        resizingOfHalfInt16 vector: SIMD<Int16>.HalfVector
+    ) -> SIMD<Self>.HalfVector
+    static func _halfVector(
+        resizingOfQuarterInt16 vector: SIMD<Int16>.QuarterVector
+    ) -> SIMD<Self>.HalfVector
+    static func _halfVector(resizingOfInt32 vector: SIMD<Int32>) -> SIMD<Self>.HalfVector
+    static func _halfVector(
+        resizingOfHalfInt32 vector: SIMD<Int32>.HalfVector
+    ) -> SIMD<Self>.HalfVector
+    static func _halfVector(resizingOfInt64 vector: SIMD<Int64>) -> SIMD<Self>.HalfVector
+    static func _halfVector(
+        resizingOfHalfInt64 vector: SIMD<Int64>.HalfVector
+    ) -> SIMD<Self>.HalfVector
+    static func _halfVector(resizingOfFloat vector: SIMD<Float>) -> SIMD<Self>.HalfVector
+    static func _halfVector(
+        resizingOfHalfFloat vector: SIMD<Float>.HalfVector
+    ) -> SIMD<Self>.HalfVector
+    static func _halfVector(resizingOfDouble vector: SIMD<Double>) -> SIMD<Self>.HalfVector
+    static func _halfVector(
+        resizingOfHalfDouble vector: SIMD<Double>.HalfVector
     ) -> SIMD<Self>.HalfVector
     #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @available(SwiftStdlib 5.3, *)
-    static func _halfVector(resizingOfFloat16 a: SIMD<Float16>) -> SIMD<Self>.HalfVector
+    static func _halfVector(resizingOfFloat16 vector: SIMD<Float16>) -> SIMD<Self>.HalfVector
     @available(SwiftStdlib 5.3, *)
     static func _halfVector(
-        resizingOfHalfFloat16 a: SIMD<Float16>.HalfVector
+        resizingOfHalfFloat16 vector: SIMD<Float16>.HalfVector
     ) -> SIMD<Self>.HalfVector
     @available(SwiftStdlib 5.3, *)
     static func _halfVector(
-        resizingOfQuarterFloat16 a: SIMD<Float16>.QuarterVector
+        resizingOfQuarterFloat16 vector: SIMD<Float16>.QuarterVector
     ) -> SIMD<Self>.HalfVector
     #endif
-    static func _halfVector(resizingOfBFloat16 a: SIMD<BFloat16>) -> SIMD<Self>.HalfVector
+    static func _halfVector(resizingOfBFloat16 vector: SIMD<BFloat16>) -> SIMD<Self>.HalfVector
     static func _halfVector(
-        resizingOfHalfBFloat16 a: SIMD<BFloat16>.HalfVector
+        resizingOfHalfBFloat16 vector: SIMD<BFloat16>.HalfVector
     ) -> SIMD<Self>.HalfVector
     static func _halfVector(
-        resizingOfQuarterBFloat16 a: SIMD<BFloat16>.QuarterVector
+        resizingOfQuarterBFloat16 vector: SIMD<BFloat16>.QuarterVector
     ) -> SIMD<Self>.HalfVector
     static func _halfVector<Result: SIMDElement>(
-        resizing a: SIMD<Self>,
+        resizing vector: SIMD<Self>,
         as result: Result.Type
     ) -> SIMD<Result>.HalfVector
     static func _halfVector<Result: SIMDElement>(
-        resizing a: SIMD<Self>.HalfVector,
+        resizing vector: SIMD<Self>.HalfVector,
         as result: Result.Type
     ) -> SIMD<Result>.HalfVector
-    static func _halfVector(zeroExtendingResizingOfUInt8 a: SIMD<UInt8>) -> SIMD<Self>.HalfVector
     static func _halfVector(
-        zeroExtendingResizingOfHalfUInt8 a: SIMD<UInt8>.HalfVector
+        zeroExtendingResizingOfUInt8 vector: SIMD<UInt8>
     ) -> SIMD<Self>.HalfVector
     static func _halfVector(
-        zeroExtendingResizingOfQuarterUInt8 a: SIMD<UInt8>.QuarterVector
+        zeroExtendingResizingOfHalfUInt8 vector: SIMD<UInt8>.HalfVector
     ) -> SIMD<Self>.HalfVector
     static func _halfVector(
-        zeroExtendingResizingOfEighthUInt8 a: SIMD<UInt8>.EighthVector
-    ) -> SIMD<Self>.HalfVector
-    static func _halfVector(zeroExtendingResizingOfUInt16 a: SIMD<UInt16>) -> SIMD<Self>.HalfVector
-    static func _halfVector(
-        zeroExtendingResizingOfHalfUInt16 a: SIMD<UInt16>.HalfVector
+        zeroExtendingResizingOfQuarterUInt8 vector: SIMD<UInt8>.QuarterVector
     ) -> SIMD<Self>.HalfVector
     static func _halfVector(
-        zeroExtendingResizingOfQuarterUInt16 a: SIMD<UInt16>.QuarterVector
-    ) -> SIMD<Self>.HalfVector
-    static func _halfVector(zeroExtendingResizingOfUInt32 a: SIMD<UInt32>) -> SIMD<Self>.HalfVector
-    static func _halfVector(
-        zeroExtendingResizingOfHalfUInt32 a: SIMD<UInt32>.HalfVector
-    ) -> SIMD<Self>.HalfVector
-    static func _halfVector(zeroExtendingResizingOfUInt64 a: SIMD<UInt64>) -> SIMD<Self>.HalfVector
-    static func _halfVector(
-        zeroExtendingResizingOfHalfUInt64 a: SIMD<UInt64>.HalfVector
-    ) -> SIMD<Self>.HalfVector
-    static func _halfVector(zeroExtendingResizingOfInt8 a: SIMD<Int8>) -> SIMD<Self>.HalfVector
-    static func _halfVector(
-        zeroExtendingResizingOfHalfInt8 a: SIMD<Int8>.HalfVector
+        zeroExtendingResizingOfEighthUInt8 vector: SIMD<UInt8>.EighthVector
     ) -> SIMD<Self>.HalfVector
     static func _halfVector(
-        zeroExtendingResizingOfQuarterInt8 a: SIMD<Int8>.QuarterVector
+        zeroExtendingResizingOfUInt16 vector: SIMD<UInt16>
     ) -> SIMD<Self>.HalfVector
     static func _halfVector(
-        zeroExtendingResizingOfEighthInt8 a: SIMD<Int8>.EighthVector
-    ) -> SIMD<Self>.HalfVector
-    static func _halfVector(zeroExtendingResizingOfInt16 a: SIMD<Int16>) -> SIMD<Self>.HalfVector
-    static func _halfVector(
-        zeroExtendingResizingOfHalfInt16 a: SIMD<Int16>.HalfVector
+        zeroExtendingResizingOfHalfUInt16 vector: SIMD<UInt16>.HalfVector
     ) -> SIMD<Self>.HalfVector
     static func _halfVector(
-        zeroExtendingResizingOfQuarterInt16 a: SIMD<Int16>.QuarterVector
+        zeroExtendingResizingOfQuarterUInt16 vector: SIMD<UInt16>.QuarterVector
     ) -> SIMD<Self>.HalfVector
-    static func _halfVector(zeroExtendingResizingOfInt32 a: SIMD<Int32>) -> SIMD<Self>.HalfVector
     static func _halfVector(
-        zeroExtendingResizingOfHalfInt32 a: SIMD<Int32>.HalfVector
+        zeroExtendingResizingOfUInt32 vector: SIMD<UInt32>
     ) -> SIMD<Self>.HalfVector
-    static func _halfVector(zeroExtendingResizingOfInt64 a: SIMD<Int64>) -> SIMD<Self>.HalfVector
     static func _halfVector(
-        zeroExtendingResizingOfHalfInt64 a: SIMD<Int64>.HalfVector
+        zeroExtendingResizingOfHalfUInt32 vector: SIMD<UInt32>.HalfVector
     ) -> SIMD<Self>.HalfVector
-    static func _halfVector(zeroExtendingResizingOfFloat a: SIMD<Float>) -> SIMD<Self>.HalfVector
     static func _halfVector(
-        zeroExtendingResizingOfHalfFloat a: SIMD<Float>.HalfVector
+        zeroExtendingResizingOfUInt64 vector: SIMD<UInt64>
     ) -> SIMD<Self>.HalfVector
-    static func _halfVector(zeroExtendingResizingOfDouble a: SIMD<Double>) -> SIMD<Self>.HalfVector
     static func _halfVector(
-        zeroExtendingResizingOfHalfDouble a: SIMD<Double>.HalfVector
+        zeroExtendingResizingOfHalfUInt64 vector: SIMD<UInt64>.HalfVector
+    ) -> SIMD<Self>.HalfVector
+    static func _halfVector(zeroExtendingResizingOfInt8 vector: SIMD<Int8>) -> SIMD<Self>.HalfVector
+    static func _halfVector(
+        zeroExtendingResizingOfHalfInt8 vector: SIMD<Int8>.HalfVector
+    ) -> SIMD<Self>.HalfVector
+    static func _halfVector(
+        zeroExtendingResizingOfQuarterInt8 vector: SIMD<Int8>.QuarterVector
+    ) -> SIMD<Self>.HalfVector
+    static func _halfVector(
+        zeroExtendingResizingOfEighthInt8 vector: SIMD<Int8>.EighthVector
+    ) -> SIMD<Self>.HalfVector
+    static func _halfVector(
+        zeroExtendingResizingOfInt16 vector: SIMD<Int16>
+    ) -> SIMD<Self>.HalfVector
+    static func _halfVector(
+        zeroExtendingResizingOfHalfInt16 vector: SIMD<Int16>.HalfVector
+    ) -> SIMD<Self>.HalfVector
+    static func _halfVector(
+        zeroExtendingResizingOfQuarterInt16 vector: SIMD<Int16>.QuarterVector
+    ) -> SIMD<Self>.HalfVector
+    static func _halfVector(
+        zeroExtendingResizingOfInt32 vector: SIMD<Int32>
+    ) -> SIMD<Self>.HalfVector
+    static func _halfVector(
+        zeroExtendingResizingOfHalfInt32 vector: SIMD<Int32>.HalfVector
+    ) -> SIMD<Self>.HalfVector
+    static func _halfVector(
+        zeroExtendingResizingOfInt64 vector: SIMD<Int64>
+    ) -> SIMD<Self>.HalfVector
+    static func _halfVector(
+        zeroExtendingResizingOfHalfInt64 vector: SIMD<Int64>.HalfVector
+    ) -> SIMD<Self>.HalfVector
+    static func _halfVector(
+        zeroExtendingResizingOfFloat vector: SIMD<Float>
+    ) -> SIMD<Self>.HalfVector
+    static func _halfVector(
+        zeroExtendingResizingOfHalfFloat vector: SIMD<Float>.HalfVector
+    ) -> SIMD<Self>.HalfVector
+    static func _halfVector(
+        zeroExtendingResizingOfDouble vector: SIMD<Double>
+    ) -> SIMD<Self>.HalfVector
+    static func _halfVector(
+        zeroExtendingResizingOfHalfDouble vector: SIMD<Double>.HalfVector
     ) -> SIMD<Self>.HalfVector
     #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @available(SwiftStdlib 5.3, *)
     static func _halfVector(
-        zeroExtendingResizingOfFloat16 a: SIMD<Float16>
+        zeroExtendingResizingOfFloat16 vector: SIMD<Float16>
     ) -> SIMD<Self>.HalfVector
     @available(SwiftStdlib 5.3, *)
     static func _halfVector(
-        zeroExtendingResizingOfHalfFloat16 a: SIMD<Float16>.HalfVector
+        zeroExtendingResizingOfHalfFloat16 vector: SIMD<Float16>.HalfVector
     ) -> SIMD<Self>.HalfVector
     @available(SwiftStdlib 5.3, *)
     static func _halfVector(
-        zeroExtendingResizingOfQuarterFloat16 a: SIMD<Float16>.QuarterVector
+        zeroExtendingResizingOfQuarterFloat16 vector: SIMD<Float16>.QuarterVector
     ) -> SIMD<Self>.HalfVector
     #endif
     static func _halfVector(
-        zeroExtendingResizingOfBFloat16 a: SIMD<BFloat16>
+        zeroExtendingResizingOfBFloat16 vector: SIMD<BFloat16>
     ) -> SIMD<Self>.HalfVector
     static func _halfVector(
-        zeroExtendingResizingOfHalfBFloat16 a: SIMD<BFloat16>.HalfVector
+        zeroExtendingResizingOfHalfBFloat16 vector: SIMD<BFloat16>.HalfVector
     ) -> SIMD<Self>.HalfVector
     static func _halfVector(
-        zeroExtendingResizingOfQuarterBFloat16 a: SIMD<BFloat16>.QuarterVector
+        zeroExtendingResizingOfQuarterBFloat16 vector: SIMD<BFloat16>.QuarterVector
     ) -> SIMD<Self>.HalfVector
     static func _halfVector<Result: SIMDElement>(
-        zeroExtendingResizing a: SIMD<Self>,
+        zeroExtendingResizing vector: SIMD<Self>,
         as result: Result.Type
     ) -> SIMD<Result>.HalfVector
     static func _halfVector<Result: SIMDElement>(
-        zeroExtendingResizing a: SIMD<Self>.HalfVector,
+        zeroExtendingResizing vector: SIMD<Self>.HalfVector,
         as result: Result.Type
     ) -> SIMD<Result>.HalfVector
     static func _quarterVector<Result: SIMDQuarterVectorElement>(
-        resizing a: SIMD<Self>,
+        resizing vector: SIMD<Self>,
         as result: Result.Type
     ) -> SIMD<Result>.QuarterVector
     static func _quarterVector<Result: SIMDQuarterVectorElement>(
-        resizing a: SIMD<Self>.HalfVector,
+        resizing vector: SIMD<Self>.HalfVector,
         as result: Result.Type
     ) -> SIMD<Result>.QuarterVector
     static func _quarterVector<Result: SIMDQuarterVectorElement>(
-        zeroExtendingResizing a: SIMD<Self>,
+        zeroExtendingResizing vector: SIMD<Self>,
         as result: Result.Type
     ) -> SIMD<Result>.QuarterVector
     static func _quarterVector<Result: SIMDQuarterVectorElement>(
-        zeroExtendingResizing a: SIMD<Self>.HalfVector,
+        zeroExtendingResizing vector: SIMD<Self>.HalfVector,
         as result: Result.Type
     ) -> SIMD<Result>.QuarterVector
     static func _eighthVector<Result: SIMDEighthVectorElement>(
-        resizing a: SIMD<Self>,
+        resizing vector: SIMD<Self>,
         as result: Result.Type
     ) -> SIMD<Result>.EighthVector
     static func _eighthVector<Result: SIMDEighthVectorElement>(
-        resizing a: SIMD<Self>.HalfVector,
+        resizing vector: SIMD<Self>.HalfVector,
         as result: Result.Type
     ) -> SIMD<Result>.EighthVector
     static func _eighthVector<Result: SIMDEighthVectorElement>(
-        zeroExtendingResizing a: SIMD<Self>,
+        zeroExtendingResizing vector: SIMD<Self>,
         as result: Result.Type
     ) -> SIMD<Result>.EighthVector
     static func _eighthVector<Result: SIMDEighthVectorElement>(
-        zeroExtendingResizing a: SIMD<Self>.HalfVector,
+        zeroExtendingResizing vector: SIMD<Self>.HalfVector,
         as result: Result.Type
     ) -> SIMD<Result>.EighthVector
     static func _maskToUnsigned(_ mask: SIMD<Self>.Mask) -> SIMD<UnsignedLane>.Mask
@@ -734,145 +832,177 @@ public protocol SIMDElement {
 /// they have.
 public protocol SIMDNumericElement: SIMDElement {
     static func _iota(_ value: Self) -> SIMD<Self>
-    static func _adding(_ a: SIMD<Self>, _ b: SIMD<Self>) -> SIMD<Self>
-    static func _subtracting(_ a: SIMD<Self>, _ b: SIMD<Self>) -> SIMD<Self>
-    static func _addingSubtracting(_ a: SIMD<Self>, _ b: SIMD<Self>) -> SIMD<Self>
-    static func _multiplying(_ a: SIMD<Self>, _ b: SIMD<Self>) -> SIMD<Self>
-    static func _dividing(_ a: SIMD<Self>, _ b: SIMD<Self>) -> SIMD<Self>
-    static func _minimum(_ a: SIMD<Self>, _ b: SIMD<Self>) -> SIMD<Self>
-    static func _maximum(_ a: SIMD<Self>, _ b: SIMD<Self>) -> SIMD<Self>
-    static func _clamped(_ a: SIMD<Self>, between b: SIMD<Self>, and c: SIMD<Self>) -> SIMD<Self>
-    static func _absoluteDifference(_ a: SIMD<Self>, _ b: SIMD<Self>) -> SIMD<Self>
-    static func _multiplyAdding(_ a: SIMD<Self>, _ b: SIMD<Self>, _ c: SIMD<Self>) -> SIMD<Self>
+    static func _adding(_ lhs: SIMD<Self>, _ rhs: SIMD<Self>) -> SIMD<Self>
+    static func _subtracting(_ lhs: SIMD<Self>, _ rhs: SIMD<Self>) -> SIMD<Self>
+    static func _addingSubtracting(_ lhs: SIMD<Self>, _ rhs: SIMD<Self>) -> SIMD<Self>
+    static func _multiplying(_ lhs: SIMD<Self>, _ rhs: SIMD<Self>) -> SIMD<Self>
+    static func _dividing(_ lhs: SIMD<Self>, _ rhs: SIMD<Self>) -> SIMD<Self>
+    static func _minimum(_ lhs: SIMD<Self>, _ rhs: SIMD<Self>) -> SIMD<Self>
+    static func _maximum(_ lhs: SIMD<Self>, _ rhs: SIMD<Self>) -> SIMD<Self>
+    static func _clamped(
+        _ vector: SIMD<Self>,
+        between lowerBound: SIMD<Self>,
+        and upperBound: SIMD<Self>
+    ) -> SIMD<Self>
+    static func _absoluteDifference(_ lhs: SIMD<Self>, _ rhs: SIMD<Self>) -> SIMD<Self>
+    static func _multiplyAdding(
+        _ lhs: SIMD<Self>,
+        _ rhs: SIMD<Self>,
+        _ addend: SIMD<Self>
+    ) -> SIMD<Self>
     static func _negatedMultiplyAdding(
-        _ a: SIMD<Self>,
-        _ b: SIMD<Self>,
-        _ c: SIMD<Self>
+        _ lhs: SIMD<Self>,
+        _ rhs: SIMD<Self>,
+        _ addend: SIMD<Self>
     ) -> SIMD<Self>
     static func _multiplySubtracting(
-        _ a: SIMD<Self>,
-        _ b: SIMD<Self>,
-        _ c: SIMD<Self>
+        _ lhs: SIMD<Self>,
+        _ rhs: SIMD<Self>,
+        _ addend: SIMD<Self>
     ) -> SIMD<Self>
     static func _negatedMultiplySubtracting(
-        _ a: SIMD<Self>,
-        _ b: SIMD<Self>,
-        _ c: SIMD<Self>
+        _ lhs: SIMD<Self>,
+        _ rhs: SIMD<Self>,
+        _ addend: SIMD<Self>
     ) -> SIMD<Self>
     static func _multiplyAddingSubtracting(
-        _ a: SIMD<Self>,
-        _ b: SIMD<Self>,
-        _ c: SIMD<Self>
+        _ lhs: SIMD<Self>,
+        _ rhs: SIMD<Self>,
+        _ addend: SIMD<Self>
     ) -> SIMD<Self>
     static func _multiplySubtractingAdding(
-        _ a: SIMD<Self>,
-        _ b: SIMD<Self>,
-        _ c: SIMD<Self>
+        _ lhs: SIMD<Self>,
+        _ rhs: SIMD<Self>,
+        _ addend: SIMD<Self>
     ) -> SIMD<Self>
-    static func _multiplyingComplex(_ a: SIMD<Self>, _ b: SIMD<Self>) -> SIMD<Self>
-    static func _multiplyingComplexConjugate(_ a: SIMD<Self>, _ b: SIMD<Self>) -> SIMD<Self>
+    static func _multiplyingComplex(_ lhs: SIMD<Self>, _ rhs: SIMD<Self>) -> SIMD<Self>
+    static func _multiplyingComplexConjugate(_ lhs: SIMD<Self>, _ rhs: SIMD<Self>) -> SIMD<Self>
     static func _multiplyAddingComplex(
-        _ a: SIMD<Self>,
-        _ b: SIMD<Self>,
-        _ c: SIMD<Self>
+        _ lhs: SIMD<Self>,
+        _ rhs: SIMD<Self>,
+        _ addend: SIMD<Self>
     ) -> SIMD<Self>
     static func _multiplyAddingComplexConjugate(
-        _ a: SIMD<Self>,
-        _ b: SIMD<Self>,
-        _ c: SIMD<Self>
+        _ lhs: SIMD<Self>,
+        _ rhs: SIMD<Self>,
+        _ addend: SIMD<Self>
     ) -> SIMD<Self>
-    static func _bitwiseAnd(_ a: SIMD<Self>, _ b: SIMD<Self>) -> SIMD<Self>
-    static func _bitwiseOr(_ a: SIMD<Self>, _ b: SIMD<Self>) -> SIMD<Self>
-    static func _bitwiseXor(_ a: SIMD<Self>, _ b: SIMD<Self>) -> SIMD<Self>
-    static func _bitwiseAndNot(_ a: SIMD<Self>, _ b: SIMD<Self>) -> SIMD<Self>
-    static func _bitwiseAndXor(_ a: SIMD<Self>, _ b: SIMD<Self>, _ c: SIMD<Self>) -> SIMD<Self>
-    static func _bitwiseXor(_ a: SIMD<Self>, _ b: SIMD<Self>, _ c: SIMD<Self>) -> SIMD<Self>
-    static func _bitwiseOr(_ a: SIMD<Self>, _ b: SIMD<Self>, _ c: SIMD<Self>) -> SIMD<Self>
-    static func _bitwiseOrAnd(_ a: SIMD<Self>, _ b: SIMD<Self>, _ c: SIMD<Self>) -> SIMD<Self>
-    static func _bitwiseXorAndNot(_ a: SIMD<Self>, _ b: SIMD<Self>, _ c: SIMD<Self>) -> SIMD<Self>
-    static func _bitwiseSelecting(_ a: SIMD<Self>, _ b: SIMD<Self>, _ c: SIMD<Self>) -> SIMD<Self>
-    static func _equalTo(_ a: SIMD<Self>, _ b: SIMD<Self>) -> SIMD<Self>.Mask
-    static func _notEqualTo(_ a: SIMD<Self>, _ b: SIMD<Self>) -> SIMD<Self>.Mask
-    static func _lessThan(_ a: SIMD<Self>, _ b: SIMD<Self>) -> SIMD<Self>.Mask
-    static func _greaterThan(_ a: SIMD<Self>, _ b: SIMD<Self>) -> SIMD<Self>.Mask
-    static func _pairwiseAdding(_ a: SIMD<Self>, _ b: SIMD<Self>) -> SIMD<Self>
-    static func _pairwiseSubtracting(_ a: SIMD<Self>, _ b: SIMD<Self>) -> SIMD<Self>
-    static func _minimumNumber(_ a: SIMD<Self>, _ b: SIMD<Self>) -> SIMD<Self>
-    static func _maximumNumber(_ a: SIMD<Self>, _ b: SIMD<Self>) -> SIMD<Self>
-    static func _minimumMagnitude(_ a: SIMD<Self>, _ b: SIMD<Self>) -> SIMD<Self>
-    static func _maximumMagnitude(_ a: SIMD<Self>, _ b: SIMD<Self>) -> SIMD<Self>
+    static func _bitwiseAnd(_ lhs: SIMD<Self>, _ rhs: SIMD<Self>) -> SIMD<Self>
+    static func _bitwiseOr(_ lhs: SIMD<Self>, _ rhs: SIMD<Self>) -> SIMD<Self>
+    static func _bitwiseXor(_ lhs: SIMD<Self>, _ rhs: SIMD<Self>) -> SIMD<Self>
+    static func _bitwiseAndNot(_ lhs: SIMD<Self>, _ rhs: SIMD<Self>) -> SIMD<Self>
+    static func _bitwiseAndXor(
+        _ first: SIMD<Self>,
+        _ second: SIMD<Self>,
+        _ third: SIMD<Self>
+    ) -> SIMD<Self>
+    static func _bitwiseXor(
+        _ first: SIMD<Self>,
+        _ second: SIMD<Self>,
+        _ third: SIMD<Self>
+    ) -> SIMD<Self>
+    static func _bitwiseOr(
+        _ first: SIMD<Self>,
+        _ second: SIMD<Self>,
+        _ third: SIMD<Self>
+    ) -> SIMD<Self>
+    static func _bitwiseOrAnd(
+        _ first: SIMD<Self>,
+        _ second: SIMD<Self>,
+        _ third: SIMD<Self>
+    ) -> SIMD<Self>
+    static func _bitwiseXorAndNot(
+        _ first: SIMD<Self>,
+        _ second: SIMD<Self>,
+        _ third: SIMD<Self>
+    ) -> SIMD<Self>
+    static func _bitwiseSelecting(
+        _ mask: SIMD<Self>,
+        _ ifTrue: SIMD<Self>,
+        _ ifFalse: SIMD<Self>
+    ) -> SIMD<Self>
+    static func _equalTo(_ lhs: SIMD<Self>, _ rhs: SIMD<Self>) -> SIMD<Self>.Mask
+    static func _notEqualTo(_ lhs: SIMD<Self>, _ rhs: SIMD<Self>) -> SIMD<Self>.Mask
+    static func _lessThan(_ lhs: SIMD<Self>, _ rhs: SIMD<Self>) -> SIMD<Self>.Mask
+    static func _greaterThan(_ lhs: SIMD<Self>, _ rhs: SIMD<Self>) -> SIMD<Self>.Mask
+    static func _pairwiseAdding(_ lhs: SIMD<Self>, _ rhs: SIMD<Self>) -> SIMD<Self>
+    static func _pairwiseSubtracting(_ lhs: SIMD<Self>, _ rhs: SIMD<Self>) -> SIMD<Self>
+    static func _minimumNumber(_ lhs: SIMD<Self>, _ rhs: SIMD<Self>) -> SIMD<Self>
+    static func _maximumNumber(_ lhs: SIMD<Self>, _ rhs: SIMD<Self>) -> SIMD<Self>
+    static func _minimumMagnitude(_ lhs: SIMD<Self>, _ rhs: SIMD<Self>) -> SIMD<Self>
+    static func _maximumMagnitude(_ lhs: SIMD<Self>, _ rhs: SIMD<Self>) -> SIMD<Self>
     static func _bitwiseAnd(
-        _ a: SIMD<Self>,
-        _ b: SIMD<Self>,
+        _ lhs: SIMD<Self>,
+        _ rhs: SIMD<Self>,
         where mask: SIMD<Self>.Mask
     ) -> SIMD<Self>
     static func _bitwiseOr(
-        _ a: SIMD<Self>,
-        _ b: SIMD<Self>,
+        _ lhs: SIMD<Self>,
+        _ rhs: SIMD<Self>,
         where mask: SIMD<Self>.Mask
     ) -> SIMD<Self>
     static func _bitwiseXor(
-        _ a: SIMD<Self>,
-        _ b: SIMD<Self>,
+        _ lhs: SIMD<Self>,
+        _ rhs: SIMD<Self>,
         where mask: SIMD<Self>.Mask
     ) -> SIMD<Self>
     static func _bitwiseAnd(
-        _ a: SIMD<Self>,
-        _ b: SIMD<Self>,
+        _ lhs: SIMD<Self>,
+        _ rhs: SIMD<Self>,
         where mask: SIMD<Self>.Mask,
         otherwise: SIMD<Self>
     ) -> SIMD<Self>
     static func _bitwiseOr(
-        _ a: SIMD<Self>,
-        _ b: SIMD<Self>,
+        _ lhs: SIMD<Self>,
+        _ rhs: SIMD<Self>,
         where mask: SIMD<Self>.Mask,
         otherwise: SIMD<Self>
     ) -> SIMD<Self>
     static func _bitwiseXor(
-        _ a: SIMD<Self>,
-        _ b: SIMD<Self>,
+        _ lhs: SIMD<Self>,
+        _ rhs: SIMD<Self>,
         where mask: SIMD<Self>.Mask,
         otherwise: SIMD<Self>
     ) -> SIMD<Self>
     static func _allTrue(_ mask: SIMD<Self>.Mask) -> Bool
-    static func _allBitsClear(_ a: SIMD<Self>) -> Bool
+    static func _allBitsClear(_ vector: SIMD<Self>) -> Bool
     static func _trueCount(_ mask: SIMD<Self>.Mask) -> Int
     static func _firstTrueIndex(_ mask: SIMD<Self>.Mask) -> Int
-    static func _sum(_ a: SIMD<Self>) -> Self
-    static func _smallest(_ a: SIMD<Self>) -> Self
-    static func _largest(_ a: SIMD<Self>) -> Self
-    static func _firstLane(_ a: SIMD<Self>) -> Self
-    @unsafe static func _slideUpLanes(_ a: SIMD<Self>, byUnchecked lanes: Int) -> SIMD<Self>
+    static func _sum(_ vector: SIMD<Self>) -> Self
+    static func _smallest(_ vector: SIMD<Self>) -> Self
+    static func _largest(_ vector: SIMD<Self>) -> Self
+    static func _firstLane(_ vector: SIMD<Self>) -> Self
+    @unsafe static func _slideUpLanes(_ vector: SIMD<Self>, byUnchecked lanes: Int) -> SIMD<Self>
     @unsafe static func _slideUpLanes(
-        _ a: SIMD<Self>,
+        _ vector: SIMD<Self>,
         byUnchecked lanes: Int,
         fillingWith fill: SIMD<Self>
     ) -> SIMD<Self>
-    @unsafe static func _slideDownLanes(_ a: SIMD<Self>, byUnchecked lanes: Int) -> SIMD<Self>
+    @unsafe static func _slideDownLanes(_ vector: SIMD<Self>, byUnchecked lanes: Int) -> SIMD<Self>
     @unsafe static func _slideDownLanes(
-        _ a: SIMD<Self>,
+        _ vector: SIMD<Self>,
         byUnchecked lanes: Int,
         fillingWith fill: SIMD<Self>
     ) -> SIMD<Self>
-    static func _slide1Down(_ a: SIMD<Self>) -> SIMD<Self>
-    static func _tableLookupLanes(_ a: SIMD<Self>, at indices: SIMD<Self>.Indices) -> SIMD<Self>
+    static func _slide1Down(_ vector: SIMD<Self>) -> SIMD<Self>
+    static func _tableLookupLanes(_ table: SIMD<Self>, at indices: SIMD<Self>.Indices) -> SIMD<Self>
     @unsafe static func _tableLookupLanes(
-        _ a: SIMD<Self>,
+        _ table: SIMD<Self>,
         atUnchecked indices: SIMD<Self>.Indices
     ) -> SIMD<Self>
     static func _twoTablesLookupLanes(
-        _ a: SIMD<Self>,
-        _ b: SIMD<Self>,
+        _ lowerTable: SIMD<Self>,
+        _ upperTable: SIMD<Self>,
         at indices: SIMD<Self>.Indices
     ) -> SIMD<Self>
     @unsafe static func _twoTablesLookupLanes(
-        _ a: SIMD<Self>,
-        _ b: SIMD<Self>,
+        _ lowerTable: SIMD<Self>,
+        _ upperTable: SIMD<Self>,
         atUnchecked indices: SIMD<Self>.Indices
     ) -> SIMD<Self>
-    static func _lessThanOrEqualTo(_ a: SIMD<Self>, _ b: SIMD<Self>) -> SIMD<Self>.Mask
-    static func _greaterThanOrEqualTo(_ a: SIMD<Self>, _ b: SIMD<Self>) -> SIMD<Self>.Mask
-    static func _mask(from a: SIMD<Self>) -> SIMD<Self>.Mask
+    static func _lessThanOrEqualTo(_ lhs: SIMD<Self>, _ rhs: SIMD<Self>) -> SIMD<Self>.Mask
+    static func _greaterThanOrEqualTo(_ lhs: SIMD<Self>, _ rhs: SIMD<Self>) -> SIMD<Self>.Mask
+    static func _mask(from vector: SIMD<Self>) -> SIMD<Self>.Mask
     @unsafe static func _slideUpLanes(
         _ mask: SIMD<Self>.Mask,
         byUnchecked lanes: Int
@@ -884,32 +1014,39 @@ public protocol SIMDNumericElement: SIMDElement {
     static func _slide1Up(_ mask: SIMD<Self>.Mask) -> SIMD<Self>.Mask
     static func _slide1Down(_ mask: SIMD<Self>.Mask) -> SIMD<Self>.Mask
     static func _knownFirstTrueIndex(_ mask: SIMD<Self>.Mask) -> Int
-    static func _selecting(_ a: SIMD<Self>, _ b: SIMD<Self>, _ c: SIMD<Self>) -> SIMD<Self>
-    static func _bitwiseAnd(_ a: SIMD<Self>.Mask, _ b: SIMD<Self>.Mask) -> SIMD<Self>.Mask
-    static func _bitwiseAndNot(_ a: SIMD<Self>.Mask, _ b: SIMD<Self>.Mask) -> SIMD<Self>.Mask
-    static func _bitwiseOr(_ a: SIMD<Self>.Mask, _ b: SIMD<Self>.Mask) -> SIMD<Self>.Mask
-    static func _bitwiseXor(_ a: SIMD<Self>.Mask, _ b: SIMD<Self>.Mask) -> SIMD<Self>.Mask
-    static func _neitherTrue(_ a: SIMD<Self>.Mask, _ b: SIMD<Self>.Mask) -> SIMD<Self>.Mask
-    @unsafe static func _lane(_ a: SIMD<Self>, atUnchecked index: Int) -> Self
-    static func _repeatingSum(_ a: SIMD<Self>) -> SIMD<Self>
-    static func _repeatingSmallest(_ a: SIMD<Self>) -> SIMD<Self>
-    static func _repeatingLargest(_ a: SIMD<Self>) -> SIMD<Self>
-    static func _pairwiseAddingBlocks(_ a: SIMD<Self>, _ b: SIMD<Self>) -> SIMD<Self>
-    static func _pairwiseSubtractingBlocks(_ a: SIMD<Self>, _ b: SIMD<Self>) -> SIMD<Self>
-    static func _interleavingLower(_ a: SIMD<Self>, _ b: SIMD<Self>) -> SIMD<Self>
-    static func _interleavingUpper(_ a: SIMD<Self>, _ b: SIMD<Self>) -> SIMD<Self>
-    static func _interleavingEven(_ a: SIMD<Self>, _ b: SIMD<Self>) -> SIMD<Self>
-    static func _interleavingOdd(_ a: SIMD<Self>, _ b: SIMD<Self>) -> SIMD<Self>
-    static func _oddEven(_ a: SIMD<Self>, _ b: SIMD<Self>) -> SIMD<Self>
-    static func _duplicatingEven(_ a: SIMD<Self>) -> SIMD<Self>
-    static func _duplicatingOdd(_ a: SIMD<Self>) -> SIMD<Self>
-    static func _concatenatingLowerUpper(_ a: SIMD<Self>, _ b: SIMD<Self>) -> SIMD<Self>
-    static func _concatenatingOdd(_ a: SIMD<Self>, _ b: SIMD<Self>) -> SIMD<Self>
-    static func _concatenatingEven(_ a: SIMD<Self>, _ b: SIMD<Self>) -> SIMD<Self>
-    static func _interleavingWholeLower(_ a: SIMD<Self>, _ b: SIMD<Self>) -> SIMD<Self>
-    static func _interleavingWholeUpper(_ a: SIMD<Self>, _ b: SIMD<Self>) -> SIMD<Self>
-    static func _partitioned(_ a: SIMD<Self>, where mask: SIMD<Self>.Mask) -> SIMD<Self>
-    static func _lookup8(at indices: SIMD<Self>.Indices, from: UnsafePointer<Self>) -> SIMD<Self>
+    static func _selecting(
+        _ mask: SIMD<Self>,
+        _ ifTrue: SIMD<Self>,
+        _ ifFalse: SIMD<Self>
+    ) -> SIMD<Self>
+    static func _bitwiseAnd(_ lhs: SIMD<Self>.Mask, _ rhs: SIMD<Self>.Mask) -> SIMD<Self>.Mask
+    static func _bitwiseAndNot(_ lhs: SIMD<Self>.Mask, _ rhs: SIMD<Self>.Mask) -> SIMD<Self>.Mask
+    static func _bitwiseOr(_ lhs: SIMD<Self>.Mask, _ rhs: SIMD<Self>.Mask) -> SIMD<Self>.Mask
+    static func _bitwiseXor(_ lhs: SIMD<Self>.Mask, _ rhs: SIMD<Self>.Mask) -> SIMD<Self>.Mask
+    static func _neitherTrue(_ lhs: SIMD<Self>.Mask, _ rhs: SIMD<Self>.Mask) -> SIMD<Self>.Mask
+    @unsafe static func _lane(_ vector: SIMD<Self>, atUnchecked index: Int) -> Self
+    static func _repeatingSum(_ vector: SIMD<Self>) -> SIMD<Self>
+    static func _repeatingSmallest(_ vector: SIMD<Self>) -> SIMD<Self>
+    static func _repeatingLargest(_ vector: SIMD<Self>) -> SIMD<Self>
+    static func _pairwiseAddingBlocks(_ lhs: SIMD<Self>, _ rhs: SIMD<Self>) -> SIMD<Self>
+    static func _pairwiseSubtractingBlocks(_ lhs: SIMD<Self>, _ rhs: SIMD<Self>) -> SIMD<Self>
+    static func _interleavingLower(_ lhs: SIMD<Self>, _ rhs: SIMD<Self>) -> SIMD<Self>
+    static func _interleavingUpper(_ lhs: SIMD<Self>, _ rhs: SIMD<Self>) -> SIMD<Self>
+    static func _interleavingEven(_ lhs: SIMD<Self>, _ rhs: SIMD<Self>) -> SIMD<Self>
+    static func _interleavingOdd(_ lhs: SIMD<Self>, _ rhs: SIMD<Self>) -> SIMD<Self>
+    static func _oddEven(_ odd: SIMD<Self>, _ even: SIMD<Self>) -> SIMD<Self>
+    static func _duplicatingEven(_ vector: SIMD<Self>) -> SIMD<Self>
+    static func _duplicatingOdd(_ vector: SIMD<Self>) -> SIMD<Self>
+    static func _concatenatingLowerUpper(_ upper: SIMD<Self>, _ lower: SIMD<Self>) -> SIMD<Self>
+    static func _concatenatingOdd(_ upper: SIMD<Self>, _ lower: SIMD<Self>) -> SIMD<Self>
+    static func _concatenatingEven(_ upper: SIMD<Self>, _ lower: SIMD<Self>) -> SIMD<Self>
+    static func _interleavingWholeLower(_ lhs: SIMD<Self>, _ rhs: SIMD<Self>) -> SIMD<Self>
+    static func _interleavingWholeUpper(_ lhs: SIMD<Self>, _ rhs: SIMD<Self>) -> SIMD<Self>
+    static func _partitioned(_ vector: SIMD<Self>, where mask: SIMD<Self>.Mask) -> SIMD<Self>
+    static func _lookup8(
+        at indices: SIMD<Self>.Indices,
+        from source: UnsafePointer<Self>
+    ) -> SIMD<Self>
     @available(SwiftStdlib 5.1, *)
     static func _lookup8(at indices: SIMD<Self>.Indices, from span: Span<Self>) -> SIMD<Self>
     @available(SwiftStdlib 5.1, *)
@@ -917,7 +1054,10 @@ public protocol SIMDNumericElement: SIMDElement {
         at indices: SIMD<Self>.Indices,
         fromUnchecked span: Span<Self>
     ) -> SIMD<Self>
-    static func _lookup16(at indices: SIMD<Self>.Indices, from: UnsafePointer<Self>) -> SIMD<Self>
+    static func _lookup16(
+        at indices: SIMD<Self>.Indices,
+        from source: UnsafePointer<Self>
+    ) -> SIMD<Self>
     @available(SwiftStdlib 5.1, *)
     static func _lookup16(at indices: SIMD<Self>.Indices, from span: Span<Self>) -> SIMD<Self>
     @available(SwiftStdlib 5.1, *)
@@ -926,286 +1066,305 @@ public protocol SIMDNumericElement: SIMDElement {
         fromUnchecked span: Span<Self>
     ) -> SIMD<Self>
     static func _minimum(
-        _ a: SIMD<Self>,
-        _ b: SIMD<Self>,
+        _ lhs: SIMD<Self>,
+        _ rhs: SIMD<Self>,
         where mask: SIMD<Self>.Mask,
         otherwise: SIMD<Self>
     ) -> SIMD<Self>
     static func _maximum(
-        _ a: SIMD<Self>,
-        _ b: SIMD<Self>,
+        _ lhs: SIMD<Self>,
+        _ rhs: SIMD<Self>,
         where mask: SIMD<Self>.Mask
     ) -> SIMD<Self>
     static func _maximum(
-        _ a: SIMD<Self>,
-        _ b: SIMD<Self>,
+        _ lhs: SIMD<Self>,
+        _ rhs: SIMD<Self>,
         where mask: SIMD<Self>.Mask,
         otherwise: SIMD<Self>
     ) -> SIMD<Self>
-    static func _adding(_ a: SIMD<Self>, _ b: SIMD<Self>, where mask: SIMD<Self>.Mask) -> SIMD<Self>
     static func _adding(
-        _ a: SIMD<Self>,
-        _ b: SIMD<Self>,
+        _ lhs: SIMD<Self>,
+        _ rhs: SIMD<Self>,
+        where mask: SIMD<Self>.Mask
+    ) -> SIMD<Self>
+    static func _adding(
+        _ lhs: SIMD<Self>,
+        _ rhs: SIMD<Self>,
         where mask: SIMD<Self>.Mask,
         otherwise: SIMD<Self>
     ) -> SIMD<Self>
     static func _subtracting(
-        _ a: SIMD<Self>,
-        _ b: SIMD<Self>,
+        _ lhs: SIMD<Self>,
+        _ rhs: SIMD<Self>,
         where mask: SIMD<Self>.Mask
     ) -> SIMD<Self>
     static func _subtracting(
-        _ a: SIMD<Self>,
-        _ b: SIMD<Self>,
+        _ lhs: SIMD<Self>,
+        _ rhs: SIMD<Self>,
         where mask: SIMD<Self>.Mask,
         otherwise: SIMD<Self>
     ) -> SIMD<Self>
     static func _multiplying(
-        _ a: SIMD<Self>,
-        _ b: SIMD<Self>,
+        _ lhs: SIMD<Self>,
+        _ rhs: SIMD<Self>,
         where mask: SIMD<Self>.Mask
     ) -> SIMD<Self>
     static func _multiplying(
-        _ a: SIMD<Self>,
-        _ b: SIMD<Self>,
+        _ lhs: SIMD<Self>,
+        _ rhs: SIMD<Self>,
         where mask: SIMD<Self>.Mask,
         otherwise: SIMD<Self>
     ) -> SIMD<Self>
     static func _dividing(
-        _ a: SIMD<Self>,
-        _ b: SIMD<Self>,
+        _ lhs: SIMD<Self>,
+        _ rhs: SIMD<Self>,
         where mask: SIMD<Self>.Mask
     ) -> SIMD<Self>
     static func _dividing(
-        _ a: SIMD<Self>,
-        _ b: SIMD<Self>,
+        _ lhs: SIMD<Self>,
+        _ rhs: SIMD<Self>,
         where mask: SIMD<Self>.Mask,
         otherwise: SIMD<Self>
     ) -> SIMD<Self>
     static func _multiplyAdding(
-        _ a: SIMD<Self>,
-        _ b: SIMD<Self>,
-        _ c: SIMD<Self>,
+        _ lhs: SIMD<Self>,
+        _ rhs: SIMD<Self>,
+        _ addend: SIMD<Self>,
         where mask: SIMD<Self>.Mask
     ) -> SIMD<Self>
     static func _multiplyAdding(
-        _ a: SIMD<Self>,
-        _ b: SIMD<Self>,
-        _ c: SIMD<Self>,
+        _ lhs: SIMD<Self>,
+        _ rhs: SIMD<Self>,
+        _ addend: SIMD<Self>,
         where mask: SIMD<Self>.Mask,
         otherwise: SIMD<Self>
     ) -> SIMD<Self>
     static func _multiplySubtracting(
-        _ a: SIMD<Self>,
-        _ b: SIMD<Self>,
-        _ c: SIMD<Self>,
+        _ lhs: SIMD<Self>,
+        _ rhs: SIMD<Self>,
+        _ addend: SIMD<Self>,
         where mask: SIMD<Self>.Mask
     ) -> SIMD<Self>
     static func _multiplySubtracting(
-        _ a: SIMD<Self>,
-        _ b: SIMD<Self>,
-        _ c: SIMD<Self>,
+        _ lhs: SIMD<Self>,
+        _ rhs: SIMD<Self>,
+        _ addend: SIMD<Self>,
         where mask: SIMD<Self>.Mask,
         otherwise: SIMD<Self>
     ) -> SIMD<Self>
     static func _negatedMultiplyAdding(
-        _ a: SIMD<Self>,
-        _ b: SIMD<Self>,
-        _ c: SIMD<Self>,
+        _ lhs: SIMD<Self>,
+        _ rhs: SIMD<Self>,
+        _ addend: SIMD<Self>,
         where mask: SIMD<Self>.Mask
     ) -> SIMD<Self>
     static func _negatedMultiplyAdding(
-        _ a: SIMD<Self>,
-        _ b: SIMD<Self>,
-        _ c: SIMD<Self>,
+        _ lhs: SIMD<Self>,
+        _ rhs: SIMD<Self>,
+        _ addend: SIMD<Self>,
         where mask: SIMD<Self>.Mask,
         otherwise: SIMD<Self>
     ) -> SIMD<Self>
     static func _negatedMultiplySubtracting(
-        _ a: SIMD<Self>,
-        _ b: SIMD<Self>,
-        _ c: SIMD<Self>,
+        _ lhs: SIMD<Self>,
+        _ rhs: SIMD<Self>,
+        _ addend: SIMD<Self>,
         where mask: SIMD<Self>.Mask
     ) -> SIMD<Self>
     static func _negatedMultiplySubtracting(
-        _ a: SIMD<Self>,
-        _ b: SIMD<Self>,
-        _ c: SIMD<Self>,
+        _ lhs: SIMD<Self>,
+        _ rhs: SIMD<Self>,
+        _ addend: SIMD<Self>,
         where mask: SIMD<Self>.Mask,
         otherwise: SIMD<Self>
     ) -> SIMD<Self>
     static func _multiplyingComplex(
-        _ a: SIMD<Self>,
-        _ b: SIMD<Self>,
+        _ lhs: SIMD<Self>,
+        _ rhs: SIMD<Self>,
         where mask: SIMD<Self>.Mask,
         otherwise: SIMD<Self>
     ) -> SIMD<Self>
     static func _multiplyingComplexConjugate(
-        _ a: SIMD<Self>,
-        _ b: SIMD<Self>,
+        _ lhs: SIMD<Self>,
+        _ rhs: SIMD<Self>,
         where mask: SIMD<Self>.Mask
     ) -> SIMD<Self>
     static func _multiplyAddingComplexConjugate(
-        _ a: SIMD<Self>,
-        _ b: SIMD<Self>,
-        _ c: SIMD<Self>,
+        _ lhs: SIMD<Self>,
+        _ rhs: SIMD<Self>,
+        _ addend: SIMD<Self>,
         where mask: SIMD<Self>.Mask
     ) -> SIMD<Self>
     static func _equalTo(
-        _ a: SIMD<Self>,
-        _ b: SIMD<Self>,
+        _ lhs: SIMD<Self>,
+        _ rhs: SIMD<Self>,
         where mask: SIMD<Self>.Mask
     ) -> SIMD<Self>.Mask
     static func _notEqualTo(
-        _ a: SIMD<Self>,
-        _ b: SIMD<Self>,
+        _ lhs: SIMD<Self>,
+        _ rhs: SIMD<Self>,
         where mask: SIMD<Self>.Mask
     ) -> SIMD<Self>.Mask
     static func _lessThan(
-        _ a: SIMD<Self>,
-        _ b: SIMD<Self>,
+        _ lhs: SIMD<Self>,
+        _ rhs: SIMD<Self>,
         where mask: SIMD<Self>.Mask
     ) -> SIMD<Self>.Mask
     static func _greaterThan(
-        _ a: SIMD<Self>,
-        _ b: SIMD<Self>,
+        _ lhs: SIMD<Self>,
+        _ rhs: SIMD<Self>,
         where mask: SIMD<Self>.Mask
     ) -> SIMD<Self>.Mask
     static func _lessThanOrEqualTo(
-        _ a: SIMD<Self>,
-        _ b: SIMD<Self>,
+        _ lhs: SIMD<Self>,
+        _ rhs: SIMD<Self>,
         where mask: SIMD<Self>.Mask
     ) -> SIMD<Self>.Mask
     static func _greaterThanOrEqualTo(
-        _ a: SIMD<Self>,
-        _ b: SIMD<Self>,
+        _ lhs: SIMD<Self>,
+        _ rhs: SIMD<Self>,
         where mask: SIMD<Self>.Mask
     ) -> SIMD<Self>.Mask
-    static func _sum(_ a: SIMD<Self>, where mask: SIMD<Self>.Mask) -> Self
-    static func _smallest(_ a: SIMD<Self>, where mask: SIMD<Self>.Mask) -> Self
-    static func _largest(_ a: SIMD<Self>, where mask: SIMD<Self>.Mask) -> Self
-    @unsafe static func _shiftedLeftBytes(_ a: SIMD<Self>, byUnchecked bytes: Int) -> SIMD<Self>
-    @unsafe static func _shiftedRightBytes(_ a: SIMD<Self>, byUnchecked bytes: Int) -> SIMD<Self>
-    @unsafe static func _shiftedRightLanes(_ a: SIMD<Self>, byUnchecked lanes: Int) -> SIMD<Self>
+    static func _sum(_ vector: SIMD<Self>, where mask: SIMD<Self>.Mask) -> Self
+    static func _smallest(_ vector: SIMD<Self>, where mask: SIMD<Self>.Mask) -> Self
+    static func _largest(_ vector: SIMD<Self>, where mask: SIMD<Self>.Mask) -> Self
+    @unsafe static func _shiftedLeftBytes(
+        _ vector: SIMD<Self>,
+        byUnchecked bytes: Int
+    ) -> SIMD<Self>
+    @unsafe static func _shiftedRightBytes(
+        _ vector: SIMD<Self>,
+        byUnchecked bytes: Int
+    ) -> SIMD<Self>
+    @unsafe static func _shiftedRightLanes(
+        _ vector: SIMD<Self>,
+        byUnchecked lanes: Int
+    ) -> SIMD<Self>
     @unsafe static func _broadcastingInBlocks(
-        _ a: SIMD<Self>,
+        _ vector: SIMD<Self>,
         laneUnchecked lane: Int
     ) -> SIMD<Self>
-    @unsafe static func _broadcasting(_ a: SIMD<Self>, laneUnchecked lane: Int) -> SIMD<Self>
+    @unsafe static func _broadcasting(_ vector: SIMD<Self>, laneUnchecked lane: Int) -> SIMD<Self>
     @unsafe static func _shuffledPer4Lanes(
-        _ a: SIMD<Self>,
-        unchecked i3: Int,
-        _ i2: Int,
-        _ i1: Int,
-        _ i0: Int
+        _ vector: SIMD<Self>,
+        unchecked index3: Int,
+        _ index2: Int,
+        _ index1: Int,
+        _ index0: Int
     ) -> SIMD<Self>
     static func _storeCompressed(
-        _ a: SIMD<Self>,
+        _ vector: SIMD<Self>,
         where mask: SIMD<Self>.Mask,
-        to: UnsafeMutablePointer<Self>
+        to target: UnsafeMutablePointer<Self>
     ) -> Int
     @available(SwiftStdlib 5.1, *)
     @unsafe static func _storeCompressed(
-        _ a: SIMD<Self>,
+        _ vector: SIMD<Self>,
         where mask: SIMD<Self>.Mask,
         toUnchecked span: inout MutableSpan<Self>
     ) -> Int
     static func _storeCompressedBlended(
-        _ a: SIMD<Self>,
+        _ vector: SIMD<Self>,
         where mask: SIMD<Self>.Mask,
-        to: UnsafeMutablePointer<Self>
+        to target: UnsafeMutablePointer<Self>
     ) -> Int
     @available(SwiftStdlib 5.1, *)
     @unsafe static func _storeCompressedBlended(
-        _ a: SIMD<Self>,
+        _ vector: SIMD<Self>,
         where mask: SIMD<Self>.Mask,
         toUnchecked span: inout MutableSpan<Self>
     ) -> Int
     static func _storeCompressed(
-        _ a: SIMD<Self>,
+        _ vector: SIMD<Self>,
         bits: UnsafePointer<UInt8>,
-        to: UnsafeMutablePointer<Self>
+        to target: UnsafeMutablePointer<Self>
     ) -> Int
     @available(SwiftStdlib 5.1, *)
     @unsafe static func _storeCompressed(
-        _ a: SIMD<Self>,
+        _ vector: SIMD<Self>,
         bitsUnchecked bits: Span<UInt8>,
-        toUnchecked to: inout MutableSpan<Self>
+        toUnchecked target: inout MutableSpan<Self>
     ) -> Int
     static func _upperHalf(_ mask: SIMD<Self>.Mask) -> SIMD<Self>.HalfMask
-    static func _combining(_ a: SIMD<Self>.HalfMask, _ b: SIMD<Self>.HalfMask) -> SIMD<Self>.Mask
+    static func _combining(
+        _ upper: SIMD<Self>.HalfMask,
+        _ lower: SIMD<Self>.HalfMask
+    ) -> SIMD<Self>.Mask
 }
 
 /// The ops that only the integer lane types have.
 public protocol SIMDIntegerElement: SIMDNumericElement {
-    static func _remainder(_ a: SIMD<Self>, _ b: SIMD<Self>) -> SIMD<Self>
-    static func _saturatingAdding(_ a: SIMD<Self>, _ b: SIMD<Self>) -> SIMD<Self>
-    static func _saturatingSubtracting(_ a: SIMD<Self>, _ b: SIMD<Self>) -> SIMD<Self>
-    static func _roundedAverage(_ a: SIMD<Self>, _ b: SIMD<Self>) -> SIMD<Self>
-    static func _bitwiseNot(_ a: SIMD<Self>) -> SIMD<Self>
-    static func _shiftedLeft(_ a: SIMD<Self>, by bits: Int) -> SIMD<Self>
-    static func _shiftedRight(_ a: SIMD<Self>, by bits: Int) -> SIMD<Self>
-    static func _shiftedLeft(_ a: SIMD<Self>, by b: SIMD<Self>) -> SIMD<Self>
-    static func _shiftedRight(_ a: SIMD<Self>, by b: SIMD<Self>) -> SIMD<Self>
-    static func _roundingShiftedRight(_ a: SIMD<Self>, by b: SIMD<Self>) -> SIMD<Self>
-    static func _roundingShiftedRight(_ a: SIMD<Self>, by bits: Int) -> SIMD<Self>
-    static func _rotatedLeft(_ a: SIMD<Self>, by b: SIMD<Self>) -> SIMD<Self>
-    static func _rotatedRight(_ a: SIMD<Self>, by b: SIMD<Self>) -> SIMD<Self>
-    static func _rotatedLeft(_ a: SIMD<Self>, by bits: Int) -> SIMD<Self>
-    static func _rotatedRight(_ a: SIMD<Self>, by bits: Int) -> SIMD<Self>
-    static func _multiplyingHigh(_ a: SIMD<Self>, _ b: SIMD<Self>) -> SIMD<Self>
-    static func _leadingZeroBitCount(_ a: SIMD<Self>) -> SIMD<Self>
-    static func _trailingZeroBitCount(_ a: SIMD<Self>) -> SIMD<Self>
-    static func _highestSetBitIndex(_ a: SIMD<Self>) -> SIMD<Self>
-    static func _testingBit(_ a: SIMD<Self>, _ b: SIMD<Self>) -> SIMD<Self>.Mask
-    static func _bitReversed(_ a: SIMD<Self>) -> SIMD<Self>
+    static func _remainder(_ lhs: SIMD<Self>, _ rhs: SIMD<Self>) -> SIMD<Self>
+    static func _saturatingAdding(_ lhs: SIMD<Self>, _ rhs: SIMD<Self>) -> SIMD<Self>
+    static func _saturatingSubtracting(_ lhs: SIMD<Self>, _ rhs: SIMD<Self>) -> SIMD<Self>
+    static func _roundedAverage(_ lhs: SIMD<Self>, _ rhs: SIMD<Self>) -> SIMD<Self>
+    static func _bitwiseNot(_ vector: SIMD<Self>) -> SIMD<Self>
+    static func _shiftedLeft(_ vector: SIMD<Self>, by bits: Int) -> SIMD<Self>
+    static func _shiftedRight(_ vector: SIMD<Self>, by bits: Int) -> SIMD<Self>
+    static func _shiftedLeft(_ vector: SIMD<Self>, by bits: SIMD<Self>) -> SIMD<Self>
+    static func _shiftedRight(_ vector: SIMD<Self>, by bits: SIMD<Self>) -> SIMD<Self>
+    static func _roundingShiftedRight(_ vector: SIMD<Self>, by bits: SIMD<Self>) -> SIMD<Self>
+    static func _roundingShiftedRight(_ vector: SIMD<Self>, by bits: Int) -> SIMD<Self>
+    static func _rotatedLeft(_ vector: SIMD<Self>, by bits: SIMD<Self>) -> SIMD<Self>
+    static func _rotatedRight(_ vector: SIMD<Self>, by bits: SIMD<Self>) -> SIMD<Self>
+    static func _rotatedLeft(_ vector: SIMD<Self>, by bits: Int) -> SIMD<Self>
+    static func _rotatedRight(_ vector: SIMD<Self>, by bits: Int) -> SIMD<Self>
+    static func _multiplyingHigh(_ lhs: SIMD<Self>, _ rhs: SIMD<Self>) -> SIMD<Self>
+    static func _leadingZeroBitCount(_ vector: SIMD<Self>) -> SIMD<Self>
+    static func _trailingZeroBitCount(_ vector: SIMD<Self>) -> SIMD<Self>
+    static func _highestSetBitIndex(_ vector: SIMD<Self>) -> SIMD<Self>
+    static func _testingBit(_ vector: SIMD<Self>, _ bit: SIMD<Self>) -> SIMD<Self>.Mask
+    static func _bitReversed(_ vector: SIMD<Self>) -> SIMD<Self>
     static func _remainder(
-        _ a: SIMD<Self>,
-        _ b: SIMD<Self>,
+        _ lhs: SIMD<Self>,
+        _ rhs: SIMD<Self>,
         where mask: SIMD<Self>.Mask,
         otherwise: SIMD<Self>
     ) -> SIMD<Self>
     static func _shiftedLeft(
-        _ a: SIMD<Self>,
-        by b: SIMD<Self>,
+        _ vector: SIMD<Self>,
+        by bits: SIMD<Self>,
         where mask: SIMD<Self>.Mask
     ) -> SIMD<Self>
     static func _shiftedLeft(
-        _ a: SIMD<Self>,
-        by b: SIMD<Self>,
+        _ vector: SIMD<Self>,
+        by bits: SIMD<Self>,
         where mask: SIMD<Self>.Mask,
         otherwise: SIMD<Self>
     ) -> SIMD<Self>
     static func _shiftedRight(
-        _ a: SIMD<Self>,
-        by b: SIMD<Self>,
+        _ vector: SIMD<Self>,
+        by bits: SIMD<Self>,
         where mask: SIMD<Self>.Mask
     ) -> SIMD<Self>
     static func _shiftedRight(
-        _ a: SIMD<Self>,
-        by b: SIMD<Self>,
+        _ vector: SIMD<Self>,
+        by bits: SIMD<Self>,
         where mask: SIMD<Self>.Mask,
         otherwise: SIMD<Self>
     ) -> SIMD<Self>
-    static func _leadingZeroBitCount(_ a: SIMD<Self>, where mask: SIMD<Self>.Mask) -> SIMD<Self>
+    static func _leadingZeroBitCount(
+        _ vector: SIMD<Self>,
+        where mask: SIMD<Self>.Mask
+    ) -> SIMD<Self>
     static func _shiftedLeft(
-        _ a: SIMD<Self>,
+        _ vector: SIMD<Self>,
         by bits: Int,
         where mask: SIMD<Self>.Mask
     ) -> SIMD<Self>
     static func _shiftedLeft(
-        _ a: SIMD<Self>,
+        _ vector: SIMD<Self>,
         by bits: Int,
         where mask: SIMD<Self>.Mask,
         otherwise: SIMD<Self>
     ) -> SIMD<Self>
     static func _shiftedRight(
-        _ a: SIMD<Self>,
+        _ vector: SIMD<Self>,
         by bits: Int,
         where mask: SIMD<Self>.Mask
     ) -> SIMD<Self>
     static func _shiftedRight(
-        _ a: SIMD<Self>,
+        _ vector: SIMD<Self>,
         by bits: Int,
         where mask: SIMD<Self>.Mask,
         otherwise: SIMD<Self>
@@ -1214,35 +1373,35 @@ public protocol SIMDIntegerElement: SIMDNumericElement {
 
 /// The ops that only the unsigned integer lane types have.
 public protocol SIMDUnsignedIntegerElement: SIMDIntegerElement where UnsignedLane == Self {
-    static func _nonzeroBitCount(_ a: SIMD<Self>) -> SIMD<Self>
+    static func _nonzeroBitCount(_ vector: SIMD<Self>) -> SIMD<Self>
 }
 
 /// The ops that only the signed integer and floating point lane types have.
 public protocol SIMDSignedElement: SIMDNumericElement {
-    static func _negated(_ a: SIMD<Self>) -> SIMD<Self>
-    static func _magnitude(_ a: SIMD<Self>) -> SIMD<Self>
-    static func _complexConjugate(_ a: SIMD<Self>) -> SIMD<Self>
-    static func _zeroingNegative(_ a: SIMD<Self>) -> SIMD<Self>
+    static func _negated(_ vector: SIMD<Self>) -> SIMD<Self>
+    static func _magnitude(_ vector: SIMD<Self>) -> SIMD<Self>
+    static func _complexConjugate(_ vector: SIMD<Self>) -> SIMD<Self>
+    static func _zeroingNegative(_ vector: SIMD<Self>) -> SIMD<Self>
     static func _selectingIfNegative(
-        _ a: SIMD<Self>,
-        _ b: SIMD<Self>,
-        _ c: SIMD<Self>
+        _ vector: SIMD<Self>,
+        _ ifTrue: SIMD<Self>,
+        _ ifFalse: SIMD<Self>
     ) -> SIMD<Self>
-    static func _selectingIfNegativeOrZero(_ a: SIMD<Self>, _ b: SIMD<Self>) -> SIMD<Self>
-    static func _zeroingIfNegative(_ a: SIMD<Self>, _ b: SIMD<Self>) -> SIMD<Self>
-    static func _negatingIfNegative(_ a: SIMD<Self>, _ b: SIMD<Self>) -> SIMD<Self>
-    static func _isNegative(_ a: SIMD<Self>) -> SIMD<Self>.Mask
+    static func _selectingIfNegativeOrZero(_ vector: SIMD<Self>, _ ifTrue: SIMD<Self>) -> SIMD<Self>
+    static func _zeroingIfNegative(_ vector: SIMD<Self>, _ ifFalse: SIMD<Self>) -> SIMD<Self>
+    static func _negatingIfNegative(_ sign: SIMD<Self>, _ vector: SIMD<Self>) -> SIMD<Self>
+    static func _isNegative(_ vector: SIMD<Self>) -> SIMD<Self>.Mask
 }
 
 /// The ops that only the signed integer lane types have.
 public protocol SIMDSignedIntegerElement: SIMDIntegerElement, SIMDSignedElement
 where SignedLane == Self {
-    static func _saturatingNegated(_ a: SIMD<Self>) -> SIMD<Self>
-    static func _saturatingMagnitude(_ a: SIMD<Self>) -> SIMD<Self>
-    static func _broadcastingSignBit(_ a: SIMD<Self>) -> SIMD<Self>
-    static func _magnitude(_ a: SIMD<Self>, where mask: SIMD<Self>.Mask) -> SIMD<Self>
+    static func _saturatingNegated(_ vector: SIMD<Self>) -> SIMD<Self>
+    static func _saturatingMagnitude(_ vector: SIMD<Self>) -> SIMD<Self>
+    static func _broadcastingSignBit(_ vector: SIMD<Self>) -> SIMD<Self>
+    static func _magnitude(_ vector: SIMD<Self>, where mask: SIMD<Self>.Mask) -> SIMD<Self>
     static func _magnitude(
-        _ a: SIMD<Self>,
+        _ vector: SIMD<Self>,
         where mask: SIMD<Self>.Mask,
         otherwise: SIMD<Self>
     ) -> SIMD<Self>
@@ -1256,45 +1415,57 @@ where
     SignedLane.FloatLane == Self,
     UnsignedLane.FloatLane == Self
 {
-    static func _copyingSign(_ a: SIMD<Self>, from b: SIMD<Self>) -> SIMD<Self>
-    static func _copyingSignToMagnitude(_ a: SIMD<Self>, from b: SIMD<Self>) -> SIMD<Self>
-    static func _squareRoot(_ a: SIMD<Self>) -> SIMD<Self>
-    static func _approximateReciprocalSquareRoot(_ a: SIMD<Self>) -> SIMD<Self>
-    static func _approximateReciprocal(_ a: SIMD<Self>) -> SIMD<Self>
-    static func _exponent(_ a: SIMD<Self>) -> SIMD<Self>
-    static func _multiplyingRounded(_ a: SIMD<Self>, _ b: SIMD<Self>) -> SIMD<Self>
-    static func _roundedToNearestOrEven(_ a: SIMD<Self>) -> SIMD<Self>
-    static func _roundedTowardZero(_ a: SIMD<Self>) -> SIMD<Self>
-    static func _roundedUp(_ a: SIMD<Self>) -> SIMD<Self>
-    static func _roundedDown(_ a: SIMD<Self>) -> SIMD<Self>
-    static func _multiplyingByFloorPowerOf2(_ a: SIMD<Self>, _ b: SIMD<Self>) -> SIMD<Self>
-    static func _isNaN(_ a: SIMD<Self>) -> SIMD<Self>.Mask
-    static func _isEitherNaN(_ a: SIMD<Self>, _ b: SIMD<Self>) -> SIMD<Self>.Mask
-    static func _isInfinite(_ a: SIMD<Self>) -> SIMD<Self>.Mask
-    static func _isFinite(_ a: SIMD<Self>) -> SIMD<Self>.Mask
-    static func _smallestOrNaN(_ a: SIMD<Self>) -> Self
-    static func _largestOrNaN(_ a: SIMD<Self>) -> Self
+    static func _copyingSign(_ magnitude: SIMD<Self>, from sign: SIMD<Self>) -> SIMD<Self>
+    static func _copyingSignToMagnitude(
+        _ magnitude: SIMD<Self>,
+        from sign: SIMD<Self>
+    ) -> SIMD<Self>
+    static func _squareRoot(_ vector: SIMD<Self>) -> SIMD<Self>
+    static func _approximateReciprocalSquareRoot(_ vector: SIMD<Self>) -> SIMD<Self>
+    static func _approximateReciprocal(_ vector: SIMD<Self>) -> SIMD<Self>
+    static func _exponent(_ vector: SIMD<Self>) -> SIMD<Self>
+    static func _multiplyingRounded(_ lhs: SIMD<Self>, _ rhs: SIMD<Self>) -> SIMD<Self>
+    static func _roundedToNearestOrEven(_ vector: SIMD<Self>) -> SIMD<Self>
+    static func _roundedTowardZero(_ vector: SIMD<Self>) -> SIMD<Self>
+    static func _roundedUp(_ vector: SIMD<Self>) -> SIMD<Self>
+    static func _roundedDown(_ vector: SIMD<Self>) -> SIMD<Self>
+    static func _multiplyingByFloorPowerOf2(
+        _ vector: SIMD<Self>,
+        _ exponent: SIMD<Self>
+    ) -> SIMD<Self>
+    static func _isNaN(_ vector: SIMD<Self>) -> SIMD<Self>.Mask
+    static func _isEitherNaN(_ lhs: SIMD<Self>, _ rhs: SIMD<Self>) -> SIMD<Self>.Mask
+    static func _isInfinite(_ vector: SIMD<Self>) -> SIMD<Self>.Mask
+    static func _isFinite(_ vector: SIMD<Self>) -> SIMD<Self>.Mask
+    static func _smallestOrNaN(_ vector: SIMD<Self>) -> Self
+    static func _largestOrNaN(_ vector: SIMD<Self>) -> Self
     static func _nan() -> SIMD<Self>
     static func _infinity() -> SIMD<Self>
-    static func _byteSwapped(_ a: SIMD<Self>) -> SIMD<Self>
-    static func _squareRoot(_ a: SIMD<Self>, where mask: SIMD<Self>.Mask) -> SIMD<Self>
+    static func _byteSwapped(_ vector: SIMD<Self>) -> SIMD<Self>
+    static func _squareRoot(_ vector: SIMD<Self>, where mask: SIMD<Self>.Mask) -> SIMD<Self>
     static func _squareRoot(
-        _ a: SIMD<Self>,
+        _ vector: SIMD<Self>,
         where mask: SIMD<Self>.Mask,
         otherwise: SIMD<Self>
     ) -> SIMD<Self>
-    static func _approximateReciprocal(_ a: SIMD<Self>, where mask: SIMD<Self>.Mask) -> SIMD<Self>
-    static func _approximateReciprocalSquareRoot(
-        _ a: SIMD<Self>,
+    static func _approximateReciprocal(
+        _ vector: SIMD<Self>,
         where mask: SIMD<Self>.Mask
     ) -> SIMD<Self>
-    static func _isNaN(_ a: SIMD<Self>, where mask: SIMD<Self>.Mask) -> SIMD<Self>.Mask
+    static func _approximateReciprocalSquareRoot(
+        _ vector: SIMD<Self>,
+        where mask: SIMD<Self>.Mask
+    ) -> SIMD<Self>
+    static func _isNaN(_ vector: SIMD<Self>, where mask: SIMD<Self>.Mask) -> SIMD<Self>.Mask
 
-    static func _vector(roundingToNearestOrEven a: SIMD<Self>) -> SIMD<SignedLane>
-    static func _vector(roundingUp a: SIMD<Self>) -> SIMD<SignedLane>
-    static func _vector(roundingDown a: SIMD<Self>) -> SIMD<SignedLane>
-    static func _multiplyingByPowerOf2(_ a: SIMD<Self>, _ b: SIMD<SignedLane>) -> SIMD<Self>
-    static func _biasedExponent(_ a: SIMD<Self>) -> SIMD<UnsignedLane>
+    static func _vector(roundingToNearestOrEven vector: SIMD<Self>) -> SIMD<SignedLane>
+    static func _vector(roundingUp vector: SIMD<Self>) -> SIMD<SignedLane>
+    static func _vector(roundingDown vector: SIMD<Self>) -> SIMD<SignedLane>
+    static func _multiplyingByPowerOf2(
+        _ vector: SIMD<Self>,
+        _ exponent: SIMD<SignedLane>
+    ) -> SIMD<Self>
+    static func _biasedExponent(_ vector: SIMD<Self>) -> SIMD<UnsignedLane>
 }
 
 /// The lane types that have quarter vectors, and the ops on them.
@@ -1306,229 +1477,231 @@ public protocol SIMDQuarterVectorElement: SIMDElement {
 
     static func _description(_ a: SIMD<Self>.QuarterVector) -> String
     static func _description(_ a: SIMD<Self>.QuarterMask) -> String
-    static func _loadQuarter(from: UnsafePointer<Self>) -> SIMD<Self>.QuarterVector
+    static func _loadQuarter(from source: UnsafePointer<Self>) -> SIMD<Self>.QuarterVector
     @available(SwiftStdlib 5.1, *)
     @unsafe static func _loadQuarter(fromUnchecked span: Span<Self>) -> SIMD<Self>.QuarterVector
-    static func _store(_ a: SIMD<Self>.QuarterVector, to: UnsafeMutablePointer<Self>)
+    static func _store(_ vector: SIMD<Self>.QuarterVector, to target: UnsafeMutablePointer<Self>)
     @available(SwiftStdlib 5.1, *)
     @unsafe static func _store(
-        _ a: SIMD<Self>.QuarterVector,
+        _ vector: SIMD<Self>.QuarterVector,
         toUnchecked span: inout MutableSpan<Self>
     )
     @available(SwiftStdlib 5.1, *)
     @unsafe static func _append(
-        _ a: SIMD<Self>.QuarterVector,
+        _ vector: SIMD<Self>.QuarterVector,
         toUnchecked output: inout OutputSpan<Self>
     )
 
     static func _vector<Result: SIMDElement>(
-        resizing a: SIMD<Self>.QuarterVector,
+        resizing vector: SIMD<Self>.QuarterVector,
         as result: Result.Type
     ) -> SIMD<Result>
     static func _vector<Result: SIMDElement>(
-        zeroExtendingResizing a: SIMD<Self>.QuarterVector,
+        zeroExtendingResizing vector: SIMD<Self>.QuarterVector,
         as result: Result.Type
     ) -> SIMD<Result>
     static func _halfVector<Result: SIMDElement>(
-        resizing a: SIMD<Self>.QuarterVector,
+        resizing vector: SIMD<Self>.QuarterVector,
         as result: Result.Type
     ) -> SIMD<Result>.HalfVector
     static func _halfVector<Result: SIMDElement>(
-        zeroExtendingResizing a: SIMD<Self>.QuarterVector,
+        zeroExtendingResizing vector: SIMD<Self>.QuarterVector,
         as result: Result.Type
     ) -> SIMD<Result>.HalfVector
-    static func _quarterVector(resizingOfUInt8 a: SIMD<UInt8>) -> SIMD<Self>.QuarterVector
+    static func _quarterVector(resizingOfUInt8 vector: SIMD<UInt8>) -> SIMD<Self>.QuarterVector
     static func _quarterVector(
-        resizingOfHalfUInt8 a: SIMD<UInt8>.HalfVector
+        resizingOfHalfUInt8 vector: SIMD<UInt8>.HalfVector
     ) -> SIMD<Self>.QuarterVector
     static func _quarterVector(
-        resizingOfQuarterUInt8 a: SIMD<UInt8>.QuarterVector
+        resizingOfQuarterUInt8 vector: SIMD<UInt8>.QuarterVector
     ) -> SIMD<Self>.QuarterVector
     static func _quarterVector(
-        resizingOfEighthUInt8 a: SIMD<UInt8>.EighthVector
+        resizingOfEighthUInt8 vector: SIMD<UInt8>.EighthVector
     ) -> SIMD<Self>.QuarterVector
-    static func _quarterVector(resizingOfUInt16 a: SIMD<UInt16>) -> SIMD<Self>.QuarterVector
+    static func _quarterVector(resizingOfUInt16 vector: SIMD<UInt16>) -> SIMD<Self>.QuarterVector
     static func _quarterVector(
-        resizingOfHalfUInt16 a: SIMD<UInt16>.HalfVector
-    ) -> SIMD<Self>.QuarterVector
-    static func _quarterVector(
-        resizingOfQuarterUInt16 a: SIMD<UInt16>.QuarterVector
-    ) -> SIMD<Self>.QuarterVector
-    static func _quarterVector(resizingOfUInt32 a: SIMD<UInt32>) -> SIMD<Self>.QuarterVector
-    static func _quarterVector(
-        resizingOfHalfUInt32 a: SIMD<UInt32>.HalfVector
-    ) -> SIMD<Self>.QuarterVector
-    static func _quarterVector(resizingOfUInt64 a: SIMD<UInt64>) -> SIMD<Self>.QuarterVector
-    static func _quarterVector(
-        resizingOfHalfUInt64 a: SIMD<UInt64>.HalfVector
-    ) -> SIMD<Self>.QuarterVector
-    static func _quarterVector(resizingOfInt8 a: SIMD<Int8>) -> SIMD<Self>.QuarterVector
-    static func _quarterVector(
-        resizingOfHalfInt8 a: SIMD<Int8>.HalfVector
+        resizingOfHalfUInt16 vector: SIMD<UInt16>.HalfVector
     ) -> SIMD<Self>.QuarterVector
     static func _quarterVector(
-        resizingOfQuarterInt8 a: SIMD<Int8>.QuarterVector
+        resizingOfQuarterUInt16 vector: SIMD<UInt16>.QuarterVector
+    ) -> SIMD<Self>.QuarterVector
+    static func _quarterVector(resizingOfUInt32 vector: SIMD<UInt32>) -> SIMD<Self>.QuarterVector
+    static func _quarterVector(
+        resizingOfHalfUInt32 vector: SIMD<UInt32>.HalfVector
+    ) -> SIMD<Self>.QuarterVector
+    static func _quarterVector(resizingOfUInt64 vector: SIMD<UInt64>) -> SIMD<Self>.QuarterVector
+    static func _quarterVector(
+        resizingOfHalfUInt64 vector: SIMD<UInt64>.HalfVector
+    ) -> SIMD<Self>.QuarterVector
+    static func _quarterVector(resizingOfInt8 vector: SIMD<Int8>) -> SIMD<Self>.QuarterVector
+    static func _quarterVector(
+        resizingOfHalfInt8 vector: SIMD<Int8>.HalfVector
     ) -> SIMD<Self>.QuarterVector
     static func _quarterVector(
-        resizingOfEighthInt8 a: SIMD<Int8>.EighthVector
-    ) -> SIMD<Self>.QuarterVector
-    static func _quarterVector(resizingOfInt16 a: SIMD<Int16>) -> SIMD<Self>.QuarterVector
-    static func _quarterVector(
-        resizingOfHalfInt16 a: SIMD<Int16>.HalfVector
+        resizingOfQuarterInt8 vector: SIMD<Int8>.QuarterVector
     ) -> SIMD<Self>.QuarterVector
     static func _quarterVector(
-        resizingOfQuarterInt16 a: SIMD<Int16>.QuarterVector
+        resizingOfEighthInt8 vector: SIMD<Int8>.EighthVector
     ) -> SIMD<Self>.QuarterVector
-    static func _quarterVector(resizingOfInt32 a: SIMD<Int32>) -> SIMD<Self>.QuarterVector
+    static func _quarterVector(resizingOfInt16 vector: SIMD<Int16>) -> SIMD<Self>.QuarterVector
     static func _quarterVector(
-        resizingOfHalfInt32 a: SIMD<Int32>.HalfVector
+        resizingOfHalfInt16 vector: SIMD<Int16>.HalfVector
     ) -> SIMD<Self>.QuarterVector
-    static func _quarterVector(resizingOfInt64 a: SIMD<Int64>) -> SIMD<Self>.QuarterVector
     static func _quarterVector(
-        resizingOfHalfInt64 a: SIMD<Int64>.HalfVector
+        resizingOfQuarterInt16 vector: SIMD<Int16>.QuarterVector
     ) -> SIMD<Self>.QuarterVector
-    static func _quarterVector(resizingOfFloat a: SIMD<Float>) -> SIMD<Self>.QuarterVector
+    static func _quarterVector(resizingOfInt32 vector: SIMD<Int32>) -> SIMD<Self>.QuarterVector
     static func _quarterVector(
-        resizingOfHalfFloat a: SIMD<Float>.HalfVector
+        resizingOfHalfInt32 vector: SIMD<Int32>.HalfVector
     ) -> SIMD<Self>.QuarterVector
-    static func _quarterVector(resizingOfDouble a: SIMD<Double>) -> SIMD<Self>.QuarterVector
+    static func _quarterVector(resizingOfInt64 vector: SIMD<Int64>) -> SIMD<Self>.QuarterVector
     static func _quarterVector(
-        resizingOfHalfDouble a: SIMD<Double>.HalfVector
+        resizingOfHalfInt64 vector: SIMD<Int64>.HalfVector
+    ) -> SIMD<Self>.QuarterVector
+    static func _quarterVector(resizingOfFloat vector: SIMD<Float>) -> SIMD<Self>.QuarterVector
+    static func _quarterVector(
+        resizingOfHalfFloat vector: SIMD<Float>.HalfVector
+    ) -> SIMD<Self>.QuarterVector
+    static func _quarterVector(resizingOfDouble vector: SIMD<Double>) -> SIMD<Self>.QuarterVector
+    static func _quarterVector(
+        resizingOfHalfDouble vector: SIMD<Double>.HalfVector
     ) -> SIMD<Self>.QuarterVector
     #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @available(SwiftStdlib 5.3, *)
-    static func _quarterVector(resizingOfFloat16 a: SIMD<Float16>) -> SIMD<Self>.QuarterVector
+    static func _quarterVector(resizingOfFloat16 vector: SIMD<Float16>) -> SIMD<Self>.QuarterVector
     @available(SwiftStdlib 5.3, *)
     static func _quarterVector(
-        resizingOfHalfFloat16 a: SIMD<Float16>.HalfVector
+        resizingOfHalfFloat16 vector: SIMD<Float16>.HalfVector
     ) -> SIMD<Self>.QuarterVector
     @available(SwiftStdlib 5.3, *)
     static func _quarterVector(
-        resizingOfQuarterFloat16 a: SIMD<Float16>.QuarterVector
+        resizingOfQuarterFloat16 vector: SIMD<Float16>.QuarterVector
     ) -> SIMD<Self>.QuarterVector
     #endif
-    static func _quarterVector(resizingOfBFloat16 a: SIMD<BFloat16>) -> SIMD<Self>.QuarterVector
     static func _quarterVector(
-        resizingOfHalfBFloat16 a: SIMD<BFloat16>.HalfVector
+        resizingOfBFloat16 vector: SIMD<BFloat16>
     ) -> SIMD<Self>.QuarterVector
     static func _quarterVector(
-        resizingOfQuarterBFloat16 a: SIMD<BFloat16>.QuarterVector
+        resizingOfHalfBFloat16 vector: SIMD<BFloat16>.HalfVector
+    ) -> SIMD<Self>.QuarterVector
+    static func _quarterVector(
+        resizingOfQuarterBFloat16 vector: SIMD<BFloat16>.QuarterVector
     ) -> SIMD<Self>.QuarterVector
     static func _quarterVector<Result: SIMDQuarterVectorElement>(
-        resizing a: SIMD<Self>.QuarterVector,
+        resizing vector: SIMD<Self>.QuarterVector,
         as result: Result.Type
     ) -> SIMD<Result>.QuarterVector
     static func _quarterVector(
-        zeroExtendingResizingOfUInt8 a: SIMD<UInt8>
+        zeroExtendingResizingOfUInt8 vector: SIMD<UInt8>
     ) -> SIMD<Self>.QuarterVector
     static func _quarterVector(
-        zeroExtendingResizingOfHalfUInt8 a: SIMD<UInt8>.HalfVector
+        zeroExtendingResizingOfHalfUInt8 vector: SIMD<UInt8>.HalfVector
     ) -> SIMD<Self>.QuarterVector
     static func _quarterVector(
-        zeroExtendingResizingOfQuarterUInt8 a: SIMD<UInt8>.QuarterVector
+        zeroExtendingResizingOfQuarterUInt8 vector: SIMD<UInt8>.QuarterVector
     ) -> SIMD<Self>.QuarterVector
     static func _quarterVector(
-        zeroExtendingResizingOfEighthUInt8 a: SIMD<UInt8>.EighthVector
+        zeroExtendingResizingOfEighthUInt8 vector: SIMD<UInt8>.EighthVector
     ) -> SIMD<Self>.QuarterVector
     static func _quarterVector(
-        zeroExtendingResizingOfUInt16 a: SIMD<UInt16>
+        zeroExtendingResizingOfUInt16 vector: SIMD<UInt16>
     ) -> SIMD<Self>.QuarterVector
     static func _quarterVector(
-        zeroExtendingResizingOfHalfUInt16 a: SIMD<UInt16>.HalfVector
+        zeroExtendingResizingOfHalfUInt16 vector: SIMD<UInt16>.HalfVector
     ) -> SIMD<Self>.QuarterVector
     static func _quarterVector(
-        zeroExtendingResizingOfQuarterUInt16 a: SIMD<UInt16>.QuarterVector
+        zeroExtendingResizingOfQuarterUInt16 vector: SIMD<UInt16>.QuarterVector
     ) -> SIMD<Self>.QuarterVector
     static func _quarterVector(
-        zeroExtendingResizingOfUInt32 a: SIMD<UInt32>
+        zeroExtendingResizingOfUInt32 vector: SIMD<UInt32>
     ) -> SIMD<Self>.QuarterVector
     static func _quarterVector(
-        zeroExtendingResizingOfHalfUInt32 a: SIMD<UInt32>.HalfVector
+        zeroExtendingResizingOfHalfUInt32 vector: SIMD<UInt32>.HalfVector
     ) -> SIMD<Self>.QuarterVector
     static func _quarterVector(
-        zeroExtendingResizingOfUInt64 a: SIMD<UInt64>
+        zeroExtendingResizingOfUInt64 vector: SIMD<UInt64>
     ) -> SIMD<Self>.QuarterVector
     static func _quarterVector(
-        zeroExtendingResizingOfHalfUInt64 a: SIMD<UInt64>.HalfVector
+        zeroExtendingResizingOfHalfUInt64 vector: SIMD<UInt64>.HalfVector
     ) -> SIMD<Self>.QuarterVector
     static func _quarterVector(
-        zeroExtendingResizingOfInt8 a: SIMD<Int8>
+        zeroExtendingResizingOfInt8 vector: SIMD<Int8>
     ) -> SIMD<Self>.QuarterVector
     static func _quarterVector(
-        zeroExtendingResizingOfHalfInt8 a: SIMD<Int8>.HalfVector
+        zeroExtendingResizingOfHalfInt8 vector: SIMD<Int8>.HalfVector
     ) -> SIMD<Self>.QuarterVector
     static func _quarterVector(
-        zeroExtendingResizingOfQuarterInt8 a: SIMD<Int8>.QuarterVector
+        zeroExtendingResizingOfQuarterInt8 vector: SIMD<Int8>.QuarterVector
     ) -> SIMD<Self>.QuarterVector
     static func _quarterVector(
-        zeroExtendingResizingOfEighthInt8 a: SIMD<Int8>.EighthVector
+        zeroExtendingResizingOfEighthInt8 vector: SIMD<Int8>.EighthVector
     ) -> SIMD<Self>.QuarterVector
     static func _quarterVector(
-        zeroExtendingResizingOfInt16 a: SIMD<Int16>
+        zeroExtendingResizingOfInt16 vector: SIMD<Int16>
     ) -> SIMD<Self>.QuarterVector
     static func _quarterVector(
-        zeroExtendingResizingOfHalfInt16 a: SIMD<Int16>.HalfVector
+        zeroExtendingResizingOfHalfInt16 vector: SIMD<Int16>.HalfVector
     ) -> SIMD<Self>.QuarterVector
     static func _quarterVector(
-        zeroExtendingResizingOfQuarterInt16 a: SIMD<Int16>.QuarterVector
+        zeroExtendingResizingOfQuarterInt16 vector: SIMD<Int16>.QuarterVector
     ) -> SIMD<Self>.QuarterVector
     static func _quarterVector(
-        zeroExtendingResizingOfInt32 a: SIMD<Int32>
+        zeroExtendingResizingOfInt32 vector: SIMD<Int32>
     ) -> SIMD<Self>.QuarterVector
     static func _quarterVector(
-        zeroExtendingResizingOfHalfInt32 a: SIMD<Int32>.HalfVector
+        zeroExtendingResizingOfHalfInt32 vector: SIMD<Int32>.HalfVector
     ) -> SIMD<Self>.QuarterVector
     static func _quarterVector(
-        zeroExtendingResizingOfInt64 a: SIMD<Int64>
+        zeroExtendingResizingOfInt64 vector: SIMD<Int64>
     ) -> SIMD<Self>.QuarterVector
     static func _quarterVector(
-        zeroExtendingResizingOfHalfInt64 a: SIMD<Int64>.HalfVector
+        zeroExtendingResizingOfHalfInt64 vector: SIMD<Int64>.HalfVector
     ) -> SIMD<Self>.QuarterVector
     static func _quarterVector(
-        zeroExtendingResizingOfFloat a: SIMD<Float>
+        zeroExtendingResizingOfFloat vector: SIMD<Float>
     ) -> SIMD<Self>.QuarterVector
     static func _quarterVector(
-        zeroExtendingResizingOfHalfFloat a: SIMD<Float>.HalfVector
+        zeroExtendingResizingOfHalfFloat vector: SIMD<Float>.HalfVector
     ) -> SIMD<Self>.QuarterVector
     static func _quarterVector(
-        zeroExtendingResizingOfDouble a: SIMD<Double>
+        zeroExtendingResizingOfDouble vector: SIMD<Double>
     ) -> SIMD<Self>.QuarterVector
     static func _quarterVector(
-        zeroExtendingResizingOfHalfDouble a: SIMD<Double>.HalfVector
+        zeroExtendingResizingOfHalfDouble vector: SIMD<Double>.HalfVector
     ) -> SIMD<Self>.QuarterVector
     #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @available(SwiftStdlib 5.3, *)
     static func _quarterVector(
-        zeroExtendingResizingOfFloat16 a: SIMD<Float16>
+        zeroExtendingResizingOfFloat16 vector: SIMD<Float16>
     ) -> SIMD<Self>.QuarterVector
     @available(SwiftStdlib 5.3, *)
     static func _quarterVector(
-        zeroExtendingResizingOfHalfFloat16 a: SIMD<Float16>.HalfVector
+        zeroExtendingResizingOfHalfFloat16 vector: SIMD<Float16>.HalfVector
     ) -> SIMD<Self>.QuarterVector
     @available(SwiftStdlib 5.3, *)
     static func _quarterVector(
-        zeroExtendingResizingOfQuarterFloat16 a: SIMD<Float16>.QuarterVector
+        zeroExtendingResizingOfQuarterFloat16 vector: SIMD<Float16>.QuarterVector
     ) -> SIMD<Self>.QuarterVector
     #endif
     static func _quarterVector(
-        zeroExtendingResizingOfBFloat16 a: SIMD<BFloat16>
+        zeroExtendingResizingOfBFloat16 vector: SIMD<BFloat16>
     ) -> SIMD<Self>.QuarterVector
     static func _quarterVector(
-        zeroExtendingResizingOfHalfBFloat16 a: SIMD<BFloat16>.HalfVector
+        zeroExtendingResizingOfHalfBFloat16 vector: SIMD<BFloat16>.HalfVector
     ) -> SIMD<Self>.QuarterVector
     static func _quarterVector(
-        zeroExtendingResizingOfQuarterBFloat16 a: SIMD<BFloat16>.QuarterVector
+        zeroExtendingResizingOfQuarterBFloat16 vector: SIMD<BFloat16>.QuarterVector
     ) -> SIMD<Self>.QuarterVector
     static func _quarterVector<Result: SIMDQuarterVectorElement>(
-        zeroExtendingResizing a: SIMD<Self>.QuarterVector,
+        zeroExtendingResizing vector: SIMD<Self>.QuarterVector,
         as result: Result.Type
     ) -> SIMD<Result>.QuarterVector
     static func _eighthVector<Result: SIMDEighthVectorElement>(
-        resizing a: SIMD<Self>.QuarterVector,
+        resizing vector: SIMD<Self>.QuarterVector,
         as result: Result.Type
     ) -> SIMD<Result>.EighthVector
     static func _eighthVector<Result: SIMDEighthVectorElement>(
-        zeroExtendingResizing a: SIMD<Self>.QuarterVector,
+        zeroExtendingResizing vector: SIMD<Self>.QuarterVector,
         as result: Result.Type
     ) -> SIMD<Result>.EighthVector
 }
@@ -1542,227 +1715,229 @@ public protocol SIMDEighthVectorElement: SIMDQuarterVectorElement {
 
     static func _description(_ a: SIMD<Self>.EighthVector) -> String
     static func _description(_ a: SIMD<Self>.EighthMask) -> String
-    static func _loadEighth(from: UnsafePointer<Self>) -> SIMD<Self>.EighthVector
+    static func _loadEighth(from source: UnsafePointer<Self>) -> SIMD<Self>.EighthVector
     @available(SwiftStdlib 5.1, *)
     @unsafe static func _loadEighth(fromUnchecked span: Span<Self>) -> SIMD<Self>.EighthVector
-    static func _store(_ a: SIMD<Self>.EighthVector, to: UnsafeMutablePointer<Self>)
+    static func _store(_ vector: SIMD<Self>.EighthVector, to target: UnsafeMutablePointer<Self>)
     @available(SwiftStdlib 5.1, *)
     @unsafe static func _store(
-        _ a: SIMD<Self>.EighthVector,
+        _ vector: SIMD<Self>.EighthVector,
         toUnchecked span: inout MutableSpan<Self>
     )
     @available(SwiftStdlib 5.1, *)
     @unsafe static func _append(
-        _ a: SIMD<Self>.EighthVector,
+        _ vector: SIMD<Self>.EighthVector,
         toUnchecked output: inout OutputSpan<Self>
     )
 
     static func _vector<Result: SIMDElement>(
-        resizing a: SIMD<Self>.EighthVector,
+        resizing vector: SIMD<Self>.EighthVector,
         as result: Result.Type
     ) -> SIMD<Result>
     static func _vector<Result: SIMDElement>(
-        zeroExtendingResizing a: SIMD<Self>.EighthVector,
+        zeroExtendingResizing vector: SIMD<Self>.EighthVector,
         as result: Result.Type
     ) -> SIMD<Result>
     static func _halfVector<Result: SIMDElement>(
-        resizing a: SIMD<Self>.EighthVector,
+        resizing vector: SIMD<Self>.EighthVector,
         as result: Result.Type
     ) -> SIMD<Result>.HalfVector
     static func _halfVector<Result: SIMDElement>(
-        zeroExtendingResizing a: SIMD<Self>.EighthVector,
+        zeroExtendingResizing vector: SIMD<Self>.EighthVector,
         as result: Result.Type
     ) -> SIMD<Result>.HalfVector
     static func _quarterVector<Result: SIMDQuarterVectorElement>(
-        resizing a: SIMD<Self>.EighthVector,
+        resizing vector: SIMD<Self>.EighthVector,
         as result: Result.Type
     ) -> SIMD<Result>.QuarterVector
     static func _quarterVector<Result: SIMDQuarterVectorElement>(
-        zeroExtendingResizing a: SIMD<Self>.EighthVector,
+        zeroExtendingResizing vector: SIMD<Self>.EighthVector,
         as result: Result.Type
     ) -> SIMD<Result>.QuarterVector
-    static func _eighthVector(resizingOfUInt8 a: SIMD<UInt8>) -> SIMD<Self>.EighthVector
+    static func _eighthVector(resizingOfUInt8 vector: SIMD<UInt8>) -> SIMD<Self>.EighthVector
     static func _eighthVector(
-        resizingOfHalfUInt8 a: SIMD<UInt8>.HalfVector
+        resizingOfHalfUInt8 vector: SIMD<UInt8>.HalfVector
     ) -> SIMD<Self>.EighthVector
     static func _eighthVector(
-        resizingOfQuarterUInt8 a: SIMD<UInt8>.QuarterVector
+        resizingOfQuarterUInt8 vector: SIMD<UInt8>.QuarterVector
     ) -> SIMD<Self>.EighthVector
     static func _eighthVector(
-        resizingOfEighthUInt8 a: SIMD<UInt8>.EighthVector
+        resizingOfEighthUInt8 vector: SIMD<UInt8>.EighthVector
     ) -> SIMD<Self>.EighthVector
-    static func _eighthVector(resizingOfUInt16 a: SIMD<UInt16>) -> SIMD<Self>.EighthVector
+    static func _eighthVector(resizingOfUInt16 vector: SIMD<UInt16>) -> SIMD<Self>.EighthVector
     static func _eighthVector(
-        resizingOfHalfUInt16 a: SIMD<UInt16>.HalfVector
-    ) -> SIMD<Self>.EighthVector
-    static func _eighthVector(
-        resizingOfQuarterUInt16 a: SIMD<UInt16>.QuarterVector
-    ) -> SIMD<Self>.EighthVector
-    static func _eighthVector(resizingOfUInt32 a: SIMD<UInt32>) -> SIMD<Self>.EighthVector
-    static func _eighthVector(
-        resizingOfHalfUInt32 a: SIMD<UInt32>.HalfVector
-    ) -> SIMD<Self>.EighthVector
-    static func _eighthVector(resizingOfUInt64 a: SIMD<UInt64>) -> SIMD<Self>.EighthVector
-    static func _eighthVector(
-        resizingOfHalfUInt64 a: SIMD<UInt64>.HalfVector
-    ) -> SIMD<Self>.EighthVector
-    static func _eighthVector(resizingOfInt8 a: SIMD<Int8>) -> SIMD<Self>.EighthVector
-    static func _eighthVector(
-        resizingOfHalfInt8 a: SIMD<Int8>.HalfVector
+        resizingOfHalfUInt16 vector: SIMD<UInt16>.HalfVector
     ) -> SIMD<Self>.EighthVector
     static func _eighthVector(
-        resizingOfQuarterInt8 a: SIMD<Int8>.QuarterVector
+        resizingOfQuarterUInt16 vector: SIMD<UInt16>.QuarterVector
+    ) -> SIMD<Self>.EighthVector
+    static func _eighthVector(resizingOfUInt32 vector: SIMD<UInt32>) -> SIMD<Self>.EighthVector
+    static func _eighthVector(
+        resizingOfHalfUInt32 vector: SIMD<UInt32>.HalfVector
+    ) -> SIMD<Self>.EighthVector
+    static func _eighthVector(resizingOfUInt64 vector: SIMD<UInt64>) -> SIMD<Self>.EighthVector
+    static func _eighthVector(
+        resizingOfHalfUInt64 vector: SIMD<UInt64>.HalfVector
+    ) -> SIMD<Self>.EighthVector
+    static func _eighthVector(resizingOfInt8 vector: SIMD<Int8>) -> SIMD<Self>.EighthVector
+    static func _eighthVector(
+        resizingOfHalfInt8 vector: SIMD<Int8>.HalfVector
     ) -> SIMD<Self>.EighthVector
     static func _eighthVector(
-        resizingOfEighthInt8 a: SIMD<Int8>.EighthVector
-    ) -> SIMD<Self>.EighthVector
-    static func _eighthVector(resizingOfInt16 a: SIMD<Int16>) -> SIMD<Self>.EighthVector
-    static func _eighthVector(
-        resizingOfHalfInt16 a: SIMD<Int16>.HalfVector
+        resizingOfQuarterInt8 vector: SIMD<Int8>.QuarterVector
     ) -> SIMD<Self>.EighthVector
     static func _eighthVector(
-        resizingOfQuarterInt16 a: SIMD<Int16>.QuarterVector
+        resizingOfEighthInt8 vector: SIMD<Int8>.EighthVector
     ) -> SIMD<Self>.EighthVector
-    static func _eighthVector(resizingOfInt32 a: SIMD<Int32>) -> SIMD<Self>.EighthVector
+    static func _eighthVector(resizingOfInt16 vector: SIMD<Int16>) -> SIMD<Self>.EighthVector
     static func _eighthVector(
-        resizingOfHalfInt32 a: SIMD<Int32>.HalfVector
+        resizingOfHalfInt16 vector: SIMD<Int16>.HalfVector
     ) -> SIMD<Self>.EighthVector
-    static func _eighthVector(resizingOfInt64 a: SIMD<Int64>) -> SIMD<Self>.EighthVector
     static func _eighthVector(
-        resizingOfHalfInt64 a: SIMD<Int64>.HalfVector
+        resizingOfQuarterInt16 vector: SIMD<Int16>.QuarterVector
     ) -> SIMD<Self>.EighthVector
-    static func _eighthVector(resizingOfFloat a: SIMD<Float>) -> SIMD<Self>.EighthVector
+    static func _eighthVector(resizingOfInt32 vector: SIMD<Int32>) -> SIMD<Self>.EighthVector
     static func _eighthVector(
-        resizingOfHalfFloat a: SIMD<Float>.HalfVector
+        resizingOfHalfInt32 vector: SIMD<Int32>.HalfVector
     ) -> SIMD<Self>.EighthVector
-    static func _eighthVector(resizingOfDouble a: SIMD<Double>) -> SIMD<Self>.EighthVector
+    static func _eighthVector(resizingOfInt64 vector: SIMD<Int64>) -> SIMD<Self>.EighthVector
     static func _eighthVector(
-        resizingOfHalfDouble a: SIMD<Double>.HalfVector
+        resizingOfHalfInt64 vector: SIMD<Int64>.HalfVector
+    ) -> SIMD<Self>.EighthVector
+    static func _eighthVector(resizingOfFloat vector: SIMD<Float>) -> SIMD<Self>.EighthVector
+    static func _eighthVector(
+        resizingOfHalfFloat vector: SIMD<Float>.HalfVector
+    ) -> SIMD<Self>.EighthVector
+    static func _eighthVector(resizingOfDouble vector: SIMD<Double>) -> SIMD<Self>.EighthVector
+    static func _eighthVector(
+        resizingOfHalfDouble vector: SIMD<Double>.HalfVector
     ) -> SIMD<Self>.EighthVector
     #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @available(SwiftStdlib 5.3, *)
-    static func _eighthVector(resizingOfFloat16 a: SIMD<Float16>) -> SIMD<Self>.EighthVector
+    static func _eighthVector(resizingOfFloat16 vector: SIMD<Float16>) -> SIMD<Self>.EighthVector
     @available(SwiftStdlib 5.3, *)
     static func _eighthVector(
-        resizingOfHalfFloat16 a: SIMD<Float16>.HalfVector
+        resizingOfHalfFloat16 vector: SIMD<Float16>.HalfVector
     ) -> SIMD<Self>.EighthVector
     @available(SwiftStdlib 5.3, *)
     static func _eighthVector(
-        resizingOfQuarterFloat16 a: SIMD<Float16>.QuarterVector
+        resizingOfQuarterFloat16 vector: SIMD<Float16>.QuarterVector
     ) -> SIMD<Self>.EighthVector
     #endif
-    static func _eighthVector(resizingOfBFloat16 a: SIMD<BFloat16>) -> SIMD<Self>.EighthVector
+    static func _eighthVector(resizingOfBFloat16 vector: SIMD<BFloat16>) -> SIMD<Self>.EighthVector
     static func _eighthVector(
-        resizingOfHalfBFloat16 a: SIMD<BFloat16>.HalfVector
+        resizingOfHalfBFloat16 vector: SIMD<BFloat16>.HalfVector
     ) -> SIMD<Self>.EighthVector
     static func _eighthVector(
-        resizingOfQuarterBFloat16 a: SIMD<BFloat16>.QuarterVector
+        resizingOfQuarterBFloat16 vector: SIMD<BFloat16>.QuarterVector
     ) -> SIMD<Self>.EighthVector
     static func _eighthVector<Result: SIMDEighthVectorElement>(
-        resizing a: SIMD<Self>.EighthVector,
+        resizing vector: SIMD<Self>.EighthVector,
         as result: Result.Type
     ) -> SIMD<Result>.EighthVector
     static func _eighthVector(
-        zeroExtendingResizingOfUInt8 a: SIMD<UInt8>
+        zeroExtendingResizingOfUInt8 vector: SIMD<UInt8>
     ) -> SIMD<Self>.EighthVector
     static func _eighthVector(
-        zeroExtendingResizingOfHalfUInt8 a: SIMD<UInt8>.HalfVector
+        zeroExtendingResizingOfHalfUInt8 vector: SIMD<UInt8>.HalfVector
     ) -> SIMD<Self>.EighthVector
     static func _eighthVector(
-        zeroExtendingResizingOfQuarterUInt8 a: SIMD<UInt8>.QuarterVector
+        zeroExtendingResizingOfQuarterUInt8 vector: SIMD<UInt8>.QuarterVector
     ) -> SIMD<Self>.EighthVector
     static func _eighthVector(
-        zeroExtendingResizingOfEighthUInt8 a: SIMD<UInt8>.EighthVector
+        zeroExtendingResizingOfEighthUInt8 vector: SIMD<UInt8>.EighthVector
     ) -> SIMD<Self>.EighthVector
     static func _eighthVector(
-        zeroExtendingResizingOfUInt16 a: SIMD<UInt16>
+        zeroExtendingResizingOfUInt16 vector: SIMD<UInt16>
     ) -> SIMD<Self>.EighthVector
     static func _eighthVector(
-        zeroExtendingResizingOfHalfUInt16 a: SIMD<UInt16>.HalfVector
+        zeroExtendingResizingOfHalfUInt16 vector: SIMD<UInt16>.HalfVector
     ) -> SIMD<Self>.EighthVector
     static func _eighthVector(
-        zeroExtendingResizingOfQuarterUInt16 a: SIMD<UInt16>.QuarterVector
+        zeroExtendingResizingOfQuarterUInt16 vector: SIMD<UInt16>.QuarterVector
     ) -> SIMD<Self>.EighthVector
     static func _eighthVector(
-        zeroExtendingResizingOfUInt32 a: SIMD<UInt32>
+        zeroExtendingResizingOfUInt32 vector: SIMD<UInt32>
     ) -> SIMD<Self>.EighthVector
     static func _eighthVector(
-        zeroExtendingResizingOfHalfUInt32 a: SIMD<UInt32>.HalfVector
+        zeroExtendingResizingOfHalfUInt32 vector: SIMD<UInt32>.HalfVector
     ) -> SIMD<Self>.EighthVector
     static func _eighthVector(
-        zeroExtendingResizingOfUInt64 a: SIMD<UInt64>
+        zeroExtendingResizingOfUInt64 vector: SIMD<UInt64>
     ) -> SIMD<Self>.EighthVector
     static func _eighthVector(
-        zeroExtendingResizingOfHalfUInt64 a: SIMD<UInt64>.HalfVector
-    ) -> SIMD<Self>.EighthVector
-    static func _eighthVector(zeroExtendingResizingOfInt8 a: SIMD<Int8>) -> SIMD<Self>.EighthVector
-    static func _eighthVector(
-        zeroExtendingResizingOfHalfInt8 a: SIMD<Int8>.HalfVector
+        zeroExtendingResizingOfHalfUInt64 vector: SIMD<UInt64>.HalfVector
     ) -> SIMD<Self>.EighthVector
     static func _eighthVector(
-        zeroExtendingResizingOfQuarterInt8 a: SIMD<Int8>.QuarterVector
+        zeroExtendingResizingOfInt8 vector: SIMD<Int8>
     ) -> SIMD<Self>.EighthVector
     static func _eighthVector(
-        zeroExtendingResizingOfEighthInt8 a: SIMD<Int8>.EighthVector
+        zeroExtendingResizingOfHalfInt8 vector: SIMD<Int8>.HalfVector
     ) -> SIMD<Self>.EighthVector
     static func _eighthVector(
-        zeroExtendingResizingOfInt16 a: SIMD<Int16>
+        zeroExtendingResizingOfQuarterInt8 vector: SIMD<Int8>.QuarterVector
     ) -> SIMD<Self>.EighthVector
     static func _eighthVector(
-        zeroExtendingResizingOfHalfInt16 a: SIMD<Int16>.HalfVector
+        zeroExtendingResizingOfEighthInt8 vector: SIMD<Int8>.EighthVector
     ) -> SIMD<Self>.EighthVector
     static func _eighthVector(
-        zeroExtendingResizingOfQuarterInt16 a: SIMD<Int16>.QuarterVector
+        zeroExtendingResizingOfInt16 vector: SIMD<Int16>
     ) -> SIMD<Self>.EighthVector
     static func _eighthVector(
-        zeroExtendingResizingOfInt32 a: SIMD<Int32>
+        zeroExtendingResizingOfHalfInt16 vector: SIMD<Int16>.HalfVector
     ) -> SIMD<Self>.EighthVector
     static func _eighthVector(
-        zeroExtendingResizingOfHalfInt32 a: SIMD<Int32>.HalfVector
+        zeroExtendingResizingOfQuarterInt16 vector: SIMD<Int16>.QuarterVector
     ) -> SIMD<Self>.EighthVector
     static func _eighthVector(
-        zeroExtendingResizingOfInt64 a: SIMD<Int64>
+        zeroExtendingResizingOfInt32 vector: SIMD<Int32>
     ) -> SIMD<Self>.EighthVector
     static func _eighthVector(
-        zeroExtendingResizingOfHalfInt64 a: SIMD<Int64>.HalfVector
+        zeroExtendingResizingOfHalfInt32 vector: SIMD<Int32>.HalfVector
     ) -> SIMD<Self>.EighthVector
     static func _eighthVector(
-        zeroExtendingResizingOfFloat a: SIMD<Float>
+        zeroExtendingResizingOfInt64 vector: SIMD<Int64>
     ) -> SIMD<Self>.EighthVector
     static func _eighthVector(
-        zeroExtendingResizingOfHalfFloat a: SIMD<Float>.HalfVector
+        zeroExtendingResizingOfHalfInt64 vector: SIMD<Int64>.HalfVector
     ) -> SIMD<Self>.EighthVector
     static func _eighthVector(
-        zeroExtendingResizingOfDouble a: SIMD<Double>
+        zeroExtendingResizingOfFloat vector: SIMD<Float>
     ) -> SIMD<Self>.EighthVector
     static func _eighthVector(
-        zeroExtendingResizingOfHalfDouble a: SIMD<Double>.HalfVector
+        zeroExtendingResizingOfHalfFloat vector: SIMD<Float>.HalfVector
+    ) -> SIMD<Self>.EighthVector
+    static func _eighthVector(
+        zeroExtendingResizingOfDouble vector: SIMD<Double>
+    ) -> SIMD<Self>.EighthVector
+    static func _eighthVector(
+        zeroExtendingResizingOfHalfDouble vector: SIMD<Double>.HalfVector
     ) -> SIMD<Self>.EighthVector
     #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @available(SwiftStdlib 5.3, *)
     static func _eighthVector(
-        zeroExtendingResizingOfFloat16 a: SIMD<Float16>
+        zeroExtendingResizingOfFloat16 vector: SIMD<Float16>
     ) -> SIMD<Self>.EighthVector
     @available(SwiftStdlib 5.3, *)
     static func _eighthVector(
-        zeroExtendingResizingOfHalfFloat16 a: SIMD<Float16>.HalfVector
+        zeroExtendingResizingOfHalfFloat16 vector: SIMD<Float16>.HalfVector
     ) -> SIMD<Self>.EighthVector
     @available(SwiftStdlib 5.3, *)
     static func _eighthVector(
-        zeroExtendingResizingOfQuarterFloat16 a: SIMD<Float16>.QuarterVector
+        zeroExtendingResizingOfQuarterFloat16 vector: SIMD<Float16>.QuarterVector
     ) -> SIMD<Self>.EighthVector
     #endif
     static func _eighthVector(
-        zeroExtendingResizingOfBFloat16 a: SIMD<BFloat16>
+        zeroExtendingResizingOfBFloat16 vector: SIMD<BFloat16>
     ) -> SIMD<Self>.EighthVector
     static func _eighthVector(
-        zeroExtendingResizingOfHalfBFloat16 a: SIMD<BFloat16>.HalfVector
+        zeroExtendingResizingOfHalfBFloat16 vector: SIMD<BFloat16>.HalfVector
     ) -> SIMD<Self>.EighthVector
     static func _eighthVector(
-        zeroExtendingResizingOfQuarterBFloat16 a: SIMD<BFloat16>.QuarterVector
+        zeroExtendingResizingOfQuarterBFloat16 vector: SIMD<BFloat16>.QuarterVector
     ) -> SIMD<Self>.EighthVector
     static func _eighthVector<Result: SIMDEighthVectorElement>(
-        zeroExtendingResizing a: SIMD<Self>.EighthVector,
+        zeroExtendingResizing vector: SIMD<Self>.EighthVector,
         as result: Result.Type
     ) -> SIMD<Result>.EighthVector
 }
@@ -1771,16 +1946,16 @@ public protocol SIMDEighthVectorElement: SIMDQuarterVectorElement {
 public protocol SIMDWidenableElement: SIMDElement {
     associatedtype WideLane: SIMDNarrowableElement where WideLane.NarrowLane == Self
 
-    static func _vector(widening a: SIMD<Self>.HalfVector) -> SIMD<WideLane>
-    static func _vector(wideningLower a: SIMD<Self>) -> SIMD<WideLane>
-    static func _vector(wideningUpper a: SIMD<Self>) -> SIMD<WideLane>
-    static func _vector(wideningEven a: SIMD<Self>) -> SIMD<WideLane>
-    static func _vector(wideningOdd a: SIMD<Self>) -> SIMD<WideLane>
-    static func _sumsOf2(_ a: SIMD<Self>) -> SIMD<WideLane>
-    static func _zippingLower(_ a: SIMD<Self>, _ b: SIMD<Self>) -> SIMD<WideLane>
+    static func _vector(widening vector: SIMD<Self>.HalfVector) -> SIMD<WideLane>
+    static func _vector(wideningLower vector: SIMD<Self>) -> SIMD<WideLane>
+    static func _vector(wideningUpper vector: SIMD<Self>) -> SIMD<WideLane>
+    static func _vector(wideningEven vector: SIMD<Self>) -> SIMD<WideLane>
+    static func _vector(wideningOdd vector: SIMD<Self>) -> SIMD<WideLane>
+    static func _sumsOf2(_ vector: SIMD<Self>) -> SIMD<WideLane>
+    static func _zippingLower(_ lhs: SIMD<Self>, _ rhs: SIMD<Self>) -> SIMD<WideLane>
     static func _mask(
-        narrowing a: SIMD<WideLane.UnsignedLane>.Mask,
-        _ b: SIMD<WideLane.UnsignedLane>.Mask
+        narrowing lower: SIMD<WideLane.UnsignedLane>.Mask,
+        _ upper: SIMD<WideLane.UnsignedLane>.Mask
     ) -> SIMD<Self>.Mask
     static func _halfMask(narrowing mask: SIMD<WideLane.UnsignedLane>.Mask) -> SIMD<Self>.HalfMask
     static func _mask(widening mask: SIMD<Self>.HalfMask) -> SIMD<WideLane.UnsignedLane>.Mask
@@ -1795,116 +1970,116 @@ public protocol SIMDNarrowableElement: SIMDElement {
 public protocol SIMDFloatConvertibleElement: SIMDIntegerElement {
     associatedtype FloatLane: SIMDFloatElement
 
-    static func _vector(convertingToFloat a: SIMD<Self>) -> SIMD<FloatLane>
+    static func _vector(convertingToFloat vector: SIMD<Self>) -> SIMD<FloatLane>
     static func _vector(
-        convertingToFloat a: SIMD<Self>,
+        convertingToFloat vector: SIMD<Self>,
         where mask: SIMD<FloatLane>.Mask
     ) -> SIMD<FloatLane>
-    static func _vector(convertingFromFloat a: SIMD<FloatLane>) -> SIMD<Self>
+    static func _vector(convertingFromFloat vector: SIMD<FloatLane>) -> SIMD<Self>
     static func _vector(
-        convertingFromFloat a: SIMD<FloatLane>,
+        convertingFromFloat vector: SIMD<FloatLane>,
         where mask: SIMD<Self>.Mask
     ) -> SIMD<Self>
-    static func _vector(convertingInRangeFromFloat a: SIMD<FloatLane>) -> SIMD<Self>
+    static func _vector(convertingInRangeFromFloat vector: SIMD<FloatLane>) -> SIMD<Self>
 }
 
 /// The integer lane types that have an integer lane type half as wide, which in turn has
 /// one twice as wide.
 public protocol SIMDWideIntegerElement: SIMDIntegerElement, SIMDNarrowableElement
 where NarrowLane: SIMDWidenableIntegerElement, UnsignedLane: SIMDWideIntegerElement {
-    static func _multiplyingEven(_ a: SIMD<NarrowLane>, _ b: SIMD<NarrowLane>) -> SIMD<Self>
-    static func _multiplyingOdd(_ a: SIMD<NarrowLane>, _ b: SIMD<NarrowLane>) -> SIMD<Self>
+    static func _multiplyingEven(_ lhs: SIMD<NarrowLane>, _ rhs: SIMD<NarrowLane>) -> SIMD<Self>
+    static func _multiplyingOdd(_ lhs: SIMD<NarrowLane>, _ rhs: SIMD<NarrowLane>) -> SIMD<Self>
     static func _multiplyAccumulating(
-        _ a: SIMD<NarrowLane>,
-        _ b: SIMD<NarrowLane>,
-        _ c: SIMD<Self>,
-        _ v0: inout SIMD<Self>
+        _ lhs: SIMD<NarrowLane>,
+        _ rhs: SIMD<NarrowLane>,
+        _ low: SIMD<Self>,
+        _ high: inout SIMD<Self>
     ) -> SIMD<Self>
-    static func _zippingUpper(_ a: SIMD<NarrowLane>, _ b: SIMD<NarrowLane>) -> SIMD<Self>
+    static func _zippingUpper(_ lhs: SIMD<NarrowLane>, _ rhs: SIMD<NarrowLane>) -> SIMD<Self>
     static func _halfVector(
-        clampingToSigned a: SIMD<Self>
+        clampingToSigned vector: SIMD<Self>
     ) -> SIMD<NarrowLane.SignedLane>.HalfVector
     @unsafe static func _halfVector(
-        clampingToSigned a: SIMD<Self>,
+        clampingToSigned vector: SIMD<Self>,
         shiftedRightByUnchecked bits: Int
     ) -> SIMD<NarrowLane.SignedLane>.HalfVector
     @unsafe static func _halfVector(
-        clampingToSigned a: SIMD<Self>,
+        clampingToSigned vector: SIMD<Self>,
         roundingShiftedRightByUnchecked bits: Int
     ) -> SIMD<NarrowLane.SignedLane>.HalfVector
     static func _vector(
-        clampingToSigned a: SIMD<Self>,
-        _ b: SIMD<Self>
+        clampingToSigned lower: SIMD<Self>,
+        _ upper: SIMD<Self>
     ) -> SIMD<NarrowLane.SignedLane>
     static func _vector(
-        clampingInAnyOrderToSigned a: SIMD<Self>,
-        _ b: SIMD<Self>
+        clampingInAnyOrderToSigned lhs: SIMD<Self>,
+        _ rhs: SIMD<Self>
     ) -> SIMD<NarrowLane.SignedLane>
     @unsafe static func _vector(
-        clampingToSigned a: SIMD<Self>,
-        _ b: SIMD<Self>,
+        clampingToSigned lower: SIMD<Self>,
+        _ upper: SIMD<Self>,
         shiftedRightByUnchecked bits: Int
     ) -> SIMD<NarrowLane.SignedLane>
     @unsafe static func _vector(
-        clampingToSigned a: SIMD<Self>,
-        _ b: SIMD<Self>,
+        clampingToSigned lower: SIMD<Self>,
+        _ upper: SIMD<Self>,
         roundingShiftedRightByUnchecked bits: Int
     ) -> SIMD<NarrowLane.SignedLane>
     @unsafe static func _vector(
-        clampingInAnyOrderToSigned a: SIMD<Self>,
-        _ b: SIMD<Self>,
+        clampingInAnyOrderToSigned lhs: SIMD<Self>,
+        _ rhs: SIMD<Self>,
         shiftedRightByUnchecked bits: Int
     ) -> SIMD<NarrowLane.SignedLane>
     @unsafe static func _vector(
-        clampingInAnyOrderToSigned a: SIMD<Self>,
-        _ b: SIMD<Self>,
+        clampingInAnyOrderToSigned lhs: SIMD<Self>,
+        _ rhs: SIMD<Self>,
         roundingShiftedRightByUnchecked bits: Int
     ) -> SIMD<NarrowLane.SignedLane>
     static func _halfVector(
-        clampingToUnsigned a: SIMD<Self>
+        clampingToUnsigned vector: SIMD<Self>
     ) -> SIMD<NarrowLane.UnsignedLane>.HalfVector
     @unsafe static func _halfVector(
-        clampingToUnsigned a: SIMD<Self>,
+        clampingToUnsigned vector: SIMD<Self>,
         shiftedRightByUnchecked bits: Int
     ) -> SIMD<NarrowLane.UnsignedLane>.HalfVector
     @unsafe static func _halfVector(
-        clampingToUnsigned a: SIMD<Self>,
+        clampingToUnsigned vector: SIMD<Self>,
         roundingShiftedRightByUnchecked bits: Int
     ) -> SIMD<NarrowLane.UnsignedLane>.HalfVector
     static func _vector(
-        clampingToUnsigned a: SIMD<Self>,
-        _ b: SIMD<Self>
+        clampingToUnsigned lower: SIMD<Self>,
+        _ upper: SIMD<Self>
     ) -> SIMD<NarrowLane.UnsignedLane>
     static func _vector(
-        clampingInAnyOrderToUnsigned a: SIMD<Self>,
-        _ b: SIMD<Self>
+        clampingInAnyOrderToUnsigned lhs: SIMD<Self>,
+        _ rhs: SIMD<Self>
     ) -> SIMD<NarrowLane.UnsignedLane>
     @unsafe static func _vector(
-        clampingToUnsigned a: SIMD<Self>,
-        _ b: SIMD<Self>,
+        clampingToUnsigned lower: SIMD<Self>,
+        _ upper: SIMD<Self>,
         shiftedRightByUnchecked bits: Int
     ) -> SIMD<NarrowLane.UnsignedLane>
     @unsafe static func _vector(
-        clampingToUnsigned a: SIMD<Self>,
-        _ b: SIMD<Self>,
+        clampingToUnsigned lower: SIMD<Self>,
+        _ upper: SIMD<Self>,
         roundingShiftedRightByUnchecked bits: Int
     ) -> SIMD<NarrowLane.UnsignedLane>
     @unsafe static func _vector(
-        clampingInAnyOrderToUnsigned a: SIMD<Self>,
-        _ b: SIMD<Self>,
+        clampingInAnyOrderToUnsigned lhs: SIMD<Self>,
+        _ rhs: SIMD<Self>,
         shiftedRightByUnchecked bits: Int
     ) -> SIMD<NarrowLane.UnsignedLane>
     @unsafe static func _vector(
-        clampingInAnyOrderToUnsigned a: SIMD<Self>,
-        _ b: SIMD<Self>,
+        clampingInAnyOrderToUnsigned lhs: SIMD<Self>,
+        _ rhs: SIMD<Self>,
         roundingShiftedRightByUnchecked bits: Int
     ) -> SIMD<NarrowLane.UnsignedLane>
     static func _halfVector(
-        truncatingIfNeeded a: SIMD<UnsignedLane>
+        truncatingIfNeeded vector: SIMD<UnsignedLane>
     ) -> SIMD<UnsignedLane.NarrowLane>.HalfVector
     static func _vector(
-        truncatingIfNeeded a: SIMD<UnsignedLane>,
-        _ b: SIMD<UnsignedLane>
+        truncatingIfNeeded lower: SIMD<UnsignedLane>,
+        _ upper: SIMD<UnsignedLane>
     ) -> SIMD<UnsignedLane.NarrowLane>
 }
 
@@ -1914,7 +2089,7 @@ where WideLane: SIMDWideIntegerElement {}
 
 /// The lane types that `gather` and `scatter` work on.
 public protocol SIMDGatherableElement: SIMDNumericElement {
-    static func _gather(from: UnsafePointer<Self>, indices: SIMD<SignedLane>) -> SIMD<Self>
+    static func _gather(from source: UnsafePointer<Self>, indices: SIMD<SignedLane>) -> SIMD<Self>
     @available(SwiftStdlib 5.1, *)
     static func _gather(from span: Span<Self>, indices: SIMD<SignedLane>) -> SIMD<Self>
     @available(SwiftStdlib 5.1, *)
@@ -1922,7 +2097,10 @@ public protocol SIMDGatherableElement: SIMDNumericElement {
         fromUnchecked span: Span<Self>,
         indices: SIMD<SignedLane>
     ) -> SIMD<Self>
-    static func _gather(from: UnsafePointer<Self>, byteOffsets: SIMD<SignedLane>) -> SIMD<Self>
+    static func _gather(
+        from source: UnsafePointer<Self>,
+        byteOffsets: SIMD<SignedLane>
+    ) -> SIMD<Self>
     @available(SwiftStdlib 5.1, *)
     static func _gather(from span: Span<Self>, byteOffsets: SIMD<SignedLane>) -> SIMD<Self>
     @available(SwiftStdlib 5.1, *)
@@ -1931,7 +2109,7 @@ public protocol SIMDGatherableElement: SIMDNumericElement {
         byteOffsets: SIMD<SignedLane>
     ) -> SIMD<Self>
     static func _gather(
-        from: UnsafePointer<Self>,
+        from source: UnsafePointer<Self>,
         indices: SIMD<SignedLane>,
         count: Int
     ) -> SIMD<Self>
@@ -1944,7 +2122,7 @@ public protocol SIMDGatherableElement: SIMDNumericElement {
         count: Int
     ) -> SIMD<Self>
     static func _gather(
-        from: UnsafePointer<Self>,
+        from source: UnsafePointer<Self>,
         indices: SIMD<SignedLane>,
         count: Int,
         otherwise: SIMD<Self>
@@ -1964,7 +2142,7 @@ public protocol SIMDGatherableElement: SIMDNumericElement {
         otherwise: SIMD<Self>
     ) -> SIMD<Self>
     static func _gather(
-        from: UnsafePointer<Self>,
+        from source: UnsafePointer<Self>,
         indices: SIMD<SignedLane>,
         where mask: SIMD<Self>.Mask
     ) -> SIMD<Self>
@@ -1981,7 +2159,7 @@ public protocol SIMDGatherableElement: SIMDNumericElement {
         where mask: SIMD<Self>.Mask
     ) -> SIMD<Self>
     static func _gather(
-        from: UnsafePointer<Self>,
+        from source: UnsafePointer<Self>,
         indices: SIMD<SignedLane>,
         where mask: SIMD<Self>.Mask,
         otherwise: SIMD<Self>
@@ -2000,72 +2178,76 @@ public protocol SIMDGatherableElement: SIMDNumericElement {
         where mask: SIMD<Self>.Mask,
         otherwise: SIMD<Self>
     ) -> SIMD<Self>
-    static func _scatter(_ a: SIMD<Self>, to: UnsafeMutablePointer<Self>, indices: SIMD<SignedLane>)
+    static func _scatter(
+        _ vector: SIMD<Self>,
+        to target: UnsafeMutablePointer<Self>,
+        indices: SIMD<SignedLane>
+    )
     @available(SwiftStdlib 5.1, *)
     static func _scatter(
-        _ a: SIMD<Self>,
+        _ vector: SIMD<Self>,
         to span: inout MutableSpan<Self>,
         indices: SIMD<SignedLane>
     )
     @available(SwiftStdlib 5.1, *)
     @unsafe static func _scatter(
-        _ a: SIMD<Self>,
+        _ vector: SIMD<Self>,
         toUnchecked span: inout MutableSpan<Self>,
         indices: SIMD<SignedLane>
     )
     static func _scatter(
-        _ a: SIMD<Self>,
-        to: UnsafeMutablePointer<Self>,
+        _ vector: SIMD<Self>,
+        to target: UnsafeMutablePointer<Self>,
         byteOffsets: SIMD<SignedLane>
     )
     @available(SwiftStdlib 5.1, *)
     static func _scatter(
-        _ a: SIMD<Self>,
+        _ vector: SIMD<Self>,
         to span: inout MutableSpan<Self>,
         byteOffsets: SIMD<SignedLane>
     )
     @available(SwiftStdlib 5.1, *)
     @unsafe static func _scatter(
-        _ a: SIMD<Self>,
+        _ vector: SIMD<Self>,
         toUnchecked span: inout MutableSpan<Self>,
         byteOffsets: SIMD<SignedLane>
     )
     static func _scatter(
-        _ a: SIMD<Self>,
-        to: UnsafeMutablePointer<Self>,
+        _ vector: SIMD<Self>,
+        to target: UnsafeMutablePointer<Self>,
         indices: SIMD<SignedLane>,
         count: Int
     )
     @available(SwiftStdlib 5.1, *)
     static func _scatter(
-        _ a: SIMD<Self>,
+        _ vector: SIMD<Self>,
         to span: inout MutableSpan<Self>,
         indices: SIMD<SignedLane>,
         count: Int
     )
     @available(SwiftStdlib 5.1, *)
     @unsafe static func _scatter(
-        _ a: SIMD<Self>,
+        _ vector: SIMD<Self>,
         toUnchecked span: inout MutableSpan<Self>,
         indices: SIMD<SignedLane>,
         count: Int
     )
     static func _scatter(
-        _ a: SIMD<Self>,
-        to: UnsafeMutablePointer<Self>,
+        _ vector: SIMD<Self>,
+        to target: UnsafeMutablePointer<Self>,
         indices: SIMD<SignedLane>,
         where mask: SIMD<Self>.Mask
     )
     @available(SwiftStdlib 5.1, *)
     static func _scatter(
-        _ a: SIMD<Self>,
+        _ vector: SIMD<Self>,
         to span: inout MutableSpan<Self>,
         indices: SIMD<SignedLane>,
         where mask: SIMD<Self>.Mask
     )
     @available(SwiftStdlib 5.1, *)
     @unsafe static func _scatter(
-        _ a: SIMD<Self>,
+        _ vector: SIMD<Self>,
         toUnchecked span: inout MutableSpan<Self>,
         indices: SIMD<SignedLane>,
         where mask: SIMD<Self>.Mask

@@ -2,8 +2,8 @@
 
 extension SIMD where Lane: SIMDEighthVectorElement {
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func loadEighth(from: UnsafePointer<Lane>) -> EighthVector {
-        unsafe Lane._loadEighth(from: from)
+    public static func loadEighth(from source: UnsafePointer<Lane>) -> EighthVector {
+        unsafe Lane._loadEighth(from: source)
     }
 
     @available(SwiftStdlib 5.1, *)
@@ -23,39 +23,39 @@ extension SIMD where Lane: SIMDEighthVectorElement {
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func store(_ a: EighthVector, to: UnsafeMutablePointer<Lane>) {
-        unsafe Lane._store(a, to: to)
+    public static func store(_ vector: EighthVector, to target: UnsafeMutablePointer<Lane>) {
+        unsafe Lane._store(vector, to: target)
     }
 
     @available(SwiftStdlib 5.1, *)
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func store(_ a: EighthVector, to span: inout MutableSpan<Lane>) {
+    public static func store(_ vector: EighthVector, to span: inout MutableSpan<Lane>) {
         precondition(
             span.count >= laneCount / 8,
             "Span has fewer elements than an eighth of a vector has lanes"
         )
-        unsafe Lane._store(a, toUnchecked: &span)
+        unsafe Lane._store(vector, toUnchecked: &span)
     }
 
     @available(SwiftStdlib 5.1, *)
     @unsafe @_disfavoredOverload @export(implementation) @inline(always)
-    public static func store(_ a: EighthVector, toUnchecked span: inout MutableSpan<Lane>) {
-        unsafe Lane._store(a, toUnchecked: &span)
+    public static func store(_ vector: EighthVector, toUnchecked span: inout MutableSpan<Lane>) {
+        unsafe Lane._store(vector, toUnchecked: &span)
     }
 
     @available(SwiftStdlib 5.1, *)
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func append(_ a: EighthVector, to output: inout OutputSpan<Lane>) {
+    public static func append(_ vector: EighthVector, to output: inout OutputSpan<Lane>) {
         precondition(
             output.freeCapacity >= laneCount / 8,
             "OutputSpan has less free capacity than an eighth of a vector has lanes"
         )
-        unsafe Lane._append(a, toUnchecked: &output)
+        unsafe Lane._append(vector, toUnchecked: &output)
     }
 
     @available(SwiftStdlib 5.1, *)
     @unsafe @_disfavoredOverload @export(implementation) @inline(always)
-    public static func append(_ a: EighthVector, toUnchecked output: inout OutputSpan<Lane>) {
-        unsafe Lane._append(a, toUnchecked: &output)
+    public static func append(_ vector: EighthVector, toUnchecked output: inout OutputSpan<Lane>) {
+        unsafe Lane._append(vector, toUnchecked: &output)
     }
 }

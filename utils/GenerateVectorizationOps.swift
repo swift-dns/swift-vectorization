@@ -815,6 +815,7 @@ struct ImmediateArgument {
     let name: String
     let label: String
     var uncheckedLabel: String?
+    var swiftName: String?
     var lowerBound = 0
     let upperBound: ImmediateBound
     var codegenValue = 1
@@ -825,26 +826,33 @@ struct ImmediateArgument {
         lowerBound...upperBound.value(for: element)
     }
 
+    var parameterName: String {
+        swiftName ?? name
+    }
+
     func swiftLabel(checked: Bool) -> String {
         checked ? label : uncheckedLabel ?? checkedLabel(label, checked: false)
     }
 
     func check(for element: Element) -> Check {
-        let lower = "\(name) >= \(lowerBound)"
+        let lower = "\(parameterName) >= \(lowerBound)"
         switch upperBound {
-        case .lanes(offset: -1): return ("\(lower) && \(name) < laneCount", message)
-        case .blocks(offset: -1): return ("\(lower) && \(name) < blockCount", message)
+        case .lanes(offset: -1): return ("\(lower) && \(parameterName) < laneCount", message)
+        case .blocks(offset: -1): return ("\(lower) && \(parameterName) < blockCount", message)
         default:
             let upper = upperBound.expression(for: element, laneCount: "laneCount")
-            return ("\(lower) && \(name) <= \(upper)", message)
+            return ("\(lower) && \(parameterName) <= \(upper)", message)
         }
     }
 
     func genericCheck() -> Check {
-        let lower = "\(name) >= \(lowerBound)"
+        let lower = "\(parameterName) >= \(lowerBound)"
         let (limit, offset) = upperBound.genericLimit
-        guard offset != -1 else { return ("\(lower) && \(name) < \(limit)", message) }
-        return ("\(lower) && \(name) <= \(ImmediateBound.offsetting(limit, by: offset))", message)
+        guard offset != -1 else { return ("\(lower) && \(parameterName) < \(limit)", message) }
+        return (
+            "\(lower) && \(parameterName) <= \(ImmediateBound.offsetting(limit, by: offset))",
+            message
+        )
     }
 }
 
@@ -28601,6 +28609,7 @@ let per4LaneIndices = ["i3", "i2", "i1", "i0"].enumerated().map { position, name
         name: name,
         label: "_",
         uncheckedLabel: position == 0 ? "unchecked" : "_",
+        swiftName: "index\(3 - position)",
         upperBound: .fixed(3),
         message: "Lane index is not between 0 and 3"
     )
@@ -34078,15 +34087,17 @@ let sumsOfAbsoluteDifferencesOps = sourcedOps(
 let sumsAdjacentQuadOffsets = [
     ImmediateArgument(
         name: "aOffset",
-        label: "aOffset",
+        label: "lhsOffset",
+        swiftName: "lhsOffset",
         upperBound: .fixed(1),
-        message: "A offset is not between 0 and 1"
+        message: "Left-hand side offset is not between 0 and 1"
     ),
     ImmediateArgument(
         name: "bOffset",
-        label: "bOffset",
+        label: "rhsOffset",
+        swiftName: "rhsOffset",
         upperBound: .fixed(3),
-        message: "B offset is not between 0 and 3"
+        message: "Right-hand side offset is not between 0 and 3"
     ),
 ]
 
@@ -43259,23 +43270,153 @@ func repeatingBlockLanes(of element: Element) -> [String] {
     (0..<element.blockLaneCount).map { "v\($0)" }
 }
 
+/// The parameters of `repeatingBlock` as Swift declares them.
+func swiftRepeatingBlockLanes(of element: Element) -> [String] {
+    (0..<element.blockLaneCount).map { "lane\($0)" }
+}
+
 struct Binding {
     let declaration: String
     let cDeclaration: String
     let argument: String
     let swiftLabel: String?
-    let swiftName: String
+    var swiftName: String
     let swiftType: String
     let isInOut: Bool
+}
+
+let operandLetters = ["a", "b", "c", "d"]
+
+func isOperandLetter(_ name: String) -> Bool {
+    operandLetters.contains(name) || (name.hasPrefix("v") && Int(name.dropFirst()) != nil)
+}
+
+/// The roles of the operands of the ops that have more to say than a vector, or a left-hand and a
+/// right-hand side, in the order Swift declares them.
+let swiftOperandRoles: [String: [String]] = {
+    let groups: [(names: [String], roles: [String])] = [
+        (["negatingIfNegative"], ["sign", "vector"]),
+        (["copyingSign", "copyingSignToMagnitude"], ["magnitude", "sign"]),
+        (["clamped"], ["vector", "lowerBound", "upperBound"]),
+        (
+            [
+                "combining", "combinedShiftedRightBytes", "combinedShiftedRightLanes",
+                "combinedSlideDownLanes", "concatenatingLowerLower", "concatenatingUpperUpper",
+                "concatenatingUpperLower", "concatenatingLowerUpper", "concatenatingOdd",
+                "concatenatingEven",
+            ], ["upper", "lower"]
+        ),
+        (["oddEven", "oddEvenBlocks"], ["odd", "even"]),
+        (["tableLookupBytes", "tableLookupBytesOrZero", "tableLookupLanes"], ["table"]),
+        (["twoTablesLookupLanes"], ["lowerTable", "upperTable"]),
+        (["replacingBlock"], ["vector", "block"]),
+        (["multiplyingByPowerOf2", "multiplyingByFloorPowerOf2"], ["vector", "exponent"]),
+        (["testingBit"], ["vector", "bit"]),
+        (["bitShuffled", "multiRotatedRight"], ["vector", "indices"]),
+        (
+            ["shiftedLeft", "shiftedRight", "roundingShiftedRight", "rotatedLeft", "rotatedRight"],
+            ["vector", "bits"]
+        ),
+        (
+            ["aesRound", "aesLastRound", "aesRoundInverse", "aesLastRoundInverse"],
+            ["state", "roundKey"]
+        ),
+        (["aesInverseMixColumns"], ["state"]),
+        (["rearrangedToOddPlusEven"], ["sum0", "sum1"]),
+        (["multiplyAccumulating"], ["lhs", "rhs", "low", "high"]),
+        (["multiplyAccumulatingInAnyOrder"], ["lhs", "rhs", "sum0", "sum1"]),
+        (
+            [
+                "saturatingMultiplyPairwiseAccumulating", "multiplyQuadAccumulating",
+                "saturatingMultiplyAccumulatingFixedPoint",
+            ], ["lhs", "rhs", "sum"]
+        ),
+        (
+            [
+                "multiplyAdding", "negatedMultiplyAdding", "multiplySubtracting",
+                "negatedMultiplySubtracting", "multiplyAddingSubtracting",
+                "multiplySubtractingAdding", "multiplyAddingComplex",
+                "multiplyAddingComplexConjugate", "multiplyAddingEven", "multiplyAddingOdd",
+                "multiplyAddingLow52Bits", "multiplyAddingHigh52Bits",
+            ], ["lhs", "rhs", "addend"]
+        ),
+        (
+            ["create2", "storeInterleaved2", "appendInterleaved2", "loadInterleaved2"],
+            ["first", "second"]
+        ),
+    ]
+    return Dictionary(
+        uniqueKeysWithValues: groups.flatMap { group in group.names.map { ($0, group.roles) } }
+    )
+}()
+
+/// The roles of the operands of the selects, which are named after their last operands: a mask is
+/// already called `mask` unless it is a vector.
+let swiftSelectRoles: [String: [String]] = [
+    "selecting": ["mask", "ifTrue", "ifFalse"],
+    "selectingOrZero": ["mask", "ifTrue"],
+    "zeroingSelected": ["mask", "ifFalse"],
+    "selectingIfNegative": ["vector", "ifTrue", "ifFalse"],
+    "selectingIfNegativeOrZero": ["vector", "ifTrue"],
+    "zeroingIfNegative": ["vector", "ifFalse"],
+    "bitwiseSelecting": ["mask", "ifTrue", "ifFalse"],
+]
+
+/// The names of the pointers that Swift only labels `from` or `to`.
+let swiftMemoryNames = ["from": "source", "to": "target"]
+
+/// The names of the `count` operands of `op` that Highway's order names by letter, as Swift
+/// declares them: those of its role, or `vector` for one, `lhs` and `rhs` for two, and then `first`
+/// to `fourth`.
+func swiftOperandNames(of op: Op, count: Int) -> [String] {
+    if let roles = swiftSelectRoles[op.swiftName] { return Array(roles.suffix(count)) }
+    if let roles = swiftOperandRoles[op.swiftName] {
+        guard count <= roles.count else {
+            fatalError("\(op.identifier) has more operands than roles")
+        }
+        return Array(roles.prefix(count))
+    }
+    switch count {
+    case 1: return ["vector"]
+    case 2:
+        guard op.swiftName == "vector" || op.swiftName == "mask" else { return ["lhs", "rhs"] }
+        return op.vectorLabels.contains { $0.hasSuffix("InAnyOrder") }
+            ? ["lhs", "rhs"] : ["lower", "upper"]
+    default: return Array(["first", "second", "third", "fourth"].prefix(count))
+    }
+}
+
+/// `bindings`, with the parameters Swift declares named after their roles rather than after
+/// Highway's letters.
+func roleNamed(_ bindings: [Binding], of op: Op) -> [Binding] {
+    var named = bindings
+    let operandIndices = bindings.indices.filter { !op.parameters[$0].isTag }
+    let letterIndices = op.swiftOrdered(operandIndices).filter {
+        isOperandLetter(bindings[$0].swiftName)
+    }
+    let names = swiftOperandNames(of: op, count: letterIndices.count)
+    for (index, name) in zip(letterIndices, names) {
+        named[index].swiftName = name
+    }
+    for (index, parameter) in op.parameters.enumerated() {
+        let name = bindings[index].swiftName
+        if parameter == .immediate {
+            named[index].swiftName = immediate(named: name, of: op).parameterName
+        } else if parameter.isPointer {
+            named[index].swiftName = swiftMemoryNames[name] ?? name
+        }
+    }
+    return named
 }
 
 func bindings(
     of op: Op,
     for element: Element,
     scope: String? = nil,
-    checked: Bool = true
+    checked: Bool = true,
+    roleNames: Bool = false
 ) -> [Binding] {
-    var vectorNames = ["a", "b", "c", "d"].makeIterator()
+    var vectorNames = operandLetters.makeIterator()
     var swiftLabels = SwiftLabels(of: op)
     let maskCount = op.parameters.filter(\.isMask).count
     var maskNames = (maskCount > 1 ? ["a", "b"] : ["mask"]).makeIterator()
@@ -43700,7 +43841,7 @@ func bindings(
             )
         }
     }
-    return result
+    return roleNames ? roleNamed(result, of: op) : result
 }
 
 func referenceConversion(
@@ -47554,8 +47695,10 @@ func swiftCallArgument(_ binding: Binding, passing expression: String? = nil) ->
 /// How a Swift call passes the parameters of `op` on to a function that has the same ones.
 func swiftCallArguments(of op: Op, for element: Element, checked: Bool = true) -> String {
     var arguments: [String] = []
-    for (binding, parameter) in zip(bindings(of: op, for: element, checked: checked), op.parameters)
-    {
+    for (binding, parameter) in zip(
+        bindings(of: op, for: element, checked: checked, roleNames: true),
+        op.parameters
+    ) {
         if parameter.isTag { continue }
         arguments.append(swiftCallArgument(binding))
     }
@@ -47568,7 +47711,13 @@ func swiftSignature(
     scope: String? = nil,
     checked: Bool = true
 ) -> (parameters: String, arguments: String) {
-    let parameterBindings = bindings(of: op, for: element, scope: scope, checked: checked)
+    let parameterBindings = bindings(
+        of: op,
+        for: element,
+        scope: scope,
+        checked: checked,
+        roleNames: true
+    )
     var declarations: [String] = []
     var arguments: [String] = []
 
@@ -47689,9 +47838,14 @@ func spanElement(
     return swiftLaneType(scope: scope)
 }
 
-func spanForms(of op: Op, for element: Element, scope: String? = nil) -> SpanForms? {
+func spanForms(
+    of op: Op,
+    for element: Element,
+    scope: String? = nil,
+    roleNames: Bool = false
+) -> SpanForms? {
     guard let extent = op.span else { return nil }
-    let parameterBindings = bindings(of: op, for: element, scope: scope)
+    let parameterBindings = bindings(of: op, for: element, scope: scope, roleNames: roleNames)
     let takesCountFromSpan = if case .first = extent { true } else { false }
     let hasSeveralSpans = op.parameters.filter(\.isPointer).count > 1
 
@@ -47708,7 +47862,7 @@ func spanForms(of op: Op, for element: Element, scope: String? = nil) -> SpanFor
                 .span(
                     SpanArgument(
                         label: label,
-                        name: hasSeveralSpans ? label : "span",
+                        name: hasSeveralSpans ? binding.swiftName : "span",
                         element: spanElement(
                             of: parameter,
                             for: element,
@@ -48896,7 +49050,7 @@ func requirementForms(
         }
         forms.append(unchecked)
     }
-    if let spans = spanForms(of: op, for: element, scope: scope) {
+    if let spans = spanForms(of: op, for: element, scope: scope, roleNames: true) {
         forms += spanRequirementForms(spans, scope: scope)
         if spans.isMutable && spans.appendsToOutput {
             forms += outputSpanRequirementForms(spans)
@@ -49794,7 +49948,8 @@ func dispatchWitnessMembers(for element: Element) -> [SectionMember] {
                                     named: "_\(form.name)",
                                     calling: "\(element.vectorType).\(form.name)",
                                     disfavored: false,
-                                    body: isIdentity ? "a" : nil
+                                    body: isIdentity
+                                        ? swiftOperandNames(of: source.op, count: 1)[0] : nil
                                 ),
                                 involving: involved,
                                 testing: false
@@ -50598,7 +50753,7 @@ func opMembers(of op: Op, for element: Element) -> String {
     output += checks
     output += "        \(checks.isEmpty ? "" : "return ")\(body)\n"
     output += "    }\n\n"
-    if let forms = spanForms(of: op, for: element) {
+    if let forms = spanForms(of: op, for: element, roleNames: true) {
         output += spanMembers(forms)
         if forms.isMutable && forms.appendsToOutput {
             output += outputSpanMembers(forms)
@@ -50615,9 +50770,9 @@ func wideningMembers(_ op: WideningOp, for element: Element) -> String {
         let function = cWideningFunctionName(op, from: narrow, to: element)
         output += "    @export(implementation) @inline(always)\n"
         output += "    public static func \(op.swiftName)("
-        output += "from: UnsafePointer<\(narrow.swiftType)>\(countParameter)"
+        output += "from source: UnsafePointer<\(narrow.swiftType)>\(countParameter)"
         output += ") -> SIMD {\n"
-        let call = "unsafe \(function)(from\(countArgument))"
+        let call = "unsafe \(function)(source\(countArgument))"
         output += "        \(vectorFromRaw(call))\n"
         output += "    }\n\n"
         output += spanMembers(spanForms(of: op, from: narrow, to: element))
@@ -50654,7 +50809,7 @@ func rebindingMembers(_ op: RebindingOp, for element: Element) -> String {
 
 func repeatingBlockMembers(for element: Element) -> String {
     var output = ""
-    let blockLanes = repeatingBlockLanes(of: element)
+    let blockLanes = swiftRepeatingBlockLanes(of: element)
     output += "    @export(implementation) @inline(always)\n"
     output += "    public static func \(repeatingBlockName)("
     output += blockLanes.map { "_ \($0): Lane" }.joined(separator: ", ")

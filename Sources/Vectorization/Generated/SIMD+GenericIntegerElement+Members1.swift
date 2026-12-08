@@ -2,173 +2,182 @@
 
 extension SIMD where Lane: SIMDIntegerElement {
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func remainder(_ a: SIMD, _ b: SIMD) -> SIMD {
-        Lane._remainder(a, b)
+    public static func remainder(_ lhs: SIMD, _ rhs: SIMD) -> SIMD {
+        Lane._remainder(lhs, rhs)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func saturatingAdding(_ a: SIMD, _ b: SIMD) -> SIMD {
-        Lane._saturatingAdding(a, b)
+    public static func saturatingAdding(_ lhs: SIMD, _ rhs: SIMD) -> SIMD {
+        Lane._saturatingAdding(lhs, rhs)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func saturatingSubtracting(_ a: SIMD, _ b: SIMD) -> SIMD {
-        Lane._saturatingSubtracting(a, b)
+    public static func saturatingSubtracting(_ lhs: SIMD, _ rhs: SIMD) -> SIMD {
+        Lane._saturatingSubtracting(lhs, rhs)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func roundedAverage(_ a: SIMD, _ b: SIMD) -> SIMD {
-        Lane._roundedAverage(a, b)
+    public static func roundedAverage(_ lhs: SIMD, _ rhs: SIMD) -> SIMD {
+        Lane._roundedAverage(lhs, rhs)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func multiplyingHigh(_ a: SIMD, _ b: SIMD) -> SIMD {
-        Lane._multiplyingHigh(a, b)
+    public static func multiplyingHigh(_ lhs: SIMD, _ rhs: SIMD) -> SIMD {
+        Lane._multiplyingHigh(lhs, rhs)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func shiftedLeft(_ a: SIMD, by bits: Int) -> SIMD {
-        Lane._shiftedLeft(a, by: bits)
+    public static func shiftedLeft(_ vector: SIMD, by bits: Int) -> SIMD {
+        Lane._shiftedLeft(vector, by: bits)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func shiftedRight(_ a: SIMD, by bits: Int) -> SIMD {
-        Lane._shiftedRight(a, by: bits)
+    public static func shiftedRight(_ vector: SIMD, by bits: Int) -> SIMD {
+        Lane._shiftedRight(vector, by: bits)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func shiftedLeft(_ a: SIMD, by b: SIMD) -> SIMD {
-        Lane._shiftedLeft(a, by: b)
+    public static func shiftedLeft(_ vector: SIMD, by bits: SIMD) -> SIMD {
+        Lane._shiftedLeft(vector, by: bits)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func shiftedRight(_ a: SIMD, by b: SIMD) -> SIMD {
-        Lane._shiftedRight(a, by: b)
+    public static func shiftedRight(_ vector: SIMD, by bits: SIMD) -> SIMD {
+        Lane._shiftedRight(vector, by: bits)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func roundingShiftedRight(_ a: SIMD, by b: SIMD) -> SIMD {
-        Lane._roundingShiftedRight(a, by: b)
+    public static func roundingShiftedRight(_ vector: SIMD, by bits: SIMD) -> SIMD {
+        Lane._roundingShiftedRight(vector, by: bits)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func roundingShiftedRight(_ a: SIMD, by bits: Int) -> SIMD {
-        Lane._roundingShiftedRight(a, by: bits)
+    public static func roundingShiftedRight(_ vector: SIMD, by bits: Int) -> SIMD {
+        Lane._roundingShiftedRight(vector, by: bits)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func rotatedLeft(_ a: SIMD, by b: SIMD) -> SIMD {
-        Lane._rotatedLeft(a, by: b)
+    public static func rotatedLeft(_ vector: SIMD, by bits: SIMD) -> SIMD {
+        Lane._rotatedLeft(vector, by: bits)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func rotatedRight(_ a: SIMD, by b: SIMD) -> SIMD {
-        Lane._rotatedRight(a, by: b)
+    public static func rotatedRight(_ vector: SIMD, by bits: SIMD) -> SIMD {
+        Lane._rotatedRight(vector, by: bits)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func rotatedLeft(_ a: SIMD, by bits: Int) -> SIMD {
-        Lane._rotatedLeft(a, by: bits)
+    public static func rotatedLeft(_ vector: SIMD, by bits: Int) -> SIMD {
+        Lane._rotatedLeft(vector, by: bits)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func rotatedRight(_ a: SIMD, by bits: Int) -> SIMD {
-        Lane._rotatedRight(a, by: bits)
+    public static func rotatedRight(_ vector: SIMD, by bits: Int) -> SIMD {
+        Lane._rotatedRight(vector, by: bits)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func bitwiseNot(_ a: SIMD) -> SIMD {
-        Lane._bitwiseNot(a)
+    public static func bitwiseNot(_ vector: SIMD) -> SIMD {
+        Lane._bitwiseNot(vector)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func leadingZeroBitCount(_ a: SIMD) -> SIMD {
-        Lane._leadingZeroBitCount(a)
+    public static func leadingZeroBitCount(_ vector: SIMD) -> SIMD {
+        Lane._leadingZeroBitCount(vector)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func trailingZeroBitCount(_ a: SIMD) -> SIMD {
-        Lane._trailingZeroBitCount(a)
+    public static func trailingZeroBitCount(_ vector: SIMD) -> SIMD {
+        Lane._trailingZeroBitCount(vector)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func highestSetBitIndex(_ a: SIMD) -> SIMD {
-        Lane._highestSetBitIndex(a)
+    public static func highestSetBitIndex(_ vector: SIMD) -> SIMD {
+        Lane._highestSetBitIndex(vector)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func leadingZeroBitCount(_ a: SIMD, where mask: Mask) -> SIMD {
-        Lane._leadingZeroBitCount(a, where: mask)
+    public static func leadingZeroBitCount(_ vector: SIMD, where mask: Mask) -> SIMD {
+        Lane._leadingZeroBitCount(vector, where: mask)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func testingBit(_ a: SIMD, _ b: SIMD) -> Mask {
-        Lane._testingBit(a, b)
+    public static func testingBit(_ vector: SIMD, _ bit: SIMD) -> Mask {
+        Lane._testingBit(vector, bit)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func bitReversed(_ a: SIMD) -> SIMD {
-        Lane._bitReversed(a)
+    public static func bitReversed(_ vector: SIMD) -> SIMD {
+        Lane._bitReversed(vector)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func remainder(_ a: SIMD, _ b: SIMD, where mask: Mask, otherwise: SIMD) -> SIMD {
-        Lane._remainder(a, b, where: mask, otherwise: otherwise)
-    }
-
-    @_disfavoredOverload @export(implementation) @inline(always)
-    public static func shiftedLeft(_ a: SIMD, by b: SIMD, where mask: Mask) -> SIMD {
-        Lane._shiftedLeft(a, by: b, where: mask)
-    }
-
-    @_disfavoredOverload @export(implementation) @inline(always)
-    public static func shiftedLeft(_ a: SIMD, by b: SIMD, where mask: Mask, otherwise: SIMD) -> SIMD
-    {
-        Lane._shiftedLeft(a, by: b, where: mask, otherwise: otherwise)
-    }
-
-    @_disfavoredOverload @export(implementation) @inline(always)
-    public static func shiftedRight(_ a: SIMD, by b: SIMD, where mask: Mask) -> SIMD {
-        Lane._shiftedRight(a, by: b, where: mask)
-    }
-
-    @_disfavoredOverload @export(implementation) @inline(always)
-    public static func shiftedRight(
-        _ a: SIMD,
-        by b: SIMD,
+    public static func remainder(
+        _ lhs: SIMD,
+        _ rhs: SIMD,
         where mask: Mask,
         otherwise: SIMD
     ) -> SIMD {
-        Lane._shiftedRight(a, by: b, where: mask, otherwise: otherwise)
+        Lane._remainder(lhs, rhs, where: mask, otherwise: otherwise)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func shiftedLeft(_ a: SIMD, by bits: Int, where mask: Mask) -> SIMD {
-        Lane._shiftedLeft(a, by: bits, where: mask)
+    public static func shiftedLeft(_ vector: SIMD, by bits: SIMD, where mask: Mask) -> SIMD {
+        Lane._shiftedLeft(vector, by: bits, where: mask)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func shiftedLeft(
-        _ a: SIMD,
-        by bits: Int,
+        _ vector: SIMD,
+        by bits: SIMD,
         where mask: Mask,
         otherwise: SIMD
     ) -> SIMD {
-        Lane._shiftedLeft(a, by: bits, where: mask, otherwise: otherwise)
+        Lane._shiftedLeft(vector, by: bits, where: mask, otherwise: otherwise)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func shiftedRight(_ a: SIMD, by bits: Int, where mask: Mask) -> SIMD {
-        Lane._shiftedRight(a, by: bits, where: mask)
+    public static func shiftedRight(_ vector: SIMD, by bits: SIMD, where mask: Mask) -> SIMD {
+        Lane._shiftedRight(vector, by: bits, where: mask)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func shiftedRight(
-        _ a: SIMD,
+        _ vector: SIMD,
+        by bits: SIMD,
+        where mask: Mask,
+        otherwise: SIMD
+    ) -> SIMD {
+        Lane._shiftedRight(vector, by: bits, where: mask, otherwise: otherwise)
+    }
+
+    @_disfavoredOverload @export(implementation) @inline(always)
+    public static func shiftedLeft(_ vector: SIMD, by bits: Int, where mask: Mask) -> SIMD {
+        Lane._shiftedLeft(vector, by: bits, where: mask)
+    }
+
+    @_disfavoredOverload @export(implementation) @inline(always)
+    public static func shiftedLeft(
+        _ vector: SIMD,
         by bits: Int,
         where mask: Mask,
         otherwise: SIMD
     ) -> SIMD {
-        Lane._shiftedRight(a, by: bits, where: mask, otherwise: otherwise)
+        Lane._shiftedLeft(vector, by: bits, where: mask, otherwise: otherwise)
+    }
+
+    @_disfavoredOverload @export(implementation) @inline(always)
+    public static func shiftedRight(_ vector: SIMD, by bits: Int, where mask: Mask) -> SIMD {
+        Lane._shiftedRight(vector, by: bits, where: mask)
+    }
+
+    @_disfavoredOverload @export(implementation) @inline(always)
+    public static func shiftedRight(
+        _ vector: SIMD,
+        by bits: Int,
+        where mask: Mask,
+        otherwise: SIMD
+    ) -> SIMD {
+        Lane._shiftedRight(vector, by: bits, where: mask, otherwise: otherwise)
     }
 }

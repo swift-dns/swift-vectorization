@@ -2,47 +2,48 @@
 
 extension SIMD where Lane: SIMDSignedElement {
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func negated(_ a: SIMD) -> SIMD {
-        Lane._negated(a)
+    public static func negated(_ vector: SIMD) -> SIMD {
+        Lane._negated(vector)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func magnitude(_ a: SIMD) -> SIMD {
-        Lane._magnitude(a)
+    public static func magnitude(_ vector: SIMD) -> SIMD {
+        Lane._magnitude(vector)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func complexConjugate(_ a: SIMD) -> SIMD {
-        Lane._complexConjugate(a)
+    public static func complexConjugate(_ vector: SIMD) -> SIMD {
+        Lane._complexConjugate(vector)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func zeroingNegative(_ a: SIMD) -> SIMD {
-        Lane._zeroingNegative(a)
+    public static func zeroingNegative(_ vector: SIMD) -> SIMD {
+        Lane._zeroingNegative(vector)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func selectingIfNegative(_ a: SIMD, _ b: SIMD, _ c: SIMD) -> SIMD {
-        Lane._selectingIfNegative(a, b, c)
+    public static func selectingIfNegative(_ vector: SIMD, _ ifTrue: SIMD, _ ifFalse: SIMD) -> SIMD
+    {
+        Lane._selectingIfNegative(vector, ifTrue, ifFalse)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func selectingIfNegativeOrZero(_ a: SIMD, _ b: SIMD) -> SIMD {
-        Lane._selectingIfNegativeOrZero(a, b)
+    public static func selectingIfNegativeOrZero(_ vector: SIMD, _ ifTrue: SIMD) -> SIMD {
+        Lane._selectingIfNegativeOrZero(vector, ifTrue)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func zeroingIfNegative(_ a: SIMD, _ b: SIMD) -> SIMD {
-        Lane._zeroingIfNegative(a, b)
+    public static func zeroingIfNegative(_ vector: SIMD, _ ifFalse: SIMD) -> SIMD {
+        Lane._zeroingIfNegative(vector, ifFalse)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func negatingIfNegative(_ a: SIMD, _ b: SIMD) -> SIMD {
-        Lane._negatingIfNegative(a, b)
+    public static func negatingIfNegative(_ sign: SIMD, _ vector: SIMD) -> SIMD {
+        Lane._negatingIfNegative(sign, vector)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func isNegative(_ a: SIMD) -> Mask {
-        Lane._isNegative(a)
+    public static func isNegative(_ vector: SIMD) -> Mask {
+        Lane._isNegative(vector)
     }
 }

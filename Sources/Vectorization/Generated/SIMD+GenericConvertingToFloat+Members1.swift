@@ -3,16 +3,16 @@
 extension SIMD where Lane: SIMDFloatElement {
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func vector<Source: SIMDFloatConvertibleElement>(
-        converting a: SIMD<Source>
+        converting vector: SIMD<Source>
     ) -> SIMD where Source.FloatLane == Lane {
-        Source._vector(convertingToFloat: a)
+        Source._vector(convertingToFloat: vector)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func vector<Source: SIMDFloatConvertibleElement>(
-        converting a: SIMD<Source>,
+        converting vector: SIMD<Source>,
         where mask: Mask
     ) -> SIMD where Source.FloatLane == Lane {
-        Source._vector(convertingToFloat: a, where: mask)
+        Source._vector(convertingToFloat: vector, where: mask)
     }
 }

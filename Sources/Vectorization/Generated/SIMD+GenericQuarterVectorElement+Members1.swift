@@ -2,8 +2,8 @@
 
 extension SIMD where Lane: SIMDQuarterVectorElement {
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func loadQuarter(from: UnsafePointer<Lane>) -> QuarterVector {
-        unsafe Lane._loadQuarter(from: from)
+    public static func loadQuarter(from source: UnsafePointer<Lane>) -> QuarterVector {
+        unsafe Lane._loadQuarter(from: source)
     }
 
     @available(SwiftStdlib 5.1, *)
@@ -23,39 +23,39 @@ extension SIMD where Lane: SIMDQuarterVectorElement {
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func store(_ a: QuarterVector, to: UnsafeMutablePointer<Lane>) {
-        unsafe Lane._store(a, to: to)
+    public static func store(_ vector: QuarterVector, to target: UnsafeMutablePointer<Lane>) {
+        unsafe Lane._store(vector, to: target)
     }
 
     @available(SwiftStdlib 5.1, *)
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func store(_ a: QuarterVector, to span: inout MutableSpan<Lane>) {
+    public static func store(_ vector: QuarterVector, to span: inout MutableSpan<Lane>) {
         precondition(
             span.count >= laneCount / 4,
             "Span has fewer elements than a quarter of a vector has lanes"
         )
-        unsafe Lane._store(a, toUnchecked: &span)
+        unsafe Lane._store(vector, toUnchecked: &span)
     }
 
     @available(SwiftStdlib 5.1, *)
     @unsafe @_disfavoredOverload @export(implementation) @inline(always)
-    public static func store(_ a: QuarterVector, toUnchecked span: inout MutableSpan<Lane>) {
-        unsafe Lane._store(a, toUnchecked: &span)
+    public static func store(_ vector: QuarterVector, toUnchecked span: inout MutableSpan<Lane>) {
+        unsafe Lane._store(vector, toUnchecked: &span)
     }
 
     @available(SwiftStdlib 5.1, *)
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func append(_ a: QuarterVector, to output: inout OutputSpan<Lane>) {
+    public static func append(_ vector: QuarterVector, to output: inout OutputSpan<Lane>) {
         precondition(
             output.freeCapacity >= laneCount / 4,
             "OutputSpan has less free capacity than a quarter of a vector has lanes"
         )
-        unsafe Lane._append(a, toUnchecked: &output)
+        unsafe Lane._append(vector, toUnchecked: &output)
     }
 
     @available(SwiftStdlib 5.1, *)
     @unsafe @_disfavoredOverload @export(implementation) @inline(always)
-    public static func append(_ a: QuarterVector, toUnchecked output: inout OutputSpan<Lane>) {
-        unsafe Lane._append(a, toUnchecked: &output)
+    public static func append(_ vector: QuarterVector, toUnchecked output: inout OutputSpan<Lane>) {
+        unsafe Lane._append(vector, toUnchecked: &output)
     }
 }

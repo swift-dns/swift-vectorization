@@ -2,56 +2,58 @@
 
 extension SIMD where Lane: SIMDEighthVectorElement {
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func eighthVector<Source: SIMDElement>(resizing a: SIMD<Source>) -> EighthVector {
-        Source._eighthVector(resizing: a, as: Lane.self)
+    public static func eighthVector<Source: SIMDElement>(
+        resizing vector: SIMD<Source>
+    ) -> EighthVector {
+        Source._eighthVector(resizing: vector, as: Lane.self)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func eighthVector<Source: SIMDElement>(
-        resizing a: SIMD<Source>.HalfVector
+        resizing vector: SIMD<Source>.HalfVector
     ) -> EighthVector {
-        Source._eighthVector(resizing: a, as: Lane.self)
+        Source._eighthVector(resizing: vector, as: Lane.self)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func eighthVector<Source: SIMDQuarterVectorElement>(
-        resizing a: SIMD<Source>.QuarterVector
+        resizing vector: SIMD<Source>.QuarterVector
     ) -> EighthVector {
-        Source._eighthVector(resizing: a, as: Lane.self)
+        Source._eighthVector(resizing: vector, as: Lane.self)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func eighthVector<Source: SIMDEighthVectorElement>(
-        resizing a: SIMD<Source>.EighthVector
+        resizing vector: SIMD<Source>.EighthVector
     ) -> EighthVector {
-        Source._eighthVector(resizing: a, as: Lane.self)
+        Source._eighthVector(resizing: vector, as: Lane.self)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func eighthVector<Source: SIMDElement>(
-        zeroExtendingResizing a: SIMD<Source>
+        zeroExtendingResizing vector: SIMD<Source>
     ) -> EighthVector {
-        Source._eighthVector(zeroExtendingResizing: a, as: Lane.self)
+        Source._eighthVector(zeroExtendingResizing: vector, as: Lane.self)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func eighthVector<Source: SIMDElement>(
-        zeroExtendingResizing a: SIMD<Source>.HalfVector
+        zeroExtendingResizing vector: SIMD<Source>.HalfVector
     ) -> EighthVector {
-        Source._eighthVector(zeroExtendingResizing: a, as: Lane.self)
+        Source._eighthVector(zeroExtendingResizing: vector, as: Lane.self)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func eighthVector<Source: SIMDQuarterVectorElement>(
-        zeroExtendingResizing a: SIMD<Source>.QuarterVector
+        zeroExtendingResizing vector: SIMD<Source>.QuarterVector
     ) -> EighthVector {
-        Source._eighthVector(zeroExtendingResizing: a, as: Lane.self)
+        Source._eighthVector(zeroExtendingResizing: vector, as: Lane.self)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func eighthVector<Source: SIMDEighthVectorElement>(
-        zeroExtendingResizing a: SIMD<Source>.EighthVector
+        zeroExtendingResizing vector: SIMD<Source>.EighthVector
     ) -> EighthVector {
-        Source._eighthVector(zeroExtendingResizing: a, as: Lane.self)
+        Source._eighthVector(zeroExtendingResizing: vector, as: Lane.self)
     }
 }

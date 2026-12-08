@@ -3,10 +3,10 @@
 extension SIMD where Lane: SIMDWidenableElement {
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func mask<Source: SIMDElement>(
-        narrowing a: SIMD<Source>.Mask,
-        _ b: SIMD<Source>.Mask
+        narrowing lower: SIMD<Source>.Mask,
+        _ upper: SIMD<Source>.Mask
     ) -> Mask where Source.UnsignedLane == Lane.WideLane.UnsignedLane {
-        Lane._mask(narrowing: Source._maskToUnsigned(a), Source._maskToUnsigned(b))
+        Lane._mask(narrowing: Source._maskToUnsigned(lower), Source._maskToUnsigned(upper))
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)

@@ -2,57 +2,58 @@
 
 extension SIMD where Lane: SIMDQuarterVectorElement {
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func quarterVector<Source: SIMDElement>(resizing a: SIMD<Source>) -> QuarterVector
-    {
-        Source._quarterVector(resizing: a, as: Lane.self)
+    public static func quarterVector<Source: SIMDElement>(
+        resizing vector: SIMD<Source>
+    ) -> QuarterVector {
+        Source._quarterVector(resizing: vector, as: Lane.self)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func quarterVector<Source: SIMDElement>(
-        resizing a: SIMD<Source>.HalfVector
+        resizing vector: SIMD<Source>.HalfVector
     ) -> QuarterVector {
-        Source._quarterVector(resizing: a, as: Lane.self)
+        Source._quarterVector(resizing: vector, as: Lane.self)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func quarterVector<Source: SIMDQuarterVectorElement>(
-        resizing a: SIMD<Source>.QuarterVector
+        resizing vector: SIMD<Source>.QuarterVector
     ) -> QuarterVector {
-        Source._quarterVector(resizing: a, as: Lane.self)
+        Source._quarterVector(resizing: vector, as: Lane.self)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func quarterVector<Source: SIMDEighthVectorElement>(
-        resizing a: SIMD<Source>.EighthVector
+        resizing vector: SIMD<Source>.EighthVector
     ) -> QuarterVector {
-        Source._quarterVector(resizing: a, as: Lane.self)
+        Source._quarterVector(resizing: vector, as: Lane.self)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func quarterVector<Source: SIMDElement>(
-        zeroExtendingResizing a: SIMD<Source>
+        zeroExtendingResizing vector: SIMD<Source>
     ) -> QuarterVector {
-        Source._quarterVector(zeroExtendingResizing: a, as: Lane.self)
+        Source._quarterVector(zeroExtendingResizing: vector, as: Lane.self)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func quarterVector<Source: SIMDElement>(
-        zeroExtendingResizing a: SIMD<Source>.HalfVector
+        zeroExtendingResizing vector: SIMD<Source>.HalfVector
     ) -> QuarterVector {
-        Source._quarterVector(zeroExtendingResizing: a, as: Lane.self)
+        Source._quarterVector(zeroExtendingResizing: vector, as: Lane.self)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func quarterVector<Source: SIMDQuarterVectorElement>(
-        zeroExtendingResizing a: SIMD<Source>.QuarterVector
+        zeroExtendingResizing vector: SIMD<Source>.QuarterVector
     ) -> QuarterVector {
-        Source._quarterVector(zeroExtendingResizing: a, as: Lane.self)
+        Source._quarterVector(zeroExtendingResizing: vector, as: Lane.self)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func quarterVector<Source: SIMDEighthVectorElement>(
-        zeroExtendingResizing a: SIMD<Source>.EighthVector
+        zeroExtendingResizing vector: SIMD<Source>.EighthVector
     ) -> QuarterVector {
-        Source._quarterVector(zeroExtendingResizing: a, as: Lane.self)
+        Source._quarterVector(zeroExtendingResizing: vector, as: Lane.self)
     }
 }

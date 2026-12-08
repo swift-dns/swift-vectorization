@@ -2,47 +2,51 @@
 
 extension SIMD {
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func sumsOf2<Source: SIMDWidenableElement>(_ a: SIMD<Source>) -> SIMD
+    public static func sumsOf2<Source: SIMDWidenableElement>(_ vector: SIMD<Source>) -> SIMD
     where Source.WideLane == Lane {
-        Source._sumsOf2(a)
+        Source._sumsOf2(vector)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func vector<Source: SIMDWidenableElement>(
-        widening a: SIMD<Source>.HalfVector
+        widening vector: SIMD<Source>.HalfVector
     ) -> SIMD where Source.WideLane == Lane {
-        Source._vector(widening: a)
+        Source._vector(widening: vector)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func vector<Source: SIMDWidenableElement>(wideningLower a: SIMD<Source>) -> SIMD
-    where Source.WideLane == Lane {
-        Source._vector(wideningLower: a)
+    public static func vector<Source: SIMDWidenableElement>(
+        wideningLower vector: SIMD<Source>
+    ) -> SIMD where Source.WideLane == Lane {
+        Source._vector(wideningLower: vector)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func vector<Source: SIMDWidenableElement>(wideningUpper a: SIMD<Source>) -> SIMD
-    where Source.WideLane == Lane {
-        Source._vector(wideningUpper: a)
+    public static func vector<Source: SIMDWidenableElement>(
+        wideningUpper vector: SIMD<Source>
+    ) -> SIMD where Source.WideLane == Lane {
+        Source._vector(wideningUpper: vector)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func vector<Source: SIMDWidenableElement>(wideningEven a: SIMD<Source>) -> SIMD
-    where Source.WideLane == Lane {
-        Source._vector(wideningEven: a)
+    public static func vector<Source: SIMDWidenableElement>(
+        wideningEven vector: SIMD<Source>
+    ) -> SIMD where Source.WideLane == Lane {
+        Source._vector(wideningEven: vector)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func vector<Source: SIMDWidenableElement>(wideningOdd a: SIMD<Source>) -> SIMD
-    where Source.WideLane == Lane {
-        Source._vector(wideningOdd: a)
+    public static func vector<Source: SIMDWidenableElement>(
+        wideningOdd vector: SIMD<Source>
+    ) -> SIMD where Source.WideLane == Lane {
+        Source._vector(wideningOdd: vector)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func zippingLower<Source: SIMDWidenableElement>(
-        _ a: SIMD<Source>,
-        _ b: SIMD<Source>
+        _ lhs: SIMD<Source>,
+        _ rhs: SIMD<Source>
     ) -> SIMD where Source.WideLane == Lane {
-        Source._zippingLower(a, b)
+        Source._zippingLower(lhs, rhs)
     }
 }

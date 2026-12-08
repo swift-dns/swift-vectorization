@@ -3,33 +3,35 @@
 extension SIMD where Lane: SIMDWideIntegerElement {
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func multiplyingEven(
-        _ a: SIMD<Lane.NarrowLane>,
-        _ b: SIMD<Lane.NarrowLane>
+        _ lhs: SIMD<Lane.NarrowLane>,
+        _ rhs: SIMD<Lane.NarrowLane>
     ) -> SIMD {
-        Lane._multiplyingEven(a, b)
+        Lane._multiplyingEven(lhs, rhs)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func multiplyingOdd(
-        _ a: SIMD<Lane.NarrowLane>,
-        _ b: SIMD<Lane.NarrowLane>
+        _ lhs: SIMD<Lane.NarrowLane>,
+        _ rhs: SIMD<Lane.NarrowLane>
     ) -> SIMD {
-        Lane._multiplyingOdd(a, b)
+        Lane._multiplyingOdd(lhs, rhs)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func multiplyAccumulating(
-        _ a: SIMD<Lane.NarrowLane>,
-        _ b: SIMD<Lane.NarrowLane>,
-        _ c: SIMD,
-        _ v0: inout SIMD
+        _ lhs: SIMD<Lane.NarrowLane>,
+        _ rhs: SIMD<Lane.NarrowLane>,
+        _ low: SIMD,
+        _ high: inout SIMD
     ) -> SIMD {
-        Lane._multiplyAccumulating(a, b, c, &v0)
+        Lane._multiplyAccumulating(lhs, rhs, low, &high)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func zippingUpper(_ a: SIMD<Lane.NarrowLane>, _ b: SIMD<Lane.NarrowLane>) -> SIMD
-    {
-        Lane._zippingUpper(a, b)
+    public static func zippingUpper(
+        _ lhs: SIMD<Lane.NarrowLane>,
+        _ rhs: SIMD<Lane.NarrowLane>
+    ) -> SIMD {
+        Lane._zippingUpper(lhs, rhs)
     }
 }

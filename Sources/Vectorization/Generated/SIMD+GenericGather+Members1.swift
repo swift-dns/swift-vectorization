@@ -2,8 +2,11 @@
 
 extension SIMD where Lane: SIMDGatherableElement {
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func gather(from: UnsafePointer<Lane>, indices: SIMD<Lane.SignedLane>) -> SIMD {
-        unsafe Lane._gather(from: from, indices: indices)
+    public static func gather(
+        from source: UnsafePointer<Lane>,
+        indices: SIMD<Lane.SignedLane>
+    ) -> SIMD {
+        unsafe Lane._gather(from: source, indices: indices)
     }
 
     @available(SwiftStdlib 5.1, *)
@@ -22,9 +25,11 @@ extension SIMD where Lane: SIMDGatherableElement {
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
-    public static func gather(from: UnsafePointer<Lane>, byteOffsets: SIMD<Lane.SignedLane>) -> SIMD
-    {
-        unsafe Lane._gather(from: from, byteOffsets: byteOffsets)
+    public static func gather(
+        from source: UnsafePointer<Lane>,
+        byteOffsets: SIMD<Lane.SignedLane>
+    ) -> SIMD {
+        unsafe Lane._gather(from: source, byteOffsets: byteOffsets)
     }
 
     @available(SwiftStdlib 5.1, *)
@@ -44,11 +49,11 @@ extension SIMD where Lane: SIMDGatherableElement {
 
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func gather(
-        from: UnsafePointer<Lane>,
+        from source: UnsafePointer<Lane>,
         indices: SIMD<Lane.SignedLane>,
         count: Int
     ) -> SIMD {
-        unsafe Lane._gather(from: from, indices: indices, count: count)
+        unsafe Lane._gather(from: source, indices: indices, count: count)
     }
 
     @available(SwiftStdlib 5.1, *)
@@ -73,12 +78,12 @@ extension SIMD where Lane: SIMDGatherableElement {
 
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func gather(
-        from: UnsafePointer<Lane>,
+        from source: UnsafePointer<Lane>,
         indices: SIMD<Lane.SignedLane>,
         count: Int,
         otherwise: SIMD
     ) -> SIMD {
-        unsafe Lane._gather(from: from, indices: indices, count: count, otherwise: otherwise)
+        unsafe Lane._gather(from: source, indices: indices, count: count, otherwise: otherwise)
     }
 
     @available(SwiftStdlib 5.1, *)
@@ -110,11 +115,11 @@ extension SIMD where Lane: SIMDGatherableElement {
 
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func gather(
-        from: UnsafePointer<Lane>,
+        from source: UnsafePointer<Lane>,
         indices: SIMD<Lane.SignedLane>,
         where mask: Mask
     ) -> SIMD {
-        unsafe Lane._gather(from: from, indices: indices, where: mask)
+        unsafe Lane._gather(from: source, indices: indices, where: mask)
     }
 
     @available(SwiftStdlib 5.1, *)
@@ -139,12 +144,12 @@ extension SIMD where Lane: SIMDGatherableElement {
 
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func gather(
-        from: UnsafePointer<Lane>,
+        from source: UnsafePointer<Lane>,
         indices: SIMD<Lane.SignedLane>,
         where mask: Mask,
         otherwise: SIMD
     ) -> SIMD {
-        unsafe Lane._gather(from: from, indices: indices, where: mask, otherwise: otherwise)
+        unsafe Lane._gather(from: source, indices: indices, where: mask, otherwise: otherwise)
     }
 
     @available(SwiftStdlib 5.1, *)
@@ -176,123 +181,123 @@ extension SIMD where Lane: SIMDGatherableElement {
 
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func scatter(
-        _ a: SIMD,
-        to: UnsafeMutablePointer<Lane>,
+        _ vector: SIMD,
+        to target: UnsafeMutablePointer<Lane>,
         indices: SIMD<Lane.SignedLane>
     ) {
-        unsafe Lane._scatter(a, to: to, indices: indices)
+        unsafe Lane._scatter(vector, to: target, indices: indices)
     }
 
     @available(SwiftStdlib 5.1, *)
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func scatter(
-        _ a: SIMD,
+        _ vector: SIMD,
         to span: inout MutableSpan<Lane>,
         indices: SIMD<Lane.SignedLane>
     ) {
-        Lane._scatter(a, to: &span, indices: indices)
+        Lane._scatter(vector, to: &span, indices: indices)
     }
 
     @available(SwiftStdlib 5.1, *)
     @unsafe @_disfavoredOverload @export(implementation) @inline(always)
     public static func scatter(
-        _ a: SIMD,
+        _ vector: SIMD,
         toUnchecked span: inout MutableSpan<Lane>,
         indices: SIMD<Lane.SignedLane>
     ) {
-        unsafe Lane._scatter(a, toUnchecked: &span, indices: indices)
+        unsafe Lane._scatter(vector, toUnchecked: &span, indices: indices)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func scatter(
-        _ a: SIMD,
-        to: UnsafeMutablePointer<Lane>,
+        _ vector: SIMD,
+        to target: UnsafeMutablePointer<Lane>,
         byteOffsets: SIMD<Lane.SignedLane>
     ) {
-        unsafe Lane._scatter(a, to: to, byteOffsets: byteOffsets)
+        unsafe Lane._scatter(vector, to: target, byteOffsets: byteOffsets)
     }
 
     @available(SwiftStdlib 5.1, *)
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func scatter(
-        _ a: SIMD,
+        _ vector: SIMD,
         to span: inout MutableSpan<Lane>,
         byteOffsets: SIMD<Lane.SignedLane>
     ) {
-        Lane._scatter(a, to: &span, byteOffsets: byteOffsets)
+        Lane._scatter(vector, to: &span, byteOffsets: byteOffsets)
     }
 
     @available(SwiftStdlib 5.1, *)
     @unsafe @_disfavoredOverload @export(implementation) @inline(always)
     public static func scatter(
-        _ a: SIMD,
+        _ vector: SIMD,
         toUnchecked span: inout MutableSpan<Lane>,
         byteOffsets: SIMD<Lane.SignedLane>
     ) {
-        unsafe Lane._scatter(a, toUnchecked: &span, byteOffsets: byteOffsets)
+        unsafe Lane._scatter(vector, toUnchecked: &span, byteOffsets: byteOffsets)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func scatter(
-        _ a: SIMD,
-        to: UnsafeMutablePointer<Lane>,
+        _ vector: SIMD,
+        to target: UnsafeMutablePointer<Lane>,
         indices: SIMD<Lane.SignedLane>,
         count: Int
     ) {
-        unsafe Lane._scatter(a, to: to, indices: indices, count: count)
+        unsafe Lane._scatter(vector, to: target, indices: indices, count: count)
     }
 
     @available(SwiftStdlib 5.1, *)
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func scatter(
-        _ a: SIMD,
+        _ vector: SIMD,
         to span: inout MutableSpan<Lane>,
         indices: SIMD<Lane.SignedLane>,
         count: Int
     ) {
-        Lane._scatter(a, to: &span, indices: indices, count: count)
+        Lane._scatter(vector, to: &span, indices: indices, count: count)
     }
 
     @available(SwiftStdlib 5.1, *)
     @unsafe @_disfavoredOverload @export(implementation) @inline(always)
     public static func scatter(
-        _ a: SIMD,
+        _ vector: SIMD,
         toUnchecked span: inout MutableSpan<Lane>,
         indices: SIMD<Lane.SignedLane>,
         count: Int
     ) {
-        unsafe Lane._scatter(a, toUnchecked: &span, indices: indices, count: count)
+        unsafe Lane._scatter(vector, toUnchecked: &span, indices: indices, count: count)
     }
 
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func scatter(
-        _ a: SIMD,
-        to: UnsafeMutablePointer<Lane>,
+        _ vector: SIMD,
+        to target: UnsafeMutablePointer<Lane>,
         indices: SIMD<Lane.SignedLane>,
         where mask: Mask
     ) {
-        unsafe Lane._scatter(a, to: to, indices: indices, where: mask)
+        unsafe Lane._scatter(vector, to: target, indices: indices, where: mask)
     }
 
     @available(SwiftStdlib 5.1, *)
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func scatter(
-        _ a: SIMD,
+        _ vector: SIMD,
         to span: inout MutableSpan<Lane>,
         indices: SIMD<Lane.SignedLane>,
         where mask: Mask
     ) {
-        Lane._scatter(a, to: &span, indices: indices, where: mask)
+        Lane._scatter(vector, to: &span, indices: indices, where: mask)
     }
 
     @available(SwiftStdlib 5.1, *)
     @unsafe @_disfavoredOverload @export(implementation) @inline(always)
     public static func scatter(
-        _ a: SIMD,
+        _ vector: SIMD,
         toUnchecked span: inout MutableSpan<Lane>,
         indices: SIMD<Lane.SignedLane>,
         where mask: Mask
     ) {
-        unsafe Lane._scatter(a, toUnchecked: &span, indices: indices, where: mask)
+        unsafe Lane._scatter(vector, toUnchecked: &span, indices: indices, where: mask)
     }
 }
