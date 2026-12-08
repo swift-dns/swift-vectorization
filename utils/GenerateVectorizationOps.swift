@@ -48925,6 +48925,4427 @@ let documentationEntries = [
         parameters: ["vector": "The vector to convert."],
         returns: "The converted lanes."
     ),
+    Documentation(
+        "infinity",
+        summary: "Returns a vector whose lanes are all positive infinity.",
+        returns: "The vector of positive infinities."
+    ),
+    Documentation(
+        "iota",
+        summary: "Returns a vector whose lane `i` is `value + i`.",
+        parameters: ["value": "The value of the first lane."],
+        returns: "The vector of consecutive values starting at `value`."
+    ),
+    Documentation(
+        "nan",
+        summary: "Returns a vector whose lanes are all quiet NaN.",
+        returns: "The vector of NaNs."
+    ),
+    Documentation(
+        "repeatingBlock",
+        summary: "Returns a vector whose 128-bit blocks all hold the given lanes in order.",
+        parameters: [
+            "lane0": "The value of lane 0 of each block.",
+            "lane1": "The value of lane 1 of each block.",
+            "lane2": "The value of lane 2 of each block.",
+            "lane3": "The value of lane 3 of each block.",
+            "lane4": "The value of lane 4 of each block.",
+            "lane5": "The value of lane 5 of each block.",
+            "lane6": "The value of lane 6 of each block.",
+            "lane7": "The value of lane 7 of each block.",
+            "lane8": "The value of lane 8 of each block.",
+            "lane9": "The value of lane 9 of each block.",
+            "lane10": "The value of lane 10 of each block.",
+            "lane11": "The value of lane 11 of each block.",
+            "lane12": "The value of lane 12 of each block.",
+            "lane13": "The value of lane 13 of each block.",
+            "lane14": "The value of lane 14 of each block.",
+            "lane15": "The value of lane 15 of each block.",
+        ],
+        returns: "The vector of repeated blocks."
+    ),
+    Documentation(
+        "repeatingWhere",
+        formula: "mask[i] ? value : 0",
+        parameters: [
+            "value": "The value of the lanes selected by `mask`.",
+            "mask": "The lanes to set to `value`.",
+        ],
+        returns: "A vector whose lanes equal `value` where `mask` is true, and zero elsewhere."
+    ),
+    Documentation(
+        "repeatingWhereOtherwise",
+        formula: "mask[i] ? value : otherwise[i]",
+        parameters: [
+            "value": "The value of the lanes selected by `mask`.",
+            "mask": "The lanes to set to `value`.",
+            "otherwise": "The vector whose lanes are returned where `mask` is false.",
+        ],
+        returns:
+            "A vector whose lanes equal `value` where `mask` is true, and the lanes of `otherwise` "
+            + "elsewhere."
+    ),
+    Documentation(
+        "signBit",
+        summary: "Returns a vector whose lanes all have only their most significant bit set.",
+        returns: "The vector of sign bits."
+    ),
+    Documentation(
+        "unspecified",
+        summary: "Returns a vector whose lane values are unspecified.",
+        returns: "The vector of unspecified lanes."
+    ),
+    Documentation(
+        "firstLane",
+        formula: "vector[0]",
+        parameters: ["vector": "The vector to read the lane from."],
+        returns: "The value of the first lane."
+    ),
+    Documentation(
+        "lane",
+        formula: "vector[index]",
+        parameters: [
+            "vector": "The vector to read the lane from.",
+            "index": "The index of the lane to read.",
+        ],
+        returns: "The value of the lane at `index`."
+    ),
+    Documentation(
+        "replacingLane",
+        summary: "Returns `vector` with the lane at `index` set to `value`.",
+        parameters: [
+            "vector": "The vector to copy.",
+            "index": "The index of the lane to replace.",
+            "value": "The value to put in that lane.",
+        ],
+        returns: "A copy of `vector` with the lane at `index` replaced."
+    ),
+    Documentation(
+        "absoluteDifference",
+        formula: "abs(lhs[i] - rhs[i])",
+        parameters: [
+            "lhs": "The first vector.",
+            "rhs": "The second vector.",
+        ],
+        returns: "The absolute difference of each pair of lanes."
+    ),
+    Documentation(
+        "addingSubtracting",
+        summary:
+            "Returns `lhs[i] - rhs[i]` in the even lanes and `lhs[i] + rhs[i]` in the odd lanes.",
+        parameters: [
+            "lhs": "The vector to subtract from in the even lanes and to add to in the odd lanes.",
+            "rhs": "The vector to subtract in the even lanes and to add in the odd lanes.",
+        ],
+        returns: "The differences in the even lanes and the sums in the odd lanes."
+    ),
+    Documentation(
+        "approximateReciprocal",
+        summary: "Returns an approximation of `1.0 / vector[i]`.",
+        parameters: ["vector": "The vector whose reciprocals are approximated."],
+        returns: "The approximated reciprocals of the lanes."
+    ),
+    Documentation(
+        "approximateReciprocalSquareRoot",
+        summary: "Returns an approximation of `1.0 / sqrt(vector[i])`.",
+        paragraphs: [
+            "The accuracy depends on the target: x86 gives 12 bits, while Arm's error is closer to 1%."
+        ],
+        parameters: ["vector": "The vector whose reciprocal square roots are approximated."],
+        returns: "The approximated reciprocal square roots of the lanes."
+    ),
+    Documentation(
+        "biasedExponent",
+        summary: "Returns the biased exponent of `vector[i]` as an unsigned integer.",
+        parameters: ["vector": "The vector whose exponents are returned."],
+        returns: "The biased exponents of the lanes."
+    ),
+    Documentation(
+        "dividing",
+        formula: "lhs[i] / rhs[i]",
+        masked: "divide",
+        paragraphs: [
+            DocumentedParagraph(
+                "For integer lanes, the quotient is implementation-defined where `rhs[i]` is zero, "
+                    + "and for signed lanes also where `lhs[i]` is the smallest value and `rhs[i]` "
+                    + "is `-1`.",
+                lanes: .integer
+            )
+        ],
+        parameters: [
+            "lhs": "The vector to divide.",
+            "rhs": "The vector to divide by.",
+        ],
+        returns: "The quotient of each pair of lanes."
+    ),
+    Documentation(
+        "exponent",
+        summary: "Returns the exponent of `vector[i]` as a floating-point value.",
+        parameters: ["vector": "The vector whose exponents are returned."],
+        returns: "The exponents of the lanes."
+    ),
+    Documentation(
+        "magnitude",
+        formula: "abs(vector[i])",
+        wraps: true,
+        masked: "take the magnitude of",
+        paragraphs: [
+            DocumentedParagraph(
+                "For integer lanes, the magnitude of the smallest value is the value itself.",
+                lanes: .integer
+            )
+        ],
+        parameters: ["vector": "The vector whose magnitudes are returned."],
+        returns: "The magnitudes of the lanes."
+    ),
+    Documentation(
+        "mantissa",
+        summary:
+            "Returns the positive mantissa of `vector[i]`, scaled to be at least 0.75 and less than "
+            + "1.5.",
+        parameters: ["vector": "The vector whose mantissas are returned."],
+        returns: "The mantissas of the lanes."
+    ),
+    Documentation(
+        "pairwiseAdding",
+        summary:
+            "Returns `lhs[i] + lhs[i + 1]` in each even lane `i` and `rhs[i - 1] + rhs[i]` in each "
+            + "odd lane `i`.",
+        parameters: [
+            "lhs": "The vector whose consecutive pairs of lanes give the even lanes.",
+            "rhs": "The vector whose consecutive pairs of lanes give the odd lanes.",
+        ],
+        returns: "The pairwise sums of `lhs` in the even lanes and of `rhs` in the odd lanes."
+    ),
+    Documentation(
+        "pairwiseSubtracting",
+        summary:
+            "Returns `lhs[i + 1] - lhs[i]` in each even lane `i` and `rhs[i] - rhs[i - 1]` in each "
+            + "odd lane `i`.",
+        parameters: [
+            "lhs": "The vector whose consecutive pairs of lanes give the even lanes.",
+            "rhs": "The vector whose consecutive pairs of lanes give the odd lanes.",
+        ],
+        returns:
+            "The pairwise differences of `lhs` in the even lanes and of `rhs` in the odd lanes."
+    ),
+    Documentation(
+        "remainder",
+        formula: "lhs[i] % rhs[i]",
+        masked: "take the remainder of",
+        paragraphs: [
+            DocumentedParagraph(
+                "The remainder is implementation-defined where `rhs[i]` is zero, and for signed "
+                    + "lanes also where `lhs[i]` is the smallest value and `rhs[i]` is `-1`.",
+                lanes: .integer
+            )
+        ],
+        parameters: [
+            "lhs": "The vector to divide.",
+            "rhs": "The vector to divide by.",
+        ],
+        returns: "The remainder of each pair of lanes."
+    ),
+    Documentation(
+        "roundedAverage",
+        formula: "(lhs[i] + rhs[i] + 1) >> 1",
+        paragraphs: ["The sum is computed without overflow."],
+        parameters: [
+            "lhs": "The first vector to average.",
+            "rhs": "The second vector to average.",
+        ],
+        returns: "The average of each pair of lanes, rounded up."
+    ),
+    Documentation(
+        "saturatingAdding",
+        formula: "min(max(lhs[i] + rhs[i], Lane.min), Lane.max)",
+        masked: "add",
+        parameters: [
+            "lhs": "The first vector to add.",
+            "rhs": "The second vector to add.",
+        ],
+        returns: "The saturated sum of each pair of lanes."
+    ),
+    Documentation(
+        "saturatingMagnitude",
+        formula: "min(abs(vector[i]), Lane.max)",
+        parameters: ["vector": "The vector whose magnitudes are returned."],
+        returns: "The saturated magnitudes of the lanes."
+    ),
+    Documentation(
+        "saturatingNegated",
+        formula: "min(-vector[i], Lane.max)",
+        parameters: ["vector": "The vector to negate."],
+        returns: "The saturated negation of the lanes."
+    ),
+    Documentation(
+        "saturatingSubtracting",
+        formula: "min(max(lhs[i] - rhs[i], Lane.min), Lane.max)",
+        masked: "subtract",
+        parameters: [
+            "lhs": "The vector to subtract from.",
+            "rhs": "The vector to subtract.",
+        ],
+        returns: "The saturated difference of each pair of lanes."
+    ),
+    Documentation(
+        "squareRoot",
+        formula: "sqrt(vector[i])",
+        masked: "take the square root of",
+        parameters: ["vector": "The vector whose square roots are returned."],
+        returns: "The square roots of the lanes."
+    ),
+    Documentation(
+        "subtracting",
+        formula: "lhs[i] - rhs[i]",
+        wraps: true,
+        masked: "subtract",
+        parameters: [
+            "lhs": "The vector to subtract from.",
+            "rhs": "The vector to subtract.",
+        ],
+        returns: "The difference of each pair of lanes."
+    ),
+    Documentation(
+        "sumsOf2",
+        summary:
+            "Returns the sums of pairs of consecutive lanes of `vector`, each widened to `Lane`.",
+        parameters: ["vector": "The vector whose lanes are added."],
+        returns: "The sum of each pair of lanes."
+    ),
+    Documentation(
+        "sumsOf4",
+        summary:
+            "Returns the sums of groups of 4 consecutive lanes of `vector`, each widened to `Lane`.",
+        parameters: ["vector": "The vector whose lanes are added."],
+        returns: "The sum of each group of 4 lanes."
+    ),
+    Documentation(
+        "sumsOf8",
+        summary:
+            "Returns the sums of groups of 8 consecutive lanes of `vector`, each widened to `Lane`.",
+        parameters: ["vector": "The vector whose lanes are added."],
+        returns: "The sum of each group of 8 lanes."
+    ),
+    Documentation(
+        "sumsOf8AbsoluteDifferences",
+        summary:
+            "Returns the sums of the absolute differences between `lhs` and `rhs` over each group of "
+            + "8 consecutive lanes.",
+        parameters: [
+            "lhs": "The first vector to compare.",
+            "rhs": "The second vector to compare.",
+        ],
+        returns: "The sum of the absolute differences of each group of 8 lanes."
+    ),
+    Documentation(
+        "sumsOfAdjacentQuadAbsoluteDifferences",
+        summary:
+            "Returns the sums of the absolute differences between groups of 4 consecutive lanes of "
+            + "`lhs` and `rhs`.",
+        paragraphs: [
+            DocumentedParagraph(
+                "Lane `i` of the result is the sum of `abs(lhs[lhsIndex + k] - rhs[rhsIndex + k])` "
+                    + "for `k` from 0 to 3, where `lhsIndex` is `lhsOffset * 4 + i / 8 * 16 + i % 8` "
+                    + "and `rhsIndex` is `rhsOffset * 4 + i / 8 * 16`.",
+                lanes: .integer
+            )
+        ],
+        parameters: [
+            "lhs": "The first vector to compare.",
+            "rhs": "The second vector to compare.",
+            "lhsOffset":
+                "The offset, in groups of 4 lanes, at which the sliding groups of `lhs` start in "
+                + "each block.",
+            "rhsOffset":
+                "The offset, in groups of 4 lanes, of the group of `rhs` that is used in each "
+                + "block.",
+        ],
+        returns: "The sum of the absolute differences for each lane of the result."
+    ),
+    Documentation(
+        "sumsOfShuffledQuadAbsoluteDifferences",
+        summary:
+            "Returns the sums of the absolute differences between groups of 4 consecutive lanes of "
+            + "the shuffled `lhs` and of `rhs`.",
+        paragraphs: [
+            DocumentedParagraph(
+                "In each block, group 3 of 4 lanes of the shuffled `lhs` is group `index3` of `lhs`, "
+                    + "group 2 is group `index2`, group 1 is group `index1` and group 0 is group "
+                    + "`index0`.",
+                lanes: .integer
+            ),
+            DocumentedParagraph(
+                "Lane `i` of the result is the sum of `abs(shuffled[lhsIndex + k] - "
+                    + "rhs[rhsIndex + k])` for `k` from 0 to 3, where `lhsIndex` is "
+                    + "`i / 4 * 8 + i % 4` and `rhsIndex` is `i / 2 * 4`.",
+                lanes: .integer
+            ),
+        ],
+        parameters: [
+            "lhs": "The vector to shuffle and compare.",
+            "rhs": "The vector to compare.",
+            "index3": "The index of the group of 4 lanes that becomes group 3 of each block.",
+            "index2": "The index of the group of 4 lanes that becomes group 2 of each block.",
+            "index1": "The index of the group of 4 lanes that becomes group 1 of each block.",
+            "index0": "The index of the group of 4 lanes that becomes group 0 of each block.",
+        ],
+        returns: "The sum of the absolute differences for each lane of the result."
+    ),
+    Documentation(
+        "maximum",
+        formula: "max(lhs[i], rhs[i])",
+        masked: "take the maximum of",
+        paragraphs: [
+            DocumentedParagraph(
+                "The maximum depends on the target where `lhs[i]` or `rhs[i]` is NaN.",
+                lanes: .floatingPoint
+            )
+        ],
+        parameters: [
+            "lhs": "The first vector to compare.",
+            "rhs": "The second vector to compare.",
+        ],
+        returns: "The larger of each pair of lanes."
+    ),
+    Documentation(
+        "maximum128",
+        summary: "Returns the larger of each pair of unsigned 128-bit values of `lhs` and `rhs`.",
+        paragraphs: [
+            DocumentedParagraph(
+                "Each 128-bit value is a pair of adjacent 64-bit lanes, and the lane with the lower "
+                    + "index holds the least significant 64 bits.",
+                lanes: .integer
+            )
+        ],
+        parameters: [
+            "lhs": "The first vector of 128-bit values to compare.",
+            "rhs": "The second vector of 128-bit values to compare.",
+        ],
+        returns: "The larger value of each pair of 128-bit values."
+    ),
+    Documentation(
+        "maximum128Upper",
+        summary:
+            "Returns each 128-bit value of `lhs` if its upper 64 bits are greater than those of "
+            + "the matching value of `rhs`, and that value of `rhs` otherwise.",
+        paragraphs: [
+            DocumentedParagraph(
+                "Each 128-bit value is a key-value pair of adjacent 64-bit lanes, with the key in "
+                    + "the lane with the higher index, and only the keys are compared.",
+                lanes: .integer
+            )
+        ],
+        parameters: [
+            "lhs": "The first vector of 128-bit values to compare.",
+            "rhs": "The second vector of 128-bit values to compare.",
+        ],
+        returns: "The 128-bit value of each pair with the greater key."
+    ),
+    Documentation(
+        "maximumMagnitude",
+        summary:
+            "Returns whichever of `lhs[i]` and `rhs[i]` has the larger magnitude, or the larger of "
+            + "the two where their magnitudes are equal.",
+        paragraphs: [
+            DocumentedParagraph(
+                "The result is implementation-defined where `lhs[i]` or `rhs[i]` is NaN.",
+                lanes: .floatingPoint
+            )
+        ],
+        parameters: [
+            "lhs": "The first vector to compare.",
+            "rhs": "The second vector to compare.",
+        ],
+        returns: "The lane of larger magnitude of each pair of lanes."
+    ),
+    Documentation(
+        "maximumNumber",
+        formula: "max(lhs[i], rhs[i])",
+        paragraphs: [
+            DocumentedParagraph(
+                "Where one of `lhs[i]` and `rhs[i]` is a quiet NaN and the other is not NaN, the "
+                    + "result is the one that is not NaN. Where one is a signaling NaN and the other "
+                    + "is not NaN, it is implementation-defined which of the two is returned. Where "
+                    + "both are NaN, the result is NaN.",
+                lanes: .floatingPoint
+            )
+        ],
+        parameters: [
+            "lhs": "The first vector to compare.",
+            "rhs": "The second vector to compare.",
+        ],
+        returns: "The larger of each pair of lanes."
+    ),
+    Documentation(
+        "minimum",
+        formula: "min(lhs[i], rhs[i])",
+        masked: "take the minimum of",
+        paragraphs: [
+            DocumentedParagraph(
+                "The minimum depends on the target where `lhs[i]` or `rhs[i]` is NaN.",
+                lanes: .floatingPoint
+            )
+        ],
+        parameters: [
+            "lhs": "The first vector to compare.",
+            "rhs": "The second vector to compare.",
+        ],
+        returns: "The smaller of each pair of lanes."
+    ),
+    Documentation(
+        "minimum128",
+        summary: "Returns the smaller of each pair of unsigned 128-bit values of `lhs` and `rhs`.",
+        paragraphs: [
+            DocumentedParagraph(
+                "Each 128-bit value is a pair of adjacent 64-bit lanes, and the lane with the lower "
+                    + "index holds the least significant 64 bits.",
+                lanes: .integer
+            )
+        ],
+        parameters: [
+            "lhs": "The first vector of 128-bit values to compare.",
+            "rhs": "The second vector of 128-bit values to compare.",
+        ],
+        returns: "The smaller value of each pair of 128-bit values."
+    ),
+    Documentation(
+        "minimum128Upper",
+        summary:
+            "Returns each 128-bit value of `lhs` if its upper 64 bits are less than those of the "
+            + "matching value of `rhs`, and that value of `rhs` otherwise.",
+        paragraphs: [
+            DocumentedParagraph(
+                "Each 128-bit value is a key-value pair of adjacent 64-bit lanes, with the key in "
+                    + "the lane with the higher index, and only the keys are compared.",
+                lanes: .integer
+            )
+        ],
+        parameters: [
+            "lhs": "The first vector of 128-bit values to compare.",
+            "rhs": "The second vector of 128-bit values to compare.",
+        ],
+        returns: "The 128-bit value of each pair with the smaller key."
+    ),
+    Documentation(
+        "minimumMagnitude",
+        summary:
+            "Returns whichever of `lhs[i]` and `rhs[i]` has the smaller magnitude, or the smaller "
+            + "of the two where their magnitudes are equal.",
+        paragraphs: [
+            DocumentedParagraph(
+                "The result is implementation-defined where `lhs[i]` or `rhs[i]` is NaN.",
+                lanes: .floatingPoint
+            )
+        ],
+        parameters: [
+            "lhs": "The first vector to compare.",
+            "rhs": "The second vector to compare.",
+        ],
+        returns: "The lane of smaller magnitude of each pair of lanes."
+    ),
+    Documentation(
+        "minimumNumber",
+        formula: "min(lhs[i], rhs[i])",
+        paragraphs: [
+            DocumentedParagraph(
+                "Where one of `lhs[i]` and `rhs[i]` is a quiet NaN and the other is not NaN, the "
+                    + "result is the one that is not NaN. Where one is a signaling NaN and the other "
+                    + "is not NaN, it is implementation-defined which of the two is returned. Where "
+                    + "both are NaN, the result is NaN.",
+                lanes: .floatingPoint
+            )
+        ],
+        parameters: [
+            "lhs": "The first vector to compare.",
+            "rhs": "The second vector to compare.",
+        ],
+        returns: "The smaller of each pair of lanes."
+    ),
+    Documentation(
+        "roundedDown",
+        summary: "Returns `vector[i]` rounded towards negative infinity.",
+        parameters: ["vector": "The vector to round."],
+        returns: "The rounded lanes."
+    ),
+    Documentation(
+        "roundedToNearestOrEven",
+        summary: "Returns `vector[i]` rounded to the nearest integer, with ties to even.",
+        parameters: ["vector": "The vector to round."],
+        returns: "The rounded lanes."
+    ),
+    Documentation(
+        "roundedTowardZero",
+        summary: "Returns `vector[i]` rounded towards zero.",
+        parameters: ["vector": "The vector to round."],
+        returns: "The rounded lanes."
+    ),
+    Documentation(
+        "roundedUp",
+        summary: "Returns `vector[i]` rounded towards positive infinity.",
+        parameters: ["vector": "The vector to round."],
+        returns: "The rounded lanes."
+    ),
+    Documentation(
+        "isEitherNaN",
+        formula: "lhs[i].isNaN || rhs[i].isNaN",
+        parameters: [
+            "lhs": "The first vector to test.",
+            "rhs": "The second vector to test.",
+        ],
+        returns: "A mask that is true in each lane where `lhs` or `rhs` is NaN."
+    ),
+    Documentation(
+        "isFinite",
+        formula: "vector[i].isFinite",
+        parameters: ["vector": "The vector to test."],
+        returns: "A mask that is true in each lane where `vector` is neither NaN nor infinite."
+    ),
+    Documentation(
+        "isInfinite",
+        formula: "vector[i].isInfinite",
+        parameters: ["vector": "The vector to test."],
+        returns: "A mask that is true in each lane where `vector` is positive or negative infinity."
+    ),
+    Documentation(
+        "isNaN",
+        formula: "vector[i].isNaN",
+        parameters: ["vector": "The vector to test."],
+        returns: "A mask that is true in each lane where `vector` is NaN."
+    ),
+    Documentation(
+        "largest",
+        summary: "Returns the largest lane of `vector`.",
+        paragraphs: [
+            DocumentedParagraph(
+                "The result depends on the target where a lane of `vector` is NaN.",
+                lanes: .floatingPoint
+            )
+        ],
+        parameters: ["vector": "The vector whose lanes are compared."],
+        returns: "The largest lane."
+    ),
+    Documentation(
+        "largestOrNaN",
+        summary: "Returns the largest lane of `vector`, or NaN if any lane is NaN.",
+        parameters: ["vector": "The vector whose lanes are compared."],
+        returns: "The largest lane, or NaN."
+    ),
+    Documentation(
+        "repeatingLargest",
+        summary: "Returns a vector whose lanes all equal the largest lane of `vector`.",
+        paragraphs: [
+            DocumentedParagraph(
+                "The result depends on the target where a lane of `vector` is NaN.",
+                lanes: .floatingPoint
+            )
+        ],
+        parameters: ["vector": "The vector whose lanes are compared."],
+        returns: "The vector of the largest lane."
+    ),
+    Documentation(
+        "repeatingSmallest",
+        summary: "Returns a vector whose lanes all equal the smallest lane of `vector`.",
+        paragraphs: [
+            DocumentedParagraph(
+                "The result depends on the target where a lane of `vector` is NaN.",
+                lanes: .floatingPoint
+            )
+        ],
+        parameters: ["vector": "The vector whose lanes are compared."],
+        returns: "The vector of the smallest lane."
+    ),
+    Documentation(
+        "repeatingSum",
+        summary: "Returns a vector whose lanes all equal the sum of the lanes of `vector`.",
+        wraps: true,
+        parameters: ["vector": "The vector whose lanes are added."],
+        returns: "The vector of the sum of all lanes."
+    ),
+    Documentation(
+        "smallest",
+        summary: "Returns the smallest lane of `vector`.",
+        paragraphs: [
+            DocumentedParagraph(
+                "The result depends on the target where a lane of `vector` is NaN.",
+                lanes: .floatingPoint
+            )
+        ],
+        parameters: ["vector": "The vector whose lanes are compared."],
+        returns: "The smallest lane."
+    ),
+    Documentation(
+        "smallestOrNaN",
+        summary: "Returns the smallest lane of `vector`, or NaN if any lane is NaN.",
+        parameters: ["vector": "The vector whose lanes are compared."],
+        returns: "The smallest lane, or NaN."
+    ),
+    Documentation(
+        "isNaNWhere",
+        formula: "mask[i] && vector[i].isNaN",
+        parameters: [
+            "vector": "The vector to test.",
+            "mask": "The lanes to test.",
+        ],
+        returns: "A mask that is true in each lane where `mask` is true and `vector` is NaN."
+    ),
+    Documentation(
+        "allBitsClear",
+        summary: "Returns whether every bit of `vector` is clear.",
+        parameters: ["vector": "The vector to test."],
+        returns: "`true` if every bit of every lane is clear, otherwise `false`."
+    ),
+    Documentation(
+        "allBitsSet",
+        summary: "Returns whether every bit of `vector` is set.",
+        parameters: ["vector": "The vector to test."],
+        returns: "`true` if every bit of every lane is set, otherwise `false`."
+    ),
+    Documentation(
+        "bitwiseAnd",
+        formula: "lhs[i] & rhs[i]",
+        masked: "AND",
+        paragraphs: [
+            DocumentedParagraph(
+                "Floating-point lanes are combined bit by bit.",
+                lanes: .floatingPoint
+            )
+        ],
+        parameters: [
+            "lhs": "The first vector to AND.",
+            "rhs": "The second vector to AND.",
+        ],
+        returns: "The bitwise AND of each pair of lanes."
+    ),
+    Documentation(
+        "bitwiseAndNot",
+        formula: "~lhs[i] & rhs[i]",
+        paragraphs: [
+            DocumentedParagraph(
+                "Floating-point lanes are combined bit by bit.",
+                lanes: .floatingPoint
+            )
+        ],
+        parameters: [
+            "lhs": "The vector whose bits are inverted.",
+            "rhs": "The vector to AND with the inverted `lhs`.",
+        ],
+        returns: "The bits of each lane of `rhs` that are clear in `lhs`."
+    ),
+    Documentation(
+        "bitwiseAndXor",
+        formula: "first[i] & (second[i] ^ third[i])",
+        paragraphs: [
+            DocumentedParagraph(
+                "Floating-point lanes are combined bit by bit.",
+                lanes: .floatingPoint
+            )
+        ],
+        parameters: [
+            "first": "The vector to AND with the XOR of `second` and `third`.",
+            "second": "The first vector to XOR.",
+            "third": "The second vector to XOR.",
+        ],
+        returns:
+            "The bitwise AND of each lane of `first` and the XOR of the lanes of `second` and `third`."
+    ),
+    Documentation(
+        "bitwiseNot",
+        formula: "~vector[i]",
+        parameters: ["vector": "The vector to invert."],
+        returns: "The vector with every bit inverted."
+    ),
+    Documentation(
+        "bitwiseOr",
+        formula: "lhs[i] | rhs[i]",
+        masked: "OR",
+        paragraphs: [
+            DocumentedParagraph(
+                "Floating-point lanes are combined bit by bit.",
+                lanes: .floatingPoint
+            )
+        ],
+        parameters: [
+            "lhs": "The first vector to OR.",
+            "rhs": "The second vector to OR.",
+        ],
+        returns: "The bitwise OR of each pair of lanes."
+    ),
+    Documentation(
+        "bitwiseOr3",
+        formula: "first[i] | second[i] | third[i]",
+        paragraphs: [
+            DocumentedParagraph(
+                "Floating-point lanes are combined bit by bit.",
+                lanes: .floatingPoint
+            )
+        ],
+        parameters: [
+            "first": "The first vector to OR.",
+            "second": "The second vector to OR.",
+            "third": "The third vector to OR.",
+        ],
+        returns: "The bitwise OR of each triple of lanes."
+    ),
+    Documentation(
+        "bitwiseOrAnd",
+        formula: "first[i] | (second[i] & third[i])",
+        paragraphs: [
+            DocumentedParagraph(
+                "Floating-point lanes are combined bit by bit.",
+                lanes: .floatingPoint
+            )
+        ],
+        parameters: [
+            "first": "The vector to OR with the AND of `second` and `third`.",
+            "second": "The first vector to AND.",
+            "third": "The second vector to AND.",
+        ],
+        returns:
+            "The bitwise OR of each lane of `first` and the AND of the lanes of `second` and `third`."
+    ),
+    Documentation(
+        "bitwiseSelecting",
+        formula: "(mask[i] & ifTrue[i]) | (~mask[i] & ifFalse[i])",
+        paragraphs: [
+            DocumentedParagraph(
+                "Floating-point lanes are combined bit by bit.",
+                lanes: .floatingPoint
+            )
+        ],
+        parameters: [
+            "mask": "The bits to take from `ifTrue`.",
+            "ifTrue": "The vector whose bits are returned where `mask` is set.",
+            "ifFalse": "The vector whose bits are returned where `mask` is clear.",
+        ],
+        returns: "The bits of `ifTrue` where `mask` is set, and the bits of `ifFalse` elsewhere."
+    ),
+    Documentation(
+        "bitwiseXor",
+        formula: "lhs[i] ^ rhs[i]",
+        masked: "XOR",
+        paragraphs: [
+            DocumentedParagraph(
+                "Floating-point lanes are combined bit by bit.",
+                lanes: .floatingPoint
+            )
+        ],
+        parameters: [
+            "lhs": "The first vector to XOR.",
+            "rhs": "The second vector to XOR.",
+        ],
+        returns: "The bitwise XOR of each pair of lanes."
+    ),
+    Documentation(
+        "bitwiseXor3",
+        formula: "first[i] ^ second[i] ^ third[i]",
+        paragraphs: [
+            DocumentedParagraph(
+                "Floating-point lanes are combined bit by bit.",
+                lanes: .floatingPoint
+            )
+        ],
+        parameters: [
+            "first": "The first vector to XOR.",
+            "second": "The second vector to XOR.",
+            "third": "The third vector to XOR.",
+        ],
+        returns: "The bitwise XOR of each triple of lanes."
+    ),
+    Documentation(
+        "bitwiseXorAndNot",
+        formula: "first[i] ^ (~second[i] & third[i])",
+        paragraphs: [
+            DocumentedParagraph(
+                "Floating-point lanes are combined bit by bit.",
+                lanes: .floatingPoint
+            )
+        ],
+        parameters: [
+            "first": "The vector to XOR with the AND of the inverted `second` and `third`.",
+            "second": "The vector to invert and AND with `third`.",
+            "third": "The vector to AND with the inverted `second`.",
+        ],
+        returns:
+            "The bitwise XOR of each lane of `first` and the bits of `third` that are clear in `second`."
+    ),
+    Documentation(
+        "broadcastingSignBit",
+        formula: "vector[i] < 0 ? -1 : 0",
+        parameters: ["vector": "The vector whose signs are broadcast."],
+        returns: "All bits set in each negative lane, and zero in the others."
+    ),
+    Documentation(
+        "copyingSignToMagnitude",
+        summary: "Returns `magnitude[i]` with the sign of `sign[i]`.",
+        parameters: [
+            "magnitude":
+                "The vector whose magnitudes are returned. None of its lanes may be negative.",
+            "sign": "The vector whose signs are returned.",
+        ],
+        returns: "The magnitudes of `magnitude` with the signs of `sign`."
+    ),
+    Documentation(
+        "highestSetBitIndex",
+        summary: "Returns the index of the highest set bit of each lane of `vector`.",
+        paragraphs: [
+            DocumentedParagraph(
+                "Where a lane of `vector` is zero, the result lane is unspecified. It is negative "
+                    + "for signed lanes, and greater than the largest value of the signed type of "
+                    + "the same size for unsigned lanes.",
+                lanes: .integer
+            )
+        ],
+        parameters: ["vector": "The vector whose lanes are searched."],
+        returns: "The index of the highest set bit in each lane."
+    ),
+    Documentation(
+        "leadingZeroBitCount",
+        formula: "vector[i].leadingZeroBitCount",
+        masked: "count the leading zero bits of",
+        paragraphs: [
+            "Where a lane of `vector` is zero, the result lane is the number of bits of `Lane`."
+        ],
+        parameters: ["vector": "The vector whose leading zero bits are counted."],
+        returns: "The number of leading zero bits in each lane."
+    ),
+    Documentation(
+        "negatingIfNegative",
+        summary:
+            "Returns `-vector[i]` where `sign[i]` is negative, and `vector[i]` where `sign[i]` is "
+            + "positive.",
+        paragraphs: [
+            "Where a lane of `sign` is zero, the result lane is implementation-defined.",
+            "It equals either zero or the lane of `vector`.",
+        ],
+        parameters: [
+            "sign": "The vector whose signs select the lanes to negate.",
+            "vector": "The vector whose lanes are negated or kept.",
+        ],
+        returns:
+            "The negated lanes of `vector` where `sign` is negative, and the unchanged lanes where "
+            + "it is positive."
+    ),
+    Documentation(
+        "nonzeroBitCount",
+        formula: "vector[i].nonzeroBitCount",
+        parameters: ["vector": "The vector whose set bits are counted."],
+        returns: "The number of set bits in each lane."
+    ),
+    Documentation(
+        "selectingIfNegative",
+        formula: "vector[i] < 0 ? ifTrue[i] : ifFalse[i]",
+        parameters: [
+            "vector": "The vector whose negative lanes select the lanes of `ifTrue`.",
+            "ifTrue": "The vector whose lanes are returned where `vector` is negative.",
+            "ifFalse": "The vector whose lanes are returned where `vector` is not negative.",
+        ],
+        returns:
+            "The lanes of `ifTrue` where `vector` is negative, and the lanes of `ifFalse` elsewhere."
+    ),
+    Documentation(
+        "selectingIfNegativeOrZero",
+        formula: "vector[i] < 0 ? ifTrue[i] : 0",
+        parameters: [
+            "vector": "The vector whose negative lanes select the lanes of `ifTrue`.",
+            "ifTrue": "The vector whose lanes are returned where `vector` is negative.",
+        ],
+        returns: "The lanes of `ifTrue` where `vector` is negative, and zero elsewhere."
+    ),
+    Documentation(
+        "trailingZeroBitCount",
+        formula: "vector[i].trailingZeroBitCount",
+        paragraphs: [
+            "Where a lane of `vector` is zero, the result lane is the number of bits of `Lane`."
+        ],
+        parameters: ["vector": "The vector whose trailing zero bits are counted."],
+        returns: "The number of trailing zero bits in each lane."
+    ),
+    Documentation(
+        "zeroingIfNegative",
+        formula: "vector[i] < 0 ? 0 : ifFalse[i]",
+        parameters: [
+            "vector": "The vector whose negative lanes are set to zero.",
+            "ifFalse": "The vector whose lanes are returned where `vector` is not negative.",
+        ],
+        returns: "Zero where `vector` is negative, and the lanes of `ifFalse` elsewhere."
+    ),
+    Documentation(
+        "zeroingNegative",
+        formula: "vector[i] < 0 ? 0 : vector[i]",
+        parameters: ["vector": "The vector whose negative lanes are set to zero."],
+        returns: "The lanes of `vector` where they are not negative, and zero elsewhere."
+    ),
+    Documentation(
+        "falseMask",
+        summary: "Returns a mask whose lanes are all false.",
+        returns: "The all-false mask."
+    ),
+    Documentation(
+        "loadMask",
+        summary: "Returns a mask whose lane `i` is true where bit `i` of `source` is set.",
+        paragraphs: [
+            "The bits are read in ascending order of address, least significant bit first.",
+            "Unused bits, which exist where `laneCount` is less than 8, are treated as zero.",
+        ],
+        parameters: ["source": "The pointer to load the bits from."],
+        returns: "The mask of the loaded bits."
+    ),
+    Documentation(
+        "maskFromVector",
+        summary:
+            "Returns a mask whose lane `i` is true where `vector[i]` has all bits set, and false "
+            + "where it is zero.",
+        paragraphs: [
+            "The result is implementation-defined for lanes that have some but not all bits set."
+        ],
+        parameters: ["vector": "The vector to convert."],
+        returns: "The mask of the lanes that have all bits set."
+    ),
+    Documentation(
+        "repeatingBlockMask",
+        summary:
+            "Returns a mask that repeats the lanes given by the bits of `bits` in every block.",
+        paragraphs: [
+            "Lane `j` of each block is true where bit `j` of `bits` is set.",
+            "Bits beyond the number of lanes in a block are ignored.",
+        ],
+        parameters: ["bits": "The bits that decide which lanes of a block are true."],
+        returns: "The mask."
+    ),
+    Documentation(
+        "repeatingMask",
+        summary: "Returns a mask whose lanes are all `value`.",
+        parameters: ["value": "The value of every lane."],
+        returns: "The mask of `value`."
+    ),
+    Documentation(
+        "bitsOfMask",
+        summary:
+            "Returns bits in which bit `i` is set where `mask[i]` is true, and every other bit is "
+            + "zero.",
+        parameters: ["mask": "The mask to convert."],
+        returns: "The bits of the lanes of `mask`, in the lowest `laneCount` bits."
+    ),
+    Documentation(
+        "eighthMaskNarrowing",
+        summary:
+            "Returns `mask` as a mask for lanes of `Lane`, which are an eighth as wide as its lanes.",
+        parameters: ["mask": "The mask to narrow."],
+        returns: "A mask that is true in each lane where `mask` is true."
+    ),
+    Documentation(
+        "halfMaskNarrowing",
+        summary:
+            "Returns `mask` as a mask for lanes of `Lane`, which are half as wide as its lanes.",
+        parameters: ["mask": "The mask to narrow."],
+        returns: "A mask that is true in each lane where `mask` is true."
+    ),
+    Documentation(
+        "maskNarrowing",
+        summary:
+            "Returns a mask whose lower half is `lower` and whose upper half is `upper`, narrowed to "
+            + "lanes of `Lane`.",
+        parameters: [
+            "lower": "The mask to narrow into the lower half.",
+            "upper": "The mask to narrow into the upper half.",
+        ],
+        returns: "The narrowed mask."
+    ),
+    Documentation(
+        "maskRebinding",
+        summary: "Returns `mask` reinterpreted as a mask for lanes of `Lane`.",
+        parameters: ["mask": "The mask to reinterpret."],
+        returns: "A mask with the same bits as `mask`."
+    ),
+    Documentation(
+        "maskWidening",
+        summary: "Returns `mask` as a mask for lanes of `Lane`, which are wider than its lanes.",
+        parameters: ["mask": "The mask to widen."],
+        returns: "A mask that is true in each lane where `mask` is true."
+    ),
+    Documentation(
+        "quarterMaskNarrowing",
+        summary:
+            "Returns `mask` as a mask for lanes of `Lane`, which are a quarter as wide as its lanes.",
+        parameters: ["mask": "The mask to narrow."],
+        returns: "A mask that is true in each lane where `mask` is true."
+    ),
+    Documentation(
+        "storeMask",
+        summary: "Stores the lanes of `mask` as bits to `target`, one bit for each lane.",
+        paragraphs: [
+            "The bits fill each byte from the least significant bit, in ascending order of lane."
+        ],
+        parameters: [
+            "mask": "The mask whose lanes are stored.",
+            "target": "The pointer to store the bits to.",
+        ],
+        returns: "The number of bytes stored, which is `(laneCount + 7) / 8`."
+    ),
+    Documentation(
+        "storeMask.appending",
+        summary: "Appends the lanes of `mask` as bits to `output`, one bit for each lane.",
+        paragraphs: [
+            "The bits fill each byte from the least significant bit, in ascending order of lane."
+        ],
+        parameters: [
+            "mask": "The mask whose lanes are appended.",
+            "output": "The output span to append to.",
+        ]
+    ),
+    Documentation(
+        "vectorFromMask",
+        summary:
+            "Returns a vector whose lane `i` has all bits set where `mask[i]` is true, and is zero "
+            + "where it is false.",
+        parameters: ["mask": "The mask to convert."],
+        returns: "The vector form of `mask`."
+    ),
+    Documentation(
+        "combiningMasks",
+        summary: "Returns a mask whose upper half is `upper` and whose lower half is `lower`.",
+        parameters: [
+            "upper": "The lanes of the upper half.",
+            "lower": "The lanes of the lower half.",
+        ],
+        returns: "The combined mask."
+    ),
+    Documentation(
+        "lowerHalfOfMask",
+        summary: "Returns the lower half of `mask`.",
+        parameters: ["mask": "The mask whose lower half is returned."],
+        returns: "The lanes of the lower half."
+    ),
+    Documentation(
+        "upperHalfOfMask",
+        summary: "Returns the upper half of `mask`.",
+        parameters: ["mask": "The mask whose upper half is returned."],
+        returns: "The lanes of the upper half."
+    ),
+    Documentation(
+        "allFalse",
+        summary: "Returns whether every lane of `mask` is false.",
+        parameters: ["mask": "The mask to test."],
+        returns: "`true` if every lane is false, otherwise `false`."
+    ),
+    Documentation(
+        "allTrue",
+        summary: "Returns whether every lane of `mask` is true.",
+        parameters: ["mask": "The mask to test."],
+        returns: "`true` if every lane is true, otherwise `false`."
+    ),
+    Documentation(
+        "firstTrueIndex",
+        summary:
+            "Returns the index of the first lane of `mask` that is true, or -1 if no lane is true.",
+        parameters: ["mask": "The mask to search."],
+        returns: "The lowest index of a true lane, or -1 if there is none."
+    ),
+    Documentation(
+        "knownFirstTrueIndex",
+        summary: "Returns the index of the first lane of `mask` that is true.",
+        paragraphs: ["The result is undefined if every lane of `mask` is false."],
+        parameters: ["mask": "The mask to search, in which at least one lane must be true."],
+        returns: "The lowest index of a true lane."
+    ),
+    Documentation(
+        "knownLastTrueIndex",
+        summary: "Returns the index of the last lane of `mask` that is true.",
+        paragraphs: ["The result is undefined if every lane of `mask` is false."],
+        parameters: ["mask": "The mask to search, in which at least one lane must be true."],
+        returns: "The highest index of a true lane."
+    ),
+    Documentation(
+        "lastTrueIndex",
+        summary:
+            "Returns the index of the last lane of `mask` that is true, or -1 if no lane is true.",
+        parameters: ["mask": "The mask to search."],
+        returns: "The highest index of a true lane, or -1 if there is none."
+    ),
+    Documentation(
+        "selectingByVector",
+        summary:
+            "Returns `ifTrue[i]` where `mask[i]` has all bits set, and `ifFalse[i]` where `mask[i]` "
+            + "is zero.",
+        paragraphs: [
+            "The result is implementation-defined for lanes that have some but not all bits set."
+        ],
+        parameters: [
+            "mask": "The vector that selects the lanes to take from `ifTrue`.",
+            "ifTrue": "The vector whose lanes are returned where `mask` has all bits set.",
+            "ifFalse": "The vector whose lanes are returned where `mask` is zero.",
+        ],
+        returns:
+            "The lanes of `ifTrue` where `mask` has all bits set, and the lanes of `ifFalse` where "
+            + "it is zero."
+    ),
+    Documentation(
+        "selectingOrZero",
+        formula: "mask[i] ? ifTrue[i] : 0",
+        parameters: [
+            "mask": "The lanes to take from `ifTrue`.",
+            "ifTrue": "The vector whose lanes are returned where `mask` is true.",
+        ],
+        returns: "The lanes of `ifTrue` where `mask` is true, and zero elsewhere."
+    ),
+    Documentation(
+        "zeroingSelected",
+        formula: "mask[i] ? 0 : ifFalse[i]",
+        parameters: [
+            "mask": "The lanes to set to zero.",
+            "ifFalse": "The vector whose lanes are returned where `mask` is false.",
+        ],
+        returns: "Zero where `mask` is true, and the lanes of `ifFalse` elsewhere."
+    ),
+    Documentation(
+        "atOrAfterFirstTrue",
+        summary:
+            "Returns a mask that is true from the first lane where `mask` is true onward, and "
+            + "nowhere if no lane is true.",
+        parameters: ["mask": "The mask whose first true lane is used."],
+        returns: "The mask of the lanes from the first true lane on."
+    ),
+    Documentation(
+        "atOrBeforeFirstTrue",
+        summary:
+            "Returns a mask that is true up to and including the first lane where `mask` is true, "
+            + "and everywhere if no lane is true.",
+        parameters: ["mask": "The mask whose first true lane is used."],
+        returns: "The mask of the lanes up to and including the first true lane."
+    ),
+    Documentation(
+        "beforeFirstTrue",
+        summary:
+            "Returns a mask that is true before the first lane where `mask` is true, and everywhere "
+            + "if no lane is true.",
+        parameters: ["mask": "The mask whose first true lane is used."],
+        returns: "The mask of the lanes before the first true lane."
+    ),
+    Documentation(
+        "bitwiseAndMask",
+        formula: "lhs[i] && rhs[i]",
+        parameters: [
+            "lhs": "The first mask to AND.",
+            "rhs": "The second mask to AND.",
+        ],
+        returns: "A mask that is true in each lane where both `lhs` and `rhs` are true."
+    ),
+    Documentation(
+        "bitwiseAndNotMask",
+        formula: "!lhs[i] && rhs[i]",
+        parameters: [
+            "lhs": "The mask to invert.",
+            "rhs": "The mask to AND with the inverted `lhs`.",
+        ],
+        returns: "A mask that is true in each lane where `lhs` is false and `rhs` is true."
+    ),
+    Documentation(
+        "bitwiseNotMask",
+        formula: "!mask[i]",
+        parameters: ["mask": "The mask to invert."],
+        returns: "A mask that is true in each lane where `mask` is false."
+    ),
+    Documentation(
+        "bitwiseOrMask",
+        formula: "lhs[i] || rhs[i]",
+        parameters: [
+            "lhs": "The first mask to OR.",
+            "rhs": "The second mask to OR.",
+        ],
+        returns: "A mask that is true in each lane where `lhs` or `rhs` is true."
+    ),
+    Documentation(
+        "bitwiseXorMask",
+        formula: "lhs[i] != rhs[i]",
+        parameters: [
+            "lhs": "The first mask to XOR.",
+            "rhs": "The second mask to XOR.",
+        ],
+        returns: "A mask that is true in each lane where exactly one of `lhs` and `rhs` is true."
+    ),
+    Documentation(
+        "neitherTrue",
+        formula: "!lhs[i] && !rhs[i]",
+        paragraphs: ["The result is undefined in each lane where both `lhs` and `rhs` are true."],
+        parameters: [
+            "lhs": "The first mask to test.",
+            "rhs": "The second mask to test, which must not be true in a lane where `lhs` is true.",
+        ],
+        returns: "A mask that is true in each lane where both `lhs` and `rhs` are false."
+    ),
+    Documentation(
+        "onlyFirstTrue",
+        summary: "Returns a mask that is true only in the first lane where `mask` is true.",
+        parameters: ["mask": "The mask whose first true lane is used."],
+        returns: "The mask with only its first true lane left true."
+    ),
+    Documentation(
+        "isAligned",
+        summary: "Returns whether `pointer` is aligned to `alignment`.",
+        parameters: ["pointer": "The pointer to check."],
+        returns: "True if `pointer` is aligned to `alignment`, otherwise false."
+    ),
+    Documentation(
+        "loadAligned",
+        formula: "source[i]",
+        parameters: ["source": "The pointer to load from, aligned to `alignment`."],
+        returns: "A vector of the first `laneCount` elements of `source`."
+    ),
+    Documentation(
+        "loadBlock",
+        formula: "source[i]",
+        parameters: ["source": "The pointer to load from."],
+        returns: "A `BlockVector` of the first elements of `source` that fill 128 bits."
+    ),
+    Documentation(
+        "loadEighth",
+        formula: "source[i]",
+        parameters: ["source": "The pointer to load from."],
+        returns: "An `EighthVector` of the first `laneCount / 8` elements of `source`."
+    ),
+    Documentation(
+        "loadFirst",
+        summary:
+            "Returns a vector whose first lanes are loaded from `source` and whose other lanes are "
+            + "zero.",
+        paragraphs: ["The elements of `source` after the loaded ones need not be accessible."],
+        parameters: [
+            "source": "The pointer to load from.",
+            "count":
+                "The number of lanes to load. A count of `laneCount` or more loads every "
+                + "lane.",
+        ],
+        returns: "The loaded lanes followed by zeros."
+    ),
+    Documentation(
+        "loadFirstOtherwise",
+        summary:
+            "Returns a vector whose first lanes are loaded from `source` and whose other lanes are "
+            + "taken from `otherwise`.",
+        paragraphs: ["The elements of `source` after the loaded ones need not be accessible."],
+        parameters: [
+            "source": "The pointer to load from.",
+            "count":
+                "The number of lanes to load. A count of `laneCount` or more loads every "
+                + "lane.",
+            "otherwise": "The vector whose lanes fill the lanes that are not loaded.",
+        ],
+        returns: "The loaded lanes followed by the remaining lanes of `otherwise`."
+    ),
+    Documentation(
+        "loadFirstWidening",
+        summary:
+            "Returns a vector whose first lanes are the elements of `source` converted to `Lane` "
+            + "and whose other lanes are zero.",
+        paragraphs: ["The elements of `source` after the loaded ones need not be accessible."],
+        parameters: [
+            "source": "The pointer to load from.",
+            "count":
+                "The number of lanes to load. A count of `laneCount` or more loads every "
+                + "lane.",
+        ],
+        returns: "The converted lanes followed by zeros."
+    ),
+    Documentation(
+        "loadHalf",
+        formula: "source[i]",
+        parameters: ["source": "The pointer to load from."],
+        returns: "A `HalfVector` of the first `laneCount / 2` elements of `source`."
+    ),
+    Documentation(
+        "loadQuarter",
+        formula: "source[i]",
+        parameters: ["source": "The pointer to load from."],
+        returns: "A `QuarterVector` of the first `laneCount / 4` elements of `source`."
+    ),
+    Documentation(
+        "loadRepeatingBlock",
+        summary: "Returns a vector whose 128-bit blocks are all the block loaded from `source`.",
+        parameters: ["source": "The pointer to load the block from."],
+        returns: "The block repeated in every block of the vector."
+    ),
+    Documentation(
+        "loadWhere",
+        formula: "mask[i] ? source[i] : 0",
+        paragraphs: [
+            """
+            May fault even where `mask` is false, if the elements of `source` there are not \
+            accessible.
+            """
+        ],
+        parameters: [
+            "source": "The pointer to load from.",
+            "mask": "The lanes to load.",
+        ],
+        returns: "The elements of `source` where `mask` is true, and zero elsewhere."
+    ),
+    Documentation(
+        "loadWhereOtherwise",
+        formula: "mask[i] ? source[i] : otherwise[i]",
+        paragraphs: [
+            """
+            May fault even where `mask` is false, if the elements of `source` there are not \
+            accessible.
+            """
+        ],
+        parameters: [
+            "source": "The pointer to load from.",
+            "mask": "The lanes to load.",
+            "otherwise": "The vector whose lanes are returned where `mask` is false.",
+        ],
+        returns:
+            "The elements of `source` where `mask` is true, and the lanes of `otherwise` elsewhere."
+    ),
+    Documentation(
+        "loadWidening",
+        summary: "Returns `source[i]` converted to `Lane`.",
+        parameters: ["source": "The pointer to load from."],
+        returns: "The converted lanes."
+    ),
+    Documentation(
+        "loadingUpperHalf",
+        summary:
+            "Returns a vector whose lower half is the lower half of `vector` and whose upper half "
+            + "is loaded from `source`.",
+        parameters: [
+            "vector": "The vector whose lower half is kept.",
+            "source": "The pointer to load the upper half from.",
+        ],
+        returns: "The combined vector."
+    ),
+    Documentation(
+        "copy",
+        summary: "Copies the first elements of `source` to `target`.",
+        paragraphs: [
+            """
+            Elements beyond the first `laneCount` may or may not be copied, depending on the \
+            target the code is compiled for.
+            """,
+            "`source` and `target` must not overlap.",
+            """
+            The writes may not be atomic, so other threads must not update the copied elements at \
+            the same time without synchronization.
+            """,
+        ],
+        parameters: [
+            "count": "The number of elements to copy.",
+            "source": "The pointer to copy from.",
+            "target": "The pointer to copy to.",
+        ]
+    ),
+    Documentation(
+        "store.appending",
+        summary: "Appends `vector[i]` to `output`.",
+        parameters: [
+            "vector": "The vector to append.",
+            "output": "The output span to append to.",
+        ]
+    ),
+    Documentation(
+        "storeAligned",
+        summary: "Stores `vector[i]` to `target[i]`.",
+        parameters: [
+            "vector": "The vector to store.",
+            "target": "The pointer to store to, aligned to `alignment`.",
+        ]
+    ),
+    Documentation(
+        "storeAligned.appending",
+        summary: "Appends `vector[i]` to `output`.",
+        parameters: [
+            "vector": "The vector to append.",
+            "output": "The output span to append to.",
+        ]
+    ),
+    Documentation(
+        "storeBlock",
+        summary: "Stores `vector[i]` to `target[i]`.",
+        parameters: [
+            "vector": "The `BlockVector` to store.",
+            "target": "The pointer to store to.",
+        ]
+    ),
+    Documentation(
+        "storeBlock.appending",
+        summary: "Appends `vector[i]` to `output`.",
+        parameters: [
+            "vector": "The `BlockVector` to append.",
+            "output": "The output span to append to.",
+        ]
+    ),
+    Documentation(
+        "storeEighth",
+        summary: "Stores `vector[i]` to `target[i]`.",
+        parameters: [
+            "vector": "The `EighthVector` to store.",
+            "target": "The pointer to store to.",
+        ]
+    ),
+    Documentation(
+        "storeEighth.appending",
+        summary: "Appends `vector[i]` to `output`.",
+        parameters: [
+            "vector": "The `EighthVector` to append.",
+            "output": "The output span to append to.",
+        ]
+    ),
+    Documentation(
+        "storeFirst",
+        summary: "Stores the first lanes of `vector` to `target`.",
+        paragraphs: ["The elements of `target` after the stored ones are not modified."],
+        parameters: [
+            "vector": "The vector whose lanes are stored.",
+            "target": "The pointer to store to.",
+            "count":
+                "The number of lanes to store. A count of `laneCount` or more stores every "
+                + "lane.",
+        ]
+    ),
+    Documentation(
+        "storeFirst.appending",
+        summary: "Appends the first `addingCount` lanes of `vector` to `output`.",
+        parameters: [
+            "vector": "The vector whose lanes are appended.",
+            "addingCount": "The number of lanes to append.",
+            "output": "The output span to append to.",
+        ]
+    ),
+    Documentation(
+        "storeHalf",
+        summary: "Stores `vector[i]` to `target[i]`.",
+        parameters: [
+            "vector": "The `HalfVector` to store.",
+            "target": "The pointer to store to.",
+        ]
+    ),
+    Documentation(
+        "storeHalf.appending",
+        summary: "Appends `vector[i]` to `output`.",
+        parameters: [
+            "vector": "The `HalfVector` to append.",
+            "output": "The output span to append to.",
+        ]
+    ),
+    Documentation(
+        "storeQuarter",
+        summary: "Stores `vector[i]` to `target[i]`.",
+        parameters: [
+            "vector": "The `QuarterVector` to store.",
+            "target": "The pointer to store to.",
+        ]
+    ),
+    Documentation(
+        "storeQuarter.appending",
+        summary: "Appends `vector[i]` to `output`.",
+        parameters: [
+            "vector": "The `QuarterVector` to append.",
+            "output": "The output span to append to.",
+        ]
+    ),
+    Documentation(
+        "storeRepeating",
+        summary: "Stores `value` to the first elements of `target`.",
+        paragraphs: [
+            """
+            Elements beyond the first `laneCount` may or may not be stored, depending on the \
+            target the code is compiled for.
+            """,
+            """
+            The writes may not be atomic, so other threads must not update the stored elements at \
+            the same time without synchronization.
+            """,
+        ],
+        parameters: [
+            "value": "The value to store.",
+            "count": "The number of elements to store.",
+            "target": "The pointer to store to.",
+        ]
+    ),
+    Documentation(
+        "storeTruncatingU16",
+        summary: "Stores `vector[i]` truncated to `UInt16` to `target[i]`.",
+        parameters: [
+            "vector": "The vector to truncate and store.",
+            "target": "The pointer to store to.",
+        ]
+    ),
+    Documentation(
+        "storeTruncatingU32",
+        summary: "Stores `vector[i]` truncated to `UInt32` to `target[i]`.",
+        parameters: [
+            "vector": "The vector to truncate and store.",
+            "target": "The pointer to store to.",
+        ]
+    ),
+    Documentation(
+        "storeTruncatingU8",
+        summary: "Stores `vector[i]` truncated to `UInt8` to `target[i]`.",
+        parameters: [
+            "vector": "The vector to truncate and store.",
+            "target": "The pointer to store to.",
+        ]
+    ),
+    Documentation(
+        "storeWhere",
+        summary: "Stores `vector[i]` to `target[i]` where `mask[i]` is true.",
+        paragraphs: [
+            """
+            May fault even where `mask` is false, if the elements of `target` there are not \
+            accessible.
+            """,
+            """
+            The store may not be atomic, so other threads must not update the first `laneCount` \
+            elements of `target` at the same time without synchronization.
+            """,
+        ],
+        parameters: [
+            "vector": "The vector whose lanes are stored.",
+            "target": "The pointer to store to.",
+            "mask": "The lanes to store.",
+        ]
+    ),
+    Documentation(
+        "loadInterleaved2",
+        summary: "Loads `source[2 * i]` to `first[i]` and `source[2 * i + 1]` to `second[i]`.",
+        parameters: [
+            "source": "The pointer to load from.",
+            "first": "The vector that receives the elements of `source` at positions `2 * i`.",
+            "second": "The vector that receives the elements of `source` at positions `2 * i + 1`.",
+        ]
+    ),
+    Documentation(
+        "loadInterleaved3",
+        summary:
+            "Loads `source[3 * i]` to `first[i]`, `source[3 * i + 1]` to `second[i]` and "
+            + "`source[3 * i + 2]` to `third[i]`.",
+        parameters: [
+            "source": "The pointer to load from.",
+            "first": "The vector that receives the elements of `source` at positions `3 * i`.",
+            "second": "The vector that receives the elements of `source` at positions `3 * i + 1`.",
+            "third": "The vector that receives the elements of `source` at positions `3 * i + 2`.",
+        ]
+    ),
+    Documentation(
+        "loadInterleaved4",
+        summary:
+            "Loads `source[4 * i]` to `first[i]`, `source[4 * i + 1]` to `second[i]`, "
+            + "`source[4 * i + 2]` to `third[i]` and `source[4 * i + 3]` to `fourth[i]`.",
+        parameters: [
+            "source": "The pointer to load from.",
+            "first": "The vector that receives the elements of `source` at positions `4 * i`.",
+            "second": "The vector that receives the elements of `source` at positions `4 * i + 1`.",
+            "third": "The vector that receives the elements of `source` at positions `4 * i + 2`.",
+            "fourth": "The vector that receives the elements of `source` at positions `4 * i + 3`.",
+        ]
+    ),
+    Documentation(
+        "storeInterleaved2",
+        summary: "Stores `first[i]` to `target[2 * i]` and `second[i]` to `target[2 * i + 1]`.",
+        parameters: [
+            "first": "The vector whose lanes are stored at positions `2 * i`.",
+            "second": "The vector whose lanes are stored at positions `2 * i + 1`.",
+            "target": "The pointer to store to.",
+        ]
+    ),
+    Documentation(
+        "storeInterleaved2.appending",
+        summary:
+            "Appends `first[0]`, `second[0]`, `first[1]`, `second[1]` and so on to `output`.",
+        parameters: [
+            "first": "The vector whose lanes are appended first in each pair.",
+            "second": "The vector whose lanes are appended second in each pair.",
+            "output": "The output span to append to.",
+        ]
+    ),
+    Documentation(
+        "storeInterleaved3",
+        summary:
+            "Stores `first[i]` to `target[3 * i]`, `second[i]` to `target[3 * i + 1]` and "
+            + "`third[i]` to `target[3 * i + 2]`.",
+        parameters: [
+            "first": "The vector whose lanes are stored at positions `3 * i`.",
+            "second": "The vector whose lanes are stored at positions `3 * i + 1`.",
+            "third": "The vector whose lanes are stored at positions `3 * i + 2`.",
+            "target": "The pointer to store to.",
+        ]
+    ),
+    Documentation(
+        "storeInterleaved3.appending",
+        summary:
+            "Appends `first[0]`, `second[0]`, `third[0]`, `first[1]`, `second[1]`, `third[1]` and "
+            + "so on to `output`.",
+        parameters: [
+            "first": "The vector whose lanes are appended first in each group.",
+            "second": "The vector whose lanes are appended second in each group.",
+            "third": "The vector whose lanes are appended third in each group.",
+            "output": "The output span to append to.",
+        ]
+    ),
+    Documentation(
+        "storeInterleaved4",
+        summary:
+            "Stores `first[i]` to `target[4 * i]`, `second[i]` to `target[4 * i + 1]`, "
+            + "`third[i]` to `target[4 * i + 2]` and `fourth[i]` to `target[4 * i + 3]`.",
+        parameters: [
+            "first": "The vector whose lanes are stored at positions `4 * i`.",
+            "second": "The vector whose lanes are stored at positions `4 * i + 1`.",
+            "third": "The vector whose lanes are stored at positions `4 * i + 2`.",
+            "fourth": "The vector whose lanes are stored at positions `4 * i + 3`.",
+            "target": "The pointer to store to.",
+        ]
+    ),
+    Documentation(
+        "storeInterleaved4.appending",
+        summary:
+            "Appends `first[0]`, `second[0]`, `third[0]`, `fourth[0]`, `first[1]`, `second[1]` and "
+            + "so on to `output`.",
+        parameters: [
+            "first": "The vector whose lanes are appended first in each group.",
+            "second": "The vector whose lanes are appended second in each group.",
+            "third": "The vector whose lanes are appended third in each group.",
+            "fourth": "The vector whose lanes are appended fourth in each group.",
+            "output": "The output span to append to.",
+        ]
+    ),
+    Documentation(
+        "gather",
+        formula: "source[indices[i]]",
+        paragraphs: ["A negative lane of `indices` gives an implementation-defined result."],
+        parameters: [
+            "source": "The pointer to load from.",
+            "indices": "The index of the element of `source` to load in each lane.",
+        ],
+        returns: "The elements of `source` at `indices`."
+    ),
+    Documentation(
+        "gatherByteOffsets",
+        summary:
+            "Returns the element at `byteOffsets[i]` bytes from the start of `source` for each "
+            + "lane `i`.",
+        paragraphs: ["A negative lane of `byteOffsets` gives an implementation-defined result."],
+        parameters: [
+            "source": "The pointer to load from.",
+            "byteOffsets": "The byte offset from `source` of the element to load in each lane.",
+        ],
+        returns: "The elements of `source` at `byteOffsets`."
+    ),
+    Documentation(
+        "gatherFirst",
+        formula: "i < count ? source[indices[i]] : 0",
+        paragraphs: [
+            """
+            A negative lane of `indices` among the first `count` lanes gives an \
+            implementation-defined result.
+            """
+        ],
+        parameters: [
+            "source": "The pointer to load from.",
+            "indices": "The index of the element of `source` to load in each lane.",
+            "count":
+                "The number of lanes to load. A count of `laneCount` or more loads every "
+                + "lane.",
+        ],
+        returns:
+            "The elements of `source` at `indices` for the first `count` lanes, and zero "
+            + "elsewhere."
+    ),
+    Documentation(
+        "gatherFirstOtherwise",
+        formula: "i < count ? source[indices[i]] : otherwise[i]",
+        paragraphs: [
+            """
+            A negative lane of `indices` among the first `count` lanes gives an \
+            implementation-defined result.
+            """
+        ],
+        parameters: [
+            "source": "The pointer to load from.",
+            "indices": "The index of the element of `source` to load in each lane.",
+            "count":
+                "The number of lanes to load. A count of `laneCount` or more loads every "
+                + "lane.",
+            "otherwise": "The vector whose lanes are returned after the first `count` lanes.",
+        ],
+        returns:
+            "The elements of `source` at `indices` for the first `count` lanes, and the lanes of "
+            + "`otherwise` elsewhere."
+    ),
+    Documentation(
+        "gatherWhere",
+        formula: "mask[i] ? source[indices[i]] : 0",
+        paragraphs: [
+            """
+            A negative lane of `indices` where `mask` is true gives an implementation-defined \
+            result.
+            """
+        ],
+        parameters: [
+            "source": "The pointer to load from.",
+            "indices": "The index of the element of `source` to load in each lane.",
+            "mask": "The lanes to load.",
+        ],
+        returns: "The elements of `source` at `indices` where `mask` is true, and zero elsewhere."
+    ),
+    Documentation(
+        "gatherWhereOtherwise",
+        formula: "mask[i] ? source[indices[i]] : otherwise[i]",
+        paragraphs: [
+            """
+            A negative lane of `indices` where `mask` is true gives an implementation-defined \
+            result.
+            """
+        ],
+        parameters: [
+            "source": "The pointer to load from.",
+            "indices": "The index of the element of `source` to load in each lane.",
+            "mask": "The lanes to load.",
+            "otherwise": "The vector whose lanes are returned where `mask` is false.",
+        ],
+        returns:
+            "The elements of `source` at `indices` where `mask` is true, and the lanes of "
+            + "`otherwise` elsewhere."
+    ),
+    Documentation(
+        "scatter",
+        summary: "Stores `vector[i]` to `target[indices[i]]`.",
+        paragraphs: ["A negative lane of `indices` gives an implementation-defined result."],
+        parameters: [
+            "vector": "The vector whose lanes are stored.",
+            "target": "The pointer to store to.",
+            "indices": "The index of the element of `target` to store each lane to.",
+        ]
+    ),
+    Documentation(
+        "scatterByteOffsets",
+        summary:
+            "Stores `vector[i]` to the element `byteOffsets[i]` bytes from the start of "
+            + "`target`.",
+        paragraphs: ["A negative lane of `byteOffsets` gives an implementation-defined result."],
+        parameters: [
+            "vector": "The vector whose lanes are stored.",
+            "target": "The pointer to store to.",
+            "byteOffsets": "The byte offset from `target` of the element to store each lane to.",
+        ]
+    ),
+    Documentation(
+        "scatterFirst",
+        summary: "Stores `vector[i]` to `target[indices[i]]` for the first `count` lanes.",
+        paragraphs: [
+            """
+            A negative lane of `indices` among the first `count` lanes gives an \
+            implementation-defined result.
+            """
+        ],
+        parameters: [
+            "vector": "The vector whose lanes are stored.",
+            "target": "The pointer to store to.",
+            "indices": "The index of the element of `target` to store each lane to.",
+            "count":
+                "The number of lanes to store. A count of `laneCount` or more stores every "
+                + "lane.",
+        ]
+    ),
+    Documentation(
+        "scatterWhere",
+        summary: "Stores `vector[i]` to `target[indices[i]]` where `mask[i]` is true.",
+        paragraphs: [
+            """
+            A negative lane of `indices` where `mask` is true gives an implementation-defined \
+            result.
+            """
+        ],
+        parameters: [
+            "vector": "The vector whose lanes are stored.",
+            "target": "The pointer to store to.",
+            "indices": "The index of the element of `target` to store each lane to.",
+            "mask": "The lanes to store.",
+        ]
+    ),
+    Documentation(
+        "flushCacheLine",
+        summary: "Invalidates and flushes the cache line containing `pointer`, if possible.",
+        parameters: ["pointer": "The pointer to an address in the cache line to flush."]
+    ),
+    Documentation(
+        "flushStreams",
+        summary:
+            "Makes the values written by earlier `storeStreaming` calls visible on the current "
+            + "core.",
+        paragraphs: [
+            """
+            This does not synchronize with other cores: to share the stored values with them, the \
+            writing core must publish their availability after this call, for example through a \
+            mutex or an atomic flag.
+            """
+        ]
+    ),
+    Documentation(
+        "pause",
+        summary: "May reduce power consumption when called inside a spin loop."
+    ),
+    Documentation(
+        "prefetch",
+        summary:
+            "Optionally begins loading the cache line containing `pointer`, to speed up later "
+            + "loads.",
+        parameters: ["pointer": "The pointer to an address in the cache line to load."]
+    ),
+    Documentation(
+        "storeStreaming",
+        summary: "Stores `vector[i]` to `target[i]`, with a non-temporal hint where available.",
+        paragraphs: [
+            "The stored values may not be visible until `SIMDTarget.flushStreams()` is called."
+        ],
+        parameters: [
+            "vector": "The vector to store.",
+            "target": "The pointer to store to, aligned to `alignment`.",
+        ]
+    ),
+    Documentation(
+        "compressed",
+        summary:
+            "Returns the lanes of `vector` where `mask` is true, compacted into the lowest lanes "
+            + "in order.",
+        paragraphs: ["The lanes after the compacted ones are implementation-defined."],
+        parameters: [
+            "vector": "The vector whose lanes are compacted.",
+            "mask": "The mask whose true lanes are compacted.",
+        ],
+        returns: "The compacted lanes."
+    ),
+    Documentation(
+        "compressedBits",
+        summary:
+            "Returns the lanes of `vector` whose bit in `bits` is set, compacted into the lowest "
+            + "lanes in order.",
+        paragraphs: ["The lanes after the compacted ones are implementation-defined."],
+        parameters: [
+            "vector": "The vector whose lanes are compacted.",
+            "bits":
+                "The mask as bits, one per lane: lane `i` is selected where bit `i % 8` of "
+                + "`bits[i / 8]` is set.",
+        ],
+        returns: "The compacted lanes."
+    ),
+    Documentation(
+        "compressedBlocksNot",
+        summary:
+            "Returns the 128-bit blocks of `vector` where `mask` is false, compacted into the "
+            + "lowest blocks in order.",
+        paragraphs: [
+            """
+            The result is only specified where `mask` is structured as adjacent pairs of lanes \
+            that are both true or both false, such as a mask from `lessThan128`.
+            """,
+            "The blocks after the compacted ones are implementation-defined.",
+        ],
+        parameters: [
+            "vector": "The vector whose blocks are compacted.",
+            "mask": "The mask whose false blocks are compacted.",
+        ],
+        returns: "The compacted blocks."
+    ),
+    Documentation(
+        "compressedNot",
+        summary:
+            "Returns the lanes of `vector` where `mask` is false, compacted into the lowest lanes "
+            + "in order.",
+        paragraphs: ["The lanes after the compacted ones are implementation-defined."],
+        parameters: [
+            "vector": "The vector whose lanes are compacted.",
+            "mask": "The mask whose false lanes are compacted.",
+        ],
+        returns: "The compacted lanes."
+    ),
+    Documentation(
+        "partitioned",
+        summary:
+            "Returns the lanes of `vector` where `mask` is true followed by the lanes where it is "
+            + "false, each in their original order.",
+        parameters: [
+            "vector": "The vector whose lanes are partitioned.",
+            "mask": "The mask whose true lanes come first.",
+        ],
+        returns: "The partitioned lanes."
+    ),
+    Documentation(
+        "storeCompressedBits",
+        summary:
+            "Stores the lanes of `vector` whose bit in `bits` is set to the start of `target`, in "
+            + "order.",
+        paragraphs: [
+            "The elements of `target` after the stored ones, up to `laneCount`, may be overwritten."
+        ],
+        parameters: [
+            "vector": "The vector whose lanes are stored.",
+            "bits":
+                "The mask as bits, one per lane: lane `i` is selected where bit `i % 8` of "
+                + "`bits[i / 8]` is set.",
+            "target": "The pointer to store to.",
+        ],
+        returns: "The number of lanes stored."
+    ),
+    Documentation(
+        "storeCompressedBlended",
+        summary:
+            "Stores the lanes of `vector` where `mask` is true to the start of `target`, in order.",
+        paragraphs: [
+            """
+            The elements of `target` after the stored ones are not modified, but there is no \
+            guarantee of atomicity.
+            """
+        ],
+        parameters: [
+            "vector": "The vector whose lanes are stored.",
+            "mask": "The lanes to store.",
+            "target": "The pointer to store to.",
+        ],
+        returns: "The number of lanes stored."
+    ),
+    Documentation(
+        "expanded",
+        summary:
+            "Returns a vector whose lanes are the lowest lanes of `vector` in order where `mask` "
+            + "is true, and zero elsewhere.",
+        parameters: [
+            "vector": "The vector whose lowest lanes are expanded.",
+            "mask": "The mask whose true lanes receive the lanes of `vector`.",
+        ],
+        returns: "The expanded lanes where `mask` is true, and zero elsewhere."
+    ),
+    Documentation(
+        "loadExpandedWhere",
+        summary:
+            "Returns a vector whose lanes are the first elements of `source` in order where "
+            + "`mask` is true, and zero elsewhere.",
+        paragraphs: [
+            "May read `laneCount` elements of `source`, even if fewer lanes of `mask` are true."
+        ],
+        parameters: [
+            "source": "The pointer to load from.",
+            "mask": "The mask whose true lanes receive the elements of `source`.",
+        ],
+        returns: "The expanded elements where `mask` is true, and zero elsewhere."
+    ),
+    Documentation(
+        "loadExpandedWhereOtherwise",
+        summary:
+            "Returns a vector whose lanes are the first elements of `source` in order where "
+            + "`mask` is true, and the lanes of `otherwise` elsewhere.",
+        paragraphs: [
+            "May read `laneCount` elements of `source`, even if fewer lanes of `mask` are true."
+        ],
+        parameters: [
+            "source": "The pointer to load from.",
+            "mask": "The mask whose true lanes receive the elements of `source`.",
+            "otherwise": "The vector whose lanes are returned where `mask` is false.",
+        ],
+        returns:
+            "The expanded elements where `mask` is true, and the lanes of `otherwise` elsewhere."
+    ),
+    Documentation(
+        "slideMask1Down",
+        formula: "i + 1 < laneCount ? mask[i + 1] : false",
+        parameters: ["mask": "The mask to slide down."],
+        returns: "The mask slid down by one lane."
+    ),
+    Documentation(
+        "slideMask1Up",
+        formula: "i > 0 ? mask[i - 1] : false",
+        parameters: ["mask": "The mask to slide up."],
+        returns: "The mask slid up by one lane."
+    ),
+    Documentation(
+        "slideMaskDownLanes",
+        formula: "i + lanes < laneCount ? mask[i + lanes] : false",
+        parameters: [
+            "mask": "The mask to slide down.",
+            "lanes": "The number of lanes to slide down by.",
+        ],
+        returns: "The mask slid down by `lanes` lanes."
+    ),
+    Documentation(
+        "slideMaskUpLanes",
+        formula: "i >= lanes ? mask[i - lanes] : false",
+        parameters: [
+            "mask": "The mask to slide up.",
+            "lanes": "The number of lanes to slide up by.",
+        ],
+        returns: "The mask slid up by `lanes` lanes."
+    ),
+    Documentation(
+        "bitShuffledBy",
+        summary:
+            "Returns a vector whose lane `i` holds bit `indices[8 * i + j]` of `vector[i]` in bit "
+            + "`j`, for `j` in `0...7`, and zero in its upper 56 bits.",
+        paragraphs: [
+            "A result bit is implementation-defined if its `indices` byte is below 0 or above 63."
+        ],
+        parameters: [
+            "vector": "The vector whose bits are selected.",
+            "indices":
+                "The index of the bit to select for each result bit, eight bytes per lane of "
+                + "`vector`.",
+        ],
+        returns: "The selected bits, in the low eight bits of each lane."
+    ),
+    Documentation(
+        "broadcastingInBlocks",
+        summary: "Returns `vector` with every lane of each block set to lane `lane` of that block.",
+        parameters: [
+            "vector": "The vector whose blocks are broadcast.",
+            "lane": "The index of the lane within each block to broadcast.",
+        ],
+        returns: "The vector of the broadcast blocks."
+    ),
+    Documentation(
+        "pairwiseAddingBlocks",
+        summary:
+            "Returns a vector whose blocks hold the sums of the lane pairs of the same block of "
+            + "`lhs`, followed by those of `rhs`.",
+        wraps: true,
+        paragraphs: ["Each pair is an even lane and the odd lane after it."],
+        parameters: [
+            "lhs": "The vector whose pair sums form the lower half of each block.",
+            "rhs": "The vector whose pair sums form the upper half of each block.",
+        ],
+        returns: "The pair sums, packed into blocks."
+    ),
+    Documentation(
+        "pairwiseSubtractingBlocks",
+        summary:
+            "Returns a vector whose blocks hold the differences of the lane pairs of the same "
+            + "block of `lhs`, followed by those of `rhs`.",
+        wraps: true,
+        paragraphs: [
+            "Each pair is an even lane and the odd lane after it, subtracted as odd minus even."
+        ],
+        parameters: [
+            "lhs": "The vector whose pair differences form the lower half of each block.",
+            "rhs": "The vector whose pair differences form the upper half of each block.",
+        ],
+        returns: "The pair differences, packed into blocks."
+    ),
+    Documentation(
+        "tableLookupBytesOrZero",
+        summary:
+            "Returns `table[indices[i]]`, or zero where the most significant bit of `indices[i]` "
+            + "is set.",
+        parameters: [
+            "table": "The bytes to look up in.",
+            "indices":
+                "The index of the byte to return in each lane, or a byte with its most significant "
+                + "bit set to return zero.",
+        ],
+        returns:
+            "The bytes of `table` at `indices`, and zero where the most significant bit of an "
+            + "index is set."
+    ),
+    Documentation(
+        "bitReversed",
+        summary: "Returns `vector` with the bits of each lane in reverse order.",
+        parameters: ["vector": "The vector whose bits are reversed."],
+        returns: "The lanes with their bits reversed."
+    ),
+    Documentation(
+        "byteSwapped",
+        summary: "Returns `vector` with the bytes of each lane in reverse order.",
+        parameters: ["vector": "The vector whose bytes are reversed."],
+        returns: "The lanes with their bytes reversed."
+    ),
+    Documentation(
+        "reversed",
+        formula: "vector[laneCount - 1 - i]",
+        parameters: ["vector": "The vector to reverse."],
+        returns: "The lanes in reverse order."
+    ),
+    Documentation(
+        "reversed2",
+        formula: "vector[i ^ 1]",
+        parameters: ["vector": "The vector whose groups of 2 lanes are reversed."],
+        returns: "The vector with each group of 2 contiguous lanes in reverse order."
+    ),
+    Documentation(
+        "reversed4",
+        formula: "vector[i ^ 3]",
+        parameters: ["vector": "The vector whose groups of 4 lanes are reversed."],
+        returns: "The vector with each group of 4 contiguous lanes in reverse order."
+    ),
+    Documentation(
+        "reversed8",
+        formula: "vector[i ^ 7]",
+        parameters: ["vector": "The vector whose groups of 8 lanes are reversed."],
+        returns: "The vector with each group of 8 contiguous lanes in reverse order."
+    ),
+    Documentation(
+        "reversedBlocks",
+        summary: "Returns `vector` with its blocks in reverse order.",
+        parameters: ["vector": "The vector whose blocks are reversed."],
+        returns: "The vector with its blocks reversed."
+    ),
+    Documentation(
+        "combinedSlideDownLanes",
+        formula: "i + lanes < laneCount ? lower[i + lanes] : upper[i + lanes - laneCount]",
+        parameters: [
+            "upper": "The vector whose lanes follow those of `lower` in the concatenation.",
+            "lower": "The vector whose lanes come first in the concatenation.",
+            "lanes": "The number of lanes to slide down by.",
+        ],
+        returns:
+            "The `laneCount` lanes of the concatenation of `lower` and `upper` that start at lane "
+            + "`lanes`."
+    ),
+    Documentation(
+        "slide1Down",
+        formula: "i + 1 < laneCount ? vector[i + 1] : 0",
+        parameters: ["vector": "The vector to slide down."],
+        returns: "The vector slid down by one lane."
+    ),
+    Documentation(
+        "slide1DownFillingWith",
+        formula: "i + 1 < laneCount ? vector[i + 1] : fill",
+        parameters: [
+            "vector": "The vector to slide down.",
+            "fill": "The value of the highest lane.",
+        ],
+        returns: "The vector slid down by one lane, with `fill` in its highest lane."
+    ),
+    Documentation(
+        "slide1Up",
+        formula: "i > 0 ? vector[i - 1] : 0",
+        parameters: ["vector": "The vector to slide up."],
+        returns: "The vector slid up by one lane."
+    ),
+    Documentation(
+        "slide1UpFillingWith",
+        formula: "i > 0 ? vector[i - 1] : fill",
+        parameters: [
+            "vector": "The vector to slide up.",
+            "fill": "The value of the lowest lane.",
+        ],
+        returns: "The vector slid up by one lane, with `fill` in its lowest lane."
+    ),
+    Documentation(
+        "slideDownBlocks",
+        summary:
+            "Returns `vector` with each block moved down by `blocks` blocks, filling the highest "
+            + "`blocks` blocks with zero.",
+        parameters: [
+            "vector": "The vector to slide down.",
+            "blocks": "The number of blocks to slide down by.",
+        ],
+        returns: "The vector slid down by `blocks` blocks."
+    ),
+    Documentation(
+        "slideDownLanes",
+        formula: "i + lanes < laneCount ? vector[i + lanes] : 0",
+        parameters: [
+            "vector": "The vector to slide down.",
+            "lanes": "The number of lanes to slide down by.",
+        ],
+        returns: "The vector slid down by `lanes` lanes."
+    ),
+    Documentation(
+        "slideDownLanesFillingWith",
+        formula: "i + lanes < laneCount ? vector[i + lanes] : fill[i]",
+        parameters: [
+            "vector": "The vector to slide down.",
+            "lanes": "The number of lanes to slide down by.",
+            "fill": "The vector whose lanes are returned in the highest `lanes` lanes.",
+        ],
+        returns: "The vector slid down by `lanes` lanes, with the vacated lanes taken from `fill`."
+    ),
+    Documentation(
+        "slideUpBlocks",
+        summary:
+            "Returns `vector` with each block moved up by `blocks` blocks, filling the lowest "
+            + "`blocks` blocks with zero.",
+        parameters: [
+            "vector": "The vector to slide up.",
+            "blocks": "The number of blocks to slide up by.",
+        ],
+        returns: "The vector slid up by `blocks` blocks."
+    ),
+    Documentation(
+        "slideUpLanes",
+        formula: "i >= lanes ? vector[i - lanes] : 0",
+        parameters: [
+            "vector": "The vector to slide up.",
+            "lanes": "The number of lanes to slide up by.",
+        ],
+        returns: "The vector slid up by `lanes` lanes."
+    ),
+    Documentation(
+        "slideUpLanesFillingWith",
+        formula: "i >= lanes ? vector[i - lanes] : fill[i]",
+        parameters: [
+            "vector": "The vector to slide up.",
+            "lanes": "The number of lanes to slide up by.",
+            "fill": "The vector whose lanes are returned in the lowest `lanes` lanes.",
+        ],
+        returns: "The vector slid up by `lanes` lanes, with the vacated lanes taken from `fill`."
+    ),
+    Documentation(
+        "extractingBlock",
+        summary: "Returns block `index` of `vector`.",
+        parameters: [
+            "vector": "The vector to take the block from.",
+            "index": "The index of the block.",
+        ],
+        returns: "The block at `index`."
+    ),
+    Documentation(
+        "replacingBlock",
+        summary: "Returns `vector` with block `index` replaced by `block`.",
+        parameters: [
+            "vector": "The vector whose other blocks are kept.",
+            "index": "The index of the block to replace.",
+            "block": "The block to put at `index`.",
+        ],
+        returns: "The vector with the replaced block."
+    ),
+    Documentation(
+        "create2",
+        summary: "Returns a tuple of `first` and `second`.",
+        parameters: [
+            "first": "The first vector of the tuple.",
+            "second": "The second vector of the tuple.",
+        ],
+        returns: "The tuple of the vectors."
+    ),
+    Documentation(
+        "create3",
+        summary: "Returns a tuple of `first`, `second` and `third`.",
+        parameters: [
+            "first": "The first vector of the tuple.",
+            "second": "The second vector of the tuple.",
+            "third": "The third vector of the tuple.",
+        ],
+        returns: "The tuple of the vectors."
+    ),
+    Documentation(
+        "create4",
+        summary: "Returns a tuple of `first`, `second`, `third` and `fourth`.",
+        parameters: [
+            "first": "The first vector of the tuple.",
+            "second": "The second vector of the tuple.",
+            "third": "The third vector of the tuple.",
+            "fourth": "The fourth vector of the tuple.",
+        ],
+        returns: "The tuple of the vectors."
+    ),
+    Documentation(
+        "get2",
+        summary: "Returns the vector of `tuple` at `index`.",
+        parameters: [
+            "tuple": "The tuple to take the vector from.",
+            "index": "The zero-based index of the vector.",
+        ],
+        returns: "The vector at `index`."
+    ),
+    Documentation(
+        "get3",
+        summary: "Returns the vector of `tuple` at `index`.",
+        parameters: [
+            "tuple": "The tuple to take the vector from.",
+            "index": "The zero-based index of the vector.",
+        ],
+        returns: "The vector at `index`."
+    ),
+    Documentation(
+        "get4",
+        summary: "Returns the vector of `tuple` at `index`.",
+        parameters: [
+            "tuple": "The tuple to take the vector from.",
+            "index": "The zero-based index of the vector.",
+        ],
+        returns: "The vector at `index`."
+    ),
+    Documentation(
+        "set2",
+        summary: "Returns `tuple` with the vector at `index` replaced by `vector`.",
+        parameters: [
+            "tuple": "The tuple whose other vectors are kept.",
+            "index": "The zero-based index of the vector to replace.",
+            "vector": "The vector to put at `index`.",
+        ],
+        returns: "The tuple with the replaced vector."
+    ),
+    Documentation(
+        "set3",
+        summary: "Returns `tuple` with the vector at `index` replaced by `vector`.",
+        parameters: [
+            "tuple": "The tuple whose other vectors are kept.",
+            "index": "The zero-based index of the vector to replace.",
+            "vector": "The vector to put at `index`.",
+        ],
+        returns: "The tuple with the replaced vector."
+    ),
+    Documentation(
+        "set4",
+        summary: "Returns `tuple` with the vector at `index` replaced by `vector`.",
+        parameters: [
+            "tuple": "The tuple whose other vectors are kept.",
+            "index": "The zero-based index of the vector to replace.",
+            "vector": "The vector to put at `index`.",
+        ],
+        returns: "The tuple with the replaced vector."
+    ),
+    Documentation(
+        "concatenatingEven",
+        summary:
+            "Returns a vector whose upper half is the even lanes of `upper` and whose lower half "
+            + "is the even lanes of `lower`.",
+        parameters: [
+            "upper": "The vector whose even lanes form the upper half.",
+            "lower": "The vector whose even lanes form the lower half.",
+        ],
+        returns: "The concatenated even lanes."
+    ),
+    Documentation(
+        "concatenatingLowerLower",
+        summary:
+            "Returns a vector whose upper half is the lower half of `upper` and whose lower half "
+            + "is the lower half of `lower`.",
+        paragraphs: ["The halves are those of the whole vectors, not of each block."],
+        parameters: [
+            "upper": "The vector whose lower half forms the upper half of the result.",
+            "lower": "The vector whose lower half forms the lower half of the result.",
+        ],
+        returns: "The concatenated halves."
+    ),
+    Documentation(
+        "concatenatingLowerUpper",
+        summary:
+            "Returns a vector whose upper half is the lower half of `upper` and whose lower half "
+            + "is the upper half of `lower`.",
+        paragraphs: ["The halves are those of the whole vectors, not of each block."],
+        parameters: [
+            "upper": "The vector whose lower half forms the upper half of the result.",
+            "lower": "The vector whose upper half forms the lower half of the result.",
+        ],
+        returns: "The concatenated halves."
+    ),
+    Documentation(
+        "concatenatingOdd",
+        summary:
+            "Returns a vector whose upper half is the odd lanes of `upper` and whose lower half "
+            + "is the odd lanes of `lower`.",
+        parameters: [
+            "upper": "The vector whose odd lanes form the upper half.",
+            "lower": "The vector whose odd lanes form the lower half.",
+        ],
+        returns: "The concatenated odd lanes."
+    ),
+    Documentation(
+        "concatenatingUpperLower",
+        summary:
+            "Returns a vector whose upper half is the upper half of `upper` and whose lower half "
+            + "is the lower half of `lower`.",
+        paragraphs: ["The halves are those of the whole vectors, not of each block."],
+        parameters: [
+            "upper": "The vector whose upper half forms the upper half of the result.",
+            "lower": "The vector whose lower half forms the lower half of the result.",
+        ],
+        returns: "The concatenated halves."
+    ),
+    Documentation(
+        "concatenatingUpperUpper",
+        summary:
+            "Returns a vector whose upper half is the upper half of `upper` and whose lower half "
+            + "is the upper half of `lower`.",
+        paragraphs: ["The halves are those of the whole vectors, not of each block."],
+        parameters: [
+            "upper": "The vector whose upper half forms the upper half of the result.",
+            "lower": "The vector whose upper half forms the lower half of the result.",
+        ],
+        returns: "The concatenated halves."
+    ),
+    Documentation(
+        "interleavingWholeLower",
+        summary:
+            "Returns alternating lanes from the lower halves of `lhs` and `rhs`, starting with "
+            + "`lhs[0]`.",
+        parameters: [
+            "lhs": "The vector that supplies the even lanes of the result.",
+            "rhs": "The vector that supplies the odd lanes of the result.",
+        ],
+        returns: "The interleaved lanes."
+    ),
+    Documentation(
+        "interleavingWholeUpper",
+        summary:
+            "Returns alternating lanes from the upper halves of `lhs` and `rhs`, starting with "
+            + "`lhs[laneCount / 2]`.",
+        parameters: [
+            "lhs": "The vector that supplies the even lanes of the result.",
+            "rhs": "The vector that supplies the odd lanes of the result.",
+        ],
+        returns: "The interleaved lanes."
+    ),
+    Documentation(
+        "lowerHalf",
+        summary: "Returns the lower half of `vector`.",
+        parameters: ["vector": "The vector whose lower half is returned."],
+        returns: "A vector of the lower `laneCount / 2` lanes of `vector`."
+    ),
+    Documentation(
+        "upperHalf",
+        summary: "Returns the upper half of `vector`.",
+        parameters: ["vector": "The vector whose upper half is returned."],
+        returns: "A vector of the upper `laneCount / 2` lanes of `vector`."
+    ),
+    Documentation(
+        "zeroExtending",
+        summary: "Returns a vector whose upper half is zero and whose lower half is `vector`.",
+        parameters: ["vector": "The lanes of the lower half."],
+        returns: "The extended vector."
+    ),
+    Documentation(
+        "equalTo",
+        formula: "lhs[i] == rhs[i]",
+        parameters: [
+            "lhs": "The vector to compare.",
+            "rhs": "The vector to compare `lhs` with.",
+        ],
+        returns: "A mask that is true in each lane where `lhs` equals `rhs`."
+    ),
+    Documentation(
+        "notEqualTo",
+        formula: "lhs[i] != rhs[i]",
+        paragraphs: [
+            DocumentedParagraph(
+                "For floating-point lanes, a NaN in `lhs[i]` or `rhs[i]` makes the lane true.",
+                lanes: .floatingPoint
+            )
+        ],
+        parameters: [
+            "lhs": "The vector to compare.",
+            "rhs": "The vector to compare `lhs` with.",
+        ],
+        returns: "A mask that is true in each lane where `lhs` differs from `rhs`."
+    ),
+    Documentation(
+        "greaterThan",
+        formula: "lhs[i] > rhs[i]",
+        parameters: [
+            "lhs": "The vector to compare.",
+            "rhs": "The vector to compare `lhs` with.",
+        ],
+        returns: "A mask that is true in each lane where `lhs` is greater than `rhs`."
+    ),
+    Documentation(
+        "greaterThanOrEqualTo",
+        formula: "lhs[i] >= rhs[i]",
+        parameters: [
+            "lhs": "The vector to compare.",
+            "rhs": "The vector to compare `lhs` with.",
+        ],
+        returns: "A mask that is true in each lane where `lhs` is greater than or equal to `rhs`."
+    ),
+    Documentation(
+        "lessThanOrEqualTo",
+        formula: "lhs[i] <= rhs[i]",
+        parameters: [
+            "lhs": "The vector to compare.",
+            "rhs": "The vector to compare `lhs` with.",
+        ],
+        returns: "A mask that is true in each lane where `lhs` is less than or equal to `rhs`."
+    ),
+    Documentation(
+        "isNegative",
+        formula: "vector[i] < 0",
+        parameters: ["vector": "The vector to test."],
+        returns: "A mask that is true in each lane where `vector` is less than zero."
+    ),
+    Documentation(
+        "testingBit",
+        formula: "(vector[i] & bit[i]) == bit[i]",
+        parameters: [
+            "vector": "The vector to test.",
+            "bit": "The bit to test in each lane. Every lane must have exactly one bit set.",
+        ],
+        returns: "A mask that is true in each lane where `vector` has the bit of `bit` set."
+    ),
+    Documentation(
+        "equalTo128",
+        summary:
+            "Returns whether each block of `lhs`, as an unsigned 128-bit integer, equals the block "
+            + "of `rhs`.",
+        paragraphs: ["The lane of lower index in each block holds the least significant bits."],
+        parameters: [
+            "lhs": "The vector to compare.",
+            "rhs": "The vector to compare `lhs` with.",
+        ],
+        returns:
+            "A mask that is true in both lanes of each block where `lhs` equals `rhs`, and false "
+            + "in both lanes elsewhere."
+    ),
+    Documentation(
+        "equalTo128Upper",
+        summary: "Returns whether the upper lane of each block of `lhs` equals that of `rhs`.",
+        paragraphs: ["The upper lane of a block is the lane of higher index."],
+        parameters: [
+            "lhs": "The vector to compare.",
+            "rhs": "The vector to compare `lhs` with.",
+        ],
+        returns:
+            "A mask that is true in both lanes of each block where the upper lane of `lhs` equals "
+            + "that of `rhs`, and false in both lanes elsewhere."
+    ),
+    Documentation(
+        "notEqualTo128",
+        summary:
+            "Returns whether each block of `lhs`, as an unsigned 128-bit integer, differs from "
+            + "the block of `rhs`.",
+        paragraphs: ["The lane of lower index in each block holds the least significant bits."],
+        parameters: [
+            "lhs": "The vector to compare.",
+            "rhs": "The vector to compare `lhs` with.",
+        ],
+        returns:
+            "A mask that is true in both lanes of each block where `lhs` differs from `rhs`, and "
+            + "false in both lanes elsewhere."
+    ),
+    Documentation(
+        "notEqualTo128Upper",
+        summary:
+            "Returns whether the upper lane of each block of `lhs` differs from that of `rhs`.",
+        paragraphs: ["The upper lane of a block is the lane of higher index."],
+        parameters: [
+            "lhs": "The vector to compare.",
+            "rhs": "The vector to compare `lhs` with.",
+        ],
+        returns:
+            "A mask that is true in both lanes of each block where the upper lane of `lhs` "
+            + "differs from that of `rhs`, and false in both lanes elsewhere."
+    ),
+    Documentation(
+        "lessThan128",
+        summary:
+            "Returns whether each block of `lhs`, as an unsigned 128-bit integer, is less than "
+            + "the block of `rhs`.",
+        paragraphs: ["The lane of lower index in each block holds the least significant bits."],
+        parameters: [
+            "lhs": "The vector to compare.",
+            "rhs": "The vector to compare `lhs` with.",
+        ],
+        returns:
+            "A mask that is true in both lanes of each block where `lhs` is less than `rhs`, and "
+            + "false in both lanes elsewhere."
+    ),
+    Documentation(
+        "lessThan128Upper",
+        summary:
+            "Returns whether the upper lane of each block of `lhs` is less than that of `rhs`.",
+        paragraphs: ["The upper lane of a block is the lane of higher index."],
+        parameters: [
+            "lhs": "The vector to compare.",
+            "rhs": "The vector to compare `lhs` with.",
+        ],
+        returns:
+            "A mask that is true in both lanes of each block where the upper lane of `lhs` is "
+            + "less than that of `rhs`, and false in both lanes elsewhere."
+    ),
+    Documentation(
+        "indices",
+        summary:
+            "Returns the lanes of `vector` as the indices for `tableLookupLanes` and "
+            + "`twoTablesLookupLanes`.",
+        parameters: ["vector": "The vector whose lanes are the indices. They need not be unique."],
+        returns: "The vector of indices."
+    ),
+    Documentation(
+        "loadIndices",
+        formula: "source[i]",
+        parameters: [
+            "source":
+                "The pointer to load the indices from. Every index must be in range of "
+                + "`0..<2 * laneCount`."
+        ],
+        returns:
+            "A vector of the first `laneCount` elements of `source`, as the indices for "
+            + "`tableLookupLanes` and `twoTablesLookupLanes`."
+    ),
+    Documentation(
+        "lookup8",
+        formula: "source[indices[i]]",
+        parameters: [
+            "indices": "The index of the lane of `source` to return in each lane.",
+            "source": "The 8 lanes of the table to look up in, aligned to the size of the table.",
+        ],
+        returns: "The lanes of `source` at `indices`."
+    ),
+    Documentation(
+        "lookup16",
+        formula: "source[indices[i]]",
+        parameters: [
+            "indices": "The index of the lane of `source` to return in each lane.",
+            "source": "The 16 lanes of the table to look up in, aligned to the size of the table.",
+        ],
+        returns: "The lanes of `source` at `indices`."
+    ),
+    Documentation(
+        "lookup32",
+        formula: "source[indices[i]]",
+        parameters: [
+            "indices": "The index of the lane of `source` to return in each lane.",
+            "source": "The 32 lanes of the table to look up in, aligned to the size of the table.",
+        ],
+        returns: "The lanes of `source` at `indices`."
+    ),
+    Documentation(
+        "lookup64",
+        formula: "source[indices[i]]",
+        parameters: [
+            "indices": "The index of the lane of `source` to return in each lane.",
+            "source": "The 64 lanes of the table to look up in, aligned to the size of the table.",
+        ],
+        returns: "The lanes of `source` at `indices`."
+    ),
+    Documentation(
+        "shuffledPer4Lanes",
+        summary:
+            "Returns `vector` with lanes 0, 1, 2 and 3 of each group of four lanes taken from "
+            + "lanes `index0`, `index1`, `index2` and `index3` of that group.",
+        paragraphs: [
+            "If the vector has fewer than four lanes, the whole vector is shuffled.",
+            "In that case, an index of `laneCount` or more leaves its result lane unspecified.",
+        ],
+        parameters: [
+            "vector": "The vector to shuffle.",
+            "index3": "The index within each group of the lane that becomes lane 3.",
+            "index2": "The index within each group of the lane that becomes lane 2.",
+            "index1": "The index within each group of the lane that becomes lane 1.",
+            "index0": "The index within each group of the lane that becomes lane 0.",
+        ],
+        returns: "The shuffled vector."
+    ),
+    Documentation(
+        "tableLookupLanes",
+        formula: "table[indices[i]]",
+        parameters: [
+            "table": "The vector to look up in.",
+            "indices": "The index of the lane of `table` to return in each lane.",
+        ],
+        returns: "The lanes of `table` at `indices`."
+    ),
+    Documentation(
+        "twoTablesLookupLanes",
+        formula:
+            "indices[i] < laneCount ? lowerTable[indices[i]] : upperTable[indices[i] - laneCount]",
+        parameters: [
+            "lowerTable": "The vector to look up in for indices below `laneCount`.",
+            "upperTable": "The vector to look up in for indices of `laneCount` or more.",
+            "indices":
+                "The index of the lane to return in each lane, counting the lanes of `lowerTable` "
+                + "followed by those of `upperTable`.",
+        ],
+        returns: "The lanes of `lowerTable` and `upperTable` at `indices`."
+    ),
+    Documentation(
+        "equalToWhere",
+        formula: "mask[i] ? lhs[i] == rhs[i] : false",
+        parameters: [
+            "lhs": "The vector to compare.",
+            "rhs": "The vector to compare `lhs` with.",
+            "mask": "The lanes to compare.",
+        ],
+        returns: "A mask that is true in each lane where `mask` is true and `lhs` equals `rhs`."
+    ),
+    Documentation(
+        "greaterThanOrEqualToWhere",
+        formula: "mask[i] ? lhs[i] >= rhs[i] : false",
+        parameters: [
+            "lhs": "The vector to compare.",
+            "rhs": "The vector to compare `lhs` with.",
+            "mask": "The lanes to compare.",
+        ],
+        returns:
+            "A mask that is true in each lane where `mask` is true and `lhs` is greater than or "
+            + "equal to `rhs`."
+    ),
+    Documentation(
+        "greaterThanWhere",
+        formula: "mask[i] ? lhs[i] > rhs[i] : false",
+        parameters: [
+            "lhs": "The vector to compare.",
+            "rhs": "The vector to compare `lhs` with.",
+            "mask": "The lanes to compare.",
+        ],
+        returns:
+            "A mask that is true in each lane where `mask` is true and `lhs` is greater than "
+            + "`rhs`."
+    ),
+    Documentation(
+        "lessThanOrEqualToWhere",
+        formula: "mask[i] ? lhs[i] <= rhs[i] : false",
+        parameters: [
+            "lhs": "The vector to compare.",
+            "rhs": "The vector to compare `lhs` with.",
+            "mask": "The lanes to compare.",
+        ],
+        returns:
+            "A mask that is true in each lane where `mask` is true and `lhs` is less than or "
+            + "equal to `rhs`."
+    ),
+    Documentation(
+        "lessThanWhere",
+        formula: "mask[i] ? lhs[i] < rhs[i] : false",
+        parameters: [
+            "lhs": "The vector to compare.",
+            "rhs": "The vector to compare `lhs` with.",
+            "mask": "The lanes to compare.",
+        ],
+        returns:
+            "A mask that is true in each lane where `mask` is true and `lhs` is less than `rhs`."
+    ),
+    Documentation(
+        "notEqualToWhere",
+        formula: "mask[i] ? lhs[i] != rhs[i] : false",
+        paragraphs: [
+            DocumentedParagraph(
+                "For floating-point lanes, a NaN in `lhs[i]` or `rhs[i]` makes a lane true where "
+                    + "`mask[i]` is true.",
+                lanes: .floatingPoint
+            )
+        ],
+        parameters: [
+            "lhs": "The vector to compare.",
+            "rhs": "The vector to compare `lhs` with.",
+            "mask": "The lanes to compare.",
+        ],
+        returns:
+            "A mask that is true in each lane where `mask` is true and `lhs` differs from `rhs`."
+    ),
+    Documentation(
+        "interleavingEven",
+        formula: "i % 2 == 0 ? lhs[i] : rhs[i - 1]",
+        parameters: [
+            "lhs": "The vector whose even lanes become the even lanes of the result.",
+            "rhs": "The vector whose even lanes become the odd lanes of the result.",
+        ],
+        returns: "The alternating even lanes of `lhs` and `rhs`."
+    ),
+    Documentation(
+        "interleavingLower",
+        summary:
+            "Returns blocks whose lanes alternate between the lower halves of the blocks of "
+            + "`lhs` and `rhs`, starting with `lhs`.",
+        parameters: [
+            "lhs": "The vector whose lanes become the even lanes of the result.",
+            "rhs": "The vector whose lanes become the odd lanes of the result.",
+        ],
+        returns: "The alternating lanes of the lower halves of `lhs` and `rhs`."
+    ),
+    Documentation(
+        "interleavingOdd",
+        formula: "i % 2 == 0 ? lhs[i + 1] : rhs[i]",
+        parameters: [
+            "lhs": "The vector whose odd lanes become the even lanes of the result.",
+            "rhs": "The vector whose odd lanes become the odd lanes of the result.",
+        ],
+        returns: "The alternating odd lanes of `lhs` and `rhs`."
+    ),
+    Documentation(
+        "interleavingUpper",
+        summary:
+            "Returns blocks whose lanes alternate between the upper halves of the blocks of "
+            + "`lhs` and `rhs`, starting with `lhs`.",
+        parameters: [
+            "lhs": "The vector whose lanes become the even lanes of the result.",
+            "rhs": "The vector whose lanes become the odd lanes of the result.",
+        ],
+        returns: "The alternating lanes of the upper halves of `lhs` and `rhs`."
+    ),
+    Documentation(
+        "duplicatingEven",
+        formula: "vector[i & ~1]",
+        parameters: ["vector": "The vector whose even lanes are copied."],
+        returns: "The even lanes of `vector`, each repeated in the odd lane after it."
+    ),
+    Documentation(
+        "duplicatingOdd",
+        formula: "vector[i | 1]",
+        parameters: ["vector": "The vector whose odd lanes are copied."],
+        returns: "The odd lanes of `vector`, each repeated in the even lane before it."
+    ),
+    Documentation(
+        "oddEven",
+        formula: "i % 2 == 0 ? even[i] : odd[i]",
+        parameters: [
+            "odd": "The vector whose odd lanes are returned.",
+            "even": "The vector whose even lanes are returned.",
+        ],
+        returns: "The odd lanes of `odd` and the even lanes of `even`."
+    ),
+    Documentation(
+        "shuffled01",
+        summary: "Returns `vector` with the two lanes of each block swapped.",
+        parameters: ["vector": "The vector to shuffle."],
+        returns: "The shuffled vector."
+    ),
+    Documentation(
+        "shuffled0123",
+        summary: "Returns `vector` with the four lanes of each block in reverse order.",
+        parameters: ["vector": "The vector to shuffle."],
+        returns: "The shuffled vector."
+    ),
+    Documentation(
+        "shuffled0321",
+        summary:
+            "Returns `vector` with the lanes of each block rotated right, toward the lowest lane, "
+            + "by one lane.",
+        parameters: ["vector": "The vector to shuffle."],
+        returns: "The shuffled vector."
+    ),
+    Documentation(
+        "shuffled1032",
+        summary: "Returns `vector` with the 64-bit halves of each block swapped.",
+        parameters: ["vector": "The vector to shuffle."],
+        returns: "The shuffled vector."
+    ),
+    Documentation(
+        "shuffled2103",
+        summary:
+            "Returns `vector` with the lanes of each block rotated left, toward the highest lane, "
+            + "by one lane.",
+        parameters: ["vector": "The vector to shuffle."],
+        returns: "The shuffled vector."
+    ),
+    Documentation(
+        "shuffled2301",
+        summary: "Returns `vector` with the two lanes of each 64-bit half of each block swapped.",
+        parameters: ["vector": "The vector to shuffle."],
+        returns: "The shuffled vector."
+    ),
+    Documentation(
+        "broadcastingBlock",
+        summary: "Returns a vector whose blocks all equal the block of `vector` at index `block`.",
+        parameters: [
+            "vector": "The vector to take the block from.",
+            "block": "The index of the block to broadcast.",
+        ],
+        returns: "The vector of the broadcast block."
+    ),
+    Documentation(
+        "broadcastingLane",
+        summary: "Returns a vector whose lanes all equal `vector[lane]`.",
+        parameters: [
+            "vector": "The vector to take the lane from.",
+            "lane": "The index of the lane to broadcast.",
+        ],
+        returns: "The vector of the broadcast lane."
+    ),
+    Documentation(
+        "interleavingEvenBlocks",
+        summary:
+            "Returns blocks that alternate between the blocks of `lhs` and `rhs` at even indices, "
+            + "starting with `lhs`.",
+        paragraphs: ["The result is unspecified if `blockCount` is less than 2."],
+        parameters: [
+            "lhs": "The vector whose blocks at even indices become the even blocks of the result.",
+            "rhs": "The vector whose blocks at even indices become the odd blocks of the result.",
+        ],
+        returns: "The alternating blocks of `lhs` and `rhs` at even indices."
+    ),
+    Documentation(
+        "interleavingLowerBlocks",
+        summary:
+            "Returns blocks that alternate between the blocks in the lower half of `lhs` and "
+            + "`rhs`, starting with `lhs`.",
+        paragraphs: ["The result is unspecified if `blockCount` is less than 2."],
+        parameters: [
+            "lhs": "The vector whose lower blocks become the even blocks of the result.",
+            "rhs": "The vector whose lower blocks become the odd blocks of the result.",
+        ],
+        returns: "The alternating blocks of the lower halves of `lhs` and `rhs`."
+    ),
+    Documentation(
+        "interleavingOddBlocks",
+        summary:
+            "Returns blocks that alternate between the blocks of `lhs` and `rhs` at odd indices, "
+            + "starting with `lhs`.",
+        paragraphs: ["The result is unspecified if `blockCount` is less than 2."],
+        parameters: [
+            "lhs": "The vector whose blocks at odd indices become the even blocks of the result.",
+            "rhs": "The vector whose blocks at odd indices become the odd blocks of the result.",
+        ],
+        returns: "The alternating blocks of `lhs` and `rhs` at odd indices."
+    ),
+    Documentation(
+        "interleavingUpperBlocks",
+        summary:
+            "Returns blocks that alternate between the blocks in the upper half of `lhs` and "
+            + "`rhs`, starting with `lhs`.",
+        paragraphs: ["The result is unspecified if `blockCount` is less than 2."],
+        parameters: [
+            "lhs": "The vector whose upper blocks become the even blocks of the result.",
+            "rhs": "The vector whose upper blocks become the odd blocks of the result.",
+        ],
+        returns: "The alternating blocks of the upper halves of `lhs` and `rhs`."
+    ),
+    Documentation(
+        "oddEvenBlocks",
+        summary:
+            "Returns a vector whose blocks at odd indices come from `odd` and whose blocks at "
+            + "even indices come from `even`.",
+        paragraphs: ["If the vector has one block, the result is `even`."],
+        parameters: [
+            "odd": "The vector whose blocks at odd indices are returned.",
+            "even": "The vector whose blocks at even indices are returned.",
+        ],
+        returns: "The blocks of `odd` at odd indices and the blocks of `even` at even indices."
+    ),
+    Documentation(
+        "swappingAdjacentBlocks",
+        summary: "Returns `vector` with the blocks at index `2 * i` and `2 * i + 1` swapped.",
+        paragraphs: ["The result is unspecified if `blockCount` is less than 2."],
+        parameters: ["vector": "The vector whose blocks are swapped."],
+        returns: "The vector with each pair of adjacent blocks swapped."
+    ),
+    Documentation(
+        "zippingLower",
+        summary:
+            "Returns the lower halves of the blocks of `lhs` and `rhs` interleaved, as lanes of "
+            + "twice the width.",
+        parameters: [
+            "lhs": "The vector whose lanes become the lower bits of the result lanes.",
+            "rhs": "The vector whose lanes become the upper bits of the result lanes.",
+        ],
+        returns: "The lanes that each pair a lane of `lhs` with a lane of `rhs`."
+    ),
+    Documentation(
+        "zippingUpper",
+        summary:
+            "Returns the upper halves of the blocks of `lhs` and `rhs` interleaved, as lanes of "
+            + "twice the width.",
+        parameters: [
+            "lhs": "The vector whose lanes become the lower bits of the result lanes.",
+            "rhs": "The vector whose lanes become the upper bits of the result lanes.",
+        ],
+        returns: "The lanes that each pair a lane of `lhs` with a lane of `rhs`."
+    ),
+    Documentation(
+        "vectorResizing",
+        summary:
+            "Returns the bytes of `vector` resized to the size of a full vector and reinterpreted "
+            + "as `Lane` lanes.",
+        paragraphs: ["Any bytes of the result past the bytes of `vector` are unspecified."],
+        parameters: ["vector": "The vector to resize."],
+        returns: "The resized vector."
+    ),
+    Documentation(
+        "vectorZeroExtendingResizing",
+        summary:
+            "Returns the bytes of `vector` resized to the size of a full vector and reinterpreted "
+            + "as `Lane` lanes.",
+        paragraphs: ["Any bytes of the result past the bytes of `vector` are zero."],
+        parameters: ["vector": "The vector to resize."],
+        returns: "The resized vector."
+    ),
+    Documentation(
+        "halfVectorResizing",
+        summary:
+            "Returns the bytes of `vector` resized to the size of a half vector and reinterpreted "
+            + "as `Lane` lanes.",
+        paragraphs: ["Any bytes of the result past the bytes of `vector` are unspecified."],
+        parameters: ["vector": "The vector to resize."],
+        returns: "The resized vector."
+    ),
+    Documentation(
+        "halfVectorZeroExtendingResizing",
+        summary:
+            "Returns the bytes of `vector` resized to the size of a half vector and reinterpreted "
+            + "as `Lane` lanes.",
+        paragraphs: ["Any bytes of the result past the bytes of `vector` are zero."],
+        parameters: ["vector": "The vector to resize."],
+        returns: "The resized vector."
+    ),
+    Documentation(
+        "quarterVectorResizing",
+        summary:
+            "Returns the bytes of `vector` resized to the size of a quarter vector and "
+            + "reinterpreted as `Lane` lanes.",
+        paragraphs: ["Any bytes of the result past the bytes of `vector` are unspecified."],
+        parameters: ["vector": "The vector to resize."],
+        returns: "The resized vector."
+    ),
+    Documentation(
+        "quarterVectorZeroExtendingResizing",
+        summary:
+            "Returns the bytes of `vector` resized to the size of a quarter vector and "
+            + "reinterpreted as `Lane` lanes.",
+        paragraphs: ["Any bytes of the result past the bytes of `vector` are zero."],
+        parameters: ["vector": "The vector to resize."],
+        returns: "The resized vector."
+    ),
+    Documentation(
+        "eighthVectorResizing",
+        summary:
+            "Returns the bytes of `vector` resized to the size of an eighth vector and "
+            + "reinterpreted as `Lane` lanes.",
+        paragraphs: ["Any bytes of the result past the bytes of `vector` are unspecified."],
+        parameters: ["vector": "The vector to resize."],
+        returns: "The resized vector."
+    ),
+    Documentation(
+        "eighthVectorZeroExtendingResizing",
+        summary:
+            "Returns the bytes of `vector` resized to the size of an eighth vector and "
+            + "reinterpreted as `Lane` lanes.",
+        paragraphs: ["Any bytes of the result past the bytes of `vector` are zero."],
+        parameters: ["vector": "The vector to resize."],
+        returns: "The resized vector."
+    ),
+    Documentation(
+        "vectorBitPattern",
+        summary: "Returns the bits of `vector` reinterpreted as `Lane` lanes.",
+        parameters: ["vector": "The vector whose bits are reinterpreted."],
+        returns: "The vector with the same bits as `vector`."
+    ),
+    Documentation(
+        "halfVectorRoundingToNearestOrEven",
+        summary:
+            "Returns `vector[i]` rounded to the nearest integer, with ties to even, and converted "
+            + "to `Lane`.",
+        parameters: ["vector": "The vector to round."],
+        returns: "The rounded lanes."
+    ),
+    Documentation(
+        "vectorRoundingToNearestOrEven",
+        summary:
+            "Returns `vector[i]` rounded to the nearest integer, with ties to even, and converted "
+            + "to `Lane`.",
+        paragraphs: ["The result for a lane of `vector` that is NaN is undefined."],
+        parameters: ["vector": "The vector to round."],
+        returns: "The rounded lanes."
+    ),
+    Documentation(
+        "vectorRoundingUp",
+        summary: "Returns `vector[i]` rounded up to an integer and converted to `Lane`.",
+        parameters: ["vector": "The vector to round."],
+        returns: "The rounded lanes."
+    ),
+    Documentation(
+        "vectorRoundingDown",
+        summary: "Returns `vector[i]` rounded down to an integer and converted to `Lane`.",
+        parameters: ["vector": "The vector to round."],
+        returns: "The rounded lanes."
+    ),
+    Documentation(
+        "vectorConverting",
+        lanes: .integer,
+        source: .floatingPoint,
+        summary: "Returns `vector[i]` rounded towards zero and converted to `Lane`.",
+        paragraphs: ["A lane that exceeds the range of `Lane` is clamped to the range."],
+        parameters: ["vector": "The vector to convert."],
+        returns: "The converted lanes."
+    ),
+    Documentation(
+        "vectorConverting",
+        lanes: .floatingPoint,
+        source: .floatingPoint,
+        summary:
+            "Returns the lanes of `lower` followed by the lanes of `upper`, converted to `Lane`.",
+        paragraphs: ["It is unspecified whether the conversion truncates or rounds."],
+        parameters: [
+            "lower": "The vector whose lanes become the lower half of the result.",
+            "upper": "The vector whose lanes become the upper half of the result.",
+        ],
+        returns: "The converted lanes of both vectors."
+    ),
+    Documentation(
+        "vectorConvertingInAnyOrder",
+        summary:
+            "Returns the lanes of `lhs` and `rhs` converted to `Lane`, in an unspecified order.",
+        paragraphs: [
+            "The result is some permutation of the lanes of `lhs` followed by those of `rhs`.",
+            "It is unspecified whether the conversion truncates or rounds.",
+        ],
+        parameters: [
+            "lhs": "The first vector to convert.",
+            "rhs": "The second vector to convert.",
+        ],
+        returns: "The converted lanes of both vectors."
+    ),
+    Documentation(
+        "vectorConvertingInRange",
+        summary: "Returns `vector[i]` rounded towards zero and converted to `Lane`.",
+        paragraphs: [
+            "The result for a lane that exceeds the range of `Lane` is implementation-defined."
+        ],
+        parameters: ["vector": "The vector to convert."],
+        returns: "The converted lanes."
+    ),
+    Documentation(
+        "vectorConvertingWhere",
+        summary:
+            "Returns `vector[i]` converted to `Lane` where `mask` is true, and zero elsewhere.",
+        parameters: [
+            "vector": "The vector to convert.",
+            "mask": "The lanes to convert.",
+        ],
+        returns: "The converted lanes where `mask` is true, and zero elsewhere."
+    ),
+    Documentation(
+        "halfVectorConverting",
+        lanes: .floatingPoint,
+        source: .floatingPoint,
+        summary: "Returns `vector[i]` converted to `Lane`.",
+        parameters: ["vector": "The vector to convert."],
+        returns: "The converted lanes."
+    ),
+    Documentation(
+        "halfVectorConverting",
+        lanes: .floatingPoint,
+        source: .integer,
+        summary: "Returns `vector[i]` converted to `Lane`.",
+        parameters: ["vector": "The vector to convert."],
+        returns: "The converted lanes."
+    ),
+    Documentation(
+        "halfVectorConverting",
+        lanes: .integer,
+        source: .floatingPoint,
+        summary: "Returns `vector[i]` rounded towards zero and converted to `Lane`.",
+        paragraphs: ["A lane that exceeds the range of `Lane` is clamped to the range."],
+        parameters: ["vector": "The vector to convert."],
+        returns: "The converted lanes."
+    ),
+    Documentation(
+        "halfVectorConvertingInRange",
+        summary: "Returns `vector[i]` rounded towards zero and converted to `Lane`.",
+        paragraphs: [
+            "The result for a lane that exceeds the range of `Lane` is implementation-defined."
+        ],
+        parameters: ["vector": "The vector to convert."],
+        returns: "The converted lanes."
+    ),
+    Documentation(
+        "quarterVectorConverting",
+        summary: "Returns `vector[i]` converted to `Lane`.",
+        parameters: ["vector": "The vector to convert."],
+        returns: "The converted lanes."
+    ),
+    Documentation(
+        "quarterVectorConvertingInRange",
+        summary: "Returns `vector[i]` converted to `Lane`.",
+        parameters: ["vector": "The vector to convert, whose lanes are all in range of `0...255`."],
+        returns: "The converted lanes."
+    ),
+    Documentation(
+        "halfVectorClamping",
+        summary: "Returns `vector[i]` clamped to the range of `Lane`.",
+        parameters: ["vector": "The vector to clamp."],
+        returns: "The clamped lanes."
+    ),
+    Documentation(
+        "halfVectorClampingShiftedRightBy",
+        summary: "Returns `vector[i]` shifted right by `bits` and clamped to the range of `Lane`.",
+        parameters: [
+            "vector": "The vector to shift and clamp.",
+            "bits": "The number of bits to shift by.",
+        ],
+        returns: "The shifted and clamped lanes."
+    ),
+    Documentation(
+        "halfVectorClampingRoundingShiftedRightBy",
+        summary:
+            "Returns `vector[i]` shifted right by `bits` with rounding and clamped to the range of "
+            + "`Lane`.",
+        parameters: [
+            "vector": "The vector to shift and clamp.",
+            "bits": "The number of bits to shift by.",
+        ],
+        returns: "The shifted and clamped lanes."
+    ),
+    Documentation(
+        "halfVectorTruncatingIfNeeded",
+        summary:
+            "Returns `vector[i]` truncated to `Lane` by dropping the more significant bits that do "
+            + "not fit.",
+        parameters: ["vector": "The vector to truncate."],
+        returns: "The truncated lanes."
+    ),
+    Documentation(
+        "quarterVectorClamping",
+        summary: "Returns `vector[i]` clamped to the range of `Lane`.",
+        parameters: ["vector": "The vector to clamp."],
+        returns: "The clamped lanes."
+    ),
+    Documentation(
+        "quarterVectorClampingShiftedRightBy",
+        summary: "Returns `vector[i]` shifted right by `bits` and clamped to the range of `Lane`.",
+        parameters: [
+            "vector": "The vector to shift and clamp.",
+            "bits": "The number of bits to shift by.",
+        ],
+        returns: "The shifted and clamped lanes."
+    ),
+    Documentation(
+        "quarterVectorClampingRoundingShiftedRightBy",
+        summary:
+            "Returns `vector[i]` shifted right by `bits` with rounding and clamped to the range of "
+            + "`Lane`.",
+        parameters: [
+            "vector": "The vector to shift and clamp.",
+            "bits": "The number of bits to shift by.",
+        ],
+        returns: "The shifted and clamped lanes."
+    ),
+    Documentation(
+        "quarterVectorTruncatingIfNeeded",
+        summary:
+            "Returns `vector[i]` truncated to `Lane` by dropping the more significant bits that do "
+            + "not fit.",
+        parameters: ["vector": "The vector to truncate."],
+        returns: "The truncated lanes."
+    ),
+    Documentation(
+        "eighthVectorClamping",
+        summary: "Returns `vector[i]` clamped to the range of `Lane`.",
+        parameters: ["vector": "The vector to clamp."],
+        returns: "The clamped lanes."
+    ),
+    Documentation(
+        "eighthVectorClampingShiftedRightBy",
+        summary: "Returns `vector[i]` shifted right by `bits` and clamped to the range of `Lane`.",
+        parameters: [
+            "vector": "The vector to shift and clamp.",
+            "bits": "The number of bits to shift by.",
+        ],
+        returns: "The shifted and clamped lanes."
+    ),
+    Documentation(
+        "eighthVectorClampingRoundingShiftedRightBy",
+        summary:
+            "Returns `vector[i]` shifted right by `bits` with rounding and clamped to the range of "
+            + "`Lane`.",
+        parameters: [
+            "vector": "The vector to shift and clamp.",
+            "bits": "The number of bits to shift by.",
+        ],
+        returns: "The shifted and clamped lanes."
+    ),
+    Documentation(
+        "eighthVectorTruncatingIfNeeded",
+        summary:
+            "Returns `vector[i]` truncated to `Lane` by dropping the more significant bits that do "
+            + "not fit.",
+        parameters: ["vector": "The vector to truncate."],
+        returns: "The truncated lanes."
+    ),
+    Documentation(
+        "vectorWidening",
+        summary: "Returns `vector[i]` widened to `Lane`.",
+        parameters: ["vector": "The vector to widen."],
+        returns: "The widened lanes."
+    ),
+    Documentation(
+        "vectorWidening",
+        lanes: .integer,
+        source: .integer,
+        summary: "Returns `vector[i]` zero- or sign-extended to `Lane`.",
+        parameters: ["vector": "The vector to widen."],
+        returns: "The extended lanes."
+    ),
+    Documentation(
+        "vectorWidening",
+        lanes: .integer,
+        source: .floatingPoint,
+        summary: "Returns `vector[i]` rounded towards zero and converted to `Lane`.",
+        paragraphs: ["A lane that exceeds the range of `Lane` is clamped to the range."],
+        parameters: ["vector": "The vector to convert."],
+        returns: "The converted lanes."
+    ),
+    Documentation(
+        "vectorWideningInRange",
+        summary: "Returns `vector[i]` rounded towards zero and converted to `Lane`.",
+        paragraphs: [
+            "The result for a lane that exceeds the range of `Lane` is implementation-defined."
+        ],
+        parameters: ["vector": "The vector to convert."],
+        returns: "The converted lanes."
+    ),
+    Documentation(
+        "vectorWideningLower",
+        summary: "Returns the lower half of the lanes of `vector` widened to `Lane`.",
+        parameters: ["vector": "The vector to widen, which has twice as many lanes as the result."],
+        returns: "The widened lanes."
+    ),
+    Documentation(
+        "vectorWideningLower",
+        lanes: .integer,
+        source: .integer,
+        summary:
+            "Returns the lower half of the lanes of `vector` zero- or sign-extended to `Lane`.",
+        parameters: ["vector": "The vector to widen, which has twice as many lanes as the result."],
+        returns: "The extended lanes."
+    ),
+    Documentation(
+        "vectorWideningLower",
+        lanes: .integer,
+        source: .floatingPoint,
+        summary:
+            "Returns the lower half of the lanes of `vector` rounded towards zero and converted to "
+            + "`Lane`.",
+        parameters: [
+            "vector": "The vector to convert, which has twice as many lanes as the result."
+        ],
+        returns: "The converted lanes."
+    ),
+    Documentation(
+        "vectorWideningLowerInRange",
+        summary:
+            "Returns the lower half of the lanes of `vector` rounded towards zero and converted to "
+            + "`Lane`.",
+        paragraphs: [
+            "The result for a lane that exceeds the range of `Lane` is implementation-defined."
+        ],
+        parameters: [
+            "vector": "The vector to convert, which has twice as many lanes as the result."
+        ],
+        returns: "The converted lanes."
+    ),
+    Documentation(
+        "vectorWideningUpper",
+        summary: "Returns the upper half of the lanes of `vector` widened to `Lane`.",
+        parameters: ["vector": "The vector to widen, which has twice as many lanes as the result."],
+        returns: "The widened lanes."
+    ),
+    Documentation(
+        "vectorWideningUpper",
+        lanes: .integer,
+        source: .integer,
+        summary:
+            "Returns the upper half of the lanes of `vector` zero- or sign-extended to `Lane`.",
+        parameters: ["vector": "The vector to widen, which has twice as many lanes as the result."],
+        returns: "The extended lanes."
+    ),
+    Documentation(
+        "vectorWideningUpper",
+        lanes: .integer,
+        source: .floatingPoint,
+        summary:
+            "Returns the upper half of the lanes of `vector` rounded towards zero and converted to "
+            + "`Lane`.",
+        parameters: [
+            "vector": "The vector to convert, which has twice as many lanes as the result."
+        ],
+        returns: "The converted lanes."
+    ),
+    Documentation(
+        "vectorWideningUpperInRange",
+        summary:
+            "Returns the upper half of the lanes of `vector` rounded towards zero and converted to "
+            + "`Lane`.",
+        paragraphs: [
+            "The result for a lane that exceeds the range of `Lane` is implementation-defined."
+        ],
+        parameters: [
+            "vector": "The vector to convert, which has twice as many lanes as the result."
+        ],
+        returns: "The converted lanes."
+    ),
+    Documentation(
+        "vectorWideningEven",
+        summary: "Returns the even lanes of `vector` widened to `Lane`.",
+        parameters: ["vector": "The vector to widen, which has twice as many lanes as the result."],
+        returns: "The widened lanes."
+    ),
+    Documentation(
+        "vectorWideningEven",
+        lanes: .integer,
+        source: .integer,
+        summary: "Returns the even lanes of `vector` zero- or sign-extended to `Lane`.",
+        parameters: ["vector": "The vector to widen, which has twice as many lanes as the result."],
+        returns: "The extended lanes."
+    ),
+    Documentation(
+        "vectorWideningEven",
+        lanes: .integer,
+        source: .floatingPoint,
+        summary: "Returns the even lanes of `vector` rounded towards zero and converted to `Lane`.",
+        parameters: [
+            "vector": "The vector to convert, which has twice as many lanes as the result."
+        ],
+        returns: "The converted lanes."
+    ),
+    Documentation(
+        "vectorWideningEvenInRange",
+        summary: "Returns the even lanes of `vector` rounded towards zero and converted to `Lane`.",
+        paragraphs: [
+            "The result for a lane that exceeds the range of `Lane` is implementation-defined."
+        ],
+        parameters: [
+            "vector": "The vector to convert, which has twice as many lanes as the result."
+        ],
+        returns: "The converted lanes."
+    ),
+    Documentation(
+        "vectorWideningOdd",
+        summary: "Returns the odd lanes of `vector` widened to `Lane`.",
+        parameters: ["vector": "The vector to widen, which has twice as many lanes as the result."],
+        returns: "The widened lanes."
+    ),
+    Documentation(
+        "vectorWideningOdd",
+        lanes: .integer,
+        source: .integer,
+        summary: "Returns the odd lanes of `vector` zero- or sign-extended to `Lane`.",
+        parameters: ["vector": "The vector to widen, which has twice as many lanes as the result."],
+        returns: "The extended lanes."
+    ),
+    Documentation(
+        "vectorWideningOdd",
+        lanes: .integer,
+        source: .floatingPoint,
+        summary: "Returns the odd lanes of `vector` rounded towards zero and converted to `Lane`.",
+        parameters: [
+            "vector": "The vector to convert, which has twice as many lanes as the result."
+        ],
+        returns: "The converted lanes."
+    ),
+    Documentation(
+        "vectorWideningOddInRange",
+        summary: "Returns the odd lanes of `vector` rounded towards zero and converted to `Lane`.",
+        paragraphs: [
+            "The result for a lane that exceeds the range of `Lane` is implementation-defined."
+        ],
+        parameters: [
+            "vector": "The vector to convert, which has twice as many lanes as the result."
+        ],
+        returns: "The converted lanes."
+    ),
+    Documentation(
+        "vectorClamping",
+        summary:
+            "Returns the lanes of `lower` followed by the lanes of `upper`, clamped to the range "
+            + "of `Lane`.",
+        parameters: [
+            "lower": "The vector whose lanes become the lower half of the result.",
+            "upper": "The vector whose lanes become the upper half of the result.",
+        ],
+        returns: "The clamped lanes of both vectors."
+    ),
+    Documentation(
+        "vectorClampingShiftedRightBy",
+        summary:
+            "Returns the lanes of `lower` followed by the lanes of `upper`, each shifted right by "
+            + "`bits` and clamped to the range of `Lane`.",
+        parameters: [
+            "lower": "The vector whose lanes become the lower half of the result.",
+            "upper": "The vector whose lanes become the upper half of the result.",
+            "bits": "The number of bits to shift by.",
+        ],
+        returns: "The shifted and clamped lanes of both vectors."
+    ),
+    Documentation(
+        "vectorClampingRoundingShiftedRightBy",
+        summary:
+            "Returns the lanes of `lower` followed by the lanes of `upper`, each shifted right by "
+            + "`bits` with rounding and clamped to the range of `Lane`.",
+        parameters: [
+            "lower": "The vector whose lanes become the lower half of the result.",
+            "upper": "The vector whose lanes become the upper half of the result.",
+            "bits": "The number of bits to shift by.",
+        ],
+        returns: "The shifted and clamped lanes of both vectors."
+    ),
+    Documentation(
+        "vectorClampingInAnyOrder",
+        summary:
+            "Returns the lanes of `lhs` and `rhs` clamped to the range of `Lane`, in an "
+            + "unspecified order.",
+        paragraphs: [
+            "The result is some permutation of the lanes of `lhs` followed by those of `rhs`."
+        ],
+        parameters: [
+            "lhs": "The first vector to clamp.",
+            "rhs": "The second vector to clamp.",
+        ],
+        returns: "The clamped lanes of both vectors."
+    ),
+    Documentation(
+        "vectorClampingInAnyOrderShiftedRightBy",
+        summary:
+            "Returns the lanes of `lhs` and `rhs`, each shifted right by `bits` and clamped to the "
+            + "range of `Lane`, in an unspecified order.",
+        paragraphs: [
+            "The result is some permutation of the lanes of `lhs` followed by those of `rhs`."
+        ],
+        parameters: [
+            "lhs": "The first vector to clamp.",
+            "rhs": "The second vector to clamp.",
+            "bits": "The number of bits to shift by.",
+        ],
+        returns: "The shifted and clamped lanes of both vectors."
+    ),
+    Documentation(
+        "vectorClampingInAnyOrderRoundingShiftedRightBy",
+        summary:
+            "Returns the lanes of `lhs` and `rhs`, each shifted right by `bits` with rounding and "
+            + "clamped to the range of `Lane`, in an unspecified order.",
+        paragraphs: [
+            "The result is some permutation of the lanes of `lhs` followed by those of `rhs`."
+        ],
+        parameters: [
+            "lhs": "The first vector to clamp.",
+            "rhs": "The second vector to clamp.",
+            "bits": "The number of bits to shift by.",
+        ],
+        returns: "The shifted and clamped lanes of both vectors."
+    ),
+    Documentation(
+        "vectorTruncatingIfNeeded",
+        summary:
+            "Returns the lanes of `lower` followed by the lanes of `upper`, each truncated to "
+            + "`Lane` by dropping the more significant bits that do not fit.",
+        parameters: [
+            "lower": "The vector whose lanes become the lower half of the result.",
+            "upper": "The vector whose lanes become the upper half of the result.",
+        ],
+        returns: "The truncated lanes of both vectors."
+    ),
+    Documentation(
+        "multiplyAccumulating",
+        formula: "lhs[i] * rhs[i] + low[i]",
+        paragraphs: [
+            "The lanes of `lhs` and `rhs` are widened to `Lane` before they are multiplied.",
+            "`high[i]` becomes `lhs[laneCount + i] * rhs[laneCount + i] + high[i]`.",
+        ],
+        parameters: [
+            "lhs": "The first vector to multiply. It has twice as many lanes as the result.",
+            "rhs": "The second vector to multiply. It has twice as many lanes as the result.",
+            "low": "The vector to add to the products of the lower half of the lanes.",
+            "high":
+                "The vector to add to the products of the upper half of the lanes, which is "
+                + "replaced by the sums.",
+        ],
+        returns: "The sum of each product of the lower half of the lanes and its lane of `low`."
+    ),
+    Documentation(
+        "multiplyAccumulatingInAnyOrder",
+        summary:
+            "Returns `sum0` with some of the products `lhs[i] * rhs[i]` added to it, and adds the "
+            + "other products to `sum1`.",
+        paragraphs: [
+            "The lanes of `lhs` and `rhs` are widened to `Lane` before they are multiplied.",
+            "Which product is added to which lane is unspecified.",
+            "The sum of all lanes of the result and of `sum1` is the sum of all products.",
+        ],
+        parameters: [
+            "lhs": "The first vector to multiply. It has twice as many lanes as the result.",
+            "rhs": "The second vector to multiply. It has twice as many lanes as the result.",
+            "sum0":
+                "The vector to add products to. For the first call it can be any vector, which "
+                + "adds the sum of its lanes to the total.",
+            "sum1":
+                "The vector to add the other products to, which is replaced by the sums. It must "
+                + "be zero before the first call.",
+        ],
+        returns: "The sums of `sum0` and some of the products."
+    ),
+    Documentation(
+        "multiplyAddingHigh52Bits",
+        summary: "Returns `addend[i]` plus bits 52 through 103 of the product `lhs[i] * rhs[i]`.",
+        paragraphs: [
+            "The result is implementation-defined if `lhs[i]` or `rhs[i]` is `1 << 52` or more."
+        ],
+        parameters: [
+            "lhs": "The first vector to multiply.",
+            "rhs": "The second vector to multiply.",
+            "addend": "The vector to add the bits of the products to.",
+        ],
+        returns: "The sum of each lane of `addend` and the bits of the product of the same lanes."
+    ),
+    Documentation(
+        "multiplyAddingLow52Bits",
+        summary: "Returns `addend[i]` plus the lower 52 bits of the product `lhs[i] * rhs[i]`.",
+        paragraphs: [
+            "The result is implementation-defined if `lhs[i]` or `rhs[i]` is `1 << 52` or more."
+        ],
+        parameters: [
+            "lhs": "The first vector to multiply.",
+            "rhs": "The second vector to multiply.",
+            "addend": "The vector to add the bits of the products to.",
+        ],
+        returns: "The sum of each lane of `addend` and the bits of the product of the same lanes."
+    ),
+    Documentation(
+        "multiplyPairwiseAdding",
+        formula: "lhs[2 * i] * rhs[2 * i] + lhs[2 * i + 1] * rhs[2 * i + 1]",
+        masked: "multiply and add",
+        paragraphs: [
+            "The lanes of `lhs` and `rhs` are widened to `Lane` before they are multiplied."
+        ],
+        parameters: [
+            "lhs": "The first vector to multiply. It has twice as many lanes as the result.",
+            "rhs": "The second vector to multiply. It has twice as many lanes as the result.",
+        ],
+        returns: "The sum of the products of each pair of adjacent lanes."
+    ),
+    Documentation(
+        "multiplyQuadAccumulating",
+        summary:
+            "Returns `sum[i]` plus the products of the lanes `4 * i` through `4 * i + 3` of `lhs` "
+            + "and `rhs`.",
+        paragraphs: [
+            "The lanes of `lhs` and `rhs` are widened to `Lane` before they are multiplied."
+        ],
+        parameters: [
+            "lhs": "The first vector to multiply. It has four times as many lanes as the result.",
+            "rhs": "The second vector to multiply. It has four times as many lanes as the result.",
+            "sum": "The vector to add the products to.",
+        ],
+        returns: "The sum of each lane of `sum` and the four products that belong to it."
+    ),
+    Documentation(
+        "multiplying",
+        formula: "lhs[i] * rhs[i]",
+        wraps: true,
+        masked: "multiply",
+        parameters: [
+            "lhs": "The first vector to multiply.",
+            "rhs": "The second vector to multiply.",
+        ],
+        returns: "The product of each pair of lanes."
+    ),
+    Documentation(
+        "multiplyingByFloorPowerOf2",
+        summary:
+            "Returns `vector[i]` multiplied by two to the power of the floor of `exponent[i]`.",
+        paragraphs: [
+            DocumentedParagraph(
+                "If `exponent[i]` is NaN, or is positive infinity and `vector[i]` is not NaN, the "
+                    + "lane is `vector[i] * exponent[i]`. If `exponent[i]` is negative infinity "
+                    + "and `vector[i]` is not NaN, the lane is `vector[i] * 0.0`.",
+                lanes: .floatingPoint
+            ),
+            DocumentedParagraph(
+                "If `vector[i]` is NaN and `exponent[i]` is negative infinity, it is "
+                    + "implementation-defined whether the lane is zero or NaN. If `exponent[i]` "
+                    + "is positive infinity, it is implementation-defined whether the lane is "
+                    + "positive infinity or NaN.",
+                lanes: .floatingPoint
+            ),
+        ],
+        parameters: [
+            "vector": "The vector to multiply.",
+            "exponent":
+                "The vector whose lanes, rounded down, are the exponents of two to multiply by.",
+        ],
+        returns: "The scaled lanes."
+    ),
+    Documentation(
+        "multiplyingByPowerOf2",
+        summary: "Returns `vector[i]` multiplied by two to the power of `exponent[i]`.",
+        parameters: [
+            "vector": "The vector to multiply.",
+            "exponent": "The vector of exponents of two to multiply each lane by.",
+        ],
+        returns: "The scaled lanes."
+    ),
+    Documentation(
+        "multiplyingEven",
+        source: .integer,
+        summary:
+            "Returns the double-width products `lhs[2 * i] * rhs[2 * i]` of the even lanes of "
+            + "`lhs` and `rhs`.",
+        parameters: [
+            "lhs": "The first vector to multiply. It has twice as many lanes as the result.",
+            "rhs": "The second vector to multiply. It has twice as many lanes as the result.",
+        ],
+        returns: "The full products of the even lanes."
+    ),
+    Documentation(
+        "multiplyingEven",
+        summary:
+            "Returns the 128-bit product `lhs[i] * rhs[i]` for every even `i`, with its lower 64 "
+            + "bits in lane `i` and its upper 64 bits in lane `i + 1`.",
+        parameters: [
+            "lhs": "The first vector to multiply.",
+            "rhs": "The second vector to multiply.",
+        ],
+        returns: "The 128-bit products of the even lanes, each in a pair of lanes."
+    ),
+    Documentation(
+        "multiplyingFixedPoint15",
+        summary:
+            "Returns the product of `lhs[i]` and `rhs[i]`, both read as Q1.15 fixed-point "
+            + "numbers.",
+        paragraphs: [
+            "The result corresponds to doubling the product and storing its upper half.",
+            "The result is implementation-defined if both `lhs[i]` and `rhs[i]` are `Int16.min`.",
+        ],
+        parameters: [
+            "lhs": "The first Q1.15 fixed-point vector to multiply.",
+            "rhs": "The second Q1.15 fixed-point vector to multiply.",
+        ],
+        returns: "The Q1.15 fixed-point product of each pair of lanes."
+    ),
+    Documentation(
+        "multiplyingHigh",
+        summary: "Returns the upper half of the product `lhs[i] * rhs[i]`.",
+        parameters: [
+            "lhs": "The first vector to multiply.",
+            "rhs": "The second vector to multiply.",
+        ],
+        returns: "The upper half of the product of each pair of lanes."
+    ),
+    Documentation(
+        "multiplyingOdd",
+        source: .integer,
+        summary:
+            "Returns the double-width products `lhs[2 * i + 1] * rhs[2 * i + 1]` of the odd lanes "
+            + "of `lhs` and `rhs`.",
+        parameters: [
+            "lhs": "The first vector to multiply. It has twice as many lanes as the result.",
+            "rhs": "The second vector to multiply. It has twice as many lanes as the result.",
+        ],
+        returns: "The full products of the odd lanes."
+    ),
+    Documentation(
+        "multiplyingOdd",
+        summary:
+            "Returns the 128-bit product `lhs[i] * rhs[i]` for every odd `i`, with its lower 64 "
+            + "bits in lane `i - 1` and its upper 64 bits in lane `i`.",
+        parameters: [
+            "lhs": "The first vector to multiply.",
+            "rhs": "The second vector to multiply.",
+        ],
+        returns: "The 128-bit products of the odd lanes, each in a pair of lanes."
+    ),
+    Documentation(
+        "multiplyingRounded",
+        summary: "Returns `lhs[i] * rhs[i]` rounded to the nearest integer, with ties to even.",
+        parameters: [
+            "lhs": "The first vector to multiply.",
+            "rhs": "The second vector to multiply.",
+        ],
+        returns: "The rounded product of each pair of lanes."
+    ),
+    Documentation(
+        "rearrangedToOddPlusEven",
+        summary:
+            "Returns the products accumulated by `multiplyAccumulatingInAnyOrder`, rearranged so "
+            + "that lane `i` holds the sum of the products of the lanes `2 * i` and `2 * i + 1` "
+            + "of the multiplied vectors.",
+        parameters: [
+            "sum0": "The result of the last call to `multiplyAccumulatingInAnyOrder`.",
+            "sum1":
+                "The `sum1` argument of that call, after it returned. It must have been zero "
+                + "before the first call.",
+        ],
+        returns: "The sum of the accumulated products of each pair of lanes."
+    ),
+    Documentation(
+        "saturatingMultiplyAccumulatingFixedPoint",
+        summary: "Returns `lhs[i] * rhs[i] * 2 + sum[i]`, saturated to the range of `Lane`.",
+        paragraphs: [
+            "The lanes of `lhs` and `rhs` are widened to `Lane` before they are multiplied.",
+            DocumentedParagraph(
+                "Where both `lhs[i]` and `rhs[i]` are `Int16.min`, it is implementation-defined "
+                    + "whether `lhs[i] * rhs[i] * 2` is saturated to `Lane` before it is added to "
+                    + "`sum[i]`.",
+                lanes: .integer
+            ),
+        ],
+        parameters: [
+            "lhs": "The first vector to multiply. It has as many lanes as the result.",
+            "rhs": "The second vector to multiply. It has as many lanes as the result.",
+            "sum": "The vector to add the doubled products to.",
+        ],
+        returns:
+            "The saturated sum of each lane of `sum` and the doubled product of the same lanes."
+    ),
+    Documentation(
+        "saturatingMultiplyPairwiseAccumulating",
+        summary:
+            "Returns `lhs[2 * i] * rhs[2 * i] + lhs[2 * i + 1] * rhs[2 * i + 1] + sum[i]`, "
+            + "saturated to the range of `Lane`.",
+        paragraphs: [
+            "The lanes of `lhs` and `rhs` are widened to `Lane` before they are multiplied."
+        ],
+        parameters: [
+            "lhs": "The first vector to multiply. It has twice as many lanes as the result.",
+            "rhs": "The second vector to multiply. It has twice as many lanes as the result.",
+            "sum": "The vector to add the products to.",
+        ],
+        returns:
+            "The saturated sum of each lane of `sum` and the products of each pair of adjacent "
+            + "lanes."
+    ),
+    Documentation(
+        "saturatingMultiplyPairwiseAdding",
+        summary:
+            "Returns `lhs[2 * i] * rhs[2 * i] + lhs[2 * i + 1] * rhs[2 * i + 1]`, saturated to "
+            + "the range of `Lane`.",
+        paragraphs: [
+            "The lanes of `lhs` and `rhs` are widened to `Lane` before they are multiplied."
+        ],
+        parameters: [
+            "lhs":
+                "The vector of unsigned lanes to multiply. It has twice as many lanes as the "
+                + "result.",
+            "rhs":
+                "The vector of signed lanes to multiply. It has twice as many lanes as the "
+                + "result.",
+        ],
+        returns: "The saturated sum of the products of each pair of adjacent lanes."
+    ),
+    Documentation(
+        "multiplyAddingEven",
+        summary:
+            "Returns `lhs[2 * i] * rhs[2 * i] + addend[i]`, with the lanes of `lhs` and `rhs` "
+            + "converted to `Lane` first.",
+        paragraphs: [
+            DocumentedParagraph(
+                "Where the target has a fused multiply-add, the product is not rounded before the "
+                    + "addition.",
+                lanes: .floatingPoint
+            )
+        ],
+        parameters: [
+            "lhs": "The first vector to multiply. It has twice as many lanes as the result.",
+            "rhs": "The second vector to multiply. It has twice as many lanes as the result.",
+            "addend": "The vector to add to the products.",
+        ],
+        returns: "The sum of each product of the even lanes and its lane of `addend`."
+    ),
+    Documentation(
+        "multiplyAddingOdd",
+        summary:
+            "Returns `lhs[2 * i + 1] * rhs[2 * i + 1] + addend[i]`, with the lanes of `lhs` and "
+            + "`rhs` converted to `Lane` first.",
+        paragraphs: [
+            DocumentedParagraph(
+                "Where the target has a fused multiply-add, the product is not rounded before the "
+                    + "addition.",
+                lanes: .floatingPoint
+            )
+        ],
+        parameters: [
+            "lhs": "The first vector to multiply. It has twice as many lanes as the result.",
+            "rhs": "The second vector to multiply. It has twice as many lanes as the result.",
+            "addend": "The vector to add to the products.",
+        ],
+        returns: "The sum of each product of the odd lanes and its lane of `addend`."
+    ),
+    Documentation(
+        "multiplyAddingSubtracting",
+        summary:
+            "Returns `lhs[i] * rhs[i] - addend[i]` in the even lanes and "
+            + "`lhs[i] * rhs[i] + addend[i]` in the odd lanes.",
+        wraps: true,
+        paragraphs: [
+            DocumentedParagraph(
+                "Where the target has a fused multiply-add, the product is not rounded before the "
+                    + "addition or subtraction.",
+                lanes: .floatingPoint
+            )
+        ],
+        parameters: [
+            "lhs": "The first vector to multiply.",
+            "rhs": "The second vector to multiply.",
+            "addend":
+                "The vector to subtract from the products in the even lanes and to add to them in "
+                + "the odd lanes.",
+        ],
+        returns:
+            "The difference of each product and its lane of `addend` in the even lanes, and the "
+            + "sum in the odd lanes."
+    ),
+    Documentation(
+        "multiplySubtracting",
+        formula: "lhs[i] * rhs[i] - addend[i]",
+        wraps: true,
+        masked: "multiply and subtract",
+        paragraphs: [
+            DocumentedParagraph(
+                "Where the target has a fused multiply-add, the product is not rounded before the "
+                    + "subtraction.",
+                lanes: .floatingPoint
+            )
+        ],
+        parameters: [
+            "lhs": "The first vector to multiply.",
+            "rhs": "The second vector to multiply.",
+            "addend": "The vector to subtract from the products.",
+        ],
+        returns: "The difference of each product and its lane of `addend`."
+    ),
+    Documentation(
+        "multiplySubtractingAdding",
+        summary:
+            "Returns `lhs[i] * rhs[i] + addend[i]` in the even lanes and "
+            + "`lhs[i] * rhs[i] - addend[i]` in the odd lanes.",
+        wraps: true,
+        paragraphs: [
+            DocumentedParagraph(
+                "Where the target has a fused multiply-add, the product is not rounded before the "
+                    + "addition or subtraction.",
+                lanes: .floatingPoint
+            )
+        ],
+        parameters: [
+            "lhs": "The first vector to multiply.",
+            "rhs": "The second vector to multiply.",
+            "addend":
+                "The vector to add to the products in the even lanes and to subtract from them in "
+                + "the odd lanes.",
+        ],
+        returns:
+            "The sum of each product and its lane of `addend` in the even lanes, and the "
+            + "difference in the odd lanes."
+    ),
+    Documentation(
+        "negatedMultiplyAdding",
+        formula: "-lhs[i] * rhs[i] + addend[i]",
+        wraps: true,
+        masked: "multiply, negate and add",
+        paragraphs: [
+            DocumentedParagraph(
+                "Where the target has a fused multiply-add, the product is not rounded before the "
+                    + "addition.",
+                lanes: .floatingPoint
+            )
+        ],
+        parameters: [
+            "lhs": "The first vector to multiply.",
+            "rhs": "The second vector to multiply.",
+            "addend": "The vector to add to the negated products.",
+        ],
+        returns: "The sum of each negated product and its lane of `addend`."
+    ),
+    Documentation(
+        "negatedMultiplySubtracting",
+        formula: "-lhs[i] * rhs[i] - addend[i]",
+        wraps: true,
+        masked: "multiply, negate and subtract",
+        paragraphs: [
+            DocumentedParagraph(
+                "Where the target has a fused multiply-add, the product is not rounded before the "
+                    + "subtraction.",
+                lanes: .floatingPoint
+            )
+        ],
+        parameters: [
+            "lhs": "The first vector to multiply.",
+            "rhs": "The second vector to multiply.",
+            "addend": "The vector to subtract from the negated products.",
+        ],
+        returns: "The difference of each negated product and its lane of `addend`."
+    ),
+    Documentation(
+        "complexConjugate",
+        summary:
+            "Returns `vector` with the odd lanes, the imaginary parts of its complex numbers, "
+            + "negated.",
+        paragraphs: [
+            "A complex number has its real part in an even lane and its imaginary part in the next."
+        ],
+        parameters: ["vector": "The vector of complex numbers to conjugate."],
+        returns: "The complex conjugates."
+    ),
+    Documentation(
+        "multiplyAddingComplex",
+        summary:
+            "Returns the products of the complex numbers of `lhs` and `rhs`, added to the complex "
+            + "numbers of `addend`.",
+        paragraphs: [
+            "A complex number has its real part in an even lane and its imaginary part in the next."
+        ],
+        parameters: [
+            "lhs": "The first vector of complex numbers to multiply.",
+            "rhs": "The second vector of complex numbers to multiply.",
+            "addend": "The vector of complex numbers to add to the products.",
+        ],
+        returns: "The sum of each complex product and its complex number of `addend`."
+    ),
+    Documentation(
+        "multiplyAddingComplexConjugate",
+        summary:
+            "Returns the products of the complex numbers of `lhs` and the complex conjugates of "
+            + "the complex numbers of `rhs`, added to the complex numbers of `addend`.",
+        paragraphs: [
+            "A complex number has its real part in an even lane and its imaginary part in the next."
+        ],
+        parameters: [
+            "lhs": "The vector of complex numbers to multiply.",
+            "rhs": "The vector of complex numbers whose conjugates multiply them.",
+            "addend": "The vector of complex numbers to add to the products.",
+        ],
+        returns: "The sum of each complex product and its complex number of `addend`."
+    ),
+    Documentation(
+        "multiplyAddingComplexConjugateWhere",
+        summary:
+            "Returns the products of the complex numbers of `lhs` and the complex conjugates of "
+            + "the complex numbers of `rhs`, added to the complex numbers of `addend`, in the "
+            + "lanes where `mask` is true, and zero in the others.",
+        paragraphs: [
+            "A complex number has its real part in an even lane and its imaginary part in the next."
+        ],
+        parameters: [
+            "lhs": "The vector of complex numbers to multiply.",
+            "rhs": "The vector of complex numbers whose conjugates multiply them.",
+            "addend": "The vector of complex numbers to add to the products.",
+            "mask": "The lanes to multiply and add.",
+        ],
+        returns:
+            "The sum of each complex product and its complex number of `addend` in the lanes where "
+            + "`mask` is true, and zero elsewhere."
+    ),
+    Documentation(
+        "multiplyingComplex",
+        summary:
+            "Returns the products of the complex numbers of `lhs` and the complex numbers of "
+            + "`rhs`.",
+        paragraphs: [
+            "A complex number has its real part in an even lane and its imaginary part in the next."
+        ],
+        parameters: [
+            "lhs": "The first vector of complex numbers to multiply.",
+            "rhs": "The second vector of complex numbers to multiply.",
+        ],
+        returns: "The complex product of each pair of complex numbers."
+    ),
+    Documentation(
+        "multiplyingComplexConjugate",
+        summary:
+            "Returns the products of the complex numbers of `lhs` and the complex conjugates of "
+            + "the complex numbers of `rhs`.",
+        paragraphs: [
+            "A complex number has its real part in an even lane and its imaginary part in the next."
+        ],
+        parameters: [
+            "lhs": "The vector of complex numbers to multiply.",
+            "rhs": "The vector of complex numbers whose conjugates multiply them.",
+        ],
+        returns:
+            "The complex product of each complex number of `lhs` and the conjugate of its complex "
+            + "number of `rhs`."
+    ),
+    Documentation(
+        "multiplyingComplexConjugateWhere",
+        summary:
+            "Returns the products of the complex numbers of `lhs` and the complex conjugates of "
+            + "the complex numbers of `rhs` in the lanes where `mask` is true, and zero in the "
+            + "others.",
+        paragraphs: [
+            "A complex number has its real part in an even lane and its imaginary part in the next."
+        ],
+        parameters: [
+            "lhs": "The vector of complex numbers to multiply.",
+            "rhs": "The vector of complex numbers whose conjugates multiply them.",
+            "mask": "The lanes to multiply.",
+        ],
+        returns:
+            "The complex product of each complex number of `lhs` and the conjugate of its complex "
+            + "number of `rhs` in the lanes where `mask` is true, and zero elsewhere."
+    ),
+    Documentation(
+        "multiplyingComplexWhereOtherwise",
+        summary:
+            "Returns the products of the complex numbers of `lhs` and the complex numbers of "
+            + "`rhs` in the lanes where `mask` is true, and the lanes of `otherwise` in the "
+            + "others.",
+        paragraphs: [
+            "A complex number has its real part in an even lane and its imaginary part in the next."
+        ],
+        parameters: [
+            "lhs": "The first vector of complex numbers to multiply.",
+            "rhs": "The second vector of complex numbers to multiply.",
+            "mask": "The lanes to multiply.",
+            "otherwise": "The vector whose lanes are returned where `mask` is false.",
+        ],
+        returns:
+            "The complex product of each pair of complex numbers in the lanes where `mask` is "
+            + "true, and the lanes of `otherwise` elsewhere."
+    ),
+    Documentation(
+        "multiRotatedRightBy",
+        summary:
+            "Returns the vector whose byte `j` of lane `i` is the lowest byte of `vector[i]` "
+            + "rotated right by `indices[8 * i + j]` bits.",
+        paragraphs: [
+            "A byte of `indices` that is not in `0...63` gives an implementation-defined byte."
+        ],
+        parameters: [
+            "vector": "The vector whose lanes are rotated.",
+            "indices": "The number of bits to rotate by for each byte of the result.",
+        ],
+        returns: "The vector of the rotated bytes."
+    ),
+    Documentation(
+        "rotatedLeft",
+        summary: "Returns `vector[i]` rotated left by `bits & (Lane.bitWidth - 1)` bits.",
+        parameters: [
+            "vector": "The vector to rotate.",
+            "bits": "The number of bits to rotate each lane by.",
+        ],
+        returns: "The rotated lanes."
+    ),
+    Documentation(
+        "rotatedLeftBy",
+        summary: "Returns `vector[i]` rotated left by `bits[i] & (Lane.bitWidth - 1)` bits.",
+        parameters: [
+            "vector": "The vector to rotate.",
+            "bits": "The number of bits to rotate each lane of `vector` by.",
+        ],
+        returns: "The rotated lanes."
+    ),
+    Documentation(
+        "rotatedRight",
+        summary: "Returns `vector[i]` rotated right by `bits & (Lane.bitWidth - 1)` bits.",
+        parameters: [
+            "vector": "The vector to rotate.",
+            "bits": "The number of bits to rotate each lane by.",
+        ],
+        returns: "The rotated lanes."
+    ),
+    Documentation(
+        "rotatedRightBy",
+        summary: "Returns `vector[i]` rotated right by `bits[i] & (Lane.bitWidth - 1)` bits.",
+        parameters: [
+            "vector": "The vector to rotate.",
+            "bits": "The number of bits to rotate each lane of `vector` by.",
+        ],
+        returns: "The rotated lanes."
+    ),
+    Documentation(
+        "roundingShiftedRight",
+        formula: "bits == 0 ? vector[i] : ((vector[i] >> (bits - 1)) + 1) >> 1",
+        paragraphs: [
+            "Shifted lanes are implementation-defined if `bits` is not in `0..<Lane.bitWidth`."
+        ],
+        parameters: [
+            "vector": "The vector to shift.",
+            "bits": "The number of bits to shift each lane by.",
+        ],
+        returns: "The shifted lanes."
+    ),
+    Documentation(
+        "roundingShiftedRightBy",
+        formula: "bits[i] == 0 ? vector[i] : ((vector[i] >> (bits[i] - 1)) + 1) >> 1",
+        paragraphs: [
+            "A shifted lane is implementation-defined if `bits[i]` is not in `0..<Lane.bitWidth`."
+        ],
+        parameters: [
+            "vector": "The vector to shift.",
+            "bits": "The number of bits to shift each lane of `vector` by.",
+        ],
+        returns: "The shifted lanes."
+    ),
+    Documentation(
+        "shiftedLeft",
+        formula: "vector[i] << bits",
+        masked: "shift",
+        paragraphs: [
+            "Shifted lanes are implementation-defined if `bits` is not in `0..<Lane.bitWidth`."
+        ],
+        parameters: [
+            "vector": "The vector to shift.",
+            "bits": "The number of bits to shift each lane by.",
+        ],
+        returns: "The shifted lanes."
+    ),
+    Documentation(
+        "shiftedLeftBy",
+        formula: "vector[i] << bits[i]",
+        masked: "shift",
+        paragraphs: [
+            "A shifted lane is implementation-defined if `bits[i]` is not in `0..<Lane.bitWidth`."
+        ],
+        parameters: [
+            "vector": "The vector to shift.",
+            "bits": "The number of bits to shift each lane of `vector` by.",
+        ],
+        returns: "The shifted lanes."
+    ),
+    Documentation(
+        "shiftedRight",
+        formula: "vector[i] >> bits",
+        masked: "shift",
+        paragraphs: [
+            "Shifted lanes are implementation-defined if `bits` is not in `0..<Lane.bitWidth`."
+        ],
+        parameters: [
+            "vector": "The vector to shift.",
+            "bits": "The number of bits to shift each lane by.",
+        ],
+        returns: "The shifted lanes."
+    ),
+    Documentation(
+        "shiftedRightBy",
+        formula: "vector[i] >> bits[i]",
+        masked: "shift",
+        paragraphs: [
+            "A shifted lane is implementation-defined if `bits[i]` is not in `0..<Lane.bitWidth`."
+        ],
+        parameters: [
+            "vector": "The vector to shift.",
+            "bits": "The number of bits to shift each lane of `vector` by.",
+        ],
+        returns: "The shifted lanes."
+    ),
+    Documentation(
+        "combinedShiftedRightBytes",
+        summary:
+            "Returns the blocks that result from shifting each block of `upper` concatenated "
+            + "above the same block of `lower` right by `bytes` bytes.",
+        parameters: [
+            "upper": "The vector whose blocks are the upper part of each concatenation.",
+            "lower": "The vector whose blocks are the lower part of each concatenation.",
+            "bytes": "The number of bytes to shift by.",
+        ],
+        returns: "The shifted blocks."
+    ),
+    Documentation(
+        "combinedShiftedRightLanes",
+        summary:
+            "Returns the blocks that result from shifting each block of `upper` concatenated "
+            + "above the same block of `lower` right by `lanes` lanes.",
+        parameters: [
+            "upper": "The vector whose blocks are the upper part of each concatenation.",
+            "lower": "The vector whose blocks are the lower part of each concatenation.",
+            "lanes": "The number of lanes to shift by.",
+        ],
+        returns: "The shifted blocks."
+    ),
+    Documentation(
+        "shiftedLeftBytes",
+        summary:
+            "Returns `vector` with the bytes of each block shifted left by `bytes` bytes, filling "
+            + "with zero.",
+        parameters: [
+            "vector": "The vector to shift.",
+            "bytes": "The number of bytes to shift by.",
+        ],
+        returns: "The shifted vector."
+    ),
+    Documentation(
+        "shiftedRightBytes",
+        summary:
+            "Returns `vector` with the bytes of each block shifted right by `bytes` bytes, "
+            + "filling with zero.",
+        parameters: [
+            "vector": "The vector to shift.",
+            "bytes": "The number of bytes to shift by.",
+        ],
+        returns: "The shifted vector."
+    ),
+    Documentation(
+        "shiftedRightLanes",
+        summary:
+            "Returns `vector` with the lanes of each block shifted right by `lanes` lanes, "
+            + "filling with zero.",
+        parameters: [
+            "vector": "The vector to shift.",
+            "lanes": "The number of lanes to shift by.",
+        ],
+        returns: "The shifted vector."
+    ),
+    Documentation(
+        "aesInverseMixColumns",
+        summary:
+            "Returns `InvMixColumns(state)`, the InvMixColumns operation of the AES decryption "
+            + "algorithm, for each block.",
+        paragraphs: [
+            "The AES Equivalent Inverse Cipher uses this operation in its key expansion."
+        ],
+        parameters: ["state": "The vector of AES states, one per block."],
+        returns: "The states after the operation."
+    ),
+    Documentation(
+        "aesKeyGenerationAssist",
+        summary:
+            "Returns the AES key generation assist of each block of `vector` with the round "
+            + "constant `roundConstant`.",
+        paragraphs: [
+            DocumentedParagraph(
+                "In each block it applies the AES `SubBytes` operation to every byte of `vector`, "
+                    + "then takes the bytes at the indices "
+                    + "`4, 5, 6, 7, 5, 6, 7, 4, 12, 13, 14, 15, 13, 14, 15, 12` of the result, "
+                    + "and XORs `roundConstant` into bytes 4 and 12.",
+                lanes: .integer
+            )
+        ],
+        parameters: [
+            "vector": "The vector whose blocks are the input of the operation.",
+            "roundConstant": "The round constant to XOR into bytes 4 and 12 of each block.",
+        ],
+        returns: "The result of the operation for each block."
+    ),
+    Documentation(
+        "aesLastRound",
+        summary:
+            "Returns `SubBytes(ShiftRows(state)) ^ roundKey`, the last round of AES encryption of "
+            + "each block.",
+        parameters: [
+            "state": "The vector of AES states, one per block.",
+            "roundKey": "The vector of round keys, one per block.",
+        ],
+        returns: "The states after the last round."
+    ),
+    Documentation(
+        "aesLastRoundInverse",
+        summary:
+            "Returns `InvShiftRows(InvSubBytes(state)) ^ roundKey`, the last round of AES "
+            + "decryption of each block.",
+        parameters: [
+            "state": "The vector of AES states, one per block.",
+            "roundKey": "The vector of round keys, one per block.",
+        ],
+        returns: "The states after the last round."
+    ),
+    Documentation(
+        "aesRound",
+        summary:
+            "Returns `MixColumns(SubBytes(ShiftRows(state))) ^ roundKey`, one round of AES "
+            + "encryption of each block.",
+        parameters: [
+            "state": "The vector of AES states, one per block.",
+            "roundKey": "The vector of round keys, one per block.",
+        ],
+        returns: "The states after the round."
+    ),
+    Documentation(
+        "aesRoundInverse",
+        summary:
+            "Returns `InvMixColumns(InvShiftRows(InvSubBytes(state))) ^ roundKey`, one round of "
+            + "AES decryption of each block with the Equivalent Inverse Cipher.",
+        parameters: [
+            "state": "The vector of AES states, one per block.",
+            "roundKey": "The vector of round keys, one per block.",
+        ],
+        returns: "The states after the round."
+    ),
+    Documentation(
+        "carrylessMultiplyingLower",
+        summary:
+            "Returns the 128-bit carryless product of the lower 64 bits of `lhs` and `rhs` in "
+            + "each block.",
+        parameters: [
+            "lhs": "The first vector to multiply.",
+            "rhs": "The second vector to multiply.",
+        ],
+        returns: "The vector whose blocks hold the 128-bit products."
+    ),
+    Documentation(
+        "carrylessMultiplyingUpper",
+        summary:
+            "Returns the 128-bit carryless product of the upper 64 bits of `lhs` and `rhs` in "
+            + "each block.",
+        parameters: [
+            "lhs": "The first vector to multiply.",
+            "rhs": "The second vector to multiply.",
+        ],
+        returns: "The vector whose blocks hold the 128-bit products."
+    ),
 ]
 
 let documentationByKey = Dictionary(grouping: documentationEntries, by: \.key)

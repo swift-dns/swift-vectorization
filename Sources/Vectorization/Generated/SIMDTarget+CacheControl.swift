@@ -4,24 +4,42 @@ public import CVectorizationOps
 
 extension SIMDTarget {
     /// Makes the values written by earlier `storeStreaming` calls visible on the current core.
+    ///
+    /// Corresponds to Google Highway's `FlushStream`.
+    ///
+    /// This does not synchronize with other cores: to share the stored values with them, the
+    /// writing core must publish their availability after this call, for example through a mutex or
+    /// an atomic flag.
     @export(implementation) @inline(always)
     public static func flushStreams() {
         cvectorization_ops_flush_streams()
     }
 
     /// Invalidates and flushes the cache line containing `pointer`, if possible.
+    ///
+    /// Corresponds to Google Highway's `FlushCacheline`.
+    ///
+    /// - Parameters:
+    ///   - pointer: The pointer to an address in the cache line to flush.
     @export(implementation) @inline(always)
     public static func flushCacheLine(containing pointer: UnsafeRawPointer) {
         unsafe cvectorization_ops_flush_cache_line(pointer)
     }
 
     /// Optionally begins loading the cache line containing `pointer`, to speed up later loads.
+    ///
+    /// Corresponds to Google Highway's `Prefetch`.
+    ///
+    /// - Parameters:
+    ///   - pointer: The pointer to an address in the cache line to load.
     @export(implementation) @inline(always)
     public static func prefetch(_ pointer: UnsafeRawPointer) {
         unsafe cvectorization_ops_prefetch(pointer)
     }
 
     /// May reduce power consumption when called inside a spin loop.
+    ///
+    /// Corresponds to Google Highway's `Pause`.
     @export(implementation) @inline(always)
     public static func pause() {
         cvectorization_ops_pause()

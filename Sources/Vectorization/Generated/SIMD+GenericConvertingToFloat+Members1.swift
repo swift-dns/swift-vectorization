@@ -15,6 +15,14 @@ extension SIMD where Lane: SIMDFloatElement {
         Source._vector(convertingToFloat: vector)
     }
 
+    /// Returns `vector[i]` converted to `Lane` where `mask` is true, and zero elsewhere.
+    ///
+    /// Corresponds to Google Highway's `MaskedConvertTo`.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to convert.
+    ///   - mask: The lanes to convert.
+    /// - Returns: The converted lanes where `mask` is true, and zero elsewhere.
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func vector<Source: SIMDFloatConvertibleElement>(
         converting vector: SIMD<Source>,

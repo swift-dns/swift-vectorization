@@ -13,42 +13,114 @@ extension SIMD where Lane: SIMDSignedElement {
         Lane._negated(vector)
     }
 
+    /// Returns `abs(vector[i])`, wrapping on overflow for integer lanes.
+    ///
+    /// Corresponds to Google Highway's `Abs`.
+    ///
+    /// For integer lanes, the magnitude of the smallest value is the value itself.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector whose magnitudes are returned.
+    /// - Returns: The magnitudes of the lanes.
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func magnitude(_ vector: SIMD) -> SIMD {
         Lane._magnitude(vector)
     }
 
+    /// Returns `vector` with the odd lanes, the imaginary parts of its complex numbers, negated.
+    ///
+    /// Corresponds to Google Highway's `ComplexConj`.
+    ///
+    /// A complex number has its real part in an even lane and its imaginary part in the next.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector of complex numbers to conjugate.
+    /// - Returns: The complex conjugates.
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func complexConjugate(_ vector: SIMD) -> SIMD {
         Lane._complexConjugate(vector)
     }
 
+    /// Returns `vector[i] < 0 ? 0 : vector[i]`.
+    ///
+    /// Corresponds to Google Highway's `ZeroIfNegative`.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector whose negative lanes are set to zero.
+    /// - Returns: The lanes of `vector` where they are not negative, and zero elsewhere.
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func zeroingNegative(_ vector: SIMD) -> SIMD {
         Lane._zeroingNegative(vector)
     }
 
+    /// Returns `vector[i] < 0 ? ifTrue[i] : ifFalse[i]`.
+    ///
+    /// Corresponds to Google Highway's `IfNegativeThenElse`.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector whose negative lanes select the lanes of `ifTrue`.
+    ///   - ifTrue: The vector whose lanes are returned where `vector` is negative.
+    ///   - ifFalse: The vector whose lanes are returned where `vector` is not negative.
+    /// - Returns: The lanes of `ifTrue` where `vector` is negative, and the lanes of `ifFalse`
+    ///   elsewhere.
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func selectingIfNegative(_ vector: SIMD, _ ifTrue: SIMD, _ ifFalse: SIMD) -> SIMD
     {
         Lane._selectingIfNegative(vector, ifTrue, ifFalse)
     }
 
+    /// Returns `vector[i] < 0 ? ifTrue[i] : 0`.
+    ///
+    /// Corresponds to Google Highway's `IfNegativeThenElseZero`.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector whose negative lanes select the lanes of `ifTrue`.
+    ///   - ifTrue: The vector whose lanes are returned where `vector` is negative.
+    /// - Returns: The lanes of `ifTrue` where `vector` is negative, and zero elsewhere.
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func selectingIfNegativeOrZero(_ vector: SIMD, _ ifTrue: SIMD) -> SIMD {
         Lane._selectingIfNegativeOrZero(vector, ifTrue)
     }
 
+    /// Returns `vector[i] < 0 ? 0 : ifFalse[i]`.
+    ///
+    /// Corresponds to Google Highway's `IfNegativeThenZeroElse`.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector whose negative lanes are set to zero.
+    ///   - ifFalse: The vector whose lanes are returned where `vector` is not negative.
+    /// - Returns: Zero where `vector` is negative, and the lanes of `ifFalse` elsewhere.
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func zeroingIfNegative(_ vector: SIMD, _ ifFalse: SIMD) -> SIMD {
         Lane._zeroingIfNegative(vector, ifFalse)
     }
 
+    /// Returns `-vector[i]` where `sign[i]` is negative, and `vector[i]` where `sign[i]` is
+    /// positive.
+    ///
+    /// Corresponds to Google Highway's `IfNegativeThenNegOrUndefIfZero`.
+    ///
+    /// Where a lane of `sign` is zero, the result lane is implementation-defined.
+    ///
+    /// It equals either zero or the lane of `vector`.
+    ///
+    /// - Parameters:
+    ///   - sign: The vector whose signs select the lanes to negate.
+    ///   - vector: The vector whose lanes are negated or kept.
+    /// - Returns: The negated lanes of `vector` where `sign` is negative, and the unchanged lanes
+    ///   where it is positive.
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func negatingIfNegative(_ sign: SIMD, _ vector: SIMD) -> SIMD {
         Lane._negatingIfNegative(sign, vector)
     }
 
+    /// Returns `vector[i] < 0`.
+    ///
+    /// Corresponds to Google Highway's `IsNegative`.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to test.
+    /// - Returns: A mask that is true in each lane where `vector` is less than zero.
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func isNegative(_ vector: SIMD) -> Mask {
         Lane._isNegative(vector)

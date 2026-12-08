@@ -5,6 +5,19 @@ public import CVectorizationOps
 
 @available(SwiftStdlib 5.3, *)
 extension SIMD where Lane == Float16 {
+    /// Returns a vector whose lanes are the first elements of `source` in order where `mask` is
+    /// true, and the lanes of `otherwise` elsewhere.
+    ///
+    /// Corresponds to Google Highway's `MaskedLoadExpandOr`.
+    ///
+    /// May read `laneCount` elements of `source`, even if fewer lanes of `mask` are true.
+    ///
+    /// - Parameters:
+    ///   - source: The pointer to load from.
+    ///   - mask: The mask whose true lanes receive the elements of `source`.
+    ///   - otherwise: The vector whose lanes are returned where `mask` is false.
+    /// - Returns: The expanded elements where `mask` is true, and the lanes of `otherwise`
+    ///   elsewhere.
     @export(implementation) @inline(always)
     public static func loadExpanded(
         from source: UnsafePointer<Lane>,
@@ -20,6 +33,20 @@ extension SIMD where Lane == Float16 {
         )
     }
 
+    /// Returns a vector whose lanes are the first elements of `span` in order where `mask` is true,
+    /// and the lanes of `otherwise` elsewhere.
+    ///
+    /// Corresponds to Google Highway's `MaskedLoadExpandOr`.
+    ///
+    /// May read `laneCount` elements of `span`, even if fewer lanes of `mask` are true.
+    ///
+    /// - Parameters:
+    ///   - span: The span to load from.
+    ///   - mask: The mask whose true lanes receive the elements of `span`.
+    ///   - otherwise: The vector whose lanes are returned where `mask` is false.
+    /// - Returns: The expanded elements where `mask` is true, and the lanes of `otherwise`
+    ///   elsewhere.
+    /// - Precondition: `span` has at least `laneCount` elements.
     @export(implementation) @inline(always)
     public static func loadExpanded(
         from span: Span<Lane>,
@@ -30,6 +57,20 @@ extension SIMD where Lane == Float16 {
         return unsafe loadExpanded(fromUnchecked: span, where: mask, otherwise: otherwise)
     }
 
+    /// Returns a vector whose lanes are the first elements of `span` in order where `mask` is true,
+    /// and the lanes of `otherwise` elsewhere.
+    ///
+    /// Corresponds to Google Highway's `MaskedLoadExpandOr`.
+    ///
+    /// May read `laneCount` elements of `span`, even if fewer lanes of `mask` are true.
+    ///
+    /// - Parameters:
+    ///   - span: The span to load from.
+    ///   - mask: The mask whose true lanes receive the elements of `span`.
+    ///   - otherwise: The vector whose lanes are returned where `mask` is false.
+    /// - Returns: The expanded elements where `mask` is true, and the lanes of `otherwise`
+    ///   elsewhere.
+    /// - Requires: `span` has at least `laneCount` elements.
     @unsafe @export(implementation) @inline(always)
     public static func loadExpanded(
         fromUnchecked span: Span<Lane>,
@@ -48,77 +89,215 @@ extension SIMD where Lane == Float16 {
         }
     }
 
+    /// Returns blocks whose lanes alternate between the lower halves of the blocks of `lhs` and
+    /// `rhs`, starting with `lhs`.
+    ///
+    /// Corresponds to Google Highway's `InterleaveLower`.
+    ///
+    /// - Parameters:
+    ///   - lhs: The vector whose lanes become the even lanes of the result.
+    ///   - rhs: The vector whose lanes become the odd lanes of the result.
+    /// - Returns: The alternating lanes of the lower halves of `lhs` and `rhs`.
     @export(implementation) @inline(always)
     public static func interleavingLower(_ lhs: SIMD, _ rhs: SIMD) -> SIMD {
         SIMD(raw: cvectorization_ops_interleaving_lower_f16(lhs.raw, rhs.raw))
     }
 
+    /// Returns blocks whose lanes alternate between the upper halves of the blocks of `lhs` and
+    /// `rhs`, starting with `lhs`.
+    ///
+    /// Corresponds to Google Highway's `InterleaveUpper`.
+    ///
+    /// - Parameters:
+    ///   - lhs: The vector whose lanes become the even lanes of the result.
+    ///   - rhs: The vector whose lanes become the odd lanes of the result.
+    /// - Returns: The alternating lanes of the upper halves of `lhs` and `rhs`.
     @export(implementation) @inline(always)
     public static func interleavingUpper(_ lhs: SIMD, _ rhs: SIMD) -> SIMD {
         SIMD(raw: cvectorization_ops_interleaving_upper_f16(lhs.raw, rhs.raw))
     }
 
+    /// Returns `i % 2 == 0 ? lhs[i] : rhs[i - 1]`.
+    ///
+    /// Corresponds to Google Highway's `InterleaveEven`.
+    ///
+    /// - Parameters:
+    ///   - lhs: The vector whose even lanes become the even lanes of the result.
+    ///   - rhs: The vector whose even lanes become the odd lanes of the result.
+    /// - Returns: The alternating even lanes of `lhs` and `rhs`.
     @export(implementation) @inline(always)
     public static func interleavingEven(_ lhs: SIMD, _ rhs: SIMD) -> SIMD {
         SIMD(raw: cvectorization_ops_interleaving_even_f16(lhs.raw, rhs.raw))
     }
 
+    /// Returns `i % 2 == 0 ? lhs[i + 1] : rhs[i]`.
+    ///
+    /// Corresponds to Google Highway's `InterleaveOdd`.
+    ///
+    /// - Parameters:
+    ///   - lhs: The vector whose odd lanes become the even lanes of the result.
+    ///   - rhs: The vector whose odd lanes become the odd lanes of the result.
+    /// - Returns: The alternating odd lanes of `lhs` and `rhs`.
     @export(implementation) @inline(always)
     public static func interleavingOdd(_ lhs: SIMD, _ rhs: SIMD) -> SIMD {
         SIMD(raw: cvectorization_ops_interleaving_odd_f16(lhs.raw, rhs.raw))
     }
 
+    /// Returns `i % 2 == 0 ? even[i] : odd[i]`.
+    ///
+    /// Corresponds to Google Highway's `OddEven`.
+    ///
+    /// - Parameters:
+    ///   - odd: The vector whose odd lanes are returned.
+    ///   - even: The vector whose even lanes are returned.
+    /// - Returns: The odd lanes of `odd` and the even lanes of `even`.
     @export(implementation) @inline(always)
     public static func oddEven(_ odd: SIMD, _ even: SIMD) -> SIMD {
         SIMD(raw: cvectorization_ops_odd_even_f16(odd.raw, even.raw))
     }
 
+    /// Returns `vector[i & ~1]`.
+    ///
+    /// Corresponds to Google Highway's `DupEven`.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector whose even lanes are copied.
+    /// - Returns: The even lanes of `vector`, each repeated in the odd lane after it.
     @export(implementation) @inline(always)
     public static func duplicatingEven(_ vector: SIMD) -> SIMD {
         SIMD(raw: cvectorization_ops_duplicating_even_f16(vector.raw))
     }
 
+    /// Returns `vector[i | 1]`.
+    ///
+    /// Corresponds to Google Highway's `DupOdd`.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector whose odd lanes are copied.
+    /// - Returns: The odd lanes of `vector`, each repeated in the even lane before it.
     @export(implementation) @inline(always)
     public static func duplicatingOdd(_ vector: SIMD) -> SIMD {
         SIMD(raw: cvectorization_ops_duplicating_odd_f16(vector.raw))
     }
 
+    /// Returns a vector whose blocks at odd indices come from `odd` and whose blocks at even
+    /// indices come from `even`.
+    ///
+    /// Corresponds to Google Highway's `OddEvenBlocks`.
+    ///
+    /// If the vector has one block, the result is `even`.
+    ///
+    /// - Parameters:
+    ///   - odd: The vector whose blocks at odd indices are returned.
+    ///   - even: The vector whose blocks at even indices are returned.
+    /// - Returns: The blocks of `odd` at odd indices and the blocks of `even` at even indices.
     @export(implementation) @inline(always)
     public static func oddEvenBlocks(_ odd: SIMD, _ even: SIMD) -> SIMD {
         SIMD(raw: cvectorization_ops_odd_even_blocks_f16(odd.raw, even.raw))
     }
 
+    /// Returns `vector` with the blocks at index `2 * i` and `2 * i + 1` swapped.
+    ///
+    /// Corresponds to Google Highway's `SwapAdjacentBlocks`.
+    ///
+    /// The result is unspecified if `blockCount` is less than 2.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector whose blocks are swapped.
+    /// - Returns: The vector with each pair of adjacent blocks swapped.
     @export(implementation) @inline(always)
     public static func swappingAdjacentBlocks(_ vector: SIMD) -> SIMD {
         SIMD(raw: cvectorization_ops_swapping_adjacent_blocks_f16(vector.raw))
     }
 
+    /// Returns blocks that alternate between the blocks of `lhs` and `rhs` at even indices,
+    /// starting with `lhs`.
+    ///
+    /// Corresponds to Google Highway's `InterleaveEvenBlocks`.
+    ///
+    /// The result is unspecified if `blockCount` is less than 2.
+    ///
+    /// - Parameters:
+    ///   - lhs: The vector whose blocks at even indices become the even blocks of the result.
+    ///   - rhs: The vector whose blocks at even indices become the odd blocks of the result.
+    /// - Returns: The alternating blocks of `lhs` and `rhs` at even indices.
     @export(implementation) @inline(always)
     public static func interleavingEvenBlocks(_ lhs: SIMD, _ rhs: SIMD) -> SIMD {
         SIMD(raw: cvectorization_ops_interleaving_even_blocks_f16(lhs.raw, rhs.raw))
     }
 
+    /// Returns blocks that alternate between the blocks of `lhs` and `rhs` at odd indices, starting
+    /// with `lhs`.
+    ///
+    /// Corresponds to Google Highway's `InterleaveOddBlocks`.
+    ///
+    /// The result is unspecified if `blockCount` is less than 2.
+    ///
+    /// - Parameters:
+    ///   - lhs: The vector whose blocks at odd indices become the even blocks of the result.
+    ///   - rhs: The vector whose blocks at odd indices become the odd blocks of the result.
+    /// - Returns: The alternating blocks of `lhs` and `rhs` at odd indices.
     @export(implementation) @inline(always)
     public static func interleavingOddBlocks(_ lhs: SIMD, _ rhs: SIMD) -> SIMD {
         SIMD(raw: cvectorization_ops_interleaving_odd_blocks_f16(lhs.raw, rhs.raw))
     }
 
+    /// Returns blocks that alternate between the blocks in the lower half of `lhs` and `rhs`,
+    /// starting with `lhs`.
+    ///
+    /// Corresponds to Google Highway's `InterleaveLowerBlocks`.
+    ///
+    /// The result is unspecified if `blockCount` is less than 2.
+    ///
+    /// - Parameters:
+    ///   - lhs: The vector whose lower blocks become the even blocks of the result.
+    ///   - rhs: The vector whose lower blocks become the odd blocks of the result.
+    /// - Returns: The alternating blocks of the lower halves of `lhs` and `rhs`.
     @export(implementation) @inline(always)
     public static func interleavingLowerBlocks(_ lhs: SIMD, _ rhs: SIMD) -> SIMD {
         SIMD(raw: cvectorization_ops_interleaving_lower_blocks_f16(lhs.raw, rhs.raw))
     }
 
+    /// Returns blocks that alternate between the blocks in the upper half of `lhs` and `rhs`,
+    /// starting with `lhs`.
+    ///
+    /// Corresponds to Google Highway's `InterleaveUpperBlocks`.
+    ///
+    /// The result is unspecified if `blockCount` is less than 2.
+    ///
+    /// - Parameters:
+    ///   - lhs: The vector whose upper blocks become the even blocks of the result.
+    ///   - rhs: The vector whose upper blocks become the odd blocks of the result.
+    /// - Returns: The alternating blocks of the upper halves of `lhs` and `rhs`.
     @export(implementation) @inline(always)
     public static func interleavingUpperBlocks(_ lhs: SIMD, _ rhs: SIMD) -> SIMD {
         SIMD(raw: cvectorization_ops_interleaving_upper_blocks_f16(lhs.raw, rhs.raw))
     }
 
+    /// Returns a vector whose lanes all equal `vector[lane]`.
+    ///
+    /// Corresponds to Google Highway's `BroadcastLane`.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to take the lane from.
+    ///   - lane: The index of the lane to broadcast.
+    /// - Returns: The vector of the broadcast lane.
+    /// - Precondition: `lane` is in range of `0..<laneCount`.
     @export(implementation) @inline(always)
     public static func broadcasting(_ vector: SIMD, lane: Int) -> SIMD {
         precondition(lane >= 0 && lane < laneCount, "Lane is negative or not in the vector")
         return unsafe broadcasting(vector, laneUnchecked: lane)
     }
 
+    /// Returns a vector whose lanes all equal `vector[lane]`.
+    ///
+    /// Corresponds to Google Highway's `BroadcastLane`.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to take the lane from.
+    ///   - lane: The index of the lane to broadcast.
+    /// - Returns: The vector of the broadcast lane.
+    /// - Requires: `lane` is in range of `0..<laneCount`.
     @unsafe @export(implementation) @inline(always)
     public static func broadcasting(_ vector: SIMD, laneUnchecked lane: Int) -> SIMD {
         assert(lane >= 0 && lane < laneCount, "Lane is negative or not in the vector")
@@ -130,12 +309,30 @@ extension SIMD where Lane == Float16 {
         )
     }
 
+    /// Returns a vector whose blocks all equal the block of `vector` at index `block`.
+    ///
+    /// Corresponds to Google Highway's `BroadcastBlock`.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to take the block from.
+    ///   - block: The index of the block to broadcast.
+    /// - Returns: The vector of the broadcast block.
+    /// - Precondition: `block` is in range of `0..<blockCount`.
     @export(implementation) @inline(always)
     public static func broadcasting(_ vector: SIMD, block: Int) -> SIMD {
         precondition(block >= 0 && block < blockCount, "Block is negative or not in the vector")
         return unsafe broadcasting(vector, blockUnchecked: block)
     }
 
+    /// Returns a vector whose blocks all equal the block of `vector` at index `block`.
+    ///
+    /// Corresponds to Google Highway's `BroadcastBlock`.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to take the block from.
+    ///   - block: The index of the block to broadcast.
+    /// - Returns: The vector of the broadcast block.
+    /// - Requires: `block` is in range of `0..<blockCount`.
     @unsafe @export(implementation) @inline(always)
     public static func broadcasting(_ vector: SIMD, blockUnchecked block: Int) -> SIMD {
         assert(block >= 0 && block < blockCount, "Block is negative or not in the vector")
@@ -147,51 +344,144 @@ extension SIMD where Lane == Float16 {
         )
     }
 
+    /// Returns a vector whose upper half is the lower half of `upper` and whose lower half is the
+    /// lower half of `lower`.
+    ///
+    /// Corresponds to Google Highway's `ConcatLowerLower`.
+    ///
+    /// The halves are those of the whole vectors, not of each block.
+    ///
+    /// - Parameters:
+    ///   - upper: The vector whose lower half forms the upper half of the result.
+    ///   - lower: The vector whose lower half forms the lower half of the result.
+    /// - Returns: The concatenated halves.
     @export(implementation) @inline(always)
     public static func concatenatingLowerLower(_ upper: SIMD, _ lower: SIMD) -> SIMD {
         SIMD(raw: cvectorization_ops_concatenating_lower_lower_f16(upper.raw, lower.raw))
     }
 
+    /// Returns a vector whose upper half is the upper half of `upper` and whose lower half is the
+    /// upper half of `lower`.
+    ///
+    /// Corresponds to Google Highway's `ConcatUpperUpper`.
+    ///
+    /// The halves are those of the whole vectors, not of each block.
+    ///
+    /// - Parameters:
+    ///   - upper: The vector whose upper half forms the upper half of the result.
+    ///   - lower: The vector whose upper half forms the lower half of the result.
+    /// - Returns: The concatenated halves.
     @export(implementation) @inline(always)
     public static func concatenatingUpperUpper(_ upper: SIMD, _ lower: SIMD) -> SIMD {
         SIMD(raw: cvectorization_ops_concatenating_upper_upper_f16(upper.raw, lower.raw))
     }
 
+    /// Returns a vector whose upper half is the lower half of `upper` and whose lower half is the
+    /// upper half of `lower`.
+    ///
+    /// Corresponds to Google Highway's `ConcatLowerUpper`.
+    ///
+    /// The halves are those of the whole vectors, not of each block.
+    ///
+    /// - Parameters:
+    ///   - upper: The vector whose lower half forms the upper half of the result.
+    ///   - lower: The vector whose upper half forms the lower half of the result.
+    /// - Returns: The concatenated halves.
     @export(implementation) @inline(always)
     public static func concatenatingLowerUpper(_ upper: SIMD, _ lower: SIMD) -> SIMD {
         SIMD(raw: cvectorization_ops_concatenating_lower_upper_f16(upper.raw, lower.raw))
     }
 
+    /// Returns a vector whose upper half is the upper half of `upper` and whose lower half is the
+    /// lower half of `lower`.
+    ///
+    /// Corresponds to Google Highway's `ConcatUpperLower`.
+    ///
+    /// The halves are those of the whole vectors, not of each block.
+    ///
+    /// - Parameters:
+    ///   - upper: The vector whose upper half forms the upper half of the result.
+    ///   - lower: The vector whose lower half forms the lower half of the result.
+    /// - Returns: The concatenated halves.
     @export(implementation) @inline(always)
     public static func concatenatingUpperLower(_ upper: SIMD, _ lower: SIMD) -> SIMD {
         SIMD(raw: cvectorization_ops_concatenating_upper_lower_f16(upper.raw, lower.raw))
     }
 
+    /// Returns a vector whose upper half is the odd lanes of `upper` and whose lower half is the
+    /// odd lanes of `lower`.
+    ///
+    /// Corresponds to Google Highway's `ConcatOdd`.
+    ///
+    /// - Parameters:
+    ///   - upper: The vector whose odd lanes form the upper half.
+    ///   - lower: The vector whose odd lanes form the lower half.
+    /// - Returns: The concatenated odd lanes.
     @export(implementation) @inline(always)
     public static func concatenatingOdd(_ upper: SIMD, _ lower: SIMD) -> SIMD {
         SIMD(raw: cvectorization_ops_concatenating_odd_f16(upper.raw, lower.raw))
     }
 
+    /// Returns a vector whose upper half is the even lanes of `upper` and whose lower half is the
+    /// even lanes of `lower`.
+    ///
+    /// Corresponds to Google Highway's `ConcatEven`.
+    ///
+    /// - Parameters:
+    ///   - upper: The vector whose even lanes form the upper half.
+    ///   - lower: The vector whose even lanes form the lower half.
+    /// - Returns: The concatenated even lanes.
     @export(implementation) @inline(always)
     public static func concatenatingEven(_ upper: SIMD, _ lower: SIMD) -> SIMD {
         SIMD(raw: cvectorization_ops_concatenating_even_f16(upper.raw, lower.raw))
     }
 
+    /// Returns alternating lanes from the lower halves of `lhs` and `rhs`, starting with `lhs[0]`.
+    ///
+    /// Corresponds to Google Highway's `InterleaveWholeLower`.
+    ///
+    /// - Parameters:
+    ///   - lhs: The vector that supplies the even lanes of the result.
+    ///   - rhs: The vector that supplies the odd lanes of the result.
+    /// - Returns: The interleaved lanes.
     @export(implementation) @inline(always)
     public static func interleavingWholeLower(_ lhs: SIMD, _ rhs: SIMD) -> SIMD {
         SIMD(raw: cvectorization_ops_interleaving_whole_lower_f16(lhs.raw, rhs.raw))
     }
 
+    /// Returns alternating lanes from the upper halves of `lhs` and `rhs`, starting with
+    /// `lhs[laneCount / 2]`.
+    ///
+    /// Corresponds to Google Highway's `InterleaveWholeUpper`.
+    ///
+    /// - Parameters:
+    ///   - lhs: The vector that supplies the even lanes of the result.
+    ///   - rhs: The vector that supplies the odd lanes of the result.
+    /// - Returns: The interleaved lanes.
     @export(implementation) @inline(always)
     public static func interleavingWholeUpper(_ lhs: SIMD, _ rhs: SIMD) -> SIMD {
         SIMD(raw: cvectorization_ops_interleaving_whole_upper_f16(lhs.raw, rhs.raw))
     }
 
+    /// Returns the lower half of `vector`.
+    ///
+    /// Corresponds to Google Highway's `LowerHalf`.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector whose lower half is returned.
+    /// - Returns: A vector of the lower `laneCount / 2` lanes of `vector`.
     @export(implementation) @inline(always)
     public static func lowerHalf(_ vector: SIMD) -> HalfVector {
         HalfVector(raw: cvectorization_ops_lower_half_f16(vector.raw))
     }
 
+    /// Returns the upper half of `vector`.
+    ///
+    /// Corresponds to Google Highway's `UpperHalf`.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector whose upper half is returned.
+    /// - Returns: A vector of the upper `laneCount / 2` lanes of `vector`.
     @export(implementation) @inline(always)
     public static func upperHalf(_ vector: SIMD) -> HalfVector {
         HalfVector(raw: cvectorization_ops_upper_half_f16(vector.raw))
@@ -210,91 +500,235 @@ extension SIMD where Lane == Float16 {
         SIMD(raw: cvectorization_ops_combining_f16(upper.raw, lower.raw))
     }
 
+    /// Returns a vector whose upper half is zero and whose lower half is `vector`.
+    ///
+    /// Corresponds to Google Highway's `ZeroExtendVector`.
+    ///
+    /// - Parameters:
+    ///   - vector: The lanes of the lower half.
+    /// - Returns: The extended vector.
     @export(implementation) @inline(always)
     public static func zeroExtending(_ vector: HalfVector) -> SIMD {
         SIMD(raw: cvectorization_ops_zero_extending_f16(vector.raw))
     }
 
+    /// Returns the bits of `vector` reinterpreted as `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `BitCast`.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector whose bits are reinterpreted.
+    /// - Returns: The vector with the same bits as `vector`.
     @export(implementation) @inline(always)
     public static func vector(bitPattern vector: SIMD<UInt8>) -> SIMD {
         SIMD(raw: cvectorization_ops_vector_bit_pattern_u8_to_f16(vector.raw))
     }
 
+    /// Returns the bits of `vector` reinterpreted as `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `BitCast`.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector whose bits are reinterpreted.
+    /// - Returns: The vector with the same bits as `vector`.
     @export(implementation) @inline(always)
     public static func vector(bitPattern vector: SIMD<UInt16>) -> SIMD {
         SIMD(raw: cvectorization_ops_vector_bit_pattern_u16_to_f16(vector.raw))
     }
 
+    /// Returns the bits of `vector` reinterpreted as `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `BitCast`.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector whose bits are reinterpreted.
+    /// - Returns: The vector with the same bits as `vector`.
     @export(implementation) @inline(always)
     public static func vector(bitPattern vector: SIMD<UInt32>) -> SIMD {
         SIMD(raw: cvectorization_ops_vector_bit_pattern_u32_to_f16(vector.raw))
     }
 
+    /// Returns the bits of `vector` reinterpreted as `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `BitCast`.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector whose bits are reinterpreted.
+    /// - Returns: The vector with the same bits as `vector`.
     @export(implementation) @inline(always)
     public static func vector(bitPattern vector: SIMD<UInt64>) -> SIMD {
         SIMD(raw: cvectorization_ops_vector_bit_pattern_u64_to_f16(vector.raw))
     }
 
+    /// Returns the bits of `vector` reinterpreted as `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `BitCast`.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector whose bits are reinterpreted.
+    /// - Returns: The vector with the same bits as `vector`.
     @export(implementation) @inline(always)
     public static func vector(bitPattern vector: SIMD<Int8>) -> SIMD {
         SIMD(raw: cvectorization_ops_vector_bit_pattern_i8_to_f16(vector.raw))
     }
 
+    /// Returns the bits of `vector` reinterpreted as `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `BitCast`.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector whose bits are reinterpreted.
+    /// - Returns: The vector with the same bits as `vector`.
     @export(implementation) @inline(always)
     public static func vector(bitPattern vector: SIMD<Int16>) -> SIMD {
         SIMD(raw: cvectorization_ops_vector_bit_pattern_i16_to_f16(vector.raw))
     }
 
+    /// Returns the bits of `vector` reinterpreted as `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `BitCast`.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector whose bits are reinterpreted.
+    /// - Returns: The vector with the same bits as `vector`.
     @export(implementation) @inline(always)
     public static func vector(bitPattern vector: SIMD<Int32>) -> SIMD {
         SIMD(raw: cvectorization_ops_vector_bit_pattern_i32_to_f16(vector.raw))
     }
 
+    /// Returns the bits of `vector` reinterpreted as `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `BitCast`.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector whose bits are reinterpreted.
+    /// - Returns: The vector with the same bits as `vector`.
     @export(implementation) @inline(always)
     public static func vector(bitPattern vector: SIMD<Int64>) -> SIMD {
         SIMD(raw: cvectorization_ops_vector_bit_pattern_i64_to_f16(vector.raw))
     }
 
+    /// Returns the bits of `vector` reinterpreted as `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `BitCast`.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector whose bits are reinterpreted.
+    /// - Returns: The vector with the same bits as `vector`.
     @export(implementation) @inline(always)
     public static func vector(bitPattern vector: SIMD<Float>) -> SIMD {
         SIMD(raw: cvectorization_ops_vector_bit_pattern_f32_to_f16(vector.raw))
     }
 
+    /// Returns the bits of `vector` reinterpreted as `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `BitCast`.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector whose bits are reinterpreted.
+    /// - Returns: The vector with the same bits as `vector`.
     @export(implementation) @inline(always)
     public static func vector(bitPattern vector: SIMD<Double>) -> SIMD {
         SIMD(raw: cvectorization_ops_vector_bit_pattern_f64_to_f16(vector.raw))
     }
 
+    /// Returns the bits of `vector` reinterpreted as `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `BitCast`.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector whose bits are reinterpreted.
+    /// - Returns: The vector with the same bits as `vector`.
     @export(implementation) @inline(always)
     public static func vector(bitPattern vector: SIMD<BFloat16>) -> SIMD {
         SIMD(raw: cvectorization_ops_vector_bit_pattern_bf16_to_f16(vector.raw))
     }
 
+    /// Returns the bytes of `vector` resized to the size of a full vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are unspecified.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func vector(resizing vector: SIMD<UInt8>) -> SIMD {
         SIMD(raw: cvectorization_ops_vector_resizing_u8_to_f16(vector.raw))
     }
 
+    /// Returns the bytes of `vector` resized to the size of a half vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are unspecified.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func halfVector(resizing vector: SIMD<UInt8>) -> HalfVector {
         HalfVector(raw: cvectorization_ops_half_vector_resizing_u8_to_f16(vector.raw))
     }
 
+    /// Returns the bytes of `vector` resized to the size of a quarter vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are unspecified.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func quarterVector(resizing vector: SIMD<UInt8>) -> QuarterVector {
         QuarterVector(raw: cvectorization_ops_quarter_vector_resizing_u8_to_f16(vector.raw))
     }
 
+    /// Returns the bytes of `vector` resized to the size of a full vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are unspecified.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func vector(resizing vector: SIMD<UInt8>.HalfVector) -> SIMD {
         SIMD(raw: cvectorization_ops_vector_resizing_half_vector_u8_to_f16(vector.raw))
     }
 
+    /// Returns the bytes of `vector` resized to the size of a half vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are unspecified.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func halfVector(resizing vector: SIMD<UInt8>.HalfVector) -> HalfVector {
         HalfVector(raw: cvectorization_ops_half_vector_resizing_half_vector_u8_to_f16(vector.raw))
     }
 
+    /// Returns the bytes of `vector` resized to the size of a quarter vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are unspecified.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func quarterVector(resizing vector: SIMD<UInt8>.HalfVector) -> QuarterVector {
         QuarterVector(
@@ -302,11 +736,31 @@ extension SIMD where Lane == Float16 {
         )
     }
 
+    /// Returns the bytes of `vector` resized to the size of a full vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are unspecified.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func vector(resizing vector: SIMD<UInt8>.QuarterVector) -> SIMD {
         SIMD(raw: cvectorization_ops_vector_resizing_quarter_vector_u8_to_f16(vector.raw))
     }
 
+    /// Returns the bytes of `vector` resized to the size of a half vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are unspecified.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func halfVector(resizing vector: SIMD<UInt8>.QuarterVector) -> HalfVector {
         HalfVector(
@@ -314,6 +768,16 @@ extension SIMD where Lane == Float16 {
         )
     }
 
+    /// Returns the bytes of `vector` resized to the size of a quarter vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are unspecified.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func quarterVector(resizing vector: SIMD<UInt8>.QuarterVector) -> QuarterVector {
         QuarterVector(
@@ -321,16 +785,46 @@ extension SIMD where Lane == Float16 {
         )
     }
 
+    /// Returns the bytes of `vector` resized to the size of a full vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are unspecified.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func vector(resizing vector: SIMD<UInt8>.EighthVector) -> SIMD {
         SIMD(raw: cvectorization_ops_vector_resizing_eighth_vector_u8_to_f16(vector.raw))
     }
 
+    /// Returns the bytes of `vector` resized to the size of a half vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are unspecified.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func halfVector(resizing vector: SIMD<UInt8>.EighthVector) -> HalfVector {
         HalfVector(raw: cvectorization_ops_half_vector_resizing_eighth_vector_u8_to_f16(vector.raw))
     }
 
+    /// Returns the bytes of `vector` resized to the size of a quarter vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are unspecified.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func quarterVector(resizing vector: SIMD<UInt8>.EighthVector) -> QuarterVector {
         QuarterVector(
@@ -338,31 +832,91 @@ extension SIMD where Lane == Float16 {
         )
     }
 
+    /// Returns the bytes of `vector` resized to the size of a full vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are unspecified.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func vector(resizing vector: SIMD<UInt16>) -> SIMD {
         SIMD(raw: cvectorization_ops_vector_resizing_u16_to_f16(vector.raw))
     }
 
+    /// Returns the bytes of `vector` resized to the size of a half vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are unspecified.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func halfVector(resizing vector: SIMD<UInt16>) -> HalfVector {
         HalfVector(raw: cvectorization_ops_half_vector_resizing_u16_to_f16(vector.raw))
     }
 
+    /// Returns the bytes of `vector` resized to the size of a quarter vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are unspecified.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func quarterVector(resizing vector: SIMD<UInt16>) -> QuarterVector {
         QuarterVector(raw: cvectorization_ops_quarter_vector_resizing_u16_to_f16(vector.raw))
     }
 
+    /// Returns the bytes of `vector` resized to the size of a full vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are unspecified.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func vector(resizing vector: SIMD<UInt16>.HalfVector) -> SIMD {
         SIMD(raw: cvectorization_ops_vector_resizing_half_vector_u16_to_f16(vector.raw))
     }
 
+    /// Returns the bytes of `vector` resized to the size of a half vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are unspecified.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func halfVector(resizing vector: SIMD<UInt16>.HalfVector) -> HalfVector {
         HalfVector(raw: cvectorization_ops_half_vector_resizing_half_vector_u16_to_f16(vector.raw))
     }
 
+    /// Returns the bytes of `vector` resized to the size of a quarter vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are unspecified.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func quarterVector(resizing vector: SIMD<UInt16>.HalfVector) -> QuarterVector {
         QuarterVector(
@@ -370,11 +924,31 @@ extension SIMD where Lane == Float16 {
         )
     }
 
+    /// Returns the bytes of `vector` resized to the size of a full vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are unspecified.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func vector(resizing vector: SIMD<UInt16>.QuarterVector) -> SIMD {
         SIMD(raw: cvectorization_ops_vector_resizing_quarter_vector_u16_to_f16(vector.raw))
     }
 
+    /// Returns the bytes of `vector` resized to the size of a half vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are unspecified.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func halfVector(resizing vector: SIMD<UInt16>.QuarterVector) -> HalfVector {
         HalfVector(
@@ -382,6 +956,16 @@ extension SIMD where Lane == Float16 {
         )
     }
 
+    /// Returns the bytes of `vector` resized to the size of a quarter vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are unspecified.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func quarterVector(resizing vector: SIMD<UInt16>.QuarterVector) -> QuarterVector {
         QuarterVector(
@@ -389,31 +973,91 @@ extension SIMD where Lane == Float16 {
         )
     }
 
+    /// Returns the bytes of `vector` resized to the size of a full vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are unspecified.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func vector(resizing vector: SIMD<UInt32>) -> SIMD {
         SIMD(raw: cvectorization_ops_vector_resizing_u32_to_f16(vector.raw))
     }
 
+    /// Returns the bytes of `vector` resized to the size of a half vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are unspecified.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func halfVector(resizing vector: SIMD<UInt32>) -> HalfVector {
         HalfVector(raw: cvectorization_ops_half_vector_resizing_u32_to_f16(vector.raw))
     }
 
+    /// Returns the bytes of `vector` resized to the size of a quarter vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are unspecified.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func quarterVector(resizing vector: SIMD<UInt32>) -> QuarterVector {
         QuarterVector(raw: cvectorization_ops_quarter_vector_resizing_u32_to_f16(vector.raw))
     }
 
+    /// Returns the bytes of `vector` resized to the size of a full vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are unspecified.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func vector(resizing vector: SIMD<UInt32>.HalfVector) -> SIMD {
         SIMD(raw: cvectorization_ops_vector_resizing_half_vector_u32_to_f16(vector.raw))
     }
 
+    /// Returns the bytes of `vector` resized to the size of a half vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are unspecified.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func halfVector(resizing vector: SIMD<UInt32>.HalfVector) -> HalfVector {
         HalfVector(raw: cvectorization_ops_half_vector_resizing_half_vector_u32_to_f16(vector.raw))
     }
 
+    /// Returns the bytes of `vector` resized to the size of a quarter vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are unspecified.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func quarterVector(resizing vector: SIMD<UInt32>.HalfVector) -> QuarterVector {
         QuarterVector(
@@ -421,31 +1065,91 @@ extension SIMD where Lane == Float16 {
         )
     }
 
+    /// Returns the bytes of `vector` resized to the size of a full vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are unspecified.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func vector(resizing vector: SIMD<UInt64>) -> SIMD {
         SIMD(raw: cvectorization_ops_vector_resizing_u64_to_f16(vector.raw))
     }
 
+    /// Returns the bytes of `vector` resized to the size of a half vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are unspecified.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func halfVector(resizing vector: SIMD<UInt64>) -> HalfVector {
         HalfVector(raw: cvectorization_ops_half_vector_resizing_u64_to_f16(vector.raw))
     }
 
+    /// Returns the bytes of `vector` resized to the size of a quarter vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are unspecified.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func quarterVector(resizing vector: SIMD<UInt64>) -> QuarterVector {
         QuarterVector(raw: cvectorization_ops_quarter_vector_resizing_u64_to_f16(vector.raw))
     }
 
+    /// Returns the bytes of `vector` resized to the size of a full vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are unspecified.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func vector(resizing vector: SIMD<UInt64>.HalfVector) -> SIMD {
         SIMD(raw: cvectorization_ops_vector_resizing_half_vector_u64_to_f16(vector.raw))
     }
 
+    /// Returns the bytes of `vector` resized to the size of a half vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are unspecified.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func halfVector(resizing vector: SIMD<UInt64>.HalfVector) -> HalfVector {
         HalfVector(raw: cvectorization_ops_half_vector_resizing_half_vector_u64_to_f16(vector.raw))
     }
 
+    /// Returns the bytes of `vector` resized to the size of a quarter vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are unspecified.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func quarterVector(resizing vector: SIMD<UInt64>.HalfVector) -> QuarterVector {
         QuarterVector(
@@ -453,31 +1157,91 @@ extension SIMD where Lane == Float16 {
         )
     }
 
+    /// Returns the bytes of `vector` resized to the size of a full vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are unspecified.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func vector(resizing vector: SIMD<Int8>) -> SIMD {
         SIMD(raw: cvectorization_ops_vector_resizing_i8_to_f16(vector.raw))
     }
 
+    /// Returns the bytes of `vector` resized to the size of a half vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are unspecified.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func halfVector(resizing vector: SIMD<Int8>) -> HalfVector {
         HalfVector(raw: cvectorization_ops_half_vector_resizing_i8_to_f16(vector.raw))
     }
 
+    /// Returns the bytes of `vector` resized to the size of a quarter vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are unspecified.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func quarterVector(resizing vector: SIMD<Int8>) -> QuarterVector {
         QuarterVector(raw: cvectorization_ops_quarter_vector_resizing_i8_to_f16(vector.raw))
     }
 
+    /// Returns the bytes of `vector` resized to the size of a full vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are unspecified.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func vector(resizing vector: SIMD<Int8>.HalfVector) -> SIMD {
         SIMD(raw: cvectorization_ops_vector_resizing_half_vector_i8_to_f16(vector.raw))
     }
 
+    /// Returns the bytes of `vector` resized to the size of a half vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are unspecified.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func halfVector(resizing vector: SIMD<Int8>.HalfVector) -> HalfVector {
         HalfVector(raw: cvectorization_ops_half_vector_resizing_half_vector_i8_to_f16(vector.raw))
     }
 
+    /// Returns the bytes of `vector` resized to the size of a quarter vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are unspecified.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func quarterVector(resizing vector: SIMD<Int8>.HalfVector) -> QuarterVector {
         QuarterVector(
@@ -485,11 +1249,31 @@ extension SIMD where Lane == Float16 {
         )
     }
 
+    /// Returns the bytes of `vector` resized to the size of a full vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are unspecified.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func vector(resizing vector: SIMD<Int8>.QuarterVector) -> SIMD {
         SIMD(raw: cvectorization_ops_vector_resizing_quarter_vector_i8_to_f16(vector.raw))
     }
 
+    /// Returns the bytes of `vector` resized to the size of a half vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are unspecified.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func halfVector(resizing vector: SIMD<Int8>.QuarterVector) -> HalfVector {
         HalfVector(
@@ -497,6 +1281,16 @@ extension SIMD where Lane == Float16 {
         )
     }
 
+    /// Returns the bytes of `vector` resized to the size of a quarter vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are unspecified.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func quarterVector(resizing vector: SIMD<Int8>.QuarterVector) -> QuarterVector {
         QuarterVector(
@@ -504,16 +1298,46 @@ extension SIMD where Lane == Float16 {
         )
     }
 
+    /// Returns the bytes of `vector` resized to the size of a full vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are unspecified.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func vector(resizing vector: SIMD<Int8>.EighthVector) -> SIMD {
         SIMD(raw: cvectorization_ops_vector_resizing_eighth_vector_i8_to_f16(vector.raw))
     }
 
+    /// Returns the bytes of `vector` resized to the size of a half vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are unspecified.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func halfVector(resizing vector: SIMD<Int8>.EighthVector) -> HalfVector {
         HalfVector(raw: cvectorization_ops_half_vector_resizing_eighth_vector_i8_to_f16(vector.raw))
     }
 
+    /// Returns the bytes of `vector` resized to the size of a quarter vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are unspecified.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func quarterVector(resizing vector: SIMD<Int8>.EighthVector) -> QuarterVector {
         QuarterVector(
@@ -521,31 +1345,91 @@ extension SIMD where Lane == Float16 {
         )
     }
 
+    /// Returns the bytes of `vector` resized to the size of a full vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are unspecified.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func vector(resizing vector: SIMD<Int16>) -> SIMD {
         SIMD(raw: cvectorization_ops_vector_resizing_i16_to_f16(vector.raw))
     }
 
+    /// Returns the bytes of `vector` resized to the size of a half vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are unspecified.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func halfVector(resizing vector: SIMD<Int16>) -> HalfVector {
         HalfVector(raw: cvectorization_ops_half_vector_resizing_i16_to_f16(vector.raw))
     }
 
+    /// Returns the bytes of `vector` resized to the size of a quarter vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are unspecified.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func quarterVector(resizing vector: SIMD<Int16>) -> QuarterVector {
         QuarterVector(raw: cvectorization_ops_quarter_vector_resizing_i16_to_f16(vector.raw))
     }
 
+    /// Returns the bytes of `vector` resized to the size of a full vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are unspecified.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func vector(resizing vector: SIMD<Int16>.HalfVector) -> SIMD {
         SIMD(raw: cvectorization_ops_vector_resizing_half_vector_i16_to_f16(vector.raw))
     }
 
+    /// Returns the bytes of `vector` resized to the size of a half vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are unspecified.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func halfVector(resizing vector: SIMD<Int16>.HalfVector) -> HalfVector {
         HalfVector(raw: cvectorization_ops_half_vector_resizing_half_vector_i16_to_f16(vector.raw))
     }
 
+    /// Returns the bytes of `vector` resized to the size of a quarter vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are unspecified.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func quarterVector(resizing vector: SIMD<Int16>.HalfVector) -> QuarterVector {
         QuarterVector(
@@ -553,11 +1437,31 @@ extension SIMD where Lane == Float16 {
         )
     }
 
+    /// Returns the bytes of `vector` resized to the size of a full vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are unspecified.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func vector(resizing vector: SIMD<Int16>.QuarterVector) -> SIMD {
         SIMD(raw: cvectorization_ops_vector_resizing_quarter_vector_i16_to_f16(vector.raw))
     }
 
+    /// Returns the bytes of `vector` resized to the size of a half vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are unspecified.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func halfVector(resizing vector: SIMD<Int16>.QuarterVector) -> HalfVector {
         HalfVector(
@@ -565,6 +1469,16 @@ extension SIMD where Lane == Float16 {
         )
     }
 
+    /// Returns the bytes of `vector` resized to the size of a quarter vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are unspecified.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func quarterVector(resizing vector: SIMD<Int16>.QuarterVector) -> QuarterVector {
         QuarterVector(
@@ -572,31 +1486,91 @@ extension SIMD where Lane == Float16 {
         )
     }
 
+    /// Returns the bytes of `vector` resized to the size of a full vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are unspecified.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func vector(resizing vector: SIMD<Int32>) -> SIMD {
         SIMD(raw: cvectorization_ops_vector_resizing_i32_to_f16(vector.raw))
     }
 
+    /// Returns the bytes of `vector` resized to the size of a half vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are unspecified.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func halfVector(resizing vector: SIMD<Int32>) -> HalfVector {
         HalfVector(raw: cvectorization_ops_half_vector_resizing_i32_to_f16(vector.raw))
     }
 
+    /// Returns the bytes of `vector` resized to the size of a quarter vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are unspecified.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func quarterVector(resizing vector: SIMD<Int32>) -> QuarterVector {
         QuarterVector(raw: cvectorization_ops_quarter_vector_resizing_i32_to_f16(vector.raw))
     }
 
+    /// Returns the bytes of `vector` resized to the size of a full vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are unspecified.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func vector(resizing vector: SIMD<Int32>.HalfVector) -> SIMD {
         SIMD(raw: cvectorization_ops_vector_resizing_half_vector_i32_to_f16(vector.raw))
     }
 
+    /// Returns the bytes of `vector` resized to the size of a half vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are unspecified.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func halfVector(resizing vector: SIMD<Int32>.HalfVector) -> HalfVector {
         HalfVector(raw: cvectorization_ops_half_vector_resizing_half_vector_i32_to_f16(vector.raw))
     }
 
+    /// Returns the bytes of `vector` resized to the size of a quarter vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are unspecified.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func quarterVector(resizing vector: SIMD<Int32>.HalfVector) -> QuarterVector {
         QuarterVector(
@@ -604,31 +1578,91 @@ extension SIMD where Lane == Float16 {
         )
     }
 
+    /// Returns the bytes of `vector` resized to the size of a full vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are unspecified.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func vector(resizing vector: SIMD<Int64>) -> SIMD {
         SIMD(raw: cvectorization_ops_vector_resizing_i64_to_f16(vector.raw))
     }
 
+    /// Returns the bytes of `vector` resized to the size of a half vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are unspecified.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func halfVector(resizing vector: SIMD<Int64>) -> HalfVector {
         HalfVector(raw: cvectorization_ops_half_vector_resizing_i64_to_f16(vector.raw))
     }
 
+    /// Returns the bytes of `vector` resized to the size of a quarter vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are unspecified.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func quarterVector(resizing vector: SIMD<Int64>) -> QuarterVector {
         QuarterVector(raw: cvectorization_ops_quarter_vector_resizing_i64_to_f16(vector.raw))
     }
 
+    /// Returns the bytes of `vector` resized to the size of a full vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are unspecified.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func vector(resizing vector: SIMD<Int64>.HalfVector) -> SIMD {
         SIMD(raw: cvectorization_ops_vector_resizing_half_vector_i64_to_f16(vector.raw))
     }
 
+    /// Returns the bytes of `vector` resized to the size of a half vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are unspecified.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func halfVector(resizing vector: SIMD<Int64>.HalfVector) -> HalfVector {
         HalfVector(raw: cvectorization_ops_half_vector_resizing_half_vector_i64_to_f16(vector.raw))
     }
 
+    /// Returns the bytes of `vector` resized to the size of a quarter vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are unspecified.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func quarterVector(resizing vector: SIMD<Int64>.HalfVector) -> QuarterVector {
         QuarterVector(
@@ -636,31 +1670,91 @@ extension SIMD where Lane == Float16 {
         )
     }
 
+    /// Returns the bytes of `vector` resized to the size of a full vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are unspecified.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func vector(resizing vector: SIMD<Float>) -> SIMD {
         SIMD(raw: cvectorization_ops_vector_resizing_f32_to_f16(vector.raw))
     }
 
+    /// Returns the bytes of `vector` resized to the size of a half vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are unspecified.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func halfVector(resizing vector: SIMD<Float>) -> HalfVector {
         HalfVector(raw: cvectorization_ops_half_vector_resizing_f32_to_f16(vector.raw))
     }
 
+    /// Returns the bytes of `vector` resized to the size of a quarter vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are unspecified.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func quarterVector(resizing vector: SIMD<Float>) -> QuarterVector {
         QuarterVector(raw: cvectorization_ops_quarter_vector_resizing_f32_to_f16(vector.raw))
     }
 
+    /// Returns the bytes of `vector` resized to the size of a full vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are unspecified.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func vector(resizing vector: SIMD<Float>.HalfVector) -> SIMD {
         SIMD(raw: cvectorization_ops_vector_resizing_half_vector_f32_to_f16(vector.raw))
     }
 
+    /// Returns the bytes of `vector` resized to the size of a half vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are unspecified.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func halfVector(resizing vector: SIMD<Float>.HalfVector) -> HalfVector {
         HalfVector(raw: cvectorization_ops_half_vector_resizing_half_vector_f32_to_f16(vector.raw))
     }
 
+    /// Returns the bytes of `vector` resized to the size of a quarter vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are unspecified.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func quarterVector(resizing vector: SIMD<Float>.HalfVector) -> QuarterVector {
         QuarterVector(
@@ -668,31 +1762,91 @@ extension SIMD where Lane == Float16 {
         )
     }
 
+    /// Returns the bytes of `vector` resized to the size of a full vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are unspecified.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func vector(resizing vector: SIMD<Double>) -> SIMD {
         SIMD(raw: cvectorization_ops_vector_resizing_f64_to_f16(vector.raw))
     }
 
+    /// Returns the bytes of `vector` resized to the size of a half vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are unspecified.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func halfVector(resizing vector: SIMD<Double>) -> HalfVector {
         HalfVector(raw: cvectorization_ops_half_vector_resizing_f64_to_f16(vector.raw))
     }
 
+    /// Returns the bytes of `vector` resized to the size of a quarter vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are unspecified.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func quarterVector(resizing vector: SIMD<Double>) -> QuarterVector {
         QuarterVector(raw: cvectorization_ops_quarter_vector_resizing_f64_to_f16(vector.raw))
     }
 
+    /// Returns the bytes of `vector` resized to the size of a full vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are unspecified.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func vector(resizing vector: SIMD<Double>.HalfVector) -> SIMD {
         SIMD(raw: cvectorization_ops_vector_resizing_half_vector_f64_to_f16(vector.raw))
     }
 
+    /// Returns the bytes of `vector` resized to the size of a half vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are unspecified.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func halfVector(resizing vector: SIMD<Double>.HalfVector) -> HalfVector {
         HalfVector(raw: cvectorization_ops_half_vector_resizing_half_vector_f64_to_f16(vector.raw))
     }
 
+    /// Returns the bytes of `vector` resized to the size of a quarter vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are unspecified.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func quarterVector(resizing vector: SIMD<Double>.HalfVector) -> QuarterVector {
         QuarterVector(
@@ -700,21 +1854,61 @@ extension SIMD where Lane == Float16 {
         )
     }
 
+    /// Returns the bytes of `vector` resized to the size of a half vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are unspecified.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func halfVector(resizing vector: SIMD<Float16>) -> HalfVector {
         HalfVector(raw: cvectorization_ops_half_vector_resizing_f16_to_f16(vector.raw))
     }
 
+    /// Returns the bytes of `vector` resized to the size of a quarter vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are unspecified.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func quarterVector(resizing vector: SIMD<Float16>) -> QuarterVector {
         QuarterVector(raw: cvectorization_ops_quarter_vector_resizing_f16_to_f16(vector.raw))
     }
 
+    /// Returns the bytes of `vector` resized to the size of a full vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are unspecified.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func vector(resizing vector: SIMD<Float16>.HalfVector) -> SIMD {
         SIMD(raw: cvectorization_ops_vector_resizing_half_vector_f16_to_f16(vector.raw))
     }
 
+    /// Returns the bytes of `vector` resized to the size of a quarter vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are unspecified.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func quarterVector(resizing vector: SIMD<Float16>.HalfVector) -> QuarterVector {
         QuarterVector(
@@ -722,11 +1916,31 @@ extension SIMD where Lane == Float16 {
         )
     }
 
+    /// Returns the bytes of `vector` resized to the size of a full vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are unspecified.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func vector(resizing vector: SIMD<Float16>.QuarterVector) -> SIMD {
         SIMD(raw: cvectorization_ops_vector_resizing_quarter_vector_f16_to_f16(vector.raw))
     }
 
+    /// Returns the bytes of `vector` resized to the size of a half vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are unspecified.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func halfVector(resizing vector: SIMD<Float16>.QuarterVector) -> HalfVector {
         HalfVector(
@@ -734,31 +1948,91 @@ extension SIMD where Lane == Float16 {
         )
     }
 
+    /// Returns the bytes of `vector` resized to the size of a full vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are unspecified.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func vector(resizing vector: SIMD<BFloat16>) -> SIMD {
         SIMD(raw: cvectorization_ops_vector_resizing_bf16_to_f16(vector.raw))
     }
 
+    /// Returns the bytes of `vector` resized to the size of a half vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are unspecified.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func halfVector(resizing vector: SIMD<BFloat16>) -> HalfVector {
         HalfVector(raw: cvectorization_ops_half_vector_resizing_bf16_to_f16(vector.raw))
     }
 
+    /// Returns the bytes of `vector` resized to the size of a quarter vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are unspecified.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func quarterVector(resizing vector: SIMD<BFloat16>) -> QuarterVector {
         QuarterVector(raw: cvectorization_ops_quarter_vector_resizing_bf16_to_f16(vector.raw))
     }
 
+    /// Returns the bytes of `vector` resized to the size of a full vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are unspecified.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func vector(resizing vector: SIMD<BFloat16>.HalfVector) -> SIMD {
         SIMD(raw: cvectorization_ops_vector_resizing_half_vector_bf16_to_f16(vector.raw))
     }
 
+    /// Returns the bytes of `vector` resized to the size of a half vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are unspecified.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func halfVector(resizing vector: SIMD<BFloat16>.HalfVector) -> HalfVector {
         HalfVector(raw: cvectorization_ops_half_vector_resizing_half_vector_bf16_to_f16(vector.raw))
     }
 
+    /// Returns the bytes of `vector` resized to the size of a quarter vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are unspecified.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func quarterVector(resizing vector: SIMD<BFloat16>.HalfVector) -> QuarterVector {
         QuarterVector(
@@ -766,11 +2040,31 @@ extension SIMD where Lane == Float16 {
         )
     }
 
+    /// Returns the bytes of `vector` resized to the size of a full vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are unspecified.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func vector(resizing vector: SIMD<BFloat16>.QuarterVector) -> SIMD {
         SIMD(raw: cvectorization_ops_vector_resizing_quarter_vector_bf16_to_f16(vector.raw))
     }
 
+    /// Returns the bytes of `vector` resized to the size of a half vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are unspecified.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func halfVector(resizing vector: SIMD<BFloat16>.QuarterVector) -> HalfVector {
         HalfVector(
@@ -778,6 +2072,16 @@ extension SIMD where Lane == Float16 {
         )
     }
 
+    /// Returns the bytes of `vector` resized to the size of a quarter vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are unspecified.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func quarterVector(resizing vector: SIMD<BFloat16>.QuarterVector) -> QuarterVector
     {
@@ -786,11 +2090,31 @@ extension SIMD where Lane == Float16 {
         )
     }
 
+    /// Returns the bytes of `vector` resized to the size of a full vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ZeroExtendResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are zero.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func vector(zeroExtendingResizing vector: SIMD<UInt8>) -> SIMD {
         SIMD(raw: cvectorization_ops_vector_zero_extending_resizing_u8_to_f16(vector.raw))
     }
 
+    /// Returns the bytes of `vector` resized to the size of a half vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ZeroExtendResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are zero.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func halfVector(zeroExtendingResizing vector: SIMD<UInt8>) -> HalfVector {
         HalfVector(
@@ -798,6 +2122,16 @@ extension SIMD where Lane == Float16 {
         )
     }
 
+    /// Returns the bytes of `vector` resized to the size of a quarter vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ZeroExtendResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are zero.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func quarterVector(zeroExtendingResizing vector: SIMD<UInt8>) -> QuarterVector {
         QuarterVector(
@@ -805,6 +2139,16 @@ extension SIMD where Lane == Float16 {
         )
     }
 
+    /// Returns the bytes of `vector` resized to the size of a full vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ZeroExtendResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are zero.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func vector(zeroExtendingResizing vector: SIMD<UInt8>.HalfVector) -> SIMD {
         SIMD(
@@ -812,6 +2156,16 @@ extension SIMD where Lane == Float16 {
         )
     }
 
+    /// Returns the bytes of `vector` resized to the size of a half vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ZeroExtendResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are zero.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func halfVector(
         zeroExtendingResizing vector: SIMD<UInt8>.HalfVector
@@ -823,6 +2177,16 @@ extension SIMD where Lane == Float16 {
         )
     }
 
+    /// Returns the bytes of `vector` resized to the size of a quarter vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ZeroExtendResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are zero.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func quarterVector(
         zeroExtendingResizing vector: SIMD<UInt8>.HalfVector
@@ -834,6 +2198,16 @@ extension SIMD where Lane == Float16 {
         )
     }
 
+    /// Returns the bytes of `vector` resized to the size of a full vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ZeroExtendResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are zero.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func vector(zeroExtendingResizing vector: SIMD<UInt8>.QuarterVector) -> SIMD {
         SIMD(
@@ -843,6 +2217,16 @@ extension SIMD where Lane == Float16 {
         )
     }
 
+    /// Returns the bytes of `vector` resized to the size of a half vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ZeroExtendResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are zero.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func halfVector(
         zeroExtendingResizing vector: SIMD<UInt8>.QuarterVector
@@ -854,6 +2238,16 @@ extension SIMD where Lane == Float16 {
         )
     }
 
+    /// Returns the bytes of `vector` resized to the size of a quarter vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ZeroExtendResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are zero.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func quarterVector(
         zeroExtendingResizing vector: SIMD<UInt8>.QuarterVector
@@ -865,6 +2259,16 @@ extension SIMD where Lane == Float16 {
         )
     }
 
+    /// Returns the bytes of `vector` resized to the size of a full vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ZeroExtendResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are zero.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func vector(zeroExtendingResizing vector: SIMD<UInt8>.EighthVector) -> SIMD {
         SIMD(
@@ -874,6 +2278,16 @@ extension SIMD where Lane == Float16 {
         )
     }
 
+    /// Returns the bytes of `vector` resized to the size of a half vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ZeroExtendResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are zero.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func halfVector(
         zeroExtendingResizing vector: SIMD<UInt8>.EighthVector
@@ -885,6 +2299,16 @@ extension SIMD where Lane == Float16 {
         )
     }
 
+    /// Returns the bytes of `vector` resized to the size of a quarter vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ZeroExtendResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are zero.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func quarterVector(
         zeroExtendingResizing vector: SIMD<UInt8>.EighthVector
@@ -896,11 +2320,31 @@ extension SIMD where Lane == Float16 {
         )
     }
 
+    /// Returns the bytes of `vector` resized to the size of a full vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ZeroExtendResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are zero.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func vector(zeroExtendingResizing vector: SIMD<UInt16>) -> SIMD {
         SIMD(raw: cvectorization_ops_vector_zero_extending_resizing_u16_to_f16(vector.raw))
     }
 
+    /// Returns the bytes of `vector` resized to the size of a half vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ZeroExtendResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are zero.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func halfVector(zeroExtendingResizing vector: SIMD<UInt16>) -> HalfVector {
         HalfVector(
@@ -908,6 +2352,16 @@ extension SIMD where Lane == Float16 {
         )
     }
 
+    /// Returns the bytes of `vector` resized to the size of a quarter vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ZeroExtendResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are zero.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func quarterVector(zeroExtendingResizing vector: SIMD<UInt16>) -> QuarterVector {
         QuarterVector(
@@ -915,6 +2369,16 @@ extension SIMD where Lane == Float16 {
         )
     }
 
+    /// Returns the bytes of `vector` resized to the size of a full vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ZeroExtendResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are zero.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func vector(zeroExtendingResizing vector: SIMD<UInt16>.HalfVector) -> SIMD {
         SIMD(
@@ -924,6 +2388,16 @@ extension SIMD where Lane == Float16 {
         )
     }
 
+    /// Returns the bytes of `vector` resized to the size of a half vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ZeroExtendResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are zero.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func halfVector(
         zeroExtendingResizing vector: SIMD<UInt16>.HalfVector
@@ -935,6 +2409,16 @@ extension SIMD where Lane == Float16 {
         )
     }
 
+    /// Returns the bytes of `vector` resized to the size of a quarter vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ZeroExtendResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are zero.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func quarterVector(
         zeroExtendingResizing vector: SIMD<UInt16>.HalfVector
@@ -946,6 +2430,16 @@ extension SIMD where Lane == Float16 {
         )
     }
 
+    /// Returns the bytes of `vector` resized to the size of a full vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ZeroExtendResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are zero.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func vector(zeroExtendingResizing vector: SIMD<UInt16>.QuarterVector) -> SIMD {
         SIMD(
@@ -955,6 +2449,16 @@ extension SIMD where Lane == Float16 {
         )
     }
 
+    /// Returns the bytes of `vector` resized to the size of a half vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ZeroExtendResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are zero.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func halfVector(
         zeroExtendingResizing vector: SIMD<UInt16>.QuarterVector
@@ -966,6 +2470,16 @@ extension SIMD where Lane == Float16 {
         )
     }
 
+    /// Returns the bytes of `vector` resized to the size of a quarter vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ZeroExtendResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are zero.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func quarterVector(
         zeroExtendingResizing vector: SIMD<UInt16>.QuarterVector
@@ -978,11 +2492,31 @@ extension SIMD where Lane == Float16 {
         )
     }
 
+    /// Returns the bytes of `vector` resized to the size of a full vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ZeroExtendResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are zero.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func vector(zeroExtendingResizing vector: SIMD<UInt32>) -> SIMD {
         SIMD(raw: cvectorization_ops_vector_zero_extending_resizing_u32_to_f16(vector.raw))
     }
 
+    /// Returns the bytes of `vector` resized to the size of a half vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ZeroExtendResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are zero.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func halfVector(zeroExtendingResizing vector: SIMD<UInt32>) -> HalfVector {
         HalfVector(
@@ -990,6 +2524,16 @@ extension SIMD where Lane == Float16 {
         )
     }
 
+    /// Returns the bytes of `vector` resized to the size of a quarter vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ZeroExtendResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are zero.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func quarterVector(zeroExtendingResizing vector: SIMD<UInt32>) -> QuarterVector {
         QuarterVector(
@@ -997,6 +2541,16 @@ extension SIMD where Lane == Float16 {
         )
     }
 
+    /// Returns the bytes of `vector` resized to the size of a full vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ZeroExtendResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are zero.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func vector(zeroExtendingResizing vector: SIMD<UInt32>.HalfVector) -> SIMD {
         SIMD(
@@ -1006,6 +2560,16 @@ extension SIMD where Lane == Float16 {
         )
     }
 
+    /// Returns the bytes of `vector` resized to the size of a half vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ZeroExtendResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are zero.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func halfVector(
         zeroExtendingResizing vector: SIMD<UInt32>.HalfVector
@@ -1017,6 +2581,16 @@ extension SIMD where Lane == Float16 {
         )
     }
 
+    /// Returns the bytes of `vector` resized to the size of a quarter vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ZeroExtendResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are zero.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func quarterVector(
         zeroExtendingResizing vector: SIMD<UInt32>.HalfVector
@@ -1028,11 +2602,31 @@ extension SIMD where Lane == Float16 {
         )
     }
 
+    /// Returns the bytes of `vector` resized to the size of a full vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ZeroExtendResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are zero.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func vector(zeroExtendingResizing vector: SIMD<UInt64>) -> SIMD {
         SIMD(raw: cvectorization_ops_vector_zero_extending_resizing_u64_to_f16(vector.raw))
     }
 
+    /// Returns the bytes of `vector` resized to the size of a half vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ZeroExtendResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are zero.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func halfVector(zeroExtendingResizing vector: SIMD<UInt64>) -> HalfVector {
         HalfVector(
@@ -1040,6 +2634,16 @@ extension SIMD where Lane == Float16 {
         )
     }
 
+    /// Returns the bytes of `vector` resized to the size of a quarter vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ZeroExtendResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are zero.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func quarterVector(zeroExtendingResizing vector: SIMD<UInt64>) -> QuarterVector {
         QuarterVector(
@@ -1047,6 +2651,16 @@ extension SIMD where Lane == Float16 {
         )
     }
 
+    /// Returns the bytes of `vector` resized to the size of a full vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ZeroExtendResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are zero.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func vector(zeroExtendingResizing vector: SIMD<UInt64>.HalfVector) -> SIMD {
         SIMD(
@@ -1056,6 +2670,16 @@ extension SIMD where Lane == Float16 {
         )
     }
 
+    /// Returns the bytes of `vector` resized to the size of a half vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ZeroExtendResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are zero.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func halfVector(
         zeroExtendingResizing vector: SIMD<UInt64>.HalfVector
@@ -1067,6 +2691,16 @@ extension SIMD where Lane == Float16 {
         )
     }
 
+    /// Returns the bytes of `vector` resized to the size of a quarter vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ZeroExtendResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are zero.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func quarterVector(
         zeroExtendingResizing vector: SIMD<UInt64>.HalfVector
@@ -1078,11 +2712,31 @@ extension SIMD where Lane == Float16 {
         )
     }
 
+    /// Returns the bytes of `vector` resized to the size of a full vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ZeroExtendResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are zero.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func vector(zeroExtendingResizing vector: SIMD<Int8>) -> SIMD {
         SIMD(raw: cvectorization_ops_vector_zero_extending_resizing_i8_to_f16(vector.raw))
     }
 
+    /// Returns the bytes of `vector` resized to the size of a half vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ZeroExtendResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are zero.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func halfVector(zeroExtendingResizing vector: SIMD<Int8>) -> HalfVector {
         HalfVector(
@@ -1090,6 +2744,16 @@ extension SIMD where Lane == Float16 {
         )
     }
 
+    /// Returns the bytes of `vector` resized to the size of a quarter vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ZeroExtendResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are zero.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func quarterVector(zeroExtendingResizing vector: SIMD<Int8>) -> QuarterVector {
         QuarterVector(
@@ -1097,6 +2761,16 @@ extension SIMD where Lane == Float16 {
         )
     }
 
+    /// Returns the bytes of `vector` resized to the size of a full vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ZeroExtendResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are zero.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func vector(zeroExtendingResizing vector: SIMD<Int8>.HalfVector) -> SIMD {
         SIMD(
@@ -1104,6 +2778,16 @@ extension SIMD where Lane == Float16 {
         )
     }
 
+    /// Returns the bytes of `vector` resized to the size of a half vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ZeroExtendResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are zero.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func halfVector(zeroExtendingResizing vector: SIMD<Int8>.HalfVector) -> HalfVector
     {
@@ -1114,6 +2798,16 @@ extension SIMD where Lane == Float16 {
         )
     }
 
+    /// Returns the bytes of `vector` resized to the size of a quarter vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ZeroExtendResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are zero.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func quarterVector(
         zeroExtendingResizing vector: SIMD<Int8>.HalfVector
@@ -1125,6 +2819,16 @@ extension SIMD where Lane == Float16 {
         )
     }
 
+    /// Returns the bytes of `vector` resized to the size of a full vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ZeroExtendResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are zero.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func vector(zeroExtendingResizing vector: SIMD<Int8>.QuarterVector) -> SIMD {
         SIMD(
@@ -1134,6 +2838,16 @@ extension SIMD where Lane == Float16 {
         )
     }
 
+    /// Returns the bytes of `vector` resized to the size of a half vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ZeroExtendResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are zero.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func halfVector(
         zeroExtendingResizing vector: SIMD<Int8>.QuarterVector
@@ -1145,6 +2859,16 @@ extension SIMD where Lane == Float16 {
         )
     }
 
+    /// Returns the bytes of `vector` resized to the size of a quarter vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ZeroExtendResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are zero.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func quarterVector(
         zeroExtendingResizing vector: SIMD<Int8>.QuarterVector
@@ -1156,6 +2880,16 @@ extension SIMD where Lane == Float16 {
         )
     }
 
+    /// Returns the bytes of `vector` resized to the size of a full vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ZeroExtendResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are zero.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func vector(zeroExtendingResizing vector: SIMD<Int8>.EighthVector) -> SIMD {
         SIMD(
@@ -1165,6 +2899,16 @@ extension SIMD where Lane == Float16 {
         )
     }
 
+    /// Returns the bytes of `vector` resized to the size of a half vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ZeroExtendResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are zero.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func halfVector(
         zeroExtendingResizing vector: SIMD<Int8>.EighthVector
@@ -1176,6 +2920,16 @@ extension SIMD where Lane == Float16 {
         )
     }
 
+    /// Returns the bytes of `vector` resized to the size of a quarter vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ZeroExtendResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are zero.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func quarterVector(
         zeroExtendingResizing vector: SIMD<Int8>.EighthVector
@@ -1187,11 +2941,31 @@ extension SIMD where Lane == Float16 {
         )
     }
 
+    /// Returns the bytes of `vector` resized to the size of a full vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ZeroExtendResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are zero.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func vector(zeroExtendingResizing vector: SIMD<Int16>) -> SIMD {
         SIMD(raw: cvectorization_ops_vector_zero_extending_resizing_i16_to_f16(vector.raw))
     }
 
+    /// Returns the bytes of `vector` resized to the size of a half vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ZeroExtendResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are zero.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func halfVector(zeroExtendingResizing vector: SIMD<Int16>) -> HalfVector {
         HalfVector(
@@ -1199,6 +2973,16 @@ extension SIMD where Lane == Float16 {
         )
     }
 
+    /// Returns the bytes of `vector` resized to the size of a quarter vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ZeroExtendResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are zero.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func quarterVector(zeroExtendingResizing vector: SIMD<Int16>) -> QuarterVector {
         QuarterVector(
@@ -1206,6 +2990,16 @@ extension SIMD where Lane == Float16 {
         )
     }
 
+    /// Returns the bytes of `vector` resized to the size of a full vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ZeroExtendResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are zero.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func vector(zeroExtendingResizing vector: SIMD<Int16>.HalfVector) -> SIMD {
         SIMD(
@@ -1215,6 +3009,16 @@ extension SIMD where Lane == Float16 {
         )
     }
 
+    /// Returns the bytes of `vector` resized to the size of a half vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ZeroExtendResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are zero.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func halfVector(
         zeroExtendingResizing vector: SIMD<Int16>.HalfVector
@@ -1226,6 +3030,16 @@ extension SIMD where Lane == Float16 {
         )
     }
 
+    /// Returns the bytes of `vector` resized to the size of a quarter vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ZeroExtendResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are zero.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func quarterVector(
         zeroExtendingResizing vector: SIMD<Int16>.HalfVector
@@ -1237,6 +3051,16 @@ extension SIMD where Lane == Float16 {
         )
     }
 
+    /// Returns the bytes of `vector` resized to the size of a full vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ZeroExtendResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are zero.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func vector(zeroExtendingResizing vector: SIMD<Int16>.QuarterVector) -> SIMD {
         SIMD(
@@ -1246,6 +3070,16 @@ extension SIMD where Lane == Float16 {
         )
     }
 
+    /// Returns the bytes of `vector` resized to the size of a half vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ZeroExtendResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are zero.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func halfVector(
         zeroExtendingResizing vector: SIMD<Int16>.QuarterVector
@@ -1257,6 +3091,16 @@ extension SIMD where Lane == Float16 {
         )
     }
 
+    /// Returns the bytes of `vector` resized to the size of a quarter vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ZeroExtendResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are zero.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func quarterVector(
         zeroExtendingResizing vector: SIMD<Int16>.QuarterVector
@@ -1269,11 +3113,31 @@ extension SIMD where Lane == Float16 {
         )
     }
 
+    /// Returns the bytes of `vector` resized to the size of a full vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ZeroExtendResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are zero.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func vector(zeroExtendingResizing vector: SIMD<Int32>) -> SIMD {
         SIMD(raw: cvectorization_ops_vector_zero_extending_resizing_i32_to_f16(vector.raw))
     }
 
+    /// Returns the bytes of `vector` resized to the size of a half vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ZeroExtendResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are zero.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func halfVector(zeroExtendingResizing vector: SIMD<Int32>) -> HalfVector {
         HalfVector(
@@ -1281,6 +3145,16 @@ extension SIMD where Lane == Float16 {
         )
     }
 
+    /// Returns the bytes of `vector` resized to the size of a quarter vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ZeroExtendResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are zero.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func quarterVector(zeroExtendingResizing vector: SIMD<Int32>) -> QuarterVector {
         QuarterVector(
@@ -1288,6 +3162,16 @@ extension SIMD where Lane == Float16 {
         )
     }
 
+    /// Returns the bytes of `vector` resized to the size of a full vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ZeroExtendResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are zero.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func vector(zeroExtendingResizing vector: SIMD<Int32>.HalfVector) -> SIMD {
         SIMD(
@@ -1297,6 +3181,16 @@ extension SIMD where Lane == Float16 {
         )
     }
 
+    /// Returns the bytes of `vector` resized to the size of a half vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ZeroExtendResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are zero.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func halfVector(
         zeroExtendingResizing vector: SIMD<Int32>.HalfVector
@@ -1308,6 +3202,16 @@ extension SIMD where Lane == Float16 {
         )
     }
 
+    /// Returns the bytes of `vector` resized to the size of a quarter vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ZeroExtendResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are zero.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func quarterVector(
         zeroExtendingResizing vector: SIMD<Int32>.HalfVector
@@ -1319,11 +3223,31 @@ extension SIMD where Lane == Float16 {
         )
     }
 
+    /// Returns the bytes of `vector` resized to the size of a full vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ZeroExtendResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are zero.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func vector(zeroExtendingResizing vector: SIMD<Int64>) -> SIMD {
         SIMD(raw: cvectorization_ops_vector_zero_extending_resizing_i64_to_f16(vector.raw))
     }
 
+    /// Returns the bytes of `vector` resized to the size of a half vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ZeroExtendResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are zero.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func halfVector(zeroExtendingResizing vector: SIMD<Int64>) -> HalfVector {
         HalfVector(
@@ -1331,6 +3255,16 @@ extension SIMD where Lane == Float16 {
         )
     }
 
+    /// Returns the bytes of `vector` resized to the size of a quarter vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ZeroExtendResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are zero.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func quarterVector(zeroExtendingResizing vector: SIMD<Int64>) -> QuarterVector {
         QuarterVector(
@@ -1338,6 +3272,16 @@ extension SIMD where Lane == Float16 {
         )
     }
 
+    /// Returns the bytes of `vector` resized to the size of a full vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ZeroExtendResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are zero.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func vector(zeroExtendingResizing vector: SIMD<Int64>.HalfVector) -> SIMD {
         SIMD(
@@ -1347,6 +3291,16 @@ extension SIMD where Lane == Float16 {
         )
     }
 
+    /// Returns the bytes of `vector` resized to the size of a half vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ZeroExtendResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are zero.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func halfVector(
         zeroExtendingResizing vector: SIMD<Int64>.HalfVector
@@ -1358,6 +3312,16 @@ extension SIMD where Lane == Float16 {
         )
     }
 
+    /// Returns the bytes of `vector` resized to the size of a quarter vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ZeroExtendResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are zero.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func quarterVector(
         zeroExtendingResizing vector: SIMD<Int64>.HalfVector
@@ -1369,11 +3333,31 @@ extension SIMD where Lane == Float16 {
         )
     }
 
+    /// Returns the bytes of `vector` resized to the size of a full vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ZeroExtendResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are zero.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func vector(zeroExtendingResizing vector: SIMD<Float>) -> SIMD {
         SIMD(raw: cvectorization_ops_vector_zero_extending_resizing_f32_to_f16(vector.raw))
     }
 
+    /// Returns the bytes of `vector` resized to the size of a half vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ZeroExtendResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are zero.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func halfVector(zeroExtendingResizing vector: SIMD<Float>) -> HalfVector {
         HalfVector(
@@ -1381,6 +3365,16 @@ extension SIMD where Lane == Float16 {
         )
     }
 
+    /// Returns the bytes of `vector` resized to the size of a quarter vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ZeroExtendResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are zero.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func quarterVector(zeroExtendingResizing vector: SIMD<Float>) -> QuarterVector {
         QuarterVector(
@@ -1388,6 +3382,16 @@ extension SIMD where Lane == Float16 {
         )
     }
 
+    /// Returns the bytes of `vector` resized to the size of a full vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ZeroExtendResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are zero.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func vector(zeroExtendingResizing vector: SIMD<Float>.HalfVector) -> SIMD {
         SIMD(
@@ -1397,6 +3401,16 @@ extension SIMD where Lane == Float16 {
         )
     }
 
+    /// Returns the bytes of `vector` resized to the size of a half vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ZeroExtendResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are zero.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func halfVector(
         zeroExtendingResizing vector: SIMD<Float>.HalfVector
@@ -1408,6 +3422,16 @@ extension SIMD where Lane == Float16 {
         )
     }
 
+    /// Returns the bytes of `vector` resized to the size of a quarter vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ZeroExtendResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are zero.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func quarterVector(
         zeroExtendingResizing vector: SIMD<Float>.HalfVector
@@ -1419,11 +3443,31 @@ extension SIMD where Lane == Float16 {
         )
     }
 
+    /// Returns the bytes of `vector` resized to the size of a full vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ZeroExtendResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are zero.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func vector(zeroExtendingResizing vector: SIMD<Double>) -> SIMD {
         SIMD(raw: cvectorization_ops_vector_zero_extending_resizing_f64_to_f16(vector.raw))
     }
 
+    /// Returns the bytes of `vector` resized to the size of a half vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ZeroExtendResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are zero.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func halfVector(zeroExtendingResizing vector: SIMD<Double>) -> HalfVector {
         HalfVector(
@@ -1431,6 +3475,16 @@ extension SIMD where Lane == Float16 {
         )
     }
 
+    /// Returns the bytes of `vector` resized to the size of a quarter vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ZeroExtendResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are zero.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func quarterVector(zeroExtendingResizing vector: SIMD<Double>) -> QuarterVector {
         QuarterVector(
@@ -1438,6 +3492,16 @@ extension SIMD where Lane == Float16 {
         )
     }
 
+    /// Returns the bytes of `vector` resized to the size of a full vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ZeroExtendResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are zero.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func vector(zeroExtendingResizing vector: SIMD<Double>.HalfVector) -> SIMD {
         SIMD(
@@ -1447,6 +3511,16 @@ extension SIMD where Lane == Float16 {
         )
     }
 
+    /// Returns the bytes of `vector` resized to the size of a half vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ZeroExtendResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are zero.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func halfVector(
         zeroExtendingResizing vector: SIMD<Double>.HalfVector
@@ -1458,6 +3532,16 @@ extension SIMD where Lane == Float16 {
         )
     }
 
+    /// Returns the bytes of `vector` resized to the size of a quarter vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ZeroExtendResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are zero.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func quarterVector(
         zeroExtendingResizing vector: SIMD<Double>.HalfVector
@@ -1469,6 +3553,16 @@ extension SIMD where Lane == Float16 {
         )
     }
 
+    /// Returns the bytes of `vector` resized to the size of a half vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ZeroExtendResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are zero.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func halfVector(zeroExtendingResizing vector: SIMD<Float16>) -> HalfVector {
         HalfVector(
@@ -1476,6 +3570,16 @@ extension SIMD where Lane == Float16 {
         )
     }
 
+    /// Returns the bytes of `vector` resized to the size of a quarter vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ZeroExtendResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are zero.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func quarterVector(zeroExtendingResizing vector: SIMD<Float16>) -> QuarterVector {
         QuarterVector(
@@ -1483,6 +3587,16 @@ extension SIMD where Lane == Float16 {
         )
     }
 
+    /// Returns the bytes of `vector` resized to the size of a full vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ZeroExtendResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are zero.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func vector(zeroExtendingResizing vector: SIMD<Float16>.HalfVector) -> SIMD {
         SIMD(
@@ -1492,6 +3606,16 @@ extension SIMD where Lane == Float16 {
         )
     }
 
+    /// Returns the bytes of `vector` resized to the size of a quarter vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ZeroExtendResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are zero.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func quarterVector(
         zeroExtendingResizing vector: SIMD<Float16>.HalfVector
@@ -1503,6 +3627,16 @@ extension SIMD where Lane == Float16 {
         )
     }
 
+    /// Returns the bytes of `vector` resized to the size of a full vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ZeroExtendResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are zero.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func vector(zeroExtendingResizing vector: SIMD<Float16>.QuarterVector) -> SIMD {
         SIMD(
@@ -1512,6 +3646,16 @@ extension SIMD where Lane == Float16 {
         )
     }
 
+    /// Returns the bytes of `vector` resized to the size of a half vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ZeroExtendResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are zero.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func halfVector(
         zeroExtendingResizing vector: SIMD<Float16>.QuarterVector
@@ -1523,11 +3667,31 @@ extension SIMD where Lane == Float16 {
         )
     }
 
+    /// Returns the bytes of `vector` resized to the size of a full vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ZeroExtendResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are zero.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func vector(zeroExtendingResizing vector: SIMD<BFloat16>) -> SIMD {
         SIMD(raw: cvectorization_ops_vector_zero_extending_resizing_bf16_to_f16(vector.raw))
     }
 
+    /// Returns the bytes of `vector` resized to the size of a half vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ZeroExtendResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are zero.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func halfVector(zeroExtendingResizing vector: SIMD<BFloat16>) -> HalfVector {
         HalfVector(
@@ -1535,6 +3699,16 @@ extension SIMD where Lane == Float16 {
         )
     }
 
+    /// Returns the bytes of `vector` resized to the size of a quarter vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ZeroExtendResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are zero.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func quarterVector(zeroExtendingResizing vector: SIMD<BFloat16>) -> QuarterVector
     {
@@ -1543,6 +3717,16 @@ extension SIMD where Lane == Float16 {
         )
     }
 
+    /// Returns the bytes of `vector` resized to the size of a full vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ZeroExtendResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are zero.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func vector(zeroExtendingResizing vector: SIMD<BFloat16>.HalfVector) -> SIMD {
         SIMD(
@@ -1552,6 +3736,16 @@ extension SIMD where Lane == Float16 {
         )
     }
 
+    /// Returns the bytes of `vector` resized to the size of a half vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ZeroExtendResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are zero.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func halfVector(
         zeroExtendingResizing vector: SIMD<BFloat16>.HalfVector
@@ -1563,6 +3757,16 @@ extension SIMD where Lane == Float16 {
         )
     }
 
+    /// Returns the bytes of `vector` resized to the size of a quarter vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ZeroExtendResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are zero.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func quarterVector(
         zeroExtendingResizing vector: SIMD<BFloat16>.HalfVector
@@ -1574,6 +3778,16 @@ extension SIMD where Lane == Float16 {
         )
     }
 
+    /// Returns the bytes of `vector` resized to the size of a full vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ZeroExtendResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are zero.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func vector(zeroExtendingResizing vector: SIMD<BFloat16>.QuarterVector) -> SIMD {
         SIMD(
@@ -1583,6 +3797,16 @@ extension SIMD where Lane == Float16 {
         )
     }
 
+    /// Returns the bytes of `vector` resized to the size of a half vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ZeroExtendResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are zero.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func halfVector(
         zeroExtendingResizing vector: SIMD<BFloat16>.QuarterVector
@@ -1594,6 +3818,16 @@ extension SIMD where Lane == Float16 {
         )
     }
 
+    /// Returns the bytes of `vector` resized to the size of a quarter vector and reinterpreted as
+    /// `Float16` lanes.
+    ///
+    /// Corresponds to Google Highway's `ZeroExtendResizeBitCast`.
+    ///
+    /// Any bytes of the result past the bytes of `vector` are zero.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to resize.
+    /// - Returns: The resized vector.
     @export(implementation) @inline(always)
     public static func quarterVector(
         zeroExtendingResizing vector: SIMD<BFloat16>.QuarterVector
@@ -1630,21 +3864,51 @@ extension SIMD where Lane == Float16 {
         SIMD(raw: cvectorization_ops_vector_converting_i16_to_f16(vector.raw))
     }
 
+    /// Returns `vector[i]` converted to `Float16` where `mask` is true, and zero elsewhere.
+    ///
+    /// Corresponds to Google Highway's `MaskedConvertTo`.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to convert.
+    ///   - mask: The lanes to convert.
+    /// - Returns: The converted lanes where `mask` is true, and zero elsewhere.
     @export(implementation) @inline(always)
     public static func vector(converting vector: SIMD<UInt16>, where mask: Mask) -> SIMD {
         SIMD(raw: cvectorization_ops_vector_converting_where_u16_to_f16(mask.raw, vector.raw))
     }
 
+    /// Returns `vector[i]` converted to `Float16` where `mask` is true, and zero elsewhere.
+    ///
+    /// Corresponds to Google Highway's `MaskedConvertTo`.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to convert.
+    ///   - mask: The lanes to convert.
+    /// - Returns: The converted lanes where `mask` is true, and zero elsewhere.
     @export(implementation) @inline(always)
     public static func vector(converting vector: SIMD<Int16>, where mask: Mask) -> SIMD {
         SIMD(raw: cvectorization_ops_vector_converting_where_i16_to_f16(mask.raw, vector.raw))
     }
 
+    /// Returns `vector[i]` converted to `Float16`.
+    ///
+    /// Corresponds to Google Highway's `DemoteTo`.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to convert.
+    /// - Returns: The converted lanes.
     @export(implementation) @inline(always)
     public static func halfVector(converting vector: SIMD<Float>) -> HalfVector {
         HalfVector(raw: cvectorization_ops_half_vector_converting_f32_to_f16(vector.raw))
     }
 
+    /// Returns `vector[i]` converted to `Float16`.
+    ///
+    /// Corresponds to Google Highway's `DemoteTo`.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to convert.
+    /// - Returns: The converted lanes.
     @export(implementation) @inline(always)
     public static func quarterVector(converting vector: SIMD<Double>) -> QuarterVector {
         QuarterVector(raw: cvectorization_ops_quarter_vector_converting_f64_to_f16(vector.raw))
