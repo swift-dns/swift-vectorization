@@ -426,6 +426,15 @@ extension SIMD where Lane == Float16 {
         }
     }
 
+    /// Returns `table[indices[i]]`.
+    ///
+    /// Corresponds to Google Highway's `TableLookupBytes`.
+    ///
+    /// - Parameters:
+    ///   - table: The bytes to look up in.
+    ///   - indices: The index of the byte to return in each lane.
+    /// - Returns: The bytes of `table` at `indices`.
+    /// - Precondition: Every byte of `indices` is in range of `0...15`.
     @export(implementation) @inline(always)
     public static func tableLookupBytes(_ table: SIMD, at indices: SIMD) -> SIMD {
         precondition(
@@ -435,6 +444,15 @@ extension SIMD where Lane == Float16 {
         return unsafe tableLookupBytes(table, atUnchecked: indices)
     }
 
+    /// Returns `table[indices[i]]`.
+    ///
+    /// Corresponds to Google Highway's `TableLookupBytes`.
+    ///
+    /// - Parameters:
+    ///   - table: The bytes to look up in.
+    ///   - indices: The index of the byte to return in each lane.
+    /// - Returns: The bytes of `table` at `indices`.
+    /// - Requires: Every byte of `indices` is in range of `0...15`.
     @unsafe @export(implementation) @inline(always)
     public static func tableLookupBytes(_ table: SIMD, atUnchecked indices: SIMD) -> SIMD {
         assert(
@@ -529,6 +547,16 @@ extension SIMD where Lane == Float16 {
         )
     }
 
+    /// Returns `vector` with the lanes of each block shifted left by `lanes` lanes, filling with
+    /// zero.
+    ///
+    /// Corresponds to Google Highway's `ShiftLeftLanes`.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to shift.
+    ///   - lanes: The number of lanes to shift by.
+    /// - Returns: The shifted vector.
+    /// - Precondition: `lanes` is in range of `0...8`.
     @export(implementation) @inline(always)
     public static func shiftedLeftLanes(_ vector: SIMD, by lanes: Int) -> SIMD {
         precondition(
@@ -538,6 +566,16 @@ extension SIMD where Lane == Float16 {
         return unsafe shiftedLeftLanes(vector, byUnchecked: lanes)
     }
 
+    /// Returns `vector` with the lanes of each block shifted left by `lanes` lanes, filling with
+    /// zero.
+    ///
+    /// Corresponds to Google Highway's `ShiftLeftLanes`.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to shift.
+    ///   - lanes: The number of lanes to shift by.
+    /// - Returns: The shifted vector.
+    /// - Requires: `lanes` is in range of `0...8`.
     @unsafe @export(implementation) @inline(always)
     public static func shiftedLeftLanes(_ vector: SIMD, byUnchecked lanes: Int) -> SIMD {
         assert(lanes >= 0 && lanes <= 8, "Lane count is negative or more than a block has lanes")
@@ -1085,6 +1123,13 @@ extension SIMD where Lane == Float16 {
         )
     }
 
+    /// Returns the sum of the lanes of `vector`.
+    ///
+    /// Corresponds to Google Highway's `ReduceSum`.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector whose lanes are added.
+    /// - Returns: The sum of all lanes.
     @export(implementation) @inline(always)
     public static func sum(_ vector: SIMD) -> Lane {
         Lane(bitPattern: cvectorization_ops_sum_f16(vector.raw))
@@ -1136,6 +1181,17 @@ extension SIMD where Lane == Float16 {
         )
     }
 
+    /// Returns `mask[i] ? lhs[i] + rhs[i] : otherwise[i]`.
+    ///
+    /// Corresponds to Google Highway's `MaskedAddOr`.
+    ///
+    /// - Parameters:
+    ///   - lhs: The first vector to add.
+    ///   - rhs: The second vector to add.
+    ///   - mask: The lanes to add.
+    ///   - otherwise: The vector whose lanes are returned where `mask` is false.
+    /// - Returns: The sum of each pair of lanes where `mask` is true, and the lanes of `otherwise`
+    ///   elsewhere.
     @export(implementation) @inline(always)
     public static func adding(_ lhs: SIMD, _ rhs: SIMD, where mask: Mask, otherwise: SIMD) -> SIMD {
         SIMD(
@@ -1221,6 +1277,20 @@ extension SIMD where Lane == Float16 {
         )
     }
 
+    /// Returns `mask[i] ? lhs[i] * rhs[i] + addend[i] : otherwise[i]`.
+    ///
+    /// Corresponds to Google Highway's `MaskedMulAddOr`.
+    ///
+    /// Where the target has a fused multiply-add, the product is not rounded before the addition.
+    ///
+    /// - Parameters:
+    ///   - lhs: The first vector to multiply.
+    ///   - rhs: The second vector to multiply.
+    ///   - addend: The vector to add to the products.
+    ///   - mask: The lanes to multiply and add.
+    ///   - otherwise: The vector whose lanes are returned where `mask` is false.
+    /// - Returns: The sum of each product and its lane of `addend` where `mask` is true, and the
+    ///   lanes of `otherwise` elsewhere.
     @export(implementation) @inline(always)
     public static func multiplyAdding(
         _ lhs: SIMD,
@@ -1302,6 +1372,15 @@ extension SIMD where Lane == Float16 {
         SIMD(raw: cvectorization_ops_square_root_where_f16(mask.raw, vector.raw))
     }
 
+    /// Returns `mask[i] ? lhs[i] + rhs[i] : 0`.
+    ///
+    /// Corresponds to Google Highway's `MaskedAdd`.
+    ///
+    /// - Parameters:
+    ///   - lhs: The first vector to add.
+    ///   - rhs: The second vector to add.
+    ///   - mask: The lanes to add.
+    /// - Returns: The sum of each pair of lanes where `mask` is true, and zero elsewhere.
     @export(implementation) @inline(always)
     public static func adding(_ lhs: SIMD, _ rhs: SIMD, where mask: Mask) -> SIMD {
         SIMD(raw: cvectorization_ops_adding_where_f16(mask.raw, lhs.raw, rhs.raw))
@@ -1327,6 +1406,19 @@ extension SIMD where Lane == Float16 {
         SIMD(raw: cvectorization_ops_maximum_where_f16(mask.raw, lhs.raw, rhs.raw))
     }
 
+    /// Returns `mask[i] ? lhs[i] * rhs[i] + addend[i] : 0`.
+    ///
+    /// Corresponds to Google Highway's `MaskedMulAdd`.
+    ///
+    /// Where the target has a fused multiply-add, the product is not rounded before the addition.
+    ///
+    /// - Parameters:
+    ///   - lhs: The first vector to multiply.
+    ///   - rhs: The second vector to multiply.
+    ///   - addend: The vector to add to the products.
+    ///   - mask: The lanes to multiply and add.
+    /// - Returns: The sum of each product and its lane of `addend` where `mask` is true, and zero
+    ///   elsewhere.
     @export(implementation) @inline(always)
     public static func multiplyAdding(
         _ lhs: SIMD,
@@ -1715,6 +1807,17 @@ extension SIMD where Lane == Float16 {
         SIMD(raw: cvectorization_ops_partitioned_f16(vector.raw, mask.raw))
     }
 
+    /// Stores the lanes of `vector` where `mask` is true to the start of `target`, in order.
+    ///
+    /// Corresponds to Google Highway's `CompressStore`.
+    ///
+    /// The elements of `target` after the stored ones, up to `laneCount`, may be overwritten.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector whose lanes are stored.
+    ///   - mask: The lanes to store.
+    ///   - target: The pointer to store to.
+    /// - Returns: The number of lanes stored.
     @export(implementation) @inline(always)
     public static func storeCompressed(
         _ vector: SIMD,
@@ -1724,6 +1827,18 @@ extension SIMD where Lane == Float16 {
         unsafe cvectorization_ops_store_compressed_f16(vector.raw, mask.raw, target)
     }
 
+    /// Stores the lanes of `vector` where `mask` is true to the start of `span`, in order.
+    ///
+    /// Corresponds to Google Highway's `CompressStore`.
+    ///
+    /// The elements of `span` after the stored ones, up to `laneCount`, may be overwritten.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector whose lanes are stored.
+    ///   - mask: The lanes to store.
+    ///   - span: The span to store to.
+    /// - Returns: The number of lanes stored.
+    /// - Precondition: `span` has at least `laneCount` elements.
     @export(implementation) @inline(always)
     public static func storeCompressed(
         _ vector: SIMD,
@@ -1734,6 +1849,18 @@ extension SIMD where Lane == Float16 {
         return unsafe storeCompressed(vector, where: mask, toUnchecked: &span)
     }
 
+    /// Stores the lanes of `vector` where `mask` is true to the start of `span`, in order.
+    ///
+    /// Corresponds to Google Highway's `CompressStore`.
+    ///
+    /// The elements of `span` after the stored ones, up to `laneCount`, may be overwritten.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector whose lanes are stored.
+    ///   - mask: The lanes to store.
+    ///   - span: The span to store to.
+    /// - Returns: The number of lanes stored.
+    /// - Requires: `span` has at least `laneCount` elements.
     @unsafe @export(implementation) @inline(always)
     public static func storeCompressed(
         _ vector: SIMD,

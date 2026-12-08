@@ -290,6 +290,14 @@ extension SIMD where Lane == BFloat16 {
         HalfVector(raw: cvectorization_ops_upper_half_bf16(vector.raw))
     }
 
+    /// Returns a vector whose upper half is `upper` and whose lower half is `lower`.
+    ///
+    /// Corresponds to Google Highway's `Combine`.
+    ///
+    /// - Parameters:
+    ///   - upper: The lanes of the upper half.
+    ///   - lower: The lanes of the lower half.
+    /// - Returns: The combined vector.
     @export(implementation) @inline(always)
     public static func combining(_ upper: HalfVector, _ lower: HalfVector) -> SIMD {
         SIMD(raw: cvectorization_ops_combining_bf16(upper.raw, lower.raw))

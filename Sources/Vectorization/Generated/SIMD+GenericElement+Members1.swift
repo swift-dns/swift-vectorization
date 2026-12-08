@@ -29,11 +29,23 @@ extension SIMD {
     @_disfavoredOverload @export(implementation) @inline(always)
     public static var canReverse8: Bool { Lane._canReverse8 }
 
+    /// Returns a vector whose lanes are all zero.
+    ///
+    /// Corresponds to Google Highway's `Zero`.
+    ///
+    /// - Returns: The vector of zeros.
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func zero() -> SIMD {
         Lane._zero()
     }
 
+    /// Returns a vector whose lanes all equal `value`.
+    ///
+    /// Corresponds to Google Highway's `Set`.
+    ///
+    /// - Parameters:
+    ///   - value: The value of every lane.
+    /// - Returns: The vector of `value`.
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func repeating(_ value: Lane) -> SIMD {
         Lane._repeating(value)
@@ -82,6 +94,14 @@ extension SIMD {
         Lane._allBitsSet(vector)
     }
 
+    /// Returns a mask whose first `count` lanes are true.
+    ///
+    /// Corresponds to Google Highway's `FirstN`.
+    ///
+    /// - Parameters:
+    ///   - count: The number of true lanes. A count of `laneCount` or more gives a mask that is
+    ///     true in every lane.
+    /// - Returns: The mask.
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func firstLanes(count: Int) -> Mask {
         Lane._firstLanes(count: count)
@@ -184,6 +204,15 @@ extension SIMD {
         Lane._knownLastTrueIndex(mask)
     }
 
+    /// Returns `mask[i] ? ifTrue[i] : ifFalse[i]`.
+    ///
+    /// Corresponds to Google Highway's `IfThenElse`.
+    ///
+    /// - Parameters:
+    ///   - mask: The lanes to take from `ifTrue`.
+    ///   - ifTrue: The vector whose lanes are returned where `mask` is true.
+    ///   - ifFalse: The vector whose lanes are returned where `mask` is false.
+    /// - Returns: The lanes of `ifTrue` where `mask` is true, and the lanes of `ifFalse` elsewhere.
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func selecting(_ mask: Mask, _ ifTrue: SIMD, _ ifFalse: SIMD) -> SIMD {
         Lane._selecting(mask, ifTrue, ifFalse)
@@ -235,11 +264,26 @@ extension SIMD {
         Lane._isAligned(span)
     }
 
+    /// Returns `source[i]`.
+    ///
+    /// Corresponds to Google Highway's `LoadU`.
+    ///
+    /// - Parameters:
+    ///   - source: The pointer to load from.
+    /// - Returns: A vector of the first `laneCount` elements of `source`.
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func load(from source: UnsafePointer<Lane>) -> SIMD {
         unsafe Lane._load(from: source)
     }
 
+    /// Returns `span[i]`.
+    ///
+    /// Corresponds to Google Highway's `LoadU`.
+    ///
+    /// - Parameters:
+    ///   - span: The span to load from.
+    /// - Returns: A vector of the first `laneCount` elements of `span`.
+    /// - Precondition: `span` has at least `laneCount` elements.
     @available(SwiftStdlib 5.1, *)
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func load(from span: Span<Lane>) -> SIMD {
@@ -247,6 +291,14 @@ extension SIMD {
         return unsafe Lane._load(fromUnchecked: span)
     }
 
+    /// Returns `span[i]`.
+    ///
+    /// Corresponds to Google Highway's `LoadU`.
+    ///
+    /// - Parameters:
+    ///   - span: The span to load from.
+    /// - Returns: A vector of the first `laneCount` elements of `span`.
+    /// - Requires: `span` has at least `laneCount` elements.
     @available(SwiftStdlib 5.1, *)
     @unsafe @_disfavoredOverload @export(implementation) @inline(always)
     public static func load(fromUnchecked span: Span<Lane>) -> SIMD {
@@ -431,11 +483,26 @@ extension SIMD {
         unsafe Lane._loadBlock(fromUnchecked: span)
     }
 
+    /// Stores `vector[i]` to `target[i]`.
+    ///
+    /// Corresponds to Google Highway's `StoreU`.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to store.
+    ///   - target: The pointer to store to.
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func store(_ vector: SIMD, to target: UnsafeMutablePointer<Lane>) {
         unsafe Lane._store(vector, to: target)
     }
 
+    /// Stores `vector[i]` to `span[i]`.
+    ///
+    /// Corresponds to Google Highway's `StoreU`.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to store.
+    ///   - span: The span to store to.
+    /// - Precondition: `span` has at least `laneCount` elements.
     @available(SwiftStdlib 5.1, *)
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func store(_ vector: SIMD, to span: inout MutableSpan<Lane>) {
@@ -443,6 +510,14 @@ extension SIMD {
         unsafe Lane._store(vector, toUnchecked: &span)
     }
 
+    /// Stores `vector[i]` to `span[i]`.
+    ///
+    /// Corresponds to Google Highway's `StoreU`.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to store.
+    ///   - span: The span to store to.
+    /// - Requires: `span` has at least `laneCount` elements.
     @available(SwiftStdlib 5.1, *)
     @unsafe @_disfavoredOverload @export(implementation) @inline(always)
     public static func store(_ vector: SIMD, toUnchecked span: inout MutableSpan<Lane>) {
@@ -972,11 +1047,31 @@ extension SIMD {
         unsafe Lane._appendInterleaved4(first, second, third, fourth, toUnchecked: &output)
     }
 
+    /// Returns `table[indices[i]]`.
+    ///
+    /// Corresponds to Google Highway's `TableLookupBytes`.
+    ///
+    /// - Parameters:
+    ///   - table: The bytes to look up in.
+    ///   - indices: The index of the byte to return in each lane.
+    /// - Returns: The bytes of `table` at `indices`.
+    /// - Precondition: Every byte of `indices` is in range of zero up to, but not including, the
+    ///   number of bytes in a block.
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func tableLookupBytes(_ table: SIMD, at indices: SIMD) -> SIMD {
         Lane._tableLookupBytes(table, at: indices)
     }
 
+    /// Returns `table[indices[i]]`.
+    ///
+    /// Corresponds to Google Highway's `TableLookupBytes`.
+    ///
+    /// - Parameters:
+    ///   - table: The bytes to look up in.
+    ///   - indices: The index of the byte to return in each lane.
+    /// - Returns: The bytes of `table` at `indices`.
+    /// - Requires: Every byte of `indices` is in range of zero up to, but not including, the number
+    ///   of bytes in a block.
     @unsafe @_disfavoredOverload @export(implementation) @inline(always)
     public static func tableLookupBytes(_ table: SIMD, atUnchecked indices: SIMD) -> SIMD {
         unsafe Lane._tableLookupBytes(table, atUnchecked: indices)
@@ -992,6 +1087,16 @@ extension SIMD {
         unsafe Lane._tableLookupBytesOrZero(table, atUnchecked: indices)
     }
 
+    /// Returns `vector` with the lanes of each block shifted left by `lanes` lanes, filling with
+    /// zero.
+    ///
+    /// Corresponds to Google Highway's `ShiftLeftLanes`.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to shift.
+    ///   - lanes: The number of lanes to shift by.
+    /// - Returns: The shifted vector.
+    /// - Precondition: `lanes` is in range of zero through the number of lanes in a block.
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func shiftedLeftLanes(_ vector: SIMD, by lanes: Int) -> SIMD {
         precondition(
@@ -1001,6 +1106,16 @@ extension SIMD {
         return unsafe Lane._shiftedLeftLanes(vector, byUnchecked: lanes)
     }
 
+    /// Returns `vector` with the lanes of each block shifted left by `lanes` lanes, filling with
+    /// zero.
+    ///
+    /// Corresponds to Google Highway's `ShiftLeftLanes`.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to shift.
+    ///   - lanes: The number of lanes to shift by.
+    /// - Returns: The shifted vector.
+    /// - Requires: `lanes` is in range of zero through the number of lanes in a block.
     @unsafe @_disfavoredOverload @export(implementation) @inline(always)
     public static func shiftedLeftLanes(_ vector: SIMD, byUnchecked lanes: Int) -> SIMD {
         unsafe Lane._shiftedLeftLanes(vector, byUnchecked: lanes)
@@ -1450,6 +1565,14 @@ extension SIMD {
         Lane._upperHalf(vector)
     }
 
+    /// Returns a vector whose upper half is `upper` and whose lower half is `lower`.
+    ///
+    /// Corresponds to Google Highway's `Combine`.
+    ///
+    /// - Parameters:
+    ///   - upper: The lanes of the upper half.
+    ///   - lower: The lanes of the lower half.
+    /// - Returns: The combined vector.
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func combining(_ upper: HalfVector, _ lower: HalfVector) -> SIMD {
         Lane._combining(upper, lower)

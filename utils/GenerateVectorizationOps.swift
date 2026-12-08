@@ -29290,9 +29290,17 @@ func cacheControlMembers() -> String {
         }
         let call =
             "\(op.takesPointer ? "unsafe " : "")\(op.cName)(\(op.takesPointer ? "pointer" : ""))"
+        let comment = documentationComment(
+            FormDocumentation(
+                subject: DocumentedSubject(op),
+                lane: .target,
+                parameters: op.takesPointer ? [DocumentedParameter("pointer")] : [],
+                returnsValue: false
+            ),
+            signature: "\(op.swiftName)(\(parameter ?? ""))"
+        )
         return """
-            /// \(op.summary)
-            @export(implementation) @inline(always)
+            \(comment.isEmpty ? "/// \(op.summary)\n" : comment)@export(implementation) @inline(always)
             public static func \(op.swiftName)(\(parameter ?? "")) {
                 \(call)
             }
@@ -47778,6 +47786,7 @@ let spanAvailability = "@available(SwiftStdlib 5.1, *)"
 struct SpanArgument {
     let label: String
     var name = "span"
+    var pointer = "source"
     let element: String
     let isMutable: Bool
     let extent: SpanExtent
@@ -47786,7 +47795,7 @@ struct SpanArgument {
 // A Swift parameter of a span form.
 enum SpanParameter {
     case span(SpanArgument)
-    case other(declaration: String, argument: String)
+    case other(declaration: String, argument: String, name: String)
 }
 
 // A pointer op as its span forms see it, so that an `Op` and a `WideningOp` get the same ones.
@@ -47794,10 +47803,12 @@ enum SpanParameter {
 // takes one. `count` makes that count of the buffers of the spans, named as the given strings.
 struct SpanForms {
     let name: String
+    let subject: DocumentedSubject
     let parameters: [SpanParameter]
     let returns: ReturnType
     var count: (_ buffers: [String]) -> String = { "\($0[0]).count" }
     var checks: [Check] = []
+    var conditions: (_ element: Element?) -> [String] = { _ in [] }
     var hasLaneSpecificChecks = false
     var appendsToOutput = true
     var nonNullBridgeCall: ((_ pointers: [String], _ count: String) -> String)?
@@ -47823,6 +47834,15 @@ struct SpanForms {
 
     var takesCountFromSpans: Bool {
         spans.allSatisfy { if case .first = $0.extent { true } else { false } }
+    }
+
+    var documentedParameters: [DocumentedParameter] {
+        parameters.map { parameter in
+            switch parameter {
+            case .span(let span): DocumentedParameter(span.name, role: span.pointer)
+            case .other(_, _, let name): DocumentedParameter(name)
+            }
+        }
     }
 }
 
@@ -47863,6 +47883,7 @@ func spanForms(
                     SpanArgument(
                         label: label,
                         name: hasSeveralSpans ? binding.swiftName : "span",
+                        pointer: binding.swiftName,
                         element: spanElement(
                             of: parameter,
                             for: element,
@@ -47876,7 +47897,11 @@ func spanForms(
             )
         default:
             parameters.append(
-                .other(declaration: swiftDeclaration(binding), argument: swiftCallArgument(binding))
+                .other(
+                    declaration: swiftDeclaration(binding),
+                    argument: swiftCallArgument(binding),
+                    name: binding.swiftName
+                )
             )
         }
     }
@@ -47907,9 +47932,11 @@ func spanForms(
 
     var forms = SpanForms(
         name: op.swiftName,
+        subject: DocumentedSubject(op),
         parameters: op.swiftOrdered(parameters).compactMap { $0 },
         returns: op.returns,
         checks: spanOpChecks(of: op, for: element),
+        conditions: { spanOpConditions(of: op, in: $0) },
         hasLaneSpecificChecks: hasLaneSpecificChecks(of: op),
         appendsToOutput: op.appendsToOutputSpan,
         nonNullBridgeCall: op.storesThroughSpanElementAddress
@@ -47929,6 +47956,7 @@ func spanForms(of op: WideningOp, from narrow: Element, to wide: Element) -> Spa
     let function = cWideningFunctionName(op, from: narrow, to: wide)
     return SpanForms(
         name: op.swiftName,
+        subject: DocumentedSubject(op),
         parameters: [
             .span(
                 SpanArgument(
@@ -47968,7 +47996,7 @@ func spanSignature(_ forms: SpanForms, checked: Bool) -> (parameters: String, ar
             let spanDeclaration = spanDeclaration(span, checked: checked)
             declarations.append(spanDeclaration.declaration)
             arguments.append(spanDeclaration.argument)
-        case .other(let declaration, let argument):
+        case .other(let declaration, let argument, _):
             declarations.append(declaration)
             arguments.append(argument)
         }
@@ -48037,20 +48065,40 @@ func checkedMembers(
     unchecked: (parameters: String, arguments: String),
     returnClause: String,
     checks: [Check],
-    uncheckedBody: String
+    uncheckedBody: String,
+    documentation: FormDocumentation? = nil
 ) -> String {
     let returnKeyword = returnClause.isEmpty ? "" : "return "
     let attributes = availability.map { "\($0)\n" } ?? ""
     let preconditions = checks.map { "precondition(\($0.condition), \"\($0.message)\")" }
     let assertions = checks.map { "assert(\($0.condition), \"\($0.message)\")" }
+    var checkedComment = ""
+    var uncheckedComment = ""
+    if let documentation {
+        guard documentation.conditions.count == checks.count else {
+            fatalError(
+                "\(name) has \(checks.count) checks but \(documentation.conditions.count) conditions"
+            )
+        }
+        checkedComment = documentationComment(
+            documentation,
+            requirement: .precondition,
+            signature: "\(name)(\(checked))\(returnClause)"
+        )
+        uncheckedComment = documentationComment(
+            documentation,
+            requirement: .requires,
+            signature: "\(name)(\(unchecked.parameters))\(returnClause)"
+        )
+    }
     return """
-            \(attributes)@export(implementation) @inline(always)
+            \(checkedComment)\(attributes)@export(implementation) @inline(always)
             public static func \(name)(\(checked))\(returnClause) {
                 \(preconditions.joined(separator: "\n"))
                 \(returnKeyword)unsafe \(name)(\(unchecked.arguments))
             }
 
-            \(attributes)@unsafe @export(implementation) @inline(always)
+            \(uncheckedComment)\(attributes)@unsafe @export(implementation) @inline(always)
             public static func \(name)(\(unchecked.parameters))\(returnClause) {
                 \(assertions.joined(separator: "\n"))
                 \(uncheckedBody)
@@ -48142,17 +48190,37 @@ func bufferClosures(_ spans: [SpanArgument], body: (_ buffers: [String]) -> Stri
 /// The members that take a span where `forms`' op takes a pointer. A `first` op never touches
 /// more than the spans have, so it has one form. The others have a checked form that traps when
 /// a span is too short or misaligned, and an `@unsafe` unchecked one that only asserts it.
-func spanMembers(_ forms: SpanForms) -> String {
+func spanDocumentation(_ forms: SpanForms, lane: DocumentedLane) -> FormDocumentation {
+    FormDocumentation(
+        subject: forms.subject,
+        lane: lane,
+        parameters: forms.documentedParameters,
+        returnsValue: forms.returns != .void,
+        writesMemory: forms.isMutable,
+        isSpanForm: true,
+        conditions: forms.spans.flatMap { spanConditions(of: $0, in: lane.element) }
+            + forms.conditions(lane.element)
+    )
+}
+
+func spanMembers(_ forms: SpanForms, lane: DocumentedLane? = nil) -> String {
     let returnClause = forms.returns == .void ? "" : " -> \(swiftReturnType(forms.returns))"
     let returnKeyword = forms.returns == .void ? "" : "return "
     let checked = spanSignature(forms, checked: true)
+    let documentation = lane.map { spanDocumentation(forms, lane: $0) }
 
     guard !forms.takesCountFromSpans else {
         let body = bufferClosures(forms.spans) { buffers in
             forms.bridgeCall(buffers.map { "\($0).baseAddress" }, forms.count(buffers))
         }
+        let comment = documentation.map {
+            documentationComment(
+                $0,
+                signature: "\(forms.name)(\(checked.parameters))\(returnClause)"
+            )
+        }
         return """
-                \(spanAvailability)
+                \(comment ?? "")\(spanAvailability)
                 @export(implementation) @inline(always)
                 public static func \(forms.name)(\(checked.parameters))\(returnClause) {
                     \(body)
@@ -48191,7 +48259,8 @@ func spanMembers(_ forms: SpanForms) -> String {
         unchecked: unchecked,
         returnClause: returnClause,
         checks: forms.spans.flatMap(spanChecks(of:)) + forms.checks,
-        uncheckedBody: body
+        uncheckedBody: body,
+        documentation: documentation
     )
 }
 
@@ -48294,7 +48363,12 @@ func checkedFormMembers(of op: Op, for element: Element) -> String {
         ),
         returnClause: returnClause,
         checks: uncheckedFormChecks(of: op, for: element),
-        uncheckedBody: "\(returnKeyword)\(body)"
+        uncheckedBody: "\(returnKeyword)\(body)",
+        documentation: formDocumentation(
+            of: op,
+            lane: .concrete(element, source: op.source),
+            conditions: uncheckedFormConditions(of: op, in: element)
+        )
     )
 }
 
@@ -48323,7 +48397,7 @@ func outputSpanSignature(
             }
             declarations.append("\(label) output: inout OutputSpan<\(forms.element)>")
             arguments.append("\(label): &output")
-        case .other(let declaration, let argument):
+        case .other(let declaration, let argument, _):
             declarations.append(declaration)
             arguments.append(argument)
         }
@@ -48401,7 +48475,7 @@ func outputSpanChecks(_ extent: SpanExtent) -> [Check] {
 /// is out of bounds, or the lanes would be misaligned, and an `@unsafe` unchecked one only
 /// asserts it. An empty `OutputSpan` can have no buffer at all, which only a `first` op can be
 /// given, to append no lanes to.
-func outputSpanMembers(_ forms: SpanForms) -> String {
+func outputSpanMembers(_ forms: SpanForms, lane: DocumentedLane? = nil) -> String {
     let name = outputSpanName(forms)
     let checked = outputSpanSignature(forms, checked: true)
     let unchecked = outputSpanSignature(forms, checked: false)
@@ -48441,8 +48515,912 @@ func outputSpanMembers(_ forms: SpanForms) -> String {
                 \(forms.bridgeCall([pointer], "addingCount"))
                 initializedCount &+= \(appendedCount)
             }
-            """
+            """,
+        documentation: lane.map { outputSpanDocumentation(forms, lane: $0) }
     )
+}
+
+/// The kind of lane type that a documentation text is written for.
+enum LaneKind: Hashable {
+    case integer
+    case floatingPoint
+}
+
+func laneKind(of element: Element) -> LaneKind {
+    switch element.category {
+    case .unsignedInteger, .signedInteger: return .integer
+    case .float, .float16, .bfloat16: return .floatingPoint
+    }
+}
+
+/// The lane types that a documented function exists for, as the documentation tells them apart.
+/// A function of one lane type has its `element`, a generic one the kinds of all lane types it
+/// admits, and `sources` is the same for the lane types of a source operand.
+struct DocumentedLane {
+    var element: Element?
+    var lanes: Set<LaneKind>
+    var sources: Set<LaneKind> = []
+    var owner = "SIMD<Lane>"
+
+    static func concrete(_ element: Element, source: Element? = nil) -> DocumentedLane {
+        DocumentedLane(
+            element: element,
+            lanes: [laneKind(of: element)],
+            sources: source.map { [laneKind(of: $0)] } ?? [],
+            owner: element.vectorType
+        )
+    }
+
+    static func generic(_ lanes: [Element], sources: [Element] = []) -> DocumentedLane {
+        DocumentedLane(lanes: Set(lanes.map(laneKind)), sources: Set(sources.map(laneKind)))
+    }
+
+    static let target = DocumentedLane(lanes: [], owner: "SIMDTarget")
+}
+
+enum Masking {
+    case zeroed
+    case merged
+}
+
+/// What a documented function is a form of: the key of its text in `documentationEntries`, and
+/// what the comment says about it that the text does not.
+struct DocumentedSubject {
+    var key: String
+    let section: Section
+    let highwayName: String
+    var returnsVector = false
+    var masking: Masking?
+    var unmaskedKey: String?
+
+    init(key: String, section: Section, highwayName: String) {
+        self.key = key
+        self.section = section
+        self.highwayName = highwayName
+    }
+
+    init(_ op: Op) {
+        self.init(key: op.identifier, section: op.section, highwayName: op.highwayName)
+        returnsVector = op.returns == .vector
+        guard op.parameters.contains(.whereMask), op.explicitIdentifier == nil else { return }
+        masking = op.parameters.contains(.otherwiseVector) ? .merged : .zeroed
+        let suffix = masking == .merged ? "WhereOtherwise" : "Where"
+        if key.hasSuffix(suffix) { unmaskedKey = String(key.dropLast(suffix.count)) }
+    }
+
+    init(_ op: WideningOp) {
+        self.init(key: op.swiftName, section: op.section, highwayName: op.highwayName)
+        returnsVector = true
+    }
+
+    init(_ op: RebindingOp) {
+        self.init(
+            key: "\(op.swiftName)\(uppercasedFirst(op.label))",
+            section: op.section,
+            highwayName: op.highwayName
+        )
+    }
+
+    init(_ op: CacheControlOp) {
+        self.init(key: op.swiftName, section: .cacheControl, highwayName: op.highwayName)
+    }
+
+    static let repeatingBlock = DocumentedSubject(
+        key: repeatingBlockName,
+        section: .initialization,
+        highwayName: "Dup128VecFromValues"
+    )
+
+    static let isAligned = DocumentedSubject(
+        key: "isAligned",
+        section: .load,
+        highwayName: "IsAligned"
+    )
+
+    var appending: DocumentedSubject {
+        var subject = self
+        subject.key += ".appending"
+        subject.masking = nil
+        subject.unmaskedKey = nil
+        return subject
+    }
+}
+
+/// A parameter of a documented function, and the parameter of the form of its op that takes a
+/// pointer, whose text it uses.
+struct DocumentedParameter {
+    let name: String
+    let role: String
+
+    init(_ name: String, role: String? = nil) {
+        self.name = name
+        self.role = role ?? name
+    }
+}
+
+/// A public function to document: the parameters it takes in declaration order, the lane types it
+/// exists for, and the conditions that its checks stand for, one per check and in their order.
+struct FormDocumentation {
+    let subject: DocumentedSubject
+    var lane: DocumentedLane
+    let parameters: [DocumentedParameter]
+    let returnsValue: Bool
+    var writesMemory = false
+    var isSpanForm = false
+    var conditions: [String] = []
+}
+
+enum DocumentedRequirement {
+    case precondition
+    case requires
+
+    var heading: String {
+        switch self {
+        case .precondition: return "Precondition"
+        case .requires: return "Requires"
+        }
+    }
+}
+
+struct DocumentedParagraph: ExpressibleByStringLiteral {
+    let text: String
+    var lanes: LaneKind?
+
+    init(stringLiteral text: String) {
+        self.text = text
+    }
+
+    init(_ text: String, lanes: LaneKind) {
+        self.text = text
+        self.lanes = lanes
+    }
+}
+
+/// The text of the documentation comment of the functions of an op, written for the parameters
+/// of the form of the op that takes a pointer. `formula` is the summary `Returns` followed by it,
+/// and `summary` is the whole summary where there is no formula. Integer lane types wrap on
+/// overflow where `wraps` is set. `masked` is what the lanes that a mask selects do, which gives
+/// the forms that take `where` a text of their own from a `formula` of a vector.
+struct Documentation {
+    let key: String
+    var lanes: LaneKind?
+    var source: LaneKind?
+    var formula: String?
+    var summary: String?
+    var wraps: Bool
+    var masked: String?
+    var paragraphs: [DocumentedParagraph]
+    var parameters: [String: String]
+    var returns: String?
+    var highwayName: String?
+
+    init(
+        _ key: String,
+        lanes: LaneKind? = nil,
+        source: LaneKind? = nil,
+        formula: String? = nil,
+        summary: String? = nil,
+        wraps: Bool = false,
+        masked: String? = nil,
+        paragraphs: [DocumentedParagraph] = [],
+        parameters: [String: String] = [:],
+        returns: String? = nil,
+        highwayName: String? = nil
+    ) {
+        guard (formula == nil) != (summary == nil) else {
+            fatalError("The documentation of \(key) needs either a formula or a summary")
+        }
+        self.key = key
+        self.lanes = lanes
+        self.source = source
+        self.formula = formula
+        self.summary = summary
+        self.wraps = wraps
+        self.masked = masked
+        self.paragraphs = paragraphs
+        self.parameters = parameters
+        self.returns = returns
+        self.highwayName = highwayName
+    }
+
+    var specificity: Int {
+        (lanes == nil ? 0 : 1) + (source == nil ? 0 : 1)
+    }
+
+    func admits(_ lane: DocumentedLane) -> Bool {
+        (lanes.map { lane.lanes == [$0] } ?? true) && (source.map { lane.sources == [$0] } ?? true)
+    }
+
+    func maskedForm(_ masking: Masking) -> Documentation? {
+        guard let formula, let masked, let returns else { return nil }
+        var derived = self
+        derived.formula = "mask[i] ? \(formula) : \(masking == .zeroed ? "0" : "otherwise[i]")"
+        derived.parameters["mask"] = "The lanes to \(masked)."
+        let elsewhere: String
+        switch masking {
+        case .zeroed:
+            elsewhere = "zero"
+        case .merged:
+            derived.parameters["otherwise"] =
+                "The vector whose lanes are returned where `mask` is false."
+            elsewhere = "the lanes of `otherwise`"
+        }
+        derived.returns = "\(returns.dropLast()) where `mask` is true, and \(elsewhere) elsewhere."
+        return derived
+    }
+}
+
+let documentationEntries = [
+    Documentation(
+        "negated",
+        formula: "-vector[i]",
+        wraps: true,
+        parameters: ["vector": "The vector to negate."],
+        returns: "The negated lanes."
+    ),
+    Documentation(
+        "sum",
+        summary: "Returns the sum of the lanes of `vector`.",
+        wraps: true,
+        parameters: ["vector": "The vector whose lanes are added."],
+        returns: "The sum of all lanes."
+    ),
+    Documentation(
+        "adding",
+        formula: "lhs[i] + rhs[i]",
+        wraps: true,
+        masked: "add",
+        parameters: [
+            "lhs": "The first vector to add.",
+            "rhs": "The second vector to add.",
+        ],
+        returns: "The sum of each pair of lanes."
+    ),
+    Documentation(
+        "lessThan",
+        formula: "lhs[i] < rhs[i]",
+        parameters: [
+            "lhs": "The vector to compare.",
+            "rhs": "The vector to compare `lhs` with.",
+        ],
+        returns: "A mask that is true in each lane where `lhs` is less than `rhs`."
+    ),
+    Documentation(
+        "multiplyAdding",
+        formula: "lhs[i] * rhs[i] + addend[i]",
+        wraps: true,
+        masked: "multiply and add",
+        paragraphs: [
+            DocumentedParagraph(
+                "Where the target has a fused multiply-add, the product is not rounded before the "
+                    + "addition.",
+                lanes: .floatingPoint
+            )
+        ],
+        parameters: [
+            "lhs": "The first vector to multiply.",
+            "rhs": "The second vector to multiply.",
+            "addend": "The vector to add to the products.",
+        ],
+        returns: "The sum of each product and its lane of `addend`."
+    ),
+    Documentation(
+        "selecting",
+        formula: "mask[i] ? ifTrue[i] : ifFalse[i]",
+        parameters: [
+            "mask": "The lanes to take from `ifTrue`.",
+            "ifTrue": "The vector whose lanes are returned where `mask` is true.",
+            "ifFalse": "The vector whose lanes are returned where `mask` is false.",
+        ],
+        returns:
+            "The lanes of `ifTrue` where `mask` is true, and the lanes of `ifFalse` elsewhere."
+    ),
+    Documentation(
+        "clamped",
+        summary: "Returns `vector[i]` clamped to `lowerBound[i]...upperBound[i]`.",
+        parameters: [
+            "vector": "The vector to clamp.",
+            "lowerBound": "The smallest value each lane may have.",
+            "upperBound": "The largest value each lane may have.",
+        ],
+        returns: "The clamped lanes."
+    ),
+    Documentation(
+        "copyingSign",
+        summary: "Returns `magnitude[i]` with the sign of `sign[i]`.",
+        parameters: [
+            "magnitude": "The vector whose magnitudes are returned.",
+            "sign": "The vector whose signs are returned.",
+        ],
+        returns: "The magnitudes of `magnitude` with the signs of `sign`."
+    ),
+    Documentation(
+        "combining",
+        summary: "Returns a vector whose upper half is `upper` and whose lower half is `lower`.",
+        parameters: [
+            "upper": "The lanes of the upper half.",
+            "lower": "The lanes of the lower half.",
+        ],
+        returns: "The combined vector."
+    ),
+    Documentation(
+        "load",
+        formula: "source[i]",
+        parameters: ["source": "The pointer to load from."],
+        returns: "A vector of the first `laneCount` elements of `source`."
+    ),
+    Documentation(
+        "store",
+        summary: "Stores `vector[i]` to `target[i]`.",
+        parameters: [
+            "vector": "The vector to store.",
+            "target": "The pointer to store to.",
+        ]
+    ),
+    Documentation(
+        "shiftedLeftLanes",
+        summary:
+            "Returns `vector` with the lanes of each block shifted left by `lanes` lanes, filling "
+            + "with zero.",
+        parameters: [
+            "vector": "The vector to shift.",
+            "lanes": "The number of lanes to shift by.",
+        ],
+        returns: "The shifted vector."
+    ),
+    Documentation(
+        "tableLookupBytes",
+        formula: "table[indices[i]]",
+        parameters: [
+            "table": "The bytes to look up in.",
+            "indices": "The index of the byte to return in each lane.",
+        ],
+        returns: "The bytes of `table` at `indices`."
+    ),
+    Documentation(
+        "storeCompressed",
+        summary:
+            "Stores the lanes of `vector` where `mask` is true to the start of `target`, in order.",
+        paragraphs: [
+            "The elements of `target` after the stored ones, up to `laneCount`, may be overwritten."
+        ],
+        parameters: [
+            "vector": "The vector whose lanes are stored.",
+            "mask": "The lanes to store.",
+            "target": "The pointer to store to.",
+        ],
+        returns: "The number of lanes stored."
+    ),
+    Documentation(
+        "trueCount",
+        summary: "Returns how many lanes of `mask` are true.",
+        parameters: ["mask": "The mask to count in."],
+        returns: "The number of true lanes, from 0 to `laneCount`."
+    ),
+    Documentation(
+        "firstLanes",
+        summary: "Returns a mask whose first `count` lanes are true.",
+        parameters: [
+            "count":
+                "The number of true lanes. A count of `laneCount` or more gives a mask that is "
+                + "true in every lane."
+        ],
+        returns: "The mask."
+    ),
+    Documentation(
+        "zero",
+        summary: "Returns a vector whose lanes are all zero.",
+        returns: "The vector of zeros."
+    ),
+    Documentation(
+        "repeating",
+        summary: "Returns a vector whose lanes all equal `value`.",
+        parameters: ["value": "The value of every lane."],
+        returns: "The vector of `value`."
+    ),
+    Documentation(
+        "vectorConverting",
+        source: .integer,
+        summary: "Returns `vector[i]` converted to `Lane`.",
+        parameters: ["vector": "The vector to convert."],
+        returns: "The converted lanes."
+    ),
+]
+
+let documentationByKey = Dictionary(grouping: documentationEntries, by: \.key)
+
+var documentedKeys: Set<String> = []
+
+func documentationEntry(_ key: String, in lane: DocumentedLane) -> Documentation? {
+    guard let entries = documentationByKey[key] else { return nil }
+    documentedKeys.insert(key)
+    let admitted = entries.filter { $0.admits(lane) }
+    guard let specificity = admitted.map(\.specificity).max() else { return nil }
+    let specific = admitted.filter { $0.specificity == specificity }
+    guard specific.count == 1 else {
+        fatalError("\(key) has more than one documentation entry for the same lane types")
+    }
+    return specific[0]
+}
+
+func documentation(of subject: DocumentedSubject, in lane: DocumentedLane) -> Documentation? {
+    if let entry = documentationEntry(subject.key, in: lane) { return entry }
+    guard subject.returnsVector, let masking = subject.masking,
+        let unmaskedKey = subject.unmaskedKey,
+        let unmasked = documentationEntry(unmaskedKey, in: lane)
+    else { return nil }
+    return unmasked.maskedForm(masking)
+}
+
+var undocumentedForms: [(label: String, section: Section, example: String)] = []
+
+func describedKinds(_ kinds: Set<LaneKind>) -> String {
+    switch (kinds.contains(.integer), kinds.contains(.floatingPoint)) {
+    case (true, false): return "integer"
+    case (false, true): return "floating-point"
+    default: return "mixed"
+    }
+}
+
+func recordUndocumented(_ form: FormDocumentation, signature: String) {
+    var label = form.subject.key
+    if documentationByKey[label] != nil {
+        let sources =
+            form.lane.sources.isEmpty ? "" : ", \(describedKinds(form.lane.sources)) sources"
+        label += " (\(describedKinds(form.lane.lanes)) lanes\(sources))"
+    }
+    guard !undocumentedForms.contains(where: { $0.label == label }) else { return }
+    undocumentedForms.append((label, form.subject.section, "\(form.lane.owner).\(signature)"))
+}
+
+func checkDocumentationIsUsed() {
+    let unused = Set(documentationByKey.keys).subtracting(documentedKeys)
+    guard unused.isEmpty else {
+        let message = "no function has the key of the documentation of \(unused.sorted())"
+        FileHandle.standardError.write(Data("** ERROR: \(message)\n".utf8))
+        exit(1)
+    }
+}
+
+func listUndocumented() {
+    for elementProtocol in elementProtocols {
+        _ = generateGenericMembers(of: elementProtocol)
+    }
+    _ = linkGroups()
+    for element in elements {
+        _ = generateElementMembers(element)
+    }
+    _ = cacheControlMembers()
+    let sections = Section.allCases
+    let sorted = undocumentedForms.sorted {
+        (sections.firstIndex(of: $0.section) ?? 0, $0.label)
+            < (sections.firstIndex(of: $1.section) ?? 0, $1.label)
+    }
+    for form in sorted {
+        print("\(form.label)\t\(form.section.rawValue)\t\(form.example)")
+    }
+    checkDocumentationIsUsed()
+}
+
+/// The columns of the text of a comment line: the line limit is 100, which leaves this many after
+/// the indentation of 4 and the slashes.
+let documentationWidth = 92
+
+/// `text` as the words of a comment, which only break at a space that is not in a code span.
+func documentationWords(_ text: String) -> [String] {
+    var words: [String] = []
+    var word = ""
+    var isCode = false
+    for character in text {
+        if character == "`" { isCode.toggle() }
+        if character == " " && !isCode {
+            if !word.isEmpty { words.append(word) }
+            word = ""
+        } else {
+            word.append(character)
+        }
+    }
+    if !word.isEmpty { words.append(word) }
+    return words
+}
+
+/// `text` filled into lines that fit a comment, the first starting with `first` and the others
+/// with `rest`.
+func documentationLines(_ text: String, first: String = "", rest: String = "") -> [String] {
+    var lines: [String] = []
+    var line = first
+    var hasWord = false
+    for word in documentationWords(text) {
+        let candidate = hasWord ? "\(line) \(word)" : "\(line)\(word)"
+        if candidate.count > documentationWidth {
+            guard hasWord else { fatalError("\(word) does not fit a line of a comment") }
+            lines.append(line)
+            line = "\(rest)\(word)"
+        } else {
+            line = candidate
+        }
+        hasWord = true
+    }
+    return lines + [line]
+}
+
+/// `text` with every identifier in its code spans that `names` maps replaced by the name.
+func renamed(_ text: String, _ names: [String: String]) -> String {
+    var result = ""
+    var identifier = ""
+    var isCode = false
+    func finishIdentifier() {
+        result += names[identifier] ?? identifier
+        identifier = ""
+    }
+    for character in text {
+        if isCode, character.isLetter || character.isNumber || character == "_" {
+            identifier.append(character)
+            continue
+        }
+        finishIdentifier()
+        result.append(character)
+        if character == "`" { isCode.toggle() }
+    }
+    finishIdentifier()
+    return result
+}
+
+func overflowClause(for lanes: Set<LaneKind>) -> String {
+    switch (lanes.contains(.integer), lanes.contains(.floatingPoint)) {
+    case (true, true): return ", wrapping on overflow for integer lanes"
+    case (true, false): return ", wrapping on overflow"
+    default: return ""
+    }
+}
+
+func requirementSentence(_ conditions: [String]) -> String {
+    let clauses = conditions.enumerated().map { position, condition in
+        position == 0 ? condition : condition.prefix(1).lowercased() + condition.dropFirst()
+    }
+    switch clauses.count {
+    case 1: return "\(clauses[0])."
+    case 2: return "\(clauses[0]) and \(clauses[1])."
+    default: return "\(clauses.dropLast().joined(separator: ", ")), and \(clauses.last ?? "")."
+    }
+}
+
+/// The documentation comment of the public function that `form` describes, or an empty string
+/// where its op has no text yet, which it then lists as undocumented. It ends where the
+/// function's attributes begin, so that it goes in front of them. `signature` is the function's
+/// as it lists it.
+func documentationComment(
+    _ form: FormDocumentation,
+    requirement: DocumentedRequirement? = nil,
+    signature: String
+) -> String {
+    guard let entry = documentation(of: form.subject, in: form.lane) else {
+        recordUndocumented(form, signature: signature)
+        return ""
+    }
+    let key = form.subject.key
+    var names: [String: String] = [:]
+    for parameter in form.parameters where parameter.name != parameter.role {
+        names[parameter.role] = parameter.name
+    }
+    if let element = form.lane.element { names["Lane"] = element.swiftType }
+    func text(_ text: String) -> String {
+        let renamedText = renamed(text, names)
+        guard form.isSpanForm else { return renamedText }
+        return renamedText.replacingOccurrences(
+            of: #"\bpointer(s?)\b"#,
+            with: "span$1",
+            options: .regularExpression
+        )
+    }
+
+    var summary = entry.formula.map { "Returns `\($0)`." } ?? entry.summary ?? ""
+    if entry.wraps, case let overflow = overflowClause(for: form.lane.lanes), !overflow.isEmpty {
+        summary = "\(summary.dropLast())\(overflow)."
+    }
+    guard summary.hasSuffix("."),
+        summary.hasPrefix("Returns ") == (form.returnsValue && !form.writesMemory)
+    else {
+        fatalError(
+            "The summary of \(key) must end with a period and start with Returns only if the function returns a value without writing to memory"
+        )
+    }
+    var paragraphs = [
+        "Corresponds to Google Highway's `\(entry.highwayName ?? form.subject.highwayName)`."
+    ]
+    paragraphs += entry.paragraphs.filter { $0.lanes.map(form.lane.lanes.contains) ?? true }
+        .map(\.text)
+
+    var lines = documentationLines(text(summary))
+    for paragraph in paragraphs {
+        lines += [""] + documentationLines(text(paragraph))
+    }
+    var sections: [String] = []
+    if !form.parameters.isEmpty {
+        sections.append("- Parameters:")
+        for parameter in form.parameters {
+            guard let description = entry.parameters[parameter.role] else {
+                fatalError(
+                    "The documentation of \(key) has no text for the parameter \(parameter.role)"
+                )
+            }
+            guard description.hasPrefix("The ") else {
+                fatalError(
+                    "The text of the parameter \(parameter.role) of \(key) must start with The"
+                )
+            }
+            sections += documentationLines(
+                text(description),
+                first: "  - \(parameter.name): ",
+                rest: "    "
+            )
+        }
+    }
+    if form.returnsValue {
+        guard let returns = entry.returns else {
+            fatalError("The documentation of \(key) has no text for the result")
+        }
+        sections += documentationLines(text(returns), first: "- Returns: ", rest: "  ")
+    }
+    if let requirement, !form.conditions.isEmpty {
+        sections += documentationLines(
+            requirementSentence(form.conditions),
+            first: "- \(requirement.heading): ",
+            rest: "  "
+        )
+    }
+    if !sections.isEmpty { lines += [""] + sections }
+    let comment = lines.map { $0.isEmpty ? "///" : "/// \($0)" }
+    return "\(comment.joined(separator: "\n    "))\n    "
+}
+
+func documentedParameters(
+    of op: Op,
+    for element: Element,
+    scope: String? = nil
+) -> [DocumentedParameter] {
+    let names = zip(bindings(of: op, for: element, scope: scope, roleNames: true), op.parameters)
+        .filter { !$0.1.isTag }.map { $0.0.swiftName }
+    return op.swiftOrdered(names).map { DocumentedParameter($0) }
+}
+
+func formDocumentation(
+    of op: Op,
+    lane: DocumentedLane,
+    conditions: [String] = []
+) -> FormDocumentation {
+    FormDocumentation(
+        subject: DocumentedSubject(op),
+        lane: lane,
+        parameters: documentedParameters(of: op, for: lane.element ?? elements[0]),
+        returnsValue: op.returns != .void,
+        writesMemory: op.parameters.contains(where: \.isMutablePointer),
+        conditions: conditions
+    )
+}
+
+func outputSpanDocumentedParameters(_ forms: SpanForms) -> [DocumentedParameter] {
+    let takesCount = if case .first = forms.extent { true } else { false }
+    return forms.parameters.flatMap { parameter -> [DocumentedParameter] in
+        switch parameter {
+        case .span:
+            return (takesCount ? [DocumentedParameter("addingCount")] : [])
+                + [DocumentedParameter("output")]
+        case .other(_, _, let name):
+            return [DocumentedParameter(name)]
+        }
+    }
+}
+
+func outputSpanDocumentation(_ forms: SpanForms, lane: DocumentedLane) -> FormDocumentation {
+    FormDocumentation(
+        subject: forms.subject.appending,
+        lane: lane,
+        parameters: outputSpanDocumentedParameters(forms),
+        returnsValue: false,
+        conditions: outputSpanConditions(forms.extent, in: lane.element)
+    )
+}
+
+func numberWord(_ value: Int) -> String {
+    switch value {
+    case 0: return "zero"
+    case 1: return "one"
+    default: return String(value)
+    }
+}
+
+/// The values that an immediate may have, as the number that its lane type gives them, or as
+/// words where `element` is none, because a number depends on the lane type.
+func documentedRange(of immediate: ImmediateArgument, in element: Element?) -> String {
+    let lower = immediate.lowerBound
+    func range(_ upper: String, exclusive: Bool = false) -> String {
+        "`\(lower)\(exclusive ? "..<" : "...")\(upper)`"
+    }
+    func worded(_ limit: String, offset: Int) -> String {
+        switch offset {
+        case 0: return "\(numberWord(lower)) through \(limit)"
+        case -1: return "\(numberWord(lower)) up to, but not including, \(limit)"
+        default: fatalError("\(limit) has no words for an offset of \(offset)")
+        }
+    }
+    switch immediate.upperBound {
+    case .fixed(let value): return range(String(value))
+    case .lanes(offset: -1): return range("laneCount", exclusive: true)
+    case .blocks(offset: -1): return range("blockCount", exclusive: true)
+    case .lanes(let offset): return range(ImmediateBound.offsetting("laneCount", by: offset))
+    case .blocks(let offset): return range(ImmediateBound.offsetting("blockCount", by: offset))
+    case .blockLanes(let offset):
+        guard let element else { return worded("the number of lanes in a block", offset: offset) }
+        return range(String(element.blockLaneCount + offset))
+    case .laneBits(let lane, let offset):
+        guard element != nil else {
+            return worded("the number of bits in a source lane", offset: offset)
+        }
+        return range(String(lane.bits + offset))
+    }
+}
+
+/// What a contract accepts, as the rest of a sentence that starts with the indices. A number
+/// that depends on the lane type is in words where `element` is none.
+func documentedRanges(of contract: IndexContract, in element: Element?) -> String {
+    switch contract.count {
+    case .lanes(let multiple):
+        guard contract.offset == 0 else { fatalError("A lane index contract has an offset") }
+        let limit = IndexCount.lanes(multiple).expression(laneCount: "laneCount")
+        guard element == nil, multiple != 1 else { return "is in range of `0..<\(limit)`" }
+        guard multiple == 2 else { fatalError("\(multiple) times the lanes has no words") }
+        return "is in range of zero up to, but not including, twice `laneCount`"
+    case .fixed(let count):
+        let wrapped = contract.offset + count - 256
+        if contract.offset != 0 {
+            guard contract.isPerByte, wrapped > 0 else {
+                fatalError("A byte index contract with an offset must wrap around")
+            }
+        }
+        guard element == nil else {
+            return contract.offset == 0
+                ? "is in range of `0...\(count - 1)`"
+                : "is in range of `0...\(wrapped - 1)` or `\(contract.offset)...255`"
+        }
+        let unit = contract.isPerByte ? "bytes in a block" : "lanes in the table"
+        let range = "is in range of zero up to, but not including, the number of \(unit)"
+        return contract.offset == 0 ? range : "\(range), or has its most significant bit set"
+    }
+}
+
+func spanConditions(of span: SpanArgument, in element: Element?) -> [String] {
+    let name = span.name
+    func atLeast(_ count: String) -> String { "`\(name)` has at least `\(count)` elements" }
+    switch span.extent {
+    case .first, .gathered:
+        return []
+    case .vectors(let count, let aligned):
+        var conditions = [atLeast(count > 1 ? "\(count) * laneCount" : "laneCount")]
+        if aligned { conditions.append("`\(name)` starts at an address aligned to `alignment`") }
+        return conditions
+    case .table(let lanes):
+        return [
+            atLeast(String(lanes)),
+            "`\(name)` starts at an address aligned to the size of `\(lanes)` elements",
+        ]
+    case .maskBytes:
+        return [atLeast("(laneCount + 7) / 8")]
+    case .block:
+        guard let element else {
+            return ["`\(name)` has at least as many elements as a block has lanes"]
+        }
+        return [atLeast(String(element.blockLaneCount))]
+    case .halfVector, .quarterVector, .eighthVector:
+        return [atLeast(partialExtentLanes(span.extent))]
+    }
+}
+
+func outputSpanConditions(_ extent: SpanExtent, in element: Element?) -> [String] {
+    func atLeast(_ count: String) -> String { "`output.freeCapacity` is at least \(count)" }
+    switch extent {
+    case .maskBytes:
+        return [atLeast("`(laneCount + 7) / 8`")]
+    case .block:
+        guard let element else { return [atLeast("the number of lanes in a block")] }
+        return [atLeast("`\(element.blockLaneCount)`")]
+    case .halfVector, .quarterVector, .eighthVector:
+        return [atLeast("`\(partialExtentLanes(extent))`")]
+    case .vectors(let count, let aligned):
+        var conditions = [atLeast("`\(count > 1 ? "\(count) * laneCount" : "laneCount")`")]
+        if aligned { conditions.append("`output` continues at an address aligned to `alignment`") }
+        return conditions
+    default:
+        return [
+            "`addingCount` is in range of `0...laneCount`",
+            atLeast("`addingCount`"),
+        ]
+    }
+}
+
+func laneAmountConditions() -> [String] {
+    ["`lanes` is in range of `0...laneCount`"]
+}
+
+func indexConditions(of op: Op, in element: Element?) -> [String] {
+    guard let contract = op.indexContract,
+        let parameter = op.parameters.first(where: { $0 == .indices || $0.isLaneIndices })
+    else { return [] }
+    let name = parameter == .indexVector ? "vector" : "indices"
+    let unit = contract.isPerByte && element?.bits != 8 ? "byte" : "lane"
+    return ["Every \(unit) of `\(name)` \(documentedRanges(of: contract, in: element))"]
+}
+
+func laneIndexConditions() -> [String] {
+    ["`index` is in range of `0..<laneCount`"]
+}
+
+func tupleIndexConditions(count: Int) -> [String] {
+    ["`index` is in range of `0..<\(count)`"]
+}
+
+func uncheckedFormConditions(of op: Op, in element: Element?) -> [String] {
+    if !op.immediates.isEmpty {
+        return op.immediates.map {
+            "`\($0.parameterName)` is in range of \(documentedRange(of: $0, in: element))"
+        }
+    }
+    if takesIndices(op) { return indexConditions(of: op, in: element) }
+    if op.parameters.contains(.laneIndex) { return laneIndexConditions() }
+    if op.parameters.contains(.tupleIndex) {
+        return tupleIndexConditions(count: tupleCount(of: op))
+    }
+    return laneAmountConditions()
+}
+
+func genericFormConditions(of op: Op) -> [String]? {
+    if hasLaneSpecificChecks(of: op) { return nil }
+    if !op.immediates.isEmpty {
+        return op.immediates.map {
+            "`\($0.parameterName)` is in range of \(documentedRange(of: $0, in: nil))"
+        }
+    }
+    if op.parameters.contains(.laneIndex) { return laneIndexConditions() }
+    if op.parameters.contains(.tupleIndex) {
+        return tupleIndexConditions(count: tupleCount(of: op))
+    }
+    return laneAmountConditions()
+}
+
+func laneCapabilityConditions(of op: Op, in element: Element?) -> [String] {
+    guard let capability = op.laneCapability, element.map(capability.isChecked) ?? true else {
+        return []
+    }
+    return indexConditions(of: op, in: element) + ["`\(capability.name)` is true"]
+}
+
+func gatherConditions(of op: Op) -> [String] {
+    guard let parameter = op.parameters.first(where: \.isPointerIndices) else { return [] }
+    let isOffsets = parameter == .pointerOffsets
+    let operand = isOffsets ? "byteOffsets" : "indices"
+    let range =
+        isOffsets
+        ? "`0...(span.count - 1) * MemoryLayout<Lane>.stride`" : "`0..<span.count`"
+    let subject =
+        if op.parameters.contains(.whereMask) {
+            "Every lane of `\(operand)` where `mask` is true"
+        } else if op.parameters.contains(.count) {
+            "Each of the first `count` lanes of `\(operand)`"
+        } else {
+            "Every lane of `\(operand)`"
+        }
+    return ["\(subject) is in range of \(range)"]
+}
+
+func loadedIndexConditions(of op: Op, in element: Element?) -> [String] {
+    guard op.parameters.contains(.constIndexPointer) else { return [] }
+    let ranges = documentedRanges(of: IndexContract.lanesOfTwoTables, in: element)
+    return ["Every index in `span` \(ranges)"]
+}
+
+func spanOpConditions(of op: Op, in element: Element?) -> [String] {
+    laneCapabilityConditions(of: op, in: element) + gatherConditions(of: op)
+        + loadedIndexConditions(of: op, in: element)
 }
 
 let integerElements = classicElements.filter { $0.category != .float }
@@ -48821,7 +49799,13 @@ func isAlignedForms(
                 parameters: "_ pointer: UnsafePointer<\(lane)>",
                 returnClause: returnClause,
                 arguments: "pointer",
-                takesPointers: true
+                takesPointers: true,
+                documentation: FormDocumentation(
+                    subject: .isAligned,
+                    lane: .generic([]),
+                    parameters: [DocumentedParameter("pointer")],
+                    returnsValue: true
+                )
             ),
             alignedAddressCondition("pointer", to: vectorSizeInBytes)
         ),
@@ -48831,7 +49815,14 @@ func isAlignedForms(
                 parameters: "_ span: Span<\(lane)>",
                 returnClause: returnClause,
                 arguments: "span",
-                hasSpanAvailability: true
+                hasSpanAvailability: true,
+                documentation: FormDocumentation(
+                    subject: .isAligned,
+                    lane: .generic([]),
+                    parameters: [DocumentedParameter("span", role: "pointer")],
+                    returnsValue: true,
+                    isSpanForm: true
+                )
             ),
             alignedSpanCondition(of: "span", to: vectorSizeInBytes)
         ),
@@ -48842,13 +49833,21 @@ func isAlignedMembers(for element: Element) -> String {
     elementProtocols.filter { $0.isConformed(by: element) }
         .flatMap { isAlignedForms(of: $0, scope: nil) }
         .map { form, condition in
-            """
-                \(form.availability)@export(implementation) @inline(always)
-                public static func \(form.name)(\(form.parameters))\(form.returnClause) {
-                    \(condition)
-                }
+            var documentation = form.documentation
+            documentation?.lane = .concrete(element)
+            let comment = documentation.map {
+                documentationComment(
+                    $0,
+                    signature: "\(form.name)(\(form.parameters))\(form.returnClause)"
+                )
+            }
+            return """
+                    \(comment ?? "")\(form.availability)@export(implementation) @inline(always)
+                    public static func \(form.name)(\(form.parameters))\(form.returnClause) {
+                        \(condition)
+                    }
 
-            """
+                """
         }.joined(separator: "\n")
 }
 
@@ -48932,6 +49931,7 @@ struct RequirementForm {
     var isUnchecked = false
     var takesPointers = false
     var genericChecking: GenericChecking?
+    var documentation: FormDocumentation?
 
     var unsafeAttribute: String { isUnchecked ? "@unsafe " : "" }
     var callKeyword: String { isUnchecked || takesPointers ? "unsafe " : "" }
@@ -48957,6 +49957,7 @@ struct RequirementForm {
 /// per-lane functions do, then calls the unchecked requirement with `uncheckedArguments`.
 struct GenericChecking {
     var checks: [Check]
+    var conditions: [String]
     var uncheckedArguments: String
 }
 
@@ -48964,13 +49965,24 @@ func spanRequirementForms(_ forms: SpanForms, scope: String?) -> [RequirementFor
     let returnClause =
         forms.returns == .void ? "" : " -> \(swiftReturnType(forms.returns, scope: scope))"
     let checked = spanSignature(forms, checked: true)
+    let spanChecked = forms.spans.flatMap { spanConditions(of: $0, in: nil) }
+    let documentation = FormDocumentation(
+        subject: forms.subject,
+        lane: .generic([]),
+        parameters: forms.documentedParameters,
+        returnsValue: forms.returns != .void,
+        writesMemory: forms.isMutable,
+        isSpanForm: true,
+        conditions: spanChecked + forms.conditions(nil)
+    )
     var requirementForms = [
         RequirementForm(
             name: forms.name,
             parameters: checked.parameters,
             returnClause: returnClause,
             arguments: checked.arguments,
-            hasSpanAvailability: true
+            hasSpanAvailability: true,
+            documentation: documentation
         )
     ]
     if forms.takesCountFromSpans { return requirementForms }
@@ -48978,6 +49990,7 @@ func spanRequirementForms(_ forms: SpanForms, scope: String?) -> [RequirementFor
     if !forms.hasLaneSpecificChecks {
         requirementForms[0].genericChecking = GenericChecking(
             checks: forms.spans.flatMap(spanChecks(of:)),
+            conditions: spanChecked,
             uncheckedArguments: unchecked.arguments
         )
     }
@@ -48988,7 +50001,8 @@ func spanRequirementForms(_ forms: SpanForms, scope: String?) -> [RequirementFor
             returnClause: returnClause,
             arguments: unchecked.arguments,
             hasSpanAvailability: true,
-            isUnchecked: true
+            isUnchecked: true,
+            documentation: documentation
         )
     )
     return requirementForms
@@ -48998,6 +50012,7 @@ func outputSpanRequirementForms(_ forms: SpanForms) -> [RequirementForm] {
     let name = outputSpanName(forms)
     let checked = outputSpanSignature(forms, checked: true)
     let unchecked = outputSpanSignature(forms, checked: false)
+    let documentation = outputSpanDocumentation(forms, lane: .generic([]))
     return [
         RequirementForm(
             name: name,
@@ -49007,8 +50022,10 @@ func outputSpanRequirementForms(_ forms: SpanForms) -> [RequirementForm] {
             hasSpanAvailability: true,
             genericChecking: GenericChecking(
                 checks: outputSpanChecks(forms.extent),
+                conditions: documentation.conditions,
                 uncheckedArguments: unchecked.arguments
-            )
+            ),
+            documentation: documentation
         ),
         RequirementForm(
             name: name,
@@ -49016,7 +50033,8 @@ func outputSpanRequirementForms(_ forms: SpanForms) -> [RequirementForm] {
             returnClause: "",
             arguments: unchecked.arguments,
             hasSpanAvailability: true,
-            isUnchecked: true
+            isUnchecked: true,
+            documentation: documentation
         ),
     ]
 }
@@ -49027,13 +50045,23 @@ func requirementForms(
     scope: String?
 ) -> [RequirementForm] {
     let returnClause = op.returns == .void ? "" : " -> \(swiftReturnType(op.returns, scope: scope))"
+    let documentation =
+        scope == nil
+        ? formDocumentation(
+            of: op,
+            lane: .generic([]),
+            conditions: hasCheckedForms(op)
+                ? uncheckedFormConditions(of: op, in: nil)
+                : laneCapabilityConditions(of: op, in: nil)
+        ) : nil
     var forms = [
         RequirementForm(
             name: op.swiftName,
             parameters: swiftSignature(of: op, for: element, scope: scope).parameters,
             returnClause: returnClause,
             arguments: swiftCallArguments(of: op, for: element),
-            takesPointers: isUnsafe(op)
+            takesPointers: isUnsafe(op),
+            documentation: documentation
         )
     ]
     if hasCheckedForms(op) {
@@ -49043,10 +50071,15 @@ func requirementForms(
                 .parameters,
             returnClause: returnClause,
             arguments: swiftCallArguments(of: op, for: element, checked: false),
-            isUnchecked: true
+            isUnchecked: true,
+            documentation: documentation
         )
-        forms[0].genericChecking = genericFormChecks(of: op).map {
-            GenericChecking(checks: $0, uncheckedArguments: unchecked.arguments)
+        if let checks = genericFormChecks(of: op), let conditions = genericFormConditions(of: op) {
+            forms[0].genericChecking = GenericChecking(
+                checks: checks,
+                conditions: conditions,
+                uncheckedArguments: unchecked.arguments
+            )
         }
         forms.append(unchecked)
     }
@@ -49213,12 +50246,27 @@ func forwardingMember(
     disfavored: Bool,
     generics: String = "",
     constraints: String = "",
-    body: String? = nil
+    body: String? = nil,
+    documenting lane: DocumentedLane? = nil
 ) -> String {
     let disfavoredAttribute = disfavored ? "@_disfavoredOverload " : ""
     let whereClause = constraints.isEmpty ? "" : " where \(constraints)"
+    var comment = ""
+    if let checking = form.genericChecking, checking.conditions.count != checking.checks.count {
+        fatalError(
+            "\(name) has \(checking.checks.count) checks but \(checking.conditions.count) conditions"
+        )
+    }
+    if let lane, var documentation = form.documentation {
+        documentation.lane = lane
+        comment = documentationComment(
+            documentation,
+            requirement: form.isUnchecked ? .requires : form.takesPointers ? nil : .precondition,
+            signature: "\(name)\(generics)(\(form.parameters))\(form.returnClause)"
+        )
+    }
     return """
-            \(form.availability)\(form.unsafeAttribute)\(disfavoredAttribute)@export(implementation) @inline(always)
+            \(comment)\(form.availability)\(form.unsafeAttribute)\(disfavoredAttribute)@export(implementation) @inline(always)
             public static func \(name)\(generics)(\(form.parameters))\(form.returnClause)\(whereClause) {
                 \(body ?? form.forwarding(to: callee))
             }
@@ -49771,6 +50819,9 @@ func wrappedArguments(_ arguments: String, in function: String) -> String {
 func linkPublicMembers(of linkForm: LinkForm) -> [SectionMember] {
     linkRepresentatives(of: linkForm).map { representative in
         let forms = requirementForms(of: representative.op, for: representative.lane, scope: nil)
+        let instances = linkInstances(of: [representative.op.identifier])
+            .filter(linkForm.isWitnessed)
+        let lane = DocumentedLane.generic(instances.map(\.lane), sources: instances.map(\.source))
         return SectionMember(
             section: representative.op.section,
             inside: forms.map { form in
@@ -49793,7 +50844,8 @@ func linkPublicMembers(of linkForm: LinkForm) -> [SectionMember] {
                         ? "" : "<\(linkForm.genericParameter)>",
                     constraints: linkForm.constraint,
                     body: linkForm.convertsResultMask
-                        ? fromUnsignedMask(call, to: "Lane") : call
+                        ? fromUnsignedMask(call, to: "Lane") : call,
+                    documenting: lane
                 )
             }
         )
@@ -50001,6 +51053,10 @@ func dispatchPublicMembers(of family: DispatchFamily) -> [SectionMember] {
         ]
         .respelled(source: source.element, as: "Source")
         let callee = "Source._\(publicForm.name)"
+        let lane = DocumentedLane.generic(
+            elements.filter { $0.supports(family.resultShape) },
+            sources: family.sources.filter { $0.shape == shape }.map(\.element)
+        )
         return SectionMember(
             section: source.op.section,
             inside: [
@@ -50010,7 +51066,8 @@ func dispatchPublicMembers(of family: DispatchFamily) -> [SectionMember] {
                     calling: callee,
                     disfavored: true,
                     generics: "<Source: \(shapeProtocolName(shape))>",
-                    body: "\(callee)(\(publicForm.arguments), as: Lane.self)"
+                    body: "\(callee)(\(publicForm.arguments), as: Lane.self)",
+                    documenting: lane
                 )
             ]
         )
@@ -50063,13 +51120,24 @@ func rebindingWitnessMembers(for element: Element) -> [SectionMember] {
 
 func rebindingPublicMembers() -> [SectionMember] {
     let op = rebindingOps[0]
+    let signature =
+        "\(op.swiftName)<Source: SIMDElement>(\(op.label) mask: SIMD<Source>.Mask) -> Mask"
+    let comment = documentationComment(
+        FormDocumentation(
+            subject: DocumentedSubject(op),
+            lane: .generic(elements),
+            parameters: [DocumentedParameter("mask")],
+            returnsValue: true
+        ),
+        signature: signature
+    )
     return [
         SectionMember(
             section: op.section,
             inside: [
                 """
-                    @_disfavoredOverload @export(implementation) @inline(always)
-                    public static func \(op.swiftName)<Source: SIMDElement>(\(op.label) mask: SIMD<Source>.Mask) -> Mask
+                    \(comment)@_disfavoredOverload @export(implementation) @inline(always)
+                    public static func \(signature)
                     where Source.UnsignedLane == Lane.UnsignedLane {
                         \(fromUnsignedMask(toUnsignedMask("mask", of: "Source"), to: "Lane"))
                     }
@@ -50490,6 +51558,7 @@ func generateGenericMembers(of elementProtocol: ElementProtocol) -> [SectionMemb
             ]
         )
     }
+    let lane = DocumentedLane.generic(elementProtocol.conformers)
     members += isAlignedForms(of: elementProtocol, scope: nil).map {
         SectionMember(
             section: .load,
@@ -50498,7 +51567,8 @@ func generateGenericMembers(of elementProtocol: ElementProtocol) -> [SectionMemb
                     $0.form,
                     named: $0.form.name,
                     calling: "Lane._\($0.form.name)",
-                    disfavored: true
+                    disfavored: true,
+                    documenting: lane
                 )
             ]
         )
@@ -50511,7 +51581,8 @@ func generateGenericMembers(of elementProtocol: ElementProtocol) -> [SectionMemb
                     $0,
                     named: $0.name,
                     calling: "Lane._\($0.name)",
-                    disfavored: true
+                    disfavored: true,
+                    documenting: lane
                 )
             }
         )
@@ -50743,10 +51814,20 @@ func opMembers(of op: Op, for element: Element) -> String {
         return checkedFormMembers(of: op, for: element)
     }
     var output = ""
+    let lane = DocumentedLane.concrete(element, source: op.source)
     let signature = swiftSignature(of: op, for: element)
     let returnClause = op.returns == .void ? "" : " -> \(swiftReturnType(op.returns))"
     let body = swiftBody(of: op, for: element, arguments: signature.arguments)
-    output += "    @export(implementation) @inline(always)\n"
+    let conditions = laneCapabilityConditions(of: op, in: element)
+    guard conditions.count == laneCapabilityChecks(of: op, for: element).count else {
+        fatalError("\(op.identifier) has other checks than conditions")
+    }
+    let comment = documentationComment(
+        formDocumentation(of: op, lane: lane, conditions: conditions),
+        requirement: isUnsafe(op) ? nil : .precondition,
+        signature: "\(op.swiftName)(\(signature.parameters))\(returnClause)"
+    )
+    output += "    \(comment)@export(implementation) @inline(always)\n"
     output +=
         "    public static func \(op.swiftName)(\(signature.parameters))\(returnClause) {\n"
     let checks = laneCapabilityStatements(of: op, for: element)
@@ -50754,9 +51835,9 @@ func opMembers(of op: Op, for element: Element) -> String {
     output += "        \(checks.isEmpty ? "" : "return ")\(body)\n"
     output += "    }\n\n"
     if let forms = spanForms(of: op, for: element, roleNames: true) {
-        output += spanMembers(forms)
+        output += spanMembers(forms, lane: lane)
         if forms.isMutable && forms.appendsToOutput {
-            output += outputSpanMembers(forms)
+            output += outputSpanMembers(forms, lane: lane)
         }
     }
     return output
@@ -50768,14 +51849,26 @@ func wideningMembers(_ op: WideningOp, for element: Element) -> String {
         let countParameter = op.takesCount ? ", count: Int" : ""
         let countArgument = op.takesCount ? ", count" : ""
         let function = cWideningFunctionName(op, from: narrow, to: element)
-        output += "    @export(implementation) @inline(always)\n"
+        let lane = DocumentedLane.concrete(element, source: narrow)
+        let parameters = "from source: UnsafePointer<\(narrow.swiftType)>\(countParameter)"
+        let comment = documentationComment(
+            FormDocumentation(
+                subject: DocumentedSubject(op),
+                lane: lane,
+                parameters: [DocumentedParameter("source")]
+                    + (op.takesCount ? [DocumentedParameter("count")] : []),
+                returnsValue: true
+            ),
+            signature: "\(op.swiftName)(\(parameters)) -> SIMD"
+        )
+        output += "    \(comment)@export(implementation) @inline(always)\n"
         output += "    public static func \(op.swiftName)("
-        output += "from source: UnsafePointer<\(narrow.swiftType)>\(countParameter)"
+        output += parameters
         output += ") -> SIMD {\n"
         let call = "unsafe \(function)(source\(countArgument))"
         output += "        \(vectorFromRaw(call))\n"
         output += "    }\n\n"
-        output += spanMembers(spanForms(of: op, from: narrow, to: element))
+        output += spanMembers(spanForms(of: op, from: narrow, to: element), lane: lane)
     }
     return output
 }
@@ -50797,9 +51890,19 @@ func rebindingMembers(_ op: RebindingOp, for element: Element) -> String {
     var output = ""
     for source in rebindingSources(of: element) {
         let function = cRebindingFunctionName(op, from: source, to: element)
-        var member = "    @export(implementation) @inline(always)\n"
+        let parameters = "\(op.label) mask: \(swiftMaskType(scope: source.swiftType))"
+        let comment = documentationComment(
+            FormDocumentation(
+                subject: DocumentedSubject(op),
+                lane: .concrete(element, source: source),
+                parameters: [DocumentedParameter("mask")],
+                returnsValue: true
+            ),
+            signature: "\(op.swiftName)(\(parameters)) -> Mask"
+        )
+        var member = "    \(comment)@export(implementation) @inline(always)\n"
         member += "    public static func \(op.swiftName)"
-        member += "(\(op.label) mask: \(swiftMaskType(scope: source.swiftType))) -> Mask {\n"
+        member += "(\(parameters)) -> Mask {\n"
         member += "        Mask(raw: \(function)(mask.raw))\n"
         member += "    }\n"
         output += guarded(member, rebinding: source, to: element, testing: false) + "\n\n"
@@ -50810,9 +51913,19 @@ func rebindingMembers(_ op: RebindingOp, for element: Element) -> String {
 func repeatingBlockMembers(for element: Element) -> String {
     var output = ""
     let blockLanes = swiftRepeatingBlockLanes(of: element)
-    output += "    @export(implementation) @inline(always)\n"
+    let parameters = blockLanes.map { "_ \($0): Lane" }.joined(separator: ", ")
+    let comment = documentationComment(
+        FormDocumentation(
+            subject: .repeatingBlock,
+            lane: .concrete(element),
+            parameters: blockLanes.map { DocumentedParameter($0) },
+            returnsValue: true
+        ),
+        signature: "\(repeatingBlockName)(\(parameters)) -> SIMD"
+    )
+    output += "    \(comment)@export(implementation) @inline(always)\n"
     output += "    public static func \(repeatingBlockName)("
-    output += blockLanes.map { "_ \($0): Lane" }.joined(separator: ", ")
+    output += parameters
     output += ") -> SIMD {\n"
     let blockFunction = cFunctionName(repeatingBlockName, element)
     let blockCall =
@@ -56597,17 +57710,26 @@ func write(_ contents: String, to path: String) throws {
     FileHandle.standardError.write(Data("** Wrote \(path)\n".utf8))
 }
 
+/// `text` without its documentation comments, which do not count towards how big a file is.
+func withoutDocumentation(_ text: String) -> [Substring] {
+    text.split(separator: "\n", omittingEmptySubsequences: false).filter {
+        !$0.drop(while: { $0 == " " }).hasPrefix("///")
+    }
+}
+
 struct SectionMember {
     let section: Section
     var inside: [String] = []
     var outside: [String] = []
 
     var lineCount: Int {
-        (inside + outside).reduce(0) { $0 + $1.components(separatedBy: "\n").count + 1 }
+        (inside + outside).reduce(0) { $0 + withoutDocumentation($1).count + 1 }
     }
 
     var characterCount: Int {
-        (inside + outside).reduce(0) { $0 + $1.utf8.count }
+        (inside + outside).reduce(0) { total, text in
+            total + withoutDocumentation(text).reduce(0) { $0 + $1.utf8.count + 1 } - 1
+        }
     }
 }
 
@@ -56890,6 +58012,11 @@ if let testedKeys {
     }
 }
 
+if ProcessInfo.processInfo.environment["LIST_UNDOCUMENTED"] != nil {
+    listUndocumented()
+    exit(0)
+}
+
 try? FileManager.default.removeItem(atPath: generatedSwiftRoot)
 try? FileManager.default.removeItem(atPath: generatedReferenceTestsRoot)
 try? FileManager.default.removeItem(atPath: generatedReferenceSupportRoot)
@@ -57087,6 +58214,7 @@ if let testedKeys {
         FileHandle.standardError.write(Data("** \(name): \(selection.summary)\n".utf8))
     }
 }
+checkDocumentationIsUsed()
 FileHandle.standardError.write(
     Data("** ✅ Generated \(elements.count) element types.\n".utf8)
 )

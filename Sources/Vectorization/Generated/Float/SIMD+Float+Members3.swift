@@ -215,6 +215,17 @@ extension SIMD where Lane == Float {
         SIMD(raw: cvectorization_ops_partitioned_f32(vector.raw, mask.raw))
     }
 
+    /// Stores the lanes of `vector` where `mask` is true to the start of `target`, in order.
+    ///
+    /// Corresponds to Google Highway's `CompressStore`.
+    ///
+    /// The elements of `target` after the stored ones, up to `laneCount`, may be overwritten.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector whose lanes are stored.
+    ///   - mask: The lanes to store.
+    ///   - target: The pointer to store to.
+    /// - Returns: The number of lanes stored.
     @export(implementation) @inline(always)
     public static func storeCompressed(
         _ vector: SIMD,
@@ -224,6 +235,18 @@ extension SIMD where Lane == Float {
         unsafe cvectorization_ops_store_compressed_f32(vector.raw, mask.raw, target)
     }
 
+    /// Stores the lanes of `vector` where `mask` is true to the start of `span`, in order.
+    ///
+    /// Corresponds to Google Highway's `CompressStore`.
+    ///
+    /// The elements of `span` after the stored ones, up to `laneCount`, may be overwritten.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector whose lanes are stored.
+    ///   - mask: The lanes to store.
+    ///   - span: The span to store to.
+    /// - Returns: The number of lanes stored.
+    /// - Precondition: `span` has at least `laneCount` elements.
     @available(SwiftStdlib 5.1, *)
     @export(implementation) @inline(always)
     public static func storeCompressed(
@@ -235,6 +258,18 @@ extension SIMD where Lane == Float {
         return unsafe storeCompressed(vector, where: mask, toUnchecked: &span)
     }
 
+    /// Stores the lanes of `vector` where `mask` is true to the start of `span`, in order.
+    ///
+    /// Corresponds to Google Highway's `CompressStore`.
+    ///
+    /// The elements of `span` after the stored ones, up to `laneCount`, may be overwritten.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector whose lanes are stored.
+    ///   - mask: The lanes to store.
+    ///   - span: The span to store to.
+    /// - Returns: The number of lanes stored.
+    /// - Requires: `span` has at least `laneCount` elements.
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func storeCompressed(
@@ -606,6 +641,14 @@ extension SIMD where Lane == Float {
         HalfVector(raw: cvectorization_ops_upper_half_f32(vector.raw))
     }
 
+    /// Returns a vector whose upper half is `upper` and whose lower half is `lower`.
+    ///
+    /// Corresponds to Google Highway's `Combine`.
+    ///
+    /// - Parameters:
+    ///   - upper: The lanes of the upper half.
+    ///   - lower: The lanes of the lower half.
+    /// - Returns: The combined vector.
     @export(implementation) @inline(always)
     public static func combining(_ upper: HalfVector, _ lower: HalfVector) -> SIMD {
         SIMD(raw: cvectorization_ops_combining_f32(upper.raw, lower.raw))
@@ -674,11 +717,25 @@ extension SIMD where Lane == Float {
         SIMD(raw: cvectorization_ops_vector_bit_pattern_bf16_to_f32(vector.raw))
     }
 
+    /// Returns `vector[i]` converted to `Float`.
+    ///
+    /// Corresponds to Google Highway's `ConvertTo`.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to convert.
+    /// - Returns: The converted lanes.
     @export(implementation) @inline(always)
     public static func vector(converting vector: SIMD<UInt32>) -> SIMD {
         SIMD(raw: cvectorization_ops_vector_converting_u32_to_f32(vector.raw))
     }
 
+    /// Returns `vector[i]` converted to `Float`.
+    ///
+    /// Corresponds to Google Highway's `ConvertTo`.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to convert.
+    /// - Returns: The converted lanes.
     @export(implementation) @inline(always)
     public static func vector(converting vector: SIMD<Int32>) -> SIMD {
         SIMD(raw: cvectorization_ops_vector_converting_i32_to_f32(vector.raw))

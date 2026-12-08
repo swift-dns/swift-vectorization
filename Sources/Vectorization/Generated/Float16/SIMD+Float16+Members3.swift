@@ -197,6 +197,14 @@ extension SIMD where Lane == Float16 {
         HalfVector(raw: cvectorization_ops_upper_half_f16(vector.raw))
     }
 
+    /// Returns a vector whose upper half is `upper` and whose lower half is `lower`.
+    ///
+    /// Corresponds to Google Highway's `Combine`.
+    ///
+    /// - Parameters:
+    ///   - upper: The lanes of the upper half.
+    ///   - lower: The lanes of the lower half.
+    /// - Returns: The combined vector.
     @export(implementation) @inline(always)
     public static func combining(_ upper: HalfVector, _ lower: HalfVector) -> SIMD {
         SIMD(raw: cvectorization_ops_combining_f16(upper.raw, lower.raw))
@@ -1598,11 +1606,25 @@ extension SIMD where Lane == Float16 {
         )
     }
 
+    /// Returns `vector[i]` converted to `Float16`.
+    ///
+    /// Corresponds to Google Highway's `ConvertTo`.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to convert.
+    /// - Returns: The converted lanes.
     @export(implementation) @inline(always)
     public static func vector(converting vector: SIMD<UInt16>) -> SIMD {
         SIMD(raw: cvectorization_ops_vector_converting_u16_to_f16(vector.raw))
     }
 
+    /// Returns `vector[i]` converted to `Float16`.
+    ///
+    /// Corresponds to Google Highway's `ConvertTo`.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to convert.
+    /// - Returns: The converted lanes.
     @export(implementation) @inline(always)
     public static func vector(converting vector: SIMD<Int16>) -> SIMD {
         SIMD(raw: cvectorization_ops_vector_converting_i16_to_f16(vector.raw))

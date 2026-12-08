@@ -81,6 +81,14 @@ extension SIMD where Lane: SIMDFloatElement {
         Lane._isFinite(vector)
     }
 
+    /// Returns `magnitude[i]` with the sign of `sign[i]`.
+    ///
+    /// Corresponds to Google Highway's `CopySign`.
+    ///
+    /// - Parameters:
+    ///   - magnitude: The vector whose magnitudes are returned.
+    ///   - sign: The vector whose signs are returned.
+    /// - Returns: The magnitudes of `magnitude` with the signs of `sign`.
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func copyingSign(_ magnitude: SIMD, from sign: SIMD) -> SIMD {
         Lane._copyingSign(magnitude, from: sign)

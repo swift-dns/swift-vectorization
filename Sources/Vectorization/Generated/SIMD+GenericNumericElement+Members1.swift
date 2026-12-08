@@ -25,6 +25,14 @@ extension SIMD where Lane: SIMDNumericElement {
         unsafe Lane._lane(vector, atUnchecked: index)
     }
 
+    /// Returns `lhs[i] + rhs[i]`, wrapping on overflow for integer lanes.
+    ///
+    /// Corresponds to Google Highway's `Add`.
+    ///
+    /// - Parameters:
+    ///   - lhs: The first vector to add.
+    ///   - rhs: The second vector to add.
+    /// - Returns: The sum of each pair of lanes.
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func adding(_ lhs: SIMD, _ rhs: SIMD) -> SIMD {
         Lane._adding(lhs, rhs)
@@ -45,6 +53,15 @@ extension SIMD where Lane: SIMDNumericElement {
         Lane._dividing(lhs, rhs)
     }
 
+    /// Returns `vector[i]` clamped to `lowerBound[i]...upperBound[i]`.
+    ///
+    /// Corresponds to Google Highway's `Clamp`.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector to clamp.
+    ///   - lowerBound: The smallest value each lane may have.
+    ///   - upperBound: The largest value each lane may have.
+    /// - Returns: The clamped lanes.
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func clamped(
         _ vector: SIMD,
@@ -104,6 +121,17 @@ extension SIMD where Lane: SIMDNumericElement {
         Lane._multiplying(lhs, rhs)
     }
 
+    /// Returns `lhs[i] * rhs[i] + addend[i]`, wrapping on overflow for integer lanes.
+    ///
+    /// Corresponds to Google Highway's `MulAdd`.
+    ///
+    /// Where the target has a fused multiply-add, the product is not rounded before the addition.
+    ///
+    /// - Parameters:
+    ///   - lhs: The first vector to multiply.
+    ///   - rhs: The second vector to multiply.
+    ///   - addend: The vector to add to the products.
+    /// - Returns: The sum of each product and its lane of `addend`.
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func multiplyAdding(_ lhs: SIMD, _ rhs: SIMD, _ addend: SIMD) -> SIMD {
         Lane._multiplyAdding(lhs, rhs, addend)
@@ -346,6 +374,13 @@ extension SIMD where Lane: SIMDNumericElement {
         Lane._allTrue(mask)
     }
 
+    /// Returns how many lanes of `mask` are true.
+    ///
+    /// Corresponds to Google Highway's `CountTrue`.
+    ///
+    /// - Parameters:
+    ///   - mask: The mask to count in.
+    /// - Returns: The number of true lanes, from 0 to `laneCount`.
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func trueCount(_ mask: Mask) -> Int {
         Lane._trueCount(mask)
@@ -401,6 +436,14 @@ extension SIMD where Lane: SIMDNumericElement {
         Lane._notEqualTo(lhs, rhs)
     }
 
+    /// Returns `lhs[i] < rhs[i]`.
+    ///
+    /// Corresponds to Google Highway's `Lt`.
+    ///
+    /// - Parameters:
+    ///   - lhs: The vector to compare.
+    ///   - rhs: The vector to compare `lhs` with.
+    /// - Returns: A mask that is true in each lane where `lhs` is less than `rhs`.
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func lessThan(_ lhs: SIMD, _ rhs: SIMD) -> Mask {
         Lane._lessThan(lhs, rhs)
@@ -645,6 +688,13 @@ extension SIMD where Lane: SIMDNumericElement {
         Lane._slide1Down(vector)
     }
 
+    /// Returns the sum of the lanes of `vector`, wrapping on overflow for integer lanes.
+    ///
+    /// Corresponds to Google Highway's `ReduceSum`.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector whose lanes are added.
+    /// - Returns: The sum of all lanes.
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func sum(_ vector: SIMD) -> Lane {
         Lane._sum(vector)
@@ -687,6 +737,17 @@ extension SIMD where Lane: SIMDNumericElement {
         Lane._maximum(lhs, rhs, where: mask, otherwise: otherwise)
     }
 
+    /// Returns `mask[i] ? lhs[i] + rhs[i] : otherwise[i]`, wrapping on overflow for integer lanes.
+    ///
+    /// Corresponds to Google Highway's `MaskedAddOr`.
+    ///
+    /// - Parameters:
+    ///   - lhs: The first vector to add.
+    ///   - rhs: The second vector to add.
+    ///   - mask: The lanes to add.
+    ///   - otherwise: The vector whose lanes are returned where `mask` is false.
+    /// - Returns: The sum of each pair of lanes where `mask` is true, and the lanes of `otherwise`
+    ///   elsewhere.
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func adding(_ lhs: SIMD, _ rhs: SIMD, where mask: Mask, otherwise: SIMD) -> SIMD {
         Lane._adding(lhs, rhs, where: mask, otherwise: otherwise)
@@ -718,6 +779,21 @@ extension SIMD where Lane: SIMDNumericElement {
         Lane._dividing(lhs, rhs, where: mask, otherwise: otherwise)
     }
 
+    /// Returns `mask[i] ? lhs[i] * rhs[i] + addend[i] : otherwise[i]`, wrapping on overflow for
+    /// integer lanes.
+    ///
+    /// Corresponds to Google Highway's `MaskedMulAddOr`.
+    ///
+    /// Where the target has a fused multiply-add, the product is not rounded before the addition.
+    ///
+    /// - Parameters:
+    ///   - lhs: The first vector to multiply.
+    ///   - rhs: The second vector to multiply.
+    ///   - addend: The vector to add to the products.
+    ///   - mask: The lanes to multiply and add.
+    ///   - otherwise: The vector whose lanes are returned where `mask` is false.
+    /// - Returns: The sum of each product and its lane of `addend` where `mask` is true, and the
+    ///   lanes of `otherwise` elsewhere.
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func multiplyAdding(
         _ lhs: SIMD,
@@ -767,6 +843,15 @@ extension SIMD where Lane: SIMDNumericElement {
         Lane._maximum(lhs, rhs, where: mask)
     }
 
+    /// Returns `mask[i] ? lhs[i] + rhs[i] : 0`, wrapping on overflow for integer lanes.
+    ///
+    /// Corresponds to Google Highway's `MaskedAdd`.
+    ///
+    /// - Parameters:
+    ///   - lhs: The first vector to add.
+    ///   - rhs: The second vector to add.
+    ///   - mask: The lanes to add.
+    /// - Returns: The sum of each pair of lanes where `mask` is true, and zero elsewhere.
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func adding(_ lhs: SIMD, _ rhs: SIMD, where mask: Mask) -> SIMD {
         Lane._adding(lhs, rhs, where: mask)
@@ -787,6 +872,19 @@ extension SIMD where Lane: SIMDNumericElement {
         Lane._dividing(lhs, rhs, where: mask)
     }
 
+    /// Returns `mask[i] ? lhs[i] * rhs[i] + addend[i] : 0`, wrapping on overflow for integer lanes.
+    ///
+    /// Corresponds to Google Highway's `MaskedMulAdd`.
+    ///
+    /// Where the target has a fused multiply-add, the product is not rounded before the addition.
+    ///
+    /// - Parameters:
+    ///   - lhs: The first vector to multiply.
+    ///   - rhs: The second vector to multiply.
+    ///   - addend: The vector to add to the products.
+    ///   - mask: The lanes to multiply and add.
+    /// - Returns: The sum of each product and its lane of `addend` where `mask` is true, and zero
+    ///   elsewhere.
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func multiplyAdding(
         _ lhs: SIMD,
@@ -877,6 +975,17 @@ extension SIMD where Lane: SIMDNumericElement {
         Lane._partitioned(vector, where: mask)
     }
 
+    /// Stores the lanes of `vector` where `mask` is true to the start of `target`, in order.
+    ///
+    /// Corresponds to Google Highway's `CompressStore`.
+    ///
+    /// The elements of `target` after the stored ones, up to `laneCount`, may be overwritten.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector whose lanes are stored.
+    ///   - mask: The lanes to store.
+    ///   - target: The pointer to store to.
+    /// - Returns: The number of lanes stored.
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func storeCompressed(
         _ vector: SIMD,
@@ -886,6 +995,18 @@ extension SIMD where Lane: SIMDNumericElement {
         unsafe Lane._storeCompressed(vector, where: mask, to: target)
     }
 
+    /// Stores the lanes of `vector` where `mask` is true to the start of `span`, in order.
+    ///
+    /// Corresponds to Google Highway's `CompressStore`.
+    ///
+    /// The elements of `span` after the stored ones, up to `laneCount`, may be overwritten.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector whose lanes are stored.
+    ///   - mask: The lanes to store.
+    ///   - span: The span to store to.
+    /// - Returns: The number of lanes stored.
+    /// - Precondition: `span` has at least `laneCount` elements.
     @available(SwiftStdlib 5.1, *)
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func storeCompressed(
@@ -897,6 +1018,18 @@ extension SIMD where Lane: SIMDNumericElement {
         return unsafe Lane._storeCompressed(vector, where: mask, toUnchecked: &span)
     }
 
+    /// Stores the lanes of `vector` where `mask` is true to the start of `span`, in order.
+    ///
+    /// Corresponds to Google Highway's `CompressStore`.
+    ///
+    /// The elements of `span` after the stored ones, up to `laneCount`, may be overwritten.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector whose lanes are stored.
+    ///   - mask: The lanes to store.
+    ///   - span: The span to store to.
+    /// - Returns: The number of lanes stored.
+    /// - Requires: `span` has at least `laneCount` elements.
     @available(SwiftStdlib 5.1, *)
     @unsafe @_disfavoredOverload @export(implementation) @inline(always)
     public static func storeCompressed(
