@@ -63,6 +63,8 @@ extension SIMD where Lane: SIMDFloatElement {
     ///
     /// Corresponds to Google Highway's `GetExponent`.
     ///
+    /// The result depends on the target where `vector[i]` is zero, subnormal, infinite or NaN.
+    ///
     /// - Parameters:
     ///   - vector: The vector whose exponents are returned.
     /// - Returns: The exponents of the lanes.
@@ -93,8 +95,8 @@ extension SIMD where Lane: SIMDFloatElement {
     /// the lane is `vector[i] * 0.0`.
     ///
     /// If `vector[i]` is NaN and `exponent[i]` is negative infinity, it is implementation-defined
-    /// whether the lane is zero or NaN. If `exponent[i]` is positive infinity, it is
-    /// implementation-defined whether the lane is positive infinity or NaN.
+    /// whether the lane is zero or NaN. If `vector[i]` is NaN and `exponent[i]` is positive
+    /// infinity, it is implementation-defined whether the lane is positive infinity or NaN.
     ///
     /// - Parameters:
     ///   - vector: The vector to multiply.

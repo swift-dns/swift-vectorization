@@ -15,9 +15,12 @@ extension SIMD where Lane: SIMDFloatConvertibleElement {
         Lane._vector(convertingFromFloat: vector)
     }
 
-    /// Returns `vector[i]` converted to `Lane` where `mask` is true, and zero elsewhere.
+    /// Returns `vector[i]` rounded towards zero and converted to `Lane` where `mask` is true, and
+    /// zero elsewhere.
     ///
     /// Corresponds to Google Highway's `MaskedConvertTo`.
+    ///
+    /// A lane that exceeds the range of `Lane` is clamped to the range.
     ///
     /// - Parameters:
     ///   - vector: The vector to convert.

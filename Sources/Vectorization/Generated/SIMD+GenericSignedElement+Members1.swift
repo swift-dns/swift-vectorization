@@ -27,7 +27,8 @@ extension SIMD where Lane: SIMDSignedElement {
         Lane._magnitude(vector)
     }
 
-    /// Returns `vector` with the odd lanes, the imaginary parts of its complex numbers, negated.
+    /// Returns `vector` with the odd lanes, the imaginary parts of its complex numbers, negated,
+    /// wrapping on overflow for integer lanes.
     ///
     /// Corresponds to Google Highway's `ComplexConj`.
     ///
@@ -45,6 +46,9 @@ extension SIMD where Lane: SIMDSignedElement {
     ///
     /// Corresponds to Google Highway's `ZeroIfNegative`.
     ///
+    /// A floating-point lane is negative where its sign bit is set, which includes negative zero
+    /// and a NaN with its sign bit set.
+    ///
     /// - Parameters:
     ///   - vector: The vector whose negative lanes are set to zero.
     /// - Returns: The lanes of `vector` where they are not negative, and zero elsewhere.
@@ -56,6 +60,9 @@ extension SIMD where Lane: SIMDSignedElement {
     /// Returns `vector[i] < 0 ? ifTrue[i] : ifFalse[i]`.
     ///
     /// Corresponds to Google Highway's `IfNegativeThenElse`.
+    ///
+    /// A floating-point lane is negative where its sign bit is set, which includes negative zero
+    /// and a NaN with its sign bit set.
     ///
     /// - Parameters:
     ///   - vector: The vector whose negative lanes select the lanes of `ifTrue`.
@@ -73,6 +80,9 @@ extension SIMD where Lane: SIMDSignedElement {
     ///
     /// Corresponds to Google Highway's `IfNegativeThenElseZero`.
     ///
+    /// A floating-point lane is negative where its sign bit is set, which includes negative zero
+    /// and a NaN with its sign bit set.
+    ///
     /// - Parameters:
     ///   - vector: The vector whose negative lanes select the lanes of `ifTrue`.
     ///   - ifTrue: The vector whose lanes are returned where `vector` is negative.
@@ -86,8 +96,11 @@ extension SIMD where Lane: SIMDSignedElement {
     ///
     /// Corresponds to Google Highway's `IfNegativeThenZeroElse`.
     ///
+    /// A floating-point lane is negative where its sign bit is set, which includes negative zero
+    /// and a NaN with its sign bit set.
+    ///
     /// - Parameters:
-    ///   - vector: The vector whose negative lanes are set to zero.
+    ///   - vector: The vector whose negative lanes select the lanes that are zero in the result.
     ///   - ifFalse: The vector whose lanes are returned where `vector` is not negative.
     /// - Returns: Zero where `vector` is negative, and the lanes of `ifFalse` elsewhere.
     @_disfavoredOverload @export(implementation) @inline(always)
@@ -96,13 +109,15 @@ extension SIMD where Lane: SIMDSignedElement {
     }
 
     /// Returns `-vector[i]` where `sign[i]` is negative, and `vector[i]` where `sign[i]` is
-    /// positive.
+    /// positive, wrapping on overflow for integer lanes.
     ///
     /// Corresponds to Google Highway's `IfNegativeThenNegOrUndefIfZero`.
     ///
     /// Where a lane of `sign` is zero, the result lane is implementation-defined.
     ///
-    /// It equals either zero or the lane of `vector`.
+    /// An integer result lane then equals either zero or the lane of `vector`.
+    ///
+    /// A floating-point result lane then equals either the lane of `vector` or its negation.
     ///
     /// - Parameters:
     ///   - sign: The vector whose signs select the lanes to negate.
@@ -114,13 +129,15 @@ extension SIMD where Lane: SIMDSignedElement {
         Lane._negatingIfNegative(sign, vector)
     }
 
-    /// Returns `vector[i] < 0`.
+    /// Returns whether the sign bit of `vector[i]` is set.
     ///
     /// Corresponds to Google Highway's `IsNegative`.
     ///
+    /// For floating-point lanes, `-0.0` and a NaN whose sign bit is set make the lane true.
+    ///
     /// - Parameters:
     ///   - vector: The vector to test.
-    /// - Returns: A mask that is true in each lane where `vector` is less than zero.
+    /// - Returns: A mask that is true in each lane where `vector` has its sign bit set.
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func isNegative(_ vector: SIMD) -> Mask {
         Lane._isNegative(vector)

@@ -22,6 +22,8 @@ extension SIMD where Lane: SIMDIntegerElement {
     ///
     /// Corresponds to Google Highway's `CeilInt`.
     ///
+    /// A lane that exceeds the range of `Lane` is clamped to the range.
+    ///
     /// - Parameters:
     ///   - vector: The vector to round.
     /// - Returns: The rounded lanes.
@@ -34,6 +36,8 @@ extension SIMD where Lane: SIMDIntegerElement {
     /// Returns `vector[i]` rounded down to an integer and converted to `Lane`.
     ///
     /// Corresponds to Google Highway's `FloorInt`.
+    ///
+    /// A lane that exceeds the range of `Lane` is clamped to the range.
     ///
     /// - Parameters:
     ///   - vector: The vector to round.

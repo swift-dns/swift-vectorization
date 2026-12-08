@@ -48974,8 +48974,8 @@ let documentationEntries = [
     Documentation(
         "shiftedLeftLanes",
         summary:
-            "Returns `vector` with the lanes of each block shifted left by `lanes` lanes, filling "
-            + "with zero.",
+            "Returns `vector` with the lanes of each block shifted left by `lanes` lanes, toward "
+            + "higher lane indices, filling with zero.",
         parameters: [
             "vector": "The vector to shift.",
             "lanes": "The number of lanes to shift by.",
@@ -48984,12 +48984,19 @@ let documentationEntries = [
     ),
     Documentation(
         "tableLookupBytes",
-        formula: "table[indices[i]]",
+        summary:
+            "Returns the bytes of `table` that the bytes of `indices` select, looked up within "
+            + "each 128-bit block.",
         parameters: [
-            "table": "The bytes to look up in.",
-            "indices": "The index of the byte to return in each lane.",
+            "table":
+                "The vector whose bytes are looked up. Each 128-bit block is a table of its own.",
+            "indices":
+                "The vector whose bytes are the indices. Each byte selects a byte of the block of "
+                + "`table` that it is in.",
         ],
-        returns: "The bytes of `table` at `indices`."
+        returns:
+            "A vector whose every byte is the byte of `table` that the same byte of `indices` "
+            + "selects."
     ),
     Documentation(
         "storeCompressed",
@@ -49016,8 +49023,8 @@ let documentationEntries = [
         summary: "Returns a mask whose first `count` lanes are true.",
         parameters: [
             "count":
-                "The number of true lanes. A count of `laneCount` or more gives a mask that is "
-                + "true in every lane."
+                "The number of true lanes, which must not be negative. A count of `laneCount` or "
+                + "more gives a mask that is true in every lane."
         ],
         returns: "The mask."
     ),
@@ -49047,6 +49054,7 @@ let documentationEntries = [
     Documentation(
         "iota",
         summary: "Returns a vector whose lane `i` is `value + i`.",
+        wraps: true,
         parameters: ["value": "The value of the first lane."],
         returns: "The vector of consecutive values starting at `value`."
     ),
@@ -49137,6 +49145,17 @@ let documentationEntries = [
     Documentation(
         "absoluteDifference",
         formula: "abs(lhs[i] - rhs[i])",
+        paragraphs: [
+            DocumentedParagraph(
+                "For unsigned lanes, the difference is computed without overflow.",
+                lanes: .unsignedInteger
+            ),
+            DocumentedParagraph(
+                "For signed lanes, the difference is computed without overflow, and an absolute "
+                    + "difference greater than the largest value wraps to a negative value.",
+                lanes: .signedInteger
+            ),
+        ],
         parameters: [
             "lhs": "The first vector.",
             "rhs": "The second vector.",
@@ -49147,6 +49166,7 @@ let documentationEntries = [
         "addingSubtracting",
         summary:
             "Returns `lhs[i] - rhs[i]` in the even lanes and `lhs[i] + rhs[i]` in the odd lanes.",
+        wraps: true,
         parameters: [
             "lhs": "The vector to subtract from in the even lanes and to add to in the odd lanes.",
             "rhs": "The vector to subtract in the even lanes and to add in the odd lanes.",
@@ -49226,6 +49246,13 @@ let documentationEntries = [
     Documentation(
         "exponent",
         summary: "Returns the exponent of `vector[i]` as a floating-point value.",
+        paragraphs: [
+            DocumentedParagraph(
+                "The result depends on the target where `vector[i]` is zero, subnormal, infinite "
+                    + "or NaN.",
+                lanes: .floatingPoint
+            )
+        ],
         parameters: ["vector": "The vector whose exponents are returned."],
         returns: "The exponents of the lanes."
     ),
@@ -49248,6 +49275,12 @@ let documentationEntries = [
         summary:
             "Returns the positive mantissa of `vector[i]`, scaled to be at least 0.75 and less than "
             + "1.5.",
+        paragraphs: [
+            DocumentedParagraph(
+                "The result depends on the target where `vector[i]` is subnormal or NaN.",
+                lanes: .floatingPoint
+            )
+        ],
         parameters: ["vector": "The vector whose mantissas are returned."],
         returns: "The mantissas of the lanes."
     ),
@@ -49256,6 +49289,7 @@ let documentationEntries = [
         summary:
             "Returns `lhs[i] + lhs[i + 1]` in each even lane `i` and `rhs[i - 1] + rhs[i]` in each "
             + "odd lane `i`.",
+        wraps: true,
         parameters: [
             "lhs": "The vector whose consecutive pairs of lanes give the even lanes.",
             "rhs": "The vector whose consecutive pairs of lanes give the odd lanes.",
@@ -49267,6 +49301,7 @@ let documentationEntries = [
         summary:
             "Returns `lhs[i + 1] - lhs[i]` in each even lane `i` and `rhs[i] - rhs[i - 1]` in each "
             + "odd lane `i`.",
+        wraps: true,
         parameters: [
             "lhs": "The vector whose consecutive pairs of lanes give the even lanes.",
             "rhs": "The vector whose consecutive pairs of lanes give the odd lanes.",
@@ -49309,6 +49344,7 @@ let documentationEntries = [
         "saturatingAdding",
         formula: "min(max(lhs[i] + rhs[i], Lane.min), Lane.max)",
         masked: "add",
+        paragraphs: ["The sum is computed without overflow."],
         parameters: [
             "lhs": "The first vector to add.",
             "rhs": "The second vector to add.",
@@ -49317,13 +49353,13 @@ let documentationEntries = [
     ),
     Documentation(
         "saturatingMagnitude",
-        formula: "min(abs(vector[i]), Lane.max)",
+        formula: "vector[i] == Lane.min ? Lane.max : abs(vector[i])",
         parameters: ["vector": "The vector whose magnitudes are returned."],
         returns: "The saturated magnitudes of the lanes."
     ),
     Documentation(
         "saturatingNegated",
-        formula: "min(-vector[i], Lane.max)",
+        formula: "vector[i] == Lane.min ? Lane.max : -vector[i]",
         parameters: ["vector": "The vector to negate."],
         returns: "The saturated negation of the lanes."
     ),
@@ -49331,6 +49367,7 @@ let documentationEntries = [
         "saturatingSubtracting",
         formula: "min(max(lhs[i] - rhs[i], Lane.min), Lane.max)",
         masked: "subtract",
+        paragraphs: ["The difference is computed without overflow."],
         parameters: [
             "lhs": "The vector to subtract from.",
             "rhs": "The vector to subtract.",
@@ -49992,7 +50029,7 @@ let documentationEntries = [
         formula: "vector[i].leadingZeroBitCount",
         masked: "count the leading zero bits of",
         paragraphs: [
-            "Where a lane of `vector` is zero, the result lane is the number of bits of `Lane`."
+            "A lane of `vector` that is zero has as many leading zero bits as `Lane` has bits."
         ],
         parameters: ["vector": "The vector whose leading zero bits are counted."],
         returns: "The number of leading zero bits in each lane."
@@ -50002,9 +50039,18 @@ let documentationEntries = [
         summary:
             "Returns `-vector[i]` where `sign[i]` is negative, and `vector[i]` where `sign[i]` is "
             + "positive.",
+        wraps: true,
         paragraphs: [
             "Where a lane of `sign` is zero, the result lane is implementation-defined.",
-            "It equals either zero or the lane of `vector`.",
+            DocumentedParagraph(
+                "An integer result lane then equals either zero or the lane of `vector`.",
+                lanes: .integer
+            ),
+            DocumentedParagraph(
+                "A floating-point result lane then equals either the lane of `vector` or its "
+                    + "negation.",
+                lanes: .floatingPoint
+            ),
         ],
         parameters: [
             "sign": "The vector whose signs select the lanes to negate.",
@@ -50023,6 +50069,13 @@ let documentationEntries = [
     Documentation(
         "selectingIfNegative",
         formula: "vector[i] < 0 ? ifTrue[i] : ifFalse[i]",
+        paragraphs: [
+            DocumentedParagraph(
+                "A floating-point lane is negative where its sign bit is set, which includes "
+                    + "negative zero and a NaN with its sign bit set.",
+                lanes: .floatingPoint
+            )
+        ],
         parameters: [
             "vector": "The vector whose negative lanes select the lanes of `ifTrue`.",
             "ifTrue": "The vector whose lanes are returned where `vector` is negative.",
@@ -50034,6 +50087,13 @@ let documentationEntries = [
     Documentation(
         "selectingIfNegativeOrZero",
         formula: "vector[i] < 0 ? ifTrue[i] : 0",
+        paragraphs: [
+            DocumentedParagraph(
+                "A floating-point lane is negative where its sign bit is set, which includes "
+                    + "negative zero and a NaN with its sign bit set.",
+                lanes: .floatingPoint
+            )
+        ],
         parameters: [
             "vector": "The vector whose negative lanes select the lanes of `ifTrue`.",
             "ifTrue": "The vector whose lanes are returned where `vector` is negative.",
@@ -50052,8 +50112,16 @@ let documentationEntries = [
     Documentation(
         "zeroingIfNegative",
         formula: "vector[i] < 0 ? 0 : ifFalse[i]",
+        paragraphs: [
+            DocumentedParagraph(
+                "A floating-point lane is negative where its sign bit is set, which includes "
+                    + "negative zero and a NaN with its sign bit set.",
+                lanes: .floatingPoint
+            )
+        ],
         parameters: [
-            "vector": "The vector whose negative lanes are set to zero.",
+            "vector":
+                "The vector whose negative lanes select the lanes that are zero in the result.",
             "ifFalse": "The vector whose lanes are returned where `vector` is not negative.",
         ],
         returns: "Zero where `vector` is negative, and the lanes of `ifFalse` elsewhere."
@@ -50061,6 +50129,13 @@ let documentationEntries = [
     Documentation(
         "zeroingNegative",
         formula: "vector[i] < 0 ? 0 : vector[i]",
+        paragraphs: [
+            DocumentedParagraph(
+                "A floating-point lane is negative where its sign bit is set, which includes "
+                    + "negative zero and a NaN with its sign bit set.",
+                lanes: .floatingPoint
+            )
+        ],
         parameters: ["vector": "The vector whose negative lanes are set to zero."],
         returns: "The lanes of `vector` where they are not negative, and zero elsewhere."
     ),
@@ -50073,6 +50148,10 @@ let documentationEntries = [
         "loadMask",
         summary: "Returns a mask whose lane `i` is true where bit `i` of `source` is set.",
         paragraphs: [
+            DocumentedParagraph(
+                "The first `(laneCount + 7) / 8` bytes of `source` are read.",
+                forms: .pointer
+            ),
             "The bits are read in ascending order of address, least significant bit first.",
             "Unused bits, which exist where `laneCount` is less than 8, are treated as zero.",
         ],
@@ -50110,8 +50189,8 @@ let documentationEntries = [
     Documentation(
         "bitsOfMask",
         summary:
-            "Returns bits in which bit `i` is set where `mask[i]` is true, and every other bit is "
-            + "zero.",
+            "Returns bits in which bit `i` is set where `mask[i]` is true and clear where it is "
+            + "false, with the bits from `laneCount` upward clear.",
         parameters: ["mask": "The mask to convert."],
         returns: "The bits of the lanes of `mask`, in the lowest `laneCount` bits."
     ),
@@ -50397,12 +50476,17 @@ let documentationEntries = [
         summary:
             "Returns a vector whose first lanes are loaded from `source` and whose other lanes are "
             + "zero.",
-        paragraphs: ["The elements of `source` after the loaded ones need not be accessible."],
+        paragraphs: [
+            DocumentedParagraph(
+                "The elements of `source` after the loaded ones need not be accessible.",
+                forms: .pointer
+            )
+        ],
         parameters: [
             "source": "The pointer to load from.",
             "count":
-                "The number of lanes to load. A count of `laneCount` or more loads every "
-                + "lane.",
+                "The number of lanes to load, which must not be negative. A count of `laneCount` "
+                + "or more loads every lane.",
         ],
         parameterTexts: [
             DocumentedParameterText(
@@ -50419,12 +50503,17 @@ let documentationEntries = [
         summary:
             "Returns a vector whose first lanes are loaded from `source` and whose other lanes are "
             + "taken from `otherwise`.",
-        paragraphs: ["The elements of `source` after the loaded ones need not be accessible."],
+        paragraphs: [
+            DocumentedParagraph(
+                "The elements of `source` after the loaded ones need not be accessible.",
+                forms: .pointer
+            )
+        ],
         parameters: [
             "source": "The pointer to load from.",
             "count":
-                "The number of lanes to load. A count of `laneCount` or more loads every "
-                + "lane.",
+                "The number of lanes to load, which must not be negative. A count of `laneCount` "
+                + "or more loads every lane.",
             "otherwise": "The vector whose lanes fill the lanes that are not loaded.",
         ],
         parameterTexts: [
@@ -50442,12 +50531,17 @@ let documentationEntries = [
         summary:
             "Returns a vector whose first lanes are the elements of `source` converted to `Lane` "
             + "and whose other lanes are zero.",
-        paragraphs: ["The elements of `source` after the loaded ones need not be accessible."],
+        paragraphs: [
+            DocumentedParagraph(
+                "The elements of `source` after the loaded ones need not be accessible.",
+                forms: .pointer
+            )
+        ],
         parameters: [
             "source": "The pointer to load from.",
             "count":
-                "The number of lanes to load. A count of `laneCount` or more loads every "
-                + "lane.",
+                "The number of lanes to load, which must not be negative. A count of `laneCount` "
+                + "or more loads every lane.",
         ],
         parameterTexts: [
             DocumentedParameterText(
@@ -50523,7 +50617,7 @@ let documentationEntries = [
         "loadingUpperHalf",
         summary:
             "Returns a vector whose lower half is the lower half of `vector` and whose upper half "
-            + "is loaded from `source`.",
+            + "is the first `laneCount / 2` elements of `source`.",
         parameters: [
             "vector": "The vector whose lower half is kept.",
             "source": "The pointer to load the upper half from.",
@@ -50539,14 +50633,14 @@ let documentationEntries = [
                     + "target the code is compiled for.",
                 forms: .pointer
             ),
-            "`source` and `target` must not overlap.",
+            DocumentedParagraph("`source` and `target` must not overlap.", forms: .pointer),
             """
             The writes may not be atomic, so other threads must not update the copied elements at \
             the same time without synchronization.
             """,
         ],
         parameters: [
-            "count": "The number of elements to copy.",
+            "count": "The number of elements to copy, which must not be negative.",
             "source": "The pointer to copy from.",
             "target": "The pointer to copy to.",
         ],
@@ -50623,8 +50717,8 @@ let documentationEntries = [
             "vector": "The vector whose lanes are stored.",
             "target": "The pointer to store to.",
             "count":
-                "The number of lanes to store. A count of `laneCount` or more stores every "
-                + "lane.",
+                "The number of lanes to store, which must not be negative. A count of "
+                + "`laneCount` or more stores every lane.",
         ],
         parameterTexts: [
             DocumentedParameterText(
@@ -50692,7 +50786,7 @@ let documentationEntries = [
         ],
         parameters: [
             "value": "The value to store.",
-            "count": "The number of elements to store.",
+            "count": "The number of elements to store, which must not be negative.",
             "target": "The pointer to store to.",
         ],
         parameterTexts: [
@@ -50897,8 +50991,8 @@ let documentationEntries = [
             "source": "The pointer to load from.",
             "indices": "The index of the element of `source` to load in each lane.",
             "count":
-                "The number of lanes to load. A count of `laneCount` or more loads every "
-                + "lane.",
+                "The number of lanes to load, which must not be negative. A count of `laneCount` "
+                + "or more loads every lane.",
         ],
         returns:
             "The elements of `source` at `indices` for the first `count` lanes, and zero "
@@ -50918,8 +51012,8 @@ let documentationEntries = [
             "source": "The pointer to load from.",
             "indices": "The index of the element of `source` to load in each lane.",
             "count":
-                "The number of lanes to load. A count of `laneCount` or more loads every "
-                + "lane.",
+                "The number of lanes to load, which must not be negative. A count of `laneCount` "
+                + "or more loads every lane.",
             "otherwise": "The vector whose lanes are returned after the first `count` lanes.",
         ],
         returns:
@@ -51010,8 +51104,8 @@ let documentationEntries = [
             "target": "The pointer to store to.",
             "indices": "The index of the element of `target` to store each lane to.",
             "count":
-                "The number of lanes to store. A count of `laneCount` or more stores every "
-                + "lane.",
+                "The number of lanes to store, which must not be negative. A count of "
+                + "`laneCount` or more stores every lane.",
         ]
     ),
     Documentation(
@@ -51064,7 +51158,11 @@ let documentationEntries = [
         "storeStreaming",
         summary: "Stores `vector[i]` to `target[i]`, with a non-temporal hint where available.",
         paragraphs: [
-            "The stored values may not be visible until `SIMDTarget.flushStreams()` is called."
+            "The stored values may not be visible until `SIMDTarget.flushStreams()` is called.",
+            """
+            To avoid partial flushes and unpredictable interactions with atomic operations, store \
+            a whole cache line (typically 64 bytes, aligned to its size) with consecutive calls.
+            """,
         ],
         parameters: [
             "vector": "The vector to store.",
@@ -51163,7 +51261,12 @@ let documentationEntries = [
             """
             The elements of `target` after the stored ones are not modified, but there is no \
             guarantee of atomicity.
-            """
+            """,
+            DocumentedParagraph(
+                "May fault if the first `laneCount` elements of `target` are not all accessible, "
+                    + "even where no lane is stored.",
+                forms: .pointer
+            ),
         ],
         parameters: [
             "vector": "The vector whose lanes are stored.",
@@ -51228,6 +51331,7 @@ let documentationEntries = [
     Documentation(
         "slideMaskDownLanes",
         formula: "i + lanes < laneCount ? mask[i + lanes] : false",
+        paragraphs: ["The result is implementation-defined if `lanes` equals `laneCount`."],
         parameters: [
             "mask": "The mask to slide down.",
             "lanes": "The number of lanes to slide down by.",
@@ -51237,6 +51341,7 @@ let documentationEntries = [
     Documentation(
         "slideMaskUpLanes",
         formula: "i >= lanes ? mask[i - lanes] : false",
+        paragraphs: ["The result is implementation-defined if `lanes` equals `laneCount`."],
         parameters: [
             "mask": "The mask to slide up.",
             "lanes": "The number of lanes to slide up by.",
@@ -51299,17 +51404,19 @@ let documentationEntries = [
     Documentation(
         "tableLookupBytesOrZero",
         summary:
-            "Returns `table[indices[i]]`, or zero where the most significant bit of `indices[i]` "
-            + "is set.",
+            "Returns the bytes of `table` that the bytes of `indices` select, looked up within "
+            + "each 128-bit block, and zero for each byte of `indices` that has its most "
+            + "significant bit set.",
         parameters: [
-            "table": "The bytes to look up in.",
+            "table":
+                "The vector whose bytes are looked up. Each 128-bit block is a table of its own.",
             "indices":
-                "The index of the byte to return in each lane, or a byte with its most significant "
-                + "bit set to return zero.",
+                "The vector whose bytes are the indices. Each byte selects a byte of the block of "
+                + "`table` that it is in, or zero if its most significant bit is set.",
         ],
         returns:
-            "The bytes of `table` at `indices`, and zero where the most significant bit of an "
-            + "index is set."
+            "A vector whose every byte is the byte of `table` that the same byte of `indices` "
+            + "selects, or zero."
     ),
     Documentation(
         "bitReversed",
@@ -51409,6 +51516,7 @@ let documentationEntries = [
     Documentation(
         "slideDownLanes",
         formula: "i + lanes < laneCount ? vector[i + lanes] : 0",
+        paragraphs: ["The result is implementation-defined if `lanes` equals `laneCount`."],
         parameters: [
             "vector": "The vector to slide down.",
             "lanes": "The number of lanes to slide down by.",
@@ -51439,6 +51547,7 @@ let documentationEntries = [
     Documentation(
         "slideUpLanes",
         formula: "i >= lanes ? vector[i - lanes] : 0",
+        paragraphs: ["The result is implementation-defined if `lanes` equals `laneCount`."],
         parameters: [
             "vector": "The vector to slide up.",
             "lanes": "The number of lanes to slide up by.",
@@ -51724,9 +51833,23 @@ let documentationEntries = [
     ),
     Documentation(
         "isNegative",
+        lanes: .integer,
         formula: "vector[i] < 0",
         parameters: ["vector": "The vector to test."],
         returns: "A mask that is true in each lane where `vector` is less than zero."
+    ),
+    Documentation(
+        "isNegative",
+        summary: "Returns whether the sign bit of `vector[i]` is set.",
+        paragraphs: [
+            DocumentedParagraph(
+                "For floating-point lanes, `-0.0` and a NaN whose sign bit is set make the lane "
+                    + "true.",
+                lanes: .floatingPoint
+            )
+        ],
+        parameters: ["vector": "The vector to test."],
+        returns: "A mask that is true in each lane where `vector` has its sign bit set."
     ),
     Documentation(
         "testingBit",
@@ -52179,9 +52302,12 @@ let documentationEntries = [
         summary:
             "Returns the lower halves of the blocks of `lhs` and `rhs` interleaved, as lanes of "
             + "twice the width.",
+        paragraphs: [
+            "On a little-endian target, the lane of `lhs` is the lower bits of each result lane."
+        ],
         parameters: [
-            "lhs": "The vector whose lanes become the lower bits of the result lanes.",
-            "rhs": "The vector whose lanes become the upper bits of the result lanes.",
+            "lhs": "The vector whose lanes come first in the bytes of each result lane.",
+            "rhs": "The vector whose lanes come second in the bytes of each result lane.",
         ],
         returns: "The lanes that each pair a lane of `lhs` with a lane of `rhs`."
     ),
@@ -52190,9 +52316,12 @@ let documentationEntries = [
         summary:
             "Returns the upper halves of the blocks of `lhs` and `rhs` interleaved, as lanes of "
             + "twice the width.",
+        paragraphs: [
+            "On a little-endian target, the lane of `lhs` is the lower bits of each result lane."
+        ],
         parameters: [
-            "lhs": "The vector whose lanes become the lower bits of the result lanes.",
-            "rhs": "The vector whose lanes become the upper bits of the result lanes.",
+            "lhs": "The vector whose lanes come first in the bytes of each result lane.",
+            "rhs": "The vector whose lanes come second in the bytes of each result lane.",
         ],
         returns: "The lanes that each pair a lane of `lhs` with a lane of `rhs`."
     ),
@@ -52219,7 +52348,10 @@ let documentationEntries = [
         summary:
             "Returns the bytes of `vector` resized to the size of a half vector and reinterpreted "
             + "as `Lane` lanes.",
-        paragraphs: ["Any bytes of the result past the bytes of `vector` are unspecified."],
+        paragraphs: [
+            "Any bytes of the result past the bytes of `vector` are unspecified.",
+            "If `vector` has more bytes than the result, the result holds its first bytes.",
+        ],
         parameters: ["vector": "The vector to resize."],
         returns: "The resized vector."
     ),
@@ -52228,7 +52360,10 @@ let documentationEntries = [
         summary:
             "Returns the bytes of `vector` resized to the size of a half vector and reinterpreted "
             + "as `Lane` lanes.",
-        paragraphs: ["Any bytes of the result past the bytes of `vector` are zero."],
+        paragraphs: [
+            "Any bytes of the result past the bytes of `vector` are zero.",
+            "If `vector` has more bytes than the result, the result holds its first bytes.",
+        ],
         parameters: ["vector": "The vector to resize."],
         returns: "The resized vector."
     ),
@@ -52237,7 +52372,10 @@ let documentationEntries = [
         summary:
             "Returns the bytes of `vector` resized to the size of a quarter vector and "
             + "reinterpreted as `Lane` lanes.",
-        paragraphs: ["Any bytes of the result past the bytes of `vector` are unspecified."],
+        paragraphs: [
+            "Any bytes of the result past the bytes of `vector` are unspecified.",
+            "If `vector` has more bytes than the result, the result holds its first bytes.",
+        ],
         parameters: ["vector": "The vector to resize."],
         returns: "The resized vector."
     ),
@@ -52246,7 +52384,10 @@ let documentationEntries = [
         summary:
             "Returns the bytes of `vector` resized to the size of a quarter vector and "
             + "reinterpreted as `Lane` lanes.",
-        paragraphs: ["Any bytes of the result past the bytes of `vector` are zero."],
+        paragraphs: [
+            "Any bytes of the result past the bytes of `vector` are zero.",
+            "If `vector` has more bytes than the result, the result holds its first bytes.",
+        ],
         parameters: ["vector": "The vector to resize."],
         returns: "The resized vector."
     ),
@@ -52255,7 +52396,10 @@ let documentationEntries = [
         summary:
             "Returns the bytes of `vector` resized to the size of an eighth vector and "
             + "reinterpreted as `Lane` lanes.",
-        paragraphs: ["Any bytes of the result past the bytes of `vector` are unspecified."],
+        paragraphs: [
+            "Any bytes of the result past the bytes of `vector` are unspecified.",
+            "If `vector` has more bytes than the result, the result holds its first bytes.",
+        ],
         parameters: ["vector": "The vector to resize."],
         returns: "The resized vector."
     ),
@@ -52264,7 +52408,10 @@ let documentationEntries = [
         summary:
             "Returns the bytes of `vector` resized to the size of an eighth vector and "
             + "reinterpreted as `Lane` lanes.",
-        paragraphs: ["Any bytes of the result past the bytes of `vector` are zero."],
+        paragraphs: [
+            "Any bytes of the result past the bytes of `vector` are zero.",
+            "If `vector` has more bytes than the result, the result holds its first bytes.",
+        ],
         parameters: ["vector": "The vector to resize."],
         returns: "The resized vector."
     ),
@@ -52279,6 +52426,7 @@ let documentationEntries = [
         summary:
             "Returns `vector[i]` rounded to the nearest integer, with ties to even, and converted "
             + "to `Lane`.",
+        paragraphs: ["A lane that exceeds the range of `Lane` is clamped to the range."],
         parameters: ["vector": "The vector to round."],
         returns: "The rounded lanes."
     ),
@@ -52294,12 +52442,14 @@ let documentationEntries = [
     Documentation(
         "vectorRoundingUp",
         summary: "Returns `vector[i]` rounded up to an integer and converted to `Lane`.",
+        paragraphs: ["A lane that exceeds the range of `Lane` is clamped to the range."],
         parameters: ["vector": "The vector to round."],
         returns: "The rounded lanes."
     ),
     Documentation(
         "vectorRoundingDown",
         summary: "Returns `vector[i]` rounded down to an integer and converted to `Lane`.",
+        paragraphs: ["A lane that exceeds the range of `Lane` is clamped to the range."],
         parameters: ["vector": "The vector to round."],
         returns: "The rounded lanes."
     ),
@@ -52330,7 +52480,7 @@ let documentationEntries = [
         summary:
             "Returns the lanes of `lhs` and `rhs` converted to `Lane`, in an unspecified order.",
         paragraphs: [
-            "The result is some permutation of the lanes of `lhs` followed by those of `rhs`.",
+            "The lanes of `lhs` and `rhs` may be interleaved in the result.",
             "It is unspecified whether the conversion truncates or rounds.",
         ],
         parameters: [
@@ -52347,6 +52497,20 @@ let documentationEntries = [
         ],
         parameters: ["vector": "The vector to convert."],
         returns: "The converted lanes."
+    ),
+    Documentation(
+        "vectorConvertingWhere",
+        lanes: .integer,
+        source: .floatingPoint,
+        summary:
+            "Returns `vector[i]` rounded towards zero and converted to `Lane` where `mask` is "
+            + "true, and zero elsewhere.",
+        paragraphs: ["A lane that exceeds the range of `Lane` is clamped to the range."],
+        parameters: [
+            "vector": "The vector to convert.",
+            "mask": "The lanes to convert.",
+        ],
+        returns: "The converted lanes where `mask` is true, and zero elsewhere."
     ),
     Documentation(
         "vectorConvertingWhere",
@@ -52413,7 +52577,10 @@ let documentationEntries = [
     Documentation(
         "quarterVectorConvertingInRange",
         summary: "Returns `vector[i]` converted to `Lane`.",
-        parameters: ["vector": "The vector to convert, whose lanes are all in range of `0...255`."],
+        paragraphs: [
+            "The result for a lane that exceeds the range of `Lane` is implementation-defined."
+        ],
+        parameters: ["vector": "The vector to convert."],
         returns: "The converted lanes."
     ),
     Documentation(
@@ -52436,6 +52603,9 @@ let documentationEntries = [
         summary:
             "Returns `vector[i]` shifted right by `bits` with rounding and clamped to the range of "
             + "`Lane`.",
+        paragraphs: [
+            "The shift rounds to the nearest integer, with ties towards positive infinity."
+        ],
         parameters: [
             "vector": "The vector to shift and clamp.",
             "bits": "The number of bits to shift by.",
@@ -52470,6 +52640,9 @@ let documentationEntries = [
         summary:
             "Returns `vector[i]` shifted right by `bits` with rounding and clamped to the range of "
             + "`Lane`.",
+        paragraphs: [
+            "The shift rounds to the nearest integer, with ties towards positive infinity."
+        ],
         parameters: [
             "vector": "The vector to shift and clamp.",
             "bits": "The number of bits to shift by.",
@@ -52504,6 +52677,9 @@ let documentationEntries = [
         summary:
             "Returns `vector[i]` shifted right by `bits` with rounding and clamped to the range of "
             + "`Lane`.",
+        paragraphs: [
+            "The shift rounds to the nearest integer, with ties towards positive infinity."
+        ],
         parameters: [
             "vector": "The vector to shift and clamp.",
             "bits": "The number of bits to shift by.",
@@ -52572,6 +52748,7 @@ let documentationEntries = [
         summary:
             "Returns the lower half of the lanes of `vector` rounded towards zero and converted to "
             + "`Lane`.",
+        paragraphs: ["A lane that exceeds the range of `Lane` is clamped to the range."],
         parameters: [
             "vector": "The vector to convert, which has twice as many lanes as the result."
         ],
@@ -52612,6 +52789,7 @@ let documentationEntries = [
         summary:
             "Returns the upper half of the lanes of `vector` rounded towards zero and converted to "
             + "`Lane`.",
+        paragraphs: ["A lane that exceeds the range of `Lane` is clamped to the range."],
         parameters: [
             "vector": "The vector to convert, which has twice as many lanes as the result."
         ],
@@ -52649,6 +52827,7 @@ let documentationEntries = [
         lanes: .integer,
         source: .floatingPoint,
         summary: "Returns the even lanes of `vector` rounded towards zero and converted to `Lane`.",
+        paragraphs: ["A lane that exceeds the range of `Lane` is clamped to the range."],
         parameters: [
             "vector": "The vector to convert, which has twice as many lanes as the result."
         ],
@@ -52684,6 +52863,7 @@ let documentationEntries = [
         lanes: .integer,
         source: .floatingPoint,
         summary: "Returns the odd lanes of `vector` rounded towards zero and converted to `Lane`.",
+        paragraphs: ["A lane that exceeds the range of `Lane` is clamped to the range."],
         parameters: [
             "vector": "The vector to convert, which has twice as many lanes as the result."
         ],
@@ -52728,6 +52908,9 @@ let documentationEntries = [
         summary:
             "Returns the lanes of `lower` followed by the lanes of `upper`, each shifted right by "
             + "`bits` with rounding and clamped to the range of `Lane`.",
+        paragraphs: [
+            "The shift rounds to the nearest integer, with ties towards positive infinity."
+        ],
         parameters: [
             "lower": "The vector whose lanes become the lower half of the result.",
             "upper": "The vector whose lanes become the upper half of the result.",
@@ -52741,7 +52924,7 @@ let documentationEntries = [
             "Returns the lanes of `lhs` and `rhs` clamped to the range of `Lane`, in an "
             + "unspecified order.",
         paragraphs: [
-            "The result is some permutation of the lanes of `lhs` followed by those of `rhs`."
+            "The lanes of `lhs` and `rhs` may be interleaved in the result."
         ],
         parameters: [
             "lhs": "The first vector to clamp.",
@@ -52755,7 +52938,7 @@ let documentationEntries = [
             "Returns the lanes of `lhs` and `rhs`, each shifted right by `bits` and clamped to the "
             + "range of `Lane`, in an unspecified order.",
         paragraphs: [
-            "The result is some permutation of the lanes of `lhs` followed by those of `rhs`."
+            "The lanes of `lhs` and `rhs` may be interleaved in the result."
         ],
         parameters: [
             "lhs": "The first vector to clamp.",
@@ -52770,7 +52953,8 @@ let documentationEntries = [
             "Returns the lanes of `lhs` and `rhs`, each shifted right by `bits` with rounding and "
             + "clamped to the range of `Lane`, in an unspecified order.",
         paragraphs: [
-            "The result is some permutation of the lanes of `lhs` followed by those of `rhs`."
+            "The lanes of `lhs` and `rhs` may be interleaved in the result.",
+            "The shift rounds to the nearest integer, with ties towards positive infinity.",
         ],
         parameters: [
             "lhs": "The first vector to clamp.",
@@ -52793,6 +52977,7 @@ let documentationEntries = [
     Documentation(
         "multiplyAccumulating",
         formula: "lhs[i] * rhs[i] + low[i]",
+        wraps: true,
         paragraphs: [
             "The lanes of `lhs` and `rhs` are widened to `Lane` before they are multiplied.",
             "`high[i]` becomes `lhs[laneCount + i] * rhs[laneCount + i] + high[i]`.",
@@ -52812,6 +52997,7 @@ let documentationEntries = [
         summary:
             "Returns `sum0` with some of the products `lhs[i] * rhs[i]` added to it, and adds the "
             + "other products to `sum1`.",
+        wraps: true,
         paragraphs: [
             "The lanes of `lhs` and `rhs` are widened to `Lane` before they are multiplied.",
             "Which product is added to which lane is unspecified.",
@@ -52832,6 +53018,7 @@ let documentationEntries = [
     Documentation(
         "multiplyAddingHigh52Bits",
         summary: "Returns `addend[i]` plus bits 52 through 103 of the product `lhs[i] * rhs[i]`.",
+        wraps: true,
         paragraphs: [
             "The result is implementation-defined if `lhs[i]` or `rhs[i]` is `1 << 52` or more."
         ],
@@ -52845,6 +53032,7 @@ let documentationEntries = [
     Documentation(
         "multiplyAddingLow52Bits",
         summary: "Returns `addend[i]` plus the lower 52 bits of the product `lhs[i] * rhs[i]`.",
+        wraps: true,
         paragraphs: [
             "The result is implementation-defined if `lhs[i]` or `rhs[i]` is `1 << 52` or more."
         ],
@@ -52858,6 +53046,7 @@ let documentationEntries = [
     Documentation(
         "multiplyPairwiseAdding",
         formula: "lhs[2 * i] * rhs[2 * i] + lhs[2 * i + 1] * rhs[2 * i + 1]",
+        wraps: true,
         masked: "multiply and add",
         paragraphs: [
             "The lanes of `lhs` and `rhs` are widened to `Lane` before they are multiplied."
@@ -52873,6 +53062,7 @@ let documentationEntries = [
         summary:
             "Returns `sum[i]` plus the products of the lanes `4 * i` through `4 * i + 3` of `lhs` "
             + "and `rhs`.",
+        wraps: true,
         paragraphs: [
             "The lanes of `lhs` and `rhs` are widened to `Lane` before they are multiplied."
         ],
@@ -52890,6 +53080,7 @@ let documentationEntries = [
         summary:
             "Returns `sum[i]` plus the products of the lanes `4 * i` through `4 * i + 3` of `lhs` "
             + "and `rhs`.",
+        wraps: true,
         paragraphs: [
             """
             The lanes of `lhs` are zero-extended and those of `rhs` are sign-extended to `Lane` \
@@ -52927,9 +53118,9 @@ let documentationEntries = [
             ),
             DocumentedParagraph(
                 "If `vector[i]` is NaN and `exponent[i]` is negative infinity, it is "
-                    + "implementation-defined whether the lane is zero or NaN. If `exponent[i]` "
-                    + "is positive infinity, it is implementation-defined whether the lane is "
-                    + "positive infinity or NaN.",
+                    + "implementation-defined whether the lane is zero or NaN. If `vector[i]` is "
+                    + "NaN and `exponent[i]` is positive infinity, it is implementation-defined "
+                    + "whether the lane is positive infinity or NaN.",
                 lanes: .floatingPoint
             ),
         ],
@@ -52978,7 +53169,7 @@ let documentationEntries = [
             "Returns the product of `lhs[i]` and `rhs[i]`, both read as Q1.15 fixed-point "
             + "numbers.",
         paragraphs: [
-            "The result corresponds to doubling the product and storing its upper half.",
+            "The result is `(lhs[i] * rhs[i] + (1 << 14)) >> 15`, computed without overflow.",
             "The result is implementation-defined if both `lhs[i]` and `rhs[i]` are `Int16.min`.",
         ],
         parameters: [
@@ -52993,7 +53184,7 @@ let documentationEntries = [
             "Returns the product of `lhs[i]` and `rhs[i]`, both read as Q1.15 fixed-point "
             + "numbers, where `mask` is true, and zero elsewhere.",
         paragraphs: [
-            "The result corresponds to doubling the product and storing its upper half.",
+            "The result is `(lhs[i] * rhs[i] + (1 << 14)) >> 15`, computed without overflow.",
             """
             The result is implementation-defined in each lane where `mask` is true and both \
             `lhs[i]` and `rhs[i]` are `Int16.min`.
@@ -53266,6 +53457,7 @@ let documentationEntries = [
         summary:
             "Returns `vector` with the odd lanes, the imaginary parts of its complex numbers, "
             + "negated.",
+        wraps: true,
         paragraphs: [
             "A complex number has its real part in an even lane and its imaginary part in the next."
         ],
@@ -53277,6 +53469,7 @@ let documentationEntries = [
         summary:
             "Returns the products of the complex numbers of `lhs` and `rhs`, added to the complex "
             + "numbers of `addend`.",
+        wraps: true,
         paragraphs: [
             "A complex number has its real part in an even lane and its imaginary part in the next."
         ],
@@ -53292,6 +53485,7 @@ let documentationEntries = [
         summary:
             "Returns the products of the complex numbers of `lhs` and the complex conjugates of "
             + "the complex numbers of `rhs`, added to the complex numbers of `addend`.",
+        wraps: true,
         paragraphs: [
             "A complex number has its real part in an even lane and its imaginary part in the next."
         ],
@@ -53308,6 +53502,7 @@ let documentationEntries = [
             "Returns the products of the complex numbers of `lhs` and the complex conjugates of "
             + "the complex numbers of `rhs`, added to the complex numbers of `addend`, in the "
             + "lanes where `mask` is true, and zero in the others.",
+        wraps: true,
         paragraphs: [
             "A complex number has its real part in an even lane and its imaginary part in the next."
         ],
@@ -53326,6 +53521,7 @@ let documentationEntries = [
         summary:
             "Returns the products of the complex numbers of `lhs` and the complex numbers of "
             + "`rhs`.",
+        wraps: true,
         paragraphs: [
             "A complex number has its real part in an even lane and its imaginary part in the next."
         ],
@@ -53340,6 +53536,7 @@ let documentationEntries = [
         summary:
             "Returns the products of the complex numbers of `lhs` and the complex conjugates of "
             + "the complex numbers of `rhs`.",
+        wraps: true,
         paragraphs: [
             "A complex number has its real part in an even lane and its imaginary part in the next."
         ],
@@ -53357,6 +53554,7 @@ let documentationEntries = [
             "Returns the products of the complex numbers of `lhs` and the complex conjugates of "
             + "the complex numbers of `rhs` in the lanes where `mask` is true, and zero in the "
             + "others.",
+        wraps: true,
         paragraphs: [
             "A complex number has its real part in an even lane and its imaginary part in the next."
         ],
@@ -53375,6 +53573,7 @@ let documentationEntries = [
             "Returns the products of the complex numbers of `lhs` and the complex numbers of "
             + "`rhs` in the lanes where `mask` is true, and the lanes of `otherwise` in the "
             + "others.",
+        wraps: true,
         paragraphs: [
             "A complex number has its real part in an even lane and its imaginary part in the next."
         ],
@@ -53405,6 +53604,7 @@ let documentationEntries = [
     Documentation(
         "rotatedLeft",
         summary: "Returns `vector[i]` rotated left by `bits & (Lane.bitWidth - 1)` bits.",
+        paragraphs: ["`bits` is clamped to the range of `Int32` before it is masked."],
         parameters: [
             "vector": "The vector to rotate.",
             "bits": "The number of bits to rotate each lane by.",
@@ -53423,6 +53623,7 @@ let documentationEntries = [
     Documentation(
         "rotatedRight",
         summary: "Returns `vector[i]` rotated right by `bits & (Lane.bitWidth - 1)` bits.",
+        paragraphs: ["`bits` is clamped to the range of `Int32` before it is masked."],
         parameters: [
             "vector": "The vector to rotate.",
             "bits": "The number of bits to rotate each lane by.",
@@ -53442,7 +53643,8 @@ let documentationEntries = [
         "roundingShiftedRight",
         formula: "bits == 0 ? vector[i] : ((vector[i] >> (bits - 1)) + 1) >> 1",
         paragraphs: [
-            "Shifted lanes are implementation-defined if `bits` is not in `0..<Lane.bitWidth`."
+            "The addition is computed without overflow.",
+            "Shifted lanes are implementation-defined if `bits` is not in `0..<Lane.bitWidth`.",
         ],
         parameters: [
             "vector": "The vector to shift.",
@@ -53454,7 +53656,8 @@ let documentationEntries = [
         "roundingShiftedRightBy",
         formula: "bits[i] == 0 ? vector[i] : ((vector[i] >> (bits[i] - 1)) + 1) >> 1",
         paragraphs: [
-            "A shifted lane is implementation-defined if `bits[i]` is not in `0..<Lane.bitWidth`."
+            "The addition is computed without overflow.",
+            "A shifted lane is implementation-defined if `bits[i]` is not in `0..<Lane.bitWidth`.",
         ],
         parameters: [
             "vector": "The vector to shift.",
@@ -53541,8 +53744,8 @@ let documentationEntries = [
     Documentation(
         "shiftedLeftBytes",
         summary:
-            "Returns `vector` with the bytes of each block shifted left by `bytes` bytes, filling "
-            + "with zero.",
+            "Returns `vector` with the bytes of each block shifted left by `bytes` bytes, toward "
+            + "higher byte indices, filling with zero.",
         parameters: [
             "vector": "The vector to shift.",
             "bytes": "The number of bytes to shift by.",
@@ -53552,8 +53755,8 @@ let documentationEntries = [
     Documentation(
         "shiftedRightBytes",
         summary:
-            "Returns `vector` with the bytes of each block shifted right by `bytes` bytes, "
-            + "filling with zero.",
+            "Returns `vector` with the bytes of each block shifted right by `bytes` bytes, toward "
+            + "lower byte indices, filling with zero.",
         parameters: [
             "vector": "The vector to shift.",
             "bytes": "The number of bytes to shift by.",
@@ -53563,8 +53766,8 @@ let documentationEntries = [
     Documentation(
         "shiftedRightLanes",
         summary:
-            "Returns `vector` with the lanes of each block shifted right by `lanes` lanes, "
-            + "filling with zero.",
+            "Returns `vector` with the lanes of each block shifted right by `lanes` lanes, toward "
+            + "lower lane indices, filling with zero.",
         parameters: [
             "vector": "The vector to shift.",
             "lanes": "The number of lanes to shift by.",

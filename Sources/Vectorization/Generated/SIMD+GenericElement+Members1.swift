@@ -154,8 +154,8 @@ extension SIMD {
     /// Corresponds to Google Highway's `FirstN`.
     ///
     /// - Parameters:
-    ///   - count: The number of true lanes. A count of `laneCount` or more gives a mask that is
-    ///     true in every lane.
+    ///   - count: The number of true lanes, which must not be negative. A count of `laneCount` or
+    ///     more gives a mask that is true in every lane.
     /// - Returns: The mask.
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func firstLanes(count: Int) -> Mask {
@@ -203,6 +203,8 @@ extension SIMD {
     /// Returns a mask whose lane `i` is true where bit `i` of `source` is set.
     ///
     /// Corresponds to Google Highway's `LoadMaskBits`.
+    ///
+    /// The first `(laneCount + 7) / 8` bytes of `source` are read.
     ///
     /// The bits are read in ascending order of address, least significant bit first.
     ///
@@ -266,7 +268,8 @@ extension SIMD {
         Lane._vector(from: mask)
     }
 
-    /// Returns bits in which bit `i` is set where `mask[i]` is true, and every other bit is zero.
+    /// Returns bits in which bit `i` is set where `mask[i]` is true and clear where it is false,
+    /// with the bits from `laneCount` upward clear.
     ///
     /// Corresponds to Google Highway's `BitsFromMask`.
     ///
@@ -640,7 +643,8 @@ extension SIMD {
     ///
     /// - Parameters:
     ///   - source: The pointer to load from.
-    ///   - count: The number of lanes to load. A count of `laneCount` or more loads every lane.
+    ///   - count: The number of lanes to load, which must not be negative. A count of `laneCount`
+    ///     or more loads every lane.
     /// - Returns: The loaded lanes followed by zeros.
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func loadFirst(from source: UnsafePointer<Lane>, count: Int) -> SIMD {
@@ -650,8 +654,6 @@ extension SIMD {
     /// Returns a vector whose first lanes are loaded from `span` and whose other lanes are zero.
     ///
     /// Corresponds to Google Highway's `LoadN`.
-    ///
-    /// The elements of `span` after the loaded ones need not be accessible.
     ///
     /// - Parameters:
     ///   - span: The span to load from, whose `count` is the number of lanes to load. A count of
@@ -822,7 +824,8 @@ extension SIMD {
     ///
     /// - Parameters:
     ///   - source: The pointer to load from.
-    ///   - count: The number of lanes to load. A count of `laneCount` or more loads every lane.
+    ///   - count: The number of lanes to load, which must not be negative. A count of `laneCount`
+    ///     or more loads every lane.
     ///   - otherwise: The vector whose lanes fill the lanes that are not loaded.
     /// - Returns: The loaded lanes followed by the remaining lanes of `otherwise`.
     @_disfavoredOverload @export(implementation) @inline(always)
@@ -839,8 +842,6 @@ extension SIMD {
     ///
     /// Corresponds to Google Highway's `LoadNOr`.
     ///
-    /// The elements of `span` after the loaded ones need not be accessible.
-    ///
     /// - Parameters:
     ///   - span: The span to load from, whose `count` is the number of lanes to load. A count of
     ///     `laneCount` or more loads every lane.
@@ -852,8 +853,8 @@ extension SIMD {
         Lane._loadFirst(from: span, otherwise: otherwise)
     }
 
-    /// Returns a vector whose lower half is the lower half of `vector` and whose upper half is
-    /// loaded from `source`.
+    /// Returns a vector whose lower half is the lower half of `vector` and whose upper half is the
+    /// first `laneCount / 2` elements of `source`.
     ///
     /// Corresponds to Google Highway's `InsertIntoUpper`.
     ///
@@ -866,8 +867,8 @@ extension SIMD {
         unsafe Lane._loadingUpperHalf(vector, from: source)
     }
 
-    /// Returns a vector whose lower half is the lower half of `vector` and whose upper half is
-    /// loaded from `span`.
+    /// Returns a vector whose lower half is the lower half of `vector` and whose upper half is the
+    /// first `laneCount / 2` elements of `span`.
     ///
     /// Corresponds to Google Highway's `InsertIntoUpper`.
     ///
@@ -886,8 +887,8 @@ extension SIMD {
         return unsafe Lane._loadingUpperHalf(vector, fromUnchecked: span)
     }
 
-    /// Returns a vector whose lower half is the lower half of `vector` and whose upper half is
-    /// loaded from `span`.
+    /// Returns a vector whose lower half is the lower half of `vector` and whose upper half is the
+    /// first `laneCount / 2` elements of `span`.
     ///
     /// Corresponds to Google Highway's `InsertIntoUpper`.
     ///
@@ -1162,7 +1163,8 @@ extension SIMD {
     /// - Parameters:
     ///   - vector: The vector whose lanes are stored.
     ///   - target: The pointer to store to.
-    ///   - count: The number of lanes to store. A count of `laneCount` or more stores every lane.
+    ///   - count: The number of lanes to store, which must not be negative. A count of `laneCount`
+    ///     or more stores every lane.
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func storeFirst(_ vector: SIMD, to target: UnsafeMutablePointer<Lane>, count: Int)
     {
@@ -1304,7 +1306,7 @@ extension SIMD {
     ///
     /// - Parameters:
     ///   - value: The value to store.
-    ///   - count: The number of elements to store.
+    ///   - count: The number of elements to store, which must not be negative.
     ///   - target: The pointer to store to.
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func storeRepeating(
@@ -1345,7 +1347,7 @@ extension SIMD {
     /// same time without synchronization.
     ///
     /// - Parameters:
-    ///   - count: The number of elements to copy.
+    ///   - count: The number of elements to copy, which must not be negative.
     ///   - source: The pointer to copy from.
     ///   - target: The pointer to copy to.
     @_disfavoredOverload @export(implementation) @inline(always)
@@ -1360,8 +1362,6 @@ extension SIMD {
     /// Copies the first elements of `source` to `target`.
     ///
     /// Corresponds to Google Highway's `SafeCopyN`.
-    ///
-    /// `source` and `target` must not overlap.
     ///
     /// The writes may not be atomic, so other threads must not update the copied elements at the
     /// same time without synchronization.
@@ -2072,14 +2072,17 @@ extension SIMD {
         unsafe Lane._appendInterleaved4(first, second, third, fourth, toUnchecked: &output)
     }
 
-    /// Returns `table[indices[i]]`.
+    /// Returns the bytes of `table` that the bytes of `indices` select, looked up within each
+    /// 128-bit block.
     ///
     /// Corresponds to Google Highway's `TableLookupBytes`.
     ///
     /// - Parameters:
-    ///   - table: The bytes to look up in.
-    ///   - indices: The index of the byte to return in each lane.
-    /// - Returns: The bytes of `table` at `indices`.
+    ///   - table: The vector whose bytes are looked up. Each 128-bit block is a table of its own.
+    ///   - indices: The vector whose bytes are the indices. Each byte selects a byte of the block
+    ///     of `table` that it is in.
+    /// - Returns: A vector whose every byte is the byte of `table` that the same byte of `indices`
+    ///   selects.
     /// - Precondition: Every byte of `indices` is in range of zero up to, but not including, the
     ///   number of bytes in a block.
     @_disfavoredOverload @export(implementation) @inline(always)
@@ -2087,14 +2090,17 @@ extension SIMD {
         Lane._tableLookupBytes(table, at: indices)
     }
 
-    /// Returns `table[indices[i]]`.
+    /// Returns the bytes of `table` that the bytes of `indices` select, looked up within each
+    /// 128-bit block.
     ///
     /// Corresponds to Google Highway's `TableLookupBytes`.
     ///
     /// - Parameters:
-    ///   - table: The bytes to look up in.
-    ///   - indices: The index of the byte to return in each lane.
-    /// - Returns: The bytes of `table` at `indices`.
+    ///   - table: The vector whose bytes are looked up. Each 128-bit block is a table of its own.
+    ///   - indices: The vector whose bytes are the indices. Each byte selects a byte of the block
+    ///     of `table` that it is in.
+    /// - Returns: A vector whose every byte is the byte of `table` that the same byte of `indices`
+    ///   selects.
     /// - Requires: Every byte of `indices` is in range of zero up to, but not including, the number
     ///   of bytes in a block.
     @unsafe @_disfavoredOverload @export(implementation) @inline(always)
@@ -2102,16 +2108,17 @@ extension SIMD {
         unsafe Lane._tableLookupBytes(table, atUnchecked: indices)
     }
 
-    /// Returns `table[indices[i]]`, or zero where the most significant bit of `indices[i]` is set.
+    /// Returns the bytes of `table` that the bytes of `indices` select, looked up within each
+    /// 128-bit block, and zero for each byte of `indices` that has its most significant bit set.
     ///
     /// Corresponds to Google Highway's `TableLookupBytesOr0`.
     ///
     /// - Parameters:
-    ///   - table: The bytes to look up in.
-    ///   - indices: The index of the byte to return in each lane, or a byte with its most
-    ///     significant bit set to return zero.
-    /// - Returns: The bytes of `table` at `indices`, and zero where the most significant bit of an
-    ///   index is set.
+    ///   - table: The vector whose bytes are looked up. Each 128-bit block is a table of its own.
+    ///   - indices: The vector whose bytes are the indices. Each byte selects a byte of the block
+    ///     of `table` that it is in, or zero if its most significant bit is set.
+    /// - Returns: A vector whose every byte is the byte of `table` that the same byte of `indices`
+    ///   selects, or zero.
     /// - Precondition: Every byte of `indices` is in range of zero up to, but not including, the
     ///   number of bytes in a block, or has its most significant bit set.
     @_disfavoredOverload @export(implementation) @inline(always)
@@ -2119,16 +2126,17 @@ extension SIMD {
         Lane._tableLookupBytesOrZero(table, at: indices)
     }
 
-    /// Returns `table[indices[i]]`, or zero where the most significant bit of `indices[i]` is set.
+    /// Returns the bytes of `table` that the bytes of `indices` select, looked up within each
+    /// 128-bit block, and zero for each byte of `indices` that has its most significant bit set.
     ///
     /// Corresponds to Google Highway's `TableLookupBytesOr0`.
     ///
     /// - Parameters:
-    ///   - table: The bytes to look up in.
-    ///   - indices: The index of the byte to return in each lane, or a byte with its most
-    ///     significant bit set to return zero.
-    /// - Returns: The bytes of `table` at `indices`, and zero where the most significant bit of an
-    ///   index is set.
+    ///   - table: The vector whose bytes are looked up. Each 128-bit block is a table of its own.
+    ///   - indices: The vector whose bytes are the indices. Each byte selects a byte of the block
+    ///     of `table` that it is in, or zero if its most significant bit is set.
+    /// - Returns: A vector whose every byte is the byte of `table` that the same byte of `indices`
+    ///   selects, or zero.
     /// - Requires: Every byte of `indices` is in range of zero up to, but not including, the number
     ///   of bytes in a block, or has its most significant bit set.
     @unsafe @_disfavoredOverload @export(implementation) @inline(always)
@@ -2136,8 +2144,8 @@ extension SIMD {
         unsafe Lane._tableLookupBytesOrZero(table, atUnchecked: indices)
     }
 
-    /// Returns `vector` with the lanes of each block shifted left by `lanes` lanes, filling with
-    /// zero.
+    /// Returns `vector` with the lanes of each block shifted left by `lanes` lanes, toward higher
+    /// lane indices, filling with zero.
     ///
     /// Corresponds to Google Highway's `ShiftLeftLanes`.
     ///
@@ -2155,8 +2163,8 @@ extension SIMD {
         return unsafe Lane._shiftedLeftLanes(vector, byUnchecked: lanes)
     }
 
-    /// Returns `vector` with the lanes of each block shifted left by `lanes` lanes, filling with
-    /// zero.
+    /// Returns `vector` with the lanes of each block shifted left by `lanes` lanes, toward higher
+    /// lane indices, filling with zero.
     ///
     /// Corresponds to Google Highway's `ShiftLeftLanes`.
     ///
@@ -2816,6 +2824,9 @@ extension SIMD {
     ///
     /// The stored values may not be visible until `SIMDTarget.flushStreams()` is called.
     ///
+    /// To avoid partial flushes and unpredictable interactions with atomic operations, store a
+    /// whole cache line (typically 64 bytes, aligned to its size) with consecutive calls.
+    ///
     /// - Parameters:
     ///   - vector: The vector to store.
     ///   - target: The pointer to store to, aligned to `alignment`.
@@ -2829,6 +2840,9 @@ extension SIMD {
     /// Corresponds to Google Highway's `Stream`.
     ///
     /// The stored values may not be visible until `SIMDTarget.flushStreams()` is called.
+    ///
+    /// To avoid partial flushes and unpredictable interactions with atomic operations, store a
+    /// whole cache line (typically 64 bytes, aligned to its size) with consecutive calls.
     ///
     /// - Parameters:
     ///   - vector: The vector to store.
@@ -2853,6 +2867,9 @@ extension SIMD {
     /// Corresponds to Google Highway's `Stream`.
     ///
     /// The stored values may not be visible until `SIMDTarget.flushStreams()` is called.
+    ///
+    /// To avoid partial flushes and unpredictable interactions with atomic operations, store a
+    /// whole cache line (typically 64 bytes, aligned to its size) with consecutive calls.
     ///
     /// - Parameters:
     ///   - vector: The vector to store.

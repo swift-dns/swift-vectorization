@@ -60,6 +60,8 @@ extension SIMD {
     ///
     /// Corresponds to Google Highway's `RoundingShiftRightAndDemoteTo`.
     ///
+    /// The shift rounds to the nearest integer, with ties towards positive infinity.
+    ///
     /// - Parameters:
     ///   - vector: The vector to shift and clamp.
     ///   - bits: The number of bits to shift by.
@@ -85,6 +87,8 @@ extension SIMD {
     /// `Lane`.
     ///
     /// Corresponds to Google Highway's `RoundingShiftRightAndDemoteTo`.
+    ///
+    /// The shift rounds to the nearest integer, with ties towards positive infinity.
     ///
     /// - Parameters:
     ///   - vector: The vector to shift and clamp.
@@ -122,7 +126,7 @@ extension SIMD {
     ///
     /// Corresponds to Google Highway's `ReorderDemote2To`.
     ///
-    /// The result is some permutation of the lanes of `lhs` followed by those of `rhs`.
+    /// The lanes of `lhs` and `rhs` may be interleaved in the result.
     ///
     /// - Parameters:
     ///   - lhs: The first vector to clamp.
@@ -187,6 +191,8 @@ extension SIMD {
     ///
     /// Corresponds to Google Highway's `OrderedRoundingShiftRightAndDemote2To`.
     ///
+    /// The shift rounds to the nearest integer, with ties towards positive infinity.
+    ///
     /// - Parameters:
     ///   - lower: The vector whose lanes become the lower half of the result.
     ///   - upper: The vector whose lanes become the upper half of the result.
@@ -216,6 +222,8 @@ extension SIMD {
     ///
     /// Corresponds to Google Highway's `OrderedRoundingShiftRightAndDemote2To`.
     ///
+    /// The shift rounds to the nearest integer, with ties towards positive infinity.
+    ///
     /// - Parameters:
     ///   - lower: The vector whose lanes become the lower half of the result.
     ///   - upper: The vector whose lanes become the upper half of the result.
@@ -237,7 +245,7 @@ extension SIMD {
     ///
     /// Corresponds to Google Highway's `ReorderShiftRightAndDemote2To`.
     ///
-    /// The result is some permutation of the lanes of `lhs` followed by those of `rhs`.
+    /// The lanes of `lhs` and `rhs` may be interleaved in the result.
     ///
     /// - Parameters:
     ///   - lhs: The first vector to clamp.
@@ -268,7 +276,7 @@ extension SIMD {
     ///
     /// Corresponds to Google Highway's `ReorderShiftRightAndDemote2To`.
     ///
-    /// The result is some permutation of the lanes of `lhs` followed by those of `rhs`.
+    /// The lanes of `lhs` and `rhs` may be interleaved in the result.
     ///
     /// - Parameters:
     ///   - lhs: The first vector to clamp.
@@ -291,7 +299,9 @@ extension SIMD {
     ///
     /// Corresponds to Google Highway's `ReorderRoundingShiftRightAndDemote2To`.
     ///
-    /// The result is some permutation of the lanes of `lhs` followed by those of `rhs`.
+    /// The lanes of `lhs` and `rhs` may be interleaved in the result.
+    ///
+    /// The shift rounds to the nearest integer, with ties towards positive infinity.
     ///
     /// - Parameters:
     ///   - lhs: The first vector to clamp.
@@ -322,7 +332,9 @@ extension SIMD {
     ///
     /// Corresponds to Google Highway's `ReorderRoundingShiftRightAndDemote2To`.
     ///
-    /// The result is some permutation of the lanes of `lhs` followed by those of `rhs`.
+    /// The lanes of `lhs` and `rhs` may be interleaved in the result.
+    ///
+    /// The shift rounds to the nearest integer, with ties towards positive infinity.
     ///
     /// - Parameters:
     ///   - lhs: The first vector to clamp.

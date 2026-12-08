@@ -89,9 +89,11 @@ extension SIMD {
     ///
     /// Corresponds to Google Highway's `ZipLower`.
     ///
+    /// On a little-endian target, the lane of `lhs` is the lower bits of each result lane.
+    ///
     /// - Parameters:
-    ///   - lhs: The vector whose lanes become the lower bits of the result lanes.
-    ///   - rhs: The vector whose lanes become the upper bits of the result lanes.
+    ///   - lhs: The vector whose lanes come first in the bytes of each result lane.
+    ///   - rhs: The vector whose lanes come second in the bytes of each result lane.
     /// - Returns: The lanes that each pair a lane of `lhs` with a lane of `rhs`.
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func zippingLower<Source: SIMDWidenableElement>(

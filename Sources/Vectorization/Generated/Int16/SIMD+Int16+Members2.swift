@@ -501,14 +501,17 @@ extension SIMD where Lane == Int16 {
         }
     }
 
-    /// Returns `table[indices[i]]`.
+    /// Returns the bytes of `table` that the bytes of `indices` select, looked up within each
+    /// 128-bit block.
     ///
     /// Corresponds to Google Highway's `TableLookupBytes`.
     ///
     /// - Parameters:
-    ///   - table: The bytes to look up in.
-    ///   - indices: The index of the byte to return in each lane.
-    /// - Returns: The bytes of `table` at `indices`.
+    ///   - table: The vector whose bytes are looked up. Each 128-bit block is a table of its own.
+    ///   - indices: The vector whose bytes are the indices. Each byte selects a byte of the block
+    ///     of `table` that it is in.
+    /// - Returns: A vector whose every byte is the byte of `table` that the same byte of `indices`
+    ///   selects.
     /// - Precondition: Every byte of `indices` is in range of `0...15`.
     @export(implementation) @inline(always)
     public static func tableLookupBytes(_ table: SIMD, at indices: SIMD) -> SIMD {
@@ -519,14 +522,17 @@ extension SIMD where Lane == Int16 {
         return unsafe tableLookupBytes(table, atUnchecked: indices)
     }
 
-    /// Returns `table[indices[i]]`.
+    /// Returns the bytes of `table` that the bytes of `indices` select, looked up within each
+    /// 128-bit block.
     ///
     /// Corresponds to Google Highway's `TableLookupBytes`.
     ///
     /// - Parameters:
-    ///   - table: The bytes to look up in.
-    ///   - indices: The index of the byte to return in each lane.
-    /// - Returns: The bytes of `table` at `indices`.
+    ///   - table: The vector whose bytes are looked up. Each 128-bit block is a table of its own.
+    ///   - indices: The vector whose bytes are the indices. Each byte selects a byte of the block
+    ///     of `table` that it is in.
+    /// - Returns: A vector whose every byte is the byte of `table` that the same byte of `indices`
+    ///   selects.
     /// - Requires: Every byte of `indices` is in range of `0...15`.
     @unsafe @export(implementation) @inline(always)
     public static func tableLookupBytes(_ table: SIMD, atUnchecked indices: SIMD) -> SIMD {
@@ -537,16 +543,17 @@ extension SIMD where Lane == Int16 {
         return SIMD(raw: cvectorization_ops_table_lookup_bytes_i16(table.raw, indices.raw))
     }
 
-    /// Returns `table[indices[i]]`, or zero where the most significant bit of `indices[i]` is set.
+    /// Returns the bytes of `table` that the bytes of `indices` select, looked up within each
+    /// 128-bit block, and zero for each byte of `indices` that has its most significant bit set.
     ///
     /// Corresponds to Google Highway's `TableLookupBytesOr0`.
     ///
     /// - Parameters:
-    ///   - table: The bytes to look up in.
-    ///   - indices: The index of the byte to return in each lane, or a byte with its most
-    ///     significant bit set to return zero.
-    /// - Returns: The bytes of `table` at `indices`, and zero where the most significant bit of an
-    ///   index is set.
+    ///   - table: The vector whose bytes are looked up. Each 128-bit block is a table of its own.
+    ///   - indices: The vector whose bytes are the indices. Each byte selects a byte of the block
+    ///     of `table` that it is in, or zero if its most significant bit is set.
+    /// - Returns: A vector whose every byte is the byte of `table` that the same byte of `indices`
+    ///   selects, or zero.
     /// - Precondition: Every byte of `indices` is in range of `0...15` or `128...255`.
     @export(implementation) @inline(always)
     public static func tableLookupBytesOrZero(_ table: SIMD, at indices: SIMD) -> SIMD {
@@ -557,16 +564,17 @@ extension SIMD where Lane == Int16 {
         return unsafe tableLookupBytesOrZero(table, atUnchecked: indices)
     }
 
-    /// Returns `table[indices[i]]`, or zero where the most significant bit of `indices[i]` is set.
+    /// Returns the bytes of `table` that the bytes of `indices` select, looked up within each
+    /// 128-bit block, and zero for each byte of `indices` that has its most significant bit set.
     ///
     /// Corresponds to Google Highway's `TableLookupBytesOr0`.
     ///
     /// - Parameters:
-    ///   - table: The bytes to look up in.
-    ///   - indices: The index of the byte to return in each lane, or a byte with its most
-    ///     significant bit set to return zero.
-    /// - Returns: The bytes of `table` at `indices`, and zero where the most significant bit of an
-    ///   index is set.
+    ///   - table: The vector whose bytes are looked up. Each 128-bit block is a table of its own.
+    ///   - indices: The vector whose bytes are the indices. Each byte selects a byte of the block
+    ///     of `table` that it is in, or zero if its most significant bit is set.
+    /// - Returns: A vector whose every byte is the byte of `table` that the same byte of `indices`
+    ///   selects, or zero.
     /// - Requires: Every byte of `indices` is in range of `0...15` or `128...255`.
     @unsafe @export(implementation) @inline(always)
     public static func tableLookupBytesOrZero(_ table: SIMD, atUnchecked indices: SIMD) -> SIMD {
@@ -644,8 +652,8 @@ extension SIMD where Lane == Int16 {
         )
     }
 
-    /// Returns `vector` with the bytes of each block shifted left by `bytes` bytes, filling with
-    /// zero.
+    /// Returns `vector` with the bytes of each block shifted left by `bytes` bytes, toward higher
+    /// byte indices, filling with zero.
     ///
     /// Corresponds to Google Highway's `ShiftLeftBytes`.
     ///
@@ -663,8 +671,8 @@ extension SIMD where Lane == Int16 {
         return unsafe shiftedLeftBytes(vector, byUnchecked: bytes)
     }
 
-    /// Returns `vector` with the bytes of each block shifted left by `bytes` bytes, filling with
-    /// zero.
+    /// Returns `vector` with the bytes of each block shifted left by `bytes` bytes, toward higher
+    /// byte indices, filling with zero.
     ///
     /// Corresponds to Google Highway's `ShiftLeftBytes`.
     ///
@@ -684,8 +692,8 @@ extension SIMD where Lane == Int16 {
         )
     }
 
-    /// Returns `vector` with the bytes of each block shifted right by `bytes` bytes, filling with
-    /// zero.
+    /// Returns `vector` with the bytes of each block shifted right by `bytes` bytes, toward lower
+    /// byte indices, filling with zero.
     ///
     /// Corresponds to Google Highway's `ShiftRightBytes`.
     ///
@@ -703,8 +711,8 @@ extension SIMD where Lane == Int16 {
         return unsafe shiftedRightBytes(vector, byUnchecked: bytes)
     }
 
-    /// Returns `vector` with the bytes of each block shifted right by `bytes` bytes, filling with
-    /// zero.
+    /// Returns `vector` with the bytes of each block shifted right by `bytes` bytes, toward lower
+    /// byte indices, filling with zero.
     ///
     /// Corresponds to Google Highway's `ShiftRightBytes`.
     ///
@@ -724,8 +732,8 @@ extension SIMD where Lane == Int16 {
         )
     }
 
-    /// Returns `vector` with the lanes of each block shifted left by `lanes` lanes, filling with
-    /// zero.
+    /// Returns `vector` with the lanes of each block shifted left by `lanes` lanes, toward higher
+    /// lane indices, filling with zero.
     ///
     /// Corresponds to Google Highway's `ShiftLeftLanes`.
     ///
@@ -743,8 +751,8 @@ extension SIMD where Lane == Int16 {
         return unsafe shiftedLeftLanes(vector, byUnchecked: lanes)
     }
 
-    /// Returns `vector` with the lanes of each block shifted left by `lanes` lanes, filling with
-    /// zero.
+    /// Returns `vector` with the lanes of each block shifted left by `lanes` lanes, toward higher
+    /// lane indices, filling with zero.
     ///
     /// Corresponds to Google Highway's `ShiftLeftLanes`.
     ///
@@ -764,8 +772,8 @@ extension SIMD where Lane == Int16 {
         )
     }
 
-    /// Returns `vector` with the lanes of each block shifted right by `lanes` lanes, filling with
-    /// zero.
+    /// Returns `vector` with the lanes of each block shifted right by `lanes` lanes, toward lower
+    /// lane indices, filling with zero.
     ///
     /// Corresponds to Google Highway's `ShiftRightLanes`.
     ///
@@ -783,8 +791,8 @@ extension SIMD where Lane == Int16 {
         return unsafe shiftedRightLanes(vector, byUnchecked: lanes)
     }
 
-    /// Returns `vector` with the lanes of each block shifted right by `lanes` lanes, filling with
-    /// zero.
+    /// Returns `vector` with the lanes of each block shifted right by `lanes` lanes, toward lower
+    /// lane indices, filling with zero.
     ///
     /// Corresponds to Google Highway's `ShiftRightLanes`.
     ///
@@ -1522,6 +1530,8 @@ extension SIMD where Lane == Int16 {
     ///
     /// Corresponds to Google Highway's `SlideUpLanes`.
     ///
+    /// The result is implementation-defined if `lanes` equals `laneCount`.
+    ///
     /// - Parameters:
     ///   - vector: The vector to slide up.
     ///   - lanes: The number of lanes to slide up by.
@@ -1539,6 +1549,8 @@ extension SIMD where Lane == Int16 {
     /// Returns `i >= lanes ? vector[i - lanes] : 0`.
     ///
     /// Corresponds to Google Highway's `SlideUpLanes`.
+    ///
+    /// The result is implementation-defined if `lanes` equals `laneCount`.
     ///
     /// - Parameters:
     ///   - vector: The vector to slide up.
@@ -1602,6 +1614,8 @@ extension SIMD where Lane == Int16 {
     ///
     /// Corresponds to Google Highway's `SlideDownLanes`.
     ///
+    /// The result is implementation-defined if `lanes` equals `laneCount`.
+    ///
     /// - Parameters:
     ///   - vector: The vector to slide down.
     ///   - lanes: The number of lanes to slide down by.
@@ -1619,6 +1633,8 @@ extension SIMD where Lane == Int16 {
     /// Returns `i + lanes < laneCount ? vector[i + lanes] : 0`.
     ///
     /// Corresponds to Google Highway's `SlideDownLanes`.
+    ///
+    /// The result is implementation-defined if `lanes` equals `laneCount`.
     ///
     /// - Parameters:
     ///   - vector: The vector to slide down.
@@ -2131,6 +2147,8 @@ extension SIMD where Lane == Int16 {
     ///
     /// Corresponds to Google Highway's `MaskedSatAddOr`.
     ///
+    /// The sum is computed without overflow.
+    ///
     /// - Parameters:
     ///   - lhs: The first vector to add.
     ///   - rhs: The second vector to add.
@@ -2158,6 +2176,8 @@ extension SIMD where Lane == Int16 {
     /// Returns `mask[i] ? min(max(lhs[i] - rhs[i], Int16.min), Int16.max) : otherwise[i]`.
     ///
     /// Corresponds to Google Highway's `MaskedSatSubOr`.
+    ///
+    /// The difference is computed without overflow.
     ///
     /// - Parameters:
     ///   - lhs: The vector to subtract from.
@@ -2409,6 +2429,8 @@ extension SIMD where Lane == Int16 {
     ///
     /// Corresponds to Google Highway's `MaskedSaturatedAdd`.
     ///
+    /// The sum is computed without overflow.
+    ///
     /// - Parameters:
     ///   - lhs: The first vector to add.
     ///   - rhs: The second vector to add.
@@ -2422,6 +2444,8 @@ extension SIMD where Lane == Int16 {
     /// Returns `mask[i] ? min(max(lhs[i] - rhs[i], Int16.min), Int16.max) : 0`.
     ///
     /// Corresponds to Google Highway's `MaskedSaturatedSub`.
+    ///
+    /// The difference is computed without overflow.
     ///
     /// - Parameters:
     ///   - lhs: The vector to subtract from.
@@ -2454,7 +2478,7 @@ extension SIMD where Lane == Int16 {
     ///
     /// Corresponds to Google Highway's `MaskedMulFixedPoint15`.
     ///
-    /// The result corresponds to doubling the product and storing its upper half.
+    /// The result is `(lhs[i] * rhs[i] + (1 << 14)) >> 15`, computed without overflow.
     ///
     /// The result is implementation-defined in each lane where `mask` is true and both `lhs[i]` and
     /// `rhs[i]` are `Int16.min`.
@@ -3301,6 +3325,9 @@ extension SIMD where Lane == Int16 {
     ///
     /// The stored values may not be visible until `SIMDTarget.flushStreams()` is called.
     ///
+    /// To avoid partial flushes and unpredictable interactions with atomic operations, store a
+    /// whole cache line (typically 64 bytes, aligned to its size) with consecutive calls.
+    ///
     /// - Parameters:
     ///   - vector: The vector to store.
     ///   - target: The pointer to store to, aligned to `alignment`.
@@ -3314,6 +3341,9 @@ extension SIMD where Lane == Int16 {
     /// Corresponds to Google Highway's `Stream`.
     ///
     /// The stored values may not be visible until `SIMDTarget.flushStreams()` is called.
+    ///
+    /// To avoid partial flushes and unpredictable interactions with atomic operations, store a
+    /// whole cache line (typically 64 bytes, aligned to its size) with consecutive calls.
     ///
     /// - Parameters:
     ///   - vector: The vector to store.
@@ -3338,6 +3368,9 @@ extension SIMD where Lane == Int16 {
     /// Corresponds to Google Highway's `Stream`.
     ///
     /// The stored values may not be visible until `SIMDTarget.flushStreams()` is called.
+    ///
+    /// To avoid partial flushes and unpredictable interactions with atomic operations, store a
+    /// whole cache line (typically 64 bytes, aligned to its size) with consecutive calls.
     ///
     /// - Parameters:
     ///   - vector: The vector to store.
@@ -3486,6 +3519,9 @@ extension SIMD where Lane == Int16 {
     ///
     /// The elements of `target` after the stored ones are not modified, but there is no guarantee
     /// of atomicity.
+    ///
+    /// May fault if the first `laneCount` elements of `target` are not all accessible, even where
+    /// no lane is stored.
     ///
     /// - Parameters:
     ///   - vector: The vector whose lanes are stored.

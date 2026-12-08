@@ -95,7 +95,8 @@ extension SIMD where Lane == Float {
     ///   - vector: The vector whose lanes are stored.
     ///   - target: The pointer to store to.
     ///   - indices: The index of the element of `target` to store each lane to.
-    ///   - count: The number of lanes to store. A count of `laneCount` or more stores every lane.
+    ///   - count: The number of lanes to store, which must not be negative. A count of `laneCount`
+    ///     or more stores every lane.
     @export(implementation) @inline(always)
     public static func scatter(
         _ vector: SIMD,
@@ -114,7 +115,8 @@ extension SIMD where Lane == Float {
     ///   - vector: The vector whose lanes are stored.
     ///   - span: The span to store to.
     ///   - indices: The index of the element of `span` to store each lane to.
-    ///   - count: The number of lanes to store. A count of `laneCount` or more stores every lane.
+    ///   - count: The number of lanes to store, which must not be negative. A count of `laneCount`
+    ///     or more stores every lane.
     /// - Precondition: Each of the first `count` lanes of `indices` is in range of
     ///   `0..<span.count`.
     @available(SwiftStdlib 5.1, *)
@@ -144,7 +146,8 @@ extension SIMD where Lane == Float {
     ///   - vector: The vector whose lanes are stored.
     ///   - span: The span to store to.
     ///   - indices: The index of the element of `span` to store each lane to.
-    ///   - count: The number of lanes to store. A count of `laneCount` or more stores every lane.
+    ///   - count: The number of lanes to store, which must not be negative. A count of `laneCount`
+    ///     or more stores every lane.
     /// - Requires: Each of the first `count` lanes of `indices` is in range of `0..<span.count`.
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
@@ -265,6 +268,9 @@ extension SIMD where Lane == Float {
     ///
     /// The stored values may not be visible until `SIMDTarget.flushStreams()` is called.
     ///
+    /// To avoid partial flushes and unpredictable interactions with atomic operations, store a
+    /// whole cache line (typically 64 bytes, aligned to its size) with consecutive calls.
+    ///
     /// - Parameters:
     ///   - vector: The vector to store.
     ///   - target: The pointer to store to, aligned to `alignment`.
@@ -278,6 +284,9 @@ extension SIMD where Lane == Float {
     /// Corresponds to Google Highway's `Stream`.
     ///
     /// The stored values may not be visible until `SIMDTarget.flushStreams()` is called.
+    ///
+    /// To avoid partial flushes and unpredictable interactions with atomic operations, store a
+    /// whole cache line (typically 64 bytes, aligned to its size) with consecutive calls.
     ///
     /// - Parameters:
     ///   - vector: The vector to store.
@@ -302,6 +311,9 @@ extension SIMD where Lane == Float {
     /// Corresponds to Google Highway's `Stream`.
     ///
     /// The stored values may not be visible until `SIMDTarget.flushStreams()` is called.
+    ///
+    /// To avoid partial flushes and unpredictable interactions with atomic operations, store a
+    /// whole cache line (typically 64 bytes, aligned to its size) with consecutive calls.
     ///
     /// - Parameters:
     ///   - vector: The vector to store.
@@ -450,6 +462,9 @@ extension SIMD where Lane == Float {
     ///
     /// The elements of `target` after the stored ones are not modified, but there is no guarantee
     /// of atomicity.
+    ///
+    /// May fault if the first `laneCount` elements of `target` are not all accessible, even where
+    /// no lane is stored.
     ///
     /// - Parameters:
     ///   - vector: The vector whose lanes are stored.
@@ -1517,6 +1532,8 @@ extension SIMD where Lane == Float {
     ///
     /// Any bytes of the result past the bytes of `vector` are unspecified.
     ///
+    /// If `vector` has more bytes than the result, the result holds its first bytes.
+    ///
     /// - Parameters:
     ///   - vector: The vector to resize.
     /// - Returns: The resized vector.
@@ -1547,6 +1564,8 @@ extension SIMD where Lane == Float {
     ///
     /// Any bytes of the result past the bytes of `vector` are unspecified.
     ///
+    /// If `vector` has more bytes than the result, the result holds its first bytes.
+    ///
     /// - Parameters:
     ///   - vector: The vector to resize.
     /// - Returns: The resized vector.
@@ -1576,6 +1595,8 @@ extension SIMD where Lane == Float {
     /// Corresponds to Google Highway's `ResizeBitCast`.
     ///
     /// Any bytes of the result past the bytes of `vector` are unspecified.
+    ///
+    /// If `vector` has more bytes than the result, the result holds its first bytes.
     ///
     /// - Parameters:
     ///   - vector: The vector to resize.
@@ -1609,6 +1630,8 @@ extension SIMD where Lane == Float {
     ///
     /// Any bytes of the result past the bytes of `vector` are unspecified.
     ///
+    /// If `vector` has more bytes than the result, the result holds its first bytes.
+    ///
     /// - Parameters:
     ///   - vector: The vector to resize.
     /// - Returns: The resized vector.
@@ -1638,6 +1661,8 @@ extension SIMD where Lane == Float {
     /// Corresponds to Google Highway's `ResizeBitCast`.
     ///
     /// Any bytes of the result past the bytes of `vector` are unspecified.
+    ///
+    /// If `vector` has more bytes than the result, the result holds its first bytes.
     ///
     /// - Parameters:
     ///   - vector: The vector to resize.
@@ -1669,6 +1694,8 @@ extension SIMD where Lane == Float {
     ///
     /// Any bytes of the result past the bytes of `vector` are unspecified.
     ///
+    /// If `vector` has more bytes than the result, the result holds its first bytes.
+    ///
     /// - Parameters:
     ///   - vector: The vector to resize.
     /// - Returns: The resized vector.
@@ -1698,6 +1725,8 @@ extension SIMD where Lane == Float {
     /// Corresponds to Google Highway's `ResizeBitCast`.
     ///
     /// Any bytes of the result past the bytes of `vector` are unspecified.
+    ///
+    /// If `vector` has more bytes than the result, the result holds its first bytes.
     ///
     /// - Parameters:
     ///   - vector: The vector to resize.
@@ -1731,6 +1760,8 @@ extension SIMD where Lane == Float {
     ///
     /// Any bytes of the result past the bytes of `vector` are unspecified.
     ///
+    /// If `vector` has more bytes than the result, the result holds its first bytes.
+    ///
     /// - Parameters:
     ///   - vector: The vector to resize.
     /// - Returns: The resized vector.
@@ -1760,6 +1791,8 @@ extension SIMD where Lane == Float {
     /// Corresponds to Google Highway's `ResizeBitCast`.
     ///
     /// Any bytes of the result past the bytes of `vector` are unspecified.
+    ///
+    /// If `vector` has more bytes than the result, the result holds its first bytes.
     ///
     /// - Parameters:
     ///   - vector: The vector to resize.
@@ -1791,6 +1824,8 @@ extension SIMD where Lane == Float {
     ///
     /// Any bytes of the result past the bytes of `vector` are unspecified.
     ///
+    /// If `vector` has more bytes than the result, the result holds its first bytes.
+    ///
     /// - Parameters:
     ///   - vector: The vector to resize.
     /// - Returns: The resized vector.
@@ -1820,6 +1855,8 @@ extension SIMD where Lane == Float {
     /// Corresponds to Google Highway's `ResizeBitCast`.
     ///
     /// Any bytes of the result past the bytes of `vector` are unspecified.
+    ///
+    /// If `vector` has more bytes than the result, the result holds its first bytes.
     ///
     /// - Parameters:
     ///   - vector: The vector to resize.
@@ -1851,6 +1888,8 @@ extension SIMD where Lane == Float {
     ///
     /// Any bytes of the result past the bytes of `vector` are unspecified.
     ///
+    /// If `vector` has more bytes than the result, the result holds its first bytes.
+    ///
     /// - Parameters:
     ///   - vector: The vector to resize.
     /// - Returns: The resized vector.
@@ -1881,6 +1920,8 @@ extension SIMD where Lane == Float {
     ///
     /// Any bytes of the result past the bytes of `vector` are unspecified.
     ///
+    /// If `vector` has more bytes than the result, the result holds its first bytes.
+    ///
     /// - Parameters:
     ///   - vector: The vector to resize.
     /// - Returns: The resized vector.
@@ -1910,6 +1951,8 @@ extension SIMD where Lane == Float {
     /// Corresponds to Google Highway's `ResizeBitCast`.
     ///
     /// Any bytes of the result past the bytes of `vector` are unspecified.
+    ///
+    /// If `vector` has more bytes than the result, the result holds its first bytes.
     ///
     /// - Parameters:
     ///   - vector: The vector to resize.
@@ -1943,6 +1986,8 @@ extension SIMD where Lane == Float {
     ///
     /// Any bytes of the result past the bytes of `vector` are unspecified.
     ///
+    /// If `vector` has more bytes than the result, the result holds its first bytes.
+    ///
     /// - Parameters:
     ///   - vector: The vector to resize.
     /// - Returns: The resized vector.
@@ -1972,6 +2017,8 @@ extension SIMD where Lane == Float {
     /// Corresponds to Google Highway's `ResizeBitCast`.
     ///
     /// Any bytes of the result past the bytes of `vector` are unspecified.
+    ///
+    /// If `vector` has more bytes than the result, the result holds its first bytes.
     ///
     /// - Parameters:
     ///   - vector: The vector to resize.
@@ -2003,6 +2050,8 @@ extension SIMD where Lane == Float {
     ///
     /// Any bytes of the result past the bytes of `vector` are unspecified.
     ///
+    /// If `vector` has more bytes than the result, the result holds its first bytes.
+    ///
     /// - Parameters:
     ///   - vector: The vector to resize.
     /// - Returns: The resized vector.
@@ -2032,6 +2081,8 @@ extension SIMD where Lane == Float {
     /// Corresponds to Google Highway's `ResizeBitCast`.
     ///
     /// Any bytes of the result past the bytes of `vector` are unspecified.
+    ///
+    /// If `vector` has more bytes than the result, the result holds its first bytes.
     ///
     /// - Parameters:
     ///   - vector: The vector to resize.
@@ -2065,6 +2116,8 @@ extension SIMD where Lane == Float {
     ///
     /// Any bytes of the result past the bytes of `vector` are unspecified.
     ///
+    /// If `vector` has more bytes than the result, the result holds its first bytes.
+    ///
     /// - Parameters:
     ///   - vector: The vector to resize.
     /// - Returns: The resized vector.
@@ -2094,6 +2147,8 @@ extension SIMD where Lane == Float {
     /// Corresponds to Google Highway's `ResizeBitCast`.
     ///
     /// Any bytes of the result past the bytes of `vector` are unspecified.
+    ///
+    /// If `vector` has more bytes than the result, the result holds its first bytes.
     ///
     /// - Parameters:
     ///   - vector: The vector to resize.
@@ -2125,6 +2180,8 @@ extension SIMD where Lane == Float {
     ///
     /// Any bytes of the result past the bytes of `vector` are unspecified.
     ///
+    /// If `vector` has more bytes than the result, the result holds its first bytes.
+    ///
     /// - Parameters:
     ///   - vector: The vector to resize.
     /// - Returns: The resized vector.
@@ -2155,6 +2212,8 @@ extension SIMD where Lane == Float {
     ///
     /// Any bytes of the result past the bytes of `vector` are unspecified.
     ///
+    /// If `vector` has more bytes than the result, the result holds its first bytes.
+    ///
     /// - Parameters:
     ///   - vector: The vector to resize.
     /// - Returns: The resized vector.
@@ -2169,6 +2228,8 @@ extension SIMD where Lane == Float {
     /// Corresponds to Google Highway's `ResizeBitCast`.
     ///
     /// Any bytes of the result past the bytes of `vector` are unspecified.
+    ///
+    /// If `vector` has more bytes than the result, the result holds its first bytes.
     ///
     /// - Parameters:
     ///   - vector: The vector to resize.
@@ -2215,6 +2276,8 @@ extension SIMD where Lane == Float {
     ///
     /// Any bytes of the result past the bytes of `vector` are unspecified.
     ///
+    /// If `vector` has more bytes than the result, the result holds its first bytes.
+    ///
     /// - Parameters:
     ///   - vector: The vector to resize.
     /// - Returns: The resized vector.
@@ -2244,6 +2307,8 @@ extension SIMD where Lane == Float {
     /// Corresponds to Google Highway's `ResizeBitCast`.
     ///
     /// Any bytes of the result past the bytes of `vector` are unspecified.
+    ///
+    /// If `vector` has more bytes than the result, the result holds its first bytes.
     ///
     /// - Parameters:
     ///   - vector: The vector to resize.
@@ -2277,6 +2342,8 @@ extension SIMD where Lane == Float {
     ///
     /// Any bytes of the result past the bytes of `vector` are unspecified.
     ///
+    /// If `vector` has more bytes than the result, the result holds its first bytes.
+    ///
     /// - Parameters:
     ///   - vector: The vector to resize.
     /// - Returns: The resized vector.
@@ -2309,6 +2376,8 @@ extension SIMD where Lane == Float {
     ///
     /// Any bytes of the result past the bytes of `vector` are unspecified.
     ///
+    /// If `vector` has more bytes than the result, the result holds its first bytes.
+    ///
     /// - Parameters:
     ///   - vector: The vector to resize.
     /// - Returns: The resized vector.
@@ -2340,6 +2409,8 @@ extension SIMD where Lane == Float {
     /// Corresponds to Google Highway's `ResizeBitCast`.
     ///
     /// Any bytes of the result past the bytes of `vector` are unspecified.
+    ///
+    /// If `vector` has more bytes than the result, the result holds its first bytes.
     ///
     /// - Parameters:
     ///   - vector: The vector to resize.
@@ -2375,6 +2446,8 @@ extension SIMD where Lane == Float {
     ///
     /// Any bytes of the result past the bytes of `vector` are unspecified.
     ///
+    /// If `vector` has more bytes than the result, the result holds its first bytes.
+    ///
     /// - Parameters:
     ///   - vector: The vector to resize.
     /// - Returns: The resized vector.
@@ -2405,6 +2478,8 @@ extension SIMD where Lane == Float {
     ///
     /// Any bytes of the result past the bytes of `vector` are unspecified.
     ///
+    /// If `vector` has more bytes than the result, the result holds its first bytes.
+    ///
     /// - Parameters:
     ///   - vector: The vector to resize.
     /// - Returns: The resized vector.
@@ -2434,6 +2509,8 @@ extension SIMD where Lane == Float {
     /// Corresponds to Google Highway's `ResizeBitCast`.
     ///
     /// Any bytes of the result past the bytes of `vector` are unspecified.
+    ///
+    /// If `vector` has more bytes than the result, the result holds its first bytes.
     ///
     /// - Parameters:
     ///   - vector: The vector to resize.
@@ -2466,6 +2543,8 @@ extension SIMD where Lane == Float {
     /// Corresponds to Google Highway's `ZeroExtendResizeBitCast`.
     ///
     /// Any bytes of the result past the bytes of `vector` are zero.
+    ///
+    /// If `vector` has more bytes than the result, the result holds its first bytes.
     ///
     /// - Parameters:
     ///   - vector: The vector to resize.
@@ -2500,6 +2579,8 @@ extension SIMD where Lane == Float {
     /// Corresponds to Google Highway's `ZeroExtendResizeBitCast`.
     ///
     /// Any bytes of the result past the bytes of `vector` are zero.
+    ///
+    /// If `vector` has more bytes than the result, the result holds its first bytes.
     ///
     /// - Parameters:
     ///   - vector: The vector to resize.
@@ -2541,6 +2622,8 @@ extension SIMD where Lane == Float {
     ///
     /// Any bytes of the result past the bytes of `vector` are zero.
     ///
+    /// If `vector` has more bytes than the result, the result holds its first bytes.
+    ///
     /// - Parameters:
     ///   - vector: The vector to resize.
     /// - Returns: The resized vector.
@@ -2581,6 +2664,8 @@ extension SIMD where Lane == Float {
     ///
     /// Any bytes of the result past the bytes of `vector` are zero.
     ///
+    /// If `vector` has more bytes than the result, the result holds its first bytes.
+    ///
     /// - Parameters:
     ///   - vector: The vector to resize.
     /// - Returns: The resized vector.
@@ -2617,6 +2702,8 @@ extension SIMD where Lane == Float {
     ///
     /// Any bytes of the result past the bytes of `vector` are zero.
     ///
+    /// If `vector` has more bytes than the result, the result holds its first bytes.
+    ///
     /// - Parameters:
     ///   - vector: The vector to resize.
     /// - Returns: The resized vector.
@@ -2652,6 +2739,8 @@ extension SIMD where Lane == Float {
     /// Corresponds to Google Highway's `ZeroExtendResizeBitCast`.
     ///
     /// Any bytes of the result past the bytes of `vector` are zero.
+    ///
+    /// If `vector` has more bytes than the result, the result holds its first bytes.
     ///
     /// - Parameters:
     ///   - vector: The vector to resize.
@@ -2693,6 +2782,8 @@ extension SIMD where Lane == Float {
     ///
     /// Any bytes of the result past the bytes of `vector` are zero.
     ///
+    /// If `vector` has more bytes than the result, the result holds its first bytes.
+    ///
     /// - Parameters:
     ///   - vector: The vector to resize.
     /// - Returns: The resized vector.
@@ -2728,6 +2819,8 @@ extension SIMD where Lane == Float {
     /// Corresponds to Google Highway's `ZeroExtendResizeBitCast`.
     ///
     /// Any bytes of the result past the bytes of `vector` are zero.
+    ///
+    /// If `vector` has more bytes than the result, the result holds its first bytes.
     ///
     /// - Parameters:
     ///   - vector: The vector to resize.
@@ -2765,6 +2858,8 @@ extension SIMD where Lane == Float {
     ///
     /// Any bytes of the result past the bytes of `vector` are zero.
     ///
+    /// If `vector` has more bytes than the result, the result holds its first bytes.
+    ///
     /// - Parameters:
     ///   - vector: The vector to resize.
     /// - Returns: The resized vector.
@@ -2800,6 +2895,8 @@ extension SIMD where Lane == Float {
     /// Corresponds to Google Highway's `ZeroExtendResizeBitCast`.
     ///
     /// Any bytes of the result past the bytes of `vector` are zero.
+    ///
+    /// If `vector` has more bytes than the result, the result holds its first bytes.
     ///
     /// - Parameters:
     ///   - vector: The vector to resize.
@@ -2837,6 +2934,8 @@ extension SIMD where Lane == Float {
     ///
     /// Any bytes of the result past the bytes of `vector` are zero.
     ///
+    /// If `vector` has more bytes than the result, the result holds its first bytes.
+    ///
     /// - Parameters:
     ///   - vector: The vector to resize.
     /// - Returns: The resized vector.
@@ -2873,6 +2972,8 @@ extension SIMD where Lane == Float {
     ///
     /// Any bytes of the result past the bytes of `vector` are zero.
     ///
+    /// If `vector` has more bytes than the result, the result holds its first bytes.
+    ///
     /// - Parameters:
     ///   - vector: The vector to resize.
     /// - Returns: The resized vector.
@@ -2906,6 +3007,8 @@ extension SIMD where Lane == Float {
     /// Corresponds to Google Highway's `ZeroExtendResizeBitCast`.
     ///
     /// Any bytes of the result past the bytes of `vector` are zero.
+    ///
+    /// If `vector` has more bytes than the result, the result holds its first bytes.
     ///
     /// - Parameters:
     ///   - vector: The vector to resize.
@@ -2945,6 +3048,8 @@ extension SIMD where Lane == Float {
     /// Corresponds to Google Highway's `ZeroExtendResizeBitCast`.
     ///
     /// Any bytes of the result past the bytes of `vector` are zero.
+    ///
+    /// If `vector` has more bytes than the result, the result holds its first bytes.
     ///
     /// - Parameters:
     ///   - vector: The vector to resize.
@@ -2986,6 +3091,8 @@ extension SIMD where Lane == Float {
     ///
     /// Any bytes of the result past the bytes of `vector` are zero.
     ///
+    /// If `vector` has more bytes than the result, the result holds its first bytes.
+    ///
     /// - Parameters:
     ///   - vector: The vector to resize.
     /// - Returns: The resized vector.
@@ -3022,6 +3129,8 @@ extension SIMD where Lane == Float {
     ///
     /// Any bytes of the result past the bytes of `vector` are zero.
     ///
+    /// If `vector` has more bytes than the result, the result holds its first bytes.
+    ///
     /// - Parameters:
     ///   - vector: The vector to resize.
     /// - Returns: The resized vector.
@@ -3057,6 +3166,8 @@ extension SIMD where Lane == Float {
     /// Corresponds to Google Highway's `ZeroExtendResizeBitCast`.
     ///
     /// Any bytes of the result past the bytes of `vector` are zero.
+    ///
+    /// If `vector` has more bytes than the result, the result holds its first bytes.
     ///
     /// - Parameters:
     ///   - vector: The vector to resize.
@@ -3098,6 +3209,8 @@ extension SIMD where Lane == Float {
     ///
     /// Any bytes of the result past the bytes of `vector` are zero.
     ///
+    /// If `vector` has more bytes than the result, the result holds its first bytes.
+    ///
     /// - Parameters:
     ///   - vector: The vector to resize.
     /// - Returns: The resized vector.
@@ -3133,6 +3246,8 @@ extension SIMD where Lane == Float {
     /// Corresponds to Google Highway's `ZeroExtendResizeBitCast`.
     ///
     /// Any bytes of the result past the bytes of `vector` are zero.
+    ///
+    /// If `vector` has more bytes than the result, the result holds its first bytes.
     ///
     /// - Parameters:
     ///   - vector: The vector to resize.
@@ -3170,6 +3285,8 @@ extension SIMD where Lane == Float {
     ///
     /// Any bytes of the result past the bytes of `vector` are zero.
     ///
+    /// If `vector` has more bytes than the result, the result holds its first bytes.
+    ///
     /// - Parameters:
     ///   - vector: The vector to resize.
     /// - Returns: The resized vector.
@@ -3205,6 +3322,8 @@ extension SIMD where Lane == Float {
     /// Corresponds to Google Highway's `ZeroExtendResizeBitCast`.
     ///
     /// Any bytes of the result past the bytes of `vector` are zero.
+    ///
+    /// If `vector` has more bytes than the result, the result holds its first bytes.
     ///
     /// - Parameters:
     ///   - vector: The vector to resize.
@@ -3242,6 +3361,8 @@ extension SIMD where Lane == Float {
     ///
     /// Any bytes of the result past the bytes of `vector` are zero.
     ///
+    /// If `vector` has more bytes than the result, the result holds its first bytes.
+    ///
     /// - Parameters:
     ///   - vector: The vector to resize.
     /// - Returns: The resized vector.
@@ -3262,6 +3383,8 @@ extension SIMD where Lane == Float {
     /// Corresponds to Google Highway's `ZeroExtendResizeBitCast`.
     ///
     /// Any bytes of the result past the bytes of `vector` are zero.
+    ///
+    /// If `vector` has more bytes than the result, the result holds its first bytes.
     ///
     /// - Parameters:
     ///   - vector: The vector to resize.
@@ -3314,6 +3437,8 @@ extension SIMD where Lane == Float {
     ///
     /// Any bytes of the result past the bytes of `vector` are zero.
     ///
+    /// If `vector` has more bytes than the result, the result holds its first bytes.
+    ///
     /// - Parameters:
     ///   - vector: The vector to resize.
     /// - Returns: The resized vector.
@@ -3349,6 +3474,8 @@ extension SIMD where Lane == Float {
     /// Corresponds to Google Highway's `ZeroExtendResizeBitCast`.
     ///
     /// Any bytes of the result past the bytes of `vector` are zero.
+    ///
+    /// If `vector` has more bytes than the result, the result holds its first bytes.
     ///
     /// - Parameters:
     ///   - vector: The vector to resize.
@@ -3388,6 +3515,8 @@ extension SIMD where Lane == Float {
     ///
     /// Any bytes of the result past the bytes of `vector` are zero.
     ///
+    /// If `vector` has more bytes than the result, the result holds its first bytes.
+    ///
     /// - Parameters:
     ///   - vector: The vector to resize.
     /// - Returns: The resized vector.
@@ -3425,6 +3554,8 @@ extension SIMD where Lane == Float {
     /// Corresponds to Google Highway's `ZeroExtendResizeBitCast`.
     ///
     /// Any bytes of the result past the bytes of `vector` are zero.
+    ///
+    /// If `vector` has more bytes than the result, the result holds its first bytes.
     ///
     /// - Parameters:
     ///   - vector: The vector to resize.
@@ -3468,6 +3599,8 @@ extension SIMD where Lane == Float {
     ///
     /// Any bytes of the result past the bytes of `vector` are zero.
     ///
+    /// If `vector` has more bytes than the result, the result holds its first bytes.
+    ///
     /// - Parameters:
     ///   - vector: The vector to resize.
     /// - Returns: The resized vector.
@@ -3506,6 +3639,8 @@ extension SIMD where Lane == Float {
     ///
     /// Any bytes of the result past the bytes of `vector` are zero.
     ///
+    /// If `vector` has more bytes than the result, the result holds its first bytes.
+    ///
     /// - Parameters:
     ///   - vector: The vector to resize.
     /// - Returns: The resized vector.
@@ -3541,6 +3676,8 @@ extension SIMD where Lane == Float {
     /// Corresponds to Google Highway's `ZeroExtendResizeBitCast`.
     ///
     /// Any bytes of the result past the bytes of `vector` are zero.
+    ///
+    /// If `vector` has more bytes than the result, the result holds its first bytes.
     ///
     /// - Parameters:
     ///   - vector: The vector to resize.
@@ -3581,6 +3718,8 @@ extension SIMD where Lane == Float {
     /// Corresponds to Google Highway's `ZeroExtendResizeBitCast`.
     ///
     /// Any bytes of the result past the bytes of `vector` are zero.
+    ///
+    /// If `vector` has more bytes than the result, the result holds its first bytes.
     ///
     /// - Parameters:
     ///   - vector: The vector to resize.
@@ -3768,9 +3907,11 @@ extension SIMD where Lane == Float {
     ///
     /// Corresponds to Google Highway's `ZipLower`.
     ///
+    /// On a little-endian target, the lane of `lhs` is the lower bits of each result lane.
+    ///
     /// - Parameters:
-    ///   - lhs: The vector whose lanes become the lower bits of the result lanes.
-    ///   - rhs: The vector whose lanes become the upper bits of the result lanes.
+    ///   - lhs: The vector whose lanes come first in the bytes of each result lane.
+    ///   - rhs: The vector whose lanes come second in the bytes of each result lane.
     /// - Returns: The lanes that each pair a lane of `lhs` with a lane of `rhs`.
     @available(SwiftStdlib 5.3, *)
     @export(implementation) @inline(always)

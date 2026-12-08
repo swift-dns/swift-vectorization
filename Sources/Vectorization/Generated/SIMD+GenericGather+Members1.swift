@@ -115,7 +115,8 @@ extension SIMD where Lane: SIMDGatherableElement {
     /// - Parameters:
     ///   - source: The pointer to load from.
     ///   - indices: The index of the element of `source` to load in each lane.
-    ///   - count: The number of lanes to load. A count of `laneCount` or more loads every lane.
+    ///   - count: The number of lanes to load, which must not be negative. A count of `laneCount`
+    ///     or more loads every lane.
     /// - Returns: The elements of `source` at `indices` for the first `count` lanes, and zero
     ///   elsewhere.
     @_disfavoredOverload @export(implementation) @inline(always)
@@ -134,7 +135,8 @@ extension SIMD where Lane: SIMDGatherableElement {
     /// - Parameters:
     ///   - span: The span to load from.
     ///   - indices: The index of the element of `span` to load in each lane.
-    ///   - count: The number of lanes to load. A count of `laneCount` or more loads every lane.
+    ///   - count: The number of lanes to load, which must not be negative. A count of `laneCount`
+    ///     or more loads every lane.
     /// - Returns: The elements of `span` at `indices` for the first `count` lanes, and zero
     ///   elsewhere.
     /// - Precondition: Each of the first `count` lanes of `indices` is in range of
@@ -156,7 +158,8 @@ extension SIMD where Lane: SIMDGatherableElement {
     /// - Parameters:
     ///   - span: The span to load from.
     ///   - indices: The index of the element of `span` to load in each lane.
-    ///   - count: The number of lanes to load. A count of `laneCount` or more loads every lane.
+    ///   - count: The number of lanes to load, which must not be negative. A count of `laneCount`
+    ///     or more loads every lane.
     /// - Returns: The elements of `span` at `indices` for the first `count` lanes, and zero
     ///   elsewhere.
     /// - Requires: Each of the first `count` lanes of `indices` is in range of `0..<span.count`.
@@ -180,7 +183,8 @@ extension SIMD where Lane: SIMDGatherableElement {
     /// - Parameters:
     ///   - source: The pointer to load from.
     ///   - indices: The index of the element of `source` to load in each lane.
-    ///   - count: The number of lanes to load. A count of `laneCount` or more loads every lane.
+    ///   - count: The number of lanes to load, which must not be negative. A count of `laneCount`
+    ///     or more loads every lane.
     ///   - otherwise: The vector whose lanes are returned after the first `count` lanes.
     /// - Returns: The elements of `source` at `indices` for the first `count` lanes, and the lanes
     ///   of `otherwise` elsewhere.
@@ -201,7 +205,8 @@ extension SIMD where Lane: SIMDGatherableElement {
     /// - Parameters:
     ///   - span: The span to load from.
     ///   - indices: The index of the element of `span` to load in each lane.
-    ///   - count: The number of lanes to load. A count of `laneCount` or more loads every lane.
+    ///   - count: The number of lanes to load, which must not be negative. A count of `laneCount`
+    ///     or more loads every lane.
     ///   - otherwise: The vector whose lanes are returned after the first `count` lanes.
     /// - Returns: The elements of `span` at `indices` for the first `count` lanes, and the lanes of
     ///   `otherwise` elsewhere.
@@ -225,7 +230,8 @@ extension SIMD where Lane: SIMDGatherableElement {
     /// - Parameters:
     ///   - span: The span to load from.
     ///   - indices: The index of the element of `span` to load in each lane.
-    ///   - count: The number of lanes to load. A count of `laneCount` or more loads every lane.
+    ///   - count: The number of lanes to load, which must not be negative. A count of `laneCount`
+    ///     or more loads every lane.
     ///   - otherwise: The vector whose lanes are returned after the first `count` lanes.
     /// - Returns: The elements of `span` at `indices` for the first `count` lanes, and the lanes of
     ///   `otherwise` elsewhere.
@@ -509,7 +515,8 @@ extension SIMD where Lane: SIMDGatherableElement {
     ///   - vector: The vector whose lanes are stored.
     ///   - target: The pointer to store to.
     ///   - indices: The index of the element of `target` to store each lane to.
-    ///   - count: The number of lanes to store. A count of `laneCount` or more stores every lane.
+    ///   - count: The number of lanes to store, which must not be negative. A count of `laneCount`
+    ///     or more stores every lane.
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func scatter(
         _ vector: SIMD,
@@ -528,7 +535,8 @@ extension SIMD where Lane: SIMDGatherableElement {
     ///   - vector: The vector whose lanes are stored.
     ///   - span: The span to store to.
     ///   - indices: The index of the element of `span` to store each lane to.
-    ///   - count: The number of lanes to store. A count of `laneCount` or more stores every lane.
+    ///   - count: The number of lanes to store, which must not be negative. A count of `laneCount`
+    ///     or more stores every lane.
     /// - Precondition: Each of the first `count` lanes of `indices` is in range of
     ///   `0..<span.count`.
     @available(SwiftStdlib 5.1, *)
@@ -550,7 +558,8 @@ extension SIMD where Lane: SIMDGatherableElement {
     ///   - vector: The vector whose lanes are stored.
     ///   - span: The span to store to.
     ///   - indices: The index of the element of `span` to store each lane to.
-    ///   - count: The number of lanes to store. A count of `laneCount` or more stores every lane.
+    ///   - count: The number of lanes to store, which must not be negative. A count of `laneCount`
+    ///     or more stores every lane.
     /// - Requires: Each of the first `count` lanes of `indices` is in range of `0..<span.count`.
     @available(SwiftStdlib 5.1, *)
     @unsafe @_disfavoredOverload @export(implementation) @inline(always)

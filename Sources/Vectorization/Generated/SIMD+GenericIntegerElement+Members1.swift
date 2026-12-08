@@ -23,6 +23,8 @@ extension SIMD where Lane: SIMDIntegerElement {
     ///
     /// Corresponds to Google Highway's `SaturatedAdd`.
     ///
+    /// The sum is computed without overflow.
+    ///
     /// - Parameters:
     ///   - lhs: The first vector to add.
     ///   - rhs: The second vector to add.
@@ -35,6 +37,8 @@ extension SIMD where Lane: SIMDIntegerElement {
     /// Returns `min(max(lhs[i] - rhs[i], Lane.min), Lane.max)`.
     ///
     /// Corresponds to Google Highway's `SaturatedSub`.
+    ///
+    /// The difference is computed without overflow.
     ///
     /// - Parameters:
     ///   - lhs: The vector to subtract from.
@@ -137,6 +141,8 @@ extension SIMD where Lane: SIMDIntegerElement {
     ///
     /// Corresponds to Google Highway's `RoundingShr`.
     ///
+    /// The addition is computed without overflow.
+    ///
     /// A shifted lane is implementation-defined if `bits[i]` is not in `0..<Lane.bitWidth`.
     ///
     /// - Parameters:
@@ -151,6 +157,8 @@ extension SIMD where Lane: SIMDIntegerElement {
     /// Returns `bits == 0 ? vector[i] : ((vector[i] >> (bits - 1)) + 1) >> 1`.
     ///
     /// Corresponds to Google Highway's `RoundingShiftRightSame`.
+    ///
+    /// The addition is computed without overflow.
     ///
     /// Shifted lanes are implementation-defined if `bits` is not in `0..<Lane.bitWidth`.
     ///
@@ -193,6 +201,8 @@ extension SIMD where Lane: SIMDIntegerElement {
     ///
     /// Corresponds to Google Highway's `RotateLeftSame`.
     ///
+    /// `bits` is clamped to the range of `Int32` before it is masked.
+    ///
     /// - Parameters:
     ///   - vector: The vector to rotate.
     ///   - bits: The number of bits to rotate each lane by.
@@ -205,6 +215,8 @@ extension SIMD where Lane: SIMDIntegerElement {
     /// Returns `vector[i]` rotated right by `bits & (Lane.bitWidth - 1)` bits.
     ///
     /// Corresponds to Google Highway's `RotateRightSame`.
+    ///
+    /// `bits` is clamped to the range of `Int32` before it is masked.
     ///
     /// - Parameters:
     ///   - vector: The vector to rotate.
@@ -231,7 +243,7 @@ extension SIMD where Lane: SIMDIntegerElement {
     ///
     /// Corresponds to Google Highway's `LeadingZeroCount`.
     ///
-    /// Where a lane of `vector` is zero, the result lane is the number of bits of `Lane`.
+    /// A lane of `vector` that is zero has as many leading zero bits as `Lane` has bits.
     ///
     /// - Parameters:
     ///   - vector: The vector whose leading zero bits are counted.
@@ -277,7 +289,7 @@ extension SIMD where Lane: SIMDIntegerElement {
     ///
     /// Corresponds to Google Highway's `MaskedLeadingZeroCount`.
     ///
-    /// Where a lane of `vector` is zero, the result lane is the number of bits of `Lane`.
+    /// A lane of `vector` that is zero has as many leading zero bits as `Lane` has bits.
     ///
     /// - Parameters:
     ///   - vector: The vector whose leading zero bits are counted.

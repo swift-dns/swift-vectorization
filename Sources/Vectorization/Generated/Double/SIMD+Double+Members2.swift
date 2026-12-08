@@ -735,14 +735,17 @@ extension SIMD where Lane == Double {
         }
     }
 
-    /// Returns `table[indices[i]]`.
+    /// Returns the bytes of `table` that the bytes of `indices` select, looked up within each
+    /// 128-bit block.
     ///
     /// Corresponds to Google Highway's `TableLookupBytes`.
     ///
     /// - Parameters:
-    ///   - table: The bytes to look up in.
-    ///   - indices: The index of the byte to return in each lane.
-    /// - Returns: The bytes of `table` at `indices`.
+    ///   - table: The vector whose bytes are looked up. Each 128-bit block is a table of its own.
+    ///   - indices: The vector whose bytes are the indices. Each byte selects a byte of the block
+    ///     of `table` that it is in.
+    /// - Returns: A vector whose every byte is the byte of `table` that the same byte of `indices`
+    ///   selects.
     /// - Precondition: Every byte of `indices` is in range of `0...15`.
     @export(implementation) @inline(always)
     public static func tableLookupBytes(_ table: SIMD, at indices: SIMD) -> SIMD {
@@ -753,14 +756,17 @@ extension SIMD where Lane == Double {
         return unsafe tableLookupBytes(table, atUnchecked: indices)
     }
 
-    /// Returns `table[indices[i]]`.
+    /// Returns the bytes of `table` that the bytes of `indices` select, looked up within each
+    /// 128-bit block.
     ///
     /// Corresponds to Google Highway's `TableLookupBytes`.
     ///
     /// - Parameters:
-    ///   - table: The bytes to look up in.
-    ///   - indices: The index of the byte to return in each lane.
-    /// - Returns: The bytes of `table` at `indices`.
+    ///   - table: The vector whose bytes are looked up. Each 128-bit block is a table of its own.
+    ///   - indices: The vector whose bytes are the indices. Each byte selects a byte of the block
+    ///     of `table` that it is in.
+    /// - Returns: A vector whose every byte is the byte of `table` that the same byte of `indices`
+    ///   selects.
     /// - Requires: Every byte of `indices` is in range of `0...15`.
     @unsafe @export(implementation) @inline(always)
     public static func tableLookupBytes(_ table: SIMD, atUnchecked indices: SIMD) -> SIMD {
@@ -771,16 +777,17 @@ extension SIMD where Lane == Double {
         return SIMD(raw: cvectorization_ops_table_lookup_bytes_f64(table.raw, indices.raw))
     }
 
-    /// Returns `table[indices[i]]`, or zero where the most significant bit of `indices[i]` is set.
+    /// Returns the bytes of `table` that the bytes of `indices` select, looked up within each
+    /// 128-bit block, and zero for each byte of `indices` that has its most significant bit set.
     ///
     /// Corresponds to Google Highway's `TableLookupBytesOr0`.
     ///
     /// - Parameters:
-    ///   - table: The bytes to look up in.
-    ///   - indices: The index of the byte to return in each lane, or a byte with its most
-    ///     significant bit set to return zero.
-    /// - Returns: The bytes of `table` at `indices`, and zero where the most significant bit of an
-    ///   index is set.
+    ///   - table: The vector whose bytes are looked up. Each 128-bit block is a table of its own.
+    ///   - indices: The vector whose bytes are the indices. Each byte selects a byte of the block
+    ///     of `table` that it is in, or zero if its most significant bit is set.
+    /// - Returns: A vector whose every byte is the byte of `table` that the same byte of `indices`
+    ///   selects, or zero.
     /// - Precondition: Every byte of `indices` is in range of `0...15` or `128...255`.
     @export(implementation) @inline(always)
     public static func tableLookupBytesOrZero(_ table: SIMD, at indices: SIMD) -> SIMD {
@@ -791,16 +798,17 @@ extension SIMD where Lane == Double {
         return unsafe tableLookupBytesOrZero(table, atUnchecked: indices)
     }
 
-    /// Returns `table[indices[i]]`, or zero where the most significant bit of `indices[i]` is set.
+    /// Returns the bytes of `table` that the bytes of `indices` select, looked up within each
+    /// 128-bit block, and zero for each byte of `indices` that has its most significant bit set.
     ///
     /// Corresponds to Google Highway's `TableLookupBytesOr0`.
     ///
     /// - Parameters:
-    ///   - table: The bytes to look up in.
-    ///   - indices: The index of the byte to return in each lane, or a byte with its most
-    ///     significant bit set to return zero.
-    /// - Returns: The bytes of `table` at `indices`, and zero where the most significant bit of an
-    ///   index is set.
+    ///   - table: The vector whose bytes are looked up. Each 128-bit block is a table of its own.
+    ///   - indices: The vector whose bytes are the indices. Each byte selects a byte of the block
+    ///     of `table` that it is in, or zero if its most significant bit is set.
+    /// - Returns: A vector whose every byte is the byte of `table` that the same byte of `indices`
+    ///   selects, or zero.
     /// - Requires: Every byte of `indices` is in range of `0...15` or `128...255`.
     @unsafe @export(implementation) @inline(always)
     public static func tableLookupBytesOrZero(_ table: SIMD, atUnchecked indices: SIMD) -> SIMD {
@@ -878,8 +886,8 @@ extension SIMD where Lane == Double {
         )
     }
 
-    /// Returns `vector` with the bytes of each block shifted left by `bytes` bytes, filling with
-    /// zero.
+    /// Returns `vector` with the bytes of each block shifted left by `bytes` bytes, toward higher
+    /// byte indices, filling with zero.
     ///
     /// Corresponds to Google Highway's `ShiftLeftBytes`.
     ///
@@ -897,8 +905,8 @@ extension SIMD where Lane == Double {
         return unsafe shiftedLeftBytes(vector, byUnchecked: bytes)
     }
 
-    /// Returns `vector` with the bytes of each block shifted left by `bytes` bytes, filling with
-    /// zero.
+    /// Returns `vector` with the bytes of each block shifted left by `bytes` bytes, toward higher
+    /// byte indices, filling with zero.
     ///
     /// Corresponds to Google Highway's `ShiftLeftBytes`.
     ///
@@ -918,8 +926,8 @@ extension SIMD where Lane == Double {
         )
     }
 
-    /// Returns `vector` with the bytes of each block shifted right by `bytes` bytes, filling with
-    /// zero.
+    /// Returns `vector` with the bytes of each block shifted right by `bytes` bytes, toward lower
+    /// byte indices, filling with zero.
     ///
     /// Corresponds to Google Highway's `ShiftRightBytes`.
     ///
@@ -937,8 +945,8 @@ extension SIMD where Lane == Double {
         return unsafe shiftedRightBytes(vector, byUnchecked: bytes)
     }
 
-    /// Returns `vector` with the bytes of each block shifted right by `bytes` bytes, filling with
-    /// zero.
+    /// Returns `vector` with the bytes of each block shifted right by `bytes` bytes, toward lower
+    /// byte indices, filling with zero.
     ///
     /// Corresponds to Google Highway's `ShiftRightBytes`.
     ///
@@ -958,8 +966,8 @@ extension SIMD where Lane == Double {
         )
     }
 
-    /// Returns `vector` with the lanes of each block shifted left by `lanes` lanes, filling with
-    /// zero.
+    /// Returns `vector` with the lanes of each block shifted left by `lanes` lanes, toward higher
+    /// lane indices, filling with zero.
     ///
     /// Corresponds to Google Highway's `ShiftLeftLanes`.
     ///
@@ -977,8 +985,8 @@ extension SIMD where Lane == Double {
         return unsafe shiftedLeftLanes(vector, byUnchecked: lanes)
     }
 
-    /// Returns `vector` with the lanes of each block shifted left by `lanes` lanes, filling with
-    /// zero.
+    /// Returns `vector` with the lanes of each block shifted left by `lanes` lanes, toward higher
+    /// lane indices, filling with zero.
     ///
     /// Corresponds to Google Highway's `ShiftLeftLanes`.
     ///
@@ -998,8 +1006,8 @@ extension SIMD where Lane == Double {
         )
     }
 
-    /// Returns `vector` with the lanes of each block shifted right by `lanes` lanes, filling with
-    /// zero.
+    /// Returns `vector` with the lanes of each block shifted right by `lanes` lanes, toward lower
+    /// lane indices, filling with zero.
     ///
     /// Corresponds to Google Highway's `ShiftRightLanes`.
     ///
@@ -1017,8 +1025,8 @@ extension SIMD where Lane == Double {
         return unsafe shiftedRightLanes(vector, byUnchecked: lanes)
     }
 
-    /// Returns `vector` with the lanes of each block shifted right by `lanes` lanes, filling with
-    /// zero.
+    /// Returns `vector` with the lanes of each block shifted right by `lanes` lanes, toward lower
+    /// lane indices, filling with zero.
     ///
     /// Corresponds to Google Highway's `ShiftRightLanes`.
     ///
@@ -1664,6 +1672,8 @@ extension SIMD where Lane == Double {
     ///
     /// Corresponds to Google Highway's `SlideUpLanes`.
     ///
+    /// The result is implementation-defined if `lanes` equals `laneCount`.
+    ///
     /// - Parameters:
     ///   - vector: The vector to slide up.
     ///   - lanes: The number of lanes to slide up by.
@@ -1681,6 +1691,8 @@ extension SIMD where Lane == Double {
     /// Returns `i >= lanes ? vector[i - lanes] : 0`.
     ///
     /// Corresponds to Google Highway's `SlideUpLanes`.
+    ///
+    /// The result is implementation-defined if `lanes` equals `laneCount`.
     ///
     /// - Parameters:
     ///   - vector: The vector to slide up.
@@ -1744,6 +1756,8 @@ extension SIMD where Lane == Double {
     ///
     /// Corresponds to Google Highway's `SlideDownLanes`.
     ///
+    /// The result is implementation-defined if `lanes` equals `laneCount`.
+    ///
     /// - Parameters:
     ///   - vector: The vector to slide down.
     ///   - lanes: The number of lanes to slide down by.
@@ -1761,6 +1775,8 @@ extension SIMD where Lane == Double {
     /// Returns `i + lanes < laneCount ? vector[i + lanes] : 0`.
     ///
     /// Corresponds to Google Highway's `SlideDownLanes`.
+    ///
+    /// The result is implementation-defined if `lanes` equals `laneCount`.
     ///
     /// - Parameters:
     ///   - vector: The vector to slide down.
@@ -3346,7 +3362,8 @@ extension SIMD where Lane == Double {
     /// - Parameters:
     ///   - source: The pointer to load from.
     ///   - indices: The index of the element of `source` to load in each lane.
-    ///   - count: The number of lanes to load. A count of `laneCount` or more loads every lane.
+    ///   - count: The number of lanes to load, which must not be negative. A count of `laneCount`
+    ///     or more loads every lane.
     /// - Returns: The elements of `source` at `indices` for the first `count` lanes, and zero
     ///   elsewhere.
     @export(implementation) @inline(always)
@@ -3365,7 +3382,8 @@ extension SIMD where Lane == Double {
     /// - Parameters:
     ///   - span: The span to load from.
     ///   - indices: The index of the element of `span` to load in each lane.
-    ///   - count: The number of lanes to load. A count of `laneCount` or more loads every lane.
+    ///   - count: The number of lanes to load, which must not be negative. A count of `laneCount`
+    ///     or more loads every lane.
     /// - Returns: The elements of `span` at `indices` for the first `count` lanes, and zero
     ///   elsewhere.
     /// - Precondition: Each of the first `count` lanes of `indices` is in range of
@@ -3391,7 +3409,8 @@ extension SIMD where Lane == Double {
     /// - Parameters:
     ///   - span: The span to load from.
     ///   - indices: The index of the element of `span` to load in each lane.
-    ///   - count: The number of lanes to load. A count of `laneCount` or more loads every lane.
+    ///   - count: The number of lanes to load, which must not be negative. A count of `laneCount`
+    ///     or more loads every lane.
     /// - Returns: The elements of `span` at `indices` for the first `count` lanes, and zero
     ///   elsewhere.
     /// - Requires: Each of the first `count` lanes of `indices` is in range of `0..<span.count`.
@@ -3427,7 +3446,8 @@ extension SIMD where Lane == Double {
     /// - Parameters:
     ///   - source: The pointer to load from.
     ///   - indices: The index of the element of `source` to load in each lane.
-    ///   - count: The number of lanes to load. A count of `laneCount` or more loads every lane.
+    ///   - count: The number of lanes to load, which must not be negative. A count of `laneCount`
+    ///     or more loads every lane.
     ///   - otherwise: The vector whose lanes are returned after the first `count` lanes.
     /// - Returns: The elements of `source` at `indices` for the first `count` lanes, and the lanes
     ///   of `otherwise` elsewhere.
@@ -3455,7 +3475,8 @@ extension SIMD where Lane == Double {
     /// - Parameters:
     ///   - span: The span to load from.
     ///   - indices: The index of the element of `span` to load in each lane.
-    ///   - count: The number of lanes to load. A count of `laneCount` or more loads every lane.
+    ///   - count: The number of lanes to load, which must not be negative. A count of `laneCount`
+    ///     or more loads every lane.
     ///   - otherwise: The vector whose lanes are returned after the first `count` lanes.
     /// - Returns: The elements of `span` at `indices` for the first `count` lanes, and the lanes of
     ///   `otherwise` elsewhere.
@@ -3492,7 +3513,8 @@ extension SIMD where Lane == Double {
     /// - Parameters:
     ///   - span: The span to load from.
     ///   - indices: The index of the element of `span` to load in each lane.
-    ///   - count: The number of lanes to load. A count of `laneCount` or more loads every lane.
+    ///   - count: The number of lanes to load, which must not be negative. A count of `laneCount`
+    ///     or more loads every lane.
     ///   - otherwise: The vector whose lanes are returned after the first `count` lanes.
     /// - Returns: The elements of `span` at `indices` for the first `count` lanes, and the lanes of
     ///   `otherwise` elsewhere.

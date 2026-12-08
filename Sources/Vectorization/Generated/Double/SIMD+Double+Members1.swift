@@ -357,6 +357,8 @@ extension SIMD where Lane == Double {
     ///
     /// Corresponds to Google Highway's `GetExponent`.
     ///
+    /// The result depends on the target where `vector[i]` is zero, subnormal, infinite or NaN.
+    ///
     /// - Parameters:
     ///   - vector: The vector whose exponents are returned.
     /// - Returns: The exponents of the lanes.
@@ -368,6 +370,8 @@ extension SIMD where Lane == Double {
     /// Returns the positive mantissa of `vector[i]`, scaled to be at least 0.75 and less than 1.5.
     ///
     /// Corresponds to Google Highway's `GetMantissa0p75_1p5`.
+    ///
+    /// The result depends on the target where `vector[i]` is subnormal or NaN.
     ///
     /// - Parameters:
     ///   - vector: The vector whose mantissas are returned.
@@ -576,8 +580,8 @@ extension SIMD where Lane == Double {
     /// the lane is `vector[i] * 0.0`.
     ///
     /// If `vector[i]` is NaN and `exponent[i]` is negative infinity, it is implementation-defined
-    /// whether the lane is zero or NaN. If `exponent[i]` is positive infinity, it is
-    /// implementation-defined whether the lane is positive infinity or NaN.
+    /// whether the lane is zero or NaN. If `vector[i]` is NaN and `exponent[i]` is positive
+    /// infinity, it is implementation-defined whether the lane is positive infinity or NaN.
     ///
     /// - Parameters:
     ///   - vector: The vector to multiply.
@@ -1337,6 +1341,9 @@ extension SIMD where Lane == Double {
     ///
     /// Corresponds to Google Highway's `ZeroIfNegative`.
     ///
+    /// A floating-point lane is negative where its sign bit is set, which includes negative zero
+    /// and a NaN with its sign bit set.
+    ///
     /// - Parameters:
     ///   - vector: The vector whose negative lanes are set to zero.
     /// - Returns: The lanes of `vector` where they are not negative, and zero elsewhere.
@@ -1348,6 +1355,9 @@ extension SIMD where Lane == Double {
     /// Returns `vector[i] < 0 ? ifTrue[i] : ifFalse[i]`.
     ///
     /// Corresponds to Google Highway's `IfNegativeThenElse`.
+    ///
+    /// A floating-point lane is negative where its sign bit is set, which includes negative zero
+    /// and a NaN with its sign bit set.
     ///
     /// - Parameters:
     ///   - vector: The vector whose negative lanes select the lanes of `ifTrue`.
@@ -1365,6 +1375,9 @@ extension SIMD where Lane == Double {
     ///
     /// Corresponds to Google Highway's `IfNegativeThenElseZero`.
     ///
+    /// A floating-point lane is negative where its sign bit is set, which includes negative zero
+    /// and a NaN with its sign bit set.
+    ///
     /// - Parameters:
     ///   - vector: The vector whose negative lanes select the lanes of `ifTrue`.
     ///   - ifTrue: The vector whose lanes are returned where `vector` is negative.
@@ -1378,8 +1391,11 @@ extension SIMD where Lane == Double {
     ///
     /// Corresponds to Google Highway's `IfNegativeThenZeroElse`.
     ///
+    /// A floating-point lane is negative where its sign bit is set, which includes negative zero
+    /// and a NaN with its sign bit set.
+    ///
     /// - Parameters:
-    ///   - vector: The vector whose negative lanes are set to zero.
+    ///   - vector: The vector whose negative lanes select the lanes that are zero in the result.
     ///   - ifFalse: The vector whose lanes are returned where `vector` is not negative.
     /// - Returns: Zero where `vector` is negative, and the lanes of `ifFalse` elsewhere.
     @export(implementation) @inline(always)
@@ -1394,7 +1410,7 @@ extension SIMD where Lane == Double {
     ///
     /// Where a lane of `sign` is zero, the result lane is implementation-defined.
     ///
-    /// It equals either zero or the lane of `vector`.
+    /// A floating-point result lane then equals either the lane of `vector` or its negation.
     ///
     /// - Parameters:
     ///   - sign: The vector whose signs select the lanes to negate.
@@ -1411,8 +1427,8 @@ extension SIMD where Lane == Double {
     /// Corresponds to Google Highway's `FirstN`.
     ///
     /// - Parameters:
-    ///   - count: The number of true lanes. A count of `laneCount` or more gives a mask that is
-    ///     true in every lane.
+    ///   - count: The number of true lanes, which must not be negative. A count of `laneCount` or
+    ///     more gives a mask that is true in every lane.
     /// - Returns: The mask.
     @export(implementation) @inline(always)
     public static func firstLanes(count: Int) -> Mask {
@@ -1475,6 +1491,8 @@ extension SIMD where Lane == Double {
     /// Returns a mask whose lane `i` is true where bit `i` of `source` is set.
     ///
     /// Corresponds to Google Highway's `LoadMaskBits`.
+    ///
+    /// The first `(laneCount + 7) / 8` bytes of `source` are read.
     ///
     /// The bits are read in ascending order of address, least significant bit first.
     ///
@@ -1541,7 +1559,8 @@ extension SIMD where Lane == Double {
         SIMD(raw: cvectorization_ops_vector_from_mask_f64(mask.raw))
     }
 
-    /// Returns bits in which bit `i` is set where `mask[i]` is true, and every other bit is zero.
+    /// Returns bits in which bit `i` is set where `mask[i]` is true and clear where it is false,
+    /// with the bits from `laneCount` upward clear.
     ///
     /// Corresponds to Google Highway's `BitsFromMask`.
     ///
@@ -1828,6 +1847,8 @@ extension SIMD where Lane == Double {
     ///
     /// Corresponds to Google Highway's `SlideMaskUpLanes`.
     ///
+    /// The result is implementation-defined if `lanes` equals `laneCount`.
+    ///
     /// - Parameters:
     ///   - mask: The mask to slide up.
     ///   - lanes: The number of lanes to slide up by.
@@ -1845,6 +1866,8 @@ extension SIMD where Lane == Double {
     /// Returns `i >= lanes ? mask[i - lanes] : false`.
     ///
     /// Corresponds to Google Highway's `SlideMaskUpLanes`.
+    ///
+    /// The result is implementation-defined if `lanes` equals `laneCount`.
     ///
     /// - Parameters:
     ///   - mask: The mask to slide up.
@@ -1864,6 +1887,8 @@ extension SIMD where Lane == Double {
     ///
     /// Corresponds to Google Highway's `SlideMaskDownLanes`.
     ///
+    /// The result is implementation-defined if `lanes` equals `laneCount`.
+    ///
     /// - Parameters:
     ///   - mask: The mask to slide down.
     ///   - lanes: The number of lanes to slide down by.
@@ -1881,6 +1906,8 @@ extension SIMD where Lane == Double {
     /// Returns `i + lanes < laneCount ? mask[i + lanes] : false`.
     ///
     /// Corresponds to Google Highway's `SlideMaskDownLanes`.
+    ///
+    /// The result is implementation-defined if `lanes` equals `laneCount`.
     ///
     /// - Parameters:
     ///   - mask: The mask to slide down.
@@ -2276,13 +2303,15 @@ extension SIMD where Lane == Double {
         Mask(raw: cvectorization_ops_greater_than_or_equal_to_f64(lhs.raw, rhs.raw))
     }
 
-    /// Returns `vector[i] < 0`.
+    /// Returns whether the sign bit of `vector[i]` is set.
     ///
     /// Corresponds to Google Highway's `IsNegative`.
     ///
+    /// For floating-point lanes, `-0.0` and a NaN whose sign bit is set make the lane true.
+    ///
     /// - Parameters:
     ///   - vector: The vector to test.
-    /// - Returns: A mask that is true in each lane where `vector` is less than zero.
+    /// - Returns: A mask that is true in each lane where `vector` has its sign bit set.
     @export(implementation) @inline(always)
     public static func isNegative(_ vector: SIMD) -> Mask {
         Mask(raw: cvectorization_ops_is_negative_f64(vector.raw))
@@ -2398,7 +2427,8 @@ extension SIMD where Lane == Double {
     ///
     /// - Parameters:
     ///   - source: The pointer to load from.
-    ///   - count: The number of lanes to load. A count of `laneCount` or more loads every lane.
+    ///   - count: The number of lanes to load, which must not be negative. A count of `laneCount`
+    ///     or more loads every lane.
     /// - Returns: The loaded lanes followed by zeros.
     @export(implementation) @inline(always)
     public static func loadFirst(from source: UnsafePointer<Lane>, count: Int) -> SIMD {
@@ -2408,8 +2438,6 @@ extension SIMD where Lane == Double {
     /// Returns a vector whose first lanes are loaded from `span` and whose other lanes are zero.
     ///
     /// Corresponds to Google Highway's `LoadN`.
-    ///
-    /// The elements of `span` after the loaded ones need not be accessible.
     ///
     /// - Parameters:
     ///   - span: The span to load from, whose `count` is the number of lanes to load. A count of
@@ -2611,7 +2639,8 @@ extension SIMD where Lane == Double {
     ///
     /// - Parameters:
     ///   - source: The pointer to load from.
-    ///   - count: The number of lanes to load. A count of `laneCount` or more loads every lane.
+    ///   - count: The number of lanes to load, which must not be negative. A count of `laneCount`
+    ///     or more loads every lane.
     ///   - otherwise: The vector whose lanes fill the lanes that are not loaded.
     /// - Returns: The loaded lanes followed by the remaining lanes of `otherwise`.
     @export(implementation) @inline(always)
@@ -2627,8 +2656,6 @@ extension SIMD where Lane == Double {
     /// from `otherwise`.
     ///
     /// Corresponds to Google Highway's `LoadNOr`.
-    ///
-    /// The elements of `span` after the loaded ones need not be accessible.
     ///
     /// - Parameters:
     ///   - span: The span to load from, whose `count` is the number of lanes to load. A count of
@@ -2649,8 +2676,8 @@ extension SIMD where Lane == Double {
         }
     }
 
-    /// Returns a vector whose lower half is the lower half of `vector` and whose upper half is
-    /// loaded from `source`.
+    /// Returns a vector whose lower half is the lower half of `vector` and whose upper half is the
+    /// first `laneCount / 2` elements of `source`.
     ///
     /// Corresponds to Google Highway's `InsertIntoUpper`.
     ///
@@ -2663,8 +2690,8 @@ extension SIMD where Lane == Double {
         SIMD(raw: unsafe cvectorization_ops_loading_upper_half_f64(source, vector.raw))
     }
 
-    /// Returns a vector whose lower half is the lower half of `vector` and whose upper half is
-    /// loaded from `span`.
+    /// Returns a vector whose lower half is the lower half of `vector` and whose upper half is the
+    /// first `laneCount / 2` elements of `span`.
     ///
     /// Corresponds to Google Highway's `InsertIntoUpper`.
     ///
@@ -2683,8 +2710,8 @@ extension SIMD where Lane == Double {
         return unsafe loadingUpperHalf(vector, fromUnchecked: span)
     }
 
-    /// Returns a vector whose lower half is the lower half of `vector` and whose upper half is
-    /// loaded from `span`.
+    /// Returns a vector whose lower half is the lower half of `vector` and whose upper half is the
+    /// first `laneCount / 2` elements of `span`.
     ///
     /// Corresponds to Google Highway's `InsertIntoUpper`.
     ///
@@ -2961,7 +2988,8 @@ extension SIMD where Lane == Double {
     ///
     /// - Parameters:
     ///   - source: The pointer to load from.
-    ///   - count: The number of lanes to load. A count of `laneCount` or more loads every lane.
+    ///   - count: The number of lanes to load, which must not be negative. A count of `laneCount`
+    ///     or more loads every lane.
     /// - Returns: The converted lanes followed by zeros.
     @export(implementation) @inline(always)
     public static func loadFirstWidening(from source: UnsafePointer<UInt32>, count: Int) -> SIMD {
@@ -2972,8 +3000,6 @@ extension SIMD where Lane == Double {
     /// whose other lanes are zero.
     ///
     /// Corresponds to Google Highway's `LoadN` and `PromoteTo`.
-    ///
-    /// The elements of `span` after the loaded ones need not be accessible.
     ///
     /// - Parameters:
     ///   - span: The span to load from, whose `count` is the number of lanes to load. A count of
@@ -3001,7 +3027,8 @@ extension SIMD where Lane == Double {
     ///
     /// - Parameters:
     ///   - source: The pointer to load from.
-    ///   - count: The number of lanes to load. A count of `laneCount` or more loads every lane.
+    ///   - count: The number of lanes to load, which must not be negative. A count of `laneCount`
+    ///     or more loads every lane.
     /// - Returns: The converted lanes followed by zeros.
     @export(implementation) @inline(always)
     public static func loadFirstWidening(from source: UnsafePointer<Int32>, count: Int) -> SIMD {
@@ -3012,8 +3039,6 @@ extension SIMD where Lane == Double {
     /// whose other lanes are zero.
     ///
     /// Corresponds to Google Highway's `LoadN` and `PromoteTo`.
-    ///
-    /// The elements of `span` after the loaded ones need not be accessible.
     ///
     /// - Parameters:
     ///   - span: The span to load from, whose `count` is the number of lanes to load. A count of
@@ -3041,7 +3066,8 @@ extension SIMD where Lane == Double {
     ///
     /// - Parameters:
     ///   - source: The pointer to load from.
-    ///   - count: The number of lanes to load. A count of `laneCount` or more loads every lane.
+    ///   - count: The number of lanes to load, which must not be negative. A count of `laneCount`
+    ///     or more loads every lane.
     /// - Returns: The converted lanes followed by zeros.
     @export(implementation) @inline(always)
     public static func loadFirstWidening(from source: UnsafePointer<Float>, count: Int) -> SIMD {
@@ -3052,8 +3078,6 @@ extension SIMD where Lane == Double {
     /// whose other lanes are zero.
     ///
     /// Corresponds to Google Highway's `LoadN` and `PromoteTo`.
-    ///
-    /// The elements of `span` after the loaded ones need not be accessible.
     ///
     /// - Parameters:
     ///   - span: The span to load from, whose `count` is the number of lanes to load. A count of
@@ -3317,7 +3341,8 @@ extension SIMD where Lane == Double {
     /// - Parameters:
     ///   - vector: The vector whose lanes are stored.
     ///   - target: The pointer to store to.
-    ///   - count: The number of lanes to store. A count of `laneCount` or more stores every lane.
+    ///   - count: The number of lanes to store, which must not be negative. A count of `laneCount`
+    ///     or more stores every lane.
     @export(implementation) @inline(always)
     public static func storeFirst(_ vector: SIMD, to target: UnsafeMutablePointer<Lane>, count: Int)
     {
@@ -3491,7 +3516,7 @@ extension SIMD where Lane == Double {
     ///
     /// - Parameters:
     ///   - value: The value to store.
-    ///   - count: The number of elements to store.
+    ///   - count: The number of elements to store, which must not be negative.
     ///   - target: The pointer to store to.
     @export(implementation) @inline(always)
     public static func storeRepeating(
@@ -3538,7 +3563,7 @@ extension SIMD where Lane == Double {
     /// same time without synchronization.
     ///
     /// - Parameters:
-    ///   - count: The number of elements to copy.
+    ///   - count: The number of elements to copy, which must not be negative.
     ///   - source: The pointer to copy from.
     ///   - target: The pointer to copy to.
     @export(implementation) @inline(always)
@@ -3553,8 +3578,6 @@ extension SIMD where Lane == Double {
     /// Copies the first elements of `source` to `target`.
     ///
     /// Corresponds to Google Highway's `SafeCopyN`.
-    ///
-    /// `source` and `target` must not overlap.
     ///
     /// The writes may not be atomic, so other threads must not update the copied elements at the
     /// same time without synchronization.
