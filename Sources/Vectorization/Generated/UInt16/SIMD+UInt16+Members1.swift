@@ -257,8 +257,7 @@ extension SIMD where Lane == UInt16 {
     ///
     /// Corresponds to Google Highway's `Div`.
     ///
-    /// For integer lanes, the quotient is implementation-defined where `rhs[i]` is zero, and for
-    /// signed lanes also where `lhs[i]` is the smallest value and `rhs[i]` is `-1`.
+    /// For integer lanes, the quotient is implementation-defined where `rhs[i]` is zero.
     ///
     /// - Parameters:
     ///   - lhs: The vector to divide.
@@ -304,8 +303,7 @@ extension SIMD where Lane == UInt16 {
     ///
     /// Corresponds to Google Highway's `Mod`.
     ///
-    /// The remainder is implementation-defined where `rhs[i]` is zero, and for signed lanes also
-    /// where `lhs[i]` is the smallest value and `rhs[i]` is `-1`.
+    /// The remainder is implementation-defined where `rhs[i]` is zero.
     ///
     /// - Parameters:
     ///   - lhs: The vector to divide.
@@ -1492,9 +1490,8 @@ extension SIMD where Lane == UInt16 {
     ///
     /// Corresponds to Google Highway's `HighestSetBitIndex`.
     ///
-    /// Where a lane of `vector` is zero, the result lane is unspecified. It is negative for signed
-    /// lanes, and greater than the largest value of the signed type of the same size for unsigned
-    /// lanes.
+    /// For unsigned lanes, the result lane is an unspecified value greater than the largest value
+    /// of the signed type of the same size where a lane of `vector` is zero.
     ///
     /// - Parameters:
     ///   - vector: The vector whose lanes are searched.
@@ -2568,7 +2565,8 @@ extension SIMD where Lane == UInt16 {
     /// The elements of `span` after the loaded ones need not be accessible.
     ///
     /// - Parameters:
-    ///   - span: The span to load from.
+    ///   - span: The span to load from, whose `count` is the number of lanes to load. A count of
+    ///     `laneCount` or more loads every lane.
     /// - Returns: The loaded lanes followed by zeros.
     @available(SwiftStdlib 5.1, *)
     @export(implementation) @inline(always)
@@ -2651,8 +2649,6 @@ extension SIMD where Lane == UInt16 {
     ///
     /// Corresponds to Google Highway's `MaskedLoad`.
     ///
-    /// May fault even where `mask` is false, if the elements of `span` there are not accessible.
-    ///
     /// - Parameters:
     ///   - span: The span to load from.
     ///   - mask: The lanes to load.
@@ -2668,8 +2664,6 @@ extension SIMD where Lane == UInt16 {
     /// Returns `mask[i] ? span[i] : 0`.
     ///
     /// Corresponds to Google Highway's `MaskedLoad`.
-    ///
-    /// May fault even where `mask` is false, if the elements of `span` there are not accessible.
     ///
     /// - Parameters:
     ///   - span: The span to load from.
@@ -2717,8 +2711,6 @@ extension SIMD where Lane == UInt16 {
     ///
     /// Corresponds to Google Highway's `MaskedLoadOr`.
     ///
-    /// May fault even where `mask` is false, if the elements of `span` there are not accessible.
-    ///
     /// - Parameters:
     ///   - span: The span to load from.
     ///   - mask: The lanes to load.
@@ -2736,8 +2728,6 @@ extension SIMD where Lane == UInt16 {
     /// Returns `mask[i] ? span[i] : otherwise[i]`.
     ///
     /// Corresponds to Google Highway's `MaskedLoadOr`.
-    ///
-    /// May fault even where `mask` is false, if the elements of `span` there are not accessible.
     ///
     /// - Parameters:
     ///   - span: The span to load from.
@@ -2794,7 +2784,8 @@ extension SIMD where Lane == UInt16 {
     /// The elements of `span` after the loaded ones need not be accessible.
     ///
     /// - Parameters:
-    ///   - span: The span to load from.
+    ///   - span: The span to load from, whose `count` is the number of lanes to load. A count of
+    ///     `laneCount` or more loads every lane.
     ///   - otherwise: The vector whose lanes fill the lanes that are not loaded.
     /// - Returns: The loaded lanes followed by the remaining lanes of `otherwise`.
     @available(SwiftStdlib 5.1, *)
@@ -3024,7 +3015,7 @@ extension SIMD where Lane == UInt16 {
 
     /// Returns `source[i]` converted to `UInt16`.
     ///
-    /// Corresponds to Google Highway's `LoadU`.
+    /// Corresponds to Google Highway's `LoadU` and `PromoteTo`.
     ///
     /// - Parameters:
     ///   - source: The pointer to load from.
@@ -3036,7 +3027,7 @@ extension SIMD where Lane == UInt16 {
 
     /// Returns `span[i]` converted to `UInt16`.
     ///
-    /// Corresponds to Google Highway's `LoadU`.
+    /// Corresponds to Google Highway's `LoadU` and `PromoteTo`.
     ///
     /// - Parameters:
     ///   - span: The span to load from.
@@ -3051,7 +3042,7 @@ extension SIMD where Lane == UInt16 {
 
     /// Returns `span[i]` converted to `UInt16`.
     ///
-    /// Corresponds to Google Highway's `LoadU`.
+    /// Corresponds to Google Highway's `LoadU` and `PromoteTo`.
     ///
     /// - Parameters:
     ///   - span: The span to load from.
@@ -3073,7 +3064,7 @@ extension SIMD where Lane == UInt16 {
     /// Returns a vector whose first lanes are the elements of `source` converted to `UInt16` and
     /// whose other lanes are zero.
     ///
-    /// Corresponds to Google Highway's `LoadN`.
+    /// Corresponds to Google Highway's `LoadN` and `PromoteTo`.
     ///
     /// The elements of `source` after the loaded ones need not be accessible.
     ///
@@ -3089,12 +3080,13 @@ extension SIMD where Lane == UInt16 {
     /// Returns a vector whose first lanes are the elements of `span` converted to `UInt16` and
     /// whose other lanes are zero.
     ///
-    /// Corresponds to Google Highway's `LoadN`.
+    /// Corresponds to Google Highway's `LoadN` and `PromoteTo`.
     ///
     /// The elements of `span` after the loaded ones need not be accessible.
     ///
     /// - Parameters:
-    ///   - span: The span to load from.
+    ///   - span: The span to load from, whose `count` is the number of lanes to load. A count of
+    ///     `laneCount` or more loads every lane.
     /// - Returns: The converted lanes followed by zeros.
     @available(SwiftStdlib 5.1, *)
     @export(implementation) @inline(always)
@@ -3369,7 +3361,8 @@ extension SIMD where Lane == UInt16 {
     ///
     /// - Parameters:
     ///   - vector: The vector whose lanes are stored.
-    ///   - span: The span to store to.
+    ///   - span: The span to store to, whose `count` is the number of lanes to store. A count of
+    ///     `laneCount` or more stores every lane.
     @available(SwiftStdlib 5.1, *)
     @export(implementation) @inline(always)
     public static func storeFirst(_ vector: SIMD, to span: inout MutableSpan<Lane>) {
@@ -3463,8 +3456,6 @@ extension SIMD where Lane == UInt16 {
     ///
     /// Corresponds to Google Highway's `BlendedStore`.
     ///
-    /// May fault even where `mask` is false, if the elements of `span` there are not accessible.
-    ///
     /// The store may not be atomic, so other threads must not update the first `laneCount` elements
     /// of `span` at the same time without synchronization.
     ///
@@ -3483,8 +3474,6 @@ extension SIMD where Lane == UInt16 {
     /// Stores `vector[i]` to `span[i]` where `mask[i]` is true.
     ///
     /// Corresponds to Google Highway's `BlendedStore`.
-    ///
-    /// May fault even where `mask` is false, if the elements of `span` there are not accessible.
     ///
     /// The store may not be atomic, so other threads must not update the first `laneCount` elements
     /// of `span` at the same time without synchronization.
@@ -3546,15 +3535,13 @@ extension SIMD where Lane == UInt16 {
     ///
     /// Corresponds to Google Highway's `SafeFillN`.
     ///
-    /// Elements beyond the first `laneCount` may or may not be stored, depending on the target the
-    /// code is compiled for.
-    ///
     /// The writes may not be atomic, so other threads must not update the stored elements at the
     /// same time without synchronization.
     ///
     /// - Parameters:
     ///   - value: The value to store.
-    ///   - span: The span to store to.
+    ///   - span: The span to store to, whose `count` is the number of elements to store, up to
+    ///     `laneCount`.
     @available(SwiftStdlib 5.1, *)
     @export(implementation) @inline(always)
     public static func storeRepeating(_ value: Lane, to span: inout MutableSpan<Lane>) {
@@ -3596,9 +3583,6 @@ extension SIMD where Lane == UInt16 {
     ///
     /// Corresponds to Google Highway's `SafeCopyN`.
     ///
-    /// Elements beyond the first `laneCount` may or may not be copied, depending on the target the
-    /// code is compiled for.
-    ///
     /// `source` and `target` must not overlap.
     ///
     /// The writes may not be atomic, so other threads must not update the copied elements at the
@@ -3606,7 +3590,8 @@ extension SIMD where Lane == UInt16 {
     ///
     /// - Parameters:
     ///   - source: The span to copy from.
-    ///   - target: The span to copy to.
+    ///   - target: The span to copy to. The number of elements copied is the least of
+    ///     `source.count`, `target.count` and `laneCount`.
     @available(SwiftStdlib 5.1, *)
     @export(implementation) @inline(always)
     public static func copy(from source: Span<Lane>, to target: inout MutableSpan<Lane>) {

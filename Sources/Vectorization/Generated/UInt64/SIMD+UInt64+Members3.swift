@@ -27,8 +27,6 @@ extension SIMD where Lane == UInt64 {
     ///
     /// Corresponds to Google Highway's `MaskedGatherIndex`.
     ///
-    /// A negative lane of `indices` where `mask` is true gives an implementation-defined result.
-    ///
     /// - Parameters:
     ///   - span: The span to load from.
     ///   - indices: The index of the element of `span` to load in each lane.
@@ -54,8 +52,6 @@ extension SIMD where Lane == UInt64 {
     /// Returns `mask[i] ? span[indices[i]] : 0`.
     ///
     /// Corresponds to Google Highway's `MaskedGatherIndex`.
-    ///
-    /// A negative lane of `indices` where `mask` is true gives an implementation-defined result.
     ///
     /// - Parameters:
     ///   - span: The span to load from.
@@ -123,8 +119,6 @@ extension SIMD where Lane == UInt64 {
     ///
     /// Corresponds to Google Highway's `MaskedGatherIndexOr`.
     ///
-    /// A negative lane of `indices` where `mask` is true gives an implementation-defined result.
-    ///
     /// - Parameters:
     ///   - span: The span to load from.
     ///   - indices: The index of the element of `span` to load in each lane.
@@ -161,8 +155,6 @@ extension SIMD where Lane == UInt64 {
     /// Returns `mask[i] ? span[indices[i]] : otherwise[i]`.
     ///
     /// Corresponds to Google Highway's `MaskedGatherIndexOr`.
-    ///
-    /// A negative lane of `indices` where `mask` is true gives an implementation-defined result.
     ///
     /// - Parameters:
     ///   - span: The span to load from.
@@ -223,8 +215,6 @@ extension SIMD where Lane == UInt64 {
     ///
     /// Corresponds to Google Highway's `ScatterIndex`.
     ///
-    /// A negative lane of `indices` gives an implementation-defined result.
-    ///
     /// - Parameters:
     ///   - vector: The vector whose lanes are stored.
     ///   - span: The span to store to.
@@ -251,8 +241,6 @@ extension SIMD where Lane == UInt64 {
     /// Stores `vector[i]` to `span[indices[i]]`.
     ///
     /// Corresponds to Google Highway's `ScatterIndex`.
-    ///
-    /// A negative lane of `indices` gives an implementation-defined result.
     ///
     /// - Parameters:
     ///   - vector: The vector whose lanes are stored.
@@ -302,8 +290,6 @@ extension SIMD where Lane == UInt64 {
     ///
     /// Corresponds to Google Highway's `ScatterOffset`.
     ///
-    /// A negative lane of `byteOffsets` gives an implementation-defined result.
-    ///
     /// - Parameters:
     ///   - vector: The vector whose lanes are stored.
     ///   - span: The span to store to.
@@ -331,8 +317,6 @@ extension SIMD where Lane == UInt64 {
     /// Stores `vector[i]` to the element `byteOffsets[i]` bytes from the start of `span`.
     ///
     /// Corresponds to Google Highway's `ScatterOffset`.
-    ///
-    /// A negative lane of `byteOffsets` gives an implementation-defined result.
     ///
     /// - Parameters:
     ///   - vector: The vector whose lanes are stored.
@@ -390,9 +374,6 @@ extension SIMD where Lane == UInt64 {
     ///
     /// Corresponds to Google Highway's `ScatterIndexN`.
     ///
-    /// A negative lane of `indices` among the first `count` lanes gives an implementation-defined
-    /// result.
-    ///
     /// - Parameters:
     ///   - vector: The vector whose lanes are stored.
     ///   - span: The span to store to.
@@ -422,9 +403,6 @@ extension SIMD where Lane == UInt64 {
     /// Stores `vector[i]` to `span[indices[i]]` for the first `count` lanes.
     ///
     /// Corresponds to Google Highway's `ScatterIndexN`.
-    ///
-    /// A negative lane of `indices` among the first `count` lanes gives an implementation-defined
-    /// result.
     ///
     /// - Parameters:
     ///   - vector: The vector whose lanes are stored.
@@ -483,8 +461,6 @@ extension SIMD where Lane == UInt64 {
     ///
     /// Corresponds to Google Highway's `MaskedScatterIndex`.
     ///
-    /// A negative lane of `indices` where `mask` is true gives an implementation-defined result.
-    ///
     /// - Parameters:
     ///   - vector: The vector whose lanes are stored.
     ///   - span: The span to store to.
@@ -514,8 +490,6 @@ extension SIMD where Lane == UInt64 {
     /// Stores `vector[i]` to `span[indices[i]]` where `mask[i]` is true.
     ///
     /// Corresponds to Google Highway's `MaskedScatterIndex`.
-    ///
-    /// A negative lane of `indices` where `mask` is true gives an implementation-defined result.
     ///
     /// - Parameters:
     ///   - vector: The vector whose lanes are stored.

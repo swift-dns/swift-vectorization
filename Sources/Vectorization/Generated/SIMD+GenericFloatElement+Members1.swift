@@ -292,11 +292,32 @@ extension SIMD where Lane: SIMDFloatElement {
         Lane._squareRoot(vector, where: mask)
     }
 
+    /// Returns an approximation of `1.0 / vector[i]` where `mask` is true, and zero elsewhere.
+    ///
+    /// Corresponds to Google Highway's `MaskedApproximateReciprocal`.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector whose reciprocals are approximated.
+    ///   - mask: The lanes to approximate.
+    /// - Returns: The approximated reciprocals of the lanes where `mask` is true, and zero
+    ///   elsewhere.
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func approximateReciprocal(_ vector: SIMD, where mask: Mask) -> SIMD {
         Lane._approximateReciprocal(vector, where: mask)
     }
 
+    /// Returns an approximation of `1.0 / sqrt(vector[i])` where `mask` is true, and zero
+    /// elsewhere.
+    ///
+    /// Corresponds to Google Highway's `MaskedApproximateReciprocalSqrt`.
+    ///
+    /// The accuracy depends on the target: x86 gives 12 bits, while Arm's error is closer to 1%.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector whose reciprocal square roots are approximated.
+    ///   - mask: The lanes to approximate.
+    /// - Returns: The approximated reciprocal square roots of the lanes where `mask` is true, and
+    ///   zero elsewhere.
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func approximateReciprocalSquareRoot(_ vector: SIMD, where mask: Mask) -> SIMD {
         Lane._approximateReciprocalSquareRoot(vector, where: mask)

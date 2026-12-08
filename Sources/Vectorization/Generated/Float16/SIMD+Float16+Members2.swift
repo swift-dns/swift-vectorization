@@ -1328,6 +1328,7 @@ extension SIMD where Lane == Float16 {
     ///   - indices: The index of the lane of `source` to return in each lane.
     ///   - source: The 8 lanes of the table to look up in, aligned to the size of the table.
     /// - Returns: The lanes of `source` at `indices`.
+    /// - Requires: Every lane of `indices` is in range of `0...7` and `canLookup8` is true.
     @export(implementation) @inline(always)
     public static func lookup8(at indices: Indices, from source: UnsafePointer<Lane>) -> SIMD {
         assert(
@@ -1409,6 +1410,7 @@ extension SIMD where Lane == Float16 {
     ///   - indices: The index of the lane of `source` to return in each lane.
     ///   - source: The 16 lanes of the table to look up in, aligned to the size of the table.
     /// - Returns: The lanes of `source` at `indices`.
+    /// - Requires: Every lane of `indices` is in range of `0...15` and `canLookup16` is true.
     @export(implementation) @inline(always)
     public static func lookup16(at indices: Indices, from source: UnsafePointer<Lane>) -> SIMD {
         assert(
@@ -2596,11 +2598,32 @@ extension SIMD where Lane == Float16 {
         )
     }
 
+    /// Returns an approximation of `1.0 / vector[i]` where `mask` is true, and zero elsewhere.
+    ///
+    /// Corresponds to Google Highway's `MaskedApproximateReciprocal`.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector whose reciprocals are approximated.
+    ///   - mask: The lanes to approximate.
+    /// - Returns: The approximated reciprocals of the lanes where `mask` is true, and zero
+    ///   elsewhere.
     @export(implementation) @inline(always)
     public static func approximateReciprocal(_ vector: SIMD, where mask: Mask) -> SIMD {
         SIMD(raw: cvectorization_ops_approximate_reciprocal_where_f16(mask.raw, vector.raw))
     }
 
+    /// Returns an approximation of `1.0 / sqrt(vector[i])` where `mask` is true, and zero
+    /// elsewhere.
+    ///
+    /// Corresponds to Google Highway's `MaskedApproximateReciprocalSqrt`.
+    ///
+    /// The accuracy depends on the target: x86 gives 12 bits, while Arm's error is closer to 1%.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector whose reciprocal square roots are approximated.
+    ///   - mask: The lanes to approximate.
+    /// - Returns: The approximated reciprocal square roots of the lanes where `mask` is true, and
+    ///   zero elsewhere.
     @export(implementation) @inline(always)
     public static func approximateReciprocalSquareRoot(_ vector: SIMD, where mask: Mask) -> SIMD {
         SIMD(
@@ -2716,16 +2739,50 @@ extension SIMD where Lane == Float16 {
         Mask(raw: cvectorization_ops_greater_than_or_equal_to_where_f16(mask.raw, lhs.raw, rhs.raw))
     }
 
+    /// Returns the sum of the lanes of `vector` where `mask` is true.
+    ///
+    /// Corresponds to Google Highway's `MaskedReduceSum`.
+    ///
+    /// The result is implementation-defined where no lane of `mask` is true.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector whose lanes are added.
+    ///   - mask: The lanes to add.
+    /// - Returns: The sum of all lanes where `mask` is true.
     @export(implementation) @inline(always)
     public static func sum(_ vector: SIMD, where mask: Mask) -> Lane {
         Lane(bitPattern: cvectorization_ops_sum_where_f16(mask.raw, vector.raw))
     }
 
+    /// Returns the smallest of the lanes of `vector` where `mask` is true.
+    ///
+    /// Corresponds to Google Highway's `MaskedReduceMin`.
+    ///
+    /// The result is implementation-defined where no lane of `mask` is true.
+    ///
+    /// The result depends on the target where a lane of `vector` that `mask` selects is NaN.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector whose lanes are compared.
+    ///   - mask: The lanes to compare.
+    /// - Returns: The smallest lane where `mask` is true.
     @export(implementation) @inline(always)
     public static func smallest(_ vector: SIMD, where mask: Mask) -> Lane {
         Lane(bitPattern: cvectorization_ops_smallest_where_f16(mask.raw, vector.raw))
     }
 
+    /// Returns the largest of the lanes of `vector` where `mask` is true.
+    ///
+    /// Corresponds to Google Highway's `MaskedReduceMax`.
+    ///
+    /// The result is implementation-defined where no lane of `mask` is true.
+    ///
+    /// The result depends on the target where a lane of `vector` that `mask` selects is NaN.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector whose lanes are compared.
+    ///   - mask: The lanes to compare.
+    /// - Returns: The largest lane where `mask` is true.
     @export(implementation) @inline(always)
     public static func largest(_ vector: SIMD, where mask: Mask) -> Lane {
         Lane(bitPattern: cvectorization_ops_largest_where_f16(mask.raw, vector.raw))

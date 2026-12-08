@@ -5,8 +5,10 @@ extension SIMD where Lane: SIMDIntegerElement {
     ///
     /// Corresponds to Google Highway's `Mod`.
     ///
-    /// The remainder is implementation-defined where `rhs[i]` is zero, and for signed lanes also
-    /// where `lhs[i]` is the smallest value and `rhs[i]` is `-1`.
+    /// The remainder is implementation-defined where `rhs[i]` is zero.
+    ///
+    /// For signed lanes, the remainder is also implementation-defined where `lhs[i]` is the
+    /// smallest value and `rhs[i]` is `-1`.
     ///
     /// - Parameters:
     ///   - lhs: The vector to divide.
@@ -257,9 +259,11 @@ extension SIMD where Lane: SIMDIntegerElement {
     ///
     /// Corresponds to Google Highway's `HighestSetBitIndex`.
     ///
-    /// Where a lane of `vector` is zero, the result lane is unspecified. It is negative for signed
-    /// lanes, and greater than the largest value of the signed type of the same size for unsigned
-    /// lanes.
+    /// For signed lanes, the result lane is an unspecified negative value where a lane of `vector`
+    /// is zero.
+    ///
+    /// For unsigned lanes, the result lane is an unspecified value greater than the largest value
+    /// of the signed type of the same size where a lane of `vector` is zero.
     ///
     /// - Parameters:
     ///   - vector: The vector whose lanes are searched.
@@ -314,8 +318,10 @@ extension SIMD where Lane: SIMDIntegerElement {
     ///
     /// Corresponds to Google Highway's `MaskedModOr`.
     ///
-    /// The remainder is implementation-defined where `rhs[i]` is zero, and for signed lanes also
-    /// where `lhs[i]` is the smallest value and `rhs[i]` is `-1`.
+    /// The remainder is implementation-defined where `rhs[i]` is zero.
+    ///
+    /// For signed lanes, the remainder is also implementation-defined where `lhs[i]` is the
+    /// smallest value and `rhs[i]` is `-1`.
     ///
     /// - Parameters:
     ///   - lhs: The vector to divide.

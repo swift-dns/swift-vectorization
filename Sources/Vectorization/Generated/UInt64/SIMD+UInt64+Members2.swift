@@ -1583,6 +1583,7 @@ extension SIMD where Lane == UInt64 {
     ///   - indices: The index of the lane of `source` to return in each lane.
     ///   - source: The 8 lanes of the table to look up in, aligned to the size of the table.
     /// - Returns: The lanes of `source` at `indices`.
+    /// - Requires: Every lane of `indices` is in range of `0...7` and `canLookup8` is true.
     @export(implementation) @inline(always)
     public static func lookup8(at indices: Indices, from source: UnsafePointer<Lane>) -> SIMD {
         assert(
@@ -1666,6 +1667,7 @@ extension SIMD where Lane == UInt64 {
     ///   - indices: The index of the lane of `source` to return in each lane.
     ///   - source: The 16 lanes of the table to look up in, aligned to the size of the table.
     /// - Returns: The lanes of `source` at `indices`.
+    /// - Requires: Every lane of `indices` is in range of `0...15` and `canLookup16` is true.
     @export(implementation) @inline(always)
     public static func lookup16(at indices: Indices, from source: UnsafePointer<Lane>) -> SIMD {
         assert(
@@ -2466,8 +2468,7 @@ extension SIMD where Lane == UInt64 {
     ///
     /// Corresponds to Google Highway's `MaskedDivOr`.
     ///
-    /// For integer lanes, the quotient is implementation-defined where `rhs[i]` is zero, and for
-    /// signed lanes also where `lhs[i]` is the smallest value and `rhs[i]` is `-1`.
+    /// For integer lanes, the quotient is implementation-defined where `rhs[i]` is zero.
     ///
     /// - Parameters:
     ///   - lhs: The vector to divide.
@@ -2493,8 +2494,7 @@ extension SIMD where Lane == UInt64 {
     ///
     /// Corresponds to Google Highway's `MaskedModOr`.
     ///
-    /// The remainder is implementation-defined where `rhs[i]` is zero, and for signed lanes also
-    /// where `lhs[i]` is the smallest value and `rhs[i]` is `-1`.
+    /// The remainder is implementation-defined where `rhs[i]` is zero.
     ///
     /// - Parameters:
     ///   - lhs: The vector to divide.
@@ -2704,8 +2704,7 @@ extension SIMD where Lane == UInt64 {
     ///
     /// Corresponds to Google Highway's `MaskedDiv`.
     ///
-    /// For integer lanes, the quotient is implementation-defined where `rhs[i]` is zero, and for
-    /// signed lanes also where `lhs[i]` is the smallest value and `rhs[i]` is `-1`.
+    /// For integer lanes, the quotient is implementation-defined where `rhs[i]` is zero.
     ///
     /// - Parameters:
     ///   - lhs: The vector to divide.
@@ -3110,16 +3109,46 @@ extension SIMD where Lane == UInt64 {
         Mask(raw: cvectorization_ops_greater_than_or_equal_to_where_u64(mask.raw, lhs.raw, rhs.raw))
     }
 
+    /// Returns the sum of the lanes of `vector` where `mask` is true, wrapping on overflow.
+    ///
+    /// Corresponds to Google Highway's `MaskedReduceSum`.
+    ///
+    /// The result is implementation-defined where no lane of `mask` is true.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector whose lanes are added.
+    ///   - mask: The lanes to add.
+    /// - Returns: The sum of all lanes where `mask` is true.
     @export(implementation) @inline(always)
     public static func sum(_ vector: SIMD, where mask: Mask) -> Lane {
         cvectorization_ops_sum_where_u64(mask.raw, vector.raw)
     }
 
+    /// Returns the smallest of the lanes of `vector` where `mask` is true.
+    ///
+    /// Corresponds to Google Highway's `MaskedReduceMin`.
+    ///
+    /// The result is implementation-defined where no lane of `mask` is true.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector whose lanes are compared.
+    ///   - mask: The lanes to compare.
+    /// - Returns: The smallest lane where `mask` is true.
     @export(implementation) @inline(always)
     public static func smallest(_ vector: SIMD, where mask: Mask) -> Lane {
         cvectorization_ops_smallest_where_u64(mask.raw, vector.raw)
     }
 
+    /// Returns the largest of the lanes of `vector` where `mask` is true.
+    ///
+    /// Corresponds to Google Highway's `MaskedReduceMax`.
+    ///
+    /// The result is implementation-defined where no lane of `mask` is true.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector whose lanes are compared.
+    ///   - mask: The lanes to compare.
+    /// - Returns: The largest lane where `mask` is true.
     @export(implementation) @inline(always)
     public static func largest(_ vector: SIMD, where mask: Mask) -> Lane {
         cvectorization_ops_largest_where_u64(mask.raw, vector.raw)
@@ -3529,8 +3558,6 @@ extension SIMD where Lane == UInt64 {
     ///
     /// Corresponds to Google Highway's `GatherIndex`.
     ///
-    /// A negative lane of `indices` gives an implementation-defined result.
-    ///
     /// - Parameters:
     ///   - span: The span to load from.
     ///   - indices: The index of the element of `span` to load in each lane.
@@ -3553,8 +3580,6 @@ extension SIMD where Lane == UInt64 {
     /// Returns `span[indices[i]]`.
     ///
     /// Corresponds to Google Highway's `GatherIndex`.
-    ///
-    /// A negative lane of `indices` gives an implementation-defined result.
     ///
     /// - Parameters:
     ///   - span: The span to load from.
@@ -3596,8 +3621,6 @@ extension SIMD where Lane == UInt64 {
     ///
     /// Corresponds to Google Highway's `GatherOffset`.
     ///
-    /// A negative lane of `byteOffsets` gives an implementation-defined result.
-    ///
     /// - Parameters:
     ///   - span: The span to load from.
     ///   - byteOffsets: The byte offset from `span` of the element to load in each lane.
@@ -3621,8 +3644,6 @@ extension SIMD where Lane == UInt64 {
     /// Returns the element at `byteOffsets[i]` bytes from the start of `span` for each lane `i`.
     ///
     /// Corresponds to Google Highway's `GatherOffset`.
-    ///
-    /// A negative lane of `byteOffsets` gives an implementation-defined result.
     ///
     /// - Parameters:
     ///   - span: The span to load from.
@@ -3677,9 +3698,6 @@ extension SIMD where Lane == UInt64 {
     ///
     /// Corresponds to Google Highway's `GatherIndexN`.
     ///
-    /// A negative lane of `indices` among the first `count` lanes gives an implementation-defined
-    /// result.
-    ///
     /// - Parameters:
     ///   - span: The span to load from.
     ///   - indices: The index of the element of `span` to load in each lane.
@@ -3705,9 +3723,6 @@ extension SIMD where Lane == UInt64 {
     /// Returns `i < count ? span[indices[i]] : 0`.
     ///
     /// Corresponds to Google Highway's `GatherIndexN`.
-    ///
-    /// A negative lane of `indices` among the first `count` lanes gives an implementation-defined
-    /// result.
     ///
     /// - Parameters:
     ///   - span: The span to load from.
@@ -3773,9 +3788,6 @@ extension SIMD where Lane == UInt64 {
     ///
     /// Corresponds to Google Highway's `GatherIndexNOr`.
     ///
-    /// A negative lane of `indices` among the first `count` lanes gives an implementation-defined
-    /// result.
-    ///
     /// - Parameters:
     ///   - span: The span to load from.
     ///   - indices: The index of the element of `span` to load in each lane.
@@ -3812,9 +3824,6 @@ extension SIMD where Lane == UInt64 {
     /// Returns `i < count ? span[indices[i]] : otherwise[i]`.
     ///
     /// Corresponds to Google Highway's `GatherIndexNOr`.
-    ///
-    /// A negative lane of `indices` among the first `count` lanes gives an implementation-defined
-    /// result.
     ///
     /// - Parameters:
     ///   - span: The span to load from.

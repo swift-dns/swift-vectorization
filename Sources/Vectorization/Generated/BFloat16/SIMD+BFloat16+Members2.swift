@@ -4035,6 +4035,8 @@ extension SIMD where Lane == BFloat16 {
     ///
     /// Corresponds to Google Highway's `DemoteTo`.
     ///
+    /// It is unspecified whether the conversion truncates or rounds.
+    ///
     /// - Parameters:
     ///   - vector: The vector to convert.
     /// - Returns: The converted lanes.

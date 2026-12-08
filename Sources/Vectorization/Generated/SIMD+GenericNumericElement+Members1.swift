@@ -100,8 +100,10 @@ extension SIMD where Lane: SIMDNumericElement {
     ///
     /// Corresponds to Google Highway's `Div`.
     ///
-    /// For integer lanes, the quotient is implementation-defined where `rhs[i]` is zero, and for
-    /// signed lanes also where `lhs[i]` is the smallest value and `rhs[i]` is `-1`.
+    /// For integer lanes, the quotient is implementation-defined where `rhs[i]` is zero.
+    ///
+    /// For signed lanes, the quotient is also implementation-defined where `lhs[i]` is the smallest
+    /// value and `rhs[i]` is `-1`.
     ///
     /// - Parameters:
     ///   - lhs: The vector to divide.
@@ -1408,6 +1410,8 @@ extension SIMD where Lane: SIMDNumericElement {
     ///   - indices: The index of the lane of `source` to return in each lane.
     ///   - source: The 8 lanes of the table to look up in, aligned to the size of the table.
     /// - Returns: The lanes of `source` at `indices`.
+    /// - Requires: Every lane of `indices` is in range of zero up to, but not including, the number
+    ///   of lanes in the table and `canLookup8` is true.
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func lookup8(at indices: Indices, from source: UnsafePointer<Lane>) -> SIMD {
         unsafe Lane._lookup8(at: indices, from: source)
@@ -1455,6 +1459,8 @@ extension SIMD where Lane: SIMDNumericElement {
     ///   - indices: The index of the lane of `source` to return in each lane.
     ///   - source: The 16 lanes of the table to look up in, aligned to the size of the table.
     /// - Returns: The lanes of `source` at `indices`.
+    /// - Requires: Every lane of `indices` is in range of zero up to, but not including, the number
+    ///   of lanes in the table and `canLookup16` is true.
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func lookup16(at indices: Indices, from source: UnsafePointer<Lane>) -> SIMD {
         unsafe Lane._lookup16(at: indices, from: source)
@@ -1890,8 +1896,10 @@ extension SIMD where Lane: SIMDNumericElement {
     ///
     /// Corresponds to Google Highway's `MaskedDivOr`.
     ///
-    /// For integer lanes, the quotient is implementation-defined where `rhs[i]` is zero, and for
-    /// signed lanes also where `lhs[i]` is the smallest value and `rhs[i]` is `-1`.
+    /// For integer lanes, the quotient is implementation-defined where `rhs[i]` is zero.
+    ///
+    /// For signed lanes, the quotient is also implementation-defined where `lhs[i]` is the smallest
+    /// value and `rhs[i]` is `-1`.
     ///
     /// - Parameters:
     ///   - lhs: The vector to divide.
@@ -2074,8 +2082,10 @@ extension SIMD where Lane: SIMDNumericElement {
     ///
     /// Corresponds to Google Highway's `MaskedDiv`.
     ///
-    /// For integer lanes, the quotient is implementation-defined where `rhs[i]` is zero, and for
-    /// signed lanes also where `lhs[i]` is the smallest value and `rhs[i]` is `-1`.
+    /// For integer lanes, the quotient is implementation-defined where `rhs[i]` is zero.
+    ///
+    /// For signed lanes, the quotient is also implementation-defined where `lhs[i]` is the smallest
+    /// value and `rhs[i]` is `-1`.
     ///
     /// - Parameters:
     ///   - lhs: The vector to divide.
@@ -2275,16 +2285,51 @@ extension SIMD where Lane: SIMDNumericElement {
         Lane._greaterThanOrEqualTo(lhs, rhs, where: mask)
     }
 
+    /// Returns the sum of the lanes of `vector` where `mask` is true, wrapping on overflow for
+    /// integer lanes.
+    ///
+    /// Corresponds to Google Highway's `MaskedReduceSum`.
+    ///
+    /// The result is implementation-defined where no lane of `mask` is true.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector whose lanes are added.
+    ///   - mask: The lanes to add.
+    /// - Returns: The sum of all lanes where `mask` is true.
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func sum(_ vector: SIMD, where mask: Mask) -> Lane {
         Lane._sum(vector, where: mask)
     }
 
+    /// Returns the smallest of the lanes of `vector` where `mask` is true.
+    ///
+    /// Corresponds to Google Highway's `MaskedReduceMin`.
+    ///
+    /// The result is implementation-defined where no lane of `mask` is true.
+    ///
+    /// The result depends on the target where a lane of `vector` that `mask` selects is NaN.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector whose lanes are compared.
+    ///   - mask: The lanes to compare.
+    /// - Returns: The smallest lane where `mask` is true.
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func smallest(_ vector: SIMD, where mask: Mask) -> Lane {
         Lane._smallest(vector, where: mask)
     }
 
+    /// Returns the largest of the lanes of `vector` where `mask` is true.
+    ///
+    /// Corresponds to Google Highway's `MaskedReduceMax`.
+    ///
+    /// The result is implementation-defined where no lane of `mask` is true.
+    ///
+    /// The result depends on the target where a lane of `vector` that `mask` selects is NaN.
+    ///
+    /// - Parameters:
+    ///   - vector: The vector whose lanes are compared.
+    ///   - mask: The lanes to compare.
+    /// - Returns: The largest lane where `mask` is true.
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func largest(_ vector: SIMD, where mask: Mask) -> Lane {
         Lane._largest(vector, where: mask)

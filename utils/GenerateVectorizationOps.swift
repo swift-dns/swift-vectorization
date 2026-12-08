@@ -48520,39 +48520,79 @@ func outputSpanMembers(_ forms: SpanForms, lane: DocumentedLane? = nil) -> Strin
     )
 }
 
-/// The kind of lane type that a documentation text is written for.
-enum LaneKind: Hashable {
+/// The lane types that a documentation text is written for: a kind of lane type, or one lane type by
+/// its Swift name. A narrower selection has the higher `specificity`.
+enum LaneSelection {
     case integer
+    case signedInteger
+    case unsignedInteger
     case floatingPoint
+    case type(String)
+
+    var specificity: Int {
+        switch self {
+        case .integer, .floatingPoint: return 1
+        case .signedInteger, .unsignedInteger: return 2
+        case .type: return 3
+        }
+    }
+
+    func admits(_ element: Element) -> Bool {
+        switch self {
+        case .integer:
+            return element.category == .unsignedInteger || element.category == .signedInteger
+        case .signedInteger: return element.category == .signedInteger
+        case .unsignedInteger: return element.category == .unsignedInteger
+        case .floatingPoint: return [.float, .float16, .bfloat16].contains(element.category)
+        case .type(let swiftType): return element.swiftType == swiftType
+        }
+    }
+
+    func admitsAll(_ lanes: [Element]) -> Bool {
+        !lanes.isEmpty && lanes.allSatisfy(admits)
+    }
+
+    func admitsAny(_ lanes: [Element]) -> Bool {
+        lanes.contains(where: admits)
+    }
+
+    var isKnown: Bool {
+        guard case .type(let swiftType) = self else { return true }
+        return elements.contains { $0.swiftType == swiftType }
+    }
 }
 
-func laneKind(of element: Element) -> LaneKind {
-    switch element.category {
-    case .unsignedInteger, .signedInteger: return .integer
-    case .float, .float16, .bfloat16: return .floatingPoint
+/// The forms of an op that a documentation text is written for: the span forms, or every other
+/// form, which is the one that takes pointers if the op has pointers.
+enum FormSelection {
+    case pointer
+    case span
+
+    func admits(_ form: FormDocumentation) -> Bool {
+        form.isSpanForm == (self == .span)
     }
 }
 
 /// The lane types that a documented function exists for, as the documentation tells them apart.
-/// A function of one lane type has its `element`, a generic one the kinds of all lane types it
-/// admits, and `sources` is the same for the lane types of a source operand.
+/// A function of one lane type has its `element`, a generic one all the lane types it admits, and
+/// `sources` is the same for the lane types of a source operand.
 struct DocumentedLane {
     var element: Element?
-    var lanes: Set<LaneKind>
-    var sources: Set<LaneKind> = []
+    var lanes: [Element]
+    var sources: [Element] = []
     var owner = "SIMD<Lane>"
 
     static func concrete(_ element: Element, source: Element? = nil) -> DocumentedLane {
         DocumentedLane(
             element: element,
-            lanes: [laneKind(of: element)],
-            sources: source.map { [laneKind(of: $0)] } ?? [],
+            lanes: [element],
+            sources: source.map { [$0] } ?? [],
             owner: element.vectorType
         )
     }
 
     static func generic(_ lanes: [Element], sources: [Element] = []) -> DocumentedLane {
-        DocumentedLane(lanes: Set(lanes.map(laneKind)), sources: Set(sources.map(laneKind)))
+        DocumentedLane(lanes: lanes, sources: sources)
     }
 
     static let target = DocumentedLane(lanes: [], owner: "SIMDTarget")
@@ -48662,17 +48702,54 @@ enum DocumentedRequirement {
     }
 }
 
+/// A paragraph, for the lane types and forms that it is limited to. A generic function gets it if
+/// it admits any of its lane types.
 struct DocumentedParagraph: ExpressibleByStringLiteral {
     let text: String
-    var lanes: LaneKind?
+    var lanes: LaneSelection?
+    var forms: FormSelection?
 
     init(stringLiteral text: String) {
         self.text = text
     }
 
-    init(_ text: String, lanes: LaneKind) {
+    init(_ text: String, lanes: LaneSelection? = nil, forms: FormSelection? = nil) {
         self.text = text
         self.lanes = lanes
+        self.forms = forms
+    }
+
+    func admits(_ form: FormDocumentation) -> Bool {
+        (lanes?.admitsAny(form.lane.lanes) ?? true) && (forms?.admits(form) ?? true)
+    }
+}
+
+/// The text of a parameter for the lane types and forms that it is limited to, instead of its text
+/// in `parameters`. The narrowest text that admits all the lane types of the function wins.
+struct DocumentedParameterText {
+    let parameter: String
+    let text: String
+    var lanes: LaneSelection?
+    var forms: FormSelection?
+
+    init(
+        _ parameter: String,
+        _ text: String,
+        lanes: LaneSelection? = nil,
+        forms: FormSelection? = nil
+    ) {
+        self.parameter = parameter
+        self.text = text
+        self.lanes = lanes
+        self.forms = forms
+    }
+
+    var specificity: Int {
+        (lanes?.specificity ?? 0) + (forms == nil ? 0 : 1)
+    }
+
+    func admits(_ form: FormDocumentation) -> Bool {
+        (lanes?.admitsAll(form.lane.lanes) ?? true) && (forms?.admits(form) ?? true)
     }
 }
 
@@ -48680,32 +48757,39 @@ struct DocumentedParagraph: ExpressibleByStringLiteral {
 /// of the form of the op that takes a pointer. `formula` is the summary `Returns` followed by it,
 /// and `summary` is the whole summary where there is no formula. Integer lane types wrap on
 /// overflow where `wraps` is set. `masked` is what the lanes that a mask selects do, which gives
-/// the forms that take `where` a text of their own from a `formula` of a vector.
+/// the forms that take `where` a text of their own from a `formula` of a vector. `lanes` and
+/// `source` limit the entry to the lane types of the function and of its source operand, and
+/// `parameterTexts` give a parameter another text for some lane types or forms. `thenHighwayName`
+/// is the Highway op that the op of `highwayName` is followed by.
 struct Documentation {
     let key: String
-    var lanes: LaneKind?
-    var source: LaneKind?
+    var lanes: LaneSelection?
+    var source: LaneSelection?
     var formula: String?
     var summary: String?
     var wraps: Bool
     var masked: String?
     var paragraphs: [DocumentedParagraph]
     var parameters: [String: String]
+    var parameterTexts: [DocumentedParameterText]
     var returns: String?
     var highwayName: String?
+    var thenHighwayName: String?
 
     init(
         _ key: String,
-        lanes: LaneKind? = nil,
-        source: LaneKind? = nil,
+        lanes: LaneSelection? = nil,
+        source: LaneSelection? = nil,
         formula: String? = nil,
         summary: String? = nil,
         wraps: Bool = false,
         masked: String? = nil,
         paragraphs: [DocumentedParagraph] = [],
         parameters: [String: String] = [:],
+        parameterTexts: [DocumentedParameterText] = [],
         returns: String? = nil,
-        highwayName: String? = nil
+        highwayName: String? = nil,
+        thenHighwayName: String? = nil
     ) {
         guard (formula == nil) != (summary == nil) else {
             fatalError("The documentation of \(key) needs either a formula or a summary")
@@ -48719,16 +48803,35 @@ struct Documentation {
         self.masked = masked
         self.paragraphs = paragraphs
         self.parameters = parameters
+        self.parameterTexts = parameterTexts
         self.returns = returns
         self.highwayName = highwayName
+        self.thenHighwayName = thenHighwayName
     }
 
     var specificity: Int {
-        (lanes == nil ? 0 : 1) + (source == nil ? 0 : 1)
+        (lanes?.specificity ?? 0) + (source?.specificity ?? 0)
+    }
+
+    var selections: [LaneSelection] {
+        [lanes, source].compactMap { $0 } + paragraphs.compactMap(\.lanes)
+            + parameterTexts.compactMap(\.lanes)
     }
 
     func admits(_ lane: DocumentedLane) -> Bool {
-        (lanes.map { lane.lanes == [$0] } ?? true) && (source.map { lane.sources == [$0] } ?? true)
+        (lanes?.admitsAll(lane.lanes) ?? true) && (source?.admitsAll(lane.sources) ?? true)
+    }
+
+    func parameterText(_ parameter: String, in form: FormDocumentation) -> String? {
+        let admitted = parameterTexts.filter { $0.parameter == parameter && $0.admits(form) }
+        guard let specificity = admitted.map(\.specificity).max() else {
+            return parameters[parameter]
+        }
+        let specific = admitted.filter { $0.specificity == specificity }
+        guard specific.count == 1 else {
+            fatalError("\(key) has more than one text for the parameter \(parameter)")
+        }
+        return specific[0].text
     }
 
     func maskedForm(_ masking: Masking) -> Documentation? {
@@ -48764,6 +48867,17 @@ let documentationEntries = [
         wraps: true,
         parameters: ["vector": "The vector whose lanes are added."],
         returns: "The sum of all lanes."
+    ),
+    Documentation(
+        "sumWhere",
+        summary: "Returns the sum of the lanes of `vector` where `mask` is true.",
+        wraps: true,
+        paragraphs: ["The result is implementation-defined where no lane of `mask` is true."],
+        parameters: [
+            "vector": "The vector whose lanes are added.",
+            "mask": "The lanes to add.",
+        ],
+        returns: "The sum of all lanes where `mask` is true."
     ),
     Documentation(
         "adding",
@@ -49046,6 +49160,18 @@ let documentationEntries = [
         returns: "The approximated reciprocals of the lanes."
     ),
     Documentation(
+        "approximateReciprocalWhere",
+        summary:
+            "Returns an approximation of `1.0 / vector[i]` where `mask` is true, and zero "
+            + "elsewhere.",
+        parameters: [
+            "vector": "The vector whose reciprocals are approximated.",
+            "mask": "The lanes to approximate.",
+        ],
+        returns:
+            "The approximated reciprocals of the lanes where `mask` is true, and zero elsewhere."
+    ),
+    Documentation(
         "approximateReciprocalSquareRoot",
         summary: "Returns an approximation of `1.0 / sqrt(vector[i])`.",
         paragraphs: [
@@ -49053,6 +49179,22 @@ let documentationEntries = [
         ],
         parameters: ["vector": "The vector whose reciprocal square roots are approximated."],
         returns: "The approximated reciprocal square roots of the lanes."
+    ),
+    Documentation(
+        "approximateReciprocalSquareRootWhere",
+        summary:
+            "Returns an approximation of `1.0 / sqrt(vector[i])` where `mask` is true, and zero "
+            + "elsewhere.",
+        paragraphs: [
+            "The accuracy depends on the target: x86 gives 12 bits, while Arm's error is closer to 1%."
+        ],
+        parameters: [
+            "vector": "The vector whose reciprocal square roots are approximated.",
+            "mask": "The lanes to approximate.",
+        ],
+        returns:
+            "The approximated reciprocal square roots of the lanes where `mask` is true, and zero "
+            + "elsewhere."
     ),
     Documentation(
         "biasedExponent",
@@ -49066,11 +49208,14 @@ let documentationEntries = [
         masked: "divide",
         paragraphs: [
             DocumentedParagraph(
-                "For integer lanes, the quotient is implementation-defined where `rhs[i]` is zero, "
-                    + "and for signed lanes also where `lhs[i]` is the smallest value and `rhs[i]` "
-                    + "is `-1`.",
+                "For integer lanes, the quotient is implementation-defined where `rhs[i]` is zero.",
                 lanes: .integer
-            )
+            ),
+            DocumentedParagraph(
+                "For signed lanes, the quotient is also implementation-defined where `lhs[i]` is "
+                    + "the smallest value and `rhs[i]` is `-1`.",
+                lanes: .signedInteger
+            ),
         ],
         parameters: [
             "lhs": "The vector to divide.",
@@ -49135,10 +49280,14 @@ let documentationEntries = [
         masked: "take the remainder of",
         paragraphs: [
             DocumentedParagraph(
-                "The remainder is implementation-defined where `rhs[i]` is zero, and for signed "
-                    + "lanes also where `lhs[i]` is the smallest value and `rhs[i]` is `-1`.",
+                "The remainder is implementation-defined where `rhs[i]` is zero.",
                 lanes: .integer
-            )
+            ),
+            DocumentedParagraph(
+                "For signed lanes, the remainder is also implementation-defined where `lhs[i]` is "
+                    + "the smallest value and `rhs[i]` is `-1`.",
+                lanes: .signedInteger
+            ),
         ],
         parameters: [
             "lhs": "The vector to divide.",
@@ -49526,6 +49675,23 @@ let documentationEntries = [
         returns: "The largest lane."
     ),
     Documentation(
+        "largestWhere",
+        summary: "Returns the largest of the lanes of `vector` where `mask` is true.",
+        paragraphs: [
+            "The result is implementation-defined where no lane of `mask` is true.",
+            DocumentedParagraph(
+                "The result depends on the target where a lane of `vector` that `mask` selects is "
+                    + "NaN.",
+                lanes: .floatingPoint
+            ),
+        ],
+        parameters: [
+            "vector": "The vector whose lanes are compared.",
+            "mask": "The lanes to compare.",
+        ],
+        returns: "The largest lane where `mask` is true."
+    ),
+    Documentation(
         "largestOrNaN",
         summary: "Returns the largest lane of `vector`, or NaN if any lane is NaN.",
         parameters: ["vector": "The vector whose lanes are compared."],
@@ -49573,6 +49739,23 @@ let documentationEntries = [
         ],
         parameters: ["vector": "The vector whose lanes are compared."],
         returns: "The smallest lane."
+    ),
+    Documentation(
+        "smallestWhere",
+        summary: "Returns the smallest of the lanes of `vector` where `mask` is true.",
+        paragraphs: [
+            "The result is implementation-defined where no lane of `mask` is true.",
+            DocumentedParagraph(
+                "The result depends on the target where a lane of `vector` that `mask` selects is "
+                    + "NaN.",
+                lanes: .floatingPoint
+            ),
+        ],
+        parameters: [
+            "vector": "The vector whose lanes are compared.",
+            "mask": "The lanes to compare.",
+        ],
+        returns: "The smallest lane where `mask` is true."
     ),
     Documentation(
         "smallestOrNaN",
@@ -49790,11 +49973,16 @@ let documentationEntries = [
         summary: "Returns the index of the highest set bit of each lane of `vector`.",
         paragraphs: [
             DocumentedParagraph(
-                "Where a lane of `vector` is zero, the result lane is unspecified. It is negative "
-                    + "for signed lanes, and greater than the largest value of the signed type of "
-                    + "the same size for unsigned lanes.",
-                lanes: .integer
-            )
+                "For signed lanes, the result lane is an unspecified negative value where a lane "
+                    + "of `vector` is zero.",
+                lanes: .signedInteger
+            ),
+            DocumentedParagraph(
+                "For unsigned lanes, the result lane is an unspecified value greater than the "
+                    + "largest value of the signed type of the same size where a lane of `vector` "
+                    + "is zero.",
+                lanes: .unsignedInteger
+            ),
         ],
         parameters: ["vector": "The vector whose lanes are searched."],
         returns: "The index of the highest set bit in each lane."
@@ -50216,6 +50404,14 @@ let documentationEntries = [
                 "The number of lanes to load. A count of `laneCount` or more loads every "
                 + "lane.",
         ],
+        parameterTexts: [
+            DocumentedParameterText(
+                "source",
+                "The span to load from, whose `count` is the number of lanes to load. A count of "
+                    + "`laneCount` or more loads every lane.",
+                forms: .span
+            )
+        ],
         returns: "The loaded lanes followed by zeros."
     ),
     Documentation(
@@ -50231,6 +50427,14 @@ let documentationEntries = [
                 + "lane.",
             "otherwise": "The vector whose lanes fill the lanes that are not loaded.",
         ],
+        parameterTexts: [
+            DocumentedParameterText(
+                "source",
+                "The span to load from, whose `count` is the number of lanes to load. A count of "
+                    + "`laneCount` or more loads every lane.",
+                forms: .span
+            )
+        ],
         returns: "The loaded lanes followed by the remaining lanes of `otherwise`."
     ),
     Documentation(
@@ -50245,7 +50449,16 @@ let documentationEntries = [
                 "The number of lanes to load. A count of `laneCount` or more loads every "
                 + "lane.",
         ],
-        returns: "The converted lanes followed by zeros."
+        parameterTexts: [
+            DocumentedParameterText(
+                "source",
+                "The span to load from, whose `count` is the number of lanes to load. A count of "
+                    + "`laneCount` or more loads every lane.",
+                forms: .span
+            )
+        ],
+        returns: "The converted lanes followed by zeros.",
+        thenHighwayName: "PromoteTo"
     ),
     Documentation(
         "loadHalf",
@@ -50269,10 +50482,11 @@ let documentationEntries = [
         "loadWhere",
         formula: "mask[i] ? source[i] : 0",
         paragraphs: [
-            """
-            May fault even where `mask` is false, if the elements of `source` there are not \
-            accessible.
-            """
+            DocumentedParagraph(
+                "May fault even where `mask` is false, if the elements of `source` there are not "
+                    + "accessible.",
+                forms: .pointer
+            )
         ],
         parameters: [
             "source": "The pointer to load from.",
@@ -50284,10 +50498,11 @@ let documentationEntries = [
         "loadWhereOtherwise",
         formula: "mask[i] ? source[i] : otherwise[i]",
         paragraphs: [
-            """
-            May fault even where `mask` is false, if the elements of `source` there are not \
-            accessible.
-            """
+            DocumentedParagraph(
+                "May fault even where `mask` is false, if the elements of `source` there are not "
+                    + "accessible.",
+                forms: .pointer
+            )
         ],
         parameters: [
             "source": "The pointer to load from.",
@@ -50301,7 +50516,8 @@ let documentationEntries = [
         "loadWidening",
         summary: "Returns `source[i]` converted to `Lane`.",
         parameters: ["source": "The pointer to load from."],
-        returns: "The converted lanes."
+        returns: "The converted lanes.",
+        thenHighwayName: "PromoteTo"
     ),
     Documentation(
         "loadingUpperHalf",
@@ -50318,10 +50534,11 @@ let documentationEntries = [
         "copy",
         summary: "Copies the first elements of `source` to `target`.",
         paragraphs: [
-            """
-            Elements beyond the first `laneCount` may or may not be copied, depending on the \
-            target the code is compiled for.
-            """,
+            DocumentedParagraph(
+                "Elements beyond the first `laneCount` may or may not be copied, depending on the "
+                    + "target the code is compiled for.",
+                forms: .pointer
+            ),
             "`source` and `target` must not overlap.",
             """
             The writes may not be atomic, so other threads must not update the copied elements at \
@@ -50332,6 +50549,14 @@ let documentationEntries = [
             "count": "The number of elements to copy.",
             "source": "The pointer to copy from.",
             "target": "The pointer to copy to.",
+        ],
+        parameterTexts: [
+            DocumentedParameterText(
+                "target",
+                "The span to copy to. The number of elements copied is the least of "
+                    + "`source.count`, `target.count` and `laneCount`.",
+                forms: .span
+            )
         ]
     ),
     Documentation(
@@ -50400,6 +50625,14 @@ let documentationEntries = [
             "count":
                 "The number of lanes to store. A count of `laneCount` or more stores every "
                 + "lane.",
+        ],
+        parameterTexts: [
+            DocumentedParameterText(
+                "target",
+                "The span to store to, whose `count` is the number of lanes to store. A count of "
+                    + "`laneCount` or more stores every lane.",
+                forms: .span
+            )
         ]
     ),
     Documentation(
@@ -50447,10 +50680,11 @@ let documentationEntries = [
         "storeRepeating",
         summary: "Stores `value` to the first elements of `target`.",
         paragraphs: [
-            """
-            Elements beyond the first `laneCount` may or may not be stored, depending on the \
-            target the code is compiled for.
-            """,
+            DocumentedParagraph(
+                "Elements beyond the first `laneCount` may or may not be stored, depending on the "
+                    + "target the code is compiled for.",
+                forms: .pointer
+            ),
             """
             The writes may not be atomic, so other threads must not update the stored elements at \
             the same time without synchronization.
@@ -50460,6 +50694,14 @@ let documentationEntries = [
             "value": "The value to store.",
             "count": "The number of elements to store.",
             "target": "The pointer to store to.",
+        ],
+        parameterTexts: [
+            DocumentedParameterText(
+                "target",
+                "The span to store to, whose `count` is the number of elements to store, up to "
+                    + "`laneCount`.",
+                forms: .span
+            )
         ]
     ),
     Documentation(
@@ -50490,10 +50732,11 @@ let documentationEntries = [
         "storeWhere",
         summary: "Stores `vector[i]` to `target[i]` where `mask[i]` is true.",
         paragraphs: [
-            """
-            May fault even where `mask` is false, if the elements of `target` there are not \
-            accessible.
-            """,
+            DocumentedParagraph(
+                "May fault even where `mask` is false, if the elements of `target` there are not "
+                    + "accessible.",
+                forms: .pointer
+            ),
             """
             The store may not be atomic, so other threads must not update the first `laneCount` \
             elements of `target` at the same time without synchronization.
@@ -50611,7 +50854,12 @@ let documentationEntries = [
     Documentation(
         "gather",
         formula: "source[indices[i]]",
-        paragraphs: ["A negative lane of `indices` gives an implementation-defined result."],
+        paragraphs: [
+            DocumentedParagraph(
+                "A negative lane of `indices` gives an implementation-defined result.",
+                forms: .pointer
+            )
+        ],
         parameters: [
             "source": "The pointer to load from.",
             "indices": "The index of the element of `source` to load in each lane.",
@@ -50623,7 +50871,12 @@ let documentationEntries = [
         summary:
             "Returns the element at `byteOffsets[i]` bytes from the start of `source` for each "
             + "lane `i`.",
-        paragraphs: ["A negative lane of `byteOffsets` gives an implementation-defined result."],
+        paragraphs: [
+            DocumentedParagraph(
+                "A negative lane of `byteOffsets` gives an implementation-defined result.",
+                forms: .pointer
+            )
+        ],
         parameters: [
             "source": "The pointer to load from.",
             "byteOffsets": "The byte offset from `source` of the element to load in each lane.",
@@ -50634,10 +50887,11 @@ let documentationEntries = [
         "gatherFirst",
         formula: "i < count ? source[indices[i]] : 0",
         paragraphs: [
-            """
-            A negative lane of `indices` among the first `count` lanes gives an \
-            implementation-defined result.
-            """
+            DocumentedParagraph(
+                "A negative lane of `indices` among the first `count` lanes gives an "
+                    + "implementation-defined result.",
+                forms: .pointer
+            )
         ],
         parameters: [
             "source": "The pointer to load from.",
@@ -50654,10 +50908,11 @@ let documentationEntries = [
         "gatherFirstOtherwise",
         formula: "i < count ? source[indices[i]] : otherwise[i]",
         paragraphs: [
-            """
-            A negative lane of `indices` among the first `count` lanes gives an \
-            implementation-defined result.
-            """
+            DocumentedParagraph(
+                "A negative lane of `indices` among the first `count` lanes gives an "
+                    + "implementation-defined result.",
+                forms: .pointer
+            )
         ],
         parameters: [
             "source": "The pointer to load from.",
@@ -50675,10 +50930,11 @@ let documentationEntries = [
         "gatherWhere",
         formula: "mask[i] ? source[indices[i]] : 0",
         paragraphs: [
-            """
-            A negative lane of `indices` where `mask` is true gives an implementation-defined \
-            result.
-            """
+            DocumentedParagraph(
+                "A negative lane of `indices` where `mask` is true gives an "
+                    + "implementation-defined result.",
+                forms: .pointer
+            )
         ],
         parameters: [
             "source": "The pointer to load from.",
@@ -50691,10 +50947,11 @@ let documentationEntries = [
         "gatherWhereOtherwise",
         formula: "mask[i] ? source[indices[i]] : otherwise[i]",
         paragraphs: [
-            """
-            A negative lane of `indices` where `mask` is true gives an implementation-defined \
-            result.
-            """
+            DocumentedParagraph(
+                "A negative lane of `indices` where `mask` is true gives an "
+                    + "implementation-defined result.",
+                forms: .pointer
+            )
         ],
         parameters: [
             "source": "The pointer to load from.",
@@ -50709,7 +50966,12 @@ let documentationEntries = [
     Documentation(
         "scatter",
         summary: "Stores `vector[i]` to `target[indices[i]]`.",
-        paragraphs: ["A negative lane of `indices` gives an implementation-defined result."],
+        paragraphs: [
+            DocumentedParagraph(
+                "A negative lane of `indices` gives an implementation-defined result.",
+                forms: .pointer
+            )
+        ],
         parameters: [
             "vector": "The vector whose lanes are stored.",
             "target": "The pointer to store to.",
@@ -50721,7 +50983,12 @@ let documentationEntries = [
         summary:
             "Stores `vector[i]` to the element `byteOffsets[i]` bytes from the start of "
             + "`target`.",
-        paragraphs: ["A negative lane of `byteOffsets` gives an implementation-defined result."],
+        paragraphs: [
+            DocumentedParagraph(
+                "A negative lane of `byteOffsets` gives an implementation-defined result.",
+                forms: .pointer
+            )
+        ],
         parameters: [
             "vector": "The vector whose lanes are stored.",
             "target": "The pointer to store to.",
@@ -50732,10 +50999,11 @@ let documentationEntries = [
         "scatterFirst",
         summary: "Stores `vector[i]` to `target[indices[i]]` for the first `count` lanes.",
         paragraphs: [
-            """
-            A negative lane of `indices` among the first `count` lanes gives an \
-            implementation-defined result.
-            """
+            DocumentedParagraph(
+                "A negative lane of `indices` among the first `count` lanes gives an "
+                    + "implementation-defined result.",
+                forms: .pointer
+            )
         ],
         parameters: [
             "vector": "The vector whose lanes are stored.",
@@ -50750,10 +51018,11 @@ let documentationEntries = [
         "scatterWhere",
         summary: "Stores `vector[i]` to `target[indices[i]]` where `mask[i]` is true.",
         paragraphs: [
-            """
-            A negative lane of `indices` where `mask` is true gives an implementation-defined \
-            result.
-            """
+            DocumentedParagraph(
+                "A negative lane of `indices` where `mask` is true gives an "
+                    + "implementation-defined result.",
+                forms: .pointer
+            )
         ],
         parameters: [
             "vector": "The vector whose lanes are stored.",
@@ -52094,6 +52363,18 @@ let documentationEntries = [
         lanes: .floatingPoint,
         source: .floatingPoint,
         summary: "Returns `vector[i]` converted to `Lane`.",
+        paragraphs: [
+            DocumentedParagraph(
+                "It is unspecified whether the conversion truncates or rounds.",
+                lanes: .type("BFloat16")
+            ),
+            DocumentedParagraph(
+                "There is no saturation: `vector[i]` is rounded to the nearest value, with ties to "
+                    + "even, and a lane that overflows or is infinite becomes positive or negative "
+                    + "infinity.",
+                lanes: .type("Float")
+            ),
+        ],
         parameters: ["vector": "The vector to convert."],
         returns: "The converted lanes."
     ),
@@ -52603,6 +52884,26 @@ let documentationEntries = [
         returns: "The sum of each lane of `sum` and the four products that belong to it."
     ),
     Documentation(
+        "multiplyQuadAccumulating",
+        lanes: .signedInteger,
+        source: .unsignedInteger,
+        summary:
+            "Returns `sum[i]` plus the products of the lanes `4 * i` through `4 * i + 3` of `lhs` "
+            + "and `rhs`.",
+        paragraphs: [
+            """
+            The lanes of `lhs` are zero-extended and those of `rhs` are sign-extended to `Lane` \
+            before they are multiplied.
+            """
+        ],
+        parameters: [
+            "lhs": "The first vector to multiply. It has four times as many lanes as the result.",
+            "rhs": "The second vector to multiply. It has four times as many lanes as the result.",
+            "sum": "The vector to add the products to.",
+        ],
+        returns: "The sum of each lane of `sum` and the four products that belong to it."
+    ),
+    Documentation(
         "multiplying",
         formula: "lhs[i] * rhs[i]",
         wraps: true,
@@ -52685,6 +52986,27 @@ let documentationEntries = [
             "rhs": "The second Q1.15 fixed-point vector to multiply.",
         ],
         returns: "The Q1.15 fixed-point product of each pair of lanes."
+    ),
+    Documentation(
+        "multiplyingFixedPoint15Where",
+        summary:
+            "Returns the product of `lhs[i]` and `rhs[i]`, both read as Q1.15 fixed-point "
+            + "numbers, where `mask` is true, and zero elsewhere.",
+        paragraphs: [
+            "The result corresponds to doubling the product and storing its upper half.",
+            """
+            The result is implementation-defined in each lane where `mask` is true and both \
+            `lhs[i]` and `rhs[i]` are `Int16.min`.
+            """,
+        ],
+        parameters: [
+            "lhs": "The first Q1.15 fixed-point vector to multiply.",
+            "rhs": "The second Q1.15 fixed-point vector to multiply.",
+            "mask": "The lanes to multiply.",
+        ],
+        returns:
+            "The Q1.15 fixed-point product of each pair of lanes where `mask` is true, and zero "
+            + "elsewhere."
     ),
     Documentation(
         "multiplyingHigh",
@@ -53375,8 +53697,10 @@ func documentation(of subject: DocumentedSubject, in lane: DocumentedLane) -> Do
 
 var undocumentedForms: [(label: String, section: Section, example: String)] = []
 
-func describedKinds(_ kinds: Set<LaneKind>) -> String {
-    switch (kinds.contains(.integer), kinds.contains(.floatingPoint)) {
+func describedKinds(_ lanes: [Element]) -> String {
+    switch (
+        LaneSelection.integer.admitsAny(lanes), LaneSelection.floatingPoint.admitsAny(lanes)
+    ) {
     case (true, false): return "integer"
     case (false, true): return "floating-point"
     default: return "mixed"
@@ -53398,6 +53722,12 @@ func checkDocumentationIsUsed() {
     let unused = Set(documentationByKey.keys).subtracting(documentedKeys)
     guard unused.isEmpty else {
         let message = "no function has the key of the documentation of \(unused.sorted())"
+        FileHandle.standardError.write(Data("** ERROR: \(message)\n".utf8))
+        exit(1)
+    }
+    let unknown = documentationEntries.filter { !$0.selections.allSatisfy(\.isKnown) }.map(\.key)
+    guard unknown.isEmpty else {
+        let message = "the documentation of \(unknown.sorted()) selects an unknown lane type"
         FileHandle.standardError.write(Data("** ERROR: \(message)\n".utf8))
         exit(1)
     }
@@ -53487,8 +53817,10 @@ func renamed(_ text: String, _ names: [String: String]) -> String {
     return result
 }
 
-func overflowClause(for lanes: Set<LaneKind>) -> String {
-    switch (lanes.contains(.integer), lanes.contains(.floatingPoint)) {
+func overflowClause(for lanes: [Element]) -> String {
+    switch (
+        LaneSelection.integer.admitsAny(lanes), LaneSelection.floatingPoint.admitsAny(lanes)
+    ) {
     case (true, true): return ", wrapping on overflow for integer lanes"
     case (true, false): return ", wrapping on overflow"
     default: return ""
@@ -53546,11 +53878,10 @@ func documentationComment(
             "The summary of \(key) must end with a period and start with Returns only if the function returns a value without writing to memory"
         )
     }
-    var paragraphs = [
-        "Corresponds to Google Highway's `\(entry.highwayName ?? form.subject.highwayName)`."
-    ]
-    paragraphs += entry.paragraphs.filter { $0.lanes.map(form.lane.lanes.contains) ?? true }
-        .map(\.text)
+    let highwayNames = [entry.highwayName ?? form.subject.highwayName, entry.thenHighwayName]
+        .compactMap { $0 }.map { "`\($0)`" }.joined(separator: " and ")
+    var paragraphs = ["Corresponds to Google Highway's \(highwayNames)."]
+    paragraphs += entry.paragraphs.filter { $0.admits(form) }.map(\.text)
 
     var lines = documentationLines(text(summary))
     for paragraph in paragraphs {
@@ -53560,7 +53891,7 @@ func documentationComment(
     if !form.parameters.isEmpty {
         sections.append("- Parameters:")
         for parameter in form.parameters {
-            guard let description = entry.parameters[parameter.role] else {
+            guard let description = entry.parameterText(parameter.role, in: form) else {
                 fatalError(
                     "The documentation of \(key) has no text for the parameter \(parameter.role)"
                 )
@@ -54682,7 +55013,7 @@ func forwardingMember(
         documentation.lane = lane
         comment = documentationComment(
             documentation,
-            requirement: form.isUnchecked ? .requires : form.takesPointers ? nil : .precondition,
+            requirement: form.isUnchecked || form.takesPointers ? .requires : .precondition,
             signature: "\(name)\(generics)(\(form.parameters))\(form.returnClause)"
         )
     }
@@ -56245,7 +56576,7 @@ func opMembers(of op: Op, for element: Element) -> String {
     }
     let comment = documentationComment(
         formDocumentation(of: op, lane: lane, conditions: conditions),
-        requirement: isUnsafe(op) ? nil : .precondition,
+        requirement: isUnsafe(op) ? .requires : .precondition,
         signature: "\(op.swiftName)(\(signature.parameters))\(returnClause)"
     )
     output += "    \(comment)@export(implementation) @inline(always)\n"
