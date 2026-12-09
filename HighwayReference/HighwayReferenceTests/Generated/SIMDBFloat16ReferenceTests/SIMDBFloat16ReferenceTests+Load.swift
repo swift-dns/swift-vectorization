@@ -173,7 +173,7 @@ extension SIMDBFloat16ReferenceTests {
     @Test func loadFirst() {
         let mismatches = Mismatches("loadFirst")
         let fromInputs = Inputs.buffers(Lane.self, count: H.laneCount, seed: 0x98B0_0273_87AD_9B6C)
-        let countInputs = Inputs.bufferCounts(lanes: H.laneCount)
+        let countInputs = Inputs.bufferCounts(lanes: H.laneCount, highwayNarrowsOnSVE: true)
         for (from, count) in everyPair(fromInputs, countInputs) {
             let (portResult, referenceResult) = from.withUnsafeBufferPointer { source in
                 (
@@ -193,7 +193,7 @@ extension SIMDBFloat16ReferenceTests {
     @Test func loadFirstBeforeGuardPage() {
         let mismatches = Mismatches("loadFirst before a guard page")
         let fromInputs = Inputs.buffers(Lane.self, count: H.laneCount, seed: 0x0829_27CA_CF40_EDE5)
-        let countInputs = Inputs.bufferCounts(lanes: H.laneCount)
+        let countInputs = Inputs.bufferCounts(lanes: H.laneCount, highwayNarrowsOnSVE: true)
         for (from, count) in everyPair(fromInputs, countInputs) {
             let (portResult, referenceResult) = unsafe withGuardedLanes(Array(from.prefix(count))) {
                 source in
@@ -214,7 +214,7 @@ extension SIMDBFloat16ReferenceTests {
     @Test func loadFirstMisaligned() {
         let mismatches = Mismatches("loadFirst on misaligned memory")
         let fromInputs = Inputs.buffers(Lane.self, count: H.laneCount, seed: 0xF005_B5D0_9065_65D9)
-        let countInputs = Inputs.bufferCounts(lanes: H.laneCount)
+        let countInputs = Inputs.bufferCounts(lanes: H.laneCount, highwayNarrowsOnSVE: true)
         for (from, count) in everyPair(fromInputs, countInputs) {
             let (portResult, referenceResult) = unsafe withMisalignedLanes(
                 from,
@@ -801,7 +801,11 @@ extension SIMDBFloat16ReferenceTests {
         let mismatches = Mismatches("loadFirstOtherwise")
         let otherwiseInputs = Inputs.vectors(H.self, seed: 0x5C5E_083E_27C6_3460)
         let fromInputs = Inputs.buffers(Lane.self, count: H.laneCount, seed: 0x5C5E_093E_27C6_3613)
-        let countInputs = Inputs.maskCounts(lanes: H.laneCount, lane: Int16.self)
+        let countInputs = Inputs.maskCounts(
+            lanes: H.laneCount,
+            lane: Int16.self,
+            highwayNarrowsOnSVE: true
+        )
         for (otherwise, from, count) in mixedTriples(
             otherwiseInputs,
             fromInputs,
@@ -837,7 +841,11 @@ extension SIMDBFloat16ReferenceTests {
         let mismatches = Mismatches("loadFirstOtherwise before a guard page")
         let otherwiseInputs = Inputs.vectors(H.self, seed: 0x7FB5_B9FD_9185_D0D9)
         let fromInputs = Inputs.buffers(Lane.self, count: H.laneCount, seed: 0x7FB5_B8FD_9185_CF26)
-        let countInputs = Inputs.maskCounts(lanes: H.laneCount, lane: Int16.self)
+        let countInputs = Inputs.maskCounts(
+            lanes: H.laneCount,
+            lane: Int16.self,
+            highwayNarrowsOnSVE: true
+        )
         for (otherwise, from, count) in mixedTriples(
             otherwiseInputs,
             fromInputs,
@@ -866,7 +874,11 @@ extension SIMDBFloat16ReferenceTests {
         let mismatches = Mismatches("loadFirstOtherwise on misaligned memory")
         let otherwiseInputs = Inputs.vectors(H.self, seed: 0xF251_7E76_28E0_3DBD)
         let fromInputs = Inputs.buffers(Lane.self, count: H.laneCount, seed: 0xF251_7D76_28E0_3C0A)
-        let countInputs = Inputs.maskCounts(lanes: H.laneCount, lane: Int16.self)
+        let countInputs = Inputs.maskCounts(
+            lanes: H.laneCount,
+            lane: Int16.self,
+            highwayNarrowsOnSVE: true
+        )
         for (otherwise, from, count) in mixedTriples(
             otherwiseInputs,
             fromInputs,

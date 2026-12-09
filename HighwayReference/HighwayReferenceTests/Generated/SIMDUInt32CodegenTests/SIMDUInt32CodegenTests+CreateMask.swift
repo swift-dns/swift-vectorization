@@ -9,7 +9,11 @@ import Vectorization
 extension SIMDUInt32CodegenTests {
     @Test func firstLanes() {
         let mismatches = Mismatches("portFirstLanesU32")
-        let countInputs = Inputs.maskCounts(lanes: H.laneCount, lane: Int32.self)
+        let countInputs = Inputs.maskCounts(
+            lanes: H.laneCount,
+            lane: Int32.self,
+            highwayNarrowsOnSVE: true
+        )
         for count in countInputs {
             mismatches.check(
                 portFirstLanesU32(count: count),

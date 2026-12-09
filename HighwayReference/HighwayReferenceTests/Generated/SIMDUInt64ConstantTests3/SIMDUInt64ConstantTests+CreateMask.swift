@@ -57,27 +57,39 @@ extension SIMDUInt64ConstantTests {
         checkFirstLanesConstantCount(9)
     }
 
-    @Test func firstLanesConstantCount9223372036854775807() {
+    @Test(
+        .disabled(if: isSVE, "Highway narrows a count to 32 bits on SVE, which the port does not")
+    ) func firstLanesConstantCount9223372036854775807() {
         checkFirstLanesConstantCount(9_223_372_036_854_775_807)
     }
 
-    @Test func firstLanesConstantCount4294967296() {
+    @Test(
+        .disabled(if: isSVE, "Highway narrows a count to 32 bits on SVE, which the port does not")
+    ) func firstLanesConstantCount4294967296() {
         checkFirstLanesConstantCount(4_294_967_296)
     }
 
-    @Test func firstLanesConstantCount4294967297() {
+    @Test(
+        .disabled(if: isSVE, "Highway narrows a count to 32 bits on SVE, which the port does not")
+    ) func firstLanesConstantCount4294967297() {
         checkFirstLanesConstantCount(4_294_967_297)
     }
 
-    @Test func firstLanesConstantCount4294967298() {
+    @Test(
+        .disabled(if: isSVE, "Highway narrows a count to 32 bits on SVE, which the port does not")
+    ) func firstLanesConstantCount4294967298() {
         checkFirstLanesConstantCount(4_294_967_298)
     }
 
-    @Test func firstLanesConstantCount4294967300() {
+    @Test(
+        .disabled(if: isSVE, "Highway narrows a count to 32 bits on SVE, which the port does not")
+    ) func firstLanesConstantCount4294967300() {
         checkFirstLanesConstantCount(4_294_967_300)
     }
 
-    @Test func firstLanesConstantCount4294967304() {
+    @Test(
+        .disabled(if: isSVE, "Highway narrows a count to 32 bits on SVE, which the port does not")
+    ) func firstLanesConstantCount4294967304() {
         checkFirstLanesConstantCount(4_294_967_304)
     }
 

@@ -537,7 +537,7 @@ extension SIMDUInt32LinkTests {
             seed: 0x511C_C13A_3086_2219,
             inContract: true
         )
-        let countInputs = Inputs.bufferCounts(lanes: H.laneCount)
+        let countInputs = Inputs.bufferCounts(lanes: H.laneCount, highwayNarrowsOnSVE: true)
         for (from, indices, count) in mixedTriples(
             fromInputs,
             indicesInputs,
@@ -577,7 +577,7 @@ extension SIMDUInt32LinkTests {
             seed: 0x19D0_8EFC_0EE4_7EB8,
             inContract: true
         )
-        let countInputs = Inputs.bufferCounts(lanes: H.laneCount)
+        let countInputs = Inputs.bufferCounts(lanes: H.laneCount, highwayNarrowsOnSVE: true)
         for (otherwise, from, indices, count) in mixedQuadruples(
             otherwiseInputs,
             fromInputs,
@@ -783,7 +783,7 @@ extension SIMDUInt32LinkTests {
             seed: 0xF5F5_6903_C6FA_6CDC,
             inContract: true
         )
-        let countInputs = Inputs.bufferCounts(lanes: H.laneCount)
+        let countInputs = Inputs.bufferCounts(lanes: H.laneCount, highwayNarrowsOnSVE: true)
         let sentinel = Inputs.sentinel(Lane.self, count: H.laneCount + 4)
         for (a, indices, count) in mixedTriples(
             aInputs,

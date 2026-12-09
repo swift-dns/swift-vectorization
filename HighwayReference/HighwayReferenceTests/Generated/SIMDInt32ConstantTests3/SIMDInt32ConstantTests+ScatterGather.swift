@@ -10,7 +10,7 @@ extension SIMDInt32ConstantTests {
     private func checkGatherFirstConstantIndices(_ value: Int32) {
         let mismatches = Mismatches("gatherFirst with indices repeating \(hex(value))")
         let fromInputs = Inputs.buffers(Lane.self, count: H.laneCount, seed: 0x8D28_3293_0576_36C1)
-        let countInputs = Inputs.bufferCounts(lanes: H.laneCount)
+        let countInputs = Inputs.bufferCounts(lanes: H.laneCount, highwayNarrowsOnSVE: true)
         for (from, count) in everyPair(fromInputs, countInputs) {
             let (portResult, referenceResult) = from.withUnsafeBufferPointer { source in
                 (
@@ -169,23 +169,33 @@ extension SIMDInt32ConstantTests {
         checkGatherFirstOtherwiseConstantCount(1000)
     }
 
-    @Test func gatherFirstOtherwiseConstantCount4294967296() {
+    @Test(
+        .disabled(if: isSVE, "Highway narrows a count to 32 bits on SVE, which the port does not")
+    ) func gatherFirstOtherwiseConstantCount4294967296() {
         checkGatherFirstOtherwiseConstantCount(4_294_967_296)
     }
 
-    @Test func gatherFirstOtherwiseConstantCount4294967297() {
+    @Test(
+        .disabled(if: isSVE, "Highway narrows a count to 32 bits on SVE, which the port does not")
+    ) func gatherFirstOtherwiseConstantCount4294967297() {
         checkGatherFirstOtherwiseConstantCount(4_294_967_297)
     }
 
-    @Test func gatherFirstOtherwiseConstantCount4294967300() {
+    @Test(
+        .disabled(if: isSVE, "Highway narrows a count to 32 bits on SVE, which the port does not")
+    ) func gatherFirstOtherwiseConstantCount4294967300() {
         checkGatherFirstOtherwiseConstantCount(4_294_967_300)
     }
 
-    @Test func gatherFirstOtherwiseConstantCount4294967304() {
+    @Test(
+        .disabled(if: isSVE, "Highway narrows a count to 32 bits on SVE, which the port does not")
+    ) func gatherFirstOtherwiseConstantCount4294967304() {
         checkGatherFirstOtherwiseConstantCount(4_294_967_304)
     }
 
-    @Test func gatherFirstOtherwiseConstantCount4294967312() {
+    @Test(
+        .disabled(if: isSVE, "Highway narrows a count to 32 bits on SVE, which the port does not")
+    ) func gatherFirstOtherwiseConstantCount4294967312() {
         checkGatherFirstOtherwiseConstantCount(4_294_967_312)
     }
 
@@ -313,23 +323,33 @@ extension SIMDInt32ConstantTests {
         checkGatherFirstOtherwiseConstantCountBeforeGuardPage(1000)
     }
 
-    @Test func gatherFirstOtherwiseConstantCount4294967296BeforeGuardPage() {
+    @Test(
+        .disabled(if: isSVE, "Highway narrows a count to 32 bits on SVE, which the port does not")
+    ) func gatherFirstOtherwiseConstantCount4294967296BeforeGuardPage() {
         checkGatherFirstOtherwiseConstantCountBeforeGuardPage(4_294_967_296)
     }
 
-    @Test func gatherFirstOtherwiseConstantCount4294967297BeforeGuardPage() {
+    @Test(
+        .disabled(if: isSVE, "Highway narrows a count to 32 bits on SVE, which the port does not")
+    ) func gatherFirstOtherwiseConstantCount4294967297BeforeGuardPage() {
         checkGatherFirstOtherwiseConstantCountBeforeGuardPage(4_294_967_297)
     }
 
-    @Test func gatherFirstOtherwiseConstantCount4294967300BeforeGuardPage() {
+    @Test(
+        .disabled(if: isSVE, "Highway narrows a count to 32 bits on SVE, which the port does not")
+    ) func gatherFirstOtherwiseConstantCount4294967300BeforeGuardPage() {
         checkGatherFirstOtherwiseConstantCountBeforeGuardPage(4_294_967_300)
     }
 
-    @Test func gatherFirstOtherwiseConstantCount4294967304BeforeGuardPage() {
+    @Test(
+        .disabled(if: isSVE, "Highway narrows a count to 32 bits on SVE, which the port does not")
+    ) func gatherFirstOtherwiseConstantCount4294967304BeforeGuardPage() {
         checkGatherFirstOtherwiseConstantCountBeforeGuardPage(4_294_967_304)
     }
 
-    @Test func gatherFirstOtherwiseConstantCount4294967312BeforeGuardPage() {
+    @Test(
+        .disabled(if: isSVE, "Highway narrows a count to 32 bits on SVE, which the port does not")
+    ) func gatherFirstOtherwiseConstantCount4294967312BeforeGuardPage() {
         checkGatherFirstOtherwiseConstantCountBeforeGuardPage(4_294_967_312)
     }
 
@@ -338,7 +358,7 @@ extension SIMDInt32ConstantTests {
         let mismatches = Mismatches("gatherFirstOtherwise with indices repeating \(hex(value))")
         let otherwiseInputs = Inputs.vectors(H.self, seed: 0x575A_BFD6_B1F1_4D39)
         let fromInputs = Inputs.buffers(Lane.self, count: H.laneCount, seed: 0x575A_BED6_B1F1_4B86)
-        let countInputs = Inputs.bufferCounts(lanes: H.laneCount)
+        let countInputs = Inputs.bufferCounts(lanes: H.laneCount, highwayNarrowsOnSVE: true)
         for (otherwise, from, count) in mixedTriples(
             otherwiseInputs,
             fromInputs,

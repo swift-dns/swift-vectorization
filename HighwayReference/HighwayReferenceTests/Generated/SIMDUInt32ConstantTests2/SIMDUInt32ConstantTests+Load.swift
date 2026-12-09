@@ -102,23 +102,33 @@ extension SIMDUInt32ConstantTests {
         checkLoadFirstConstantCount(1000)
     }
 
-    @Test func loadFirstConstantCount4294967296() {
+    @Test(
+        .disabled(if: isSVE, "Highway narrows a count to 32 bits on SVE, which the port does not")
+    ) func loadFirstConstantCount4294967296() {
         checkLoadFirstConstantCount(4_294_967_296)
     }
 
-    @Test func loadFirstConstantCount4294967297() {
+    @Test(
+        .disabled(if: isSVE, "Highway narrows a count to 32 bits on SVE, which the port does not")
+    ) func loadFirstConstantCount4294967297() {
         checkLoadFirstConstantCount(4_294_967_297)
     }
 
-    @Test func loadFirstConstantCount4294967300() {
+    @Test(
+        .disabled(if: isSVE, "Highway narrows a count to 32 bits on SVE, which the port does not")
+    ) func loadFirstConstantCount4294967300() {
         checkLoadFirstConstantCount(4_294_967_300)
     }
 
-    @Test func loadFirstConstantCount4294967304() {
+    @Test(
+        .disabled(if: isSVE, "Highway narrows a count to 32 bits on SVE, which the port does not")
+    ) func loadFirstConstantCount4294967304() {
         checkLoadFirstConstantCount(4_294_967_304)
     }
 
-    @Test func loadFirstConstantCount4294967312() {
+    @Test(
+        .disabled(if: isSVE, "Highway narrows a count to 32 bits on SVE, which the port does not")
+    ) func loadFirstConstantCount4294967312() {
         checkLoadFirstConstantCount(4_294_967_312)
     }
 
@@ -219,23 +229,33 @@ extension SIMDUInt32ConstantTests {
         checkLoadFirstConstantCountBeforeGuardPage(1000)
     }
 
-    @Test func loadFirstConstantCount4294967296BeforeGuardPage() {
+    @Test(
+        .disabled(if: isSVE, "Highway narrows a count to 32 bits on SVE, which the port does not")
+    ) func loadFirstConstantCount4294967296BeforeGuardPage() {
         checkLoadFirstConstantCountBeforeGuardPage(4_294_967_296)
     }
 
-    @Test func loadFirstConstantCount4294967297BeforeGuardPage() {
+    @Test(
+        .disabled(if: isSVE, "Highway narrows a count to 32 bits on SVE, which the port does not")
+    ) func loadFirstConstantCount4294967297BeforeGuardPage() {
         checkLoadFirstConstantCountBeforeGuardPage(4_294_967_297)
     }
 
-    @Test func loadFirstConstantCount4294967300BeforeGuardPage() {
+    @Test(
+        .disabled(if: isSVE, "Highway narrows a count to 32 bits on SVE, which the port does not")
+    ) func loadFirstConstantCount4294967300BeforeGuardPage() {
         checkLoadFirstConstantCountBeforeGuardPage(4_294_967_300)
     }
 
-    @Test func loadFirstConstantCount4294967304BeforeGuardPage() {
+    @Test(
+        .disabled(if: isSVE, "Highway narrows a count to 32 bits on SVE, which the port does not")
+    ) func loadFirstConstantCount4294967304BeforeGuardPage() {
         checkLoadFirstConstantCountBeforeGuardPage(4_294_967_304)
     }
 
-    @Test func loadFirstConstantCount4294967312BeforeGuardPage() {
+    @Test(
+        .disabled(if: isSVE, "Highway narrows a count to 32 bits on SVE, which the port does not")
+    ) func loadFirstConstantCount4294967312BeforeGuardPage() {
         checkLoadFirstConstantCountBeforeGuardPage(4_294_967_312)
     }
 
@@ -350,23 +370,33 @@ extension SIMDUInt32ConstantTests {
         checkLoadFirstOtherwiseConstantCount(1000)
     }
 
-    @Test func loadFirstOtherwiseConstantCount4294967296() {
+    @Test(
+        .disabled(if: isSVE, "Highway narrows a count to 32 bits on SVE, which the port does not")
+    ) func loadFirstOtherwiseConstantCount4294967296() {
         checkLoadFirstOtherwiseConstantCount(4_294_967_296)
     }
 
-    @Test func loadFirstOtherwiseConstantCount4294967297() {
+    @Test(
+        .disabled(if: isSVE, "Highway narrows a count to 32 bits on SVE, which the port does not")
+    ) func loadFirstOtherwiseConstantCount4294967297() {
         checkLoadFirstOtherwiseConstantCount(4_294_967_297)
     }
 
-    @Test func loadFirstOtherwiseConstantCount4294967300() {
+    @Test(
+        .disabled(if: isSVE, "Highway narrows a count to 32 bits on SVE, which the port does not")
+    ) func loadFirstOtherwiseConstantCount4294967300() {
         checkLoadFirstOtherwiseConstantCount(4_294_967_300)
     }
 
-    @Test func loadFirstOtherwiseConstantCount4294967304() {
+    @Test(
+        .disabled(if: isSVE, "Highway narrows a count to 32 bits on SVE, which the port does not")
+    ) func loadFirstOtherwiseConstantCount4294967304() {
         checkLoadFirstOtherwiseConstantCount(4_294_967_304)
     }
 
-    @Test func loadFirstOtherwiseConstantCount4294967312() {
+    @Test(
+        .disabled(if: isSVE, "Highway narrows a count to 32 bits on SVE, which the port does not")
+    ) func loadFirstOtherwiseConstantCount4294967312() {
         checkLoadFirstOtherwiseConstantCount(4_294_967_312)
     }
 
@@ -474,23 +504,33 @@ extension SIMDUInt32ConstantTests {
         checkLoadFirstOtherwiseConstantCountBeforeGuardPage(1000)
     }
 
-    @Test func loadFirstOtherwiseConstantCount4294967296BeforeGuardPage() {
+    @Test(
+        .disabled(if: isSVE, "Highway narrows a count to 32 bits on SVE, which the port does not")
+    ) func loadFirstOtherwiseConstantCount4294967296BeforeGuardPage() {
         checkLoadFirstOtherwiseConstantCountBeforeGuardPage(4_294_967_296)
     }
 
-    @Test func loadFirstOtherwiseConstantCount4294967297BeforeGuardPage() {
+    @Test(
+        .disabled(if: isSVE, "Highway narrows a count to 32 bits on SVE, which the port does not")
+    ) func loadFirstOtherwiseConstantCount4294967297BeforeGuardPage() {
         checkLoadFirstOtherwiseConstantCountBeforeGuardPage(4_294_967_297)
     }
 
-    @Test func loadFirstOtherwiseConstantCount4294967300BeforeGuardPage() {
+    @Test(
+        .disabled(if: isSVE, "Highway narrows a count to 32 bits on SVE, which the port does not")
+    ) func loadFirstOtherwiseConstantCount4294967300BeforeGuardPage() {
         checkLoadFirstOtherwiseConstantCountBeforeGuardPage(4_294_967_300)
     }
 
-    @Test func loadFirstOtherwiseConstantCount4294967304BeforeGuardPage() {
+    @Test(
+        .disabled(if: isSVE, "Highway narrows a count to 32 bits on SVE, which the port does not")
+    ) func loadFirstOtherwiseConstantCount4294967304BeforeGuardPage() {
         checkLoadFirstOtherwiseConstantCountBeforeGuardPage(4_294_967_304)
     }
 
-    @Test func loadFirstOtherwiseConstantCount4294967312BeforeGuardPage() {
+    @Test(
+        .disabled(if: isSVE, "Highway narrows a count to 32 bits on SVE, which the port does not")
+    ) func loadFirstOtherwiseConstantCount4294967312BeforeGuardPage() {
         checkLoadFirstOtherwiseConstantCountBeforeGuardPage(4_294_967_312)
     }
 

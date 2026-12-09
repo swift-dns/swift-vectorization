@@ -1,5 +1,6 @@
 import CHighwayReference
 package import Testing
+import Vectorization
 
 #if canImport(Darwin)
 import Darwin
@@ -25,6 +26,10 @@ package var isDarwin: Bool {
     #else
     false
     #endif
+}
+
+package var isSVE: Bool {
+    SIMDTarget.targetName.hasPrefix("SVE")
 }
 
 @usableFromInline
@@ -749,18 +754,27 @@ package enum Inputs {
         }
     }
 
-    package static func countsBeyond32Bits(lanes: Int) -> [Int] {
-        [1 << 32, (1 << 32) + 1, (1 << 32) + lanes]
+    package static func countsBeyond32Bits(lanes: Int, highwayNarrowsOnSVE: Bool) -> [Int] {
+        if highwayNarrowsOnSVE && isSVE { return [] }
+        return [1 << 32, (1 << 32) + 1, (1 << 32) + lanes]
     }
 
-    package static func bufferCounts(lanes: Int) -> [Int] {
-        Array(0...(lanes + 1)) + [2 * lanes, 1000] + countsBeyond32Bits(lanes: lanes)
+    package static func bufferCounts(lanes: Int, highwayNarrowsOnSVE: Bool = false) -> [Int] {
+        Array(0...(lanes + 1)) + [2 * lanes, 1000]
+            + countsBeyond32Bits(lanes: lanes, highwayNarrowsOnSVE: highwayNarrowsOnSVE)
     }
 
-    package static func maskCounts<Lane: FixedWidthInteger>(lanes: Int, lane: Lane.Type) -> [Int] {
+    package static func maskCounts<Lane: FixedWidthInteger>(
+        lanes: Int,
+        lane: Lane.Type,
+        highwayNarrowsOnSVE: Bool = false
+    ) -> [Int] {
         let limit = Lane.bitWidth >= Int.bitWidth ? Int.max : (1 << (Lane.bitWidth - 1)) - 1
-        let beyond32Bits = countsBeyond32Bits(lanes: lanes).filter { $0 <= limit }
-        return Array(0...(lanes + 1)) + [limit] + beyond32Bits
+        let beyond32Bits = countsBeyond32Bits(
+            lanes: lanes,
+            highwayNarrowsOnSVE: highwayNarrowsOnSVE
+        )
+        return Array(0...(lanes + 1)) + [limit] + beyond32Bits.filter { $0 <= limit }
     }
 }
 
