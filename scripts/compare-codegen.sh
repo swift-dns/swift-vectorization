@@ -26,6 +26,8 @@ readonly longer_allowlist_entry_format='<TARGET> <Function>'
 readonly longer_allowlist_entry_example='EMU128_X86_64 RemainderI64'
 readonly target_name="HighwayReferenceCodegen"
 readonly host_dependent_target="EMU128"
+readonly constant_time_operations="AesRound AesLastRound AesRoundInverse AesLastRoundInverse \
+AesInverseMixColumns CarrylessMultiplyingLower CarrylessMultiplyingUpper"
 readonly in_vector_code_define="CODEGEN_IN_VECTOR_CODE"
 readonly listing_limit_on_failure=50
 
@@ -66,6 +68,9 @@ usage() {
   printf -- 'unless %s lists it, and a listed function fails if it\n' \
     "${longer_allowlist_path#"${repository_root}/"}"
   printf -- 'no longer differs that way.\n'
+  printf -- 'A port function of an op whose latency Highway documents as independent of the input\n'
+  printf -- 'values also fails if it holds a conditional branch. These ops are:\n'
+  printf -- '  %s\n' "${constant_time_operations// /$'\n  '}"
   return 0
 }
 
@@ -287,7 +292,12 @@ compare_functions() {
     -v host_dependent_target="${host_dependent_target}" \
     -v host_architecture_key="${host_architecture_key}" \
     -v compares_in_vector_code="${compares_in_vector_code}" \
+    -v constant_time_operations="${constant_time_operations}" \
     -v listing_limit="${listing_limit_on_failure}" '
+    BEGIN {
+      constant_time_operation_total = split(constant_time_operations, constant_time_operation, " ")
+    }
+
     function keyed_target(target) {
       if (target == host_dependent_target) {
         return target "_" host_architecture_key
@@ -356,6 +366,58 @@ compare_functions() {
 
     function print_count(label, count) {
       printf "  %-12s %d\n", label, count
+    }
+
+    function constant_time_operation_of(key,    operation_rank) {
+      for (operation_rank = 1; operation_rank <= constant_time_operation_total; operation_rank++) {
+        if (key ~ ("^" constant_time_operation[operation_rank] "U[0-9]+")) {
+          return constant_time_operation[operation_rank]
+        }
+      }
+      return ""
+    }
+
+    function is_conditional_branch(name) {
+      return name ~ /^(b\.[a-z]+|bc\.[a-z]+|cbz|cbnz|tbz|tbnz|loop[a-z]*)$/ ||
+             (name ~ /^j[a-z]+$/ && name !~ /^jmp/)
+    }
+
+    function check_constant_time(    rank, port_name, operation, total, position, branch_total,
+                                 first_branch, more, checked) {
+      for (rank = 1; rank <= port_total; rank++) {
+        port_name = port_order[rank]
+        operation = constant_time_operation_of(substr(port_name, 5))
+        if (operation == "") {
+          continue
+        }
+        checked[operation] = 1
+        total = trimmed_length(port_name)
+        branch_total = 0
+        for (position = 1; position <= total; position++) {
+          if (is_conditional_branch(mnemonic[port_name, position])) {
+            branch_total++
+            if (branch_total == 1) {
+              first_branch = instruction[port_name, position]
+            }
+          }
+        }
+        if (branch_total > 0) {
+          more = ""
+          if (branch_total > 1) {
+            more = sprintf(" and %d more", branch_total - 1)
+          }
+          printf "** ERROR: %s %s has the conditional branch \047%s\047%s, so its latency can vary\n",
+            highway_target, substr(port_name, 5), first_branch, more > "/dev/stderr"
+          failed = 1
+        }
+      }
+      for (rank = 1; rank <= constant_time_operation_total; rank++) {
+        if (!(constant_time_operation[rank] in checked)) {
+          printf "** ERROR: found no %s functions to check for conditional branches\n",
+            constant_time_operation[rank] > "/dev/stderr"
+          failed = 1
+        }
+      }
     }
 
     FILENAME == allowlist_file || FILENAME == reorder_allowlist_file ||
@@ -531,6 +593,7 @@ compare_functions() {
         printf "** ERROR: found no targetOfHighway to read the target from\n" > "/dev/stderr"
         failed = 1
       }
+      check_constant_time()
 
       for (entry = 1; entry <= allowlist_total; entry++) {
         if (allowlist_target[entry] != highway_target) {

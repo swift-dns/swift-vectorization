@@ -53864,7 +53864,8 @@ let documentationEntries = [
             "Returns `InvMixColumns(state)`, the InvMixColumns operation of the AES decryption "
             + "algorithm, for each block.",
         paragraphs: [
-            "The AES Equivalent Inverse Cipher uses this operation in its key expansion."
+            "The AES Equivalent Inverse Cipher uses this operation in its key expansion.",
+            "The latency is independent of the input values.",
         ],
         parameters: ["state": "The vector of AES states, one per block."],
         returns: "The states after the operation."
@@ -53894,6 +53895,7 @@ let documentationEntries = [
         summary:
             "Returns `SubBytes(ShiftRows(state)) ^ roundKey`, the last round of AES encryption of "
             + "each block.",
+        paragraphs: ["The latency is independent of the input values."],
         parameters: [
             "state": "The vector of AES states, one per block.",
             "roundKey": "The vector of round keys, one per block.",
@@ -53905,6 +53907,7 @@ let documentationEntries = [
         summary:
             "Returns `InvShiftRows(InvSubBytes(state)) ^ roundKey`, the last round of AES "
             + "decryption of each block.",
+        paragraphs: ["The latency is independent of the input values."],
         parameters: [
             "state": "The vector of AES states, one per block.",
             "roundKey": "The vector of round keys, one per block.",
@@ -53916,6 +53919,7 @@ let documentationEntries = [
         summary:
             "Returns `MixColumns(SubBytes(ShiftRows(state))) ^ roundKey`, one round of AES "
             + "encryption of each block.",
+        paragraphs: ["The latency is independent of the input values."],
         parameters: [
             "state": "The vector of AES states, one per block.",
             "roundKey": "The vector of round keys, one per block.",
@@ -53927,6 +53931,7 @@ let documentationEntries = [
         summary:
             "Returns `InvMixColumns(InvShiftRows(InvSubBytes(state))) ^ roundKey`, one round of "
             + "AES decryption of each block with the Equivalent Inverse Cipher.",
+        paragraphs: ["The latency is independent of the input values."],
         parameters: [
             "state": "The vector of AES states, one per block.",
             "roundKey": "The vector of round keys, one per block.",
@@ -53938,6 +53943,12 @@ let documentationEntries = [
         summary:
             "Returns the 128-bit carryless product of the lower 64 bits of `lhs` and `rhs` in "
             + "each block.",
+        paragraphs: [
+            DocumentedParagraph(
+                "The latency is independent of the input values, assuming that is true of normal "
+                    + "integer multiplication."
+            )
+        ],
         parameters: [
             "lhs": "The first vector to multiply.",
             "rhs": "The second vector to multiply.",
@@ -53949,6 +53960,12 @@ let documentationEntries = [
         summary:
             "Returns the 128-bit carryless product of the upper 64 bits of `lhs` and `rhs` in "
             + "each block.",
+        paragraphs: [
+            DocumentedParagraph(
+                "The latency is independent of the input values, assuming that is true of normal "
+                    + "integer multiplication."
+            )
+        ],
         parameters: [
             "lhs": "The first vector to multiply.",
             "rhs": "The second vector to multiply.",

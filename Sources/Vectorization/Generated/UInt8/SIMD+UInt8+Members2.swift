@@ -1374,6 +1374,8 @@ extension SIMD where Lane == UInt8 {
     ///
     /// Corresponds to Google Highway's `AESRound`.
     ///
+    /// The latency is independent of the input values.
+    ///
     /// - Parameters:
     ///   - state: The vector of AES states, one per block.
     ///   - roundKey: The vector of round keys, one per block.
@@ -1387,6 +1389,8 @@ extension SIMD where Lane == UInt8 {
     /// block.
     ///
     /// Corresponds to Google Highway's `AESLastRound`.
+    ///
+    /// The latency is independent of the input values.
     ///
     /// - Parameters:
     ///   - state: The vector of AES states, one per block.
@@ -1402,6 +1406,8 @@ extension SIMD where Lane == UInt8 {
     ///
     /// Corresponds to Google Highway's `AESRoundInv`.
     ///
+    /// The latency is independent of the input values.
+    ///
     /// - Parameters:
     ///   - state: The vector of AES states, one per block.
     ///   - roundKey: The vector of round keys, one per block.
@@ -1415,6 +1421,8 @@ extension SIMD where Lane == UInt8 {
     /// each block.
     ///
     /// Corresponds to Google Highway's `AESLastRoundInv`.
+    ///
+    /// The latency is independent of the input values.
     ///
     /// - Parameters:
     ///   - state: The vector of AES states, one per block.
@@ -1431,6 +1439,8 @@ extension SIMD where Lane == UInt8 {
     /// Corresponds to Google Highway's `AESInvMixColumns`.
     ///
     /// The AES Equivalent Inverse Cipher uses this operation in its key expansion.
+    ///
+    /// The latency is independent of the input values.
     ///
     /// - Parameters:
     ///   - state: The vector of AES states, one per block.
