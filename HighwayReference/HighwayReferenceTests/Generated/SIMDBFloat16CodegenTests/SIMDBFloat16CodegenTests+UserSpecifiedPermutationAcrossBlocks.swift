@@ -7,6 +7,133 @@ import Testing
 import Vectorization
 
 extension SIMDBFloat16CodegenTests {
+    @Test func tableLookupLanes() {
+        let mismatches = Mismatches("portTableLookupLanesBF16")
+        let aInputs = Inputs.vectors(H.self, seed: 0xF0BB_8912_60F2_94DD)
+        let indicesInputs = Inputs.tableIndices(
+            H.Indices.self,
+            count: H.laneCount,
+            seed: 0xF0BB_8812_60F2_932A,
+            inContract: true
+        )
+        for (a, indices) in everyPair(aInputs, indicesInputs) {
+            mismatches.check(
+                portTableLookupLanesBF16(a, atUnchecked: indices),
+                highwayTableLookupLanesBF16(a, atUnchecked: indices),
+                "a: \(describe(a)), indices: \(describe(indices))"
+            )
+        }
+        mismatches.record()
+    }
+
+    @Test func tableLookupLanesConstantA() {
+        let mismatches = Mismatches("portTableLookupLanesBF16ConstantA")
+        let indicesInputs = Inputs.tableIndices(
+            H.Indices.self,
+            count: H.laneCount,
+            seed: 0x8373_11AB_4D50_AB21,
+            inContract: true
+        )
+        for indices in indicesInputs {
+            mismatches.check(
+                portTableLookupLanesBF16ConstantA(atUnchecked: indices),
+                highwayTableLookupLanesBF16ConstantA(atUnchecked: indices),
+                "indices: \(describe(indices))"
+            )
+        }
+        mismatches.record()
+    }
+
+    @Test func tableLookupLanesConstantIndices() {
+        let mismatches = Mismatches("portTableLookupLanesBF16ConstantIndices")
+        let aInputs = Inputs.vectors(H.self, seed: 0x5A22_3AC2_8AF6_4A40)
+        for a in aInputs {
+            mismatches.check(
+                portTableLookupLanesBF16ConstantIndices(a),
+                highwayTableLookupLanesBF16ConstantIndices(a),
+                "a: \(describe(a))"
+            )
+        }
+        mismatches.record()
+    }
+
+    @Test func twoTablesLookupLanes() {
+        let mismatches = Mismatches("portTwoTablesLookupLanesBF16")
+        let aInputs = Inputs.vectors(H.self, seed: 0xF95C_6F9D_5BF2_47BC)
+        let bInputs = Inputs.vectors(H.self, seed: 0xF95C_709D_5BF2_496F)
+        let indicesInputs = Inputs.tableIndices(
+            H.Indices.self,
+            count: 2 * H.laneCount,
+            seed: 0xF95C_719D_5BF2_4B22,
+            inContract: true
+        )
+        for (a, b, indices) in mixedTriples(
+            aInputs,
+            bInputs,
+            indicesInputs,
+            seed: 0xAD2E_D752_DCA7_6A10
+        ) {
+            mismatches.check(
+                portTwoTablesLookupLanesBF16(a, b, atUnchecked: indices),
+                highwayTwoTablesLookupLanesBF16(a, b, atUnchecked: indices),
+                "a: \(describe(a)), b: \(describe(b)), indices: \(describe(indices))"
+            )
+        }
+        mismatches.record()
+    }
+
+    @Test func twoTablesLookupLanesConstantA() {
+        let mismatches = Mismatches("portTwoTablesLookupLanesBF16ConstantA")
+        let bInputs = Inputs.vectors(H.self, seed: 0x1478_F626_4C2E_5D82)
+        let indicesInputs = Inputs.tableIndices(
+            H.Indices.self,
+            count: 2 * H.laneCount,
+            seed: 0x1478_F526_4C2E_5BCF,
+            inContract: true
+        )
+        for (b, indices) in everyPair(bInputs, indicesInputs) {
+            mismatches.check(
+                portTwoTablesLookupLanesBF16ConstantA(b, atUnchecked: indices),
+                highwayTwoTablesLookupLanesBF16ConstantA(b, atUnchecked: indices),
+                "b: \(describe(b)), indices: \(describe(indices))"
+            )
+        }
+        mismatches.record()
+    }
+
+    @Test func twoTablesLookupLanesConstantB() {
+        let mismatches = Mismatches("portTwoTablesLookupLanesBF16ConstantB")
+        let aInputs = Inputs.vectors(H.self, seed: 0x0B76_C026_46FA_AB40)
+        let indicesInputs = Inputs.tableIndices(
+            H.Indices.self,
+            count: 2 * H.laneCount,
+            seed: 0x0B76_C226_46FA_AEA6,
+            inContract: true
+        )
+        for (a, indices) in everyPair(aInputs, indicesInputs) {
+            mismatches.check(
+                portTwoTablesLookupLanesBF16ConstantB(a, atUnchecked: indices),
+                highwayTwoTablesLookupLanesBF16ConstantB(a, atUnchecked: indices),
+                "a: \(describe(a)), indices: \(describe(indices))"
+            )
+        }
+        mismatches.record()
+    }
+
+    @Test func twoTablesLookupLanesConstantIndices() {
+        let mismatches = Mismatches("portTwoTablesLookupLanesBF16ConstantIndices")
+        let aInputs = Inputs.vectors(H.self, seed: 0x99CD_8492_D0F7_CEF3)
+        let bInputs = Inputs.vectors(H.self, seed: 0x99CD_8392_D0F7_CD40)
+        for (a, b) in everyPair(aInputs, bInputs) {
+            mismatches.check(
+                portTwoTablesLookupLanesBF16ConstantIndices(a, b),
+                highwayTwoTablesLookupLanesBF16ConstantIndices(a, b),
+                "a: \(describe(a)), b: \(describe(b))"
+            )
+        }
+        mismatches.record()
+    }
+
     @Test func indices() {
         let mismatches = Mismatches("portIndicesBF16")
         let vectorInputs = Inputs.tableIndices(

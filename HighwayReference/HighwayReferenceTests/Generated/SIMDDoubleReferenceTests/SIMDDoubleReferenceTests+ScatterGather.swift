@@ -330,7 +330,7 @@ extension SIMDDoubleReferenceTests {
             seed: 0x0679_DF31_4571_6B63,
             inContract: true
         )
-        let countInputs = Inputs.bufferCounts(lanes: H.laneCount)
+        let countInputs = Inputs.bufferCounts(lanes: H.laneCount, highwayNarrowsOnSVE: true)
         for (from, indices, count) in mixedTriples(
             fromInputs,
             indicesInputs,
@@ -368,7 +368,7 @@ extension SIMDDoubleReferenceTests {
             seed: 0x37A5_E374_4AE7_B556,
             inContract: true
         )
-        let countInputs = Inputs.bufferCounts(lanes: H.laneCount)
+        let countInputs = Inputs.bufferCounts(lanes: H.laneCount, highwayNarrowsOnSVE: true)
         for (from, indices, count) in mixedTriples(
             fromInputs,
             indicesInputs,
@@ -400,7 +400,7 @@ extension SIMDDoubleReferenceTests {
             seed: 0x374F_28A0_98DF_323A,
             inContract: true
         )
-        let countInputs = Inputs.bufferCounts(lanes: H.laneCount)
+        let countInputs = Inputs.bufferCounts(lanes: H.laneCount, highwayNarrowsOnSVE: true)
         for (from, indices, count) in mixedTriples(
             fromInputs,
             indicesInputs,
@@ -439,7 +439,7 @@ extension SIMDDoubleReferenceTests {
             seed: 0xEFB0_1874_DA13_6F75,
             inContract: true
         )
-        let countInputs = Inputs.bufferCounts(lanes: H.laneCount)
+        let countInputs = Inputs.bufferCounts(lanes: H.laneCount, highwayNarrowsOnSVE: true)
         for (from, indices, count) in mixedTriples(
             fromInputs,
             indicesInputs,
@@ -481,7 +481,7 @@ extension SIMDDoubleReferenceTests {
             seed: 0x8B3D_CD7B_E698_9AE8,
             inContract: true
         )
-        let countInputs = Inputs.bufferCounts(lanes: H.laneCount)
+        let countInputs = Inputs.bufferCounts(lanes: H.laneCount, highwayNarrowsOnSVE: true)
         for (from, indices, count) in mixedTriples(
             fromInputs,
             indicesInputs,
@@ -527,7 +527,7 @@ extension SIMDDoubleReferenceTests {
             seed: 0xD6E9_C702_D771_934A,
             inContract: true
         )
-        let countInputs = Inputs.bufferCounts(lanes: H.laneCount)
+        let countInputs = Inputs.bufferCounts(lanes: H.laneCount, highwayNarrowsOnSVE: true)
         for (otherwise, from, indices, count) in mixedQuadruples(
             otherwiseInputs,
             fromInputs,
@@ -573,7 +573,7 @@ extension SIMDDoubleReferenceTests {
             seed: 0x59D0_8627_F764_F357,
             inContract: true
         )
-        let countInputs = Inputs.bufferCounts(lanes: H.laneCount)
+        let countInputs = Inputs.bufferCounts(lanes: H.laneCount, highwayNarrowsOnSVE: true)
         for (otherwise, from, indices, count) in mixedQuadruples(
             otherwiseInputs,
             fromInputs,
@@ -619,7 +619,7 @@ extension SIMDDoubleReferenceTests {
             seed: 0x817D_0CDF_68E0_6A7B,
             inContract: true
         )
-        let countInputs = Inputs.bufferCounts(lanes: H.laneCount)
+        let countInputs = Inputs.bufferCounts(lanes: H.laneCount, highwayNarrowsOnSVE: true)
         for (otherwise, from, indices, count) in mixedQuadruples(
             otherwiseInputs,
             fromInputs,
@@ -672,7 +672,7 @@ extension SIMDDoubleReferenceTests {
             seed: 0x8BFD_80A0_8C1B_4958,
             inContract: true
         )
-        let countInputs = Inputs.bufferCounts(lanes: H.laneCount)
+        let countInputs = Inputs.bufferCounts(lanes: H.laneCount, highwayNarrowsOnSVE: true)
         for (otherwise, from, indices, count) in mixedQuadruples(
             otherwiseInputs,
             fromInputs,
@@ -726,7 +726,7 @@ extension SIMDDoubleReferenceTests {
             seed: 0xCA13_AF11_0337_8C9D,
             inContract: true
         )
-        let countInputs = Inputs.bufferCounts(lanes: H.laneCount)
+        let countInputs = Inputs.bufferCounts(lanes: H.laneCount, highwayNarrowsOnSVE: true)
         for (otherwise, from, indices, count) in mixedQuadruples(
             otherwiseInputs,
             fromInputs,
@@ -1668,7 +1668,7 @@ extension SIMDDoubleReferenceTests {
             seed: 0x08DF_45D4_4BFE_A5D4,
             inContract: true
         )
-        let countInputs = Inputs.bufferCounts(lanes: H.laneCount)
+        let countInputs = Inputs.bufferCounts(lanes: H.laneCount, highwayNarrowsOnSVE: true)
         let sentinel = Inputs.sentinel(Lane.self, count: H.laneCount + 4)
         for (a, indices, count) in mixedTriples(
             aInputs,
@@ -1708,7 +1708,7 @@ extension SIMDDoubleReferenceTests {
             seed: 0xE388_2CC2_50F6_1C7F,
             inContract: true
         )
-        let countInputs = Inputs.bufferCounts(lanes: H.laneCount)
+        let countInputs = Inputs.bufferCounts(lanes: H.laneCount, highwayNarrowsOnSVE: true)
         let sentinel = Inputs.sentinel(Lane.self, count: H.laneCount)
         for (a, indices, count) in mixedTriples(
             aInputs,
@@ -1741,7 +1741,7 @@ extension SIMDDoubleReferenceTests {
             seed: 0x8247_12A7_7225_6881,
             inContract: true
         )
-        let countInputs = Inputs.bufferCounts(lanes: H.laneCount)
+        let countInputs = Inputs.bufferCounts(lanes: H.laneCount, highwayNarrowsOnSVE: true)
         let sentinel = Inputs.sentinel(Lane.self, count: H.laneCount + 4)
         for (a, indices, count) in mixedTriples(
             aInputs,
@@ -1783,7 +1783,7 @@ extension SIMDDoubleReferenceTests {
             seed: 0x9F30_B0D3_1A5E_7630,
             inContract: true
         )
-        let countInputs = Inputs.bufferCounts(lanes: H.laneCount)
+        let countInputs = Inputs.bufferCounts(lanes: H.laneCount, highwayNarrowsOnSVE: true)
         let sentinel = Inputs.sentinel(Lane.self, count: H.laneCount + 4)
         for (a, indices, count) in mixedTriples(
             aInputs,
@@ -1828,7 +1828,7 @@ extension SIMDDoubleReferenceTests {
             seed: 0x3E01_436B_FED7_780D,
             inContract: true
         )
-        let countInputs = Inputs.bufferCounts(lanes: H.laneCount)
+        let countInputs = Inputs.bufferCounts(lanes: H.laneCount, highwayNarrowsOnSVE: true)
         let sentinel = Inputs.sentinel(Lane.self, count: H.laneCount + 4)
         for (a, indices, count) in mixedTriples(
             aInputs,

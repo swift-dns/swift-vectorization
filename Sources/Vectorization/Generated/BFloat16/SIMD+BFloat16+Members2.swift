@@ -3,6 +3,52 @@
 public import CVectorizationOps
 
 extension SIMD where Lane == BFloat16 {
+    /// Returns `tuple` with the vector at `index` replaced by `vector`.
+    ///
+    /// Corresponds to Google Highway's `Set3`.
+    ///
+    /// - Parameters:
+    ///   - tuple: The tuple whose other vectors are kept.
+    ///   - index: The zero-based index of the vector to replace.
+    ///   - vector: The vector to put at `index`.
+    /// - Returns: The tuple with the replaced vector.
+    /// - Precondition: `index` is in range of `0..<3`.
+    @export(implementation) @inline(always)
+    public static func set3(
+        _ tuple: (SIMD, SIMD, SIMD),
+        at index: Int,
+        to vector: SIMD
+    ) -> (SIMD, SIMD, SIMD) {
+        precondition(index >= 0 && index < 3, "Tuple index is negative or at least 3")
+        return unsafe set3(tuple, atUnchecked: index, to: vector)
+    }
+
+    /// Returns `tuple` with the vector at `index` replaced by `vector`.
+    ///
+    /// Corresponds to Google Highway's `Set3`.
+    ///
+    /// - Parameters:
+    ///   - tuple: The tuple whose other vectors are kept.
+    ///   - index: The zero-based index of the vector to replace.
+    ///   - vector: The vector to put at `index`.
+    /// - Returns: The tuple with the replaced vector.
+    /// - Requires: `index` is in range of `0..<3`.
+    @unsafe @export(implementation) @inline(always)
+    public static func set3(
+        _ tuple: (SIMD, SIMD, SIMD),
+        atUnchecked index: Int,
+        to vector: SIMD
+    ) -> (SIMD, SIMD, SIMD) {
+        assert(index >= 0 && index < 3, "Tuple index is negative or at least 3")
+        return { tuple in (SIMD(raw: tuple.v0), SIMD(raw: tuple.v1), SIMD(raw: tuple.v2)) }(
+            cvectorization_ops_set3_bf16(
+                cvectorization_ops_tuple3_bf16(v0: tuple.0.raw, v1: tuple.1.raw, v2: tuple.2.raw),
+                index,
+                vector.raw
+            )
+        )
+    }
+
     /// Returns a tuple of `first`, `second`, `third` and `fourth`.
     ///
     /// Corresponds to Google Highway's `Create4`.
@@ -199,7 +245,8 @@ extension SIMD where Lane == BFloat16 {
     ///
     /// Corresponds to Google Highway's `Compress`.
     ///
-    /// The lanes after the compacted ones are implementation-defined.
+    /// The lanes after the compacted ones are the lanes where `mask` is false if
+    /// `compressedIsPartition` is true, and implementation-defined otherwise.
     ///
     /// - Parameters:
     ///   - vector: The vector whose lanes are compacted.
@@ -215,7 +262,8 @@ extension SIMD where Lane == BFloat16 {
     ///
     /// Corresponds to Google Highway's `CompressNot`.
     ///
-    /// The lanes after the compacted ones are implementation-defined.
+    /// The lanes after the compacted ones are the lanes where `mask` is true if
+    /// `compressedIsPartition` is true, and implementation-defined otherwise.
     ///
     /// - Parameters:
     ///   - vector: The vector whose lanes are compacted.
@@ -231,7 +279,8 @@ extension SIMD where Lane == BFloat16 {
     ///
     /// Corresponds to Google Highway's `CompressBits`.
     ///
-    /// The lanes after the compacted ones are implementation-defined.
+    /// The lanes after the compacted ones are the lanes whose bit in `bits` is clear if
+    /// `compressedIsPartition` is true, and implementation-defined otherwise.
     ///
     /// - Parameters:
     ///   - vector: The vector whose lanes are compacted.
@@ -248,7 +297,8 @@ extension SIMD where Lane == BFloat16 {
     ///
     /// Corresponds to Google Highway's `CompressBits`.
     ///
-    /// The lanes after the compacted ones are implementation-defined.
+    /// The lanes after the compacted ones are the lanes whose bit in `span` is clear if
+    /// `compressedIsPartition` is true, and implementation-defined otherwise.
     ///
     /// - Parameters:
     ///   - vector: The vector whose lanes are compacted.
@@ -268,7 +318,8 @@ extension SIMD where Lane == BFloat16 {
     ///
     /// Corresponds to Google Highway's `CompressBits`.
     ///
-    /// The lanes after the compacted ones are implementation-defined.
+    /// The lanes after the compacted ones are the lanes whose bit in `span` is clear if
+    /// `compressedIsPartition` is true, and implementation-defined otherwise.
     ///
     /// - Parameters:
     ///   - vector: The vector whose lanes are compacted.

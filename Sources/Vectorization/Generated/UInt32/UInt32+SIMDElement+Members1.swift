@@ -13,6 +13,11 @@ extension UInt32 {
     public static var _alignment: Int { cvectorization_ops_alignment_u32() }
 
     @export(implementation) @inline(always)
+    public static var _compressedIsPartition: Bool {
+        cvectorization_ops_compressed_is_partition_u32()
+    }
+
+    @export(implementation) @inline(always)
     public static var _canLookup8: Bool { cvectorization_ops_can_lookup8_u32() }
 
     @export(implementation) @inline(always)
@@ -1535,17 +1540,6 @@ extension UInt32 {
     }
 
     @export(implementation) @inline(always)
-    public static func _indices(from vector: SIMD<UInt32>.Indices) -> SIMD<UInt32>.Indices {
-        SIMD<UInt32>.indices(from: vector)
-    }
-
-    @unsafe @export(implementation) @inline(always)
-    public static func _indices(fromUnchecked vector: SIMD<UInt32>.Indices) -> SIMD<UInt32>.Indices
-    {
-        unsafe SIMD<UInt32>.indices(fromUnchecked: vector)
-    }
-
-    @export(implementation) @inline(always)
     public static func _tableLookupLanes(
         _ table: SIMD<UInt32>,
         at indices: SIMD<UInt32>.Indices
@@ -1577,6 +1571,17 @@ extension UInt32 {
         atUnchecked indices: SIMD<UInt32>.Indices
     ) -> SIMD<UInt32> {
         unsafe SIMD<UInt32>.twoTablesLookupLanes(lowerTable, upperTable, atUnchecked: indices)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _indices(from vector: SIMD<UInt32>.Indices) -> SIMD<UInt32>.Indices {
+        SIMD<UInt32>.indices(from: vector)
+    }
+
+    @unsafe @export(implementation) @inline(always)
+    public static func _indices(fromUnchecked vector: SIMD<UInt32>.Indices) -> SIMD<UInt32>.Indices
+    {
+        unsafe SIMD<UInt32>.indices(fromUnchecked: vector)
     }
 
     @export(implementation) @inline(always)

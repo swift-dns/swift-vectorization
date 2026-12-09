@@ -256,7 +256,7 @@ extension SIMDFloatCodegenTests {
             seed: 0x3A32_0F16_21E5_CDB9,
             inContract: true
         )
-        let countInputs = Inputs.bufferCounts(lanes: H.laneCount)
+        let countInputs = Inputs.bufferCounts(lanes: H.laneCount, highwayNarrowsOnSVE: true)
         let sentinel = Inputs.sentinel(Lane.self, count: H.laneCount + 4)
         for (a, indices, count) in mixedTriples(
             aInputs,
@@ -301,7 +301,7 @@ extension SIMDFloatCodegenTests {
             seed: 0x6A45_5B86_4F80_6244,
             inContract: true
         )
-        let countInputs = Inputs.bufferCounts(lanes: H.laneCount)
+        let countInputs = Inputs.bufferCounts(lanes: H.laneCount, highwayNarrowsOnSVE: true)
         let sentinel = Inputs.sentinel(Lane.self, count: H.laneCount)
         for (a, indices, count) in mixedTriples(
             aInputs,
@@ -334,7 +334,7 @@ extension SIMDFloatCodegenTests {
             seed: 0x7C16_812F_94C1_8B7C,
             inContract: true
         )
-        let countInputs = Inputs.bufferCounts(lanes: H.laneCount)
+        let countInputs = Inputs.bufferCounts(lanes: H.laneCount, highwayNarrowsOnSVE: true)
         let sentinel = Inputs.sentinel(Lane.self, count: H.laneCount + 4)
         for (a, indices, count) in mixedTriples(
             aInputs,
@@ -372,7 +372,7 @@ extension SIMDFloatCodegenTests {
             seed: 0x9C27_AC20_BABF_DF74,
             inContract: true
         )
-        let countInputs = Inputs.bufferCounts(lanes: H.laneCount)
+        let countInputs = Inputs.bufferCounts(lanes: H.laneCount, highwayNarrowsOnSVE: true)
         let sentinel = Inputs.sentinel(Lane.self, count: H.laneCount + 4)
         for (indices, count) in everyPair(indicesInputs, countInputs) {
             let indices = poisoned(indices, firstLanes: count, with: H.laneCount)
@@ -409,7 +409,7 @@ extension SIMDFloatCodegenTests {
             seed: 0xD113_C2D4_AEA5_57DF,
             inContract: true
         )
-        let countInputs = Inputs.bufferCounts(lanes: H.laneCount)
+        let countInputs = Inputs.bufferCounts(lanes: H.laneCount, highwayNarrowsOnSVE: true)
         let sentinel = Inputs.sentinel(Lane.self, count: H.laneCount)
         for (indices, count) in everyPair(indicesInputs, countInputs) {
             let indices = poisoned(indices, firstLanes: count, with: H.laneCount)
@@ -440,7 +440,7 @@ extension SIMDFloatCodegenTests {
             seed: 0xB1CD_A1F7_CFF2_2DE1,
             inContract: true
         )
-        let countInputs = Inputs.bufferCounts(lanes: H.laneCount)
+        let countInputs = Inputs.bufferCounts(lanes: H.laneCount, highwayNarrowsOnSVE: true)
         let sentinel = Inputs.sentinel(Lane.self, count: H.laneCount + 4)
         for (indices, count) in everyPair(indicesInputs, countInputs) {
             let indices = poisoned(indices, firstLanes: count, with: H.laneCount)
@@ -472,7 +472,7 @@ extension SIMDFloatCodegenTests {
     @Test func scatterFirstConstantIndices() {
         let mismatches = Mismatches("portScatterFirstF32ConstantIndices")
         let aInputs = Inputs.vectors(H.self, seed: 0xB348_8B22_A94F_D0D9)
-        let countInputs = Inputs.bufferCounts(lanes: H.laneCount)
+        let countInputs = Inputs.bufferCounts(lanes: H.laneCount, highwayNarrowsOnSVE: true)
         let sentinel = Inputs.sentinel(Lane.self, count: H.laneCount + 4)
         for (a, count) in everyPair(aInputs, countInputs) {
             var portLanes = sentinel
@@ -499,7 +499,7 @@ extension SIMDFloatCodegenTests {
     @Test func scatterFirstConstantIndicesBeforeGuardPage() {
         let mismatches = Mismatches("portScatterFirstF32ConstantIndices before a guard page")
         let aInputs = Inputs.vectors(H.self, seed: 0xF733_0F71_EB85_97D6)
-        let countInputs = Inputs.bufferCounts(lanes: H.laneCount)
+        let countInputs = Inputs.bufferCounts(lanes: H.laneCount, highwayNarrowsOnSVE: true)
         let sentinel = Inputs.sentinel(Lane.self, count: H.laneCount)
         for (a, count) in everyPair(aInputs, countInputs) {
             let (_, portLanes) = unsafe withGuardedLanes(sentinel) { destination in
@@ -516,7 +516,7 @@ extension SIMDFloatCodegenTests {
     @Test func scatterFirstConstantIndicesMisaligned() {
         let mismatches = Mismatches("portScatterFirstF32ConstantIndices on misaligned memory")
         let aInputs = Inputs.vectors(H.self, seed: 0x2A19_579A_EBC7_975C)
-        let countInputs = Inputs.bufferCounts(lanes: H.laneCount)
+        let countInputs = Inputs.bufferCounts(lanes: H.laneCount, highwayNarrowsOnSVE: true)
         let sentinel = Inputs.sentinel(Lane.self, count: H.laneCount + 4)
         for (a, count) in everyPair(aInputs, countInputs) {
             let (_, portLanes) = unsafe withMisalignedLanes(

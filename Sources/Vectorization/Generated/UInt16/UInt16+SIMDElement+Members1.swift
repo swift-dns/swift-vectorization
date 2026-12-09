@@ -13,6 +13,11 @@ extension UInt16 {
     public static var _alignment: Int { cvectorization_ops_alignment_u16() }
 
     @export(implementation) @inline(always)
+    public static var _compressedIsPartition: Bool {
+        cvectorization_ops_compressed_is_partition_u16()
+    }
+
+    @export(implementation) @inline(always)
     public static var _canLookup8: Bool { cvectorization_ops_can_lookup8_u16() }
 
     @export(implementation) @inline(always)
@@ -1591,17 +1596,6 @@ extension UInt16 {
     }
 
     @export(implementation) @inline(always)
-    public static func _indices(from vector: SIMD<UInt16>.Indices) -> SIMD<UInt16>.Indices {
-        SIMD<UInt16>.indices(from: vector)
-    }
-
-    @unsafe @export(implementation) @inline(always)
-    public static func _indices(fromUnchecked vector: SIMD<UInt16>.Indices) -> SIMD<UInt16>.Indices
-    {
-        unsafe SIMD<UInt16>.indices(fromUnchecked: vector)
-    }
-
-    @export(implementation) @inline(always)
     public static func _tableLookupLanes(
         _ table: SIMD<UInt16>,
         at indices: SIMD<UInt16>.Indices
@@ -1633,6 +1627,17 @@ extension UInt16 {
         atUnchecked indices: SIMD<UInt16>.Indices
     ) -> SIMD<UInt16> {
         unsafe SIMD<UInt16>.twoTablesLookupLanes(lowerTable, upperTable, atUnchecked: indices)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _indices(from vector: SIMD<UInt16>.Indices) -> SIMD<UInt16>.Indices {
+        SIMD<UInt16>.indices(from: vector)
+    }
+
+    @unsafe @export(implementation) @inline(always)
+    public static func _indices(fromUnchecked vector: SIMD<UInt16>.Indices) -> SIMD<UInt16>.Indices
+    {
+        unsafe SIMD<UInt16>.indices(fromUnchecked: vector)
     }
 
     @export(implementation) @inline(always)
@@ -2276,22 +2281,5 @@ extension UInt16 {
         where mask: SIMD<UInt16>.Mask
     ) -> SIMD<UInt16> {
         SIMD<UInt16>.compressedNot(vector, where: mask)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _compressed(
-        _ vector: SIMD<UInt16>,
-        bits: UnsafePointer<UInt8>
-    ) -> SIMD<UInt16> {
-        unsafe SIMD<UInt16>.compressed(vector, bits: bits)
-    }
-
-    @available(SwiftStdlib 5.1, *)
-    @unsafe @export(implementation) @inline(always)
-    public static func _compressed(
-        _ vector: SIMD<UInt16>,
-        bitsUnchecked span: Span<UInt8>
-    ) -> SIMD<UInt16> {
-        unsafe SIMD<UInt16>.compressed(vector, bitsUnchecked: span)
     }
 }

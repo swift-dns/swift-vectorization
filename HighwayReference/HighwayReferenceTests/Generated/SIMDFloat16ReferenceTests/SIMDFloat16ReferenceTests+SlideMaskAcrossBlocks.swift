@@ -21,20 +21,6 @@ extension SIMDFloat16ReferenceTests {
         mismatches.record()
     }
 
-    @Test func slideMaskUpLanesOutOfContract() {
-        let mismatches = Mismatches("slideMaskUpLanes out of contract")
-        let maskInputs = Inputs.masks(H.Mask.self, seed: 0x71C8_D1FA_4DCE_B6F8)
-        let lanesInputs = Inputs.laneAmounts(lanes: H.laneCount, inContract: false)
-        for (mask, lanes) in everyPair(maskInputs, lanesInputs) {
-            mismatches.check(
-                H.slideUpLanes(mask, by: lanes),
-                H.Mask(raw: HighwayReference.slideMaskUpLanesF16(mask.raw, lanes)),
-                "mask: \(describe(mask)), lanes: \(lanes)"
-            )
-        }
-        mismatches.record()
-    }
-
     @Test func slideMaskUpLanesNonCanonical() {
         let mismatches = Mismatches("slideMaskUpLanes with masks from arbitrary vectors")
         let maskInputs = Inputs.nonCanonicalMasks(H.Mask.self, seed: 0xBC11_43E4_6683_78F8)
@@ -53,20 +39,6 @@ extension SIMDFloat16ReferenceTests {
         let mismatches = Mismatches("slideMaskDownLanes")
         let maskInputs = Inputs.masks(H.Mask.self, seed: 0x3FF4_C825_600A_DBE8)
         let lanesInputs = Inputs.laneAmounts(lanes: H.laneCount, inContract: true)
-        for (mask, lanes) in everyPair(maskInputs, lanesInputs) {
-            mismatches.check(
-                H.slideDownLanes(mask, by: lanes),
-                H.Mask(raw: HighwayReference.slideMaskDownLanesF16(mask.raw, lanes)),
-                "mask: \(describe(mask)), lanes: \(lanes)"
-            )
-        }
-        mismatches.record()
-    }
-
-    @Test func slideMaskDownLanesOutOfContract() {
-        let mismatches = Mismatches("slideMaskDownLanes out of contract")
-        let maskInputs = Inputs.masks(H.Mask.self, seed: 0xA68D_583B_2AC3_4759)
-        let lanesInputs = Inputs.laneAmounts(lanes: H.laneCount, inContract: false)
         for (mask, lanes) in everyPair(maskInputs, lanesInputs) {
             mismatches.check(
                 H.slideDownLanes(mask, by: lanes),

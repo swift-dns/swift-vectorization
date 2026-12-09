@@ -5,46 +5,6 @@ import CHighwayReference
 public import Vectorization
 
 @inline(never)
-public func portReversedBlocksBF16InVectorCode(
-    _ result: UnsafeMutablePointer<SIMD<BFloat16>>,
-    _ a: UnsafePointer<SIMD<BFloat16>>
-) {
-    let a = unsafe a.pointee
-    unsafe result.pointee = SIMD<BFloat16>.reversedBlocks(a)
-}
-
-@inline(never)
-public func highwayReversedBlocksBF16InVectorCode(
-    _ result: UnsafeMutablePointer<SIMD<BFloat16>>,
-    _ a: UnsafePointer<SIMD<BFloat16>>
-) {
-    let a = unsafe a.pointee
-    unsafe result.pointee = SIMD<BFloat16>(raw: HighwayReference.Nothrow.reversedBlocksBF16(a.raw))
-}
-
-@inline(never)
-public func portReversedBlocksBF16ConstantAInVectorCode(
-    _ result: UnsafeMutablePointer<SIMD<BFloat16>>
-) {
-    unsafe result.pointee = SIMD<BFloat16>.reversedBlocks(
-        SIMD<BFloat16>.repeating(BFloat16(bitPattern: 26))
-    )
-}
-
-@inline(never)
-public func highwayReversedBlocksBF16ConstantAInVectorCode(
-    _ result: UnsafeMutablePointer<SIMD<BFloat16>>
-) {
-    unsafe result.pointee = SIMD<BFloat16>(
-        raw: HighwayReference.Nothrow.reversedBlocksBF16(
-            SIMD<BFloat16>(
-                raw: HighwayReference.Nothrow.repeatingBF16(BFloat16(bitPattern: 26).bitPattern)
-            ).raw
-        )
-    )
-}
-
-@inline(never)
 public func portReversed2BF16InVectorCode(
     _ result: UnsafeMutablePointer<SIMD<BFloat16>>,
     _ a: UnsafePointer<SIMD<BFloat16>>
@@ -154,6 +114,212 @@ public func highwayReversed8BF16ConstantAInVectorCode(
             SIMD<BFloat16>(
                 raw: HighwayReference.Nothrow.repeatingBF16(BFloat16(bitPattern: 26).bitPattern)
             ).raw
+        )
+    )
+}
+
+@inline(never)
+public func portTableLookupLanesBF16InVectorCode(
+    _ result: UnsafeMutablePointer<SIMD<BFloat16>>,
+    _ a: UnsafePointer<SIMD<BFloat16>>,
+    atUnchecked indices: UnsafePointer<SIMD<BFloat16>.Indices>
+) {
+    let a = unsafe a.pointee
+    let indices = unsafe indices.pointee
+    unsafe result.pointee = SIMD<BFloat16>.tableLookupLanes(a, atUnchecked: indices)
+}
+
+@inline(never)
+public func highwayTableLookupLanesBF16InVectorCode(
+    _ result: UnsafeMutablePointer<SIMD<BFloat16>>,
+    _ a: UnsafePointer<SIMD<BFloat16>>,
+    atUnchecked indices: UnsafePointer<SIMD<Int16>>
+) {
+    let a = unsafe a.pointee
+    let indices = unsafe indices.pointee
+    unsafe result.pointee = SIMD<BFloat16>(
+        raw: HighwayReference.Nothrow.tableLookupLanesBF16(a.raw, indices.raw)
+    )
+}
+
+@inline(never)
+public func portTableLookupLanesBF16ConstantAInVectorCode(
+    _ result: UnsafeMutablePointer<SIMD<BFloat16>>,
+    atUnchecked indices: UnsafePointer<SIMD<BFloat16>.Indices>
+) {
+    let indices = unsafe indices.pointee
+    unsafe result.pointee = SIMD<BFloat16>.tableLookupLanes(
+        SIMD<BFloat16>.repeating(BFloat16(bitPattern: 26)),
+        atUnchecked: indices
+    )
+}
+
+@inline(never)
+public func highwayTableLookupLanesBF16ConstantAInVectorCode(
+    _ result: UnsafeMutablePointer<SIMD<BFloat16>>,
+    atUnchecked indices: UnsafePointer<SIMD<Int16>>
+) {
+    let indices = unsafe indices.pointee
+    unsafe result.pointee = SIMD<BFloat16>(
+        raw: HighwayReference.Nothrow.tableLookupLanesBF16(
+            SIMD<BFloat16>(
+                raw: HighwayReference.Nothrow.repeatingBF16(BFloat16(bitPattern: 26).bitPattern)
+            ).raw,
+            indices.raw
+        )
+    )
+}
+
+@inline(never)
+public func portTableLookupLanesBF16ConstantIndicesInVectorCode(
+    _ result: UnsafeMutablePointer<SIMD<BFloat16>>,
+    _ a: UnsafePointer<SIMD<BFloat16>>
+) {
+    let a = unsafe a.pointee
+    unsafe result.pointee = SIMD<BFloat16>.tableLookupLanes(
+        a,
+        atUnchecked: SIMD<Int16>.repeating(1)
+    )
+}
+
+@inline(never)
+public func highwayTableLookupLanesBF16ConstantIndicesInVectorCode(
+    _ result: UnsafeMutablePointer<SIMD<BFloat16>>,
+    _ a: UnsafePointer<SIMD<BFloat16>>
+) {
+    let a = unsafe a.pointee
+    unsafe result.pointee = SIMD<BFloat16>(
+        raw: HighwayReference.Nothrow.tableLookupLanesBF16(
+            a.raw,
+            SIMD<Int16>(raw: HighwayReference.Nothrow.repeatingI16(1)).raw
+        )
+    )
+}
+
+@inline(never)
+public func portTwoTablesLookupLanesBF16InVectorCode(
+    _ result: UnsafeMutablePointer<SIMD<BFloat16>>,
+    _ a: UnsafePointer<SIMD<BFloat16>>,
+    _ b: UnsafePointer<SIMD<BFloat16>>,
+    atUnchecked indices: UnsafePointer<SIMD<BFloat16>.Indices>
+) {
+    let a = unsafe a.pointee
+    let b = unsafe b.pointee
+    let indices = unsafe indices.pointee
+    unsafe result.pointee = SIMD<BFloat16>.twoTablesLookupLanes(a, b, atUnchecked: indices)
+}
+
+@inline(never)
+public func highwayTwoTablesLookupLanesBF16InVectorCode(
+    _ result: UnsafeMutablePointer<SIMD<BFloat16>>,
+    _ a: UnsafePointer<SIMD<BFloat16>>,
+    _ b: UnsafePointer<SIMD<BFloat16>>,
+    atUnchecked indices: UnsafePointer<SIMD<Int16>>
+) {
+    let a = unsafe a.pointee
+    let b = unsafe b.pointee
+    let indices = unsafe indices.pointee
+    unsafe result.pointee = SIMD<BFloat16>(
+        raw: HighwayReference.Nothrow.twoTablesLookupLanesBF16(a.raw, b.raw, indices.raw)
+    )
+}
+
+@inline(never)
+public func portTwoTablesLookupLanesBF16ConstantAInVectorCode(
+    _ result: UnsafeMutablePointer<SIMD<BFloat16>>,
+    _ b: UnsafePointer<SIMD<BFloat16>>,
+    atUnchecked indices: UnsafePointer<SIMD<BFloat16>.Indices>
+) {
+    let b = unsafe b.pointee
+    let indices = unsafe indices.pointee
+    unsafe result.pointee = SIMD<BFloat16>.twoTablesLookupLanes(
+        SIMD<BFloat16>.repeating(BFloat16(bitPattern: 26)),
+        b,
+        atUnchecked: indices
+    )
+}
+
+@inline(never)
+public func highwayTwoTablesLookupLanesBF16ConstantAInVectorCode(
+    _ result: UnsafeMutablePointer<SIMD<BFloat16>>,
+    _ b: UnsafePointer<SIMD<BFloat16>>,
+    atUnchecked indices: UnsafePointer<SIMD<Int16>>
+) {
+    let b = unsafe b.pointee
+    let indices = unsafe indices.pointee
+    unsafe result.pointee = SIMD<BFloat16>(
+        raw: HighwayReference.Nothrow.twoTablesLookupLanesBF16(
+            SIMD<BFloat16>(
+                raw: HighwayReference.Nothrow.repeatingBF16(BFloat16(bitPattern: 26).bitPattern)
+            ).raw,
+            b.raw,
+            indices.raw
+        )
+    )
+}
+
+@inline(never)
+public func portTwoTablesLookupLanesBF16ConstantBInVectorCode(
+    _ result: UnsafeMutablePointer<SIMD<BFloat16>>,
+    _ a: UnsafePointer<SIMD<BFloat16>>,
+    atUnchecked indices: UnsafePointer<SIMD<BFloat16>.Indices>
+) {
+    let a = unsafe a.pointee
+    let indices = unsafe indices.pointee
+    unsafe result.pointee = SIMD<BFloat16>.twoTablesLookupLanes(
+        a,
+        SIMD<BFloat16>.repeating(BFloat16(bitPattern: 26)),
+        atUnchecked: indices
+    )
+}
+
+@inline(never)
+public func highwayTwoTablesLookupLanesBF16ConstantBInVectorCode(
+    _ result: UnsafeMutablePointer<SIMD<BFloat16>>,
+    _ a: UnsafePointer<SIMD<BFloat16>>,
+    atUnchecked indices: UnsafePointer<SIMD<Int16>>
+) {
+    let a = unsafe a.pointee
+    let indices = unsafe indices.pointee
+    unsafe result.pointee = SIMD<BFloat16>(
+        raw: HighwayReference.Nothrow.twoTablesLookupLanesBF16(
+            a.raw,
+            SIMD<BFloat16>(
+                raw: HighwayReference.Nothrow.repeatingBF16(BFloat16(bitPattern: 26).bitPattern)
+            ).raw,
+            indices.raw
+        )
+    )
+}
+
+@inline(never)
+public func portTwoTablesLookupLanesBF16ConstantIndicesInVectorCode(
+    _ result: UnsafeMutablePointer<SIMD<BFloat16>>,
+    _ a: UnsafePointer<SIMD<BFloat16>>,
+    _ b: UnsafePointer<SIMD<BFloat16>>
+) {
+    let a = unsafe a.pointee
+    let b = unsafe b.pointee
+    unsafe result.pointee = SIMD<BFloat16>.twoTablesLookupLanes(
+        a,
+        b,
+        atUnchecked: SIMD<Int16>.repeating(1)
+    )
+}
+
+@inline(never)
+public func highwayTwoTablesLookupLanesBF16ConstantIndicesInVectorCode(
+    _ result: UnsafeMutablePointer<SIMD<BFloat16>>,
+    _ a: UnsafePointer<SIMD<BFloat16>>,
+    _ b: UnsafePointer<SIMD<BFloat16>>
+) {
+    let a = unsafe a.pointee
+    let b = unsafe b.pointee
+    unsafe result.pointee = SIMD<BFloat16>(
+        raw: HighwayReference.Nothrow.twoTablesLookupLanesBF16(
+            a.raw,
+            b.raw,
+            SIMD<Int16>(raw: HighwayReference.Nothrow.repeatingI16(1)).raw
         )
     )
 }
@@ -3075,82 +3241,6 @@ public func highwayVectorBitPatternI64ToBF16ConstantAInVectorCode(
     unsafe result.pointee = SIMD<BFloat16>(
         raw: HighwayReference.Nothrow.vectorBitPatternI64ToBF16(
             SIMD<Int64>(raw: HighwayReference.Nothrow.repeatingI64(26)).raw
-        )
-    )
-}
-
-@inline(never)
-public func portVectorBitPatternF32ToBF16InVectorCode(
-    _ result: UnsafeMutablePointer<SIMD<BFloat16>>,
-    bitPattern a: UnsafePointer<SIMD<Float>>
-) {
-    let a = unsafe a.pointee
-    unsafe result.pointee = SIMD<BFloat16>.vector(bitPattern: a)
-}
-
-@inline(never)
-public func highwayVectorBitPatternF32ToBF16InVectorCode(
-    _ result: UnsafeMutablePointer<SIMD<BFloat16>>,
-    bitPattern a: UnsafePointer<SIMD<Float>>
-) {
-    let a = unsafe a.pointee
-    unsafe result.pointee = SIMD<BFloat16>(
-        raw: HighwayReference.Nothrow.vectorBitPatternF32ToBF16(a.raw)
-    )
-}
-
-@inline(never)
-public func portVectorBitPatternF32ToBF16ConstantAInVectorCode(
-    _ result: UnsafeMutablePointer<SIMD<BFloat16>>
-) {
-    unsafe result.pointee = SIMD<BFloat16>.vector(bitPattern: SIMD<Float>.repeating(1.5))
-}
-
-@inline(never)
-public func highwayVectorBitPatternF32ToBF16ConstantAInVectorCode(
-    _ result: UnsafeMutablePointer<SIMD<BFloat16>>
-) {
-    unsafe result.pointee = SIMD<BFloat16>(
-        raw: HighwayReference.Nothrow.vectorBitPatternF32ToBF16(
-            SIMD<Float>(raw: HighwayReference.Nothrow.repeatingF32(1.5)).raw
-        )
-    )
-}
-
-@inline(never)
-public func portVectorBitPatternF64ToBF16InVectorCode(
-    _ result: UnsafeMutablePointer<SIMD<BFloat16>>,
-    bitPattern a: UnsafePointer<SIMD<Double>>
-) {
-    let a = unsafe a.pointee
-    unsafe result.pointee = SIMD<BFloat16>.vector(bitPattern: a)
-}
-
-@inline(never)
-public func highwayVectorBitPatternF64ToBF16InVectorCode(
-    _ result: UnsafeMutablePointer<SIMD<BFloat16>>,
-    bitPattern a: UnsafePointer<SIMD<Double>>
-) {
-    let a = unsafe a.pointee
-    unsafe result.pointee = SIMD<BFloat16>(
-        raw: HighwayReference.Nothrow.vectorBitPatternF64ToBF16(a.raw)
-    )
-}
-
-@inline(never)
-public func portVectorBitPatternF64ToBF16ConstantAInVectorCode(
-    _ result: UnsafeMutablePointer<SIMD<BFloat16>>
-) {
-    unsafe result.pointee = SIMD<BFloat16>.vector(bitPattern: SIMD<Double>.repeating(1.5))
-}
-
-@inline(never)
-public func highwayVectorBitPatternF64ToBF16ConstantAInVectorCode(
-    _ result: UnsafeMutablePointer<SIMD<BFloat16>>
-) {
-    unsafe result.pointee = SIMD<BFloat16>(
-        raw: HighwayReference.Nothrow.vectorBitPatternF64ToBF16(
-            SIMD<Double>(raw: HighwayReference.Nothrow.repeatingF64(1.5)).raw
         )
     )
 }

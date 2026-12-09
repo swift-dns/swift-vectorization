@@ -868,7 +868,6 @@ struct ImmediateTemplate {
 
 struct ConstantArgument {
     let name: String
-    var cast = ""
     var applies: (Element) -> Bool = { _ in true }
     var vector = false
     var holds: ((Element) -> String)?
@@ -900,6 +899,7 @@ struct Op {
     let laneCapability: LaneCapability?
     let divides: Bool
     let requiresTrueLane: Bool
+    let limitsLaneAmountBelowLaneCount: Bool
     let slidesByTrueCount: Applies?
     let unorderedNaNs: UnorderedNaNs?
     let filtersUnorderedNaNs: Bool
@@ -920,6 +920,7 @@ struct Op {
     let appendsToOutputSpan: Bool
     let clampsSpanCount: Bool
     let limitsCountToSignedMaximum: Applies?
+    let highwayNarrowsCountOnSVE: Bool
     let leavesLanesUnspecified: Bool
     let mightFaultOnMaskedOffLanes: Bool
     let storesThroughSpanElementAddress: Bool
@@ -942,6 +943,7 @@ struct Op {
         laneCapability: LaneCapability? = nil,
         divides: Bool = false,
         requiresTrueLane: Bool = false,
+        limitsLaneAmountBelowLaneCount: Bool = false,
         slidesByTrueCount: Applies? = nil,
         unorderedNaNs: UnorderedNaNs? = nil,
         filtersUnorderedNaNs: Bool = false,
@@ -962,6 +964,7 @@ struct Op {
         appendsToOutputSpan: Bool = true,
         clampsSpanCount: Bool = false,
         limitsCountToSignedMaximum: Applies? = nil,
+        highwayNarrowsCountOnSVE: Bool = false,
         leavesLanesUnspecified: Bool = false,
         mightFaultOnMaskedOffLanes: Bool = false,
         storesThroughSpanElementAddress: Bool = false,
@@ -996,6 +999,7 @@ struct Op {
         self.laneCapability = laneCapability
         self.divides = divides
         self.requiresTrueLane = requiresTrueLane
+        self.limitsLaneAmountBelowLaneCount = limitsLaneAmountBelowLaneCount
         self.slidesByTrueCount = slidesByTrueCount
         self.unorderedNaNs = unorderedNaNs
         self.filtersUnorderedNaNs = filtersUnorderedNaNs
@@ -1016,6 +1020,7 @@ struct Op {
         self.appendsToOutputSpan = appendsToOutputSpan
         self.clampsSpanCount = clampsSpanCount
         self.limitsCountToSignedMaximum = limitsCountToSignedMaximum
+        self.highwayNarrowsCountOnSVE = highwayNarrowsCountOnSVE
         self.leavesLanesUnspecified = leavesLanesUnspecified
         self.mightFaultOnMaskedOffLanes = mightFaultOnMaskedOffLanes
         self.storesThroughSpanElementAddress = storesThroughSpanElementAddress
@@ -3256,6 +3261,10 @@ func sveActiveLanes(_ count: String, for element: Element) -> String {
     "__builtin_sve_svwhilelt_b\(element.bits)_u32(0, (uint32_t)(\(count)))"
 }
 
+func sveCountedLanes(for element: Element) -> String {
+    "__builtin_sve_svwhilelt_b\(element.bits)_u64(0, (uint64_t)(count))"
+}
+
 func sveClampedLanes(for element: Element) -> String {
     let lanes = element.laneCount
     let clamped = "__builtin_constant_p(count) && count > \(lanes) ? \(lanes) : (uint64_t)count"
@@ -3267,7 +3276,7 @@ func sveFirstLanes(for element: Element) -> String {
     let selected = sveBuiltin(
         "sel",
         [
-            sveActiveLanes("count", for: element),
+            sveCountedLanes(for: element),
             sveBuiltin("dup_n", ["(\(unsigned.cType))-1"], for: unsigned),
             sveBuiltin("dup_n", ["0"], for: unsigned),
         ],
@@ -3443,7 +3452,7 @@ func sveWidening(from narrow: Element, to wide: Element) -> String? {
 }
 
 func sveLoadFirst(for element: Element, spanned: Bool = false) -> String {
-    let active = spanned ? sveClampedLanes(for: element) : sveActiveLanes("count", for: element)
+    let active = spanned ? sveClampedLanes(for: element) : sveCountedLanes(for: element)
     let loaded = sveBuiltin("ld1", [active, "from"], for: element)
     return vectorResult(sveResult(loaded, for: element), for: element)
 }
@@ -15242,7 +15251,6 @@ let basicOps: [Op] = [
         span: .first,
         constantArgument: ConstantArgument(
             name: "count",
-            cast: "(uint32_t)",
             applies: { element in
                 element.bits >= 32 && !(element.category == .float && element.bits == 32)
             }
@@ -15262,7 +15270,8 @@ let basicOps: [Op] = [
         helpers: TargetBodies(
             avx2: { element in x86LoadFirstHelpers(for: element) },
             sse2: { element in x86LoadFirstHelpers(for: element) }
-        )
+        ),
+        highwayNarrowsCountOnSVE: true
     ) { element in
         let size = "\(clampedCount(to: element.laneCount)) * sizeof(\(element.cType))"
         return """
@@ -17083,7 +17092,7 @@ let basicOps: [Op] = [
         .mask,
         .all,
         section: .createMask,
-        constantArgument: ConstantArgument(name: "count", cast: "(uint32_t)"),
+        constantArgument: ConstantArgument(name: "count"),
         targets: TargetBodies(
             neon: { element in signedFirstLanes(for: element) },
             sve2_128: { element in sveFirstLanes(for: element) },
@@ -17095,7 +17104,8 @@ let basicOps: [Op] = [
                 element.bits == 64
                     ? x86Int64FirstLanes(for: element) : signedFirstLanes(for: element)
             }
-        )
+        ),
+        highwayNarrowsCountOnSVE: true
     ) { element in
         let lanes = element.laneCount
         let offsets = iota(as: element.cUnsignedVector, lanes: lanes)
@@ -17496,6 +17506,7 @@ let basicOps: [Op] = [
         .all,
         section: .slideAcrossBlocks,
         constantArgument: ConstantArgument(name: "lanes"),
+        limitsLaneAmountBelowLaneCount: true,
         targets: slideTargets(.up)
     ) { element in
         portableSlide(.up, for: element)
@@ -17520,6 +17531,7 @@ let basicOps: [Op] = [
         .vector,
         .all,
         section: .slideAcrossBlocks,
+        limitsLaneAmountBelowLaneCount: true,
         targets: slideTargets(.down)
     ) { element in
         portableSlide(.down, for: element)
@@ -22749,6 +22761,7 @@ let maskOps: [Op] = [
         .mask,
         .all,
         section: .slideMaskAcrossBlocks,
+        limitsLaneAmountBelowLaneCount: true,
         identifier: "slideMaskUpLanes",
         targets: TargetBodies(
             sve: { element in sveSlideMaskLanes(.up, for: element) },
@@ -22764,6 +22777,7 @@ let maskOps: [Op] = [
         .mask,
         .all,
         section: .slideMaskAcrossBlocks,
+        limitsLaneAmountBelowLaneCount: true,
         identifier: "slideMaskDownLanes",
         targets: TargetBodies(
             sve: { element in sveSlideMaskLanes(.down, for: element) },
@@ -26350,7 +26364,10 @@ func x86Avx3EmulatedCompressed(not: Bool, for element: Element) -> String {
 
 func x86Avx3Partitioned(for element: Element) -> String {
     guard element.width == 64, element.bits < 32 else {
-        return partitioned(isPartition: element.bits == 64, for: element)
+        return partitioned(
+            isPartition: x86CompressIsPartition(level: .avx3, for: element),
+            for: element
+        )
     }
     let type = x86MaskType(lanes: element.laneCount)
     let accepted = x86Avx3EmulatedCompression(bits: "bits", tag: "", for: element)
@@ -26799,6 +26816,34 @@ func neonPartitionedBytes(for element: Element) -> String {
         """
 }
 
+func neonCompressIsPartition(for element: Element) -> Bool {
+    element.bits != 8
+}
+
+func sve2_128CompressIsPartition(for element: Element) -> Bool {
+    element.bits == 64
+}
+
+func sveCompressIsPartition(for element: Element) -> Bool {
+    element.bits == 64 && element.width == 32
+}
+
+func x86CompressIsPartition(level: X86Level, for element: Element) -> Bool {
+    level >= .avx3 ? element.bits == 64 : element.bits != 8
+}
+
+func compressIsPartitionTargets() -> TargetBodies<Element> {
+    TargetBodies(
+        neon: { "return \(neonCompressIsPartition(for: $0));" },
+        sve2_128: { "return \(sve2_128CompressIsPartition(for: $0));" },
+        sve: { "return \(sveCompressIsPartition(for: $0));" },
+        avx3dl: { "return \(x86CompressIsPartition(level: .avx3dl, for: $0));" },
+        avx3: { "return \(x86CompressIsPartition(level: .avx3, for: $0));" },
+        avx2: { "return \(x86CompressIsPartition(level: .avx2, for: $0));" },
+        sse2: { "return \(x86CompressIsPartition(level: .sse2, for: $0));" }
+    )
+}
+
 func partitioned(isPartition: Bool, for element: Element) -> String {
     let compressed = "\(cFunctionName("compressed", element))(\(rawName("a")), \(rawName("mask")))"
     guard !isPartition else { return "return \(compressed);" }
@@ -26950,18 +26995,18 @@ let compressOps: [Op] = [
         slidesByTrueCount: .integer(bits: [8]),
         identifier: "partitioned",
         targets: TargetBodies(
-            neon: { partitioned(isPartition: $0.bits != 8, for: $0) },
+            neon: { partitioned(isPartition: neonCompressIsPartition(for: $0), for: $0) },
             sve2_128: {
                 switch $0.bits {
                 case 64: nil
-                case 32: partitioned(isPartition: false, for: $0)
+                case 32: partitioned(isPartition: sve2_128CompressIsPartition(for: $0), for: $0)
                 case 16: neonCompressed(not: false, for: $0)
                 default: neonPartitionedBytes(for: $0)
                 }
             },
             sve: { element in
                 let body = partitioned(
-                    isPartition: element.bits == 64 && element.width == 32,
+                    isPartition: sveCompressIsPartition(for: element),
                     for: element
                 )
                 guard element.bits <= 16 else { return body }
@@ -26971,10 +27016,16 @@ let compressOps: [Op] = [
                     otherwise: body
                 )
             },
-            avx3dl: { partitioned(isPartition: $0.bits == 64, for: $0) },
+            avx3dl: {
+                partitioned(isPartition: x86CompressIsPartition(level: .avx3dl, for: $0), for: $0)
+            },
             avx3: { x86Avx3Partitioned(for: $0) },
-            avx2: { partitioned(isPartition: $0.bits != 8, for: $0) },
-            sse2: { partitioned(isPartition: $0.bits != 8, for: $0) }
+            avx2: {
+                partitioned(isPartition: x86CompressIsPartition(level: .avx2, for: $0), for: $0)
+            },
+            sse2: {
+                partitioned(isPartition: x86CompressIsPartition(level: .sse2, for: $0), for: $0)
+            }
         )
     ) { element in
         portableCompressed(not: false, for: element)
@@ -29419,7 +29470,7 @@ func sveBlendedStore(for element: Element) -> String {
 }
 
 func sveLoadFirstOtherwise(for element: Element) -> String {
-    let active = sveActiveLanes("count", for: element)
+    let active = sveCountedLanes(for: element)
     let loaded = sveBuiltin("ld1", [active, "from"], for: element)
     let selected = sveBuiltin(
         "sel",
@@ -29433,14 +29484,14 @@ func sveSafeFill(for element: Element) -> String {
     let filled = sveBuiltin("dup_n", ["value"], for: element)
     let stored = sveBuiltin(
         "st1",
-        [sveActiveLanes("count", for: element), "to", filled],
+        [sveCountedLanes(for: element), "to", filled],
         for: element
     )
     return "\(stored);"
 }
 
 func sveSafeCopy(for element: Element) -> String {
-    let active = sveActiveLanes("count", for: element)
+    let active = sveCountedLanes(for: element)
     let loaded = sveBuiltin("ld1", [active, "from"], for: element)
     return "\(sveBuiltin("st1", [active, "to", loaded], for: element));"
 }
@@ -30163,7 +30214,7 @@ func x86BlendedMaskedLoad(for element: Element) -> String {
 
 func sveActiveGatherLanes(selecting: Bool, firstLanes: Bool, for element: Element) -> String {
     if selecting { return svePredicate(of: "mask", for: element) }
-    return firstLanes ? sveActiveLanes("count", for: element) : sveAllLanes(of: element)
+    return firstLanes ? sveCountedLanes(for: element) : sveAllLanes(of: element)
 }
 
 func sveGathering(
@@ -30373,7 +30424,8 @@ let memoryOps: [Op] =
                     )
                 }
             ),
-            limitsCountToSignedMaximum: .allAndHalfPrecision(bits: [8, 16])
+            limitsCountToSignedMaximum: .allAndHalfPrecision(bits: [8, 16]),
+            highwayNarrowsCountOnSVE: true
         ) { element in
             portableLoadFirstOtherwise(for: element)
         },
@@ -30483,7 +30535,8 @@ let memoryOps: [Op] =
             section: .scatterGather,
             span: .gathered,
             identifier: "gatherFirst",
-            targets: x86GatherTargets(firstLanes: true)
+            targets: x86GatherTargets(firstLanes: true),
+            highwayNarrowsCountOnSVE: true
         ) { element in
             gatheredFirst(for: element)
         },
@@ -30496,7 +30549,8 @@ let memoryOps: [Op] =
             section: .scatterGather,
             span: .gathered,
             identifier: "gatherFirstOtherwise",
-            targets: x86GatherTargets(otherwise: true, firstLanes: true)
+            targets: x86GatherTargets(otherwise: true, firstLanes: true),
+            highwayNarrowsCountOnSVE: true
         ) { element in
             gatheredFirst(otherwise: true, for: element)
         },
@@ -30561,7 +30615,8 @@ let memoryOps: [Op] =
             span: .gathered,
             identifier: "scatterFirst",
             targets: x86Avx3ScatterTargets(firstLanes: true),
-            appendsToOutputSpan: false
+            appendsToOutputSpan: false,
+            highwayNarrowsCountOnSVE: true
         ) { element in
             scatteredLanes("to[indices[i]] = a[i];", condition: "i < count", for: element)
         },
@@ -39354,8 +39409,8 @@ let bitwiseHalfPrecisionOps: [String: [Element]] = [
     "slide1DownFillingWith": halfPrecisionElements,
     "tableLookupBytes": halfPrecisionElements,
     "tableLookupBytesOrZero": halfPrecisionElements,
-    "tableLookupLanes": [float16],
-    "twoTablesLookupLanes": [float16],
+    "tableLookupLanes": halfPrecisionElements,
+    "twoTablesLookupLanes": halfPrecisionElements,
     "loadInterleaved2": halfPrecisionElements,
     "loadInterleaved3": halfPrecisionElements,
     "loadInterleaved4": halfPrecisionElements,
@@ -39751,7 +39806,12 @@ let float16ComposedOps: Set<String> = [
 
 let nativeFloat16Condition = "(HWY_HAVE_FLOAT16 && HWY_ARCH_ARM) || HWY_TARGET == HWY_EMU128"
 
-let bfloat16ComposedOps: Set<String> = ["indices", "loadIndices"]
+let bfloat16ComposedOps: Set<String> = [
+    "indices",
+    "loadIndices",
+    "tableLookupLanes",
+    "twoTablesLookupLanes",
+]
 
 let bfloat16LookupCondition = "HWY_ARCH_ARM || HWY_TARGET == HWY_EMU128"
 
@@ -44836,6 +44896,8 @@ func generateReferenceHeader() -> String {
         let tailIsDeterministic = referenceFunctionName("compressTailIsDeterministic", element)
         output += "HWY_INLINE bool \(tailIsDeterministic)()"
         output += " { return compressTailIsDeterministic<\(element.hwyType)>(); }\n"
+        output += "HWY_INLINE bool \(referenceFunctionName("compressedIsPartition", element))()"
+        output += " { return hn::CompressIsPartition<\(element.hwyType)>::value != 0; }\n"
         for capability in laneCapabilities where capability.applies.matches(element) {
             output += "HWY_INLINE bool \(referenceFunctionName(capability.name, element))()"
             output += " { return \(capability.reference(for: element)); }\n"
@@ -45189,7 +45251,6 @@ func cBody(of op: Op, for element: Element) -> String {
         let arguments = bindings(of: op, for: element)
             .filter { !$0.cDeclaration.isEmpty }
             .map { String($0.cDeclaration.split(separator: " ").last ?? "") }
-            .map { $0 == constant.name ? "\(constant.cast)\($0)" : $0 }
         let call = "\(neonHelperName(of: op, for: element))(\(arguments.joined(separator: ", ")))"
         let delegation = op.returns == .void ? "\(call);\n  return;" : "return \(call);"
         let known =
@@ -47489,6 +47550,16 @@ func generateHeader() -> String {
             parameters: [],
             body: "return CVECTORIZATION_OPS_VECTOR_BYTES;"
         )
+        output += cFunction(
+            returns: "bool",
+            name: cFunctionName("compressedIsPartition", element),
+            parameters: [],
+            body: cBody(
+                compressIsPartitionTargets(),
+                for: element,
+                portable: { _ in "return true;" }
+            )
+        )
         output += cRawConversions(of: element)
         output += cNarrowRawConversions(of: element)
         output += cMaskReads(of: element)
@@ -48280,9 +48351,17 @@ func hasCheckedForms(_ op: Op) -> Bool {
 
 /// What a lane amount form checks before it hands the amount on, as a Swift condition and the
 /// message for when it fails. Highway's NEON slides read their index tables out of bounds above
-/// `laneCount`.
-func laneAmountChecks() -> [Check] {
-    [
+/// `laneCount`, and Highway defines the plain slides below `laneCount` only.
+func laneAmountChecks(of op: Op) -> [Check] {
+    if op.limitsLaneAmountBelowLaneCount {
+        return [
+            (
+                "lanes >= 0 && lanes < laneCount",
+                "Lane amount is negative or at least as many as a vector has lanes"
+            )
+        ]
+    }
+    return [
         (
             "lanes >= 0 && lanes <= laneCount",
             "Lane amount is negative or more than a vector has lanes"
@@ -48330,7 +48409,7 @@ func uncheckedFormChecks(of op: Op, for element: Element) -> [Check] {
     if takesIndices(op) { return indexChecks(of: op, for: element) }
     if op.parameters.contains(.laneIndex) { return laneIndexChecks() }
     if op.parameters.contains(.tupleIndex) { return tupleIndexChecks(count: tupleCount(of: op)) }
-    return laneAmountChecks()
+    return laneAmountChecks(of: op)
 }
 
 func genericFormChecks(of op: Op) -> [Check]? {
@@ -48338,7 +48417,7 @@ func genericFormChecks(of op: Op) -> [Check]? {
     if !op.immediates.isEmpty { return op.immediates.map { $0.genericCheck() } }
     if op.parameters.contains(.laneIndex) { return laneIndexChecks() }
     if op.parameters.contains(.tupleIndex) { return tupleIndexChecks(count: tupleCount(of: op)) }
-    return laneAmountChecks()
+    return laneAmountChecks(of: op)
 }
 
 /// The members of an op that takes a lane amount or indices: a checked form that traps on those
@@ -51168,7 +51247,12 @@ let documentationEntries = [
         summary:
             "Returns the lanes of `vector` where `mask` is true, compacted into the lowest lanes "
             + "in order.",
-        paragraphs: ["The lanes after the compacted ones are implementation-defined."],
+        paragraphs: [
+            """
+            The lanes after the compacted ones are the lanes where `mask` is false if \
+            `compressedIsPartition` is true, and implementation-defined otherwise.
+            """
+        ],
         parameters: [
             "vector": "The vector whose lanes are compacted.",
             "mask": "The mask whose true lanes are compacted.",
@@ -51180,7 +51264,12 @@ let documentationEntries = [
         summary:
             "Returns the lanes of `vector` whose bit in `bits` is set, compacted into the lowest "
             + "lanes in order.",
-        paragraphs: ["The lanes after the compacted ones are implementation-defined."],
+        paragraphs: [
+            """
+            The lanes after the compacted ones are the lanes whose bit in `bits` is clear if \
+            `compressedIsPartition` is true, and implementation-defined otherwise.
+            """
+        ],
         parameters: [
             "vector": "The vector whose lanes are compacted.",
             "bits":
@@ -51212,7 +51301,12 @@ let documentationEntries = [
         summary:
             "Returns the lanes of `vector` where `mask` is false, compacted into the lowest lanes "
             + "in order.",
-        paragraphs: ["The lanes after the compacted ones are implementation-defined."],
+        paragraphs: [
+            """
+            The lanes after the compacted ones are the lanes where `mask` is true if \
+            `compressedIsPartition` is true, and implementation-defined otherwise.
+            """
+        ],
         parameters: [
             "vector": "The vector whose lanes are compacted.",
             "mask": "The mask whose false lanes are compacted.",
@@ -51325,7 +51419,6 @@ let documentationEntries = [
     Documentation(
         "slideMaskDownLanes",
         formula: "i + lanes < laneCount ? mask[i + lanes] : false",
-        paragraphs: ["The result is implementation-defined if `lanes` equals `laneCount`."],
         parameters: [
             "mask": "The mask to slide down.",
             "lanes": "The number of lanes to slide down by.",
@@ -51335,7 +51428,6 @@ let documentationEntries = [
     Documentation(
         "slideMaskUpLanes",
         formula: "i >= lanes ? mask[i - lanes] : false",
-        paragraphs: ["The result is implementation-defined if `lanes` equals `laneCount`."],
         parameters: [
             "mask": "The mask to slide up.",
             "lanes": "The number of lanes to slide up by.",
@@ -51510,7 +51602,6 @@ let documentationEntries = [
     Documentation(
         "slideDownLanes",
         formula: "i + lanes < laneCount ? vector[i + lanes] : 0",
-        paragraphs: ["The result is implementation-defined if `lanes` equals `laneCount`."],
         parameters: [
             "vector": "The vector to slide down.",
             "lanes": "The number of lanes to slide down by.",
@@ -51541,7 +51632,6 @@ let documentationEntries = [
     Documentation(
         "slideUpLanes",
         formula: "i >= lanes ? vector[i - lanes] : 0",
-        paragraphs: ["The result is implementation-defined if `lanes` equals `laneCount`."],
         parameters: [
             "vector": "The vector to slide up.",
             "lanes": "The number of lanes to slide up by.",
@@ -53774,7 +53864,8 @@ let documentationEntries = [
             "Returns `InvMixColumns(state)`, the InvMixColumns operation of the AES decryption "
             + "algorithm, for each block.",
         paragraphs: [
-            "The AES Equivalent Inverse Cipher uses this operation in its key expansion."
+            "The AES Equivalent Inverse Cipher uses this operation in its key expansion.",
+            "The latency is independent of the input values.",
         ],
         parameters: ["state": "The vector of AES states, one per block."],
         returns: "The states after the operation."
@@ -53804,6 +53895,7 @@ let documentationEntries = [
         summary:
             "Returns `SubBytes(ShiftRows(state)) ^ roundKey`, the last round of AES encryption of "
             + "each block.",
+        paragraphs: ["The latency is independent of the input values."],
         parameters: [
             "state": "The vector of AES states, one per block.",
             "roundKey": "The vector of round keys, one per block.",
@@ -53815,6 +53907,7 @@ let documentationEntries = [
         summary:
             "Returns `InvShiftRows(InvSubBytes(state)) ^ roundKey`, the last round of AES "
             + "decryption of each block.",
+        paragraphs: ["The latency is independent of the input values."],
         parameters: [
             "state": "The vector of AES states, one per block.",
             "roundKey": "The vector of round keys, one per block.",
@@ -53826,6 +53919,7 @@ let documentationEntries = [
         summary:
             "Returns `MixColumns(SubBytes(ShiftRows(state))) ^ roundKey`, one round of AES "
             + "encryption of each block.",
+        paragraphs: ["The latency is independent of the input values."],
         parameters: [
             "state": "The vector of AES states, one per block.",
             "roundKey": "The vector of round keys, one per block.",
@@ -53837,6 +53931,7 @@ let documentationEntries = [
         summary:
             "Returns `InvMixColumns(InvShiftRows(InvSubBytes(state))) ^ roundKey`, one round of "
             + "AES decryption of each block with the Equivalent Inverse Cipher.",
+        paragraphs: ["The latency is independent of the input values."],
         parameters: [
             "state": "The vector of AES states, one per block.",
             "roundKey": "The vector of round keys, one per block.",
@@ -53848,6 +53943,12 @@ let documentationEntries = [
         summary:
             "Returns the 128-bit carryless product of the lower 64 bits of `lhs` and `rhs` in "
             + "each block.",
+        paragraphs: [
+            DocumentedParagraph(
+                "The latency is independent of the input values, assuming that is true of normal "
+                    + "integer multiplication."
+            )
+        ],
         parameters: [
             "lhs": "The first vector to multiply.",
             "rhs": "The second vector to multiply.",
@@ -53859,6 +53960,12 @@ let documentationEntries = [
         summary:
             "Returns the 128-bit carryless product of the upper 64 bits of `lhs` and `rhs` in "
             + "each block.",
+        paragraphs: [
+            DocumentedParagraph(
+                "The latency is independent of the input values, assuming that is true of normal "
+                    + "integer multiplication."
+            )
+        ],
         parameters: [
             "lhs": "The first vector to multiply.",
             "rhs": "The second vector to multiply.",
@@ -54287,8 +54394,9 @@ func outputSpanConditions(_ extent: SpanExtent, in element: Element?) -> [String
     }
 }
 
-func laneAmountConditions() -> [String] {
-    ["`lanes` is in range of `0...laneCount`"]
+func laneAmountConditions(of op: Op) -> [String] {
+    let range = op.limitsLaneAmountBelowLaneCount ? "0..<laneCount" : "0...laneCount"
+    return ["`lanes` is in range of `\(range)`"]
 }
 
 func indexConditions(of op: Op, in element: Element?) -> [String] {
@@ -54319,7 +54427,7 @@ func uncheckedFormConditions(of op: Op, in element: Element?) -> [String] {
     if op.parameters.contains(.tupleIndex) {
         return tupleIndexConditions(count: tupleCount(of: op))
     }
-    return laneAmountConditions()
+    return laneAmountConditions(of: op)
 }
 
 func genericFormConditions(of op: Op) -> [String]? {
@@ -54333,7 +54441,7 @@ func genericFormConditions(of op: Op) -> [String]? {
     if op.parameters.contains(.tupleIndex) {
         return tupleIndexConditions(count: tupleCount(of: op))
     }
-    return laneAmountConditions()
+    return laneAmountConditions(of: op)
 }
 
 func laneCapabilityConditions(of op: Op, in element: Element?) -> [String] {
@@ -54712,6 +54820,12 @@ func staticRequirements(of elementProtocol: ElementProtocol) -> [StaticRequireme
                 type: "Int",
                 documentation:
                     "The alignment in bytes that the aligned memory ops require: the size of a `SIMD<Lane>`."
+            ),
+            StaticRequirement(
+                name: "compressedIsPartition",
+                type: "Bool",
+                documentation:
+                    "Whether `compressed` puts the lanes it leaves out last, as Highway's `CompressIsPartition`."
             ),
         ]
     }
@@ -56981,7 +57095,9 @@ func hasOutOfContractInputs(_ op: Op) -> Bool {
     guard !op.requiresTrueLane else { return true }
     return op.parameters.contains { parameter in
         switch parameter {
-        case .shiftAmount, .shiftCounts, .laneAmount, .indices, .laneIndices, .lookupIndices:
+        case .laneAmount:
+            return !op.limitsLaneAmountBelowLaneCount
+        case .shiftAmount, .shiftCounts, .indices, .laneIndices, .lookupIndices:
             return true
         default: return false
         }
@@ -57198,9 +57314,11 @@ func referenceInputs(
         case .count where op.clampsSpanCount:
             values = "Inputs.counts(through: \(guarded ? "H.laneCount" : "2 * H.laneCount"))"
         case .count where usesSpanCounts(of: op, for: element):
-            values = "Inputs.bufferCounts(lanes: H.laneCount)"
+            values = "Inputs.bufferCounts(lanes: H.laneCount\(narrowedCountArgument(of: op)))"
         case .count:
-            values = "Inputs.maskCounts(lanes: H.laneCount, lane: \(element.swiftMaskLane).self)"
+            let lane = "lane: \(element.swiftMaskLane).self"
+            values =
+                "Inputs.maskCounts(lanes: H.laneCount, \(lane)\(narrowedCountArgument(of: op)))"
         case .shiftAmount:
             values = "Inputs.shiftAmounts(bits: \(element.bits), inContract: \(inContract))"
         case .shiftCounts:
@@ -57395,6 +57513,17 @@ let assertionsDisabling: Disabling = (
 let maskedOffLanesDisabling: Disabling = (
     "SIMDTarget.memoryOpsMightFault", "The lanes the mask leaves out can fault on this target"
 )
+
+let narrowedCountDisabling: Disabling = (
+    "isSVE", "Highway narrows a count to 32 bits on SVE, which the port does not"
+)
+
+func narrowedCountDisablings(of op: Op, parameter: Parameter, literal: String) -> [Disabling] {
+    guard op.highwayNarrowsCountOnSVE, parameter == .count, let count = Int(literal),
+        count >= 1 << 32
+    else { return [] }
+    return [narrowedCountDisabling]
+}
 
 func outOfContractDisabling(of op: Op) -> [Disabling] {
     if op.requiresTrueLane {
@@ -58121,6 +58250,17 @@ func laneCapabilityReferenceTest(_ capability: LaneCapability, for element: Elem
     )
 }
 
+func compressedIsPartitionReferenceTest(for element: Element) -> String {
+    let call = referenceCall(referenceFunctionName("compressedIsPartition", element), [])
+    return referenceTestFunction(
+        "compressedIsPartition",
+        label: "compressedIsPartition",
+        for: element,
+        inputs: [],
+        statements: "mismatches.check(H.compressedIsPartition, \(call), \"\")"
+    )
+}
+
 func blockCountReferenceTest(for element: Element) -> String {
     let call = referenceCall(referenceFunctionName("blockCount", element), [])
     return referenceTestFunction(
@@ -58560,7 +58700,10 @@ let referenceTestImports = """
     """
 
 func generateReferenceTests(_ element: Element) -> String {
-    var tests = [laneCountReferenceTest(for: element), blockCountReferenceTest(for: element)]
+    var tests = [
+        laneCountReferenceTest(for: element), blockCountReferenceTest(for: element),
+        compressedIsPartitionReferenceTest(for: element),
+    ]
     for capability in laneCapabilities where capability.applies.matches(element) {
         tests.append(laneCapabilityReferenceTest(capability, for: element))
     }
@@ -61088,6 +61231,10 @@ func constantGroups(of op: Op, for element: Element) -> [[Int]] {
     }.sorted { $0.lexicographicallyPrecedes($1) }
 }
 
+func narrowedCountArgument(of op: Op) -> String {
+    op.highwayNarrowsCountOnSVE ? ", highwayNarrowsOnSVE: true" : ""
+}
+
 func usesSpanCounts(of op: Op, for element: Element) -> Bool {
     op.span != nil && op.limitsCountToSignedMaximum?.matches(element) != true
 }
@@ -61935,9 +62082,9 @@ func constantTest(
 
 let jointConstantAmounts = integerConstants([0, 1, 2, 3, 4, 7, 8, 15, 16, 31, 32, 63, 64])
 
-func constantLaneCondition(_ literal: String, of parameter: Parameter) -> String? {
+func constantLaneCondition(_ literal: String, of parameter: Parameter, in op: Op) -> String? {
     switch parameter {
-    case .laneAmount: "\(literal) <= H.laneCount"
+    case .laneAmount: "\(literal) \(op.limitsLaneAmountBelowLaneCount ? "<" : "<=") H.laneCount"
     case .laneIndex: "\(literal) < H.laneCount"
     default: nil
     }
@@ -62117,7 +62264,7 @@ func jointConstantTests(
         let amounts = zip(group, values).compactMap { index, value in
             op.parameters[index] == .immediate
                 ? immediateCondition(immediate(at: index), value: value.literal, for: element)
-                : constantLaneCondition(value.literal, of: op.parameters[index])
+                : constantLaneCondition(value.literal, of: op.parameters[index], in: op)
         }
         members.append(
             constantTest(
@@ -62288,6 +62435,8 @@ func constantTests(of op: Op, for element: Element) -> [String] {
             values = integerConstants(
                 constantCounts(spanned: usesSpanCounts(of: op, for: element), for: element)
             )
+        case .laneAmount where op.limitsLaneAmountBelowLaneCount:
+            values = integerConstants(Array(0..<element.at(width: 64).laneCount))
         case .laneAmount:
             values = integerConstants(Array(0...element.at(width: 64).laneCount))
         case .laneIndex:
@@ -62321,7 +62470,16 @@ func constantTests(of op: Op, for element: Element) -> [String] {
                 members.append(
                     constantTest(
                         guardedTest,
-                        enabledIf: constantLaneCondition(value.literal, of: op.parameters[index]),
+                        enabledIf: constantLaneCondition(
+                            value.literal,
+                            of: op.parameters[index],
+                            in: op
+                        ),
+                        disabling: narrowedCountDisablings(
+                            of: op,
+                            parameter: op.parameters[index],
+                            literal: value.literal
+                        ),
                         calls: ["\(helper)(\(value.literal))"]
                     )
                 )

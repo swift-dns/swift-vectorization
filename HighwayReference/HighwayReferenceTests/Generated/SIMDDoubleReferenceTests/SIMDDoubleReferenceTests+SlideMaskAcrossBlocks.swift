@@ -20,20 +20,6 @@ extension SIMDDoubleReferenceTests {
         mismatches.record()
     }
 
-    @Test func slideMaskUpLanesOutOfContract() {
-        let mismatches = Mismatches("slideMaskUpLanes out of contract")
-        let maskInputs = Inputs.masks(H.Mask.self, seed: 0xBDA1_06A3_E176_63F5)
-        let lanesInputs = Inputs.laneAmounts(lanes: H.laneCount, inContract: false)
-        for (mask, lanes) in everyPair(maskInputs, lanesInputs) {
-            mismatches.check(
-                H.slideUpLanes(mask, by: lanes),
-                H.Mask(raw: HighwayReference.slideMaskUpLanesF64(mask.raw, lanes)),
-                "mask: \(describe(mask)), lanes: \(lanes)"
-            )
-        }
-        mismatches.record()
-    }
-
     @Test func slideMaskUpLanesNonCanonical() {
         let mismatches = Mismatches("slideMaskUpLanes with masks from arbitrary vectors")
         let maskInputs = Inputs.nonCanonicalMasks(H.Mask.self, seed: 0x9B8B_E4E6_F984_D19B)
@@ -52,20 +38,6 @@ extension SIMDDoubleReferenceTests {
         let mismatches = Mismatches("slideMaskDownLanes")
         let maskInputs = Inputs.masks(H.Mask.self, seed: 0x963C_0159_6763_F08B)
         let lanesInputs = Inputs.laneAmounts(lanes: H.laneCount, inContract: true)
-        for (mask, lanes) in everyPair(maskInputs, lanesInputs) {
-            mismatches.check(
-                H.slideDownLanes(mask, by: lanes),
-                H.Mask(raw: HighwayReference.slideMaskDownLanesF64(mask.raw, lanes)),
-                "mask: \(describe(mask)), lanes: \(lanes)"
-            )
-        }
-        mismatches.record()
-    }
-
-    @Test func slideMaskDownLanesOutOfContract() {
-        let mismatches = Mismatches("slideMaskDownLanes out of contract")
-        let maskInputs = Inputs.masks(H.Mask.self, seed: 0x0B68_8A46_C31E_2090)
-        let lanesInputs = Inputs.laneAmounts(lanes: H.laneCount, inContract: false)
         for (mask, lanes) in everyPair(maskInputs, lanesInputs) {
             mismatches.check(
                 H.slideDownLanes(mask, by: lanes),

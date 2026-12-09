@@ -4,6 +4,82 @@
 import CHighwayReference
 public import Vectorization
 
+@inline(never)
+public func portVectorBitPatternF32ToBF16InVectorCode(
+    _ result: UnsafeMutablePointer<SIMD<BFloat16>>,
+    bitPattern a: UnsafePointer<SIMD<Float>>
+) {
+    let a = unsafe a.pointee
+    unsafe result.pointee = SIMD<BFloat16>.vector(bitPattern: a)
+}
+
+@inline(never)
+public func highwayVectorBitPatternF32ToBF16InVectorCode(
+    _ result: UnsafeMutablePointer<SIMD<BFloat16>>,
+    bitPattern a: UnsafePointer<SIMD<Float>>
+) {
+    let a = unsafe a.pointee
+    unsafe result.pointee = SIMD<BFloat16>(
+        raw: HighwayReference.Nothrow.vectorBitPatternF32ToBF16(a.raw)
+    )
+}
+
+@inline(never)
+public func portVectorBitPatternF32ToBF16ConstantAInVectorCode(
+    _ result: UnsafeMutablePointer<SIMD<BFloat16>>
+) {
+    unsafe result.pointee = SIMD<BFloat16>.vector(bitPattern: SIMD<Float>.repeating(1.5))
+}
+
+@inline(never)
+public func highwayVectorBitPatternF32ToBF16ConstantAInVectorCode(
+    _ result: UnsafeMutablePointer<SIMD<BFloat16>>
+) {
+    unsafe result.pointee = SIMD<BFloat16>(
+        raw: HighwayReference.Nothrow.vectorBitPatternF32ToBF16(
+            SIMD<Float>(raw: HighwayReference.Nothrow.repeatingF32(1.5)).raw
+        )
+    )
+}
+
+@inline(never)
+public func portVectorBitPatternF64ToBF16InVectorCode(
+    _ result: UnsafeMutablePointer<SIMD<BFloat16>>,
+    bitPattern a: UnsafePointer<SIMD<Double>>
+) {
+    let a = unsafe a.pointee
+    unsafe result.pointee = SIMD<BFloat16>.vector(bitPattern: a)
+}
+
+@inline(never)
+public func highwayVectorBitPatternF64ToBF16InVectorCode(
+    _ result: UnsafeMutablePointer<SIMD<BFloat16>>,
+    bitPattern a: UnsafePointer<SIMD<Double>>
+) {
+    let a = unsafe a.pointee
+    unsafe result.pointee = SIMD<BFloat16>(
+        raw: HighwayReference.Nothrow.vectorBitPatternF64ToBF16(a.raw)
+    )
+}
+
+@inline(never)
+public func portVectorBitPatternF64ToBF16ConstantAInVectorCode(
+    _ result: UnsafeMutablePointer<SIMD<BFloat16>>
+) {
+    unsafe result.pointee = SIMD<BFloat16>.vector(bitPattern: SIMD<Double>.repeating(1.5))
+}
+
+@inline(never)
+public func highwayVectorBitPatternF64ToBF16ConstantAInVectorCode(
+    _ result: UnsafeMutablePointer<SIMD<BFloat16>>
+) {
+    unsafe result.pointee = SIMD<BFloat16>(
+        raw: HighwayReference.Nothrow.vectorBitPatternF64ToBF16(
+            SIMD<Double>(raw: HighwayReference.Nothrow.repeatingF64(1.5)).raw
+        )
+    )
+}
+
 #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
 @available(SwiftStdlib 5.3, *)
 @inline(never)
@@ -2743,46 +2819,6 @@ public func highwayHalfVectorZeroExtendingResizingHalfU8ToBF16InVectorCode(
     let a = unsafe a.pointee
     unsafe result.pointee = SIMD<BFloat16>.HalfVector(
         raw: HighwayReference.Nothrow.halfVectorZeroExtendingResizingHalfU8ToBF16(a.raw)
-    )
-}
-
-@inline(never)
-public func portQuarterVectorZeroExtendingResizingHalfU8ToBF16InVectorCode(
-    _ result: UnsafeMutablePointer<SIMD<BFloat16>.QuarterVector>,
-    zeroExtendingResizing a: UnsafePointer<SIMD<UInt8>.HalfVector>
-) {
-    let a = unsafe a.pointee
-    unsafe result.pointee = SIMD<BFloat16>.quarterVector(zeroExtendingResizing: a)
-}
-
-@inline(never)
-public func highwayQuarterVectorZeroExtendingResizingHalfU8ToBF16InVectorCode(
-    _ result: UnsafeMutablePointer<SIMD<BFloat16>.QuarterVector>,
-    zeroExtendingResizing a: UnsafePointer<SIMD<UInt8>.HalfVector>
-) {
-    let a = unsafe a.pointee
-    unsafe result.pointee = SIMD<BFloat16>.QuarterVector(
-        raw: HighwayReference.Nothrow.quarterVectorZeroExtendingResizingHalfU8ToBF16(a.raw)
-    )
-}
-
-@inline(never)
-public func portVectorZeroExtendingResizingQuarterU8ToBF16InVectorCode(
-    _ result: UnsafeMutablePointer<SIMD<BFloat16>>,
-    zeroExtendingResizing a: UnsafePointer<SIMD<UInt8>.QuarterVector>
-) {
-    let a = unsafe a.pointee
-    unsafe result.pointee = SIMD<BFloat16>.vector(zeroExtendingResizing: a)
-}
-
-@inline(never)
-public func highwayVectorZeroExtendingResizingQuarterU8ToBF16InVectorCode(
-    _ result: UnsafeMutablePointer<SIMD<BFloat16>>,
-    zeroExtendingResizing a: UnsafePointer<SIMD<UInt8>.QuarterVector>
-) {
-    let a = unsafe a.pointee
-    unsafe result.pointee = SIMD<BFloat16>(
-        raw: HighwayReference.Nothrow.vectorZeroExtendingResizingQuarterU8ToBF16(a.raw)
     )
 }
 #endif

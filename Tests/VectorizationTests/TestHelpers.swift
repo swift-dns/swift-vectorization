@@ -3,6 +3,15 @@ import Vectorization
 
 extension SIMDTargetSet {
     static let avx3Targets: SIMDTargetSet = [.avx3, .avx3DL, .avx3ZEN4, .avx3SPR]
+    static let sveTargets: SIMDTargetSet = [.sve2Fixed128, .sveFixed256, .sve, .sve2]
+}
+
+func hugeCounts(lanes: Int) -> [Int] {
+    var counts: [Int] = []
+    #if _pointerBitWidth(_64)
+    counts += [1 << 32, (1 << 32) + 1, (1 << 32) + lanes]
+    #endif
+    return counts + [Int.max]
 }
 
 func load<Lane: SIMDElement>(_ lanes: [Lane]) -> SIMD<Lane> {

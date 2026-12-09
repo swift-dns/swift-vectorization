@@ -15,6 +15,11 @@ extension Float16 {
     public static var _alignment: Int { cvectorization_ops_alignment_f16() }
 
     @export(implementation) @inline(always)
+    public static var _compressedIsPartition: Bool {
+        cvectorization_ops_compressed_is_partition_f16()
+    }
+
+    @export(implementation) @inline(always)
     public static var _canLookup8: Bool { cvectorization_ops_can_lookup8_f16() }
 
     @export(implementation) @inline(always)
@@ -1614,18 +1619,6 @@ extension Float16 {
     }
 
     @export(implementation) @inline(always)
-    public static func _indices(from vector: SIMD<Float16>.Indices) -> SIMD<Float16>.Indices {
-        SIMD<Float16>.indices(from: vector)
-    }
-
-    @unsafe @export(implementation) @inline(always)
-    public static func _indices(
-        fromUnchecked vector: SIMD<Float16>.Indices
-    ) -> SIMD<Float16>.Indices {
-        unsafe SIMD<Float16>.indices(fromUnchecked: vector)
-    }
-
-    @export(implementation) @inline(always)
     public static func _tableLookupLanes(
         _ table: SIMD<Float16>,
         at indices: SIMD<Float16>.Indices
@@ -1657,6 +1650,18 @@ extension Float16 {
         atUnchecked indices: SIMD<Float16>.Indices
     ) -> SIMD<Float16> {
         unsafe SIMD<Float16>.twoTablesLookupLanes(lowerTable, upperTable, atUnchecked: indices)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _indices(from vector: SIMD<Float16>.Indices) -> SIMD<Float16>.Indices {
+        SIMD<Float16>.indices(from: vector)
+    }
+
+    @unsafe @export(implementation) @inline(always)
+    public static func _indices(
+        fromUnchecked vector: SIMD<Float16>.Indices
+    ) -> SIMD<Float16>.Indices {
+        unsafe SIMD<Float16>.indices(fromUnchecked: vector)
     }
 
     @export(implementation) @inline(always)

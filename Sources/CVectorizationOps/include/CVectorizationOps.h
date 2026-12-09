@@ -1383,6 +1383,19 @@ CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_block_count_u8(void) {
 CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_alignment_u8(void) {
   return CVECTORIZATION_OPS_VECTOR_BYTES;
 }
+CVECTORIZATION_OPS_INLINE bool cvectorization_ops_compressed_is_partition_u8(void) {
+#if CVECTORIZATION_OPS_NEON == 2
+  return false;
+#elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
+  return false;
+#elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
+  return false;
+#elif CVECTORIZATION_OPS_NEON || (CVECTORIZATION_OPS_X86 >= 1 && CVECTORIZATION_OPS_X86 <= 6)
+  return false;
+#else
+  return true;
+#endif
+}
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_u8 cvectorization_ops_to_raw_vector_u8(cvectorization_ops_vector_u8 v) {
   return (cvectorization_ops_raw_vector_u8)v;
 }
@@ -1937,11 +1950,11 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_x86_block_i64 cvectorization_ops_x8
 #endif
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_u8 cvectorization_ops_load_first_u8(const uint8_t* from, size_t count) {
 #if CVECTORIZATION_OPS_NEON == 2
-  return (cvectorization_ops_raw_vector_u8)((cvectorization_ops_vector_u8)(cvectorization_ops_sve_u8)__builtin_sve_svld1_u8(__builtin_sve_svwhilelt_b8_u32(0, (uint32_t)(count)), from));
+  return (cvectorization_ops_raw_vector_u8)((cvectorization_ops_vector_u8)(cvectorization_ops_sve_u8)__builtin_sve_svld1_u8(__builtin_sve_svwhilelt_b8_u64(0, (uint64_t)(count)), from));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
-  return (cvectorization_ops_raw_vector_u8)((cvectorization_ops_vector_u8)(cvectorization_ops_sve_u8)__builtin_sve_svld1_u8(__builtin_sve_svwhilelt_b8_u32(0, (uint32_t)(count)), from));
+  return (cvectorization_ops_raw_vector_u8)((cvectorization_ops_vector_u8)(cvectorization_ops_sve_u8)__builtin_sve_svld1_u8(__builtin_sve_svwhilelt_b8_u64(0, (uint64_t)(count)), from));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
-  return (cvectorization_ops_raw_vector_u8)((cvectorization_ops_vector_u8)(cvectorization_ops_sve_u8)__builtin_sve_svld1_u8(__builtin_sve_svwhilelt_b8_u32(0, (uint32_t)(count)), from));
+  return (cvectorization_ops_raw_vector_u8)((cvectorization_ops_vector_u8)(cvectorization_ops_sve_u8)__builtin_sve_svld1_u8(__builtin_sve_svwhilelt_b8_u64(0, (uint64_t)(count)), from));
 #elif CVECTORIZATION_OPS_NEON
   typedef uint8_t half_vector __attribute__((vector_size(8)));
   typedef uint8_t byte_vector __attribute__((vector_size(8)));
@@ -4869,13 +4882,13 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_mask_u8 cvectorization_ops_neon
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_mask_u8 cvectorization_ops_first_lanes_u8(size_t count) {
 #if CVECTORIZATION_OPS_NEON == 2
   if (__builtin_constant_p(count)) {
-    return cvectorization_ops_neon_first_lanes_u8((uint32_t)count);
+    return cvectorization_ops_neon_first_lanes_u8(count);
   }
-  return (cvectorization_ops_raw_mask_u8)((cvectorization_ops_mask_u8)(cvectorization_ops_sve_u8)__builtin_sve_svsel_u8(__builtin_sve_svwhilelt_b8_u32(0, (uint32_t)(count)), __builtin_sve_svdup_n_u8((uint8_t)-1), __builtin_sve_svdup_n_u8(0)));
+  return (cvectorization_ops_raw_mask_u8)((cvectorization_ops_mask_u8)(cvectorization_ops_sve_u8)__builtin_sve_svsel_u8(__builtin_sve_svwhilelt_b8_u64(0, (uint64_t)(count)), __builtin_sve_svdup_n_u8((uint8_t)-1), __builtin_sve_svdup_n_u8(0)));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
-  return (cvectorization_ops_raw_mask_u8)((cvectorization_ops_mask_u8)(cvectorization_ops_sve_u8)__builtin_sve_svsel_u8(__builtin_sve_svwhilelt_b8_u32(0, (uint32_t)(count)), __builtin_sve_svdup_n_u8((uint8_t)-1), __builtin_sve_svdup_n_u8(0)));
+  return (cvectorization_ops_raw_mask_u8)((cvectorization_ops_mask_u8)(cvectorization_ops_sve_u8)__builtin_sve_svsel_u8(__builtin_sve_svwhilelt_b8_u64(0, (uint64_t)(count)), __builtin_sve_svdup_n_u8((uint8_t)-1), __builtin_sve_svdup_n_u8(0)));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
-  return (cvectorization_ops_raw_mask_u8)((cvectorization_ops_mask_u8)(cvectorization_ops_sve_u8)__builtin_sve_svsel_u8(__builtin_sve_svwhilelt_b8_u32(0, (uint32_t)(count)), __builtin_sve_svdup_n_u8((uint8_t)-1), __builtin_sve_svdup_n_u8(0)));
+  return (cvectorization_ops_raw_mask_u8)((cvectorization_ops_mask_u8)(cvectorization_ops_sve_u8)__builtin_sve_svsel_u8(__builtin_sve_svwhilelt_b8_u64(0, (uint64_t)(count)), __builtin_sve_svdup_n_u8((uint8_t)-1), __builtin_sve_svdup_n_u8(0)));
 #elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
   return (cvectorization_ops_raw_mask_u8)((cvectorization_ops_mask_u8)__builtin_ia32_cvtmask2b512((unsigned long long)__builtin_ia32_bzhi_di(~0ull, (count < 64 ? count : 64))));
 #elif CVECTORIZATION_OPS_X86 == 4
@@ -20176,11 +20189,11 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_u8 cvectorization_ops_lo
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_u8 cvectorization_ops_load_first_otherwise_u8(cvectorization_ops_raw_vector_u8 rawOtherwise, const uint8_t* from, size_t count) {
   const cvectorization_ops_vector_u8 otherwise = (cvectorization_ops_vector_u8)rawOtherwise;
 #if CVECTORIZATION_OPS_NEON == 2
-  return (cvectorization_ops_raw_vector_u8)((cvectorization_ops_vector_u8)(cvectorization_ops_sve_u8)__builtin_sve_svsel_u8(__builtin_sve_svwhilelt_b8_u32(0, (uint32_t)(count)), __builtin_sve_svld1_u8(__builtin_sve_svwhilelt_b8_u32(0, (uint32_t)(count)), from), (cvectorization_ops_sve_u8)otherwise));
+  return (cvectorization_ops_raw_vector_u8)((cvectorization_ops_vector_u8)(cvectorization_ops_sve_u8)__builtin_sve_svsel_u8(__builtin_sve_svwhilelt_b8_u64(0, (uint64_t)(count)), __builtin_sve_svld1_u8(__builtin_sve_svwhilelt_b8_u64(0, (uint64_t)(count)), from), (cvectorization_ops_sve_u8)otherwise));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
-  return (cvectorization_ops_raw_vector_u8)((cvectorization_ops_vector_u8)(cvectorization_ops_sve_u8)__builtin_sve_svsel_u8(__builtin_sve_svwhilelt_b8_u32(0, (uint32_t)(count)), __builtin_sve_svld1_u8(__builtin_sve_svwhilelt_b8_u32(0, (uint32_t)(count)), from), (cvectorization_ops_sve_u8)otherwise));
+  return (cvectorization_ops_raw_vector_u8)((cvectorization_ops_vector_u8)(cvectorization_ops_sve_u8)__builtin_sve_svsel_u8(__builtin_sve_svwhilelt_b8_u64(0, (uint64_t)(count)), __builtin_sve_svld1_u8(__builtin_sve_svwhilelt_b8_u64(0, (uint64_t)(count)), from), (cvectorization_ops_sve_u8)otherwise));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
-  return (cvectorization_ops_raw_vector_u8)((cvectorization_ops_vector_u8)(cvectorization_ops_sve_u8)__builtin_sve_svsel_u8(__builtin_sve_svwhilelt_b8_u32(0, (uint32_t)(count)), __builtin_sve_svld1_u8(__builtin_sve_svwhilelt_b8_u32(0, (uint32_t)(count)), from), (cvectorization_ops_sve_u8)otherwise));
+  return (cvectorization_ops_raw_vector_u8)((cvectorization_ops_vector_u8)(cvectorization_ops_sve_u8)__builtin_sve_svsel_u8(__builtin_sve_svwhilelt_b8_u64(0, (uint64_t)(count)), __builtin_sve_svld1_u8(__builtin_sve_svwhilelt_b8_u64(0, (uint64_t)(count)), from), (cvectorization_ops_sve_u8)otherwise));
 #elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
   return (cvectorization_ops_raw_vector_u8)((cvectorization_ops_vector_u8)__builtin_ia32_loaddquqi512_mask((const cvectorization_ops_x86_i8*)from, (cvectorization_ops_x86_i8)otherwise, (unsigned long long)__builtin_ia32_bzhi_di(~0ull, (count < 64 ? count : 64))));
 #elif CVECTORIZATION_OPS_X86 == 4
@@ -20395,11 +20408,11 @@ CVECTORIZATION_OPS_INLINE void cvectorization_ops_store_where_non_null_u8(cvecto
 }
 CVECTORIZATION_OPS_INLINE void cvectorization_ops_store_repeating_u8(size_t count, uint8_t value, uint8_t* to) {
 #if CVECTORIZATION_OPS_NEON == 2
-  __builtin_sve_svst1_u8(__builtin_sve_svwhilelt_b8_u32(0, (uint32_t)(count)), to, __builtin_sve_svdup_n_u8(value));
+  __builtin_sve_svst1_u8(__builtin_sve_svwhilelt_b8_u64(0, (uint64_t)(count)), to, __builtin_sve_svdup_n_u8(value));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
-  __builtin_sve_svst1_u8(__builtin_sve_svwhilelt_b8_u32(0, (uint32_t)(count)), to, __builtin_sve_svdup_n_u8(value));
+  __builtin_sve_svst1_u8(__builtin_sve_svwhilelt_b8_u64(0, (uint64_t)(count)), to, __builtin_sve_svdup_n_u8(value));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
-  __builtin_sve_svst1_u8(__builtin_sve_svwhilelt_b8_u32(0, (uint32_t)(count)), to, __builtin_sve_svdup_n_u8(value));
+  __builtin_sve_svst1_u8(__builtin_sve_svwhilelt_b8_u64(0, (uint64_t)(count)), to, __builtin_sve_svdup_n_u8(value));
 #elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
   (void)__builtin_ia32_storedquqi512_mask((cvectorization_ops_x86_i8*)to, (cvectorization_ops_x86_i8)(cvectorization_ops_vector_u8){value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value}, (unsigned long long)__builtin_ia32_bzhi_di(~0ull, (count < 64 ? count : 64)));
 #else
@@ -20411,11 +20424,11 @@ CVECTORIZATION_OPS_INLINE void cvectorization_ops_store_repeating_u8(size_t coun
 }
 CVECTORIZATION_OPS_INLINE void cvectorization_ops_copy_u8(size_t count, const uint8_t* __restrict__ from, uint8_t* __restrict__ to) {
 #if CVECTORIZATION_OPS_NEON == 2
-  __builtin_sve_svst1_u8(__builtin_sve_svwhilelt_b8_u32(0, (uint32_t)(count)), to, __builtin_sve_svld1_u8(__builtin_sve_svwhilelt_b8_u32(0, (uint32_t)(count)), from));
+  __builtin_sve_svst1_u8(__builtin_sve_svwhilelt_b8_u64(0, (uint64_t)(count)), to, __builtin_sve_svld1_u8(__builtin_sve_svwhilelt_b8_u64(0, (uint64_t)(count)), from));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
-  __builtin_sve_svst1_u8(__builtin_sve_svwhilelt_b8_u32(0, (uint32_t)(count)), to, __builtin_sve_svld1_u8(__builtin_sve_svwhilelt_b8_u32(0, (uint32_t)(count)), from));
+  __builtin_sve_svst1_u8(__builtin_sve_svwhilelt_b8_u64(0, (uint64_t)(count)), to, __builtin_sve_svld1_u8(__builtin_sve_svwhilelt_b8_u64(0, (uint64_t)(count)), from));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
-  __builtin_sve_svst1_u8(__builtin_sve_svwhilelt_b8_u32(0, (uint32_t)(count)), to, __builtin_sve_svld1_u8(__builtin_sve_svwhilelt_b8_u32(0, (uint32_t)(count)), from));
+  __builtin_sve_svst1_u8(__builtin_sve_svwhilelt_b8_u64(0, (uint64_t)(count)), to, __builtin_sve_svld1_u8(__builtin_sve_svwhilelt_b8_u64(0, (uint64_t)(count)), from));
 #elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
   const unsigned long long bits = __builtin_ia32_bzhi_di(~0ull, (count < 64 ? count : 64));
   const cvectorization_ops_x86_i8 loaded = (cvectorization_ops_x86_i8)__builtin_ia32_loaddquqi512_mask((const cvectorization_ops_x86_i8*)from, (cvectorization_ops_x86_i8)(cvectorization_ops_x86_i8){0}, (unsigned long long)bits);
@@ -21571,6 +21584,19 @@ CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_block_count_u16(void) {
 CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_alignment_u16(void) {
   return CVECTORIZATION_OPS_VECTOR_BYTES;
 }
+CVECTORIZATION_OPS_INLINE bool cvectorization_ops_compressed_is_partition_u16(void) {
+#if CVECTORIZATION_OPS_NEON == 2
+  return false;
+#elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
+  return false;
+#elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
+  return false;
+#elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
+  return false;
+#else
+  return true;
+#endif
+}
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_u16 cvectorization_ops_to_raw_vector_u16(cvectorization_ops_vector_u16 v) {
   return (cvectorization_ops_raw_vector_u16)v;
 }
@@ -21988,11 +22014,11 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_x86_block_i64 cvectorization_ops_x8
 #endif
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_u16 cvectorization_ops_load_first_u16(const uint16_t* from, size_t count) {
 #if CVECTORIZATION_OPS_NEON == 2
-  return (cvectorization_ops_raw_vector_u16)((cvectorization_ops_vector_u16)(cvectorization_ops_sve_u16)__builtin_sve_svld1_u16(__builtin_sve_svwhilelt_b16_u32(0, (uint32_t)(count)), from));
+  return (cvectorization_ops_raw_vector_u16)((cvectorization_ops_vector_u16)(cvectorization_ops_sve_u16)__builtin_sve_svld1_u16(__builtin_sve_svwhilelt_b16_u64(0, (uint64_t)(count)), from));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
-  return (cvectorization_ops_raw_vector_u16)((cvectorization_ops_vector_u16)(cvectorization_ops_sve_u16)__builtin_sve_svld1_u16(__builtin_sve_svwhilelt_b16_u32(0, (uint32_t)(count)), from));
+  return (cvectorization_ops_raw_vector_u16)((cvectorization_ops_vector_u16)(cvectorization_ops_sve_u16)__builtin_sve_svld1_u16(__builtin_sve_svwhilelt_b16_u64(0, (uint64_t)(count)), from));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
-  return (cvectorization_ops_raw_vector_u16)((cvectorization_ops_vector_u16)(cvectorization_ops_sve_u16)__builtin_sve_svld1_u16(__builtin_sve_svwhilelt_b16_u32(0, (uint32_t)(count)), from));
+  return (cvectorization_ops_raw_vector_u16)((cvectorization_ops_vector_u16)(cvectorization_ops_sve_u16)__builtin_sve_svld1_u16(__builtin_sve_svwhilelt_b16_u64(0, (uint64_t)(count)), from));
 #elif CVECTORIZATION_OPS_NEON
   typedef uint16_t half_vector __attribute__((vector_size(8)));
   typedef uint16_t short_vector __attribute__((vector_size(8)));
@@ -24302,13 +24328,13 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_mask_u16 cvectorization_ops_neo
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_mask_u16 cvectorization_ops_first_lanes_u16(size_t count) {
 #if CVECTORIZATION_OPS_NEON == 2
   if (__builtin_constant_p(count)) {
-    return cvectorization_ops_neon_first_lanes_u16((uint32_t)count);
+    return cvectorization_ops_neon_first_lanes_u16(count);
   }
-  return (cvectorization_ops_raw_mask_u16)((cvectorization_ops_mask_u16)(cvectorization_ops_sve_u16)__builtin_sve_svsel_u16(__builtin_sve_svwhilelt_b16_u32(0, (uint32_t)(count)), __builtin_sve_svdup_n_u16((uint16_t)-1), __builtin_sve_svdup_n_u16(0)));
+  return (cvectorization_ops_raw_mask_u16)((cvectorization_ops_mask_u16)(cvectorization_ops_sve_u16)__builtin_sve_svsel_u16(__builtin_sve_svwhilelt_b16_u64(0, (uint64_t)(count)), __builtin_sve_svdup_n_u16((uint16_t)-1), __builtin_sve_svdup_n_u16(0)));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
-  return (cvectorization_ops_raw_mask_u16)((cvectorization_ops_mask_u16)(cvectorization_ops_sve_u16)__builtin_sve_svsel_u16(__builtin_sve_svwhilelt_b16_u32(0, (uint32_t)(count)), __builtin_sve_svdup_n_u16((uint16_t)-1), __builtin_sve_svdup_n_u16(0)));
+  return (cvectorization_ops_raw_mask_u16)((cvectorization_ops_mask_u16)(cvectorization_ops_sve_u16)__builtin_sve_svsel_u16(__builtin_sve_svwhilelt_b16_u64(0, (uint64_t)(count)), __builtin_sve_svdup_n_u16((uint16_t)-1), __builtin_sve_svdup_n_u16(0)));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
-  return (cvectorization_ops_raw_mask_u16)((cvectorization_ops_mask_u16)(cvectorization_ops_sve_u16)__builtin_sve_svsel_u16(__builtin_sve_svwhilelt_b16_u32(0, (uint32_t)(count)), __builtin_sve_svdup_n_u16((uint16_t)-1), __builtin_sve_svdup_n_u16(0)));
+  return (cvectorization_ops_raw_mask_u16)((cvectorization_ops_mask_u16)(cvectorization_ops_sve_u16)__builtin_sve_svsel_u16(__builtin_sve_svwhilelt_b16_u64(0, (uint64_t)(count)), __builtin_sve_svdup_n_u16((uint16_t)-1), __builtin_sve_svdup_n_u16(0)));
 #elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
   return (cvectorization_ops_raw_mask_u16)((cvectorization_ops_mask_u16)__builtin_ia32_cvtmask2w512((unsigned int)__builtin_ia32_bzhi_di(~0ull, (count < 32 ? count : 32))));
 #elif CVECTORIZATION_OPS_X86 == 4
@@ -34259,11 +34285,11 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_u16 cvectorization_ops_l
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_u16 cvectorization_ops_load_first_otherwise_u16(cvectorization_ops_raw_vector_u16 rawOtherwise, const uint16_t* from, size_t count) {
   const cvectorization_ops_vector_u16 otherwise = (cvectorization_ops_vector_u16)rawOtherwise;
 #if CVECTORIZATION_OPS_NEON == 2
-  return (cvectorization_ops_raw_vector_u16)((cvectorization_ops_vector_u16)(cvectorization_ops_sve_u16)__builtin_sve_svsel_u16(__builtin_sve_svwhilelt_b16_u32(0, (uint32_t)(count)), __builtin_sve_svld1_u16(__builtin_sve_svwhilelt_b16_u32(0, (uint32_t)(count)), from), (cvectorization_ops_sve_u16)otherwise));
+  return (cvectorization_ops_raw_vector_u16)((cvectorization_ops_vector_u16)(cvectorization_ops_sve_u16)__builtin_sve_svsel_u16(__builtin_sve_svwhilelt_b16_u64(0, (uint64_t)(count)), __builtin_sve_svld1_u16(__builtin_sve_svwhilelt_b16_u64(0, (uint64_t)(count)), from), (cvectorization_ops_sve_u16)otherwise));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
-  return (cvectorization_ops_raw_vector_u16)((cvectorization_ops_vector_u16)(cvectorization_ops_sve_u16)__builtin_sve_svsel_u16(__builtin_sve_svwhilelt_b16_u32(0, (uint32_t)(count)), __builtin_sve_svld1_u16(__builtin_sve_svwhilelt_b16_u32(0, (uint32_t)(count)), from), (cvectorization_ops_sve_u16)otherwise));
+  return (cvectorization_ops_raw_vector_u16)((cvectorization_ops_vector_u16)(cvectorization_ops_sve_u16)__builtin_sve_svsel_u16(__builtin_sve_svwhilelt_b16_u64(0, (uint64_t)(count)), __builtin_sve_svld1_u16(__builtin_sve_svwhilelt_b16_u64(0, (uint64_t)(count)), from), (cvectorization_ops_sve_u16)otherwise));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
-  return (cvectorization_ops_raw_vector_u16)((cvectorization_ops_vector_u16)(cvectorization_ops_sve_u16)__builtin_sve_svsel_u16(__builtin_sve_svwhilelt_b16_u32(0, (uint32_t)(count)), __builtin_sve_svld1_u16(__builtin_sve_svwhilelt_b16_u32(0, (uint32_t)(count)), from), (cvectorization_ops_sve_u16)otherwise));
+  return (cvectorization_ops_raw_vector_u16)((cvectorization_ops_vector_u16)(cvectorization_ops_sve_u16)__builtin_sve_svsel_u16(__builtin_sve_svwhilelt_b16_u64(0, (uint64_t)(count)), __builtin_sve_svld1_u16(__builtin_sve_svwhilelt_b16_u64(0, (uint64_t)(count)), from), (cvectorization_ops_sve_u16)otherwise));
 #elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
   return (cvectorization_ops_raw_vector_u16)((cvectorization_ops_vector_u16)__builtin_ia32_loaddquhi512_mask((const cvectorization_ops_x86_i16*)from, (cvectorization_ops_x86_i16)otherwise, (unsigned int)__builtin_ia32_bzhi_di(~0ull, (count < 32 ? count : 32))));
 #elif CVECTORIZATION_OPS_X86 == 4
@@ -34451,11 +34477,11 @@ CVECTORIZATION_OPS_INLINE void cvectorization_ops_store_where_non_null_u16(cvect
 }
 CVECTORIZATION_OPS_INLINE void cvectorization_ops_store_repeating_u16(size_t count, uint16_t value, uint16_t* to) {
 #if CVECTORIZATION_OPS_NEON == 2
-  __builtin_sve_svst1_u16(__builtin_sve_svwhilelt_b16_u32(0, (uint32_t)(count)), to, __builtin_sve_svdup_n_u16(value));
+  __builtin_sve_svst1_u16(__builtin_sve_svwhilelt_b16_u64(0, (uint64_t)(count)), to, __builtin_sve_svdup_n_u16(value));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
-  __builtin_sve_svst1_u16(__builtin_sve_svwhilelt_b16_u32(0, (uint32_t)(count)), to, __builtin_sve_svdup_n_u16(value));
+  __builtin_sve_svst1_u16(__builtin_sve_svwhilelt_b16_u64(0, (uint64_t)(count)), to, __builtin_sve_svdup_n_u16(value));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
-  __builtin_sve_svst1_u16(__builtin_sve_svwhilelt_b16_u32(0, (uint32_t)(count)), to, __builtin_sve_svdup_n_u16(value));
+  __builtin_sve_svst1_u16(__builtin_sve_svwhilelt_b16_u64(0, (uint64_t)(count)), to, __builtin_sve_svdup_n_u16(value));
 #elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
   (void)__builtin_ia32_storedquhi512_mask((cvectorization_ops_x86_i16*)to, (cvectorization_ops_x86_i16)(cvectorization_ops_vector_u16){value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value}, (unsigned int)__builtin_ia32_bzhi_di(~0ull, (count < 32 ? count : 32)));
 #else
@@ -34467,11 +34493,11 @@ CVECTORIZATION_OPS_INLINE void cvectorization_ops_store_repeating_u16(size_t cou
 }
 CVECTORIZATION_OPS_INLINE void cvectorization_ops_copy_u16(size_t count, const uint16_t* __restrict__ from, uint16_t* __restrict__ to) {
 #if CVECTORIZATION_OPS_NEON == 2
-  __builtin_sve_svst1_u16(__builtin_sve_svwhilelt_b16_u32(0, (uint32_t)(count)), to, __builtin_sve_svld1_u16(__builtin_sve_svwhilelt_b16_u32(0, (uint32_t)(count)), from));
+  __builtin_sve_svst1_u16(__builtin_sve_svwhilelt_b16_u64(0, (uint64_t)(count)), to, __builtin_sve_svld1_u16(__builtin_sve_svwhilelt_b16_u64(0, (uint64_t)(count)), from));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
-  __builtin_sve_svst1_u16(__builtin_sve_svwhilelt_b16_u32(0, (uint32_t)(count)), to, __builtin_sve_svld1_u16(__builtin_sve_svwhilelt_b16_u32(0, (uint32_t)(count)), from));
+  __builtin_sve_svst1_u16(__builtin_sve_svwhilelt_b16_u64(0, (uint64_t)(count)), to, __builtin_sve_svld1_u16(__builtin_sve_svwhilelt_b16_u64(0, (uint64_t)(count)), from));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
-  __builtin_sve_svst1_u16(__builtin_sve_svwhilelt_b16_u32(0, (uint32_t)(count)), to, __builtin_sve_svld1_u16(__builtin_sve_svwhilelt_b16_u32(0, (uint32_t)(count)), from));
+  __builtin_sve_svst1_u16(__builtin_sve_svwhilelt_b16_u64(0, (uint64_t)(count)), to, __builtin_sve_svld1_u16(__builtin_sve_svwhilelt_b16_u64(0, (uint64_t)(count)), from));
 #elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
   const unsigned int bits = __builtin_ia32_bzhi_di(~0ull, (count < 32 ? count : 32));
   const cvectorization_ops_x86_i16 loaded = (cvectorization_ops_x86_i16)__builtin_ia32_loaddquhi512_mask((const cvectorization_ops_x86_i16*)from, (cvectorization_ops_x86_i16)(cvectorization_ops_x86_i16){0}, (unsigned int)bits);
@@ -35535,6 +35561,19 @@ CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_block_count_u32(void) {
 CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_alignment_u32(void) {
   return CVECTORIZATION_OPS_VECTOR_BYTES;
 }
+CVECTORIZATION_OPS_INLINE bool cvectorization_ops_compressed_is_partition_u32(void) {
+#if CVECTORIZATION_OPS_NEON == 2
+  return false;
+#elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
+  return false;
+#elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
+  return false;
+#elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
+  return false;
+#else
+  return true;
+#endif
+}
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_u32 cvectorization_ops_to_raw_vector_u32(cvectorization_ops_vector_u32 v) {
   return (cvectorization_ops_raw_vector_u32)v;
 }
@@ -35922,13 +35961,13 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_u32 cvectorization_ops_n
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_u32 cvectorization_ops_load_first_u32(const uint32_t* from, size_t count) {
 #if CVECTORIZATION_OPS_NEON == 2
   if (__builtin_constant_p(count)) {
-    return cvectorization_ops_neon_load_first_u32(from, (uint32_t)count);
+    return cvectorization_ops_neon_load_first_u32(from, count);
   }
-  return (cvectorization_ops_raw_vector_u32)((cvectorization_ops_vector_u32)(cvectorization_ops_sve_u32)__builtin_sve_svld1_u32(__builtin_sve_svwhilelt_b32_u32(0, (uint32_t)(count)), from));
+  return (cvectorization_ops_raw_vector_u32)((cvectorization_ops_vector_u32)(cvectorization_ops_sve_u32)__builtin_sve_svld1_u32(__builtin_sve_svwhilelt_b32_u64(0, (uint64_t)(count)), from));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
-  return (cvectorization_ops_raw_vector_u32)((cvectorization_ops_vector_u32)(cvectorization_ops_sve_u32)__builtin_sve_svld1_u32(__builtin_sve_svwhilelt_b32_u32(0, (uint32_t)(count)), from));
+  return (cvectorization_ops_raw_vector_u32)((cvectorization_ops_vector_u32)(cvectorization_ops_sve_u32)__builtin_sve_svld1_u32(__builtin_sve_svwhilelt_b32_u64(0, (uint64_t)(count)), from));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
-  return (cvectorization_ops_raw_vector_u32)((cvectorization_ops_vector_u32)(cvectorization_ops_sve_u32)__builtin_sve_svld1_u32(__builtin_sve_svwhilelt_b32_u32(0, (uint32_t)(count)), from));
+  return (cvectorization_ops_raw_vector_u32)((cvectorization_ops_vector_u32)(cvectorization_ops_sve_u32)__builtin_sve_svld1_u32(__builtin_sve_svwhilelt_b32_u64(0, (uint64_t)(count)), from));
 #elif CVECTORIZATION_OPS_NEON
   typedef uint32_t half_vector __attribute__((vector_size(8)));
   const half_vector zero = {0};
@@ -38136,13 +38175,13 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_mask_u32 cvectorization_ops_neo
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_mask_u32 cvectorization_ops_first_lanes_u32(size_t count) {
 #if CVECTORIZATION_OPS_NEON == 2
   if (__builtin_constant_p(count)) {
-    return cvectorization_ops_neon_first_lanes_u32((uint32_t)count);
+    return cvectorization_ops_neon_first_lanes_u32(count);
   }
-  return (cvectorization_ops_raw_mask_u32)((cvectorization_ops_mask_u32)(cvectorization_ops_sve_u32)__builtin_sve_svsel_u32(__builtin_sve_svwhilelt_b32_u32(0, (uint32_t)(count)), __builtin_sve_svdup_n_u32((uint32_t)-1), __builtin_sve_svdup_n_u32(0)));
+  return (cvectorization_ops_raw_mask_u32)((cvectorization_ops_mask_u32)(cvectorization_ops_sve_u32)__builtin_sve_svsel_u32(__builtin_sve_svwhilelt_b32_u64(0, (uint64_t)(count)), __builtin_sve_svdup_n_u32((uint32_t)-1), __builtin_sve_svdup_n_u32(0)));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
-  return (cvectorization_ops_raw_mask_u32)((cvectorization_ops_mask_u32)(cvectorization_ops_sve_u32)__builtin_sve_svsel_u32(__builtin_sve_svwhilelt_b32_u32(0, (uint32_t)(count)), __builtin_sve_svdup_n_u32((uint32_t)-1), __builtin_sve_svdup_n_u32(0)));
+  return (cvectorization_ops_raw_mask_u32)((cvectorization_ops_mask_u32)(cvectorization_ops_sve_u32)__builtin_sve_svsel_u32(__builtin_sve_svwhilelt_b32_u64(0, (uint64_t)(count)), __builtin_sve_svdup_n_u32((uint32_t)-1), __builtin_sve_svdup_n_u32(0)));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
-  return (cvectorization_ops_raw_mask_u32)((cvectorization_ops_mask_u32)(cvectorization_ops_sve_u32)__builtin_sve_svsel_u32(__builtin_sve_svwhilelt_b32_u32(0, (uint32_t)(count)), __builtin_sve_svdup_n_u32((uint32_t)-1), __builtin_sve_svdup_n_u32(0)));
+  return (cvectorization_ops_raw_mask_u32)((cvectorization_ops_mask_u32)(cvectorization_ops_sve_u32)__builtin_sve_svsel_u32(__builtin_sve_svwhilelt_b32_u64(0, (uint64_t)(count)), __builtin_sve_svdup_n_u32((uint32_t)-1), __builtin_sve_svdup_n_u32(0)));
 #elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
   return (cvectorization_ops_raw_mask_u32)((cvectorization_ops_mask_u32)__builtin_ia32_cvtmask2d512((unsigned short)__builtin_ia32_bzhi_di(~0ull, (count < 16 ? count : 16))));
 #elif CVECTORIZATION_OPS_X86 == 4
@@ -46715,11 +46754,11 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_u32 cvectorization_ops_l
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_u32 cvectorization_ops_load_first_otherwise_u32(cvectorization_ops_raw_vector_u32 rawOtherwise, const uint32_t* from, size_t count) {
   const cvectorization_ops_vector_u32 otherwise = (cvectorization_ops_vector_u32)rawOtherwise;
 #if CVECTORIZATION_OPS_NEON == 2
-  return (cvectorization_ops_raw_vector_u32)((cvectorization_ops_vector_u32)(cvectorization_ops_sve_u32)__builtin_sve_svsel_u32(__builtin_sve_svwhilelt_b32_u32(0, (uint32_t)(count)), __builtin_sve_svld1_u32(__builtin_sve_svwhilelt_b32_u32(0, (uint32_t)(count)), from), (cvectorization_ops_sve_u32)otherwise));
+  return (cvectorization_ops_raw_vector_u32)((cvectorization_ops_vector_u32)(cvectorization_ops_sve_u32)__builtin_sve_svsel_u32(__builtin_sve_svwhilelt_b32_u64(0, (uint64_t)(count)), __builtin_sve_svld1_u32(__builtin_sve_svwhilelt_b32_u64(0, (uint64_t)(count)), from), (cvectorization_ops_sve_u32)otherwise));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
-  return (cvectorization_ops_raw_vector_u32)((cvectorization_ops_vector_u32)(cvectorization_ops_sve_u32)__builtin_sve_svsel_u32(__builtin_sve_svwhilelt_b32_u32(0, (uint32_t)(count)), __builtin_sve_svld1_u32(__builtin_sve_svwhilelt_b32_u32(0, (uint32_t)(count)), from), (cvectorization_ops_sve_u32)otherwise));
+  return (cvectorization_ops_raw_vector_u32)((cvectorization_ops_vector_u32)(cvectorization_ops_sve_u32)__builtin_sve_svsel_u32(__builtin_sve_svwhilelt_b32_u64(0, (uint64_t)(count)), __builtin_sve_svld1_u32(__builtin_sve_svwhilelt_b32_u64(0, (uint64_t)(count)), from), (cvectorization_ops_sve_u32)otherwise));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
-  return (cvectorization_ops_raw_vector_u32)((cvectorization_ops_vector_u32)(cvectorization_ops_sve_u32)__builtin_sve_svsel_u32(__builtin_sve_svwhilelt_b32_u32(0, (uint32_t)(count)), __builtin_sve_svld1_u32(__builtin_sve_svwhilelt_b32_u32(0, (uint32_t)(count)), from), (cvectorization_ops_sve_u32)otherwise));
+  return (cvectorization_ops_raw_vector_u32)((cvectorization_ops_vector_u32)(cvectorization_ops_sve_u32)__builtin_sve_svsel_u32(__builtin_sve_svwhilelt_b32_u64(0, (uint64_t)(count)), __builtin_sve_svld1_u32(__builtin_sve_svwhilelt_b32_u64(0, (uint64_t)(count)), from), (cvectorization_ops_sve_u32)otherwise));
 #elif CVECTORIZATION_OPS_NEON
   cvectorization_ops_vector_u32 v;
   if (count >= 4) {
@@ -46914,11 +46953,11 @@ CVECTORIZATION_OPS_INLINE void cvectorization_ops_store_where_non_null_u32(cvect
 }
 CVECTORIZATION_OPS_INLINE void cvectorization_ops_store_repeating_u32(size_t count, uint32_t value, uint32_t* to) {
 #if CVECTORIZATION_OPS_NEON == 2
-  __builtin_sve_svst1_u32(__builtin_sve_svwhilelt_b32_u32(0, (uint32_t)(count)), to, __builtin_sve_svdup_n_u32(value));
+  __builtin_sve_svst1_u32(__builtin_sve_svwhilelt_b32_u64(0, (uint64_t)(count)), to, __builtin_sve_svdup_n_u32(value));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
-  __builtin_sve_svst1_u32(__builtin_sve_svwhilelt_b32_u32(0, (uint32_t)(count)), to, __builtin_sve_svdup_n_u32(value));
+  __builtin_sve_svst1_u32(__builtin_sve_svwhilelt_b32_u64(0, (uint64_t)(count)), to, __builtin_sve_svdup_n_u32(value));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
-  __builtin_sve_svst1_u32(__builtin_sve_svwhilelt_b32_u32(0, (uint32_t)(count)), to, __builtin_sve_svdup_n_u32(value));
+  __builtin_sve_svst1_u32(__builtin_sve_svwhilelt_b32_u64(0, (uint64_t)(count)), to, __builtin_sve_svdup_n_u32(value));
 #elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
   (void)__builtin_ia32_storedqusi512_mask((int*)to, (cvectorization_ops_x86_i32)(cvectorization_ops_vector_u32){value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value}, (unsigned short)__builtin_ia32_bzhi_di(~0ull, (count < 16 ? count : 16)));
 #else
@@ -46930,11 +46969,11 @@ CVECTORIZATION_OPS_INLINE void cvectorization_ops_store_repeating_u32(size_t cou
 }
 CVECTORIZATION_OPS_INLINE void cvectorization_ops_copy_u32(size_t count, const uint32_t* __restrict__ from, uint32_t* __restrict__ to) {
 #if CVECTORIZATION_OPS_NEON == 2
-  __builtin_sve_svst1_u32(__builtin_sve_svwhilelt_b32_u32(0, (uint32_t)(count)), to, __builtin_sve_svld1_u32(__builtin_sve_svwhilelt_b32_u32(0, (uint32_t)(count)), from));
+  __builtin_sve_svst1_u32(__builtin_sve_svwhilelt_b32_u64(0, (uint64_t)(count)), to, __builtin_sve_svld1_u32(__builtin_sve_svwhilelt_b32_u64(0, (uint64_t)(count)), from));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
-  __builtin_sve_svst1_u32(__builtin_sve_svwhilelt_b32_u32(0, (uint32_t)(count)), to, __builtin_sve_svld1_u32(__builtin_sve_svwhilelt_b32_u32(0, (uint32_t)(count)), from));
+  __builtin_sve_svst1_u32(__builtin_sve_svwhilelt_b32_u64(0, (uint64_t)(count)), to, __builtin_sve_svld1_u32(__builtin_sve_svwhilelt_b32_u64(0, (uint64_t)(count)), from));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
-  __builtin_sve_svst1_u32(__builtin_sve_svwhilelt_b32_u32(0, (uint32_t)(count)), to, __builtin_sve_svld1_u32(__builtin_sve_svwhilelt_b32_u32(0, (uint32_t)(count)), from));
+  __builtin_sve_svst1_u32(__builtin_sve_svwhilelt_b32_u64(0, (uint64_t)(count)), to, __builtin_sve_svld1_u32(__builtin_sve_svwhilelt_b32_u64(0, (uint64_t)(count)), from));
 #elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
   const unsigned short bits = __builtin_ia32_bzhi_di(~0ull, (count < 16 ? count : 16));
   const cvectorization_ops_x86_i32 loaded = (cvectorization_ops_x86_i32)__builtin_ia32_loaddqusi512_mask((const int*)from, (cvectorization_ops_x86_i32)(cvectorization_ops_x86_i32){0}, (unsigned short)bits);
@@ -46993,11 +47032,11 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_u32 cvectorization_ops_g
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_u32 cvectorization_ops_gather_first_u32(const uint32_t* from, cvectorization_ops_raw_vector_i32 rawIndices, size_t count) {
   const cvectorization_ops_vector_i32 indices = (cvectorization_ops_vector_i32)rawIndices;
 #if CVECTORIZATION_OPS_NEON == 2
-  return (cvectorization_ops_raw_vector_u32)((cvectorization_ops_vector_u32)(cvectorization_ops_sve_u32)__builtin_sve_svld1_gather_s32index_u32(__builtin_sve_svwhilelt_b32_u32(0, (uint32_t)(count)), from, (cvectorization_ops_sve_i32)indices));
+  return (cvectorization_ops_raw_vector_u32)((cvectorization_ops_vector_u32)(cvectorization_ops_sve_u32)__builtin_sve_svld1_gather_s32index_u32(__builtin_sve_svwhilelt_b32_u64(0, (uint64_t)(count)), from, (cvectorization_ops_sve_i32)indices));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
-  return (cvectorization_ops_raw_vector_u32)((cvectorization_ops_vector_u32)(cvectorization_ops_sve_u32)__builtin_sve_svld1_gather_s32index_u32(__builtin_sve_svwhilelt_b32_u32(0, (uint32_t)(count)), from, (cvectorization_ops_sve_i32)indices));
+  return (cvectorization_ops_raw_vector_u32)((cvectorization_ops_vector_u32)(cvectorization_ops_sve_u32)__builtin_sve_svld1_gather_s32index_u32(__builtin_sve_svwhilelt_b32_u64(0, (uint64_t)(count)), from, (cvectorization_ops_sve_i32)indices));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
-  return (cvectorization_ops_raw_vector_u32)((cvectorization_ops_vector_u32)(cvectorization_ops_sve_u32)__builtin_sve_svld1_gather_s32index_u32(__builtin_sve_svwhilelt_b32_u32(0, (uint32_t)(count)), from, (cvectorization_ops_sve_i32)indices));
+  return (cvectorization_ops_raw_vector_u32)((cvectorization_ops_vector_u32)(cvectorization_ops_sve_u32)__builtin_sve_svld1_gather_s32index_u32(__builtin_sve_svwhilelt_b32_u64(0, (uint64_t)(count)), from, (cvectorization_ops_sve_i32)indices));
 #elif CVECTORIZATION_OPS_NEON
   if (__builtin_constant_p(__builtin_reduce_or(indices))) {
     cvectorization_ops_vector_u32 v;
@@ -47059,11 +47098,11 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_u32 cvectorization_ops_g
   const cvectorization_ops_vector_u32 otherwise = (cvectorization_ops_vector_u32)rawOtherwise;
   const cvectorization_ops_vector_i32 indices = (cvectorization_ops_vector_i32)rawIndices;
 #if CVECTORIZATION_OPS_NEON == 2
-  return (cvectorization_ops_raw_vector_u32)((cvectorization_ops_vector_u32)(cvectorization_ops_sve_u32)__builtin_sve_svsel_u32(__builtin_sve_svwhilelt_b32_u32(0, (uint32_t)(count)), __builtin_sve_svld1_gather_s32index_u32(__builtin_sve_svwhilelt_b32_u32(0, (uint32_t)(count)), from, (cvectorization_ops_sve_i32)indices), (cvectorization_ops_sve_u32)otherwise));
+  return (cvectorization_ops_raw_vector_u32)((cvectorization_ops_vector_u32)(cvectorization_ops_sve_u32)__builtin_sve_svsel_u32(__builtin_sve_svwhilelt_b32_u64(0, (uint64_t)(count)), __builtin_sve_svld1_gather_s32index_u32(__builtin_sve_svwhilelt_b32_u64(0, (uint64_t)(count)), from, (cvectorization_ops_sve_i32)indices), (cvectorization_ops_sve_u32)otherwise));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
-  return (cvectorization_ops_raw_vector_u32)((cvectorization_ops_vector_u32)(cvectorization_ops_sve_u32)__builtin_sve_svsel_u32(__builtin_sve_svwhilelt_b32_u32(0, (uint32_t)(count)), __builtin_sve_svld1_gather_s32index_u32(__builtin_sve_svwhilelt_b32_u32(0, (uint32_t)(count)), from, (cvectorization_ops_sve_i32)indices), (cvectorization_ops_sve_u32)otherwise));
+  return (cvectorization_ops_raw_vector_u32)((cvectorization_ops_vector_u32)(cvectorization_ops_sve_u32)__builtin_sve_svsel_u32(__builtin_sve_svwhilelt_b32_u64(0, (uint64_t)(count)), __builtin_sve_svld1_gather_s32index_u32(__builtin_sve_svwhilelt_b32_u64(0, (uint64_t)(count)), from, (cvectorization_ops_sve_i32)indices), (cvectorization_ops_sve_u32)otherwise));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
-  return (cvectorization_ops_raw_vector_u32)((cvectorization_ops_vector_u32)(cvectorization_ops_sve_u32)__builtin_sve_svsel_u32(__builtin_sve_svwhilelt_b32_u32(0, (uint32_t)(count)), __builtin_sve_svld1_gather_s32index_u32(__builtin_sve_svwhilelt_b32_u32(0, (uint32_t)(count)), from, (cvectorization_ops_sve_i32)indices), (cvectorization_ops_sve_u32)otherwise));
+  return (cvectorization_ops_raw_vector_u32)((cvectorization_ops_vector_u32)(cvectorization_ops_sve_u32)__builtin_sve_svsel_u32(__builtin_sve_svwhilelt_b32_u64(0, (uint64_t)(count)), __builtin_sve_svld1_gather_s32index_u32(__builtin_sve_svwhilelt_b32_u64(0, (uint64_t)(count)), from, (cvectorization_ops_sve_i32)indices), (cvectorization_ops_sve_u32)otherwise));
 #elif CVECTORIZATION_OPS_NEON
   if (__builtin_constant_p(__builtin_reduce_or(indices))) {
     cvectorization_ops_vector_u32 v = otherwise;
@@ -47224,11 +47263,11 @@ CVECTORIZATION_OPS_INLINE void cvectorization_ops_scatter_first_u32(cvectorizati
   const cvectorization_ops_vector_u32 a = (cvectorization_ops_vector_u32)rawA;
   const cvectorization_ops_vector_i32 indices = (cvectorization_ops_vector_i32)rawIndices;
 #if CVECTORIZATION_OPS_NEON == 2
-  __builtin_sve_svst1_scatter_s32index_u32(__builtin_sve_svwhilelt_b32_u32(0, (uint32_t)(count)), to, (cvectorization_ops_sve_i32)indices, (cvectorization_ops_sve_u32)a);
+  __builtin_sve_svst1_scatter_s32index_u32(__builtin_sve_svwhilelt_b32_u64(0, (uint64_t)(count)), to, (cvectorization_ops_sve_i32)indices, (cvectorization_ops_sve_u32)a);
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
-  __builtin_sve_svst1_scatter_s32index_u32(__builtin_sve_svwhilelt_b32_u32(0, (uint32_t)(count)), to, (cvectorization_ops_sve_i32)indices, (cvectorization_ops_sve_u32)a);
+  __builtin_sve_svst1_scatter_s32index_u32(__builtin_sve_svwhilelt_b32_u64(0, (uint64_t)(count)), to, (cvectorization_ops_sve_i32)indices, (cvectorization_ops_sve_u32)a);
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
-  __builtin_sve_svst1_scatter_s32index_u32(__builtin_sve_svwhilelt_b32_u32(0, (uint32_t)(count)), to, (cvectorization_ops_sve_i32)indices, (cvectorization_ops_sve_u32)a);
+  __builtin_sve_svst1_scatter_s32index_u32(__builtin_sve_svwhilelt_b32_u64(0, (uint64_t)(count)), to, (cvectorization_ops_sve_i32)indices, (cvectorization_ops_sve_u32)a);
 #elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
   (void)__builtin_ia32_scattersiv16si((void*)to, (unsigned short)__builtin_ia32_bzhi_di(~0ull, (count < 16 ? count : 16)), (cvectorization_ops_x86_i32)indices, (cvectorization_ops_x86_i32)a, (int)4);
 #elif CVECTORIZATION_OPS_X86 == 4
@@ -48374,6 +48413,15 @@ CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_block_count_u64(void) {
 CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_alignment_u64(void) {
   return CVECTORIZATION_OPS_VECTOR_BYTES;
 }
+CVECTORIZATION_OPS_INLINE bool cvectorization_ops_compressed_is_partition_u64(void) {
+#if CVECTORIZATION_OPS_NEON == 2
+  return true;
+#elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
+  return false;
+#else
+  return true;
+#endif
+}
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_u64 cvectorization_ops_to_raw_vector_u64(cvectorization_ops_vector_u64 v) {
   return (cvectorization_ops_raw_vector_u64)v;
 }
@@ -48709,13 +48757,13 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_u64 cvectorization_ops_n
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_u64 cvectorization_ops_load_first_u64(const uint64_t* from, size_t count) {
 #if CVECTORIZATION_OPS_NEON == 2
   if (__builtin_constant_p(count)) {
-    return cvectorization_ops_neon_load_first_u64(from, (uint32_t)count);
+    return cvectorization_ops_neon_load_first_u64(from, count);
   }
-  return (cvectorization_ops_raw_vector_u64)((cvectorization_ops_vector_u64)(cvectorization_ops_sve_u64)__builtin_sve_svld1_u64(__builtin_sve_svwhilelt_b64_u32(0, (uint32_t)(count)), from));
+  return (cvectorization_ops_raw_vector_u64)((cvectorization_ops_vector_u64)(cvectorization_ops_sve_u64)__builtin_sve_svld1_u64(__builtin_sve_svwhilelt_b64_u64(0, (uint64_t)(count)), from));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
-  return (cvectorization_ops_raw_vector_u64)((cvectorization_ops_vector_u64)(cvectorization_ops_sve_u64)__builtin_sve_svld1_u64(__builtin_sve_svwhilelt_b64_u32(0, (uint32_t)(count)), from));
+  return (cvectorization_ops_raw_vector_u64)((cvectorization_ops_vector_u64)(cvectorization_ops_sve_u64)__builtin_sve_svld1_u64(__builtin_sve_svwhilelt_b64_u64(0, (uint64_t)(count)), from));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
-  return (cvectorization_ops_raw_vector_u64)((cvectorization_ops_vector_u64)(cvectorization_ops_sve_u64)__builtin_sve_svld1_u64(__builtin_sve_svwhilelt_b64_u32(0, (uint32_t)(count)), from));
+  return (cvectorization_ops_raw_vector_u64)((cvectorization_ops_vector_u64)(cvectorization_ops_sve_u64)__builtin_sve_svld1_u64(__builtin_sve_svwhilelt_b64_u64(0, (uint64_t)(count)), from));
 #elif CVECTORIZATION_OPS_NEON
   typedef uint64_t half_vector __attribute__((vector_size(8)));
   const half_vector zero = {0};
@@ -51419,13 +51467,13 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_mask_u64 cvectorization_ops_neo
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_mask_u64 cvectorization_ops_first_lanes_u64(size_t count) {
 #if CVECTORIZATION_OPS_NEON == 2
   if (__builtin_constant_p(count)) {
-    return cvectorization_ops_neon_first_lanes_u64((uint32_t)count);
+    return cvectorization_ops_neon_first_lanes_u64(count);
   }
-  return (cvectorization_ops_raw_mask_u64)((cvectorization_ops_mask_u64)(cvectorization_ops_sve_u64)__builtin_sve_svsel_u64(__builtin_sve_svwhilelt_b64_u32(0, (uint32_t)(count)), __builtin_sve_svdup_n_u64((uint64_t)-1), __builtin_sve_svdup_n_u64(0)));
+  return (cvectorization_ops_raw_mask_u64)((cvectorization_ops_mask_u64)(cvectorization_ops_sve_u64)__builtin_sve_svsel_u64(__builtin_sve_svwhilelt_b64_u64(0, (uint64_t)(count)), __builtin_sve_svdup_n_u64((uint64_t)-1), __builtin_sve_svdup_n_u64(0)));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
-  return (cvectorization_ops_raw_mask_u64)((cvectorization_ops_mask_u64)(cvectorization_ops_sve_u64)__builtin_sve_svsel_u64(__builtin_sve_svwhilelt_b64_u32(0, (uint32_t)(count)), __builtin_sve_svdup_n_u64((uint64_t)-1), __builtin_sve_svdup_n_u64(0)));
+  return (cvectorization_ops_raw_mask_u64)((cvectorization_ops_mask_u64)(cvectorization_ops_sve_u64)__builtin_sve_svsel_u64(__builtin_sve_svwhilelt_b64_u64(0, (uint64_t)(count)), __builtin_sve_svdup_n_u64((uint64_t)-1), __builtin_sve_svdup_n_u64(0)));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
-  return (cvectorization_ops_raw_mask_u64)((cvectorization_ops_mask_u64)(cvectorization_ops_sve_u64)__builtin_sve_svsel_u64(__builtin_sve_svwhilelt_b64_u32(0, (uint32_t)(count)), __builtin_sve_svdup_n_u64((uint64_t)-1), __builtin_sve_svdup_n_u64(0)));
+  return (cvectorization_ops_raw_mask_u64)((cvectorization_ops_mask_u64)(cvectorization_ops_sve_u64)__builtin_sve_svsel_u64(__builtin_sve_svwhilelt_b64_u64(0, (uint64_t)(count)), __builtin_sve_svdup_n_u64((uint64_t)-1), __builtin_sve_svdup_n_u64(0)));
 #elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
   return (cvectorization_ops_raw_mask_u64)((cvectorization_ops_mask_u64)__builtin_ia32_cvtmask2q512((unsigned char)__builtin_ia32_bzhi_di(~0ull, (count < 8 ? count : 8))));
 #elif CVECTORIZATION_OPS_X86 == 4
@@ -60519,11 +60567,11 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_u64 cvectorization_ops_l
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_u64 cvectorization_ops_load_first_otherwise_u64(cvectorization_ops_raw_vector_u64 rawOtherwise, const uint64_t* from, size_t count) {
   const cvectorization_ops_vector_u64 otherwise = (cvectorization_ops_vector_u64)rawOtherwise;
 #if CVECTORIZATION_OPS_NEON == 2
-  return (cvectorization_ops_raw_vector_u64)((cvectorization_ops_vector_u64)(cvectorization_ops_sve_u64)__builtin_sve_svsel_u64(__builtin_sve_svwhilelt_b64_u32(0, (uint32_t)(count)), __builtin_sve_svld1_u64(__builtin_sve_svwhilelt_b64_u32(0, (uint32_t)(count)), from), (cvectorization_ops_sve_splat_u64(otherwise) ? __builtin_sve_svdup_n_u64(otherwise[0]) : (__SVUint64_t)(cvectorization_ops_sve_u64)otherwise)));
+  return (cvectorization_ops_raw_vector_u64)((cvectorization_ops_vector_u64)(cvectorization_ops_sve_u64)__builtin_sve_svsel_u64(__builtin_sve_svwhilelt_b64_u64(0, (uint64_t)(count)), __builtin_sve_svld1_u64(__builtin_sve_svwhilelt_b64_u64(0, (uint64_t)(count)), from), (cvectorization_ops_sve_splat_u64(otherwise) ? __builtin_sve_svdup_n_u64(otherwise[0]) : (__SVUint64_t)(cvectorization_ops_sve_u64)otherwise)));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
-  return (cvectorization_ops_raw_vector_u64)((cvectorization_ops_vector_u64)(cvectorization_ops_sve_u64)__builtin_sve_svsel_u64(__builtin_sve_svwhilelt_b64_u32(0, (uint32_t)(count)), __builtin_sve_svld1_u64(__builtin_sve_svwhilelt_b64_u32(0, (uint32_t)(count)), from), (cvectorization_ops_sve_splat_u64(otherwise) ? __builtin_sve_svdup_n_u64(otherwise[0]) : (__SVUint64_t)(cvectorization_ops_sve_u64)otherwise)));
+  return (cvectorization_ops_raw_vector_u64)((cvectorization_ops_vector_u64)(cvectorization_ops_sve_u64)__builtin_sve_svsel_u64(__builtin_sve_svwhilelt_b64_u64(0, (uint64_t)(count)), __builtin_sve_svld1_u64(__builtin_sve_svwhilelt_b64_u64(0, (uint64_t)(count)), from), (cvectorization_ops_sve_splat_u64(otherwise) ? __builtin_sve_svdup_n_u64(otherwise[0]) : (__SVUint64_t)(cvectorization_ops_sve_u64)otherwise)));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
-  return (cvectorization_ops_raw_vector_u64)((cvectorization_ops_vector_u64)(cvectorization_ops_sve_u64)__builtin_sve_svsel_u64(__builtin_sve_svwhilelt_b64_u32(0, (uint32_t)(count)), __builtin_sve_svld1_u64(__builtin_sve_svwhilelt_b64_u32(0, (uint32_t)(count)), from), (cvectorization_ops_sve_splat_u64(otherwise) ? __builtin_sve_svdup_n_u64(otherwise[0]) : (__SVUint64_t)(cvectorization_ops_sve_u64)otherwise)));
+  return (cvectorization_ops_raw_vector_u64)((cvectorization_ops_vector_u64)(cvectorization_ops_sve_u64)__builtin_sve_svsel_u64(__builtin_sve_svwhilelt_b64_u64(0, (uint64_t)(count)), __builtin_sve_svld1_u64(__builtin_sve_svwhilelt_b64_u64(0, (uint64_t)(count)), from), (cvectorization_ops_sve_splat_u64(otherwise) ? __builtin_sve_svdup_n_u64(otherwise[0]) : (__SVUint64_t)(cvectorization_ops_sve_u64)otherwise)));
 #elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
   return (cvectorization_ops_raw_vector_u64)((cvectorization_ops_vector_u64)__builtin_ia32_loaddqudi512_mask((const long long*)from, (cvectorization_ops_x86_i64)otherwise, (unsigned char)__builtin_ia32_bzhi_di(~0ull, (count < 8 ? count : 8))));
 #elif CVECTORIZATION_OPS_X86 == 4
@@ -60649,11 +60697,11 @@ CVECTORIZATION_OPS_INLINE void cvectorization_ops_store_where_non_null_u64(cvect
 }
 CVECTORIZATION_OPS_INLINE void cvectorization_ops_store_repeating_u64(size_t count, uint64_t value, uint64_t* to) {
 #if CVECTORIZATION_OPS_NEON == 2
-  __builtin_sve_svst1_u64(__builtin_sve_svwhilelt_b64_u32(0, (uint32_t)(count)), to, __builtin_sve_svdup_n_u64(value));
+  __builtin_sve_svst1_u64(__builtin_sve_svwhilelt_b64_u64(0, (uint64_t)(count)), to, __builtin_sve_svdup_n_u64(value));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
-  __builtin_sve_svst1_u64(__builtin_sve_svwhilelt_b64_u32(0, (uint32_t)(count)), to, __builtin_sve_svdup_n_u64(value));
+  __builtin_sve_svst1_u64(__builtin_sve_svwhilelt_b64_u64(0, (uint64_t)(count)), to, __builtin_sve_svdup_n_u64(value));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
-  __builtin_sve_svst1_u64(__builtin_sve_svwhilelt_b64_u32(0, (uint32_t)(count)), to, __builtin_sve_svdup_n_u64(value));
+  __builtin_sve_svst1_u64(__builtin_sve_svwhilelt_b64_u64(0, (uint64_t)(count)), to, __builtin_sve_svdup_n_u64(value));
 #elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
   (void)__builtin_ia32_storedqudi512_mask((long long*)to, (cvectorization_ops_x86_i64)(cvectorization_ops_vector_u64){value, value, value, value, value, value, value, value}, (unsigned char)__builtin_ia32_bzhi_di(~0ull, (count < 8 ? count : 8)));
 #else
@@ -60665,11 +60713,11 @@ CVECTORIZATION_OPS_INLINE void cvectorization_ops_store_repeating_u64(size_t cou
 }
 CVECTORIZATION_OPS_INLINE void cvectorization_ops_copy_u64(size_t count, const uint64_t* __restrict__ from, uint64_t* __restrict__ to) {
 #if CVECTORIZATION_OPS_NEON == 2
-  __builtin_sve_svst1_u64(__builtin_sve_svwhilelt_b64_u32(0, (uint32_t)(count)), to, __builtin_sve_svld1_u64(__builtin_sve_svwhilelt_b64_u32(0, (uint32_t)(count)), from));
+  __builtin_sve_svst1_u64(__builtin_sve_svwhilelt_b64_u64(0, (uint64_t)(count)), to, __builtin_sve_svld1_u64(__builtin_sve_svwhilelt_b64_u64(0, (uint64_t)(count)), from));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
-  __builtin_sve_svst1_u64(__builtin_sve_svwhilelt_b64_u32(0, (uint32_t)(count)), to, __builtin_sve_svld1_u64(__builtin_sve_svwhilelt_b64_u32(0, (uint32_t)(count)), from));
+  __builtin_sve_svst1_u64(__builtin_sve_svwhilelt_b64_u64(0, (uint64_t)(count)), to, __builtin_sve_svld1_u64(__builtin_sve_svwhilelt_b64_u64(0, (uint64_t)(count)), from));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
-  __builtin_sve_svst1_u64(__builtin_sve_svwhilelt_b64_u32(0, (uint32_t)(count)), to, __builtin_sve_svld1_u64(__builtin_sve_svwhilelt_b64_u32(0, (uint32_t)(count)), from));
+  __builtin_sve_svst1_u64(__builtin_sve_svwhilelt_b64_u64(0, (uint64_t)(count)), to, __builtin_sve_svld1_u64(__builtin_sve_svwhilelt_b64_u64(0, (uint64_t)(count)), from));
 #elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
   const unsigned char bits = __builtin_ia32_bzhi_di(~0ull, (count < 8 ? count : 8));
   const cvectorization_ops_x86_i64 loaded = (cvectorization_ops_x86_i64)__builtin_ia32_loaddqudi512_mask((const long long*)from, (cvectorization_ops_x86_i64)(cvectorization_ops_x86_i64){0}, (unsigned char)bits);
@@ -60728,11 +60776,11 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_u64 cvectorization_ops_g
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_u64 cvectorization_ops_gather_first_u64(const uint64_t* from, cvectorization_ops_raw_vector_i64 rawIndices, size_t count) {
   const cvectorization_ops_vector_i64 indices = (cvectorization_ops_vector_i64)rawIndices;
 #if CVECTORIZATION_OPS_NEON == 2
-  return (cvectorization_ops_raw_vector_u64)((cvectorization_ops_vector_u64)(cvectorization_ops_sve_u64)__builtin_sve_svld1_gather_s64index_u64(__builtin_sve_svwhilelt_b64_u32(0, (uint32_t)(count)), from, (cvectorization_ops_sve_splat_u64((cvectorization_ops_vector_u64)indices) ? __builtin_sve_svdup_n_s64(indices[0]) : (__SVInt64_t)(cvectorization_ops_sve_i64)indices)));
+  return (cvectorization_ops_raw_vector_u64)((cvectorization_ops_vector_u64)(cvectorization_ops_sve_u64)__builtin_sve_svld1_gather_s64index_u64(__builtin_sve_svwhilelt_b64_u64(0, (uint64_t)(count)), from, (cvectorization_ops_sve_splat_u64((cvectorization_ops_vector_u64)indices) ? __builtin_sve_svdup_n_s64(indices[0]) : (__SVInt64_t)(cvectorization_ops_sve_i64)indices)));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
-  return (cvectorization_ops_raw_vector_u64)((cvectorization_ops_vector_u64)(cvectorization_ops_sve_u64)__builtin_sve_svld1_gather_s64index_u64(__builtin_sve_svwhilelt_b64_u32(0, (uint32_t)(count)), from, (cvectorization_ops_sve_splat_u64((cvectorization_ops_vector_u64)indices) ? __builtin_sve_svdup_n_s64(indices[0]) : (__SVInt64_t)(cvectorization_ops_sve_i64)indices)));
+  return (cvectorization_ops_raw_vector_u64)((cvectorization_ops_vector_u64)(cvectorization_ops_sve_u64)__builtin_sve_svld1_gather_s64index_u64(__builtin_sve_svwhilelt_b64_u64(0, (uint64_t)(count)), from, (cvectorization_ops_sve_splat_u64((cvectorization_ops_vector_u64)indices) ? __builtin_sve_svdup_n_s64(indices[0]) : (__SVInt64_t)(cvectorization_ops_sve_i64)indices)));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
-  return (cvectorization_ops_raw_vector_u64)((cvectorization_ops_vector_u64)(cvectorization_ops_sve_u64)__builtin_sve_svld1_gather_s64index_u64(__builtin_sve_svwhilelt_b64_u32(0, (uint32_t)(count)), from, (cvectorization_ops_sve_splat_u64((cvectorization_ops_vector_u64)indices) ? __builtin_sve_svdup_n_s64(indices[0]) : (__SVInt64_t)(cvectorization_ops_sve_i64)indices)));
+  return (cvectorization_ops_raw_vector_u64)((cvectorization_ops_vector_u64)(cvectorization_ops_sve_u64)__builtin_sve_svld1_gather_s64index_u64(__builtin_sve_svwhilelt_b64_u64(0, (uint64_t)(count)), from, (cvectorization_ops_sve_splat_u64((cvectorization_ops_vector_u64)indices) ? __builtin_sve_svdup_n_s64(indices[0]) : (__SVInt64_t)(cvectorization_ops_sve_i64)indices)));
 #elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
   return (cvectorization_ops_raw_vector_u64)((cvectorization_ops_vector_u64)__builtin_ia32_gatherdiv8di((cvectorization_ops_x86_i64)(cvectorization_ops_x86_i64){0}, (const void*)from, (cvectorization_ops_x86_i64)indices, (unsigned char)__builtin_ia32_bzhi_di(~0ull, (count < 8 ? count : 8)), (int)8));
 #elif CVECTORIZATION_OPS_X86 == 4
@@ -60752,11 +60800,11 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_u64 cvectorization_ops_g
   const cvectorization_ops_vector_u64 otherwise = (cvectorization_ops_vector_u64)rawOtherwise;
   const cvectorization_ops_vector_i64 indices = (cvectorization_ops_vector_i64)rawIndices;
 #if CVECTORIZATION_OPS_NEON == 2
-  return (cvectorization_ops_raw_vector_u64)((cvectorization_ops_vector_u64)(cvectorization_ops_sve_u64)__builtin_sve_svsel_u64(__builtin_sve_svwhilelt_b64_u32(0, (uint32_t)(count)), __builtin_sve_svld1_gather_s64index_u64(__builtin_sve_svwhilelt_b64_u32(0, (uint32_t)(count)), from, (cvectorization_ops_sve_splat_u64((cvectorization_ops_vector_u64)indices) ? __builtin_sve_svdup_n_s64(indices[0]) : (__SVInt64_t)(cvectorization_ops_sve_i64)indices)), (cvectorization_ops_sve_splat_u64(otherwise) ? __builtin_sve_svdup_n_u64(otherwise[0]) : (__SVUint64_t)(cvectorization_ops_sve_u64)otherwise)));
+  return (cvectorization_ops_raw_vector_u64)((cvectorization_ops_vector_u64)(cvectorization_ops_sve_u64)__builtin_sve_svsel_u64(__builtin_sve_svwhilelt_b64_u64(0, (uint64_t)(count)), __builtin_sve_svld1_gather_s64index_u64(__builtin_sve_svwhilelt_b64_u64(0, (uint64_t)(count)), from, (cvectorization_ops_sve_splat_u64((cvectorization_ops_vector_u64)indices) ? __builtin_sve_svdup_n_s64(indices[0]) : (__SVInt64_t)(cvectorization_ops_sve_i64)indices)), (cvectorization_ops_sve_splat_u64(otherwise) ? __builtin_sve_svdup_n_u64(otherwise[0]) : (__SVUint64_t)(cvectorization_ops_sve_u64)otherwise)));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
-  return (cvectorization_ops_raw_vector_u64)((cvectorization_ops_vector_u64)(cvectorization_ops_sve_u64)__builtin_sve_svsel_u64(__builtin_sve_svwhilelt_b64_u32(0, (uint32_t)(count)), __builtin_sve_svld1_gather_s64index_u64(__builtin_sve_svwhilelt_b64_u32(0, (uint32_t)(count)), from, (cvectorization_ops_sve_splat_u64((cvectorization_ops_vector_u64)indices) ? __builtin_sve_svdup_n_s64(indices[0]) : (__SVInt64_t)(cvectorization_ops_sve_i64)indices)), (cvectorization_ops_sve_splat_u64(otherwise) ? __builtin_sve_svdup_n_u64(otherwise[0]) : (__SVUint64_t)(cvectorization_ops_sve_u64)otherwise)));
+  return (cvectorization_ops_raw_vector_u64)((cvectorization_ops_vector_u64)(cvectorization_ops_sve_u64)__builtin_sve_svsel_u64(__builtin_sve_svwhilelt_b64_u64(0, (uint64_t)(count)), __builtin_sve_svld1_gather_s64index_u64(__builtin_sve_svwhilelt_b64_u64(0, (uint64_t)(count)), from, (cvectorization_ops_sve_splat_u64((cvectorization_ops_vector_u64)indices) ? __builtin_sve_svdup_n_s64(indices[0]) : (__SVInt64_t)(cvectorization_ops_sve_i64)indices)), (cvectorization_ops_sve_splat_u64(otherwise) ? __builtin_sve_svdup_n_u64(otherwise[0]) : (__SVUint64_t)(cvectorization_ops_sve_u64)otherwise)));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
-  return (cvectorization_ops_raw_vector_u64)((cvectorization_ops_vector_u64)(cvectorization_ops_sve_u64)__builtin_sve_svsel_u64(__builtin_sve_svwhilelt_b64_u32(0, (uint32_t)(count)), __builtin_sve_svld1_gather_s64index_u64(__builtin_sve_svwhilelt_b64_u32(0, (uint32_t)(count)), from, (cvectorization_ops_sve_splat_u64((cvectorization_ops_vector_u64)indices) ? __builtin_sve_svdup_n_s64(indices[0]) : (__SVInt64_t)(cvectorization_ops_sve_i64)indices)), (cvectorization_ops_sve_splat_u64(otherwise) ? __builtin_sve_svdup_n_u64(otherwise[0]) : (__SVUint64_t)(cvectorization_ops_sve_u64)otherwise)));
+  return (cvectorization_ops_raw_vector_u64)((cvectorization_ops_vector_u64)(cvectorization_ops_sve_u64)__builtin_sve_svsel_u64(__builtin_sve_svwhilelt_b64_u64(0, (uint64_t)(count)), __builtin_sve_svld1_gather_s64index_u64(__builtin_sve_svwhilelt_b64_u64(0, (uint64_t)(count)), from, (cvectorization_ops_sve_splat_u64((cvectorization_ops_vector_u64)indices) ? __builtin_sve_svdup_n_s64(indices[0]) : (__SVInt64_t)(cvectorization_ops_sve_i64)indices)), (cvectorization_ops_sve_splat_u64(otherwise) ? __builtin_sve_svdup_n_u64(otherwise[0]) : (__SVUint64_t)(cvectorization_ops_sve_u64)otherwise)));
 #elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
   return (cvectorization_ops_raw_vector_u64)((cvectorization_ops_vector_u64)__builtin_ia32_gatherdiv8di((cvectorization_ops_x86_i64)otherwise, (const void*)from, (cvectorization_ops_x86_i64)indices, (unsigned char)__builtin_ia32_bzhi_di(~0ull, (count < 8 ? count : 8)), (int)8));
 #elif CVECTORIZATION_OPS_X86 == 4
@@ -60868,11 +60916,11 @@ CVECTORIZATION_OPS_INLINE void cvectorization_ops_scatter_first_u64(cvectorizati
   const cvectorization_ops_vector_u64 a = (cvectorization_ops_vector_u64)rawA;
   const cvectorization_ops_vector_i64 indices = (cvectorization_ops_vector_i64)rawIndices;
 #if CVECTORIZATION_OPS_NEON == 2
-  __builtin_sve_svst1_scatter_s64index_u64(__builtin_sve_svwhilelt_b64_u32(0, (uint32_t)(count)), to, (cvectorization_ops_sve_splat_u64((cvectorization_ops_vector_u64)indices) ? __builtin_sve_svdup_n_s64(indices[0]) : (__SVInt64_t)(cvectorization_ops_sve_i64)indices), (cvectorization_ops_sve_splat_u64(a) ? __builtin_sve_svdup_n_u64(a[0]) : (__SVUint64_t)(cvectorization_ops_sve_u64)a));
+  __builtin_sve_svst1_scatter_s64index_u64(__builtin_sve_svwhilelt_b64_u64(0, (uint64_t)(count)), to, (cvectorization_ops_sve_splat_u64((cvectorization_ops_vector_u64)indices) ? __builtin_sve_svdup_n_s64(indices[0]) : (__SVInt64_t)(cvectorization_ops_sve_i64)indices), (cvectorization_ops_sve_splat_u64(a) ? __builtin_sve_svdup_n_u64(a[0]) : (__SVUint64_t)(cvectorization_ops_sve_u64)a));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
-  __builtin_sve_svst1_scatter_s64index_u64(__builtin_sve_svwhilelt_b64_u32(0, (uint32_t)(count)), to, (cvectorization_ops_sve_splat_u64((cvectorization_ops_vector_u64)indices) ? __builtin_sve_svdup_n_s64(indices[0]) : (__SVInt64_t)(cvectorization_ops_sve_i64)indices), (cvectorization_ops_sve_splat_u64(a) ? __builtin_sve_svdup_n_u64(a[0]) : (__SVUint64_t)(cvectorization_ops_sve_u64)a));
+  __builtin_sve_svst1_scatter_s64index_u64(__builtin_sve_svwhilelt_b64_u64(0, (uint64_t)(count)), to, (cvectorization_ops_sve_splat_u64((cvectorization_ops_vector_u64)indices) ? __builtin_sve_svdup_n_s64(indices[0]) : (__SVInt64_t)(cvectorization_ops_sve_i64)indices), (cvectorization_ops_sve_splat_u64(a) ? __builtin_sve_svdup_n_u64(a[0]) : (__SVUint64_t)(cvectorization_ops_sve_u64)a));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
-  __builtin_sve_svst1_scatter_s64index_u64(__builtin_sve_svwhilelt_b64_u32(0, (uint32_t)(count)), to, (cvectorization_ops_sve_splat_u64((cvectorization_ops_vector_u64)indices) ? __builtin_sve_svdup_n_s64(indices[0]) : (__SVInt64_t)(cvectorization_ops_sve_i64)indices), (cvectorization_ops_sve_splat_u64(a) ? __builtin_sve_svdup_n_u64(a[0]) : (__SVUint64_t)(cvectorization_ops_sve_u64)a));
+  __builtin_sve_svst1_scatter_s64index_u64(__builtin_sve_svwhilelt_b64_u64(0, (uint64_t)(count)), to, (cvectorization_ops_sve_splat_u64((cvectorization_ops_vector_u64)indices) ? __builtin_sve_svdup_n_s64(indices[0]) : (__SVInt64_t)(cvectorization_ops_sve_i64)indices), (cvectorization_ops_sve_splat_u64(a) ? __builtin_sve_svdup_n_u64(a[0]) : (__SVUint64_t)(cvectorization_ops_sve_u64)a));
 #elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
   (void)__builtin_ia32_scatterdiv8di((void*)to, (unsigned char)__builtin_ia32_bzhi_di(~0ull, (count < 8 ? count : 8)), (cvectorization_ops_x86_i64)indices, (cvectorization_ops_x86_i64)a, (int)8);
 #elif CVECTORIZATION_OPS_X86 == 4
@@ -62200,6 +62248,19 @@ CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_block_count_i8(void) {
 CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_alignment_i8(void) {
   return CVECTORIZATION_OPS_VECTOR_BYTES;
 }
+CVECTORIZATION_OPS_INLINE bool cvectorization_ops_compressed_is_partition_i8(void) {
+#if CVECTORIZATION_OPS_NEON == 2
+  return false;
+#elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
+  return false;
+#elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
+  return false;
+#elif CVECTORIZATION_OPS_NEON || (CVECTORIZATION_OPS_X86 >= 1 && CVECTORIZATION_OPS_X86 <= 6)
+  return false;
+#else
+  return true;
+#endif
+}
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_i8 cvectorization_ops_to_raw_vector_i8(cvectorization_ops_vector_i8 v) {
   return (cvectorization_ops_raw_vector_i8)v;
 }
@@ -62754,11 +62815,11 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_x86_block_i64 cvectorization_ops_x8
 #endif
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_i8 cvectorization_ops_load_first_i8(const int8_t* from, size_t count) {
 #if CVECTORIZATION_OPS_NEON == 2
-  return (cvectorization_ops_raw_vector_i8)((cvectorization_ops_vector_i8)(cvectorization_ops_sve_i8)__builtin_sve_svld1_s8(__builtin_sve_svwhilelt_b8_u32(0, (uint32_t)(count)), from));
+  return (cvectorization_ops_raw_vector_i8)((cvectorization_ops_vector_i8)(cvectorization_ops_sve_i8)__builtin_sve_svld1_s8(__builtin_sve_svwhilelt_b8_u64(0, (uint64_t)(count)), from));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
-  return (cvectorization_ops_raw_vector_i8)((cvectorization_ops_vector_i8)(cvectorization_ops_sve_i8)__builtin_sve_svld1_s8(__builtin_sve_svwhilelt_b8_u32(0, (uint32_t)(count)), from));
+  return (cvectorization_ops_raw_vector_i8)((cvectorization_ops_vector_i8)(cvectorization_ops_sve_i8)__builtin_sve_svld1_s8(__builtin_sve_svwhilelt_b8_u64(0, (uint64_t)(count)), from));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
-  return (cvectorization_ops_raw_vector_i8)((cvectorization_ops_vector_i8)(cvectorization_ops_sve_i8)__builtin_sve_svld1_s8(__builtin_sve_svwhilelt_b8_u32(0, (uint32_t)(count)), from));
+  return (cvectorization_ops_raw_vector_i8)((cvectorization_ops_vector_i8)(cvectorization_ops_sve_i8)__builtin_sve_svld1_s8(__builtin_sve_svwhilelt_b8_u64(0, (uint64_t)(count)), from));
 #elif CVECTORIZATION_OPS_NEON
   typedef int8_t half_vector __attribute__((vector_size(8)));
   typedef uint8_t byte_vector __attribute__((vector_size(8)));
@@ -65857,13 +65918,13 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_mask_i8 cvectorization_ops_neon
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_mask_i8 cvectorization_ops_first_lanes_i8(size_t count) {
 #if CVECTORIZATION_OPS_NEON == 2
   if (__builtin_constant_p(count)) {
-    return cvectorization_ops_neon_first_lanes_i8((uint32_t)count);
+    return cvectorization_ops_neon_first_lanes_i8(count);
   }
-  return (cvectorization_ops_raw_mask_i8)((cvectorization_ops_mask_i8)(cvectorization_ops_sve_u8)__builtin_sve_svsel_u8(__builtin_sve_svwhilelt_b8_u32(0, (uint32_t)(count)), __builtin_sve_svdup_n_u8((uint8_t)-1), __builtin_sve_svdup_n_u8(0)));
+  return (cvectorization_ops_raw_mask_i8)((cvectorization_ops_mask_i8)(cvectorization_ops_sve_u8)__builtin_sve_svsel_u8(__builtin_sve_svwhilelt_b8_u64(0, (uint64_t)(count)), __builtin_sve_svdup_n_u8((uint8_t)-1), __builtin_sve_svdup_n_u8(0)));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
-  return (cvectorization_ops_raw_mask_i8)((cvectorization_ops_mask_i8)(cvectorization_ops_sve_u8)__builtin_sve_svsel_u8(__builtin_sve_svwhilelt_b8_u32(0, (uint32_t)(count)), __builtin_sve_svdup_n_u8((uint8_t)-1), __builtin_sve_svdup_n_u8(0)));
+  return (cvectorization_ops_raw_mask_i8)((cvectorization_ops_mask_i8)(cvectorization_ops_sve_u8)__builtin_sve_svsel_u8(__builtin_sve_svwhilelt_b8_u64(0, (uint64_t)(count)), __builtin_sve_svdup_n_u8((uint8_t)-1), __builtin_sve_svdup_n_u8(0)));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
-  return (cvectorization_ops_raw_mask_i8)((cvectorization_ops_mask_i8)(cvectorization_ops_sve_u8)__builtin_sve_svsel_u8(__builtin_sve_svwhilelt_b8_u32(0, (uint32_t)(count)), __builtin_sve_svdup_n_u8((uint8_t)-1), __builtin_sve_svdup_n_u8(0)));
+  return (cvectorization_ops_raw_mask_i8)((cvectorization_ops_mask_i8)(cvectorization_ops_sve_u8)__builtin_sve_svsel_u8(__builtin_sve_svwhilelt_b8_u64(0, (uint64_t)(count)), __builtin_sve_svdup_n_u8((uint8_t)-1), __builtin_sve_svdup_n_u8(0)));
 #elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
   return (cvectorization_ops_raw_mask_i8)((cvectorization_ops_mask_i8)__builtin_ia32_cvtmask2b512((unsigned long long)__builtin_ia32_bzhi_di(~0ull, (count < 64 ? count : 64))));
 #elif CVECTORIZATION_OPS_X86 == 4
@@ -78404,11 +78465,11 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_i8 cvectorization_ops_lo
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_i8 cvectorization_ops_load_first_otherwise_i8(cvectorization_ops_raw_vector_i8 rawOtherwise, const int8_t* from, size_t count) {
   const cvectorization_ops_vector_i8 otherwise = (cvectorization_ops_vector_i8)rawOtherwise;
 #if CVECTORIZATION_OPS_NEON == 2
-  return (cvectorization_ops_raw_vector_i8)((cvectorization_ops_vector_i8)(cvectorization_ops_sve_i8)__builtin_sve_svsel_s8(__builtin_sve_svwhilelt_b8_u32(0, (uint32_t)(count)), __builtin_sve_svld1_s8(__builtin_sve_svwhilelt_b8_u32(0, (uint32_t)(count)), from), (cvectorization_ops_sve_i8)otherwise));
+  return (cvectorization_ops_raw_vector_i8)((cvectorization_ops_vector_i8)(cvectorization_ops_sve_i8)__builtin_sve_svsel_s8(__builtin_sve_svwhilelt_b8_u64(0, (uint64_t)(count)), __builtin_sve_svld1_s8(__builtin_sve_svwhilelt_b8_u64(0, (uint64_t)(count)), from), (cvectorization_ops_sve_i8)otherwise));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
-  return (cvectorization_ops_raw_vector_i8)((cvectorization_ops_vector_i8)(cvectorization_ops_sve_i8)__builtin_sve_svsel_s8(__builtin_sve_svwhilelt_b8_u32(0, (uint32_t)(count)), __builtin_sve_svld1_s8(__builtin_sve_svwhilelt_b8_u32(0, (uint32_t)(count)), from), (cvectorization_ops_sve_i8)otherwise));
+  return (cvectorization_ops_raw_vector_i8)((cvectorization_ops_vector_i8)(cvectorization_ops_sve_i8)__builtin_sve_svsel_s8(__builtin_sve_svwhilelt_b8_u64(0, (uint64_t)(count)), __builtin_sve_svld1_s8(__builtin_sve_svwhilelt_b8_u64(0, (uint64_t)(count)), from), (cvectorization_ops_sve_i8)otherwise));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
-  return (cvectorization_ops_raw_vector_i8)((cvectorization_ops_vector_i8)(cvectorization_ops_sve_i8)__builtin_sve_svsel_s8(__builtin_sve_svwhilelt_b8_u32(0, (uint32_t)(count)), __builtin_sve_svld1_s8(__builtin_sve_svwhilelt_b8_u32(0, (uint32_t)(count)), from), (cvectorization_ops_sve_i8)otherwise));
+  return (cvectorization_ops_raw_vector_i8)((cvectorization_ops_vector_i8)(cvectorization_ops_sve_i8)__builtin_sve_svsel_s8(__builtin_sve_svwhilelt_b8_u64(0, (uint64_t)(count)), __builtin_sve_svld1_s8(__builtin_sve_svwhilelt_b8_u64(0, (uint64_t)(count)), from), (cvectorization_ops_sve_i8)otherwise));
 #elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
   return (cvectorization_ops_raw_vector_i8)((cvectorization_ops_vector_i8)__builtin_ia32_loaddquqi512_mask((const cvectorization_ops_x86_i8*)from, (cvectorization_ops_x86_i8)otherwise, (unsigned long long)__builtin_ia32_bzhi_di(~0ull, (count < 64 ? count : 64))));
 #elif CVECTORIZATION_OPS_X86 == 4
@@ -78623,11 +78684,11 @@ CVECTORIZATION_OPS_INLINE void cvectorization_ops_store_where_non_null_i8(cvecto
 }
 CVECTORIZATION_OPS_INLINE void cvectorization_ops_store_repeating_i8(size_t count, int8_t value, int8_t* to) {
 #if CVECTORIZATION_OPS_NEON == 2
-  __builtin_sve_svst1_s8(__builtin_sve_svwhilelt_b8_u32(0, (uint32_t)(count)), to, __builtin_sve_svdup_n_s8(value));
+  __builtin_sve_svst1_s8(__builtin_sve_svwhilelt_b8_u64(0, (uint64_t)(count)), to, __builtin_sve_svdup_n_s8(value));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
-  __builtin_sve_svst1_s8(__builtin_sve_svwhilelt_b8_u32(0, (uint32_t)(count)), to, __builtin_sve_svdup_n_s8(value));
+  __builtin_sve_svst1_s8(__builtin_sve_svwhilelt_b8_u64(0, (uint64_t)(count)), to, __builtin_sve_svdup_n_s8(value));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
-  __builtin_sve_svst1_s8(__builtin_sve_svwhilelt_b8_u32(0, (uint32_t)(count)), to, __builtin_sve_svdup_n_s8(value));
+  __builtin_sve_svst1_s8(__builtin_sve_svwhilelt_b8_u64(0, (uint64_t)(count)), to, __builtin_sve_svdup_n_s8(value));
 #elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
   (void)__builtin_ia32_storedquqi512_mask((cvectorization_ops_x86_i8*)to, (cvectorization_ops_x86_i8)(cvectorization_ops_vector_i8){value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value}, (unsigned long long)__builtin_ia32_bzhi_di(~0ull, (count < 64 ? count : 64)));
 #else
@@ -78639,11 +78700,11 @@ CVECTORIZATION_OPS_INLINE void cvectorization_ops_store_repeating_i8(size_t coun
 }
 CVECTORIZATION_OPS_INLINE void cvectorization_ops_copy_i8(size_t count, const int8_t* __restrict__ from, int8_t* __restrict__ to) {
 #if CVECTORIZATION_OPS_NEON == 2
-  __builtin_sve_svst1_s8(__builtin_sve_svwhilelt_b8_u32(0, (uint32_t)(count)), to, __builtin_sve_svld1_s8(__builtin_sve_svwhilelt_b8_u32(0, (uint32_t)(count)), from));
+  __builtin_sve_svst1_s8(__builtin_sve_svwhilelt_b8_u64(0, (uint64_t)(count)), to, __builtin_sve_svld1_s8(__builtin_sve_svwhilelt_b8_u64(0, (uint64_t)(count)), from));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
-  __builtin_sve_svst1_s8(__builtin_sve_svwhilelt_b8_u32(0, (uint32_t)(count)), to, __builtin_sve_svld1_s8(__builtin_sve_svwhilelt_b8_u32(0, (uint32_t)(count)), from));
+  __builtin_sve_svst1_s8(__builtin_sve_svwhilelt_b8_u64(0, (uint64_t)(count)), to, __builtin_sve_svld1_s8(__builtin_sve_svwhilelt_b8_u64(0, (uint64_t)(count)), from));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
-  __builtin_sve_svst1_s8(__builtin_sve_svwhilelt_b8_u32(0, (uint32_t)(count)), to, __builtin_sve_svld1_s8(__builtin_sve_svwhilelt_b8_u32(0, (uint32_t)(count)), from));
+  __builtin_sve_svst1_s8(__builtin_sve_svwhilelt_b8_u64(0, (uint64_t)(count)), to, __builtin_sve_svld1_s8(__builtin_sve_svwhilelt_b8_u64(0, (uint64_t)(count)), from));
 #elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
   const unsigned long long bits = __builtin_ia32_bzhi_di(~0ull, (count < 64 ? count : 64));
   const cvectorization_ops_x86_i8 loaded = (cvectorization_ops_x86_i8)__builtin_ia32_loaddquqi512_mask((const cvectorization_ops_x86_i8*)from, (cvectorization_ops_x86_i8)(cvectorization_ops_x86_i8){0}, (unsigned long long)bits);
@@ -79805,6 +79866,19 @@ CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_block_count_i16(void) {
 CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_alignment_i16(void) {
   return CVECTORIZATION_OPS_VECTOR_BYTES;
 }
+CVECTORIZATION_OPS_INLINE bool cvectorization_ops_compressed_is_partition_i16(void) {
+#if CVECTORIZATION_OPS_NEON == 2
+  return false;
+#elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
+  return false;
+#elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
+  return false;
+#elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
+  return false;
+#else
+  return true;
+#endif
+}
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_i16 cvectorization_ops_to_raw_vector_i16(cvectorization_ops_vector_i16 v) {
   return (cvectorization_ops_raw_vector_i16)v;
 }
@@ -80222,11 +80296,11 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_x86_block_i64 cvectorization_ops_x8
 #endif
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_i16 cvectorization_ops_load_first_i16(const int16_t* from, size_t count) {
 #if CVECTORIZATION_OPS_NEON == 2
-  return (cvectorization_ops_raw_vector_i16)((cvectorization_ops_vector_i16)(cvectorization_ops_sve_i16)__builtin_sve_svld1_s16(__builtin_sve_svwhilelt_b16_u32(0, (uint32_t)(count)), from));
+  return (cvectorization_ops_raw_vector_i16)((cvectorization_ops_vector_i16)(cvectorization_ops_sve_i16)__builtin_sve_svld1_s16(__builtin_sve_svwhilelt_b16_u64(0, (uint64_t)(count)), from));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
-  return (cvectorization_ops_raw_vector_i16)((cvectorization_ops_vector_i16)(cvectorization_ops_sve_i16)__builtin_sve_svld1_s16(__builtin_sve_svwhilelt_b16_u32(0, (uint32_t)(count)), from));
+  return (cvectorization_ops_raw_vector_i16)((cvectorization_ops_vector_i16)(cvectorization_ops_sve_i16)__builtin_sve_svld1_s16(__builtin_sve_svwhilelt_b16_u64(0, (uint64_t)(count)), from));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
-  return (cvectorization_ops_raw_vector_i16)((cvectorization_ops_vector_i16)(cvectorization_ops_sve_i16)__builtin_sve_svld1_s16(__builtin_sve_svwhilelt_b16_u32(0, (uint32_t)(count)), from));
+  return (cvectorization_ops_raw_vector_i16)((cvectorization_ops_vector_i16)(cvectorization_ops_sve_i16)__builtin_sve_svld1_s16(__builtin_sve_svwhilelt_b16_u64(0, (uint64_t)(count)), from));
 #elif CVECTORIZATION_OPS_NEON
   typedef int16_t half_vector __attribute__((vector_size(8)));
   typedef uint16_t short_vector __attribute__((vector_size(8)));
@@ -82690,13 +82764,13 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_mask_i16 cvectorization_ops_neo
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_mask_i16 cvectorization_ops_first_lanes_i16(size_t count) {
 #if CVECTORIZATION_OPS_NEON == 2
   if (__builtin_constant_p(count)) {
-    return cvectorization_ops_neon_first_lanes_i16((uint32_t)count);
+    return cvectorization_ops_neon_first_lanes_i16(count);
   }
-  return (cvectorization_ops_raw_mask_i16)((cvectorization_ops_mask_i16)(cvectorization_ops_sve_u16)__builtin_sve_svsel_u16(__builtin_sve_svwhilelt_b16_u32(0, (uint32_t)(count)), __builtin_sve_svdup_n_u16((uint16_t)-1), __builtin_sve_svdup_n_u16(0)));
+  return (cvectorization_ops_raw_mask_i16)((cvectorization_ops_mask_i16)(cvectorization_ops_sve_u16)__builtin_sve_svsel_u16(__builtin_sve_svwhilelt_b16_u64(0, (uint64_t)(count)), __builtin_sve_svdup_n_u16((uint16_t)-1), __builtin_sve_svdup_n_u16(0)));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
-  return (cvectorization_ops_raw_mask_i16)((cvectorization_ops_mask_i16)(cvectorization_ops_sve_u16)__builtin_sve_svsel_u16(__builtin_sve_svwhilelt_b16_u32(0, (uint32_t)(count)), __builtin_sve_svdup_n_u16((uint16_t)-1), __builtin_sve_svdup_n_u16(0)));
+  return (cvectorization_ops_raw_mask_i16)((cvectorization_ops_mask_i16)(cvectorization_ops_sve_u16)__builtin_sve_svsel_u16(__builtin_sve_svwhilelt_b16_u64(0, (uint64_t)(count)), __builtin_sve_svdup_n_u16((uint16_t)-1), __builtin_sve_svdup_n_u16(0)));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
-  return (cvectorization_ops_raw_mask_i16)((cvectorization_ops_mask_i16)(cvectorization_ops_sve_u16)__builtin_sve_svsel_u16(__builtin_sve_svwhilelt_b16_u32(0, (uint32_t)(count)), __builtin_sve_svdup_n_u16((uint16_t)-1), __builtin_sve_svdup_n_u16(0)));
+  return (cvectorization_ops_raw_mask_i16)((cvectorization_ops_mask_i16)(cvectorization_ops_sve_u16)__builtin_sve_svsel_u16(__builtin_sve_svwhilelt_b16_u64(0, (uint64_t)(count)), __builtin_sve_svdup_n_u16((uint16_t)-1), __builtin_sve_svdup_n_u16(0)));
 #elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
   return (cvectorization_ops_raw_mask_i16)((cvectorization_ops_mask_i16)__builtin_ia32_cvtmask2w512((unsigned int)__builtin_ia32_bzhi_di(~0ull, (count < 32 ? count : 32))));
 #elif CVECTORIZATION_OPS_X86 == 4
@@ -92759,11 +92833,11 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_i16 cvectorization_ops_l
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_i16 cvectorization_ops_load_first_otherwise_i16(cvectorization_ops_raw_vector_i16 rawOtherwise, const int16_t* from, size_t count) {
   const cvectorization_ops_vector_i16 otherwise = (cvectorization_ops_vector_i16)rawOtherwise;
 #if CVECTORIZATION_OPS_NEON == 2
-  return (cvectorization_ops_raw_vector_i16)((cvectorization_ops_vector_i16)(cvectorization_ops_sve_i16)__builtin_sve_svsel_s16(__builtin_sve_svwhilelt_b16_u32(0, (uint32_t)(count)), __builtin_sve_svld1_s16(__builtin_sve_svwhilelt_b16_u32(0, (uint32_t)(count)), from), (cvectorization_ops_sve_i16)otherwise));
+  return (cvectorization_ops_raw_vector_i16)((cvectorization_ops_vector_i16)(cvectorization_ops_sve_i16)__builtin_sve_svsel_s16(__builtin_sve_svwhilelt_b16_u64(0, (uint64_t)(count)), __builtin_sve_svld1_s16(__builtin_sve_svwhilelt_b16_u64(0, (uint64_t)(count)), from), (cvectorization_ops_sve_i16)otherwise));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
-  return (cvectorization_ops_raw_vector_i16)((cvectorization_ops_vector_i16)(cvectorization_ops_sve_i16)__builtin_sve_svsel_s16(__builtin_sve_svwhilelt_b16_u32(0, (uint32_t)(count)), __builtin_sve_svld1_s16(__builtin_sve_svwhilelt_b16_u32(0, (uint32_t)(count)), from), (cvectorization_ops_sve_i16)otherwise));
+  return (cvectorization_ops_raw_vector_i16)((cvectorization_ops_vector_i16)(cvectorization_ops_sve_i16)__builtin_sve_svsel_s16(__builtin_sve_svwhilelt_b16_u64(0, (uint64_t)(count)), __builtin_sve_svld1_s16(__builtin_sve_svwhilelt_b16_u64(0, (uint64_t)(count)), from), (cvectorization_ops_sve_i16)otherwise));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
-  return (cvectorization_ops_raw_vector_i16)((cvectorization_ops_vector_i16)(cvectorization_ops_sve_i16)__builtin_sve_svsel_s16(__builtin_sve_svwhilelt_b16_u32(0, (uint32_t)(count)), __builtin_sve_svld1_s16(__builtin_sve_svwhilelt_b16_u32(0, (uint32_t)(count)), from), (cvectorization_ops_sve_i16)otherwise));
+  return (cvectorization_ops_raw_vector_i16)((cvectorization_ops_vector_i16)(cvectorization_ops_sve_i16)__builtin_sve_svsel_s16(__builtin_sve_svwhilelt_b16_u64(0, (uint64_t)(count)), __builtin_sve_svld1_s16(__builtin_sve_svwhilelt_b16_u64(0, (uint64_t)(count)), from), (cvectorization_ops_sve_i16)otherwise));
 #elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
   return (cvectorization_ops_raw_vector_i16)((cvectorization_ops_vector_i16)__builtin_ia32_loaddquhi512_mask((const cvectorization_ops_x86_i16*)from, (cvectorization_ops_x86_i16)otherwise, (unsigned int)__builtin_ia32_bzhi_di(~0ull, (count < 32 ? count : 32))));
 #elif CVECTORIZATION_OPS_X86 == 4
@@ -92951,11 +93025,11 @@ CVECTORIZATION_OPS_INLINE void cvectorization_ops_store_where_non_null_i16(cvect
 }
 CVECTORIZATION_OPS_INLINE void cvectorization_ops_store_repeating_i16(size_t count, int16_t value, int16_t* to) {
 #if CVECTORIZATION_OPS_NEON == 2
-  __builtin_sve_svst1_s16(__builtin_sve_svwhilelt_b16_u32(0, (uint32_t)(count)), to, __builtin_sve_svdup_n_s16(value));
+  __builtin_sve_svst1_s16(__builtin_sve_svwhilelt_b16_u64(0, (uint64_t)(count)), to, __builtin_sve_svdup_n_s16(value));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
-  __builtin_sve_svst1_s16(__builtin_sve_svwhilelt_b16_u32(0, (uint32_t)(count)), to, __builtin_sve_svdup_n_s16(value));
+  __builtin_sve_svst1_s16(__builtin_sve_svwhilelt_b16_u64(0, (uint64_t)(count)), to, __builtin_sve_svdup_n_s16(value));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
-  __builtin_sve_svst1_s16(__builtin_sve_svwhilelt_b16_u32(0, (uint32_t)(count)), to, __builtin_sve_svdup_n_s16(value));
+  __builtin_sve_svst1_s16(__builtin_sve_svwhilelt_b16_u64(0, (uint64_t)(count)), to, __builtin_sve_svdup_n_s16(value));
 #elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
   (void)__builtin_ia32_storedquhi512_mask((cvectorization_ops_x86_i16*)to, (cvectorization_ops_x86_i16)(cvectorization_ops_vector_i16){value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value}, (unsigned int)__builtin_ia32_bzhi_di(~0ull, (count < 32 ? count : 32)));
 #else
@@ -92967,11 +93041,11 @@ CVECTORIZATION_OPS_INLINE void cvectorization_ops_store_repeating_i16(size_t cou
 }
 CVECTORIZATION_OPS_INLINE void cvectorization_ops_copy_i16(size_t count, const int16_t* __restrict__ from, int16_t* __restrict__ to) {
 #if CVECTORIZATION_OPS_NEON == 2
-  __builtin_sve_svst1_s16(__builtin_sve_svwhilelt_b16_u32(0, (uint32_t)(count)), to, __builtin_sve_svld1_s16(__builtin_sve_svwhilelt_b16_u32(0, (uint32_t)(count)), from));
+  __builtin_sve_svst1_s16(__builtin_sve_svwhilelt_b16_u64(0, (uint64_t)(count)), to, __builtin_sve_svld1_s16(__builtin_sve_svwhilelt_b16_u64(0, (uint64_t)(count)), from));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
-  __builtin_sve_svst1_s16(__builtin_sve_svwhilelt_b16_u32(0, (uint32_t)(count)), to, __builtin_sve_svld1_s16(__builtin_sve_svwhilelt_b16_u32(0, (uint32_t)(count)), from));
+  __builtin_sve_svst1_s16(__builtin_sve_svwhilelt_b16_u64(0, (uint64_t)(count)), to, __builtin_sve_svld1_s16(__builtin_sve_svwhilelt_b16_u64(0, (uint64_t)(count)), from));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
-  __builtin_sve_svst1_s16(__builtin_sve_svwhilelt_b16_u32(0, (uint32_t)(count)), to, __builtin_sve_svld1_s16(__builtin_sve_svwhilelt_b16_u32(0, (uint32_t)(count)), from));
+  __builtin_sve_svst1_s16(__builtin_sve_svwhilelt_b16_u64(0, (uint64_t)(count)), to, __builtin_sve_svld1_s16(__builtin_sve_svwhilelt_b16_u64(0, (uint64_t)(count)), from));
 #elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
   const unsigned int bits = __builtin_ia32_bzhi_di(~0ull, (count < 32 ? count : 32));
   const cvectorization_ops_x86_i16 loaded = (cvectorization_ops_x86_i16)__builtin_ia32_loaddquhi512_mask((const cvectorization_ops_x86_i16*)from, (cvectorization_ops_x86_i16)(cvectorization_ops_x86_i16){0}, (unsigned int)bits);
@@ -94145,6 +94219,19 @@ CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_block_count_i32(void) {
 CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_alignment_i32(void) {
   return CVECTORIZATION_OPS_VECTOR_BYTES;
 }
+CVECTORIZATION_OPS_INLINE bool cvectorization_ops_compressed_is_partition_i32(void) {
+#if CVECTORIZATION_OPS_NEON == 2
+  return false;
+#elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
+  return false;
+#elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
+  return false;
+#elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
+  return false;
+#else
+  return true;
+#endif
+}
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_i32 cvectorization_ops_to_raw_vector_i32(cvectorization_ops_vector_i32 v) {
   return (cvectorization_ops_raw_vector_i32)v;
 }
@@ -94532,13 +94619,13 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_i32 cvectorization_ops_n
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_i32 cvectorization_ops_load_first_i32(const int32_t* from, size_t count) {
 #if CVECTORIZATION_OPS_NEON == 2
   if (__builtin_constant_p(count)) {
-    return cvectorization_ops_neon_load_first_i32(from, (uint32_t)count);
+    return cvectorization_ops_neon_load_first_i32(from, count);
   }
-  return (cvectorization_ops_raw_vector_i32)((cvectorization_ops_vector_i32)(cvectorization_ops_sve_i32)__builtin_sve_svld1_s32(__builtin_sve_svwhilelt_b32_u32(0, (uint32_t)(count)), from));
+  return (cvectorization_ops_raw_vector_i32)((cvectorization_ops_vector_i32)(cvectorization_ops_sve_i32)__builtin_sve_svld1_s32(__builtin_sve_svwhilelt_b32_u64(0, (uint64_t)(count)), from));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
-  return (cvectorization_ops_raw_vector_i32)((cvectorization_ops_vector_i32)(cvectorization_ops_sve_i32)__builtin_sve_svld1_s32(__builtin_sve_svwhilelt_b32_u32(0, (uint32_t)(count)), from));
+  return (cvectorization_ops_raw_vector_i32)((cvectorization_ops_vector_i32)(cvectorization_ops_sve_i32)__builtin_sve_svld1_s32(__builtin_sve_svwhilelt_b32_u64(0, (uint64_t)(count)), from));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
-  return (cvectorization_ops_raw_vector_i32)((cvectorization_ops_vector_i32)(cvectorization_ops_sve_i32)__builtin_sve_svld1_s32(__builtin_sve_svwhilelt_b32_u32(0, (uint32_t)(count)), from));
+  return (cvectorization_ops_raw_vector_i32)((cvectorization_ops_vector_i32)(cvectorization_ops_sve_i32)__builtin_sve_svld1_s32(__builtin_sve_svwhilelt_b32_u64(0, (uint64_t)(count)), from));
 #elif CVECTORIZATION_OPS_NEON
   typedef int32_t half_vector __attribute__((vector_size(8)));
   const half_vector zero = {0};
@@ -96878,13 +96965,13 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_mask_i32 cvectorization_ops_neo
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_mask_i32 cvectorization_ops_first_lanes_i32(size_t count) {
 #if CVECTORIZATION_OPS_NEON == 2
   if (__builtin_constant_p(count)) {
-    return cvectorization_ops_neon_first_lanes_i32((uint32_t)count);
+    return cvectorization_ops_neon_first_lanes_i32(count);
   }
-  return (cvectorization_ops_raw_mask_i32)((cvectorization_ops_mask_i32)(cvectorization_ops_sve_u32)__builtin_sve_svsel_u32(__builtin_sve_svwhilelt_b32_u32(0, (uint32_t)(count)), __builtin_sve_svdup_n_u32((uint32_t)-1), __builtin_sve_svdup_n_u32(0)));
+  return (cvectorization_ops_raw_mask_i32)((cvectorization_ops_mask_i32)(cvectorization_ops_sve_u32)__builtin_sve_svsel_u32(__builtin_sve_svwhilelt_b32_u64(0, (uint64_t)(count)), __builtin_sve_svdup_n_u32((uint32_t)-1), __builtin_sve_svdup_n_u32(0)));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
-  return (cvectorization_ops_raw_mask_i32)((cvectorization_ops_mask_i32)(cvectorization_ops_sve_u32)__builtin_sve_svsel_u32(__builtin_sve_svwhilelt_b32_u32(0, (uint32_t)(count)), __builtin_sve_svdup_n_u32((uint32_t)-1), __builtin_sve_svdup_n_u32(0)));
+  return (cvectorization_ops_raw_mask_i32)((cvectorization_ops_mask_i32)(cvectorization_ops_sve_u32)__builtin_sve_svsel_u32(__builtin_sve_svwhilelt_b32_u64(0, (uint64_t)(count)), __builtin_sve_svdup_n_u32((uint32_t)-1), __builtin_sve_svdup_n_u32(0)));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
-  return (cvectorization_ops_raw_mask_i32)((cvectorization_ops_mask_i32)(cvectorization_ops_sve_u32)__builtin_sve_svsel_u32(__builtin_sve_svwhilelt_b32_u32(0, (uint32_t)(count)), __builtin_sve_svdup_n_u32((uint32_t)-1), __builtin_sve_svdup_n_u32(0)));
+  return (cvectorization_ops_raw_mask_i32)((cvectorization_ops_mask_i32)(cvectorization_ops_sve_u32)__builtin_sve_svsel_u32(__builtin_sve_svwhilelt_b32_u64(0, (uint64_t)(count)), __builtin_sve_svdup_n_u32((uint32_t)-1), __builtin_sve_svdup_n_u32(0)));
 #elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
   return (cvectorization_ops_raw_mask_i32)((cvectorization_ops_mask_i32)__builtin_ia32_cvtmask2d512((unsigned short)__builtin_ia32_bzhi_di(~0ull, (count < 16 ? count : 16))));
 #elif CVECTORIZATION_OPS_X86 == 4
@@ -105566,11 +105653,11 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_i32 cvectorization_ops_l
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_i32 cvectorization_ops_load_first_otherwise_i32(cvectorization_ops_raw_vector_i32 rawOtherwise, const int32_t* from, size_t count) {
   const cvectorization_ops_vector_i32 otherwise = (cvectorization_ops_vector_i32)rawOtherwise;
 #if CVECTORIZATION_OPS_NEON == 2
-  return (cvectorization_ops_raw_vector_i32)((cvectorization_ops_vector_i32)(cvectorization_ops_sve_i32)__builtin_sve_svsel_s32(__builtin_sve_svwhilelt_b32_u32(0, (uint32_t)(count)), __builtin_sve_svld1_s32(__builtin_sve_svwhilelt_b32_u32(0, (uint32_t)(count)), from), (cvectorization_ops_sve_i32)otherwise));
+  return (cvectorization_ops_raw_vector_i32)((cvectorization_ops_vector_i32)(cvectorization_ops_sve_i32)__builtin_sve_svsel_s32(__builtin_sve_svwhilelt_b32_u64(0, (uint64_t)(count)), __builtin_sve_svld1_s32(__builtin_sve_svwhilelt_b32_u64(0, (uint64_t)(count)), from), (cvectorization_ops_sve_i32)otherwise));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
-  return (cvectorization_ops_raw_vector_i32)((cvectorization_ops_vector_i32)(cvectorization_ops_sve_i32)__builtin_sve_svsel_s32(__builtin_sve_svwhilelt_b32_u32(0, (uint32_t)(count)), __builtin_sve_svld1_s32(__builtin_sve_svwhilelt_b32_u32(0, (uint32_t)(count)), from), (cvectorization_ops_sve_i32)otherwise));
+  return (cvectorization_ops_raw_vector_i32)((cvectorization_ops_vector_i32)(cvectorization_ops_sve_i32)__builtin_sve_svsel_s32(__builtin_sve_svwhilelt_b32_u64(0, (uint64_t)(count)), __builtin_sve_svld1_s32(__builtin_sve_svwhilelt_b32_u64(0, (uint64_t)(count)), from), (cvectorization_ops_sve_i32)otherwise));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
-  return (cvectorization_ops_raw_vector_i32)((cvectorization_ops_vector_i32)(cvectorization_ops_sve_i32)__builtin_sve_svsel_s32(__builtin_sve_svwhilelt_b32_u32(0, (uint32_t)(count)), __builtin_sve_svld1_s32(__builtin_sve_svwhilelt_b32_u32(0, (uint32_t)(count)), from), (cvectorization_ops_sve_i32)otherwise));
+  return (cvectorization_ops_raw_vector_i32)((cvectorization_ops_vector_i32)(cvectorization_ops_sve_i32)__builtin_sve_svsel_s32(__builtin_sve_svwhilelt_b32_u64(0, (uint64_t)(count)), __builtin_sve_svld1_s32(__builtin_sve_svwhilelt_b32_u64(0, (uint64_t)(count)), from), (cvectorization_ops_sve_i32)otherwise));
 #elif CVECTORIZATION_OPS_NEON
   cvectorization_ops_vector_i32 v;
   if (count >= 4) {
@@ -105765,11 +105852,11 @@ CVECTORIZATION_OPS_INLINE void cvectorization_ops_store_where_non_null_i32(cvect
 }
 CVECTORIZATION_OPS_INLINE void cvectorization_ops_store_repeating_i32(size_t count, int32_t value, int32_t* to) {
 #if CVECTORIZATION_OPS_NEON == 2
-  __builtin_sve_svst1_s32(__builtin_sve_svwhilelt_b32_u32(0, (uint32_t)(count)), to, __builtin_sve_svdup_n_s32(value));
+  __builtin_sve_svst1_s32(__builtin_sve_svwhilelt_b32_u64(0, (uint64_t)(count)), to, __builtin_sve_svdup_n_s32(value));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
-  __builtin_sve_svst1_s32(__builtin_sve_svwhilelt_b32_u32(0, (uint32_t)(count)), to, __builtin_sve_svdup_n_s32(value));
+  __builtin_sve_svst1_s32(__builtin_sve_svwhilelt_b32_u64(0, (uint64_t)(count)), to, __builtin_sve_svdup_n_s32(value));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
-  __builtin_sve_svst1_s32(__builtin_sve_svwhilelt_b32_u32(0, (uint32_t)(count)), to, __builtin_sve_svdup_n_s32(value));
+  __builtin_sve_svst1_s32(__builtin_sve_svwhilelt_b32_u64(0, (uint64_t)(count)), to, __builtin_sve_svdup_n_s32(value));
 #elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
   (void)__builtin_ia32_storedqusi512_mask((int*)to, (cvectorization_ops_x86_i32)(cvectorization_ops_vector_i32){value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value}, (unsigned short)__builtin_ia32_bzhi_di(~0ull, (count < 16 ? count : 16)));
 #else
@@ -105781,11 +105868,11 @@ CVECTORIZATION_OPS_INLINE void cvectorization_ops_store_repeating_i32(size_t cou
 }
 CVECTORIZATION_OPS_INLINE void cvectorization_ops_copy_i32(size_t count, const int32_t* __restrict__ from, int32_t* __restrict__ to) {
 #if CVECTORIZATION_OPS_NEON == 2
-  __builtin_sve_svst1_s32(__builtin_sve_svwhilelt_b32_u32(0, (uint32_t)(count)), to, __builtin_sve_svld1_s32(__builtin_sve_svwhilelt_b32_u32(0, (uint32_t)(count)), from));
+  __builtin_sve_svst1_s32(__builtin_sve_svwhilelt_b32_u64(0, (uint64_t)(count)), to, __builtin_sve_svld1_s32(__builtin_sve_svwhilelt_b32_u64(0, (uint64_t)(count)), from));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
-  __builtin_sve_svst1_s32(__builtin_sve_svwhilelt_b32_u32(0, (uint32_t)(count)), to, __builtin_sve_svld1_s32(__builtin_sve_svwhilelt_b32_u32(0, (uint32_t)(count)), from));
+  __builtin_sve_svst1_s32(__builtin_sve_svwhilelt_b32_u64(0, (uint64_t)(count)), to, __builtin_sve_svld1_s32(__builtin_sve_svwhilelt_b32_u64(0, (uint64_t)(count)), from));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
-  __builtin_sve_svst1_s32(__builtin_sve_svwhilelt_b32_u32(0, (uint32_t)(count)), to, __builtin_sve_svld1_s32(__builtin_sve_svwhilelt_b32_u32(0, (uint32_t)(count)), from));
+  __builtin_sve_svst1_s32(__builtin_sve_svwhilelt_b32_u64(0, (uint64_t)(count)), to, __builtin_sve_svld1_s32(__builtin_sve_svwhilelt_b32_u64(0, (uint64_t)(count)), from));
 #elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
   const unsigned short bits = __builtin_ia32_bzhi_di(~0ull, (count < 16 ? count : 16));
   const cvectorization_ops_x86_i32 loaded = (cvectorization_ops_x86_i32)__builtin_ia32_loaddqusi512_mask((const int*)from, (cvectorization_ops_x86_i32)(cvectorization_ops_x86_i32){0}, (unsigned short)bits);
@@ -105844,11 +105931,11 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_i32 cvectorization_ops_g
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_i32 cvectorization_ops_gather_first_i32(const int32_t* from, cvectorization_ops_raw_vector_i32 rawIndices, size_t count) {
   const cvectorization_ops_vector_i32 indices = (cvectorization_ops_vector_i32)rawIndices;
 #if CVECTORIZATION_OPS_NEON == 2
-  return (cvectorization_ops_raw_vector_i32)((cvectorization_ops_vector_i32)(cvectorization_ops_sve_i32)__builtin_sve_svld1_gather_s32index_s32(__builtin_sve_svwhilelt_b32_u32(0, (uint32_t)(count)), from, (cvectorization_ops_sve_i32)indices));
+  return (cvectorization_ops_raw_vector_i32)((cvectorization_ops_vector_i32)(cvectorization_ops_sve_i32)__builtin_sve_svld1_gather_s32index_s32(__builtin_sve_svwhilelt_b32_u64(0, (uint64_t)(count)), from, (cvectorization_ops_sve_i32)indices));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
-  return (cvectorization_ops_raw_vector_i32)((cvectorization_ops_vector_i32)(cvectorization_ops_sve_i32)__builtin_sve_svld1_gather_s32index_s32(__builtin_sve_svwhilelt_b32_u32(0, (uint32_t)(count)), from, (cvectorization_ops_sve_i32)indices));
+  return (cvectorization_ops_raw_vector_i32)((cvectorization_ops_vector_i32)(cvectorization_ops_sve_i32)__builtin_sve_svld1_gather_s32index_s32(__builtin_sve_svwhilelt_b32_u64(0, (uint64_t)(count)), from, (cvectorization_ops_sve_i32)indices));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
-  return (cvectorization_ops_raw_vector_i32)((cvectorization_ops_vector_i32)(cvectorization_ops_sve_i32)__builtin_sve_svld1_gather_s32index_s32(__builtin_sve_svwhilelt_b32_u32(0, (uint32_t)(count)), from, (cvectorization_ops_sve_i32)indices));
+  return (cvectorization_ops_raw_vector_i32)((cvectorization_ops_vector_i32)(cvectorization_ops_sve_i32)__builtin_sve_svld1_gather_s32index_s32(__builtin_sve_svwhilelt_b32_u64(0, (uint64_t)(count)), from, (cvectorization_ops_sve_i32)indices));
 #elif CVECTORIZATION_OPS_NEON
   if (__builtin_constant_p(__builtin_reduce_or((cvectorization_ops_vector_u32)indices))) {
     cvectorization_ops_vector_i32 v;
@@ -105910,11 +105997,11 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_i32 cvectorization_ops_g
   const cvectorization_ops_vector_i32 otherwise = (cvectorization_ops_vector_i32)rawOtherwise;
   const cvectorization_ops_vector_i32 indices = (cvectorization_ops_vector_i32)rawIndices;
 #if CVECTORIZATION_OPS_NEON == 2
-  return (cvectorization_ops_raw_vector_i32)((cvectorization_ops_vector_i32)(cvectorization_ops_sve_i32)__builtin_sve_svsel_s32(__builtin_sve_svwhilelt_b32_u32(0, (uint32_t)(count)), __builtin_sve_svld1_gather_s32index_s32(__builtin_sve_svwhilelt_b32_u32(0, (uint32_t)(count)), from, (cvectorization_ops_sve_i32)indices), (cvectorization_ops_sve_i32)otherwise));
+  return (cvectorization_ops_raw_vector_i32)((cvectorization_ops_vector_i32)(cvectorization_ops_sve_i32)__builtin_sve_svsel_s32(__builtin_sve_svwhilelt_b32_u64(0, (uint64_t)(count)), __builtin_sve_svld1_gather_s32index_s32(__builtin_sve_svwhilelt_b32_u64(0, (uint64_t)(count)), from, (cvectorization_ops_sve_i32)indices), (cvectorization_ops_sve_i32)otherwise));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
-  return (cvectorization_ops_raw_vector_i32)((cvectorization_ops_vector_i32)(cvectorization_ops_sve_i32)__builtin_sve_svsel_s32(__builtin_sve_svwhilelt_b32_u32(0, (uint32_t)(count)), __builtin_sve_svld1_gather_s32index_s32(__builtin_sve_svwhilelt_b32_u32(0, (uint32_t)(count)), from, (cvectorization_ops_sve_i32)indices), (cvectorization_ops_sve_i32)otherwise));
+  return (cvectorization_ops_raw_vector_i32)((cvectorization_ops_vector_i32)(cvectorization_ops_sve_i32)__builtin_sve_svsel_s32(__builtin_sve_svwhilelt_b32_u64(0, (uint64_t)(count)), __builtin_sve_svld1_gather_s32index_s32(__builtin_sve_svwhilelt_b32_u64(0, (uint64_t)(count)), from, (cvectorization_ops_sve_i32)indices), (cvectorization_ops_sve_i32)otherwise));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
-  return (cvectorization_ops_raw_vector_i32)((cvectorization_ops_vector_i32)(cvectorization_ops_sve_i32)__builtin_sve_svsel_s32(__builtin_sve_svwhilelt_b32_u32(0, (uint32_t)(count)), __builtin_sve_svld1_gather_s32index_s32(__builtin_sve_svwhilelt_b32_u32(0, (uint32_t)(count)), from, (cvectorization_ops_sve_i32)indices), (cvectorization_ops_sve_i32)otherwise));
+  return (cvectorization_ops_raw_vector_i32)((cvectorization_ops_vector_i32)(cvectorization_ops_sve_i32)__builtin_sve_svsel_s32(__builtin_sve_svwhilelt_b32_u64(0, (uint64_t)(count)), __builtin_sve_svld1_gather_s32index_s32(__builtin_sve_svwhilelt_b32_u64(0, (uint64_t)(count)), from, (cvectorization_ops_sve_i32)indices), (cvectorization_ops_sve_i32)otherwise));
 #elif CVECTORIZATION_OPS_NEON
   if (__builtin_constant_p(__builtin_reduce_or((cvectorization_ops_vector_u32)indices))) {
     cvectorization_ops_vector_i32 v = otherwise;
@@ -106075,11 +106162,11 @@ CVECTORIZATION_OPS_INLINE void cvectorization_ops_scatter_first_i32(cvectorizati
   const cvectorization_ops_vector_i32 a = (cvectorization_ops_vector_i32)rawA;
   const cvectorization_ops_vector_i32 indices = (cvectorization_ops_vector_i32)rawIndices;
 #if CVECTORIZATION_OPS_NEON == 2
-  __builtin_sve_svst1_scatter_s32index_s32(__builtin_sve_svwhilelt_b32_u32(0, (uint32_t)(count)), to, (cvectorization_ops_sve_i32)indices, (cvectorization_ops_sve_i32)a);
+  __builtin_sve_svst1_scatter_s32index_s32(__builtin_sve_svwhilelt_b32_u64(0, (uint64_t)(count)), to, (cvectorization_ops_sve_i32)indices, (cvectorization_ops_sve_i32)a);
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
-  __builtin_sve_svst1_scatter_s32index_s32(__builtin_sve_svwhilelt_b32_u32(0, (uint32_t)(count)), to, (cvectorization_ops_sve_i32)indices, (cvectorization_ops_sve_i32)a);
+  __builtin_sve_svst1_scatter_s32index_s32(__builtin_sve_svwhilelt_b32_u64(0, (uint64_t)(count)), to, (cvectorization_ops_sve_i32)indices, (cvectorization_ops_sve_i32)a);
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
-  __builtin_sve_svst1_scatter_s32index_s32(__builtin_sve_svwhilelt_b32_u32(0, (uint32_t)(count)), to, (cvectorization_ops_sve_i32)indices, (cvectorization_ops_sve_i32)a);
+  __builtin_sve_svst1_scatter_s32index_s32(__builtin_sve_svwhilelt_b32_u64(0, (uint64_t)(count)), to, (cvectorization_ops_sve_i32)indices, (cvectorization_ops_sve_i32)a);
 #elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
   (void)__builtin_ia32_scattersiv16si((void*)to, (unsigned short)__builtin_ia32_bzhi_di(~0ull, (count < 16 ? count : 16)), (cvectorization_ops_x86_i32)indices, (cvectorization_ops_x86_i32)a, (int)4);
 #elif CVECTORIZATION_OPS_X86 == 4
@@ -107396,6 +107483,15 @@ CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_block_count_i64(void) {
 CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_alignment_i64(void) {
   return CVECTORIZATION_OPS_VECTOR_BYTES;
 }
+CVECTORIZATION_OPS_INLINE bool cvectorization_ops_compressed_is_partition_i64(void) {
+#if CVECTORIZATION_OPS_NEON == 2
+  return true;
+#elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
+  return false;
+#else
+  return true;
+#endif
+}
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_i64 cvectorization_ops_to_raw_vector_i64(cvectorization_ops_vector_i64 v) {
   return (cvectorization_ops_raw_vector_i64)v;
 }
@@ -107731,13 +107827,13 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_i64 cvectorization_ops_n
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_i64 cvectorization_ops_load_first_i64(const int64_t* from, size_t count) {
 #if CVECTORIZATION_OPS_NEON == 2
   if (__builtin_constant_p(count)) {
-    return cvectorization_ops_neon_load_first_i64(from, (uint32_t)count);
+    return cvectorization_ops_neon_load_first_i64(from, count);
   }
-  return (cvectorization_ops_raw_vector_i64)((cvectorization_ops_vector_i64)(cvectorization_ops_sve_i64)__builtin_sve_svld1_s64(__builtin_sve_svwhilelt_b64_u32(0, (uint32_t)(count)), from));
+  return (cvectorization_ops_raw_vector_i64)((cvectorization_ops_vector_i64)(cvectorization_ops_sve_i64)__builtin_sve_svld1_s64(__builtin_sve_svwhilelt_b64_u64(0, (uint64_t)(count)), from));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
-  return (cvectorization_ops_raw_vector_i64)((cvectorization_ops_vector_i64)(cvectorization_ops_sve_i64)__builtin_sve_svld1_s64(__builtin_sve_svwhilelt_b64_u32(0, (uint32_t)(count)), from));
+  return (cvectorization_ops_raw_vector_i64)((cvectorization_ops_vector_i64)(cvectorization_ops_sve_i64)__builtin_sve_svld1_s64(__builtin_sve_svwhilelt_b64_u64(0, (uint64_t)(count)), from));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
-  return (cvectorization_ops_raw_vector_i64)((cvectorization_ops_vector_i64)(cvectorization_ops_sve_i64)__builtin_sve_svld1_s64(__builtin_sve_svwhilelt_b64_u32(0, (uint32_t)(count)), from));
+  return (cvectorization_ops_raw_vector_i64)((cvectorization_ops_vector_i64)(cvectorization_ops_sve_i64)__builtin_sve_svld1_s64(__builtin_sve_svwhilelt_b64_u64(0, (uint64_t)(count)), from));
 #elif CVECTORIZATION_OPS_NEON
   typedef int64_t half_vector __attribute__((vector_size(8)));
   const half_vector zero = {0};
@@ -110627,13 +110723,13 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_mask_i64 cvectorization_ops_neo
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_mask_i64 cvectorization_ops_first_lanes_i64(size_t count) {
 #if CVECTORIZATION_OPS_NEON == 2
   if (__builtin_constant_p(count)) {
-    return cvectorization_ops_neon_first_lanes_i64((uint32_t)count);
+    return cvectorization_ops_neon_first_lanes_i64(count);
   }
-  return (cvectorization_ops_raw_mask_i64)((cvectorization_ops_mask_i64)(cvectorization_ops_sve_u64)__builtin_sve_svsel_u64(__builtin_sve_svwhilelt_b64_u32(0, (uint32_t)(count)), __builtin_sve_svdup_n_u64((uint64_t)-1), __builtin_sve_svdup_n_u64(0)));
+  return (cvectorization_ops_raw_mask_i64)((cvectorization_ops_mask_i64)(cvectorization_ops_sve_u64)__builtin_sve_svsel_u64(__builtin_sve_svwhilelt_b64_u64(0, (uint64_t)(count)), __builtin_sve_svdup_n_u64((uint64_t)-1), __builtin_sve_svdup_n_u64(0)));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
-  return (cvectorization_ops_raw_mask_i64)((cvectorization_ops_mask_i64)(cvectorization_ops_sve_u64)__builtin_sve_svsel_u64(__builtin_sve_svwhilelt_b64_u32(0, (uint32_t)(count)), __builtin_sve_svdup_n_u64((uint64_t)-1), __builtin_sve_svdup_n_u64(0)));
+  return (cvectorization_ops_raw_mask_i64)((cvectorization_ops_mask_i64)(cvectorization_ops_sve_u64)__builtin_sve_svsel_u64(__builtin_sve_svwhilelt_b64_u64(0, (uint64_t)(count)), __builtin_sve_svdup_n_u64((uint64_t)-1), __builtin_sve_svdup_n_u64(0)));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
-  return (cvectorization_ops_raw_mask_i64)((cvectorization_ops_mask_i64)(cvectorization_ops_sve_u64)__builtin_sve_svsel_u64(__builtin_sve_svwhilelt_b64_u32(0, (uint32_t)(count)), __builtin_sve_svdup_n_u64((uint64_t)-1), __builtin_sve_svdup_n_u64(0)));
+  return (cvectorization_ops_raw_mask_i64)((cvectorization_ops_mask_i64)(cvectorization_ops_sve_u64)__builtin_sve_svsel_u64(__builtin_sve_svwhilelt_b64_u64(0, (uint64_t)(count)), __builtin_sve_svdup_n_u64((uint64_t)-1), __builtin_sve_svdup_n_u64(0)));
 #elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
   return (cvectorization_ops_raw_mask_i64)((cvectorization_ops_mask_i64)__builtin_ia32_cvtmask2q512((unsigned char)__builtin_ia32_bzhi_di(~0ull, (count < 8 ? count : 8))));
 #elif CVECTORIZATION_OPS_X86 == 4
@@ -118817,11 +118913,11 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_i64 cvectorization_ops_l
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_i64 cvectorization_ops_load_first_otherwise_i64(cvectorization_ops_raw_vector_i64 rawOtherwise, const int64_t* from, size_t count) {
   const cvectorization_ops_vector_i64 otherwise = (cvectorization_ops_vector_i64)rawOtherwise;
 #if CVECTORIZATION_OPS_NEON == 2
-  return (cvectorization_ops_raw_vector_i64)((cvectorization_ops_vector_i64)(cvectorization_ops_sve_i64)__builtin_sve_svsel_s64(__builtin_sve_svwhilelt_b64_u32(0, (uint32_t)(count)), __builtin_sve_svld1_s64(__builtin_sve_svwhilelt_b64_u32(0, (uint32_t)(count)), from), (cvectorization_ops_sve_splat_i64(otherwise) ? __builtin_sve_svdup_n_s64(otherwise[0]) : (__SVInt64_t)(cvectorization_ops_sve_i64)otherwise)));
+  return (cvectorization_ops_raw_vector_i64)((cvectorization_ops_vector_i64)(cvectorization_ops_sve_i64)__builtin_sve_svsel_s64(__builtin_sve_svwhilelt_b64_u64(0, (uint64_t)(count)), __builtin_sve_svld1_s64(__builtin_sve_svwhilelt_b64_u64(0, (uint64_t)(count)), from), (cvectorization_ops_sve_splat_i64(otherwise) ? __builtin_sve_svdup_n_s64(otherwise[0]) : (__SVInt64_t)(cvectorization_ops_sve_i64)otherwise)));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
-  return (cvectorization_ops_raw_vector_i64)((cvectorization_ops_vector_i64)(cvectorization_ops_sve_i64)__builtin_sve_svsel_s64(__builtin_sve_svwhilelt_b64_u32(0, (uint32_t)(count)), __builtin_sve_svld1_s64(__builtin_sve_svwhilelt_b64_u32(0, (uint32_t)(count)), from), (cvectorization_ops_sve_splat_i64(otherwise) ? __builtin_sve_svdup_n_s64(otherwise[0]) : (__SVInt64_t)(cvectorization_ops_sve_i64)otherwise)));
+  return (cvectorization_ops_raw_vector_i64)((cvectorization_ops_vector_i64)(cvectorization_ops_sve_i64)__builtin_sve_svsel_s64(__builtin_sve_svwhilelt_b64_u64(0, (uint64_t)(count)), __builtin_sve_svld1_s64(__builtin_sve_svwhilelt_b64_u64(0, (uint64_t)(count)), from), (cvectorization_ops_sve_splat_i64(otherwise) ? __builtin_sve_svdup_n_s64(otherwise[0]) : (__SVInt64_t)(cvectorization_ops_sve_i64)otherwise)));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
-  return (cvectorization_ops_raw_vector_i64)((cvectorization_ops_vector_i64)(cvectorization_ops_sve_i64)__builtin_sve_svsel_s64(__builtin_sve_svwhilelt_b64_u32(0, (uint32_t)(count)), __builtin_sve_svld1_s64(__builtin_sve_svwhilelt_b64_u32(0, (uint32_t)(count)), from), (cvectorization_ops_sve_splat_i64(otherwise) ? __builtin_sve_svdup_n_s64(otherwise[0]) : (__SVInt64_t)(cvectorization_ops_sve_i64)otherwise)));
+  return (cvectorization_ops_raw_vector_i64)((cvectorization_ops_vector_i64)(cvectorization_ops_sve_i64)__builtin_sve_svsel_s64(__builtin_sve_svwhilelt_b64_u64(0, (uint64_t)(count)), __builtin_sve_svld1_s64(__builtin_sve_svwhilelt_b64_u64(0, (uint64_t)(count)), from), (cvectorization_ops_sve_splat_i64(otherwise) ? __builtin_sve_svdup_n_s64(otherwise[0]) : (__SVInt64_t)(cvectorization_ops_sve_i64)otherwise)));
 #elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
   return (cvectorization_ops_raw_vector_i64)((cvectorization_ops_vector_i64)__builtin_ia32_loaddqudi512_mask((const long long*)from, (cvectorization_ops_x86_i64)otherwise, (unsigned char)__builtin_ia32_bzhi_di(~0ull, (count < 8 ? count : 8))));
 #elif CVECTORIZATION_OPS_X86 == 4
@@ -118947,11 +119043,11 @@ CVECTORIZATION_OPS_INLINE void cvectorization_ops_store_where_non_null_i64(cvect
 }
 CVECTORIZATION_OPS_INLINE void cvectorization_ops_store_repeating_i64(size_t count, int64_t value, int64_t* to) {
 #if CVECTORIZATION_OPS_NEON == 2
-  __builtin_sve_svst1_s64(__builtin_sve_svwhilelt_b64_u32(0, (uint32_t)(count)), to, __builtin_sve_svdup_n_s64(value));
+  __builtin_sve_svst1_s64(__builtin_sve_svwhilelt_b64_u64(0, (uint64_t)(count)), to, __builtin_sve_svdup_n_s64(value));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
-  __builtin_sve_svst1_s64(__builtin_sve_svwhilelt_b64_u32(0, (uint32_t)(count)), to, __builtin_sve_svdup_n_s64(value));
+  __builtin_sve_svst1_s64(__builtin_sve_svwhilelt_b64_u64(0, (uint64_t)(count)), to, __builtin_sve_svdup_n_s64(value));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
-  __builtin_sve_svst1_s64(__builtin_sve_svwhilelt_b64_u32(0, (uint32_t)(count)), to, __builtin_sve_svdup_n_s64(value));
+  __builtin_sve_svst1_s64(__builtin_sve_svwhilelt_b64_u64(0, (uint64_t)(count)), to, __builtin_sve_svdup_n_s64(value));
 #elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
   (void)__builtin_ia32_storedqudi512_mask((long long*)to, (cvectorization_ops_x86_i64)(cvectorization_ops_vector_i64){value, value, value, value, value, value, value, value}, (unsigned char)__builtin_ia32_bzhi_di(~0ull, (count < 8 ? count : 8)));
 #else
@@ -118963,11 +119059,11 @@ CVECTORIZATION_OPS_INLINE void cvectorization_ops_store_repeating_i64(size_t cou
 }
 CVECTORIZATION_OPS_INLINE void cvectorization_ops_copy_i64(size_t count, const int64_t* __restrict__ from, int64_t* __restrict__ to) {
 #if CVECTORIZATION_OPS_NEON == 2
-  __builtin_sve_svst1_s64(__builtin_sve_svwhilelt_b64_u32(0, (uint32_t)(count)), to, __builtin_sve_svld1_s64(__builtin_sve_svwhilelt_b64_u32(0, (uint32_t)(count)), from));
+  __builtin_sve_svst1_s64(__builtin_sve_svwhilelt_b64_u64(0, (uint64_t)(count)), to, __builtin_sve_svld1_s64(__builtin_sve_svwhilelt_b64_u64(0, (uint64_t)(count)), from));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
-  __builtin_sve_svst1_s64(__builtin_sve_svwhilelt_b64_u32(0, (uint32_t)(count)), to, __builtin_sve_svld1_s64(__builtin_sve_svwhilelt_b64_u32(0, (uint32_t)(count)), from));
+  __builtin_sve_svst1_s64(__builtin_sve_svwhilelt_b64_u64(0, (uint64_t)(count)), to, __builtin_sve_svld1_s64(__builtin_sve_svwhilelt_b64_u64(0, (uint64_t)(count)), from));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
-  __builtin_sve_svst1_s64(__builtin_sve_svwhilelt_b64_u32(0, (uint32_t)(count)), to, __builtin_sve_svld1_s64(__builtin_sve_svwhilelt_b64_u32(0, (uint32_t)(count)), from));
+  __builtin_sve_svst1_s64(__builtin_sve_svwhilelt_b64_u64(0, (uint64_t)(count)), to, __builtin_sve_svld1_s64(__builtin_sve_svwhilelt_b64_u64(0, (uint64_t)(count)), from));
 #elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
   const unsigned char bits = __builtin_ia32_bzhi_di(~0ull, (count < 8 ? count : 8));
   const cvectorization_ops_x86_i64 loaded = (cvectorization_ops_x86_i64)__builtin_ia32_loaddqudi512_mask((const long long*)from, (cvectorization_ops_x86_i64)(cvectorization_ops_x86_i64){0}, (unsigned char)bits);
@@ -119026,11 +119122,11 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_i64 cvectorization_ops_g
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_i64 cvectorization_ops_gather_first_i64(const int64_t* from, cvectorization_ops_raw_vector_i64 rawIndices, size_t count) {
   const cvectorization_ops_vector_i64 indices = (cvectorization_ops_vector_i64)rawIndices;
 #if CVECTORIZATION_OPS_NEON == 2
-  return (cvectorization_ops_raw_vector_i64)((cvectorization_ops_vector_i64)(cvectorization_ops_sve_i64)__builtin_sve_svld1_gather_s64index_s64(__builtin_sve_svwhilelt_b64_u32(0, (uint32_t)(count)), from, (cvectorization_ops_sve_splat_u64((cvectorization_ops_vector_u64)indices) ? __builtin_sve_svdup_n_s64(indices[0]) : (__SVInt64_t)(cvectorization_ops_sve_i64)indices)));
+  return (cvectorization_ops_raw_vector_i64)((cvectorization_ops_vector_i64)(cvectorization_ops_sve_i64)__builtin_sve_svld1_gather_s64index_s64(__builtin_sve_svwhilelt_b64_u64(0, (uint64_t)(count)), from, (cvectorization_ops_sve_splat_u64((cvectorization_ops_vector_u64)indices) ? __builtin_sve_svdup_n_s64(indices[0]) : (__SVInt64_t)(cvectorization_ops_sve_i64)indices)));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
-  return (cvectorization_ops_raw_vector_i64)((cvectorization_ops_vector_i64)(cvectorization_ops_sve_i64)__builtin_sve_svld1_gather_s64index_s64(__builtin_sve_svwhilelt_b64_u32(0, (uint32_t)(count)), from, (cvectorization_ops_sve_splat_u64((cvectorization_ops_vector_u64)indices) ? __builtin_sve_svdup_n_s64(indices[0]) : (__SVInt64_t)(cvectorization_ops_sve_i64)indices)));
+  return (cvectorization_ops_raw_vector_i64)((cvectorization_ops_vector_i64)(cvectorization_ops_sve_i64)__builtin_sve_svld1_gather_s64index_s64(__builtin_sve_svwhilelt_b64_u64(0, (uint64_t)(count)), from, (cvectorization_ops_sve_splat_u64((cvectorization_ops_vector_u64)indices) ? __builtin_sve_svdup_n_s64(indices[0]) : (__SVInt64_t)(cvectorization_ops_sve_i64)indices)));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
-  return (cvectorization_ops_raw_vector_i64)((cvectorization_ops_vector_i64)(cvectorization_ops_sve_i64)__builtin_sve_svld1_gather_s64index_s64(__builtin_sve_svwhilelt_b64_u32(0, (uint32_t)(count)), from, (cvectorization_ops_sve_splat_u64((cvectorization_ops_vector_u64)indices) ? __builtin_sve_svdup_n_s64(indices[0]) : (__SVInt64_t)(cvectorization_ops_sve_i64)indices)));
+  return (cvectorization_ops_raw_vector_i64)((cvectorization_ops_vector_i64)(cvectorization_ops_sve_i64)__builtin_sve_svld1_gather_s64index_s64(__builtin_sve_svwhilelt_b64_u64(0, (uint64_t)(count)), from, (cvectorization_ops_sve_splat_u64((cvectorization_ops_vector_u64)indices) ? __builtin_sve_svdup_n_s64(indices[0]) : (__SVInt64_t)(cvectorization_ops_sve_i64)indices)));
 #elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
   return (cvectorization_ops_raw_vector_i64)((cvectorization_ops_vector_i64)__builtin_ia32_gatherdiv8di((cvectorization_ops_x86_i64)(cvectorization_ops_x86_i64){0}, (const void*)from, (cvectorization_ops_x86_i64)indices, (unsigned char)__builtin_ia32_bzhi_di(~0ull, (count < 8 ? count : 8)), (int)8));
 #elif CVECTORIZATION_OPS_X86 == 4
@@ -119050,11 +119146,11 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_i64 cvectorization_ops_g
   const cvectorization_ops_vector_i64 otherwise = (cvectorization_ops_vector_i64)rawOtherwise;
   const cvectorization_ops_vector_i64 indices = (cvectorization_ops_vector_i64)rawIndices;
 #if CVECTORIZATION_OPS_NEON == 2
-  return (cvectorization_ops_raw_vector_i64)((cvectorization_ops_vector_i64)(cvectorization_ops_sve_i64)__builtin_sve_svsel_s64(__builtin_sve_svwhilelt_b64_u32(0, (uint32_t)(count)), __builtin_sve_svld1_gather_s64index_s64(__builtin_sve_svwhilelt_b64_u32(0, (uint32_t)(count)), from, (cvectorization_ops_sve_splat_u64((cvectorization_ops_vector_u64)indices) ? __builtin_sve_svdup_n_s64(indices[0]) : (__SVInt64_t)(cvectorization_ops_sve_i64)indices)), (cvectorization_ops_sve_splat_i64(otherwise) ? __builtin_sve_svdup_n_s64(otherwise[0]) : (__SVInt64_t)(cvectorization_ops_sve_i64)otherwise)));
+  return (cvectorization_ops_raw_vector_i64)((cvectorization_ops_vector_i64)(cvectorization_ops_sve_i64)__builtin_sve_svsel_s64(__builtin_sve_svwhilelt_b64_u64(0, (uint64_t)(count)), __builtin_sve_svld1_gather_s64index_s64(__builtin_sve_svwhilelt_b64_u64(0, (uint64_t)(count)), from, (cvectorization_ops_sve_splat_u64((cvectorization_ops_vector_u64)indices) ? __builtin_sve_svdup_n_s64(indices[0]) : (__SVInt64_t)(cvectorization_ops_sve_i64)indices)), (cvectorization_ops_sve_splat_i64(otherwise) ? __builtin_sve_svdup_n_s64(otherwise[0]) : (__SVInt64_t)(cvectorization_ops_sve_i64)otherwise)));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
-  return (cvectorization_ops_raw_vector_i64)((cvectorization_ops_vector_i64)(cvectorization_ops_sve_i64)__builtin_sve_svsel_s64(__builtin_sve_svwhilelt_b64_u32(0, (uint32_t)(count)), __builtin_sve_svld1_gather_s64index_s64(__builtin_sve_svwhilelt_b64_u32(0, (uint32_t)(count)), from, (cvectorization_ops_sve_splat_u64((cvectorization_ops_vector_u64)indices) ? __builtin_sve_svdup_n_s64(indices[0]) : (__SVInt64_t)(cvectorization_ops_sve_i64)indices)), (cvectorization_ops_sve_splat_i64(otherwise) ? __builtin_sve_svdup_n_s64(otherwise[0]) : (__SVInt64_t)(cvectorization_ops_sve_i64)otherwise)));
+  return (cvectorization_ops_raw_vector_i64)((cvectorization_ops_vector_i64)(cvectorization_ops_sve_i64)__builtin_sve_svsel_s64(__builtin_sve_svwhilelt_b64_u64(0, (uint64_t)(count)), __builtin_sve_svld1_gather_s64index_s64(__builtin_sve_svwhilelt_b64_u64(0, (uint64_t)(count)), from, (cvectorization_ops_sve_splat_u64((cvectorization_ops_vector_u64)indices) ? __builtin_sve_svdup_n_s64(indices[0]) : (__SVInt64_t)(cvectorization_ops_sve_i64)indices)), (cvectorization_ops_sve_splat_i64(otherwise) ? __builtin_sve_svdup_n_s64(otherwise[0]) : (__SVInt64_t)(cvectorization_ops_sve_i64)otherwise)));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
-  return (cvectorization_ops_raw_vector_i64)((cvectorization_ops_vector_i64)(cvectorization_ops_sve_i64)__builtin_sve_svsel_s64(__builtin_sve_svwhilelt_b64_u32(0, (uint32_t)(count)), __builtin_sve_svld1_gather_s64index_s64(__builtin_sve_svwhilelt_b64_u32(0, (uint32_t)(count)), from, (cvectorization_ops_sve_splat_u64((cvectorization_ops_vector_u64)indices) ? __builtin_sve_svdup_n_s64(indices[0]) : (__SVInt64_t)(cvectorization_ops_sve_i64)indices)), (cvectorization_ops_sve_splat_i64(otherwise) ? __builtin_sve_svdup_n_s64(otherwise[0]) : (__SVInt64_t)(cvectorization_ops_sve_i64)otherwise)));
+  return (cvectorization_ops_raw_vector_i64)((cvectorization_ops_vector_i64)(cvectorization_ops_sve_i64)__builtin_sve_svsel_s64(__builtin_sve_svwhilelt_b64_u64(0, (uint64_t)(count)), __builtin_sve_svld1_gather_s64index_s64(__builtin_sve_svwhilelt_b64_u64(0, (uint64_t)(count)), from, (cvectorization_ops_sve_splat_u64((cvectorization_ops_vector_u64)indices) ? __builtin_sve_svdup_n_s64(indices[0]) : (__SVInt64_t)(cvectorization_ops_sve_i64)indices)), (cvectorization_ops_sve_splat_i64(otherwise) ? __builtin_sve_svdup_n_s64(otherwise[0]) : (__SVInt64_t)(cvectorization_ops_sve_i64)otherwise)));
 #elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
   return (cvectorization_ops_raw_vector_i64)((cvectorization_ops_vector_i64)__builtin_ia32_gatherdiv8di((cvectorization_ops_x86_i64)otherwise, (const void*)from, (cvectorization_ops_x86_i64)indices, (unsigned char)__builtin_ia32_bzhi_di(~0ull, (count < 8 ? count : 8)), (int)8));
 #elif CVECTORIZATION_OPS_X86 == 4
@@ -119166,11 +119262,11 @@ CVECTORIZATION_OPS_INLINE void cvectorization_ops_scatter_first_i64(cvectorizati
   const cvectorization_ops_vector_i64 a = (cvectorization_ops_vector_i64)rawA;
   const cvectorization_ops_vector_i64 indices = (cvectorization_ops_vector_i64)rawIndices;
 #if CVECTORIZATION_OPS_NEON == 2
-  __builtin_sve_svst1_scatter_s64index_s64(__builtin_sve_svwhilelt_b64_u32(0, (uint32_t)(count)), to, (cvectorization_ops_sve_splat_u64((cvectorization_ops_vector_u64)indices) ? __builtin_sve_svdup_n_s64(indices[0]) : (__SVInt64_t)(cvectorization_ops_sve_i64)indices), (cvectorization_ops_sve_splat_i64(a) ? __builtin_sve_svdup_n_s64(a[0]) : (__SVInt64_t)(cvectorization_ops_sve_i64)a));
+  __builtin_sve_svst1_scatter_s64index_s64(__builtin_sve_svwhilelt_b64_u64(0, (uint64_t)(count)), to, (cvectorization_ops_sve_splat_u64((cvectorization_ops_vector_u64)indices) ? __builtin_sve_svdup_n_s64(indices[0]) : (__SVInt64_t)(cvectorization_ops_sve_i64)indices), (cvectorization_ops_sve_splat_i64(a) ? __builtin_sve_svdup_n_s64(a[0]) : (__SVInt64_t)(cvectorization_ops_sve_i64)a));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
-  __builtin_sve_svst1_scatter_s64index_s64(__builtin_sve_svwhilelt_b64_u32(0, (uint32_t)(count)), to, (cvectorization_ops_sve_splat_u64((cvectorization_ops_vector_u64)indices) ? __builtin_sve_svdup_n_s64(indices[0]) : (__SVInt64_t)(cvectorization_ops_sve_i64)indices), (cvectorization_ops_sve_splat_i64(a) ? __builtin_sve_svdup_n_s64(a[0]) : (__SVInt64_t)(cvectorization_ops_sve_i64)a));
+  __builtin_sve_svst1_scatter_s64index_s64(__builtin_sve_svwhilelt_b64_u64(0, (uint64_t)(count)), to, (cvectorization_ops_sve_splat_u64((cvectorization_ops_vector_u64)indices) ? __builtin_sve_svdup_n_s64(indices[0]) : (__SVInt64_t)(cvectorization_ops_sve_i64)indices), (cvectorization_ops_sve_splat_i64(a) ? __builtin_sve_svdup_n_s64(a[0]) : (__SVInt64_t)(cvectorization_ops_sve_i64)a));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
-  __builtin_sve_svst1_scatter_s64index_s64(__builtin_sve_svwhilelt_b64_u32(0, (uint32_t)(count)), to, (cvectorization_ops_sve_splat_u64((cvectorization_ops_vector_u64)indices) ? __builtin_sve_svdup_n_s64(indices[0]) : (__SVInt64_t)(cvectorization_ops_sve_i64)indices), (cvectorization_ops_sve_splat_i64(a) ? __builtin_sve_svdup_n_s64(a[0]) : (__SVInt64_t)(cvectorization_ops_sve_i64)a));
+  __builtin_sve_svst1_scatter_s64index_s64(__builtin_sve_svwhilelt_b64_u64(0, (uint64_t)(count)), to, (cvectorization_ops_sve_splat_u64((cvectorization_ops_vector_u64)indices) ? __builtin_sve_svdup_n_s64(indices[0]) : (__SVInt64_t)(cvectorization_ops_sve_i64)indices), (cvectorization_ops_sve_splat_i64(a) ? __builtin_sve_svdup_n_s64(a[0]) : (__SVInt64_t)(cvectorization_ops_sve_i64)a));
 #elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
   (void)__builtin_ia32_scatterdiv8di((void*)to, (unsigned char)__builtin_ia32_bzhi_di(~0ull, (count < 8 ? count : 8)), (cvectorization_ops_x86_i64)indices, (cvectorization_ops_x86_i64)a, (int)8);
 #elif CVECTORIZATION_OPS_X86 == 4
@@ -120730,6 +120826,19 @@ CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_block_count_f32(void) {
 CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_alignment_f32(void) {
   return CVECTORIZATION_OPS_VECTOR_BYTES;
 }
+CVECTORIZATION_OPS_INLINE bool cvectorization_ops_compressed_is_partition_f32(void) {
+#if CVECTORIZATION_OPS_NEON == 2
+  return false;
+#elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
+  return false;
+#elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
+  return false;
+#elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
+  return false;
+#else
+  return true;
+#endif
+}
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_mask_f32 cvectorization_ops_to_raw_mask_f32(cvectorization_ops_mask_f32 v) {
   return (cvectorization_ops_raw_mask_f32)v;
 }
@@ -121076,11 +121185,11 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_x86_block_f32 cvectorization_ops_x8
 #endif
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_f32 cvectorization_ops_load_first_f32(const float* from, size_t count) {
 #if CVECTORIZATION_OPS_NEON == 2
-  return (cvectorization_ops_raw_vector_f32)((cvectorization_ops_vector_f32)(cvectorization_ops_sve_f32)__builtin_sve_svld1_f32(__builtin_sve_svwhilelt_b32_u32(0, (uint32_t)(count)), from));
+  return (cvectorization_ops_raw_vector_f32)((cvectorization_ops_vector_f32)(cvectorization_ops_sve_f32)__builtin_sve_svld1_f32(__builtin_sve_svwhilelt_b32_u64(0, (uint64_t)(count)), from));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
-  return (cvectorization_ops_raw_vector_f32)((cvectorization_ops_vector_f32)(cvectorization_ops_sve_f32)__builtin_sve_svld1_f32(__builtin_sve_svwhilelt_b32_u32(0, (uint32_t)(count)), from));
+  return (cvectorization_ops_raw_vector_f32)((cvectorization_ops_vector_f32)(cvectorization_ops_sve_f32)__builtin_sve_svld1_f32(__builtin_sve_svwhilelt_b32_u64(0, (uint64_t)(count)), from));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
-  return (cvectorization_ops_raw_vector_f32)((cvectorization_ops_vector_f32)(cvectorization_ops_sve_f32)__builtin_sve_svld1_f32(__builtin_sve_svwhilelt_b32_u32(0, (uint32_t)(count)), from));
+  return (cvectorization_ops_raw_vector_f32)((cvectorization_ops_vector_f32)(cvectorization_ops_sve_f32)__builtin_sve_svld1_f32(__builtin_sve_svwhilelt_b32_u64(0, (uint64_t)(count)), from));
 #elif CVECTORIZATION_OPS_NEON
   typedef float half_vector __attribute__((vector_size(8)));
   const half_vector zero = {0};
@@ -123513,13 +123622,13 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_mask_f32 cvectorization_ops_neo
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_mask_f32 cvectorization_ops_first_lanes_f32(size_t count) {
 #if CVECTORIZATION_OPS_NEON == 2
   if (__builtin_constant_p(count)) {
-    return cvectorization_ops_neon_first_lanes_f32((uint32_t)count);
+    return cvectorization_ops_neon_first_lanes_f32(count);
   }
-  return (cvectorization_ops_raw_mask_f32)((cvectorization_ops_mask_f32)(cvectorization_ops_sve_u32)__builtin_sve_svsel_u32(__builtin_sve_svwhilelt_b32_u32(0, (uint32_t)(count)), __builtin_sve_svdup_n_u32((uint32_t)-1), __builtin_sve_svdup_n_u32(0)));
+  return (cvectorization_ops_raw_mask_f32)((cvectorization_ops_mask_f32)(cvectorization_ops_sve_u32)__builtin_sve_svsel_u32(__builtin_sve_svwhilelt_b32_u64(0, (uint64_t)(count)), __builtin_sve_svdup_n_u32((uint32_t)-1), __builtin_sve_svdup_n_u32(0)));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
-  return (cvectorization_ops_raw_mask_f32)((cvectorization_ops_mask_f32)(cvectorization_ops_sve_u32)__builtin_sve_svsel_u32(__builtin_sve_svwhilelt_b32_u32(0, (uint32_t)(count)), __builtin_sve_svdup_n_u32((uint32_t)-1), __builtin_sve_svdup_n_u32(0)));
+  return (cvectorization_ops_raw_mask_f32)((cvectorization_ops_mask_f32)(cvectorization_ops_sve_u32)__builtin_sve_svsel_u32(__builtin_sve_svwhilelt_b32_u64(0, (uint64_t)(count)), __builtin_sve_svdup_n_u32((uint32_t)-1), __builtin_sve_svdup_n_u32(0)));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
-  return (cvectorization_ops_raw_mask_f32)((cvectorization_ops_mask_f32)(cvectorization_ops_sve_u32)__builtin_sve_svsel_u32(__builtin_sve_svwhilelt_b32_u32(0, (uint32_t)(count)), __builtin_sve_svdup_n_u32((uint32_t)-1), __builtin_sve_svdup_n_u32(0)));
+  return (cvectorization_ops_raw_mask_f32)((cvectorization_ops_mask_f32)(cvectorization_ops_sve_u32)__builtin_sve_svsel_u32(__builtin_sve_svwhilelt_b32_u64(0, (uint64_t)(count)), __builtin_sve_svdup_n_u32((uint32_t)-1), __builtin_sve_svdup_n_u32(0)));
 #elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
   return (cvectorization_ops_raw_mask_f32)((cvectorization_ops_mask_f32)__builtin_ia32_cvtmask2d512((unsigned short)__builtin_ia32_bzhi_di(~0ull, (count < 16 ? count : 16))));
 #elif CVECTORIZATION_OPS_X86 == 4
@@ -131492,11 +131601,11 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_f32 cvectorization_ops_l
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_f32 cvectorization_ops_load_first_otherwise_f32(cvectorization_ops_raw_vector_f32 rawOtherwise, const float* from, size_t count) {
   const cvectorization_ops_vector_f32 otherwise = (cvectorization_ops_vector_f32)rawOtherwise;
 #if CVECTORIZATION_OPS_NEON == 2
-  return (cvectorization_ops_raw_vector_f32)((cvectorization_ops_vector_f32)(cvectorization_ops_sve_f32)__builtin_sve_svsel_f32(__builtin_sve_svwhilelt_b32_u32(0, (uint32_t)(count)), __builtin_sve_svld1_f32(__builtin_sve_svwhilelt_b32_u32(0, (uint32_t)(count)), from), (cvectorization_ops_sve_f32)otherwise));
+  return (cvectorization_ops_raw_vector_f32)((cvectorization_ops_vector_f32)(cvectorization_ops_sve_f32)__builtin_sve_svsel_f32(__builtin_sve_svwhilelt_b32_u64(0, (uint64_t)(count)), __builtin_sve_svld1_f32(__builtin_sve_svwhilelt_b32_u64(0, (uint64_t)(count)), from), (cvectorization_ops_sve_f32)otherwise));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
-  return (cvectorization_ops_raw_vector_f32)((cvectorization_ops_vector_f32)(cvectorization_ops_sve_f32)__builtin_sve_svsel_f32(__builtin_sve_svwhilelt_b32_u32(0, (uint32_t)(count)), __builtin_sve_svld1_f32(__builtin_sve_svwhilelt_b32_u32(0, (uint32_t)(count)), from), (cvectorization_ops_sve_f32)otherwise));
+  return (cvectorization_ops_raw_vector_f32)((cvectorization_ops_vector_f32)(cvectorization_ops_sve_f32)__builtin_sve_svsel_f32(__builtin_sve_svwhilelt_b32_u64(0, (uint64_t)(count)), __builtin_sve_svld1_f32(__builtin_sve_svwhilelt_b32_u64(0, (uint64_t)(count)), from), (cvectorization_ops_sve_f32)otherwise));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
-  return (cvectorization_ops_raw_vector_f32)((cvectorization_ops_vector_f32)(cvectorization_ops_sve_f32)__builtin_sve_svsel_f32(__builtin_sve_svwhilelt_b32_u32(0, (uint32_t)(count)), __builtin_sve_svld1_f32(__builtin_sve_svwhilelt_b32_u32(0, (uint32_t)(count)), from), (cvectorization_ops_sve_f32)otherwise));
+  return (cvectorization_ops_raw_vector_f32)((cvectorization_ops_vector_f32)(cvectorization_ops_sve_f32)__builtin_sve_svsel_f32(__builtin_sve_svwhilelt_b32_u64(0, (uint64_t)(count)), __builtin_sve_svld1_f32(__builtin_sve_svwhilelt_b32_u64(0, (uint64_t)(count)), from), (cvectorization_ops_sve_f32)otherwise));
 #elif CVECTORIZATION_OPS_NEON
   cvectorization_ops_vector_f32 v;
   if (count >= 4) {
@@ -131714,11 +131823,11 @@ CVECTORIZATION_OPS_INLINE void cvectorization_ops_store_where_non_null_f32(cvect
 }
 CVECTORIZATION_OPS_INLINE void cvectorization_ops_store_repeating_f32(size_t count, float value, float* to) {
 #if CVECTORIZATION_OPS_NEON == 2
-  __builtin_sve_svst1_f32(__builtin_sve_svwhilelt_b32_u32(0, (uint32_t)(count)), to, __builtin_sve_svdup_n_f32(value));
+  __builtin_sve_svst1_f32(__builtin_sve_svwhilelt_b32_u64(0, (uint64_t)(count)), to, __builtin_sve_svdup_n_f32(value));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
-  __builtin_sve_svst1_f32(__builtin_sve_svwhilelt_b32_u32(0, (uint32_t)(count)), to, __builtin_sve_svdup_n_f32(value));
+  __builtin_sve_svst1_f32(__builtin_sve_svwhilelt_b32_u64(0, (uint64_t)(count)), to, __builtin_sve_svdup_n_f32(value));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
-  __builtin_sve_svst1_f32(__builtin_sve_svwhilelt_b32_u32(0, (uint32_t)(count)), to, __builtin_sve_svdup_n_f32(value));
+  __builtin_sve_svst1_f32(__builtin_sve_svwhilelt_b32_u64(0, (uint64_t)(count)), to, __builtin_sve_svdup_n_f32(value));
 #elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
   (void)__builtin_ia32_storeups512_mask((float*)to, (cvectorization_ops_x86_f32)(cvectorization_ops_vector_f32){value, value, value, value, value, value, value, value, value, value, value, value, value, value, value, value}, (unsigned short)__builtin_ia32_bzhi_di(~0ull, (count < 16 ? count : 16)));
 #else
@@ -131730,11 +131839,11 @@ CVECTORIZATION_OPS_INLINE void cvectorization_ops_store_repeating_f32(size_t cou
 }
 CVECTORIZATION_OPS_INLINE void cvectorization_ops_copy_f32(size_t count, const float* __restrict__ from, float* __restrict__ to) {
 #if CVECTORIZATION_OPS_NEON == 2
-  __builtin_sve_svst1_f32(__builtin_sve_svwhilelt_b32_u32(0, (uint32_t)(count)), to, __builtin_sve_svld1_f32(__builtin_sve_svwhilelt_b32_u32(0, (uint32_t)(count)), from));
+  __builtin_sve_svst1_f32(__builtin_sve_svwhilelt_b32_u64(0, (uint64_t)(count)), to, __builtin_sve_svld1_f32(__builtin_sve_svwhilelt_b32_u64(0, (uint64_t)(count)), from));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
-  __builtin_sve_svst1_f32(__builtin_sve_svwhilelt_b32_u32(0, (uint32_t)(count)), to, __builtin_sve_svld1_f32(__builtin_sve_svwhilelt_b32_u32(0, (uint32_t)(count)), from));
+  __builtin_sve_svst1_f32(__builtin_sve_svwhilelt_b32_u64(0, (uint64_t)(count)), to, __builtin_sve_svld1_f32(__builtin_sve_svwhilelt_b32_u64(0, (uint64_t)(count)), from));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
-  __builtin_sve_svst1_f32(__builtin_sve_svwhilelt_b32_u32(0, (uint32_t)(count)), to, __builtin_sve_svld1_f32(__builtin_sve_svwhilelt_b32_u32(0, (uint32_t)(count)), from));
+  __builtin_sve_svst1_f32(__builtin_sve_svwhilelt_b32_u64(0, (uint64_t)(count)), to, __builtin_sve_svld1_f32(__builtin_sve_svwhilelt_b32_u64(0, (uint64_t)(count)), from));
 #elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
   const unsigned short bits = __builtin_ia32_bzhi_di(~0ull, (count < 16 ? count : 16));
   const cvectorization_ops_x86_f32 loaded = (cvectorization_ops_x86_f32)__builtin_ia32_loadups512_mask((const float*)from, (cvectorization_ops_x86_f32)(cvectorization_ops_x86_f32){0}, (unsigned short)bits);
@@ -131793,11 +131902,11 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_f32 cvectorization_ops_g
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_f32 cvectorization_ops_gather_first_f32(const float* from, cvectorization_ops_raw_vector_i32 rawIndices, size_t count) {
   const cvectorization_ops_vector_i32 indices = (cvectorization_ops_vector_i32)rawIndices;
 #if CVECTORIZATION_OPS_NEON == 2
-  return (cvectorization_ops_raw_vector_f32)((cvectorization_ops_vector_f32)(cvectorization_ops_sve_f32)__builtin_sve_svld1_gather_s32index_f32(__builtin_sve_svwhilelt_b32_u32(0, (uint32_t)(count)), from, (cvectorization_ops_sve_i32)indices));
+  return (cvectorization_ops_raw_vector_f32)((cvectorization_ops_vector_f32)(cvectorization_ops_sve_f32)__builtin_sve_svld1_gather_s32index_f32(__builtin_sve_svwhilelt_b32_u64(0, (uint64_t)(count)), from, (cvectorization_ops_sve_i32)indices));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
-  return (cvectorization_ops_raw_vector_f32)((cvectorization_ops_vector_f32)(cvectorization_ops_sve_f32)__builtin_sve_svld1_gather_s32index_f32(__builtin_sve_svwhilelt_b32_u32(0, (uint32_t)(count)), from, (cvectorization_ops_sve_i32)indices));
+  return (cvectorization_ops_raw_vector_f32)((cvectorization_ops_vector_f32)(cvectorization_ops_sve_f32)__builtin_sve_svld1_gather_s32index_f32(__builtin_sve_svwhilelt_b32_u64(0, (uint64_t)(count)), from, (cvectorization_ops_sve_i32)indices));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
-  return (cvectorization_ops_raw_vector_f32)((cvectorization_ops_vector_f32)(cvectorization_ops_sve_f32)__builtin_sve_svld1_gather_s32index_f32(__builtin_sve_svwhilelt_b32_u32(0, (uint32_t)(count)), from, (cvectorization_ops_sve_i32)indices));
+  return (cvectorization_ops_raw_vector_f32)((cvectorization_ops_vector_f32)(cvectorization_ops_sve_f32)__builtin_sve_svld1_gather_s32index_f32(__builtin_sve_svwhilelt_b32_u64(0, (uint64_t)(count)), from, (cvectorization_ops_sve_i32)indices));
 #elif CVECTORIZATION_OPS_NEON
   if (__builtin_constant_p(__builtin_reduce_or((cvectorization_ops_vector_u32)indices))) {
     cvectorization_ops_vector_f32 v;
@@ -131848,11 +131957,11 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_f32 cvectorization_ops_g
   const cvectorization_ops_vector_f32 otherwise = (cvectorization_ops_vector_f32)rawOtherwise;
   const cvectorization_ops_vector_i32 indices = (cvectorization_ops_vector_i32)rawIndices;
 #if CVECTORIZATION_OPS_NEON == 2
-  return (cvectorization_ops_raw_vector_f32)((cvectorization_ops_vector_f32)(cvectorization_ops_sve_f32)__builtin_sve_svsel_f32(__builtin_sve_svwhilelt_b32_u32(0, (uint32_t)(count)), __builtin_sve_svld1_gather_s32index_f32(__builtin_sve_svwhilelt_b32_u32(0, (uint32_t)(count)), from, (cvectorization_ops_sve_i32)indices), (cvectorization_ops_sve_f32)otherwise));
+  return (cvectorization_ops_raw_vector_f32)((cvectorization_ops_vector_f32)(cvectorization_ops_sve_f32)__builtin_sve_svsel_f32(__builtin_sve_svwhilelt_b32_u64(0, (uint64_t)(count)), __builtin_sve_svld1_gather_s32index_f32(__builtin_sve_svwhilelt_b32_u64(0, (uint64_t)(count)), from, (cvectorization_ops_sve_i32)indices), (cvectorization_ops_sve_f32)otherwise));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
-  return (cvectorization_ops_raw_vector_f32)((cvectorization_ops_vector_f32)(cvectorization_ops_sve_f32)__builtin_sve_svsel_f32(__builtin_sve_svwhilelt_b32_u32(0, (uint32_t)(count)), __builtin_sve_svld1_gather_s32index_f32(__builtin_sve_svwhilelt_b32_u32(0, (uint32_t)(count)), from, (cvectorization_ops_sve_i32)indices), (cvectorization_ops_sve_f32)otherwise));
+  return (cvectorization_ops_raw_vector_f32)((cvectorization_ops_vector_f32)(cvectorization_ops_sve_f32)__builtin_sve_svsel_f32(__builtin_sve_svwhilelt_b32_u64(0, (uint64_t)(count)), __builtin_sve_svld1_gather_s32index_f32(__builtin_sve_svwhilelt_b32_u64(0, (uint64_t)(count)), from, (cvectorization_ops_sve_i32)indices), (cvectorization_ops_sve_f32)otherwise));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
-  return (cvectorization_ops_raw_vector_f32)((cvectorization_ops_vector_f32)(cvectorization_ops_sve_f32)__builtin_sve_svsel_f32(__builtin_sve_svwhilelt_b32_u32(0, (uint32_t)(count)), __builtin_sve_svld1_gather_s32index_f32(__builtin_sve_svwhilelt_b32_u32(0, (uint32_t)(count)), from, (cvectorization_ops_sve_i32)indices), (cvectorization_ops_sve_f32)otherwise));
+  return (cvectorization_ops_raw_vector_f32)((cvectorization_ops_vector_f32)(cvectorization_ops_sve_f32)__builtin_sve_svsel_f32(__builtin_sve_svwhilelt_b32_u64(0, (uint64_t)(count)), __builtin_sve_svld1_gather_s32index_f32(__builtin_sve_svwhilelt_b32_u64(0, (uint64_t)(count)), from, (cvectorization_ops_sve_i32)indices), (cvectorization_ops_sve_f32)otherwise));
 #elif CVECTORIZATION_OPS_NEON
   if (__builtin_constant_p(__builtin_reduce_or((cvectorization_ops_vector_u32)indices))) {
     cvectorization_ops_vector_f32 v = otherwise;
@@ -132005,11 +132114,11 @@ CVECTORIZATION_OPS_INLINE void cvectorization_ops_scatter_first_f32(cvectorizati
   const cvectorization_ops_vector_f32 a = (cvectorization_ops_vector_f32)rawA;
   const cvectorization_ops_vector_i32 indices = (cvectorization_ops_vector_i32)rawIndices;
 #if CVECTORIZATION_OPS_NEON == 2
-  __builtin_sve_svst1_scatter_s32index_f32(__builtin_sve_svwhilelt_b32_u32(0, (uint32_t)(count)), to, (cvectorization_ops_sve_i32)indices, (cvectorization_ops_sve_f32)a);
+  __builtin_sve_svst1_scatter_s32index_f32(__builtin_sve_svwhilelt_b32_u64(0, (uint64_t)(count)), to, (cvectorization_ops_sve_i32)indices, (cvectorization_ops_sve_f32)a);
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
-  __builtin_sve_svst1_scatter_s32index_f32(__builtin_sve_svwhilelt_b32_u32(0, (uint32_t)(count)), to, (cvectorization_ops_sve_i32)indices, (cvectorization_ops_sve_f32)a);
+  __builtin_sve_svst1_scatter_s32index_f32(__builtin_sve_svwhilelt_b32_u64(0, (uint64_t)(count)), to, (cvectorization_ops_sve_i32)indices, (cvectorization_ops_sve_f32)a);
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
-  __builtin_sve_svst1_scatter_s32index_f32(__builtin_sve_svwhilelt_b32_u32(0, (uint32_t)(count)), to, (cvectorization_ops_sve_i32)indices, (cvectorization_ops_sve_f32)a);
+  __builtin_sve_svst1_scatter_s32index_f32(__builtin_sve_svwhilelt_b32_u64(0, (uint64_t)(count)), to, (cvectorization_ops_sve_i32)indices, (cvectorization_ops_sve_f32)a);
 #elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
   (void)__builtin_ia32_scattersiv16sf((void*)to, (unsigned short)__builtin_ia32_bzhi_di(~0ull, (count < 16 ? count : 16)), (cvectorization_ops_x86_i32)indices, (cvectorization_ops_x86_f32)a, (int)4);
 #elif CVECTORIZATION_OPS_X86 == 4
@@ -133234,6 +133343,15 @@ CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_block_count_f64(void) {
 CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_alignment_f64(void) {
   return CVECTORIZATION_OPS_VECTOR_BYTES;
 }
+CVECTORIZATION_OPS_INLINE bool cvectorization_ops_compressed_is_partition_f64(void) {
+#if CVECTORIZATION_OPS_NEON == 2
+  return true;
+#elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
+  return false;
+#else
+  return true;
+#endif
+}
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_mask_f64 cvectorization_ops_to_raw_mask_f64(cvectorization_ops_mask_f64 v) {
   return (cvectorization_ops_raw_mask_f64)v;
 }
@@ -133555,13 +133673,13 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_f64 cvectorization_ops_n
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_f64 cvectorization_ops_load_first_f64(const double* from, size_t count) {
 #if CVECTORIZATION_OPS_NEON == 2
   if (__builtin_constant_p(count)) {
-    return cvectorization_ops_neon_load_first_f64(from, (uint32_t)count);
+    return cvectorization_ops_neon_load_first_f64(from, count);
   }
-  return (cvectorization_ops_raw_vector_f64)((cvectorization_ops_vector_f64)(cvectorization_ops_sve_f64)__builtin_sve_svld1_f64(__builtin_sve_svwhilelt_b64_u32(0, (uint32_t)(count)), from));
+  return (cvectorization_ops_raw_vector_f64)((cvectorization_ops_vector_f64)(cvectorization_ops_sve_f64)__builtin_sve_svld1_f64(__builtin_sve_svwhilelt_b64_u64(0, (uint64_t)(count)), from));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
-  return (cvectorization_ops_raw_vector_f64)((cvectorization_ops_vector_f64)(cvectorization_ops_sve_f64)__builtin_sve_svld1_f64(__builtin_sve_svwhilelt_b64_u32(0, (uint32_t)(count)), from));
+  return (cvectorization_ops_raw_vector_f64)((cvectorization_ops_vector_f64)(cvectorization_ops_sve_f64)__builtin_sve_svld1_f64(__builtin_sve_svwhilelt_b64_u64(0, (uint64_t)(count)), from));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
-  return (cvectorization_ops_raw_vector_f64)((cvectorization_ops_vector_f64)(cvectorization_ops_sve_f64)__builtin_sve_svld1_f64(__builtin_sve_svwhilelt_b64_u32(0, (uint32_t)(count)), from));
+  return (cvectorization_ops_raw_vector_f64)((cvectorization_ops_vector_f64)(cvectorization_ops_sve_f64)__builtin_sve_svld1_f64(__builtin_sve_svwhilelt_b64_u64(0, (uint64_t)(count)), from));
 #elif CVECTORIZATION_OPS_NEON
   typedef double half_vector __attribute__((vector_size(8)));
   const half_vector zero = {0};
@@ -135980,13 +136098,13 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_mask_f64 cvectorization_ops_neo
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_mask_f64 cvectorization_ops_first_lanes_f64(size_t count) {
 #if CVECTORIZATION_OPS_NEON == 2
   if (__builtin_constant_p(count)) {
-    return cvectorization_ops_neon_first_lanes_f64((uint32_t)count);
+    return cvectorization_ops_neon_first_lanes_f64(count);
   }
-  return (cvectorization_ops_raw_mask_f64)((cvectorization_ops_mask_f64)(cvectorization_ops_sve_u64)__builtin_sve_svsel_u64(__builtin_sve_svwhilelt_b64_u32(0, (uint32_t)(count)), __builtin_sve_svdup_n_u64((uint64_t)-1), __builtin_sve_svdup_n_u64(0)));
+  return (cvectorization_ops_raw_mask_f64)((cvectorization_ops_mask_f64)(cvectorization_ops_sve_u64)__builtin_sve_svsel_u64(__builtin_sve_svwhilelt_b64_u64(0, (uint64_t)(count)), __builtin_sve_svdup_n_u64((uint64_t)-1), __builtin_sve_svdup_n_u64(0)));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
-  return (cvectorization_ops_raw_mask_f64)((cvectorization_ops_mask_f64)(cvectorization_ops_sve_u64)__builtin_sve_svsel_u64(__builtin_sve_svwhilelt_b64_u32(0, (uint32_t)(count)), __builtin_sve_svdup_n_u64((uint64_t)-1), __builtin_sve_svdup_n_u64(0)));
+  return (cvectorization_ops_raw_mask_f64)((cvectorization_ops_mask_f64)(cvectorization_ops_sve_u64)__builtin_sve_svsel_u64(__builtin_sve_svwhilelt_b64_u64(0, (uint64_t)(count)), __builtin_sve_svdup_n_u64((uint64_t)-1), __builtin_sve_svdup_n_u64(0)));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
-  return (cvectorization_ops_raw_mask_f64)((cvectorization_ops_mask_f64)(cvectorization_ops_sve_u64)__builtin_sve_svsel_u64(__builtin_sve_svwhilelt_b64_u32(0, (uint32_t)(count)), __builtin_sve_svdup_n_u64((uint64_t)-1), __builtin_sve_svdup_n_u64(0)));
+  return (cvectorization_ops_raw_mask_f64)((cvectorization_ops_mask_f64)(cvectorization_ops_sve_u64)__builtin_sve_svsel_u64(__builtin_sve_svwhilelt_b64_u64(0, (uint64_t)(count)), __builtin_sve_svdup_n_u64((uint64_t)-1), __builtin_sve_svdup_n_u64(0)));
 #elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
   return (cvectorization_ops_raw_mask_f64)((cvectorization_ops_mask_f64)__builtin_ia32_cvtmask2q512((unsigned char)__builtin_ia32_bzhi_di(~0ull, (count < 8 ? count : 8))));
 #elif CVECTORIZATION_OPS_X86 == 4
@@ -143174,11 +143292,11 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_f64 cvectorization_ops_l
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_f64 cvectorization_ops_load_first_otherwise_f64(cvectorization_ops_raw_vector_f64 rawOtherwise, const double* from, size_t count) {
   const cvectorization_ops_vector_f64 otherwise = (cvectorization_ops_vector_f64)rawOtherwise;
 #if CVECTORIZATION_OPS_NEON == 2
-  return (cvectorization_ops_raw_vector_f64)((cvectorization_ops_vector_f64)(cvectorization_ops_sve_f64)__builtin_sve_svsel_f64(__builtin_sve_svwhilelt_b64_u32(0, (uint32_t)(count)), __builtin_sve_svld1_f64(__builtin_sve_svwhilelt_b64_u32(0, (uint32_t)(count)), from), (cvectorization_ops_sve_f64)otherwise));
+  return (cvectorization_ops_raw_vector_f64)((cvectorization_ops_vector_f64)(cvectorization_ops_sve_f64)__builtin_sve_svsel_f64(__builtin_sve_svwhilelt_b64_u64(0, (uint64_t)(count)), __builtin_sve_svld1_f64(__builtin_sve_svwhilelt_b64_u64(0, (uint64_t)(count)), from), (cvectorization_ops_sve_f64)otherwise));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
-  return (cvectorization_ops_raw_vector_f64)((cvectorization_ops_vector_f64)(cvectorization_ops_sve_f64)__builtin_sve_svsel_f64(__builtin_sve_svwhilelt_b64_u32(0, (uint32_t)(count)), __builtin_sve_svld1_f64(__builtin_sve_svwhilelt_b64_u32(0, (uint32_t)(count)), from), (cvectorization_ops_sve_f64)otherwise));
+  return (cvectorization_ops_raw_vector_f64)((cvectorization_ops_vector_f64)(cvectorization_ops_sve_f64)__builtin_sve_svsel_f64(__builtin_sve_svwhilelt_b64_u64(0, (uint64_t)(count)), __builtin_sve_svld1_f64(__builtin_sve_svwhilelt_b64_u64(0, (uint64_t)(count)), from), (cvectorization_ops_sve_f64)otherwise));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
-  return (cvectorization_ops_raw_vector_f64)((cvectorization_ops_vector_f64)(cvectorization_ops_sve_f64)__builtin_sve_svsel_f64(__builtin_sve_svwhilelt_b64_u32(0, (uint32_t)(count)), __builtin_sve_svld1_f64(__builtin_sve_svwhilelt_b64_u32(0, (uint32_t)(count)), from), (cvectorization_ops_sve_f64)otherwise));
+  return (cvectorization_ops_raw_vector_f64)((cvectorization_ops_vector_f64)(cvectorization_ops_sve_f64)__builtin_sve_svsel_f64(__builtin_sve_svwhilelt_b64_u64(0, (uint64_t)(count)), __builtin_sve_svld1_f64(__builtin_sve_svwhilelt_b64_u64(0, (uint64_t)(count)), from), (cvectorization_ops_sve_f64)otherwise));
 #elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
   return (cvectorization_ops_raw_vector_f64)((cvectorization_ops_vector_f64)__builtin_ia32_loadupd512_mask((const double*)from, (cvectorization_ops_x86_f64)otherwise, (unsigned char)__builtin_ia32_bzhi_di(~0ull, (count < 8 ? count : 8))));
 #elif CVECTORIZATION_OPS_X86 == 4
@@ -143301,11 +143419,11 @@ CVECTORIZATION_OPS_INLINE void cvectorization_ops_store_where_non_null_f64(cvect
 }
 CVECTORIZATION_OPS_INLINE void cvectorization_ops_store_repeating_f64(size_t count, double value, double* to) {
 #if CVECTORIZATION_OPS_NEON == 2
-  __builtin_sve_svst1_f64(__builtin_sve_svwhilelt_b64_u32(0, (uint32_t)(count)), to, __builtin_sve_svdup_n_f64(value));
+  __builtin_sve_svst1_f64(__builtin_sve_svwhilelt_b64_u64(0, (uint64_t)(count)), to, __builtin_sve_svdup_n_f64(value));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
-  __builtin_sve_svst1_f64(__builtin_sve_svwhilelt_b64_u32(0, (uint32_t)(count)), to, __builtin_sve_svdup_n_f64(value));
+  __builtin_sve_svst1_f64(__builtin_sve_svwhilelt_b64_u64(0, (uint64_t)(count)), to, __builtin_sve_svdup_n_f64(value));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
-  __builtin_sve_svst1_f64(__builtin_sve_svwhilelt_b64_u32(0, (uint32_t)(count)), to, __builtin_sve_svdup_n_f64(value));
+  __builtin_sve_svst1_f64(__builtin_sve_svwhilelt_b64_u64(0, (uint64_t)(count)), to, __builtin_sve_svdup_n_f64(value));
 #elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
   (void)__builtin_ia32_storeupd512_mask((double*)to, (cvectorization_ops_x86_f64)(cvectorization_ops_vector_f64){value, value, value, value, value, value, value, value}, (unsigned char)__builtin_ia32_bzhi_di(~0ull, (count < 8 ? count : 8)));
 #else
@@ -143317,11 +143435,11 @@ CVECTORIZATION_OPS_INLINE void cvectorization_ops_store_repeating_f64(size_t cou
 }
 CVECTORIZATION_OPS_INLINE void cvectorization_ops_copy_f64(size_t count, const double* __restrict__ from, double* __restrict__ to) {
 #if CVECTORIZATION_OPS_NEON == 2
-  __builtin_sve_svst1_f64(__builtin_sve_svwhilelt_b64_u32(0, (uint32_t)(count)), to, __builtin_sve_svld1_f64(__builtin_sve_svwhilelt_b64_u32(0, (uint32_t)(count)), from));
+  __builtin_sve_svst1_f64(__builtin_sve_svwhilelt_b64_u64(0, (uint64_t)(count)), to, __builtin_sve_svld1_f64(__builtin_sve_svwhilelt_b64_u64(0, (uint64_t)(count)), from));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
-  __builtin_sve_svst1_f64(__builtin_sve_svwhilelt_b64_u32(0, (uint32_t)(count)), to, __builtin_sve_svld1_f64(__builtin_sve_svwhilelt_b64_u32(0, (uint32_t)(count)), from));
+  __builtin_sve_svst1_f64(__builtin_sve_svwhilelt_b64_u64(0, (uint64_t)(count)), to, __builtin_sve_svld1_f64(__builtin_sve_svwhilelt_b64_u64(0, (uint64_t)(count)), from));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
-  __builtin_sve_svst1_f64(__builtin_sve_svwhilelt_b64_u32(0, (uint32_t)(count)), to, __builtin_sve_svld1_f64(__builtin_sve_svwhilelt_b64_u32(0, (uint32_t)(count)), from));
+  __builtin_sve_svst1_f64(__builtin_sve_svwhilelt_b64_u64(0, (uint64_t)(count)), to, __builtin_sve_svld1_f64(__builtin_sve_svwhilelt_b64_u64(0, (uint64_t)(count)), from));
 #elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
   const unsigned char bits = __builtin_ia32_bzhi_di(~0ull, (count < 8 ? count : 8));
   const cvectorization_ops_x86_f64 loaded = (cvectorization_ops_x86_f64)__builtin_ia32_loadupd512_mask((const double*)from, (cvectorization_ops_x86_f64)(cvectorization_ops_x86_f64){0}, (unsigned char)bits);
@@ -143380,11 +143498,11 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_f64 cvectorization_ops_g
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_f64 cvectorization_ops_gather_first_f64(const double* from, cvectorization_ops_raw_vector_i64 rawIndices, size_t count) {
   const cvectorization_ops_vector_i64 indices = (cvectorization_ops_vector_i64)rawIndices;
 #if CVECTORIZATION_OPS_NEON == 2
-  return (cvectorization_ops_raw_vector_f64)((cvectorization_ops_vector_f64)(cvectorization_ops_sve_f64)__builtin_sve_svld1_gather_s64index_f64(__builtin_sve_svwhilelt_b64_u32(0, (uint32_t)(count)), from, (cvectorization_ops_sve_splat_u64((cvectorization_ops_vector_u64)indices) ? __builtin_sve_svdup_n_s64(indices[0]) : (__SVInt64_t)(cvectorization_ops_sve_i64)indices)));
+  return (cvectorization_ops_raw_vector_f64)((cvectorization_ops_vector_f64)(cvectorization_ops_sve_f64)__builtin_sve_svld1_gather_s64index_f64(__builtin_sve_svwhilelt_b64_u64(0, (uint64_t)(count)), from, (cvectorization_ops_sve_splat_u64((cvectorization_ops_vector_u64)indices) ? __builtin_sve_svdup_n_s64(indices[0]) : (__SVInt64_t)(cvectorization_ops_sve_i64)indices)));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
-  return (cvectorization_ops_raw_vector_f64)((cvectorization_ops_vector_f64)(cvectorization_ops_sve_f64)__builtin_sve_svld1_gather_s64index_f64(__builtin_sve_svwhilelt_b64_u32(0, (uint32_t)(count)), from, (cvectorization_ops_sve_splat_u64((cvectorization_ops_vector_u64)indices) ? __builtin_sve_svdup_n_s64(indices[0]) : (__SVInt64_t)(cvectorization_ops_sve_i64)indices)));
+  return (cvectorization_ops_raw_vector_f64)((cvectorization_ops_vector_f64)(cvectorization_ops_sve_f64)__builtin_sve_svld1_gather_s64index_f64(__builtin_sve_svwhilelt_b64_u64(0, (uint64_t)(count)), from, (cvectorization_ops_sve_splat_u64((cvectorization_ops_vector_u64)indices) ? __builtin_sve_svdup_n_s64(indices[0]) : (__SVInt64_t)(cvectorization_ops_sve_i64)indices)));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
-  return (cvectorization_ops_raw_vector_f64)((cvectorization_ops_vector_f64)(cvectorization_ops_sve_f64)__builtin_sve_svld1_gather_s64index_f64(__builtin_sve_svwhilelt_b64_u32(0, (uint32_t)(count)), from, (cvectorization_ops_sve_splat_u64((cvectorization_ops_vector_u64)indices) ? __builtin_sve_svdup_n_s64(indices[0]) : (__SVInt64_t)(cvectorization_ops_sve_i64)indices)));
+  return (cvectorization_ops_raw_vector_f64)((cvectorization_ops_vector_f64)(cvectorization_ops_sve_f64)__builtin_sve_svld1_gather_s64index_f64(__builtin_sve_svwhilelt_b64_u64(0, (uint64_t)(count)), from, (cvectorization_ops_sve_splat_u64((cvectorization_ops_vector_u64)indices) ? __builtin_sve_svdup_n_s64(indices[0]) : (__SVInt64_t)(cvectorization_ops_sve_i64)indices)));
 #elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
   return (cvectorization_ops_raw_vector_f64)((cvectorization_ops_vector_f64)__builtin_ia32_gatherdiv8df((cvectorization_ops_x86_f64)(cvectorization_ops_x86_f64){0}, (const void*)from, (cvectorization_ops_x86_i64)indices, (unsigned char)__builtin_ia32_bzhi_di(~0ull, (count < 8 ? count : 8)), (int)8));
 #elif CVECTORIZATION_OPS_X86 == 4
@@ -143404,11 +143522,11 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_f64 cvectorization_ops_g
   const cvectorization_ops_vector_f64 otherwise = (cvectorization_ops_vector_f64)rawOtherwise;
   const cvectorization_ops_vector_i64 indices = (cvectorization_ops_vector_i64)rawIndices;
 #if CVECTORIZATION_OPS_NEON == 2
-  return (cvectorization_ops_raw_vector_f64)((cvectorization_ops_vector_f64)(cvectorization_ops_sve_f64)__builtin_sve_svsel_f64(__builtin_sve_svwhilelt_b64_u32(0, (uint32_t)(count)), __builtin_sve_svld1_gather_s64index_f64(__builtin_sve_svwhilelt_b64_u32(0, (uint32_t)(count)), from, (cvectorization_ops_sve_splat_u64((cvectorization_ops_vector_u64)indices) ? __builtin_sve_svdup_n_s64(indices[0]) : (__SVInt64_t)(cvectorization_ops_sve_i64)indices)), (cvectorization_ops_sve_f64)otherwise));
+  return (cvectorization_ops_raw_vector_f64)((cvectorization_ops_vector_f64)(cvectorization_ops_sve_f64)__builtin_sve_svsel_f64(__builtin_sve_svwhilelt_b64_u64(0, (uint64_t)(count)), __builtin_sve_svld1_gather_s64index_f64(__builtin_sve_svwhilelt_b64_u64(0, (uint64_t)(count)), from, (cvectorization_ops_sve_splat_u64((cvectorization_ops_vector_u64)indices) ? __builtin_sve_svdup_n_s64(indices[0]) : (__SVInt64_t)(cvectorization_ops_sve_i64)indices)), (cvectorization_ops_sve_f64)otherwise));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
-  return (cvectorization_ops_raw_vector_f64)((cvectorization_ops_vector_f64)(cvectorization_ops_sve_f64)__builtin_sve_svsel_f64(__builtin_sve_svwhilelt_b64_u32(0, (uint32_t)(count)), __builtin_sve_svld1_gather_s64index_f64(__builtin_sve_svwhilelt_b64_u32(0, (uint32_t)(count)), from, (cvectorization_ops_sve_splat_u64((cvectorization_ops_vector_u64)indices) ? __builtin_sve_svdup_n_s64(indices[0]) : (__SVInt64_t)(cvectorization_ops_sve_i64)indices)), (cvectorization_ops_sve_f64)otherwise));
+  return (cvectorization_ops_raw_vector_f64)((cvectorization_ops_vector_f64)(cvectorization_ops_sve_f64)__builtin_sve_svsel_f64(__builtin_sve_svwhilelt_b64_u64(0, (uint64_t)(count)), __builtin_sve_svld1_gather_s64index_f64(__builtin_sve_svwhilelt_b64_u64(0, (uint64_t)(count)), from, (cvectorization_ops_sve_splat_u64((cvectorization_ops_vector_u64)indices) ? __builtin_sve_svdup_n_s64(indices[0]) : (__SVInt64_t)(cvectorization_ops_sve_i64)indices)), (cvectorization_ops_sve_f64)otherwise));
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
-  return (cvectorization_ops_raw_vector_f64)((cvectorization_ops_vector_f64)(cvectorization_ops_sve_f64)__builtin_sve_svsel_f64(__builtin_sve_svwhilelt_b64_u32(0, (uint32_t)(count)), __builtin_sve_svld1_gather_s64index_f64(__builtin_sve_svwhilelt_b64_u32(0, (uint32_t)(count)), from, (cvectorization_ops_sve_splat_u64((cvectorization_ops_vector_u64)indices) ? __builtin_sve_svdup_n_s64(indices[0]) : (__SVInt64_t)(cvectorization_ops_sve_i64)indices)), (cvectorization_ops_sve_f64)otherwise));
+  return (cvectorization_ops_raw_vector_f64)((cvectorization_ops_vector_f64)(cvectorization_ops_sve_f64)__builtin_sve_svsel_f64(__builtin_sve_svwhilelt_b64_u64(0, (uint64_t)(count)), __builtin_sve_svld1_gather_s64index_f64(__builtin_sve_svwhilelt_b64_u64(0, (uint64_t)(count)), from, (cvectorization_ops_sve_splat_u64((cvectorization_ops_vector_u64)indices) ? __builtin_sve_svdup_n_s64(indices[0]) : (__SVInt64_t)(cvectorization_ops_sve_i64)indices)), (cvectorization_ops_sve_f64)otherwise));
 #elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
   return (cvectorization_ops_raw_vector_f64)((cvectorization_ops_vector_f64)__builtin_ia32_gatherdiv8df((cvectorization_ops_x86_f64)otherwise, (const void*)from, (cvectorization_ops_x86_i64)indices, (unsigned char)__builtin_ia32_bzhi_di(~0ull, (count < 8 ? count : 8)), (int)8));
 #elif CVECTORIZATION_OPS_X86 == 4
@@ -143532,11 +143650,11 @@ CVECTORIZATION_OPS_INLINE void cvectorization_ops_scatter_first_f64(cvectorizati
   const cvectorization_ops_vector_f64 a = (cvectorization_ops_vector_f64)rawA;
   const cvectorization_ops_vector_i64 indices = (cvectorization_ops_vector_i64)rawIndices;
 #if CVECTORIZATION_OPS_NEON == 2
-  __builtin_sve_svst1_scatter_s64index_f64(__builtin_sve_svwhilelt_b64_u32(0, (uint32_t)(count)), to, (cvectorization_ops_sve_splat_u64((cvectorization_ops_vector_u64)indices) ? __builtin_sve_svdup_n_s64(indices[0]) : (__SVInt64_t)(cvectorization_ops_sve_i64)indices), (cvectorization_ops_sve_f64)a);
+  __builtin_sve_svst1_scatter_s64index_f64(__builtin_sve_svwhilelt_b64_u64(0, (uint64_t)(count)), to, (cvectorization_ops_sve_splat_u64((cvectorization_ops_vector_u64)indices) ? __builtin_sve_svdup_n_s64(indices[0]) : (__SVInt64_t)(cvectorization_ops_sve_i64)indices), (cvectorization_ops_sve_f64)a);
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
-  __builtin_sve_svst1_scatter_s64index_f64(__builtin_sve_svwhilelt_b64_u32(0, (uint32_t)(count)), to, (cvectorization_ops_sve_splat_u64((cvectorization_ops_vector_u64)indices) ? __builtin_sve_svdup_n_s64(indices[0]) : (__SVInt64_t)(cvectorization_ops_sve_i64)indices), (cvectorization_ops_sve_f64)a);
+  __builtin_sve_svst1_scatter_s64index_f64(__builtin_sve_svwhilelt_b64_u64(0, (uint64_t)(count)), to, (cvectorization_ops_sve_splat_u64((cvectorization_ops_vector_u64)indices) ? __builtin_sve_svdup_n_s64(indices[0]) : (__SVInt64_t)(cvectorization_ops_sve_i64)indices), (cvectorization_ops_sve_f64)a);
 #elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
-  __builtin_sve_svst1_scatter_s64index_f64(__builtin_sve_svwhilelt_b64_u32(0, (uint32_t)(count)), to, (cvectorization_ops_sve_splat_u64((cvectorization_ops_vector_u64)indices) ? __builtin_sve_svdup_n_s64(indices[0]) : (__SVInt64_t)(cvectorization_ops_sve_i64)indices), (cvectorization_ops_sve_f64)a);
+  __builtin_sve_svst1_scatter_s64index_f64(__builtin_sve_svwhilelt_b64_u64(0, (uint64_t)(count)), to, (cvectorization_ops_sve_splat_u64((cvectorization_ops_vector_u64)indices) ? __builtin_sve_svdup_n_s64(indices[0]) : (__SVInt64_t)(cvectorization_ops_sve_i64)indices), (cvectorization_ops_sve_f64)a);
 #elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
   (void)__builtin_ia32_scatterdiv8df((void*)to, (unsigned char)__builtin_ia32_bzhi_di(~0ull, (count < 8 ? count : 8)), (cvectorization_ops_x86_i64)indices, (cvectorization_ops_x86_f64)a, (int)8);
 #elif CVECTORIZATION_OPS_X86 == 4
@@ -144687,6 +144805,19 @@ CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_block_count_f16(void) {
 }
 CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_alignment_f16(void) {
   return CVECTORIZATION_OPS_VECTOR_BYTES;
+}
+CVECTORIZATION_OPS_INLINE bool cvectorization_ops_compressed_is_partition_f16(void) {
+#if CVECTORIZATION_OPS_NEON == 2
+  return false;
+#elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
+  return false;
+#elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
+  return false;
+#elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
+  return false;
+#else
+  return true;
+#endif
 }
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_mask_f16 cvectorization_ops_to_raw_mask_f16(cvectorization_ops_mask_f16 v) {
   return (cvectorization_ops_raw_mask_f16)v;
@@ -146584,6 +146715,19 @@ CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_block_count_bf16(void) {
 CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_alignment_bf16(void) {
   return CVECTORIZATION_OPS_VECTOR_BYTES;
 }
+CVECTORIZATION_OPS_INLINE bool cvectorization_ops_compressed_is_partition_bf16(void) {
+#if CVECTORIZATION_OPS_NEON == 2
+  return false;
+#elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
+  return false;
+#elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
+  return false;
+#elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
+  return false;
+#else
+  return true;
+#endif
+}
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_bf16 cvectorization_ops_to_raw_vector_bf16(cvectorization_ops_vector_bf16 v) {
   return (cvectorization_ops_raw_vector_bf16)v;
 }
@@ -146934,6 +147078,12 @@ CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_bf16 cvectorization_ops_
 }
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_bf16 cvectorization_ops_table_lookup_bytes_or_zero_bf16(cvectorization_ops_raw_vector_bf16 rawA, cvectorization_ops_raw_vector_bf16 rawIndices) {
   return (cvectorization_ops_raw_vector_bf16)cvectorization_ops_table_lookup_bytes_or_zero_u16((cvectorization_ops_raw_vector_u16)rawA, (cvectorization_ops_raw_vector_u16)rawIndices);
+}
+CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_bf16 cvectorization_ops_table_lookup_lanes_bf16(cvectorization_ops_raw_vector_bf16 rawA, cvectorization_ops_raw_vector_i16 rawIndices) {
+  return (cvectorization_ops_raw_vector_bf16)cvectorization_ops_table_lookup_lanes_u16((cvectorization_ops_raw_vector_u16)rawA, (cvectorization_ops_raw_vector_u16)rawIndices);
+}
+CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_bf16 cvectorization_ops_two_tables_lookup_lanes_bf16(cvectorization_ops_raw_vector_bf16 rawA, cvectorization_ops_raw_vector_bf16 rawB, cvectorization_ops_raw_vector_i16 rawIndices) {
+  return (cvectorization_ops_raw_vector_bf16)cvectorization_ops_two_tables_lookup_lanes_u16((cvectorization_ops_raw_vector_u16)rawA, (cvectorization_ops_raw_vector_u16)rawB, (cvectorization_ops_raw_vector_u16)rawIndices);
 }
 CVECTORIZATION_OPS_INLINE void cvectorization_ops_load_interleaved2_bf16(const void* from, void* rawV0, void* rawV1) {
   cvectorization_ops_load_interleaved2_u16((const uint16_t*)from, rawV0, rawV1);

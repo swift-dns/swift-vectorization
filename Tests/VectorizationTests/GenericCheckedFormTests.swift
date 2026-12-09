@@ -176,7 +176,7 @@ private func expectSlideUpLanesMatchesConcrete<Lane: SIMDNumericElement & Numeri
 ) {
     typealias H = SIMD<Lane>
 
-    for amount in [0, H.laneCount] {
+    for amount in [0, H.laneCount - 1] {
         #expect(
             genericSlideUpLanes(type, by: amount) == lanes(concrete(H.iota(1), amount)),
             "\(H.self) by \(amount)"
@@ -487,7 +487,7 @@ struct GenericCheckedFormTests {
         expectAppendMatchesConcrete(Double.self) { SIMD<Double>.append($0, to: &$1) }
     }
 
-    @Test("Generic lane slides by 0 and by all lanes match the concrete ones")
+    @Test("Generic lane slides by 0 and by all lanes but one match the concrete ones")
     func slideUpLanesMatchesConcrete() {
         expectSlideUpLanesMatchesConcrete(UInt8.self) { SIMD<UInt8>.slideUpLanes($0, by: $1) }
         expectSlideUpLanesMatchesConcrete(UInt16.self) { SIMD<UInt16>.slideUpLanes($0, by: $1) }
@@ -695,13 +695,13 @@ struct GenericCheckedFormTests {
         }
     }
 
-    @Test("Generic checked lane slides trap on an amount outside 0...laneCount")
+    @Test("Generic checked lane slides trap on an amount outside 0..<laneCount")
     func slideUpLanesTraps() async {
         await #expect(processExitsWith: .failure) {
             _ = genericSlideUpLanes(UInt8.self, by: -1)
         }
         await #expect(processExitsWith: .failure) {
-            _ = genericSlideUpLanes(Float.self, by: SIMD<Float>.laneCount + 1)
+            _ = genericSlideUpLanes(Float.self, by: SIMD<Float>.laneCount)
         }
     }
 

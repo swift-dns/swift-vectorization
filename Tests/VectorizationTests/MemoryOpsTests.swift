@@ -75,6 +75,178 @@ private func expectLoadFirstOtherwise<Lane: SIMDElement & Equatable>(
     }
 }
 
+private func expectHugeCounts<Lane: SIMDNumericElement & Equatable>(
+    _ type: Lane.Type,
+    making make: (Int) -> Lane
+) {
+    typealias H = SIMD<Lane>
+
+    let laneCount = H.laneCount
+    let source = ContiguousArray((0..<laneCount).map { make($0 + 1) })
+    let otherwise = H.repeating(make(100))
+
+    for count in hugeCounts(lanes: laneCount) {
+        let mask = H.firstLanes(count: count)
+        let loaded = lanes(
+            source.withUnsafeBufferPointer {
+                unsafe H.loadFirst(from: $0.baseAddress!, count: count)
+            }
+        )
+        let loadedOtherwise = lanes(
+            source.withUnsafeBufferPointer {
+                unsafe H.loadFirst(from: $0.baseAddress!, count: count, otherwise: otherwise)
+            }
+        )
+
+        #expect(H.allTrue(mask), "\(H.self) first lanes of \(count)")
+        #expect(loaded == Array(source), "\(H.self) load of the first \(count) lanes")
+        #expect(
+            loadedOtherwise == Array(source),
+            "\(H.self) load of the first \(count) lanes with otherwise"
+        )
+    }
+}
+
+private func expectHugeCountsOfGatherAndScatter<Lane: SIMDGatherableElement & Equatable>(
+    _ type: Lane.Type,
+    making make: (Int) -> Lane,
+    indexing index: (Int) -> Lane.SignedLane
+) {
+    typealias H = SIMD<Lane>
+
+    let laneCount = H.laneCount
+    let source = ContiguousArray((0..<laneCount).map { make($0 + 1) })
+    let indices = load((0..<laneCount).map(index))
+    let otherwise = H.repeating(make(100))
+
+    for count in hugeCounts(lanes: laneCount) {
+        let gathered = lanes(
+            source.withUnsafeBufferPointer {
+                unsafe H.gather(from: $0.baseAddress!, indices: indices, count: count)
+            }
+        )
+        let gatheredOtherwise = lanes(
+            source.withUnsafeBufferPointer {
+                unsafe H.gather(
+                    from: $0.baseAddress!,
+                    indices: indices,
+                    count: count,
+                    otherwise: otherwise
+                )
+            }
+        )
+        var scattered = ContiguousArray(repeating: make(0), count: laneCount)
+        scattered.withUnsafeMutableBufferPointer {
+            unsafe H.scatter(
+                H.load(from: source.span),
+                to: $0.baseAddress!,
+                indices: indices,
+                count: count
+            )
+        }
+
+        #expect(gathered == Array(source), "\(H.self) gather of the first \(count) lanes")
+        #expect(
+            gatheredOtherwise == Array(source),
+            "\(H.self) gather of the first \(count) lanes with otherwise"
+        )
+        #expect(Array(scattered) == Array(source), "\(H.self) scatter of the first \(count) lanes")
+    }
+}
+
+private func expectHugeCountsOfSafeFillAndCopy<Lane: SIMDElement & Equatable>(
+    _ type: Lane.Type,
+    making make: (Int) -> Lane
+) {
+    typealias H = SIMD<Lane>
+
+    let laneCount = H.laneCount
+    let source = ContiguousArray((0..<laneCount).map { make($0 + 1) })
+    let untouched = [Lane](repeating: make(0), count: 4)
+
+    for count in hugeCounts(lanes: laneCount) {
+        var filled = ContiguousArray([Lane](repeating: make(0), count: laneCount) + untouched)
+        filled.withUnsafeMutableBufferPointer {
+            unsafe H.storeRepeating(make(1), count: count, to: $0.baseAddress!)
+        }
+        var copied = ContiguousArray([Lane](repeating: make(0), count: laneCount) + untouched)
+        copied.withUnsafeMutableBufferPointer { target in
+            source.withUnsafeBufferPointer {
+                unsafe H.copy(count: count, from: $0.baseAddress!, to: target.baseAddress!)
+            }
+        }
+
+        #expect(
+            Array(filled) == [Lane](repeating: make(1), count: laneCount) + untouched,
+            "\(H.self) safe fill of \(count) elements"
+        )
+        #expect(
+            Array(copied) == Array(source) + untouched,
+            "\(H.self) safe copy of \(count) elements"
+        )
+    }
+}
+
+private func compressMasks(lanes: Int) -> [[Bool]] {
+    [
+        [Bool](repeating: false, count: lanes),
+        [Bool](repeating: true, count: lanes),
+        (0..<lanes).map { $0 % 2 == 0 },
+        (0..<lanes).map { $0 % 2 == 1 },
+        (0..<lanes).map { $0 % 3 == 0 },
+        (0..<lanes).map { ($0 * 5 + 1) % 7 < 3 },
+        (0..<lanes).map { $0 == 0 },
+        (0..<lanes).map { $0 == lanes - 1 },
+        (0..<lanes).map { $0 < lanes / 2 },
+        (0..<lanes).map { $0 >= lanes / 2 },
+    ]
+}
+
+private func expectCompressedPartitions<Lane: SIMDElement & Hashable>(
+    _ type: Lane.Type,
+    making make: (Int) -> Lane
+) {
+    typealias H = SIMD<Lane>
+
+    guard H.compressedIsPartition else { return }
+
+    let laneCount = H.laneCount
+    let source = (0..<laneCount).map { make($0 + 1) }
+    let vector = load(source)
+    let sourceIndices = Dictionary(uniqueKeysWithValues: source.enumerated().map { ($1, $0) })
+
+    func sortedIndices(of compressed: SIMD<Lane>, after count: Int) -> [Int] {
+        lanes(compressed).dropFirst(count).map { sourceIndices[$0, default: -1] }.sorted()
+    }
+
+    for selected in compressMasks(lanes: laneCount) {
+        var bits = ContiguousArray<UInt8>(repeating: 0, count: (laneCount + 7) / 8)
+        for lane in selected.indices where selected[lane] {
+            bits[lane / 8] |= 1 << UInt8(lane % 8)
+        }
+        let mask = H.loadMask(from: bits.span)
+        let trueLanes = selected.indices.filter { selected[$0] }
+        let falseLanes = selected.indices.filter { !selected[$0] }
+        let description = "\(H.self) with the lanes \(trueLanes) selected"
+
+        #expect(
+            sortedIndices(of: H.compressed(vector, where: mask), after: trueLanes.count)
+                == falseLanes,
+            "compressed of \(description)"
+        )
+        #expect(
+            sortedIndices(of: H.compressedNot(vector, where: mask), after: falseLanes.count)
+                == trueLanes,
+            "compressedNot of \(description)"
+        )
+        #expect(
+            sortedIndices(of: H.compressed(vector, bits: bits.span), after: trueLanes.count)
+                == falseLanes,
+            "compressed by bits of \(description)"
+        )
+    }
+}
+
 @Suite("Memory ops")
 struct MemoryOpsTests {
     typealias H = SIMD<Int32>
@@ -154,6 +326,42 @@ struct MemoryOpsTests {
         #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
         expectLoadFirstOtherwise(Float16.self, counts: counts) { Float16($0) }
         #endif
+    }
+
+    @Test("A mask and a load of the first lanes select every lane for a count of 2^32 or more")
+    func firstLanesOfHugeCounts() {
+        expectHugeCounts(UInt8.self) { UInt8(truncatingIfNeeded: $0) }
+        expectHugeCounts(UInt16.self) { UInt16(truncatingIfNeeded: $0) }
+        expectHugeCounts(UInt32.self) { UInt32(truncatingIfNeeded: $0) }
+        expectHugeCounts(UInt64.self) { UInt64(truncatingIfNeeded: $0) }
+    }
+
+    @Test("A gather and a scatter of the first lanes use every lane for a count of 2^32 or more")
+    func gatherAndScatterOfHugeCounts() {
+        expectHugeCountsOfGatherAndScatter(
+            UInt32.self,
+            making: { UInt32(truncatingIfNeeded: $0) },
+            indexing: { Int32(truncatingIfNeeded: $0) }
+        )
+        expectHugeCountsOfGatherAndScatter(
+            UInt64.self,
+            making: { UInt64(truncatingIfNeeded: $0) },
+            indexing: { Int64(truncatingIfNeeded: $0) }
+        )
+    }
+
+    @Test(
+        "A safe fill and a safe copy of a count of 2^32 or more store a whole vector",
+        .enabled(
+            if: SIMDTargetSet.sveTargets.contains(SIMDTarget.target),
+            "The elements past the first lanes may or may not be stored, depending on the target"
+        )
+    )
+    func safeFillAndCopyOfHugeCounts() {
+        expectHugeCountsOfSafeFillAndCopy(UInt8.self) { UInt8(truncatingIfNeeded: $0) }
+        expectHugeCountsOfSafeFillAndCopy(UInt16.self) { UInt16(truncatingIfNeeded: $0) }
+        expectHugeCountsOfSafeFillAndCopy(UInt32.self) { UInt32(truncatingIfNeeded: $0) }
+        expectHugeCountsOfSafeFillAndCopy(UInt64.self) { UInt64(truncatingIfNeeded: $0) }
     }
 
     @Test("A blended store only writes the lanes of the mask")
@@ -295,6 +503,24 @@ struct MemoryOpsTests {
 
         #expect(count == lanes - 1)
         #expect(Array(output) == (0..<lanes).map { $0 < lanes - 1 ? Int32($0) + 1 : -1 })
+    }
+
+    @Test("A compress is a partition where compressedIsPartition is true")
+    func compressedPartitions() {
+        expectCompressedPartitions(UInt8.self) { UInt8(truncatingIfNeeded: $0) }
+        expectCompressedPartitions(UInt16.self) { UInt16(truncatingIfNeeded: $0) }
+        expectCompressedPartitions(UInt32.self) { UInt32(truncatingIfNeeded: $0) }
+        expectCompressedPartitions(UInt64.self) { UInt64(truncatingIfNeeded: $0) }
+        expectCompressedPartitions(Int8.self) { Int8(truncatingIfNeeded: $0) }
+        expectCompressedPartitions(Int16.self) { Int16(truncatingIfNeeded: $0) }
+        expectCompressedPartitions(Int32.self) { Int32(truncatingIfNeeded: $0) }
+        expectCompressedPartitions(Int64.self) { Int64(truncatingIfNeeded: $0) }
+        expectCompressedPartitions(Float.self) { Float($0) }
+        expectCompressedPartitions(Double.self) { Double($0) }
+        expectCompressedPartitions(BFloat16.self) { BFloat16(Float($0)) }
+        #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
+        expectCompressedPartitions(Float16.self) { Float16($0) }
+        #endif
     }
 
     @Test("A safe fill and a safe copy stop at the end of the shortest span")

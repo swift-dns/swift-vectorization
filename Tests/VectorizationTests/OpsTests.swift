@@ -532,6 +532,48 @@ struct OpsTests {
         }
     }
 
+    @Test("A mask slide by all lanes but one leaves a single lane true")
+    func slideMasks() {
+        typealias H = SIMD<UInt8>
+        let lanes = H.laneCount
+        let mask = H.repeatingMask(true)
+
+        let up = H.slideUpLanes(mask, by: lanes - 1)
+        let down = H.slideDownLanes(mask, by: lanes - 1)
+        let uncheckedUp = unsafe H.slideUpLanes(mask, byUnchecked: lanes - 1)
+        let uncheckedDown = unsafe H.slideDownLanes(mask, byUnchecked: lanes - 1)
+
+        for slid in [up, uncheckedUp] {
+            #expect(H.trueCount(slid) == 1)
+            #expect(H.firstTrueIndex(slid) == lanes - 1)
+        }
+        for slid in [down, uncheckedDown] {
+            #expect(H.trueCount(slid) == 1)
+            #expect(H.firstTrueIndex(slid) == 0)
+        }
+    }
+
+    @Test("A slide with a fill by all lanes returns the fill")
+    func slideFillingByAllLanes() {
+        typealias H = SIMD<UInt8>
+        let lanes = H.laneCount
+        let input = ContiguousArray((0..<lanes).map { UInt8($0 &+ 1) })
+        let filler = ContiguousArray((0..<lanes).map { UInt8($0 &+ 0x41) })
+        let vector = H.load(from: input.span)
+        let fill = H.load(from: filler.span)
+
+        #expect(stored(H.slideUpLanes(vector, by: lanes, fillingWith: fill)) == Array(filler))
+        #expect(stored(H.slideDownLanes(vector, by: lanes, fillingWith: fill)) == Array(filler))
+        #expect(
+            stored(unsafe H.slideUpLanes(vector, byUnchecked: lanes, fillingWith: fill))
+                == Array(filler)
+        )
+        #expect(
+            stored(unsafe H.slideDownLanes(vector, byUnchecked: lanes, fillingWith: fill))
+                == Array(filler)
+        )
+    }
+
     @Test("A partial load only reads the lanes it is asked for")
     func partialLoad() {
         typealias H = SIMD<UInt8>
@@ -760,13 +802,20 @@ struct OpsTests {
             for lane in lanes..<(lanes + 4) { unsafe bytes[lane] = 0xEE }
             let readable = unsafe UnsafeBufferPointer(start: bytes, count: count)
             var loaded = ContiguousArray<UInt8>(repeating: 0, count: lanes)
+            var loadedOtherwise = ContiguousArray<UInt8>(repeating: 0, count: lanes)
             var widened = ContiguousArray<UInt16>(repeating: 0, count: W.laneCount)
 
             var loadedDestination = loaded.mutableSpan
             H.store(H.loadFirst(from: unsafe readable.span), to: &loadedDestination)
+            var otherwiseDestination = loadedOtherwise.mutableSpan
+            H.store(
+                H.loadFirst(from: unsafe readable.span, otherwise: H.repeating(0x7F)),
+                to: &otherwiseDestination
+            )
             var widenedDestination = widened.mutableSpan
             W.store(W.loadFirstWidening(from: unsafe readable.span), to: &widenedDestination)
             #expect(Array(loaded) == Array(input))
+            #expect(Array(loadedOtherwise) == Array(input))
             #expect(Array(widened) == input.prefix(W.laneCount).map(UInt16.init))
 
             for lane in 0..<lanes { unsafe bytes[lane] = 0 }
@@ -1137,6 +1186,67 @@ struct OpsTests {
         )
     }
 
+    @Test("A bfloat16 table lookup moves the bits of the lanes, a NaN and a negative zero included")
+    func tableLookupLanesOfBFloat16Bits() {
+        typealias H = SIMD<BFloat16>
+        let count = H.laneCount
+        let bits = bfloat16Bits(count: count, startingAt: 0x3F80, nan: 0x7FC1, zero: 0x8000)
+        let table = load(bits.map { BFloat16(bitPattern: $0) })
+        let orders = [
+            ("identity", Array(0..<count)),
+            ("reversal", (0..<count).map { count - 1 - $0 }),
+            ("a repeated NaN", [Int](repeating: 0, count: count)),
+            ("a repeated negative zero", [Int](repeating: 1, count: count)),
+        ]
+
+        for (name, order) in orders {
+            let indices = load(order.map { Int16($0) })
+            let expected = order.map { bits[$0] }
+
+            #expect(bitPatterns(H.tableLookupLanes(table, at: indices)) == expected, "\(name)")
+            #expect(
+                bitPatterns(unsafe H.tableLookupLanes(table, atUnchecked: indices)) == expected,
+                "\(name) unchecked"
+            )
+        }
+    }
+
+    @Test("A bfloat16 two tables lookup selects from both tables and moves their bits")
+    func twoTablesLookupLanesOfBFloat16Bits() {
+        typealias H = SIMD<BFloat16>
+        let count = H.laneCount
+        let lower = bfloat16Bits(count: count, startingAt: 0x3F80, nan: 0x7FC1, zero: 0x8000)
+        let upper = bfloat16Bits(count: count, startingAt: 0x4000, nan: 0xFFA5, zero: 0x0000)
+        let both = lower + upper
+        let lowerTable = load(lower.map { BFloat16(bitPattern: $0) })
+        let upperTable = load(upper.map { BFloat16(bitPattern: $0) })
+        let orders = [
+            ("the lower table", Array(0..<count)),
+            ("the upper table", Array(count..<2 * count)),
+            ("alternating tables", (0..<count).map { $0 % 2 == 0 ? $0 : count + $0 }),
+            ("a repeated lower NaN", [Int](repeating: 0, count: count)),
+            ("a repeated upper NaN", [Int](repeating: count, count: count)),
+            ("a repeated lower negative zero", [Int](repeating: 1, count: count)),
+        ]
+
+        for (name, order) in orders {
+            let indices = load(order.map { Int16($0) })
+            let expected = order.map { both[$0] }
+
+            #expect(
+                bitPatterns(H.twoTablesLookupLanes(lowerTable, upperTable, at: indices))
+                    == expected,
+                "\(name)"
+            )
+            #expect(
+                bitPatterns(
+                    unsafe H.twoTablesLookupLanes(lowerTable, upperTable, atUnchecked: indices)
+                ) == expected,
+                "\(name) unchecked"
+            )
+        }
+    }
+
     #if os(macOS) || os(Linux) || os(Windows) || os(FreeBSD) || os(OpenBSD)
     @Test("Checked span ops trap on a span that is too short")
     func checkedSpanOpsTrap() async {
@@ -1483,29 +1593,42 @@ struct OpsTests {
         }
     }
 
-    @Test("Checked lane amount ops trap on an amount outside 0...laneCount")
-    func checkedLaneAmountOpsTrap() async {
+    @Test("Checked slides trap on an amount outside 0..<laneCount")
+    func checkedSlidesTrap() async {
         await #expect(processExitsWith: .failure) {
             _ = SIMD<UInt8>.slideUpLanes(SIMD<UInt8>.repeatingMask(true), by: -1)
         }
         await #expect(processExitsWith: .failure) {
+            _ = SIMD<UInt8>.slideUpLanes(
+                SIMD<UInt8>.repeatingMask(true),
+                by: SIMD<UInt8>.laneCount
+            )
+        }
+        await #expect(processExitsWith: .failure) {
+            _ = SIMD<UInt8>.slideDownLanes(SIMD<UInt8>.repeatingMask(true), by: -1)
+        }
+        await #expect(processExitsWith: .failure) {
             _ = SIMD<UInt8>.slideDownLanes(
                 SIMD<UInt8>.repeatingMask(true),
-                by: SIMD<UInt8>.laneCount + 1
+                by: SIMD<UInt8>.laneCount
             )
         }
         await #expect(processExitsWith: .failure) {
             _ = SIMD<UInt8>.slideUpLanes(SIMD<UInt8>.zero(), by: -1)
         }
         await #expect(processExitsWith: .failure) {
-            _ = SIMD<UInt8>.slideUpLanes(SIMD<UInt8>.zero(), by: SIMD<UInt8>.laneCount + 1)
+            _ = SIMD<UInt8>.slideUpLanes(SIMD<UInt8>.zero(), by: SIMD<UInt8>.laneCount)
         }
         await #expect(processExitsWith: .failure) {
             _ = SIMD<UInt8>.slideDownLanes(SIMD<UInt8>.zero(), by: -1)
         }
         await #expect(processExitsWith: .failure) {
-            _ = SIMD<UInt8>.slideDownLanes(SIMD<UInt8>.zero(), by: SIMD<UInt8>.laneCount + 1)
+            _ = SIMD<UInt8>.slideDownLanes(SIMD<UInt8>.zero(), by: SIMD<UInt8>.laneCount)
         }
+    }
+
+    @Test("Checked slides with a fill trap on an amount outside 0...laneCount")
+    func checkedFillingSlidesTrap() async {
         await #expect(processExitsWith: .failure) {
             _ = SIMD<UInt8>.slideUpLanes(
                 SIMD<UInt8>.zero(),
@@ -1590,6 +1713,22 @@ private func expectReversal<Lane: SIMDElement & Equatable>(
         lanes(reversal(SIMD<Lane>.load(from: input.span)))
             == input.indices.map { input[$0 ^ (groupSize - 1)] }
     )
+}
+
+private func bfloat16Bits(
+    count: Int,
+    startingAt start: UInt16,
+    nan: UInt16,
+    zero: UInt16
+) -> [UInt16] {
+    var bits = (0..<count).map { start &+ UInt16($0) }
+    bits[0] = nan
+    bits[1] = zero
+    return bits
+}
+
+private func bitPatterns(_ vector: SIMD<BFloat16>) -> [UInt16] {
+    lanes(vector).map(\.bitPattern)
 }
 
 private func expectMaskedMaximumOfNaN<Lane: SIMDNumericElement & BinaryFloatingPoint>(

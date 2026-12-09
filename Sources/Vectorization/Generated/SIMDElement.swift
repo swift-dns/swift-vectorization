@@ -23,6 +23,7 @@ public protocol SIMDElement {
     static var _laneCount: Int { get }
     static var _blockCount: Int { get }
     static var _alignment: Int { get }
+    static var _compressedIsPartition: Bool { get }
     static var _canLookup8: Bool { get }
     static var _canLookup16: Bool { get }
     static var _canReverse4: Bool { get }
@@ -95,6 +96,21 @@ public protocol SIMDElement {
     @unsafe static func _tableLookupBytesOrZero(
         _ table: SIMD<Self>,
         atUnchecked indices: SIMD<Self>
+    ) -> SIMD<Self>
+    static func _tableLookupLanes(_ table: SIMD<Self>, at indices: SIMD<Self>.Indices) -> SIMD<Self>
+    @unsafe static func _tableLookupLanes(
+        _ table: SIMD<Self>,
+        atUnchecked indices: SIMD<Self>.Indices
+    ) -> SIMD<Self>
+    static func _twoTablesLookupLanes(
+        _ lowerTable: SIMD<Self>,
+        _ upperTable: SIMD<Self>,
+        at indices: SIMD<Self>.Indices
+    ) -> SIMD<Self>
+    @unsafe static func _twoTablesLookupLanes(
+        _ lowerTable: SIMD<Self>,
+        _ upperTable: SIMD<Self>,
+        atUnchecked indices: SIMD<Self>.Indices
     ) -> SIMD<Self>
     static func _loadInterleaved2(
         from source: UnsafePointer<Self>,
@@ -985,21 +1001,6 @@ public protocol SIMDNumericElement: SIMDElement {
         fillingWith fill: SIMD<Self>
     ) -> SIMD<Self>
     static func _slide1Down(_ vector: SIMD<Self>) -> SIMD<Self>
-    static func _tableLookupLanes(_ table: SIMD<Self>, at indices: SIMD<Self>.Indices) -> SIMD<Self>
-    @unsafe static func _tableLookupLanes(
-        _ table: SIMD<Self>,
-        atUnchecked indices: SIMD<Self>.Indices
-    ) -> SIMD<Self>
-    static func _twoTablesLookupLanes(
-        _ lowerTable: SIMD<Self>,
-        _ upperTable: SIMD<Self>,
-        at indices: SIMD<Self>.Indices
-    ) -> SIMD<Self>
-    @unsafe static func _twoTablesLookupLanes(
-        _ lowerTable: SIMD<Self>,
-        _ upperTable: SIMD<Self>,
-        atUnchecked indices: SIMD<Self>.Indices
-    ) -> SIMD<Self>
     static func _lessThanOrEqualTo(_ lhs: SIMD<Self>, _ rhs: SIMD<Self>) -> SIMD<Self>.Mask
     static func _greaterThanOrEqualTo(_ lhs: SIMD<Self>, _ rhs: SIMD<Self>) -> SIMD<Self>.Mask
     static func _mask(from vector: SIMD<Self>) -> SIMD<Self>.Mask

@@ -158,6 +158,10 @@ port's own ops, so on the portable C targets, whose ops follow Highway's EMU128,
 values: `hasNativeFusedMultiplyAdd` is false on PPC8 and Z14, for example, where Highway's own ops
 fuse.
 
+`SIMD<Lane>.compressedIsPartition` is Highway's `CompressIsPartition<T>::value`: where it is true,
+`compressed` returns the lanes that its mask leaves out after the compacted ones. It describes the
+port's own op in the same way, so it is true for every lane type on the portable C targets.
+
 `SIMDTarget.target` is the target the ops were compiled for, as a `SIMDTargetSet`, which has
 Highway's bit and name for each of Highway's targets. `SIMDTarget.supportedTargets` is Highway's
 `SupportedTargets()`: it mirrors Highway's detection on x86 and arm, and on other architectures,
@@ -191,6 +195,11 @@ when both operands have one of the bit groups `0x1111111111111111 << k` (k = 0..
 `~0` does. So do the port's `carrylessMultiplyingLower` and `carrylessMultiplyingUpper` on those
 targets and in the portable C of WASM, PPC8, Z14 and so on.
 
+Highway documents the latency of `AESRound`, `AESLastRound`, `AESRoundInv`, `AESLastRoundInv`,
+`AESInvMixColumns`, `CLMulLower` and `CLMulUpper` as independent of the input values. The port's
+ops promise the same, and `scripts/compare-codegen.sh` fails when one of them compiles to a
+conditional branch.
+
 Highway's `MaskedMax`, the maximum that zeroes the lanes its mask leaves out, is `svmax_z` on
 SVE2_128, so a selected lane is NaN where either operand is NaN, while `Max` and `MaskedMaxOr`
 there, like `MaskedMax` on NEON, return the other operand where one is a quiet NaN. So does the
@@ -208,9 +217,15 @@ These differences are deliberate:
 - `firstLanes(count:)` and the `otherwise:` forms of `loadFirst` on NEON select every lane for any
   count of at least `laneCount`, as Highway's x86 and EMU128 ops do. Highway's NEON `FirstN`, and
   its `LoadNOr` of 8-bit and 16-bit lanes, wrap counts above the lane type's signed maximum.
-- The slide ops' `by:` forms trap on lane amounts outside `0...laneCount`, and the lookup ops'
-  `at:` forms on indices outside the range Highway defines. The span forms of `lookup8` through
-  `lookup64` also trap where `canLookup8` through `canLookup64` is false. The `@unsafe`
+- On the SVE targets, `firstLanes(count:)`, the pointer forms of `loadFirst`, `storeRepeating` and
+  `copy`, the `otherwise:` forms of `loadFirst`, and the `count:` forms of `gather` and `scatter`
+  use all 64 bits of the count. Highway's SVE `FirstN`, and its ops that build on it, narrow the
+  count to 32 bits, so a count of 2^32 or more selects `count mod 2^32` lanes there.
+- The slide ops' `by:` forms trap on lane amounts outside the range Highway defines: `0..<laneCount`
+  for `slideUpLanes` and `slideDownLanes` of a vector or of a mask, whose results at `laneCount`
+  differ by target in Highway, and `0...laneCount` for their `fillingWith:` forms. The lookup ops'
+  `at:` forms trap on indices outside the range Highway defines. The span forms of `lookup8`
+  through `lookup64` also trap where `canLookup8` through `canLookup64` is false. The `@unsafe`
   `byUnchecked:`, `atUnchecked:` and `fromUnchecked:` forms, and the lookups' pointer forms, only
   assert it. Above `laneCount`, Highway's NEON slides read their index tables out of bounds, and
   its EMU128 `TableLookupLanes` reads outside the vector.
@@ -221,6 +236,9 @@ These differences are deliberate:
   without FP16, and EMU128), the port computes in `Float` and rounds once to `Float16`. Fused ops go
   through `Double`, so every result is correctly rounded.
 - `SIMD<Float16>` is not available on Intel macOS, where Swift has no `Float16`.
+- `SIMD<BFloat16>` has `tableLookupLanes` and `twoTablesLookupLanes` on every target, done on the
+  `UInt16` lanes. Highway does not compile `TableLookupLanes` for `bfloat16_t` on x86, nor
+  `TwoTablesLookupLanes` on SSE2.
 
 ## What is not wrapped
 

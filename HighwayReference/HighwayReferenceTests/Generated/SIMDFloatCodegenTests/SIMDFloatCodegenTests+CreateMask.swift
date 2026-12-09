@@ -9,7 +9,11 @@ import Vectorization
 extension SIMDFloatCodegenTests {
     @Test func firstLanes() {
         let mismatches = Mismatches("portFirstLanesF32")
-        let countInputs = Inputs.maskCounts(lanes: H.laneCount, lane: Int32.self)
+        let countInputs = Inputs.maskCounts(
+            lanes: H.laneCount,
+            lane: Int32.self,
+            highwayNarrowsOnSVE: true
+        )
         for count in countInputs {
             mismatches.check(
                 portFirstLanesF32(count: count),

@@ -74,7 +74,7 @@ extension SIMDUInt64ConstantTests {
     private func checkGatherFirstConstantIndices(_ value: Int64) {
         let mismatches = Mismatches("gatherFirst with indices repeating \(hex(value))")
         let fromInputs = Inputs.buffers(Lane.self, count: H.laneCount, seed: 0x7E4A_68CF_AB56_7572)
-        let countInputs = Inputs.bufferCounts(lanes: H.laneCount)
+        let countInputs = Inputs.bufferCounts(lanes: H.laneCount, highwayNarrowsOnSVE: true)
         for (from, count) in everyPair(fromInputs, countInputs) {
             let (portResult, referenceResult) = from.withUnsafeBufferPointer { source in
                 (
@@ -119,7 +119,7 @@ extension SIMDUInt64ConstantTests {
             seed: 0xBB7C_B224_F7A4_B2A1,
             inContract: true
         )
-        let countInputs = Inputs.bufferCounts(lanes: H.laneCount)
+        let countInputs = Inputs.bufferCounts(lanes: H.laneCount, highwayNarrowsOnSVE: true)
         mismatches.check(
             H.repeating(value),
             H(raw: HighwayReference.repeatingU64(value)),
@@ -216,7 +216,7 @@ extension SIMDUInt64ConstantTests {
         let mismatches = Mismatches("gatherFirstOtherwise with indices repeating \(hex(value))")
         let otherwiseInputs = Inputs.vectors(H.self, seed: 0x90BA_E71D_5C9A_E0CC)
         let fromInputs = Inputs.buffers(Lane.self, count: H.laneCount, seed: 0x90BA_E81D_5C9A_E27F)
-        let countInputs = Inputs.bufferCounts(lanes: H.laneCount)
+        let countInputs = Inputs.bufferCounts(lanes: H.laneCount, highwayNarrowsOnSVE: true)
         for (otherwise, from, count) in mixedTriples(
             otherwiseInputs,
             fromInputs,
@@ -699,7 +699,7 @@ extension SIMDUInt64ConstantTests {
             seed: 0x0A74_196A_6995_47EC,
             inContract: true
         )
-        let countInputs = Inputs.bufferCounts(lanes: H.laneCount)
+        let countInputs = Inputs.bufferCounts(lanes: H.laneCount, highwayNarrowsOnSVE: true)
         mismatches.check(
             H.repeating(value),
             H(raw: HighwayReference.repeatingU64(value)),
@@ -791,7 +791,7 @@ extension SIMDUInt64ConstantTests {
     private func checkScatterFirstConstantIndices(_ value: Int64) {
         let mismatches = Mismatches("scatterFirst with indices repeating \(hex(value))")
         let aInputs = Inputs.vectors(H.self, seed: 0x4EB5_5A88_2921_6C21)
-        let countInputs = Inputs.bufferCounts(lanes: H.laneCount)
+        let countInputs = Inputs.bufferCounts(lanes: H.laneCount, highwayNarrowsOnSVE: true)
         let sentinel = Inputs.sentinel(Lane.self, count: H.laneCount + 4)
         for (a, count) in everyPair(aInputs, countInputs) {
             var portLanes = sentinel

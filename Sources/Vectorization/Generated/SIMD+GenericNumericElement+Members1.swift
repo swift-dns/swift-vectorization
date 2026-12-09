@@ -873,18 +873,16 @@ extension SIMD where Lane: SIMDNumericElement {
     ///
     /// Corresponds to Google Highway's `SlideMaskUpLanes`.
     ///
-    /// The result is implementation-defined if `lanes` equals `laneCount`.
-    ///
     /// - Parameters:
     ///   - mask: The mask to slide up.
     ///   - lanes: The number of lanes to slide up by.
     /// - Returns: The mask slid up by `lanes` lanes.
-    /// - Precondition: `lanes` is in range of `0...laneCount`.
+    /// - Precondition: `lanes` is in range of `0..<laneCount`.
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func slideUpLanes(_ mask: Mask, by lanes: Int) -> Mask {
         precondition(
-            lanes >= 0 && lanes <= laneCount,
-            "Lane amount is negative or more than a vector has lanes"
+            lanes >= 0 && lanes < laneCount,
+            "Lane amount is negative or at least as many as a vector has lanes"
         )
         return unsafe Lane._slideUpLanes(mask, byUnchecked: lanes)
     }
@@ -893,13 +891,11 @@ extension SIMD where Lane: SIMDNumericElement {
     ///
     /// Corresponds to Google Highway's `SlideMaskUpLanes`.
     ///
-    /// The result is implementation-defined if `lanes` equals `laneCount`.
-    ///
     /// - Parameters:
     ///   - mask: The mask to slide up.
     ///   - lanes: The number of lanes to slide up by.
     /// - Returns: The mask slid up by `lanes` lanes.
-    /// - Requires: `lanes` is in range of `0...laneCount`.
+    /// - Requires: `lanes` is in range of `0..<laneCount`.
     @unsafe @_disfavoredOverload @export(implementation) @inline(always)
     public static func slideUpLanes(_ mask: Mask, byUnchecked lanes: Int) -> Mask {
         unsafe Lane._slideUpLanes(mask, byUnchecked: lanes)
@@ -909,18 +905,16 @@ extension SIMD where Lane: SIMDNumericElement {
     ///
     /// Corresponds to Google Highway's `SlideMaskDownLanes`.
     ///
-    /// The result is implementation-defined if `lanes` equals `laneCount`.
-    ///
     /// - Parameters:
     ///   - mask: The mask to slide down.
     ///   - lanes: The number of lanes to slide down by.
     /// - Returns: The mask slid down by `lanes` lanes.
-    /// - Precondition: `lanes` is in range of `0...laneCount`.
+    /// - Precondition: `lanes` is in range of `0..<laneCount`.
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func slideDownLanes(_ mask: Mask, by lanes: Int) -> Mask {
         precondition(
-            lanes >= 0 && lanes <= laneCount,
-            "Lane amount is negative or more than a vector has lanes"
+            lanes >= 0 && lanes < laneCount,
+            "Lane amount is negative or at least as many as a vector has lanes"
         )
         return unsafe Lane._slideDownLanes(mask, byUnchecked: lanes)
     }
@@ -929,13 +923,11 @@ extension SIMD where Lane: SIMDNumericElement {
     ///
     /// Corresponds to Google Highway's `SlideMaskDownLanes`.
     ///
-    /// The result is implementation-defined if `lanes` equals `laneCount`.
-    ///
     /// - Parameters:
     ///   - mask: The mask to slide down.
     ///   - lanes: The number of lanes to slide down by.
     /// - Returns: The mask slid down by `lanes` lanes.
-    /// - Requires: `lanes` is in range of `0...laneCount`.
+    /// - Requires: `lanes` is in range of `0..<laneCount`.
     @unsafe @_disfavoredOverload @export(implementation) @inline(always)
     public static func slideDownLanes(_ mask: Mask, byUnchecked lanes: Int) -> Mask {
         unsafe Lane._slideDownLanes(mask, byUnchecked: lanes)
@@ -1348,78 +1340,6 @@ extension SIMD where Lane: SIMDNumericElement {
         unsafe Lane._shiftedRightLanes(vector, byUnchecked: lanes)
     }
 
-    /// Returns `table[indices[i]]`.
-    ///
-    /// Corresponds to Google Highway's `TableLookupLanes`.
-    ///
-    /// - Parameters:
-    ///   - table: The vector to look up in.
-    ///   - indices: The index of the lane of `table` to return in each lane.
-    /// - Returns: The lanes of `table` at `indices`.
-    /// - Precondition: Every lane of `indices` is in range of `0..<laneCount`.
-    @_disfavoredOverload @export(implementation) @inline(always)
-    public static func tableLookupLanes(_ table: SIMD, at indices: Indices) -> SIMD {
-        Lane._tableLookupLanes(table, at: indices)
-    }
-
-    /// Returns `table[indices[i]]`.
-    ///
-    /// Corresponds to Google Highway's `TableLookupLanes`.
-    ///
-    /// - Parameters:
-    ///   - table: The vector to look up in.
-    ///   - indices: The index of the lane of `table` to return in each lane.
-    /// - Returns: The lanes of `table` at `indices`.
-    /// - Requires: Every lane of `indices` is in range of `0..<laneCount`.
-    @unsafe @_disfavoredOverload @export(implementation) @inline(always)
-    public static func tableLookupLanes(_ table: SIMD, atUnchecked indices: Indices) -> SIMD {
-        unsafe Lane._tableLookupLanes(table, atUnchecked: indices)
-    }
-
-    /// Returns
-    /// `indices[i] < laneCount ? lowerTable[indices[i]] : upperTable[indices[i] - laneCount]`.
-    ///
-    /// Corresponds to Google Highway's `TwoTablesLookupLanes`.
-    ///
-    /// - Parameters:
-    ///   - lowerTable: The vector to look up in for indices below `laneCount`.
-    ///   - upperTable: The vector to look up in for indices of `laneCount` or more.
-    ///   - indices: The index of the lane to return in each lane, counting the lanes of
-    ///     `lowerTable` followed by those of `upperTable`.
-    /// - Returns: The lanes of `lowerTable` and `upperTable` at `indices`.
-    /// - Precondition: Every lane of `indices` is in range of zero up to, but not including, twice
-    ///   `laneCount`.
-    @_disfavoredOverload @export(implementation) @inline(always)
-    public static func twoTablesLookupLanes(
-        _ lowerTable: SIMD,
-        _ upperTable: SIMD,
-        at indices: Indices
-    ) -> SIMD {
-        Lane._twoTablesLookupLanes(lowerTable, upperTable, at: indices)
-    }
-
-    /// Returns
-    /// `indices[i] < laneCount ? lowerTable[indices[i]] : upperTable[indices[i] - laneCount]`.
-    ///
-    /// Corresponds to Google Highway's `TwoTablesLookupLanes`.
-    ///
-    /// - Parameters:
-    ///   - lowerTable: The vector to look up in for indices below `laneCount`.
-    ///   - upperTable: The vector to look up in for indices of `laneCount` or more.
-    ///   - indices: The index of the lane to return in each lane, counting the lanes of
-    ///     `lowerTable` followed by those of `upperTable`.
-    /// - Returns: The lanes of `lowerTable` and `upperTable` at `indices`.
-    /// - Requires: Every lane of `indices` is in range of zero up to, but not including, twice
-    ///   `laneCount`.
-    @unsafe @_disfavoredOverload @export(implementation) @inline(always)
-    public static func twoTablesLookupLanes(
-        _ lowerTable: SIMD,
-        _ upperTable: SIMD,
-        atUnchecked indices: Indices
-    ) -> SIMD {
-        unsafe Lane._twoTablesLookupLanes(lowerTable, upperTable, atUnchecked: indices)
-    }
-
     /// Returns `source[indices[i]]`.
     ///
     /// Corresponds to Google Highway's `Lookup8`.
@@ -1584,18 +1504,16 @@ extension SIMD where Lane: SIMDNumericElement {
     ///
     /// Corresponds to Google Highway's `SlideUpLanes`.
     ///
-    /// The result is implementation-defined if `lanes` equals `laneCount`.
-    ///
     /// - Parameters:
     ///   - vector: The vector to slide up.
     ///   - lanes: The number of lanes to slide up by.
     /// - Returns: The vector slid up by `lanes` lanes.
-    /// - Precondition: `lanes` is in range of `0...laneCount`.
+    /// - Precondition: `lanes` is in range of `0..<laneCount`.
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func slideUpLanes(_ vector: SIMD, by lanes: Int) -> SIMD {
         precondition(
-            lanes >= 0 && lanes <= laneCount,
-            "Lane amount is negative or more than a vector has lanes"
+            lanes >= 0 && lanes < laneCount,
+            "Lane amount is negative or at least as many as a vector has lanes"
         )
         return unsafe Lane._slideUpLanes(vector, byUnchecked: lanes)
     }
@@ -1604,13 +1522,11 @@ extension SIMD where Lane: SIMDNumericElement {
     ///
     /// Corresponds to Google Highway's `SlideUpLanes`.
     ///
-    /// The result is implementation-defined if `lanes` equals `laneCount`.
-    ///
     /// - Parameters:
     ///   - vector: The vector to slide up.
     ///   - lanes: The number of lanes to slide up by.
     /// - Returns: The vector slid up by `lanes` lanes.
-    /// - Requires: `lanes` is in range of `0...laneCount`.
+    /// - Requires: `lanes` is in range of `0..<laneCount`.
     @unsafe @_disfavoredOverload @export(implementation) @inline(always)
     public static func slideUpLanes(_ vector: SIMD, byUnchecked lanes: Int) -> SIMD {
         unsafe Lane._slideUpLanes(vector, byUnchecked: lanes)
@@ -1658,18 +1574,16 @@ extension SIMD where Lane: SIMDNumericElement {
     ///
     /// Corresponds to Google Highway's `SlideDownLanes`.
     ///
-    /// The result is implementation-defined if `lanes` equals `laneCount`.
-    ///
     /// - Parameters:
     ///   - vector: The vector to slide down.
     ///   - lanes: The number of lanes to slide down by.
     /// - Returns: The vector slid down by `lanes` lanes.
-    /// - Precondition: `lanes` is in range of `0...laneCount`.
+    /// - Precondition: `lanes` is in range of `0..<laneCount`.
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func slideDownLanes(_ vector: SIMD, by lanes: Int) -> SIMD {
         precondition(
-            lanes >= 0 && lanes <= laneCount,
-            "Lane amount is negative or more than a vector has lanes"
+            lanes >= 0 && lanes < laneCount,
+            "Lane amount is negative or at least as many as a vector has lanes"
         )
         return unsafe Lane._slideDownLanes(vector, byUnchecked: lanes)
     }
@@ -1678,13 +1592,11 @@ extension SIMD where Lane: SIMDNumericElement {
     ///
     /// Corresponds to Google Highway's `SlideDownLanes`.
     ///
-    /// The result is implementation-defined if `lanes` equals `laneCount`.
-    ///
     /// - Parameters:
     ///   - vector: The vector to slide down.
     ///   - lanes: The number of lanes to slide down by.
     /// - Returns: The vector slid down by `lanes` lanes.
-    /// - Requires: `lanes` is in range of `0...laneCount`.
+    /// - Requires: `lanes` is in range of `0..<laneCount`.
     @unsafe @_disfavoredOverload @export(implementation) @inline(always)
     public static func slideDownLanes(_ vector: SIMD, byUnchecked lanes: Int) -> SIMD {
         unsafe Lane._slideDownLanes(vector, byUnchecked: lanes)

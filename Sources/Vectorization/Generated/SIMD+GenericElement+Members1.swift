@@ -13,6 +13,10 @@ extension SIMD {
     @_disfavoredOverload @export(implementation) @inline(always)
     public static var alignment: Int { Lane._alignment }
 
+    /// Whether `compressed` puts the lanes it leaves out last, as Highway's `CompressIsPartition`.
+    @_disfavoredOverload @export(implementation) @inline(always)
+    public static var compressedIsPartition: Bool { Lane._compressedIsPartition }
+
     /// Whether a `SIMD<Lane>` holds enough lanes for `lookup8` on the target this was compiled for.
     @_disfavoredOverload @export(implementation) @inline(always)
     public static var canLookup8: Bool { Lane._canLookup8 }
@@ -2327,6 +2331,78 @@ extension SIMD {
         Lane._reversed8(vector)
     }
 
+    /// Returns `table[indices[i]]`.
+    ///
+    /// Corresponds to Google Highway's `TableLookupLanes`.
+    ///
+    /// - Parameters:
+    ///   - table: The vector to look up in.
+    ///   - indices: The index of the lane of `table` to return in each lane.
+    /// - Returns: The lanes of `table` at `indices`.
+    /// - Precondition: Every lane of `indices` is in range of `0..<laneCount`.
+    @_disfavoredOverload @export(implementation) @inline(always)
+    public static func tableLookupLanes(_ table: SIMD, at indices: Indices) -> SIMD {
+        Lane._tableLookupLanes(table, at: indices)
+    }
+
+    /// Returns `table[indices[i]]`.
+    ///
+    /// Corresponds to Google Highway's `TableLookupLanes`.
+    ///
+    /// - Parameters:
+    ///   - table: The vector to look up in.
+    ///   - indices: The index of the lane of `table` to return in each lane.
+    /// - Returns: The lanes of `table` at `indices`.
+    /// - Requires: Every lane of `indices` is in range of `0..<laneCount`.
+    @unsafe @_disfavoredOverload @export(implementation) @inline(always)
+    public static func tableLookupLanes(_ table: SIMD, atUnchecked indices: Indices) -> SIMD {
+        unsafe Lane._tableLookupLanes(table, atUnchecked: indices)
+    }
+
+    /// Returns
+    /// `indices[i] < laneCount ? lowerTable[indices[i]] : upperTable[indices[i] - laneCount]`.
+    ///
+    /// Corresponds to Google Highway's `TwoTablesLookupLanes`.
+    ///
+    /// - Parameters:
+    ///   - lowerTable: The vector to look up in for indices below `laneCount`.
+    ///   - upperTable: The vector to look up in for indices of `laneCount` or more.
+    ///   - indices: The index of the lane to return in each lane, counting the lanes of
+    ///     `lowerTable` followed by those of `upperTable`.
+    /// - Returns: The lanes of `lowerTable` and `upperTable` at `indices`.
+    /// - Precondition: Every lane of `indices` is in range of zero up to, but not including, twice
+    ///   `laneCount`.
+    @_disfavoredOverload @export(implementation) @inline(always)
+    public static func twoTablesLookupLanes(
+        _ lowerTable: SIMD,
+        _ upperTable: SIMD,
+        at indices: Indices
+    ) -> SIMD {
+        Lane._twoTablesLookupLanes(lowerTable, upperTable, at: indices)
+    }
+
+    /// Returns
+    /// `indices[i] < laneCount ? lowerTable[indices[i]] : upperTable[indices[i] - laneCount]`.
+    ///
+    /// Corresponds to Google Highway's `TwoTablesLookupLanes`.
+    ///
+    /// - Parameters:
+    ///   - lowerTable: The vector to look up in for indices below `laneCount`.
+    ///   - upperTable: The vector to look up in for indices of `laneCount` or more.
+    ///   - indices: The index of the lane to return in each lane, counting the lanes of
+    ///     `lowerTable` followed by those of `upperTable`.
+    /// - Returns: The lanes of `lowerTable` and `upperTable` at `indices`.
+    /// - Requires: Every lane of `indices` is in range of zero up to, but not including, twice
+    ///   `laneCount`.
+    @unsafe @_disfavoredOverload @export(implementation) @inline(always)
+    public static func twoTablesLookupLanes(
+        _ lowerTable: SIMD,
+        _ upperTable: SIMD,
+        atUnchecked indices: Indices
+    ) -> SIMD {
+        unsafe Lane._twoTablesLookupLanes(lowerTable, upperTable, atUnchecked: indices)
+    }
+
     /// Returns the lanes of `vector` as the indices for `tableLookupLanes` and
     /// `twoTablesLookupLanes`.
     ///
@@ -2887,7 +2963,8 @@ extension SIMD {
     ///
     /// Corresponds to Google Highway's `Compress`.
     ///
-    /// The lanes after the compacted ones are implementation-defined.
+    /// The lanes after the compacted ones are the lanes where `mask` is false if
+    /// `compressedIsPartition` is true, and implementation-defined otherwise.
     ///
     /// - Parameters:
     ///   - vector: The vector whose lanes are compacted.
@@ -2903,7 +2980,8 @@ extension SIMD {
     ///
     /// Corresponds to Google Highway's `CompressNot`.
     ///
-    /// The lanes after the compacted ones are implementation-defined.
+    /// The lanes after the compacted ones are the lanes where `mask` is true if
+    /// `compressedIsPartition` is true, and implementation-defined otherwise.
     ///
     /// - Parameters:
     ///   - vector: The vector whose lanes are compacted.
@@ -2919,7 +2997,8 @@ extension SIMD {
     ///
     /// Corresponds to Google Highway's `CompressBits`.
     ///
-    /// The lanes after the compacted ones are implementation-defined.
+    /// The lanes after the compacted ones are the lanes whose bit in `bits` is clear if
+    /// `compressedIsPartition` is true, and implementation-defined otherwise.
     ///
     /// - Parameters:
     ///   - vector: The vector whose lanes are compacted.
@@ -2936,7 +3015,8 @@ extension SIMD {
     ///
     /// Corresponds to Google Highway's `CompressBits`.
     ///
-    /// The lanes after the compacted ones are implementation-defined.
+    /// The lanes after the compacted ones are the lanes whose bit in `span` is clear if
+    /// `compressedIsPartition` is true, and implementation-defined otherwise.
     ///
     /// - Parameters:
     ///   - vector: The vector whose lanes are compacted.
@@ -2956,7 +3036,8 @@ extension SIMD {
     ///
     /// Corresponds to Google Highway's `CompressBits`.
     ///
-    /// The lanes after the compacted ones are implementation-defined.
+    /// The lanes after the compacted ones are the lanes whose bit in `span` is clear if
+    /// `compressedIsPartition` is true, and implementation-defined otherwise.
     ///
     /// - Parameters:
     ///   - vector: The vector whose lanes are compacted.
