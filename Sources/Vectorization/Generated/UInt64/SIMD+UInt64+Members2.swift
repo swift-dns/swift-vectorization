@@ -2323,6 +2323,9 @@ extension SIMD where Lane == UInt64 {
     ///
     /// Corresponds to Google Highway's `CLMulLower`.
     ///
+    /// The latency is independent of the input values, assuming that is true of normal integer
+    /// multiplication.
+    ///
     /// - Parameters:
     ///   - lhs: The first vector to multiply.
     ///   - rhs: The second vector to multiply.
@@ -2335,6 +2338,9 @@ extension SIMD where Lane == UInt64 {
     /// Returns the 128-bit carryless product of the upper 64 bits of `lhs` and `rhs` in each block.
     ///
     /// Corresponds to Google Highway's `CLMulUpper`.
+    ///
+    /// The latency is independent of the input values, assuming that is true of normal integer
+    /// multiplication.
     ///
     /// - Parameters:
     ///   - lhs: The first vector to multiply.

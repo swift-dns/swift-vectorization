@@ -195,6 +195,11 @@ when both operands have one of the bit groups `0x1111111111111111 << k` (k = 0..
 `~0` does. So do the port's `carrylessMultiplyingLower` and `carrylessMultiplyingUpper` on those
 targets and in the portable C of WASM, PPC8, Z14 and so on.
 
+Highway documents the latency of `AESRound`, `AESLastRound`, `AESRoundInv`, `AESLastRoundInv`,
+`AESInvMixColumns`, `CLMulLower` and `CLMulUpper` as independent of the input values. The port's
+ops promise the same, and `scripts/compare-codegen.sh` fails when one of them compiles to a
+conditional branch.
+
 Highway's `MaskedMax`, the maximum that zeroes the lanes its mask leaves out, is `svmax_z` on
 SVE2_128, so a selected lane is NaN where either operand is NaN, while `Max` and `MaskedMaxOr`
 there, like `MaskedMax` on NEON, return the other operand where one is a quiet NaN. So does the
