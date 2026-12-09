@@ -187,6 +187,66 @@ private func expectHugeCountsOfSafeFillAndCopy<Lane: SIMDElement & Equatable>(
     }
 }
 
+private func compressMasks(lanes: Int) -> [[Bool]] {
+    [
+        [Bool](repeating: false, count: lanes),
+        [Bool](repeating: true, count: lanes),
+        (0..<lanes).map { $0 % 2 == 0 },
+        (0..<lanes).map { $0 % 2 == 1 },
+        (0..<lanes).map { $0 % 3 == 0 },
+        (0..<lanes).map { ($0 * 5 + 1) % 7 < 3 },
+        (0..<lanes).map { $0 == 0 },
+        (0..<lanes).map { $0 == lanes - 1 },
+        (0..<lanes).map { $0 < lanes / 2 },
+        (0..<lanes).map { $0 >= lanes / 2 },
+    ]
+}
+
+private func expectCompressedPartitions<Lane: SIMDElement & Hashable>(
+    _ type: Lane.Type,
+    making make: (Int) -> Lane
+) {
+    typealias H = SIMD<Lane>
+
+    guard H.compressedIsPartition else { return }
+
+    let laneCount = H.laneCount
+    let source = (0..<laneCount).map { make($0 + 1) }
+    let vector = load(source)
+    let sourceIndices = Dictionary(uniqueKeysWithValues: source.enumerated().map { ($1, $0) })
+
+    func sortedIndices(of compressed: SIMD<Lane>, after count: Int) -> [Int] {
+        lanes(compressed).dropFirst(count).map { sourceIndices[$0, default: -1] }.sorted()
+    }
+
+    for selected in compressMasks(lanes: laneCount) {
+        var bits = ContiguousArray<UInt8>(repeating: 0, count: (laneCount + 7) / 8)
+        for lane in selected.indices where selected[lane] {
+            bits[lane / 8] |= 1 << UInt8(lane % 8)
+        }
+        let mask = H.loadMask(from: bits.span)
+        let trueLanes = selected.indices.filter { selected[$0] }
+        let falseLanes = selected.indices.filter { !selected[$0] }
+        let description = "\(H.self) with the lanes \(trueLanes) selected"
+
+        #expect(
+            sortedIndices(of: H.compressed(vector, where: mask), after: trueLanes.count)
+                == falseLanes,
+            "compressed of \(description)"
+        )
+        #expect(
+            sortedIndices(of: H.compressedNot(vector, where: mask), after: falseLanes.count)
+                == trueLanes,
+            "compressedNot of \(description)"
+        )
+        #expect(
+            sortedIndices(of: H.compressed(vector, bits: bits.span), after: trueLanes.count)
+                == falseLanes,
+            "compressed by bits of \(description)"
+        )
+    }
+}
+
 @Suite("Memory ops")
 struct MemoryOpsTests {
     typealias H = SIMD<Int32>
@@ -443,6 +503,24 @@ struct MemoryOpsTests {
 
         #expect(count == lanes - 1)
         #expect(Array(output) == (0..<lanes).map { $0 < lanes - 1 ? Int32($0) + 1 : -1 })
+    }
+
+    @Test("A compress is a partition where compressedIsPartition is true")
+    func compressedPartitions() {
+        expectCompressedPartitions(UInt8.self) { UInt8(truncatingIfNeeded: $0) }
+        expectCompressedPartitions(UInt16.self) { UInt16(truncatingIfNeeded: $0) }
+        expectCompressedPartitions(UInt32.self) { UInt32(truncatingIfNeeded: $0) }
+        expectCompressedPartitions(UInt64.self) { UInt64(truncatingIfNeeded: $0) }
+        expectCompressedPartitions(Int8.self) { Int8(truncatingIfNeeded: $0) }
+        expectCompressedPartitions(Int16.self) { Int16(truncatingIfNeeded: $0) }
+        expectCompressedPartitions(Int32.self) { Int32(truncatingIfNeeded: $0) }
+        expectCompressedPartitions(Int64.self) { Int64(truncatingIfNeeded: $0) }
+        expectCompressedPartitions(Float.self) { Float($0) }
+        expectCompressedPartitions(Double.self) { Double($0) }
+        expectCompressedPartitions(BFloat16.self) { BFloat16(Float($0)) }
+        #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
+        expectCompressedPartitions(Float16.self) { Float16($0) }
+        #endif
     }
 
     @Test("A safe fill and a safe copy stop at the end of the shortest span")

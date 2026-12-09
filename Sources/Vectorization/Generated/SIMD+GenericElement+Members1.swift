@@ -13,6 +13,10 @@ extension SIMD {
     @_disfavoredOverload @export(implementation) @inline(always)
     public static var alignment: Int { Lane._alignment }
 
+    /// Whether `compressed` puts the lanes it leaves out last, as Highway's `CompressIsPartition`.
+    @_disfavoredOverload @export(implementation) @inline(always)
+    public static var compressedIsPartition: Bool { Lane._compressedIsPartition }
+
     /// Whether a `SIMD<Lane>` holds enough lanes for `lookup8` on the target this was compiled for.
     @_disfavoredOverload @export(implementation) @inline(always)
     public static var canLookup8: Bool { Lane._canLookup8 }
@@ -2959,7 +2963,8 @@ extension SIMD {
     ///
     /// Corresponds to Google Highway's `Compress`.
     ///
-    /// The lanes after the compacted ones are implementation-defined.
+    /// The lanes after the compacted ones are the lanes where `mask` is false if
+    /// `compressedIsPartition` is true, and implementation-defined otherwise.
     ///
     /// - Parameters:
     ///   - vector: The vector whose lanes are compacted.
@@ -2975,7 +2980,8 @@ extension SIMD {
     ///
     /// Corresponds to Google Highway's `CompressNot`.
     ///
-    /// The lanes after the compacted ones are implementation-defined.
+    /// The lanes after the compacted ones are the lanes where `mask` is true if
+    /// `compressedIsPartition` is true, and implementation-defined otherwise.
     ///
     /// - Parameters:
     ///   - vector: The vector whose lanes are compacted.
@@ -2991,7 +2997,8 @@ extension SIMD {
     ///
     /// Corresponds to Google Highway's `CompressBits`.
     ///
-    /// The lanes after the compacted ones are implementation-defined.
+    /// The lanes after the compacted ones are the lanes whose bit in `bits` is clear if
+    /// `compressedIsPartition` is true, and implementation-defined otherwise.
     ///
     /// - Parameters:
     ///   - vector: The vector whose lanes are compacted.
@@ -3008,7 +3015,8 @@ extension SIMD {
     ///
     /// Corresponds to Google Highway's `CompressBits`.
     ///
-    /// The lanes after the compacted ones are implementation-defined.
+    /// The lanes after the compacted ones are the lanes whose bit in `span` is clear if
+    /// `compressedIsPartition` is true, and implementation-defined otherwise.
     ///
     /// - Parameters:
     ///   - vector: The vector whose lanes are compacted.
@@ -3028,7 +3036,8 @@ extension SIMD {
     ///
     /// Corresponds to Google Highway's `CompressBits`.
     ///
-    /// The lanes after the compacted ones are implementation-defined.
+    /// The lanes after the compacted ones are the lanes whose bit in `span` is clear if
+    /// `compressedIsPartition` is true, and implementation-defined otherwise.
     ///
     /// - Parameters:
     ///   - vector: The vector whose lanes are compacted.

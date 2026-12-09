@@ -245,7 +245,8 @@ extension SIMD where Lane == BFloat16 {
     ///
     /// Corresponds to Google Highway's `Compress`.
     ///
-    /// The lanes after the compacted ones are implementation-defined.
+    /// The lanes after the compacted ones are the lanes where `mask` is false if
+    /// `compressedIsPartition` is true, and implementation-defined otherwise.
     ///
     /// - Parameters:
     ///   - vector: The vector whose lanes are compacted.
@@ -261,7 +262,8 @@ extension SIMD where Lane == BFloat16 {
     ///
     /// Corresponds to Google Highway's `CompressNot`.
     ///
-    /// The lanes after the compacted ones are implementation-defined.
+    /// The lanes after the compacted ones are the lanes where `mask` is true if
+    /// `compressedIsPartition` is true, and implementation-defined otherwise.
     ///
     /// - Parameters:
     ///   - vector: The vector whose lanes are compacted.
@@ -277,7 +279,8 @@ extension SIMD where Lane == BFloat16 {
     ///
     /// Corresponds to Google Highway's `CompressBits`.
     ///
-    /// The lanes after the compacted ones are implementation-defined.
+    /// The lanes after the compacted ones are the lanes whose bit in `bits` is clear if
+    /// `compressedIsPartition` is true, and implementation-defined otherwise.
     ///
     /// - Parameters:
     ///   - vector: The vector whose lanes are compacted.
@@ -294,7 +297,8 @@ extension SIMD where Lane == BFloat16 {
     ///
     /// Corresponds to Google Highway's `CompressBits`.
     ///
-    /// The lanes after the compacted ones are implementation-defined.
+    /// The lanes after the compacted ones are the lanes whose bit in `span` is clear if
+    /// `compressedIsPartition` is true, and implementation-defined otherwise.
     ///
     /// - Parameters:
     ///   - vector: The vector whose lanes are compacted.
@@ -314,7 +318,8 @@ extension SIMD where Lane == BFloat16 {
     ///
     /// Corresponds to Google Highway's `CompressBits`.
     ///
-    /// The lanes after the compacted ones are implementation-defined.
+    /// The lanes after the compacted ones are the lanes whose bit in `span` is clear if
+    /// `compressedIsPartition` is true, and implementation-defined otherwise.
     ///
     /// - Parameters:
     ///   - vector: The vector whose lanes are compacted.

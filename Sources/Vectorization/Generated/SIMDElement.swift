@@ -23,6 +23,7 @@ public protocol SIMDElement {
     static var _laneCount: Int { get }
     static var _blockCount: Int { get }
     static var _alignment: Int { get }
+    static var _compressedIsPartition: Bool { get }
     static var _canLookup8: Bool { get }
     static var _canLookup16: Bool { get }
     static var _canReverse4: Bool { get }

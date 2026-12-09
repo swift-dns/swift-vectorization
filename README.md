@@ -158,6 +158,10 @@ port's own ops, so on the portable C targets, whose ops follow Highway's EMU128,
 values: `hasNativeFusedMultiplyAdd` is false on PPC8 and Z14, for example, where Highway's own ops
 fuse.
 
+`SIMD<Lane>.compressedIsPartition` is Highway's `CompressIsPartition<T>::value`: where it is true,
+`compressed` returns the lanes that its mask leaves out after the compacted ones. It describes the
+port's own op in the same way, so it is true for every lane type on the portable C targets.
+
 `SIMDTarget.target` is the target the ops were compiled for, as a `SIMDTargetSet`, which has
 Highway's bit and name for each of Highway's targets. `SIMDTarget.supportedTargets` is Highway's
 `SupportedTargets()`: it mirrors Highway's detection on x86 and arm, and on other architectures,

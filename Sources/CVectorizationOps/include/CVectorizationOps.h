@@ -1383,6 +1383,19 @@ CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_block_count_u8(void) {
 CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_alignment_u8(void) {
   return CVECTORIZATION_OPS_VECTOR_BYTES;
 }
+CVECTORIZATION_OPS_INLINE bool cvectorization_ops_compressed_is_partition_u8(void) {
+#if CVECTORIZATION_OPS_NEON == 2
+  return false;
+#elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
+  return false;
+#elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
+  return false;
+#elif CVECTORIZATION_OPS_NEON || (CVECTORIZATION_OPS_X86 >= 1 && CVECTORIZATION_OPS_X86 <= 6)
+  return false;
+#else
+  return true;
+#endif
+}
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_u8 cvectorization_ops_to_raw_vector_u8(cvectorization_ops_vector_u8 v) {
   return (cvectorization_ops_raw_vector_u8)v;
 }
@@ -21571,6 +21584,19 @@ CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_block_count_u16(void) {
 CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_alignment_u16(void) {
   return CVECTORIZATION_OPS_VECTOR_BYTES;
 }
+CVECTORIZATION_OPS_INLINE bool cvectorization_ops_compressed_is_partition_u16(void) {
+#if CVECTORIZATION_OPS_NEON == 2
+  return false;
+#elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
+  return false;
+#elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
+  return false;
+#elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
+  return false;
+#else
+  return true;
+#endif
+}
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_u16 cvectorization_ops_to_raw_vector_u16(cvectorization_ops_vector_u16 v) {
   return (cvectorization_ops_raw_vector_u16)v;
 }
@@ -35535,6 +35561,19 @@ CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_block_count_u32(void) {
 CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_alignment_u32(void) {
   return CVECTORIZATION_OPS_VECTOR_BYTES;
 }
+CVECTORIZATION_OPS_INLINE bool cvectorization_ops_compressed_is_partition_u32(void) {
+#if CVECTORIZATION_OPS_NEON == 2
+  return false;
+#elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
+  return false;
+#elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
+  return false;
+#elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
+  return false;
+#else
+  return true;
+#endif
+}
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_u32 cvectorization_ops_to_raw_vector_u32(cvectorization_ops_vector_u32 v) {
   return (cvectorization_ops_raw_vector_u32)v;
 }
@@ -48373,6 +48412,15 @@ CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_block_count_u64(void) {
 }
 CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_alignment_u64(void) {
   return CVECTORIZATION_OPS_VECTOR_BYTES;
+}
+CVECTORIZATION_OPS_INLINE bool cvectorization_ops_compressed_is_partition_u64(void) {
+#if CVECTORIZATION_OPS_NEON == 2
+  return true;
+#elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
+  return false;
+#else
+  return true;
+#endif
 }
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_u64 cvectorization_ops_to_raw_vector_u64(cvectorization_ops_vector_u64 v) {
   return (cvectorization_ops_raw_vector_u64)v;
@@ -62199,6 +62247,19 @@ CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_block_count_i8(void) {
 }
 CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_alignment_i8(void) {
   return CVECTORIZATION_OPS_VECTOR_BYTES;
+}
+CVECTORIZATION_OPS_INLINE bool cvectorization_ops_compressed_is_partition_i8(void) {
+#if CVECTORIZATION_OPS_NEON == 2
+  return false;
+#elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
+  return false;
+#elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
+  return false;
+#elif CVECTORIZATION_OPS_NEON || (CVECTORIZATION_OPS_X86 >= 1 && CVECTORIZATION_OPS_X86 <= 6)
+  return false;
+#else
+  return true;
+#endif
 }
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_i8 cvectorization_ops_to_raw_vector_i8(cvectorization_ops_vector_i8 v) {
   return (cvectorization_ops_raw_vector_i8)v;
@@ -79805,6 +79866,19 @@ CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_block_count_i16(void) {
 CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_alignment_i16(void) {
   return CVECTORIZATION_OPS_VECTOR_BYTES;
 }
+CVECTORIZATION_OPS_INLINE bool cvectorization_ops_compressed_is_partition_i16(void) {
+#if CVECTORIZATION_OPS_NEON == 2
+  return false;
+#elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
+  return false;
+#elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
+  return false;
+#elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
+  return false;
+#else
+  return true;
+#endif
+}
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_i16 cvectorization_ops_to_raw_vector_i16(cvectorization_ops_vector_i16 v) {
   return (cvectorization_ops_raw_vector_i16)v;
 }
@@ -94145,6 +94219,19 @@ CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_block_count_i32(void) {
 CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_alignment_i32(void) {
   return CVECTORIZATION_OPS_VECTOR_BYTES;
 }
+CVECTORIZATION_OPS_INLINE bool cvectorization_ops_compressed_is_partition_i32(void) {
+#if CVECTORIZATION_OPS_NEON == 2
+  return false;
+#elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
+  return false;
+#elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
+  return false;
+#elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
+  return false;
+#else
+  return true;
+#endif
+}
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_i32 cvectorization_ops_to_raw_vector_i32(cvectorization_ops_vector_i32 v) {
   return (cvectorization_ops_raw_vector_i32)v;
 }
@@ -107395,6 +107482,15 @@ CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_block_count_i64(void) {
 }
 CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_alignment_i64(void) {
   return CVECTORIZATION_OPS_VECTOR_BYTES;
+}
+CVECTORIZATION_OPS_INLINE bool cvectorization_ops_compressed_is_partition_i64(void) {
+#if CVECTORIZATION_OPS_NEON == 2
+  return true;
+#elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
+  return false;
+#else
+  return true;
+#endif
 }
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_i64 cvectorization_ops_to_raw_vector_i64(cvectorization_ops_vector_i64 v) {
   return (cvectorization_ops_raw_vector_i64)v;
@@ -120730,6 +120826,19 @@ CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_block_count_f32(void) {
 CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_alignment_f32(void) {
   return CVECTORIZATION_OPS_VECTOR_BYTES;
 }
+CVECTORIZATION_OPS_INLINE bool cvectorization_ops_compressed_is_partition_f32(void) {
+#if CVECTORIZATION_OPS_NEON == 2
+  return false;
+#elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
+  return false;
+#elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
+  return false;
+#elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
+  return false;
+#else
+  return true;
+#endif
+}
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_mask_f32 cvectorization_ops_to_raw_mask_f32(cvectorization_ops_mask_f32 v) {
   return (cvectorization_ops_raw_mask_f32)v;
 }
@@ -133234,6 +133343,15 @@ CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_block_count_f64(void) {
 CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_alignment_f64(void) {
   return CVECTORIZATION_OPS_VECTOR_BYTES;
 }
+CVECTORIZATION_OPS_INLINE bool cvectorization_ops_compressed_is_partition_f64(void) {
+#if CVECTORIZATION_OPS_NEON == 2
+  return true;
+#elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
+  return false;
+#else
+  return true;
+#endif
+}
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_mask_f64 cvectorization_ops_to_raw_mask_f64(cvectorization_ops_mask_f64 v) {
   return (cvectorization_ops_raw_mask_f64)v;
 }
@@ -144688,6 +144806,19 @@ CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_block_count_f16(void) {
 CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_alignment_f16(void) {
   return CVECTORIZATION_OPS_VECTOR_BYTES;
 }
+CVECTORIZATION_OPS_INLINE bool cvectorization_ops_compressed_is_partition_f16(void) {
+#if CVECTORIZATION_OPS_NEON == 2
+  return false;
+#elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
+  return false;
+#elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
+  return false;
+#elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
+  return false;
+#else
+  return true;
+#endif
+}
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_mask_f16 cvectorization_ops_to_raw_mask_f16(cvectorization_ops_mask_f16 v) {
   return (cvectorization_ops_raw_mask_f16)v;
 }
@@ -146583,6 +146714,19 @@ CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_block_count_bf16(void) {
 }
 CVECTORIZATION_OPS_INLINE size_t cvectorization_ops_alignment_bf16(void) {
   return CVECTORIZATION_OPS_VECTOR_BYTES;
+}
+CVECTORIZATION_OPS_INLINE bool cvectorization_ops_compressed_is_partition_bf16(void) {
+#if CVECTORIZATION_OPS_NEON == 2
+  return false;
+#elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 32
+  return false;
+#elif CVECTORIZATION_OPS_SVE && CVECTORIZATION_OPS_VECTOR_BYTES == 64
+  return false;
+#elif CVECTORIZATION_OPS_X86 >= 5 && CVECTORIZATION_OPS_X86 <= 6
+  return false;
+#else
+  return true;
+#endif
 }
 CVECTORIZATION_OPS_INLINE cvectorization_ops_raw_vector_bf16 cvectorization_ops_to_raw_vector_bf16(cvectorization_ops_vector_bf16 v) {
   return (cvectorization_ops_raw_vector_bf16)v;

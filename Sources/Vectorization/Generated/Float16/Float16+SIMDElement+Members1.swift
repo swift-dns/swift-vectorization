@@ -15,6 +15,11 @@ extension Float16 {
     public static var _alignment: Int { cvectorization_ops_alignment_f16() }
 
     @export(implementation) @inline(always)
+    public static var _compressedIsPartition: Bool {
+        cvectorization_ops_compressed_is_partition_f16()
+    }
+
+    @export(implementation) @inline(always)
     public static var _canLookup8: Bool { cvectorization_ops_can_lookup8_f16() }
 
     @export(implementation) @inline(always)
