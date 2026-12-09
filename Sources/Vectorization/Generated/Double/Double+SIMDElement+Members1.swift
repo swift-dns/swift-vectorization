@@ -1541,17 +1541,6 @@ extension Double {
     }
 
     @export(implementation) @inline(always)
-    public static func _indices(from vector: SIMD<Double>.Indices) -> SIMD<Double>.Indices {
-        SIMD<Double>.indices(from: vector)
-    }
-
-    @unsafe @export(implementation) @inline(always)
-    public static func _indices(fromUnchecked vector: SIMD<Double>.Indices) -> SIMD<Double>.Indices
-    {
-        unsafe SIMD<Double>.indices(fromUnchecked: vector)
-    }
-
-    @export(implementation) @inline(always)
     public static func _tableLookupLanes(
         _ table: SIMD<Double>,
         at indices: SIMD<Double>.Indices
@@ -1583,6 +1572,17 @@ extension Double {
         atUnchecked indices: SIMD<Double>.Indices
     ) -> SIMD<Double> {
         unsafe SIMD<Double>.twoTablesLookupLanes(lowerTable, upperTable, atUnchecked: indices)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _indices(from vector: SIMD<Double>.Indices) -> SIMD<Double>.Indices {
+        SIMD<Double>.indices(from: vector)
+    }
+
+    @unsafe @export(implementation) @inline(always)
+    public static func _indices(fromUnchecked vector: SIMD<Double>.Indices) -> SIMD<Double>.Indices
+    {
+        unsafe SIMD<Double>.indices(fromUnchecked: vector)
     }
 
     @export(implementation) @inline(always)

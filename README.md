@@ -227,6 +227,9 @@ These differences are deliberate:
   without FP16, and EMU128), the port computes in `Float` and rounds once to `Float16`. Fused ops go
   through `Double`, so every result is correctly rounded.
 - `SIMD<Float16>` is not available on Intel macOS, where Swift has no `Float16`.
+- `SIMD<BFloat16>` has `tableLookupLanes` and `twoTablesLookupLanes` on every target, done on the
+  `UInt16` lanes. Highway does not compile `TableLookupLanes` for `bfloat16_t` on x86, nor
+  `TwoTablesLookupLanes` on SSE2.
 
 ## What is not wrapped
 

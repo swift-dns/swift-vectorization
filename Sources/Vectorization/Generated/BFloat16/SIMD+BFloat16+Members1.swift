@@ -3107,6 +3107,98 @@ extension SIMD where Lane == BFloat16 {
         SIMD(raw: cvectorization_ops_reversed8_bf16(vector.raw))
     }
 
+    /// Returns `table[indices[i]]`.
+    ///
+    /// Corresponds to Google Highway's `TableLookupLanes`.
+    ///
+    /// - Parameters:
+    ///   - table: The vector to look up in.
+    ///   - indices: The index of the lane of `table` to return in each lane.
+    /// - Returns: The lanes of `table` at `indices`.
+    /// - Precondition: Every lane of `indices` is in range of `0..<laneCount`.
+    @export(implementation) @inline(always)
+    public static func tableLookupLanes(_ table: SIMD, at indices: Indices) -> SIMD {
+        precondition(
+            cvectorization_ops_indices_within_i16(indices.raw, 0, laneCount),
+            "Lane index is negative or at least as many as a vector has lanes"
+        )
+        return unsafe tableLookupLanes(table, atUnchecked: indices)
+    }
+
+    /// Returns `table[indices[i]]`.
+    ///
+    /// Corresponds to Google Highway's `TableLookupLanes`.
+    ///
+    /// - Parameters:
+    ///   - table: The vector to look up in.
+    ///   - indices: The index of the lane of `table` to return in each lane.
+    /// - Returns: The lanes of `table` at `indices`.
+    /// - Requires: Every lane of `indices` is in range of `0..<laneCount`.
+    @unsafe @export(implementation) @inline(always)
+    public static func tableLookupLanes(_ table: SIMD, atUnchecked indices: Indices) -> SIMD {
+        assert(
+            cvectorization_ops_indices_within_i16(indices.raw, 0, laneCount),
+            "Lane index is negative or at least as many as a vector has lanes"
+        )
+        return SIMD(raw: cvectorization_ops_table_lookup_lanes_bf16(table.raw, indices.raw))
+    }
+
+    /// Returns
+    /// `indices[i] < laneCount ? lowerTable[indices[i]] : upperTable[indices[i] - laneCount]`.
+    ///
+    /// Corresponds to Google Highway's `TwoTablesLookupLanes`.
+    ///
+    /// - Parameters:
+    ///   - lowerTable: The vector to look up in for indices below `laneCount`.
+    ///   - upperTable: The vector to look up in for indices of `laneCount` or more.
+    ///   - indices: The index of the lane to return in each lane, counting the lanes of
+    ///     `lowerTable` followed by those of `upperTable`.
+    /// - Returns: The lanes of `lowerTable` and `upperTable` at `indices`.
+    /// - Precondition: Every lane of `indices` is in range of `0..<2 * laneCount`.
+    @export(implementation) @inline(always)
+    public static func twoTablesLookupLanes(
+        _ lowerTable: SIMD,
+        _ upperTable: SIMD,
+        at indices: Indices
+    ) -> SIMD {
+        precondition(
+            cvectorization_ops_indices_within_i16(indices.raw, 0, 2 * laneCount),
+            "Lane index is negative or at least twice as many as a vector has lanes"
+        )
+        return unsafe twoTablesLookupLanes(lowerTable, upperTable, atUnchecked: indices)
+    }
+
+    /// Returns
+    /// `indices[i] < laneCount ? lowerTable[indices[i]] : upperTable[indices[i] - laneCount]`.
+    ///
+    /// Corresponds to Google Highway's `TwoTablesLookupLanes`.
+    ///
+    /// - Parameters:
+    ///   - lowerTable: The vector to look up in for indices below `laneCount`.
+    ///   - upperTable: The vector to look up in for indices of `laneCount` or more.
+    ///   - indices: The index of the lane to return in each lane, counting the lanes of
+    ///     `lowerTable` followed by those of `upperTable`.
+    /// - Returns: The lanes of `lowerTable` and `upperTable` at `indices`.
+    /// - Requires: Every lane of `indices` is in range of `0..<2 * laneCount`.
+    @unsafe @export(implementation) @inline(always)
+    public static func twoTablesLookupLanes(
+        _ lowerTable: SIMD,
+        _ upperTable: SIMD,
+        atUnchecked indices: Indices
+    ) -> SIMD {
+        assert(
+            cvectorization_ops_indices_within_i16(indices.raw, 0, 2 * laneCount),
+            "Lane index is negative or at least twice as many as a vector has lanes"
+        )
+        return SIMD(
+            raw: cvectorization_ops_two_tables_lookup_lanes_bf16(
+                lowerTable.raw,
+                upperTable.raw,
+                indices.raw
+            )
+        )
+    }
+
     /// Returns the lanes of `vector` as the indices for `tableLookupLanes` and
     /// `twoTablesLookupLanes`.
     ///
@@ -3611,52 +3703,6 @@ extension SIMD where Lane == BFloat16 {
             raw: cvectorization_ops_get3_bf16(
                 cvectorization_ops_tuple3_bf16(v0: tuple.0.raw, v1: tuple.1.raw, v2: tuple.2.raw),
                 index
-            )
-        )
-    }
-
-    /// Returns `tuple` with the vector at `index` replaced by `vector`.
-    ///
-    /// Corresponds to Google Highway's `Set3`.
-    ///
-    /// - Parameters:
-    ///   - tuple: The tuple whose other vectors are kept.
-    ///   - index: The zero-based index of the vector to replace.
-    ///   - vector: The vector to put at `index`.
-    /// - Returns: The tuple with the replaced vector.
-    /// - Precondition: `index` is in range of `0..<3`.
-    @export(implementation) @inline(always)
-    public static func set3(
-        _ tuple: (SIMD, SIMD, SIMD),
-        at index: Int,
-        to vector: SIMD
-    ) -> (SIMD, SIMD, SIMD) {
-        precondition(index >= 0 && index < 3, "Tuple index is negative or at least 3")
-        return unsafe set3(tuple, atUnchecked: index, to: vector)
-    }
-
-    /// Returns `tuple` with the vector at `index` replaced by `vector`.
-    ///
-    /// Corresponds to Google Highway's `Set3`.
-    ///
-    /// - Parameters:
-    ///   - tuple: The tuple whose other vectors are kept.
-    ///   - index: The zero-based index of the vector to replace.
-    ///   - vector: The vector to put at `index`.
-    /// - Returns: The tuple with the replaced vector.
-    /// - Requires: `index` is in range of `0..<3`.
-    @unsafe @export(implementation) @inline(always)
-    public static func set3(
-        _ tuple: (SIMD, SIMD, SIMD),
-        atUnchecked index: Int,
-        to vector: SIMD
-    ) -> (SIMD, SIMD, SIMD) {
-        assert(index >= 0 && index < 3, "Tuple index is negative or at least 3")
-        return { tuple in (SIMD(raw: tuple.v0), SIMD(raw: tuple.v1), SIMD(raw: tuple.v2)) }(
-            cvectorization_ops_set3_bf16(
-                cvectorization_ops_tuple3_bf16(v0: tuple.0.raw, v1: tuple.1.raw, v2: tuple.2.raw),
-                index,
-                vector.raw
             )
         )
     }

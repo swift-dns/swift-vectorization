@@ -15938,6 +15938,16 @@ HWY_INLINE cvectorization_ops_raw_vector_bf16 slide1UpFillingWithBF16(uint16_t f
 HWY_INLINE cvectorization_ops_raw_vector_bf16 slide1DownFillingWithBF16(uint16_t fill, cvectorization_ops_raw_vector_bf16 a) { return toPortBF16(hn::Slide1DownOr(hwy::BitCastScalar<hwy::bfloat16_t>(fill), TagBF16(), fromPortBF16(a))); }
 HWY_INLINE cvectorization_ops_raw_vector_bf16 tableLookupBytesBF16(cvectorization_ops_raw_vector_bf16 a, cvectorization_ops_raw_vector_bf16 indices) { return toPortBF16(hn::TableLookupBytes(fromPortBF16(a), fromPortBF16(indices))); }
 HWY_INLINE cvectorization_ops_raw_vector_bf16 tableLookupBytesOrZeroBF16(cvectorization_ops_raw_vector_bf16 a, cvectorization_ops_raw_vector_bf16 indices) { return toPortBF16(hn::TableLookupBytesOr0(fromPortBF16(a), fromPortBF16(indices))); }
+#if HWY_ARCH_ARM || HWY_TARGET == HWY_EMU128
+HWY_INLINE cvectorization_ops_raw_vector_bf16 tableLookupLanesBF16(cvectorization_ops_raw_vector_bf16 a, cvectorization_ops_raw_vector_i16 indices) { return toPortBF16(hn::TableLookupLanes(fromPortBF16(a), hn::IndicesFromVec(TagBF16(), fromPortI16(indices)))); }
+#else
+HWY_INLINE cvectorization_ops_raw_vector_bf16 tableLookupLanesBF16(cvectorization_ops_raw_vector_bf16 a, cvectorization_ops_raw_vector_i16 indices) { return (cvectorization_ops_raw_vector_bf16)tableLookupLanesU16((cvectorization_ops_raw_vector_u16)a, (cvectorization_ops_raw_vector_u16)indices); }
+#endif
+#if HWY_ARCH_ARM || HWY_TARGET == HWY_EMU128
+HWY_INLINE cvectorization_ops_raw_vector_bf16 twoTablesLookupLanesBF16(cvectorization_ops_raw_vector_bf16 a, cvectorization_ops_raw_vector_bf16 b, cvectorization_ops_raw_vector_i16 indices) { return toPortBF16(hn::TwoTablesLookupLanes(TagBF16(), fromPortBF16(a), fromPortBF16(b), hn::IndicesFromVec(TagBF16(), fromPortI16(indices)))); }
+#else
+HWY_INLINE cvectorization_ops_raw_vector_bf16 twoTablesLookupLanesBF16(cvectorization_ops_raw_vector_bf16 a, cvectorization_ops_raw_vector_bf16 b, cvectorization_ops_raw_vector_i16 indices) { return (cvectorization_ops_raw_vector_bf16)twoTablesLookupLanesU16((cvectorization_ops_raw_vector_u16)a, (cvectorization_ops_raw_vector_u16)b, (cvectorization_ops_raw_vector_u16)indices); }
+#endif
 HWY_INLINE void loadInterleaved2BF16(const void* from, OutVectorBF16& v0, OutVectorBF16& v1) {
 #if HWY_TARGET_IS_SVE
   VectorBF16 h0, h1;
@@ -29339,6 +29349,8 @@ HWY_INLINE cvectorization_ops_raw_vector_bf16 slide1UpFillingWithBF16(uint16_t f
 HWY_INLINE cvectorization_ops_raw_vector_bf16 slide1DownFillingWithBF16(uint16_t fill, cvectorization_ops_raw_vector_bf16 a) noexcept { return ::HighwayReference::slide1DownFillingWithBF16(fill, a); }
 HWY_INLINE cvectorization_ops_raw_vector_bf16 tableLookupBytesBF16(cvectorization_ops_raw_vector_bf16 a, cvectorization_ops_raw_vector_bf16 indices) noexcept { return ::HighwayReference::tableLookupBytesBF16(a, indices); }
 HWY_INLINE cvectorization_ops_raw_vector_bf16 tableLookupBytesOrZeroBF16(cvectorization_ops_raw_vector_bf16 a, cvectorization_ops_raw_vector_bf16 indices) noexcept { return ::HighwayReference::tableLookupBytesOrZeroBF16(a, indices); }
+HWY_INLINE cvectorization_ops_raw_vector_bf16 tableLookupLanesBF16(cvectorization_ops_raw_vector_bf16 a, cvectorization_ops_raw_vector_i16 indices) noexcept { return ::HighwayReference::tableLookupLanesBF16(a, indices); }
+HWY_INLINE cvectorization_ops_raw_vector_bf16 twoTablesLookupLanesBF16(cvectorization_ops_raw_vector_bf16 a, cvectorization_ops_raw_vector_bf16 b, cvectorization_ops_raw_vector_i16 indices) noexcept { return ::HighwayReference::twoTablesLookupLanesBF16(a, b, indices); }
 HWY_INLINE void loadInterleaved2BF16(const void* from, OutVectorBF16& v0, OutVectorBF16& v1) noexcept { ::HighwayReference::loadInterleaved2BF16(from, v0, v1); }
 HWY_INLINE void loadInterleaved3BF16(const void* from, OutVectorBF16& v0, OutVectorBF16& v1, OutVectorBF16& v2) noexcept { ::HighwayReference::loadInterleaved3BF16(from, v0, v1, v2); }
 HWY_INLINE void loadInterleaved4BF16(const void* from, OutVectorBF16& v0, OutVectorBF16& v1, OutVectorBF16& v2, OutVectorBF16& v3) noexcept { ::HighwayReference::loadInterleaved4BF16(from, v0, v1, v2, v3); }
