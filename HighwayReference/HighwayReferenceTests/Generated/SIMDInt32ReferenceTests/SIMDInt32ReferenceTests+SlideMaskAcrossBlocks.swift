@@ -20,20 +20,6 @@ extension SIMDInt32ReferenceTests {
         mismatches.record()
     }
 
-    @Test func slideMaskUpLanesOutOfContract() {
-        let mismatches = Mismatches("slideMaskUpLanes out of contract")
-        let maskInputs = Inputs.masks(H.Mask.self, seed: 0xCAEC_1CF6_C697_D59B)
-        let lanesInputs = Inputs.laneAmounts(lanes: H.laneCount, inContract: false)
-        for (mask, lanes) in everyPair(maskInputs, lanesInputs) {
-            mismatches.check(
-                H.slideUpLanes(mask, by: lanes),
-                H.Mask(raw: HighwayReference.slideMaskUpLanesI32(mask.raw, lanes)),
-                "mask: \(describe(mask)), lanes: \(lanes)"
-            )
-        }
-        mismatches.record()
-    }
-
     @Test func slideMaskUpLanesNonCanonical() {
         let mismatches = Mismatches("slideMaskUpLanes with masks from arbitrary vectors")
         let maskInputs = Inputs.nonCanonicalMasks(H.Mask.self, seed: 0x963F_E2A0_7AE2_7D2D)
@@ -52,20 +38,6 @@ extension SIMDInt32ReferenceTests {
         let mismatches = Mismatches("slideMaskDownLanes")
         let maskInputs = Inputs.masks(H.Mask.self, seed: 0x16AC_5FB9_BA12_F681)
         let lanesInputs = Inputs.laneAmounts(lanes: H.laneCount, inContract: true)
-        for (mask, lanes) in everyPair(maskInputs, lanesInputs) {
-            mismatches.check(
-                H.slideDownLanes(mask, by: lanes),
-                H.Mask(raw: HighwayReference.slideMaskDownLanesI32(mask.raw, lanes)),
-                "mask: \(describe(mask)), lanes: \(lanes)"
-            )
-        }
-        mismatches.record()
-    }
-
-    @Test func slideMaskDownLanesOutOfContract() {
-        let mismatches = Mismatches("slideMaskDownLanes out of contract")
-        let maskInputs = Inputs.masks(H.Mask.self, seed: 0xF00C_E764_E928_F72A)
-        let lanesInputs = Inputs.laneAmounts(lanes: H.laneCount, inContract: false)
         for (mask, lanes) in everyPair(maskInputs, lanesInputs) {
             mismatches.check(
                 H.slideDownLanes(mask, by: lanes),

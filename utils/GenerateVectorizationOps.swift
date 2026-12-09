@@ -900,6 +900,7 @@ struct Op {
     let laneCapability: LaneCapability?
     let divides: Bool
     let requiresTrueLane: Bool
+    let limitsLaneAmountBelowLaneCount: Bool
     let slidesByTrueCount: Applies?
     let unorderedNaNs: UnorderedNaNs?
     let filtersUnorderedNaNs: Bool
@@ -942,6 +943,7 @@ struct Op {
         laneCapability: LaneCapability? = nil,
         divides: Bool = false,
         requiresTrueLane: Bool = false,
+        limitsLaneAmountBelowLaneCount: Bool = false,
         slidesByTrueCount: Applies? = nil,
         unorderedNaNs: UnorderedNaNs? = nil,
         filtersUnorderedNaNs: Bool = false,
@@ -996,6 +998,7 @@ struct Op {
         self.laneCapability = laneCapability
         self.divides = divides
         self.requiresTrueLane = requiresTrueLane
+        self.limitsLaneAmountBelowLaneCount = limitsLaneAmountBelowLaneCount
         self.slidesByTrueCount = slidesByTrueCount
         self.unorderedNaNs = unorderedNaNs
         self.filtersUnorderedNaNs = filtersUnorderedNaNs
@@ -17496,6 +17499,7 @@ let basicOps: [Op] = [
         .all,
         section: .slideAcrossBlocks,
         constantArgument: ConstantArgument(name: "lanes"),
+        limitsLaneAmountBelowLaneCount: true,
         targets: slideTargets(.up)
     ) { element in
         portableSlide(.up, for: element)
@@ -17520,6 +17524,7 @@ let basicOps: [Op] = [
         .vector,
         .all,
         section: .slideAcrossBlocks,
+        limitsLaneAmountBelowLaneCount: true,
         targets: slideTargets(.down)
     ) { element in
         portableSlide(.down, for: element)
@@ -22749,6 +22754,7 @@ let maskOps: [Op] = [
         .mask,
         .all,
         section: .slideMaskAcrossBlocks,
+        limitsLaneAmountBelowLaneCount: true,
         identifier: "slideMaskUpLanes",
         targets: TargetBodies(
             sve: { element in sveSlideMaskLanes(.up, for: element) },
@@ -22764,6 +22770,7 @@ let maskOps: [Op] = [
         .mask,
         .all,
         section: .slideMaskAcrossBlocks,
+        limitsLaneAmountBelowLaneCount: true,
         identifier: "slideMaskDownLanes",
         targets: TargetBodies(
             sve: { element in sveSlideMaskLanes(.down, for: element) },
@@ -48280,9 +48287,17 @@ func hasCheckedForms(_ op: Op) -> Bool {
 
 /// What a lane amount form checks before it hands the amount on, as a Swift condition and the
 /// message for when it fails. Highway's NEON slides read their index tables out of bounds above
-/// `laneCount`.
-func laneAmountChecks() -> [Check] {
-    [
+/// `laneCount`, and Highway defines the plain slides below `laneCount` only.
+func laneAmountChecks(of op: Op) -> [Check] {
+    if op.limitsLaneAmountBelowLaneCount {
+        return [
+            (
+                "lanes >= 0 && lanes < laneCount",
+                "Lane amount is negative or at least as many as a vector has lanes"
+            )
+        ]
+    }
+    return [
         (
             "lanes >= 0 && lanes <= laneCount",
             "Lane amount is negative or more than a vector has lanes"
@@ -48330,7 +48345,7 @@ func uncheckedFormChecks(of op: Op, for element: Element) -> [Check] {
     if takesIndices(op) { return indexChecks(of: op, for: element) }
     if op.parameters.contains(.laneIndex) { return laneIndexChecks() }
     if op.parameters.contains(.tupleIndex) { return tupleIndexChecks(count: tupleCount(of: op)) }
-    return laneAmountChecks()
+    return laneAmountChecks(of: op)
 }
 
 func genericFormChecks(of op: Op) -> [Check]? {
@@ -48338,7 +48353,7 @@ func genericFormChecks(of op: Op) -> [Check]? {
     if !op.immediates.isEmpty { return op.immediates.map { $0.genericCheck() } }
     if op.parameters.contains(.laneIndex) { return laneIndexChecks() }
     if op.parameters.contains(.tupleIndex) { return tupleIndexChecks(count: tupleCount(of: op)) }
-    return laneAmountChecks()
+    return laneAmountChecks(of: op)
 }
 
 /// The members of an op that takes a lane amount or indices: a checked form that traps on those
@@ -51325,7 +51340,6 @@ let documentationEntries = [
     Documentation(
         "slideMaskDownLanes",
         formula: "i + lanes < laneCount ? mask[i + lanes] : false",
-        paragraphs: ["The result is implementation-defined if `lanes` equals `laneCount`."],
         parameters: [
             "mask": "The mask to slide down.",
             "lanes": "The number of lanes to slide down by.",
@@ -51335,7 +51349,6 @@ let documentationEntries = [
     Documentation(
         "slideMaskUpLanes",
         formula: "i >= lanes ? mask[i - lanes] : false",
-        paragraphs: ["The result is implementation-defined if `lanes` equals `laneCount`."],
         parameters: [
             "mask": "The mask to slide up.",
             "lanes": "The number of lanes to slide up by.",
@@ -51510,7 +51523,6 @@ let documentationEntries = [
     Documentation(
         "slideDownLanes",
         formula: "i + lanes < laneCount ? vector[i + lanes] : 0",
-        paragraphs: ["The result is implementation-defined if `lanes` equals `laneCount`."],
         parameters: [
             "vector": "The vector to slide down.",
             "lanes": "The number of lanes to slide down by.",
@@ -51541,7 +51553,6 @@ let documentationEntries = [
     Documentation(
         "slideUpLanes",
         formula: "i >= lanes ? vector[i - lanes] : 0",
-        paragraphs: ["The result is implementation-defined if `lanes` equals `laneCount`."],
         parameters: [
             "vector": "The vector to slide up.",
             "lanes": "The number of lanes to slide up by.",
@@ -54287,8 +54298,9 @@ func outputSpanConditions(_ extent: SpanExtent, in element: Element?) -> [String
     }
 }
 
-func laneAmountConditions() -> [String] {
-    ["`lanes` is in range of `0...laneCount`"]
+func laneAmountConditions(of op: Op) -> [String] {
+    let range = op.limitsLaneAmountBelowLaneCount ? "0..<laneCount" : "0...laneCount"
+    return ["`lanes` is in range of `\(range)`"]
 }
 
 func indexConditions(of op: Op, in element: Element?) -> [String] {
@@ -54319,7 +54331,7 @@ func uncheckedFormConditions(of op: Op, in element: Element?) -> [String] {
     if op.parameters.contains(.tupleIndex) {
         return tupleIndexConditions(count: tupleCount(of: op))
     }
-    return laneAmountConditions()
+    return laneAmountConditions(of: op)
 }
 
 func genericFormConditions(of op: Op) -> [String]? {
@@ -54333,7 +54345,7 @@ func genericFormConditions(of op: Op) -> [String]? {
     if op.parameters.contains(.tupleIndex) {
         return tupleIndexConditions(count: tupleCount(of: op))
     }
-    return laneAmountConditions()
+    return laneAmountConditions(of: op)
 }
 
 func laneCapabilityConditions(of op: Op, in element: Element?) -> [String] {
@@ -56981,7 +56993,9 @@ func hasOutOfContractInputs(_ op: Op) -> Bool {
     guard !op.requiresTrueLane else { return true }
     return op.parameters.contains { parameter in
         switch parameter {
-        case .shiftAmount, .shiftCounts, .laneAmount, .indices, .laneIndices, .lookupIndices:
+        case .laneAmount:
+            return !op.limitsLaneAmountBelowLaneCount
+        case .shiftAmount, .shiftCounts, .indices, .laneIndices, .lookupIndices:
             return true
         default: return false
         }
@@ -61935,9 +61949,9 @@ func constantTest(
 
 let jointConstantAmounts = integerConstants([0, 1, 2, 3, 4, 7, 8, 15, 16, 31, 32, 63, 64])
 
-func constantLaneCondition(_ literal: String, of parameter: Parameter) -> String? {
+func constantLaneCondition(_ literal: String, of parameter: Parameter, in op: Op) -> String? {
     switch parameter {
-    case .laneAmount: "\(literal) <= H.laneCount"
+    case .laneAmount: "\(literal) \(op.limitsLaneAmountBelowLaneCount ? "<" : "<=") H.laneCount"
     case .laneIndex: "\(literal) < H.laneCount"
     default: nil
     }
@@ -62117,7 +62131,7 @@ func jointConstantTests(
         let amounts = zip(group, values).compactMap { index, value in
             op.parameters[index] == .immediate
                 ? immediateCondition(immediate(at: index), value: value.literal, for: element)
-                : constantLaneCondition(value.literal, of: op.parameters[index])
+                : constantLaneCondition(value.literal, of: op.parameters[index], in: op)
         }
         members.append(
             constantTest(
@@ -62288,6 +62302,8 @@ func constantTests(of op: Op, for element: Element) -> [String] {
             values = integerConstants(
                 constantCounts(spanned: usesSpanCounts(of: op, for: element), for: element)
             )
+        case .laneAmount where op.limitsLaneAmountBelowLaneCount:
+            values = integerConstants(Array(0..<element.at(width: 64).laneCount))
         case .laneAmount:
             values = integerConstants(Array(0...element.at(width: 64).laneCount))
         case .laneIndex:
@@ -62321,7 +62337,11 @@ func constantTests(of op: Op, for element: Element) -> [String] {
                 members.append(
                     constantTest(
                         guardedTest,
-                        enabledIf: constantLaneCondition(value.literal, of: op.parameters[index]),
+                        enabledIf: constantLaneCondition(
+                            value.literal,
+                            of: op.parameters[index],
+                            in: op
+                        ),
                         calls: ["\(helper)(\(value.literal))"]
                     )
                 )

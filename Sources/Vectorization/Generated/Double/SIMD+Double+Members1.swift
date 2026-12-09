@@ -1847,18 +1847,16 @@ extension SIMD where Lane == Double {
     ///
     /// Corresponds to Google Highway's `SlideMaskUpLanes`.
     ///
-    /// The result is implementation-defined if `lanes` equals `laneCount`.
-    ///
     /// - Parameters:
     ///   - mask: The mask to slide up.
     ///   - lanes: The number of lanes to slide up by.
     /// - Returns: The mask slid up by `lanes` lanes.
-    /// - Precondition: `lanes` is in range of `0...laneCount`.
+    /// - Precondition: `lanes` is in range of `0..<laneCount`.
     @export(implementation) @inline(always)
     public static func slideUpLanes(_ mask: Mask, by lanes: Int) -> Mask {
         precondition(
-            lanes >= 0 && lanes <= laneCount,
-            "Lane amount is negative or more than a vector has lanes"
+            lanes >= 0 && lanes < laneCount,
+            "Lane amount is negative or at least as many as a vector has lanes"
         )
         return unsafe slideUpLanes(mask, byUnchecked: lanes)
     }
@@ -1867,18 +1865,16 @@ extension SIMD where Lane == Double {
     ///
     /// Corresponds to Google Highway's `SlideMaskUpLanes`.
     ///
-    /// The result is implementation-defined if `lanes` equals `laneCount`.
-    ///
     /// - Parameters:
     ///   - mask: The mask to slide up.
     ///   - lanes: The number of lanes to slide up by.
     /// - Returns: The mask slid up by `lanes` lanes.
-    /// - Requires: `lanes` is in range of `0...laneCount`.
+    /// - Requires: `lanes` is in range of `0..<laneCount`.
     @unsafe @export(implementation) @inline(always)
     public static func slideUpLanes(_ mask: Mask, byUnchecked lanes: Int) -> Mask {
         assert(
-            lanes >= 0 && lanes <= laneCount,
-            "Lane amount is negative or more than a vector has lanes"
+            lanes >= 0 && lanes < laneCount,
+            "Lane amount is negative or at least as many as a vector has lanes"
         )
         return Mask(raw: cvectorization_ops_slide_mask_up_lanes_f64(mask.raw, lanes))
     }
@@ -1887,18 +1883,16 @@ extension SIMD where Lane == Double {
     ///
     /// Corresponds to Google Highway's `SlideMaskDownLanes`.
     ///
-    /// The result is implementation-defined if `lanes` equals `laneCount`.
-    ///
     /// - Parameters:
     ///   - mask: The mask to slide down.
     ///   - lanes: The number of lanes to slide down by.
     /// - Returns: The mask slid down by `lanes` lanes.
-    /// - Precondition: `lanes` is in range of `0...laneCount`.
+    /// - Precondition: `lanes` is in range of `0..<laneCount`.
     @export(implementation) @inline(always)
     public static func slideDownLanes(_ mask: Mask, by lanes: Int) -> Mask {
         precondition(
-            lanes >= 0 && lanes <= laneCount,
-            "Lane amount is negative or more than a vector has lanes"
+            lanes >= 0 && lanes < laneCount,
+            "Lane amount is negative or at least as many as a vector has lanes"
         )
         return unsafe slideDownLanes(mask, byUnchecked: lanes)
     }
@@ -1907,18 +1901,16 @@ extension SIMD where Lane == Double {
     ///
     /// Corresponds to Google Highway's `SlideMaskDownLanes`.
     ///
-    /// The result is implementation-defined if `lanes` equals `laneCount`.
-    ///
     /// - Parameters:
     ///   - mask: The mask to slide down.
     ///   - lanes: The number of lanes to slide down by.
     /// - Returns: The mask slid down by `lanes` lanes.
-    /// - Requires: `lanes` is in range of `0...laneCount`.
+    /// - Requires: `lanes` is in range of `0..<laneCount`.
     @unsafe @export(implementation) @inline(always)
     public static func slideDownLanes(_ mask: Mask, byUnchecked lanes: Int) -> Mask {
         assert(
-            lanes >= 0 && lanes <= laneCount,
-            "Lane amount is negative or more than a vector has lanes"
+            lanes >= 0 && lanes < laneCount,
+            "Lane amount is negative or at least as many as a vector has lanes"
         )
         return Mask(raw: cvectorization_ops_slide_mask_down_lanes_f64(mask.raw, lanes))
     }
