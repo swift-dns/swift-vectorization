@@ -1614,18 +1614,6 @@ extension Float16 {
     }
 
     @export(implementation) @inline(always)
-    public static func _indices(from vector: SIMD<Float16>.Indices) -> SIMD<Float16>.Indices {
-        SIMD<Float16>.indices(from: vector)
-    }
-
-    @unsafe @export(implementation) @inline(always)
-    public static func _indices(
-        fromUnchecked vector: SIMD<Float16>.Indices
-    ) -> SIMD<Float16>.Indices {
-        unsafe SIMD<Float16>.indices(fromUnchecked: vector)
-    }
-
-    @export(implementation) @inline(always)
     public static func _tableLookupLanes(
         _ table: SIMD<Float16>,
         at indices: SIMD<Float16>.Indices
@@ -1657,6 +1645,18 @@ extension Float16 {
         atUnchecked indices: SIMD<Float16>.Indices
     ) -> SIMD<Float16> {
         unsafe SIMD<Float16>.twoTablesLookupLanes(lowerTable, upperTable, atUnchecked: indices)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _indices(from vector: SIMD<Float16>.Indices) -> SIMD<Float16>.Indices {
+        SIMD<Float16>.indices(from: vector)
+    }
+
+    @unsafe @export(implementation) @inline(always)
+    public static func _indices(
+        fromUnchecked vector: SIMD<Float16>.Indices
+    ) -> SIMD<Float16>.Indices {
+        unsafe SIMD<Float16>.indices(fromUnchecked: vector)
     }
 
     @export(implementation) @inline(always)

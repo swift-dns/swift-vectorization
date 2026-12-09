@@ -1512,17 +1512,6 @@ extension UInt64 {
     }
 
     @export(implementation) @inline(always)
-    public static func _indices(from vector: SIMD<UInt64>.Indices) -> SIMD<UInt64>.Indices {
-        SIMD<UInt64>.indices(from: vector)
-    }
-
-    @unsafe @export(implementation) @inline(always)
-    public static func _indices(fromUnchecked vector: SIMD<UInt64>.Indices) -> SIMD<UInt64>.Indices
-    {
-        unsafe SIMD<UInt64>.indices(fromUnchecked: vector)
-    }
-
-    @export(implementation) @inline(always)
     public static func _tableLookupLanes(
         _ table: SIMD<UInt64>,
         at indices: SIMD<UInt64>.Indices
@@ -1554,6 +1543,17 @@ extension UInt64 {
         atUnchecked indices: SIMD<UInt64>.Indices
     ) -> SIMD<UInt64> {
         unsafe SIMD<UInt64>.twoTablesLookupLanes(lowerTable, upperTable, atUnchecked: indices)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _indices(from vector: SIMD<UInt64>.Indices) -> SIMD<UInt64>.Indices {
+        SIMD<UInt64>.indices(from: vector)
+    }
+
+    @unsafe @export(implementation) @inline(always)
+    public static func _indices(fromUnchecked vector: SIMD<UInt64>.Indices) -> SIMD<UInt64>.Indices
+    {
+        unsafe SIMD<UInt64>.indices(fromUnchecked: vector)
     }
 
     @export(implementation) @inline(always)

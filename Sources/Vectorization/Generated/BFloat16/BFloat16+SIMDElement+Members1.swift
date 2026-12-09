@@ -898,6 +898,40 @@ extension BFloat16 {
     }
 
     @export(implementation) @inline(always)
+    public static func _tableLookupLanes(
+        _ table: SIMD<BFloat16>,
+        at indices: SIMD<BFloat16>.Indices
+    ) -> SIMD<BFloat16> {
+        SIMD<BFloat16>.tableLookupLanes(table, at: indices)
+    }
+
+    @unsafe @export(implementation) @inline(always)
+    public static func _tableLookupLanes(
+        _ table: SIMD<BFloat16>,
+        atUnchecked indices: SIMD<BFloat16>.Indices
+    ) -> SIMD<BFloat16> {
+        unsafe SIMD<BFloat16>.tableLookupLanes(table, atUnchecked: indices)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _twoTablesLookupLanes(
+        _ lowerTable: SIMD<BFloat16>,
+        _ upperTable: SIMD<BFloat16>,
+        at indices: SIMD<BFloat16>.Indices
+    ) -> SIMD<BFloat16> {
+        SIMD<BFloat16>.twoTablesLookupLanes(lowerTable, upperTable, at: indices)
+    }
+
+    @unsafe @export(implementation) @inline(always)
+    public static func _twoTablesLookupLanes(
+        _ lowerTable: SIMD<BFloat16>,
+        _ upperTable: SIMD<BFloat16>,
+        atUnchecked indices: SIMD<BFloat16>.Indices
+    ) -> SIMD<BFloat16> {
+        unsafe SIMD<BFloat16>.twoTablesLookupLanes(lowerTable, upperTable, atUnchecked: indices)
+    }
+
+    @export(implementation) @inline(always)
     public static func _indices(from vector: SIMD<BFloat16>.Indices) -> SIMD<BFloat16>.Indices {
         SIMD<BFloat16>.indices(from: vector)
     }
@@ -1444,22 +1478,6 @@ extension BFloat16 {
     @export(implementation) @inline(always)
     public static func _vector(resizingOfHalfInt64 vector: SIMD<Int64>.HalfVector) -> SIMD<BFloat16>
     {
-        SIMD<BFloat16>.vector(resizing: vector)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _vector(resizingOfFloat vector: SIMD<Float>) -> SIMD<BFloat16> {
-        SIMD<BFloat16>.vector(resizing: vector)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _vector(resizingOfHalfFloat vector: SIMD<Float>.HalfVector) -> SIMD<BFloat16>
-    {
-        SIMD<BFloat16>.vector(resizing: vector)
-    }
-
-    @export(implementation) @inline(always)
-    public static func _vector(resizingOfDouble vector: SIMD<Double>) -> SIMD<BFloat16> {
         SIMD<BFloat16>.vector(resizing: vector)
     }
 }

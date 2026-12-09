@@ -39372,8 +39372,8 @@ let bitwiseHalfPrecisionOps: [String: [Element]] = [
     "slide1DownFillingWith": halfPrecisionElements,
     "tableLookupBytes": halfPrecisionElements,
     "tableLookupBytesOrZero": halfPrecisionElements,
-    "tableLookupLanes": [float16],
-    "twoTablesLookupLanes": [float16],
+    "tableLookupLanes": halfPrecisionElements,
+    "twoTablesLookupLanes": halfPrecisionElements,
     "loadInterleaved2": halfPrecisionElements,
     "loadInterleaved3": halfPrecisionElements,
     "loadInterleaved4": halfPrecisionElements,
@@ -39769,7 +39769,12 @@ let float16ComposedOps: Set<String> = [
 
 let nativeFloat16Condition = "(HWY_HAVE_FLOAT16 && HWY_ARCH_ARM) || HWY_TARGET == HWY_EMU128"
 
-let bfloat16ComposedOps: Set<String> = ["indices", "loadIndices"]
+let bfloat16ComposedOps: Set<String> = [
+    "indices",
+    "loadIndices",
+    "tableLookupLanes",
+    "twoTablesLookupLanes",
+]
 
 let bfloat16LookupCondition = "HWY_ARCH_ARM || HWY_TARGET == HWY_EMU128"
 

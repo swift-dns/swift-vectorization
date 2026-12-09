@@ -1186,6 +1186,67 @@ struct OpsTests {
         )
     }
 
+    @Test("A bfloat16 table lookup moves the bits of the lanes, a NaN and a negative zero included")
+    func tableLookupLanesOfBFloat16Bits() {
+        typealias H = SIMD<BFloat16>
+        let count = H.laneCount
+        let bits = bfloat16Bits(count: count, startingAt: 0x3F80, nan: 0x7FC1, zero: 0x8000)
+        let table = load(bits.map { BFloat16(bitPattern: $0) })
+        let orders = [
+            ("identity", Array(0..<count)),
+            ("reversal", (0..<count).map { count - 1 - $0 }),
+            ("a repeated NaN", [Int](repeating: 0, count: count)),
+            ("a repeated negative zero", [Int](repeating: 1, count: count)),
+        ]
+
+        for (name, order) in orders {
+            let indices = load(order.map { Int16($0) })
+            let expected = order.map { bits[$0] }
+
+            #expect(bitPatterns(H.tableLookupLanes(table, at: indices)) == expected, "\(name)")
+            #expect(
+                bitPatterns(unsafe H.tableLookupLanes(table, atUnchecked: indices)) == expected,
+                "\(name) unchecked"
+            )
+        }
+    }
+
+    @Test("A bfloat16 two tables lookup selects from both tables and moves their bits")
+    func twoTablesLookupLanesOfBFloat16Bits() {
+        typealias H = SIMD<BFloat16>
+        let count = H.laneCount
+        let lower = bfloat16Bits(count: count, startingAt: 0x3F80, nan: 0x7FC1, zero: 0x8000)
+        let upper = bfloat16Bits(count: count, startingAt: 0x4000, nan: 0xFFA5, zero: 0x0000)
+        let both = lower + upper
+        let lowerTable = load(lower.map { BFloat16(bitPattern: $0) })
+        let upperTable = load(upper.map { BFloat16(bitPattern: $0) })
+        let orders = [
+            ("the lower table", Array(0..<count)),
+            ("the upper table", Array(count..<2 * count)),
+            ("alternating tables", (0..<count).map { $0 % 2 == 0 ? $0 : count + $0 }),
+            ("a repeated lower NaN", [Int](repeating: 0, count: count)),
+            ("a repeated upper NaN", [Int](repeating: count, count: count)),
+            ("a repeated lower negative zero", [Int](repeating: 1, count: count)),
+        ]
+
+        for (name, order) in orders {
+            let indices = load(order.map { Int16($0) })
+            let expected = order.map { both[$0] }
+
+            #expect(
+                bitPatterns(H.twoTablesLookupLanes(lowerTable, upperTable, at: indices))
+                    == expected,
+                "\(name)"
+            )
+            #expect(
+                bitPatterns(
+                    unsafe H.twoTablesLookupLanes(lowerTable, upperTable, atUnchecked: indices)
+                ) == expected,
+                "\(name) unchecked"
+            )
+        }
+    }
+
     #if os(macOS) || os(Linux) || os(Windows) || os(FreeBSD) || os(OpenBSD)
     @Test("Checked span ops trap on a span that is too short")
     func checkedSpanOpsTrap() async {
@@ -1652,6 +1713,22 @@ private func expectReversal<Lane: SIMDElement & Equatable>(
         lanes(reversal(SIMD<Lane>.load(from: input.span)))
             == input.indices.map { input[$0 ^ (groupSize - 1)] }
     )
+}
+
+private func bfloat16Bits(
+    count: Int,
+    startingAt start: UInt16,
+    nan: UInt16,
+    zero: UInt16
+) -> [UInt16] {
+    var bits = (0..<count).map { start &+ UInt16($0) }
+    bits[0] = nan
+    bits[1] = zero
+    return bits
+}
+
+private func bitPatterns(_ vector: SIMD<BFloat16>) -> [UInt16] {
+    lanes(vector).map(\.bitPattern)
 }
 
 private func expectMaskedMaximumOfNaN<Lane: SIMDNumericElement & BinaryFloatingPoint>(

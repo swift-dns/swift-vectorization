@@ -96,6 +96,21 @@ public protocol SIMDElement {
         _ table: SIMD<Self>,
         atUnchecked indices: SIMD<Self>
     ) -> SIMD<Self>
+    static func _tableLookupLanes(_ table: SIMD<Self>, at indices: SIMD<Self>.Indices) -> SIMD<Self>
+    @unsafe static func _tableLookupLanes(
+        _ table: SIMD<Self>,
+        atUnchecked indices: SIMD<Self>.Indices
+    ) -> SIMD<Self>
+    static func _twoTablesLookupLanes(
+        _ lowerTable: SIMD<Self>,
+        _ upperTable: SIMD<Self>,
+        at indices: SIMD<Self>.Indices
+    ) -> SIMD<Self>
+    @unsafe static func _twoTablesLookupLanes(
+        _ lowerTable: SIMD<Self>,
+        _ upperTable: SIMD<Self>,
+        atUnchecked indices: SIMD<Self>.Indices
+    ) -> SIMD<Self>
     static func _loadInterleaved2(
         from source: UnsafePointer<Self>,
         _ first: inout SIMD<Self>,
@@ -985,21 +1000,6 @@ public protocol SIMDNumericElement: SIMDElement {
         fillingWith fill: SIMD<Self>
     ) -> SIMD<Self>
     static func _slide1Down(_ vector: SIMD<Self>) -> SIMD<Self>
-    static func _tableLookupLanes(_ table: SIMD<Self>, at indices: SIMD<Self>.Indices) -> SIMD<Self>
-    @unsafe static func _tableLookupLanes(
-        _ table: SIMD<Self>,
-        atUnchecked indices: SIMD<Self>.Indices
-    ) -> SIMD<Self>
-    static func _twoTablesLookupLanes(
-        _ lowerTable: SIMD<Self>,
-        _ upperTable: SIMD<Self>,
-        at indices: SIMD<Self>.Indices
-    ) -> SIMD<Self>
-    @unsafe static func _twoTablesLookupLanes(
-        _ lowerTable: SIMD<Self>,
-        _ upperTable: SIMD<Self>,
-        atUnchecked indices: SIMD<Self>.Indices
-    ) -> SIMD<Self>
     static func _lessThanOrEqualTo(_ lhs: SIMD<Self>, _ rhs: SIMD<Self>) -> SIMD<Self>.Mask
     static func _greaterThanOrEqualTo(_ lhs: SIMD<Self>, _ rhs: SIMD<Self>) -> SIMD<Self>.Mask
     static func _mask(from vector: SIMD<Self>) -> SIMD<Self>.Mask

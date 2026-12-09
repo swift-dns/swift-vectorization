@@ -1595,3 +1595,6 @@ EMU128_X86_64 SaturatingSubtractingI64ConstantA
 EMU128_X86_64 SaturatingSubtractingI64ConstantB
 EMU128_X86_64 Lookup32I16
 EMU128_X86_64 Lookup32U16
+EMU128_X86_64 TwoTablesLookupLanesBF16
+EMU128_X86_64 TwoTablesLookupLanesBF16ConstantA
+EMU128_X86_64 TwoTablesLookupLanesBF16ConstantB

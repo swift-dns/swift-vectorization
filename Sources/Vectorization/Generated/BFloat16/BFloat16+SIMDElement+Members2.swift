@@ -2,6 +2,22 @@
 
 extension BFloat16 {
     @export(implementation) @inline(always)
+    public static func _vector(resizingOfFloat vector: SIMD<Float>) -> SIMD<BFloat16> {
+        SIMD<BFloat16>.vector(resizing: vector)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _vector(resizingOfHalfFloat vector: SIMD<Float>.HalfVector) -> SIMD<BFloat16>
+    {
+        SIMD<BFloat16>.vector(resizing: vector)
+    }
+
+    @export(implementation) @inline(always)
+    public static func _vector(resizingOfDouble vector: SIMD<Double>) -> SIMD<BFloat16> {
+        SIMD<BFloat16>.vector(resizing: vector)
+    }
+
+    @export(implementation) @inline(always)
     public static func _vector(
         resizingOfHalfDouble vector: SIMD<Double>.HalfVector
     ) -> SIMD<BFloat16> {

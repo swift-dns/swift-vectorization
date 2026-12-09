@@ -3164,4 +3164,44 @@ public func highwayByteSwappedBF16ConstantAInVectorCode(
         )
     )
 }
+
+@inline(never)
+public func portReversedBlocksBF16InVectorCode(
+    _ result: UnsafeMutablePointer<SIMD<BFloat16>>,
+    _ a: UnsafePointer<SIMD<BFloat16>>
+) {
+    let a = unsafe a.pointee
+    unsafe result.pointee = SIMD<BFloat16>.reversedBlocks(a)
+}
+
+@inline(never)
+public func highwayReversedBlocksBF16InVectorCode(
+    _ result: UnsafeMutablePointer<SIMD<BFloat16>>,
+    _ a: UnsafePointer<SIMD<BFloat16>>
+) {
+    let a = unsafe a.pointee
+    unsafe result.pointee = SIMD<BFloat16>(raw: HighwayReference.Nothrow.reversedBlocksBF16(a.raw))
+}
+
+@inline(never)
+public func portReversedBlocksBF16ConstantAInVectorCode(
+    _ result: UnsafeMutablePointer<SIMD<BFloat16>>
+) {
+    unsafe result.pointee = SIMD<BFloat16>.reversedBlocks(
+        SIMD<BFloat16>.repeating(BFloat16(bitPattern: 26))
+    )
+}
+
+@inline(never)
+public func highwayReversedBlocksBF16ConstantAInVectorCode(
+    _ result: UnsafeMutablePointer<SIMD<BFloat16>>
+) {
+    unsafe result.pointee = SIMD<BFloat16>(
+        raw: HighwayReference.Nothrow.reversedBlocksBF16(
+            SIMD<BFloat16>(
+                raw: HighwayReference.Nothrow.repeatingBF16(BFloat16(bitPattern: 26).bitPattern)
+            ).raw
+        )
+    )
+}
 #endif

@@ -4,6 +4,158 @@ import CHighwayReference
 public import Vectorization
 
 @inline(never)
+public func portTableLookupLanesBF16(
+    _ a: SIMD<BFloat16>,
+    atUnchecked indices: SIMD<BFloat16>.Indices
+) -> SIMD<BFloat16> {
+    unsafe SIMD<BFloat16>.tableLookupLanes(a, atUnchecked: indices)
+}
+
+@inline(never)
+public func highwayTableLookupLanesBF16(
+    _ a: SIMD<BFloat16>,
+    atUnchecked indices: SIMD<Int16>
+) -> SIMD<BFloat16> {
+    SIMD<BFloat16>(raw: HighwayReference.Nothrow.tableLookupLanesBF16(a.raw, indices.raw))
+}
+
+@inline(never)
+public func portTableLookupLanesBF16ConstantA(
+    atUnchecked indices: SIMD<BFloat16>.Indices
+) -> SIMD<BFloat16> {
+    unsafe SIMD<BFloat16>.tableLookupLanes(
+        SIMD<BFloat16>.repeating(BFloat16(bitPattern: 26)),
+        atUnchecked: indices
+    )
+}
+
+@inline(never)
+public func highwayTableLookupLanesBF16ConstantA(atUnchecked indices: SIMD<Int16>) -> SIMD<BFloat16>
+{
+    SIMD<BFloat16>(
+        raw: HighwayReference.Nothrow.tableLookupLanesBF16(
+            SIMD<BFloat16>(
+                raw: HighwayReference.Nothrow.repeatingBF16(BFloat16(bitPattern: 26).bitPattern)
+            ).raw,
+            indices.raw
+        )
+    )
+}
+
+@inline(never)
+public func portTableLookupLanesBF16ConstantIndices(_ a: SIMD<BFloat16>) -> SIMD<BFloat16> {
+    unsafe SIMD<BFloat16>.tableLookupLanes(a, atUnchecked: SIMD<Int16>.repeating(1))
+}
+
+@inline(never)
+public func highwayTableLookupLanesBF16ConstantIndices(_ a: SIMD<BFloat16>) -> SIMD<BFloat16> {
+    SIMD<BFloat16>(
+        raw: HighwayReference.Nothrow.tableLookupLanesBF16(
+            a.raw,
+            SIMD<Int16>(raw: HighwayReference.Nothrow.repeatingI16(1)).raw
+        )
+    )
+}
+
+@inline(never)
+public func portTwoTablesLookupLanesBF16(
+    _ a: SIMD<BFloat16>,
+    _ b: SIMD<BFloat16>,
+    atUnchecked indices: SIMD<BFloat16>.Indices
+) -> SIMD<BFloat16> {
+    unsafe SIMD<BFloat16>.twoTablesLookupLanes(a, b, atUnchecked: indices)
+}
+
+@inline(never)
+public func highwayTwoTablesLookupLanesBF16(
+    _ a: SIMD<BFloat16>,
+    _ b: SIMD<BFloat16>,
+    atUnchecked indices: SIMD<Int16>
+) -> SIMD<BFloat16> {
+    SIMD<BFloat16>(
+        raw: HighwayReference.Nothrow.twoTablesLookupLanesBF16(a.raw, b.raw, indices.raw)
+    )
+}
+
+@inline(never)
+public func portTwoTablesLookupLanesBF16ConstantA(
+    _ b: SIMD<BFloat16>,
+    atUnchecked indices: SIMD<BFloat16>.Indices
+) -> SIMD<BFloat16> {
+    unsafe SIMD<BFloat16>.twoTablesLookupLanes(
+        SIMD<BFloat16>.repeating(BFloat16(bitPattern: 26)),
+        b,
+        atUnchecked: indices
+    )
+}
+
+@inline(never)
+public func highwayTwoTablesLookupLanesBF16ConstantA(
+    _ b: SIMD<BFloat16>,
+    atUnchecked indices: SIMD<Int16>
+) -> SIMD<BFloat16> {
+    SIMD<BFloat16>(
+        raw: HighwayReference.Nothrow.twoTablesLookupLanesBF16(
+            SIMD<BFloat16>(
+                raw: HighwayReference.Nothrow.repeatingBF16(BFloat16(bitPattern: 26).bitPattern)
+            ).raw,
+            b.raw,
+            indices.raw
+        )
+    )
+}
+
+@inline(never)
+public func portTwoTablesLookupLanesBF16ConstantB(
+    _ a: SIMD<BFloat16>,
+    atUnchecked indices: SIMD<BFloat16>.Indices
+) -> SIMD<BFloat16> {
+    unsafe SIMD<BFloat16>.twoTablesLookupLanes(
+        a,
+        SIMD<BFloat16>.repeating(BFloat16(bitPattern: 26)),
+        atUnchecked: indices
+    )
+}
+
+@inline(never)
+public func highwayTwoTablesLookupLanesBF16ConstantB(
+    _ a: SIMD<BFloat16>,
+    atUnchecked indices: SIMD<Int16>
+) -> SIMD<BFloat16> {
+    SIMD<BFloat16>(
+        raw: HighwayReference.Nothrow.twoTablesLookupLanesBF16(
+            a.raw,
+            SIMD<BFloat16>(
+                raw: HighwayReference.Nothrow.repeatingBF16(BFloat16(bitPattern: 26).bitPattern)
+            ).raw,
+            indices.raw
+        )
+    )
+}
+
+@inline(never)
+public func portTwoTablesLookupLanesBF16ConstantIndices(
+    _ a: SIMD<BFloat16>,
+    _ b: SIMD<BFloat16>
+) -> SIMD<BFloat16> {
+    unsafe SIMD<BFloat16>.twoTablesLookupLanes(a, b, atUnchecked: SIMD<Int16>.repeating(1))
+}
+
+@inline(never)
+public func highwayTwoTablesLookupLanesBF16ConstantIndices(
+    _ a: SIMD<BFloat16>,
+    _ b: SIMD<BFloat16>
+) -> SIMD<BFloat16> {
+    SIMD<BFloat16>(
+        raw: HighwayReference.Nothrow.twoTablesLookupLanesBF16(
+            a.raw,
+            b.raw,
+            SIMD<Int16>(raw: HighwayReference.Nothrow.repeatingI16(1)).raw
+        )
+    )
+}
+
+@inline(never)
 public func portIndicesBF16(fromUnchecked vector: SIMD<BFloat16>.Indices) -> SIMD<BFloat16>.Indices
 {
     unsafe SIMD<BFloat16>.indices(fromUnchecked: vector)
