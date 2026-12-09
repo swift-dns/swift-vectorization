@@ -324,6 +324,7 @@ SVE_256 VectorZeroExtendingResizingU16ToI16ConstantA
 SVE_256 VectorZeroExtendingResizingU32ToF32ConstantA
 SVE_256 VectorZeroExtendingResizingU32ToI32ConstantA
 SVE_256 VectorZeroExtendingResizingU8ToI8ConstantA
+SVE_256 LargestDigitSpanU8
 SVE BroadcastingLaneF32ConstantA
 SVE BroadcastingLaneF64ConstantA
 SVE BroadcastingLaneI32ConstantA
@@ -547,6 +548,7 @@ SVE VectorZeroExtendingResizingI64ToF64ConstantAInVectorCode
 SVE VectorZeroExtendingResizingU16ToF16ConstantAInVectorCode
 SVE VectorZeroExtendingResizingU32ToF32ConstantAInVectorCode
 SVE VectorZeroExtendingResizingU64ToF64ConstantAInVectorCode
+SVE LargestDigitSpanU8
 SVE2 BroadcastingLaneF32ConstantA
 SVE2 BroadcastingLaneF64ConstantA
 SVE2 BroadcastingLaneI32ConstantA
@@ -797,6 +799,7 @@ SVE2 VectorZeroExtendingResizingU64ToF64ConstantAInVectorCode
 SVE2 ZeroingIfNegativeF16
 SVE2 ZeroingIfNegativeF32
 SVE2 ZeroingIfNegativeF64
+SVE2 LargestDigitSpanU8
 EMU128_ARM64 IotaI64
 EMU128_ARM64 IotaU64
 EMU128_ARM64 Lookup16F32

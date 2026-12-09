@@ -229,23 +229,33 @@ extension SIMDFloatConstantTests {
         checkLoadFirstOtherwiseConstantCount(1000)
     }
 
-    @Test func loadFirstOtherwiseConstantCount4294967296() {
+    @Test(
+        .disabled(if: isSVE, "Highway narrows a count to 32 bits on SVE, which the port does not")
+    ) func loadFirstOtherwiseConstantCount4294967296() {
         checkLoadFirstOtherwiseConstantCount(4_294_967_296)
     }
 
-    @Test func loadFirstOtherwiseConstantCount4294967297() {
+    @Test(
+        .disabled(if: isSVE, "Highway narrows a count to 32 bits on SVE, which the port does not")
+    ) func loadFirstOtherwiseConstantCount4294967297() {
         checkLoadFirstOtherwiseConstantCount(4_294_967_297)
     }
 
-    @Test func loadFirstOtherwiseConstantCount4294967300() {
+    @Test(
+        .disabled(if: isSVE, "Highway narrows a count to 32 bits on SVE, which the port does not")
+    ) func loadFirstOtherwiseConstantCount4294967300() {
         checkLoadFirstOtherwiseConstantCount(4_294_967_300)
     }
 
-    @Test func loadFirstOtherwiseConstantCount4294967304() {
+    @Test(
+        .disabled(if: isSVE, "Highway narrows a count to 32 bits on SVE, which the port does not")
+    ) func loadFirstOtherwiseConstantCount4294967304() {
         checkLoadFirstOtherwiseConstantCount(4_294_967_304)
     }
 
-    @Test func loadFirstOtherwiseConstantCount4294967312() {
+    @Test(
+        .disabled(if: isSVE, "Highway narrows a count to 32 bits on SVE, which the port does not")
+    ) func loadFirstOtherwiseConstantCount4294967312() {
         checkLoadFirstOtherwiseConstantCount(4_294_967_312)
     }
 
@@ -353,23 +363,33 @@ extension SIMDFloatConstantTests {
         checkLoadFirstOtherwiseConstantCountBeforeGuardPage(1000)
     }
 
-    @Test func loadFirstOtherwiseConstantCount4294967296BeforeGuardPage() {
+    @Test(
+        .disabled(if: isSVE, "Highway narrows a count to 32 bits on SVE, which the port does not")
+    ) func loadFirstOtherwiseConstantCount4294967296BeforeGuardPage() {
         checkLoadFirstOtherwiseConstantCountBeforeGuardPage(4_294_967_296)
     }
 
-    @Test func loadFirstOtherwiseConstantCount4294967297BeforeGuardPage() {
+    @Test(
+        .disabled(if: isSVE, "Highway narrows a count to 32 bits on SVE, which the port does not")
+    ) func loadFirstOtherwiseConstantCount4294967297BeforeGuardPage() {
         checkLoadFirstOtherwiseConstantCountBeforeGuardPage(4_294_967_297)
     }
 
-    @Test func loadFirstOtherwiseConstantCount4294967300BeforeGuardPage() {
+    @Test(
+        .disabled(if: isSVE, "Highway narrows a count to 32 bits on SVE, which the port does not")
+    ) func loadFirstOtherwiseConstantCount4294967300BeforeGuardPage() {
         checkLoadFirstOtherwiseConstantCountBeforeGuardPage(4_294_967_300)
     }
 
-    @Test func loadFirstOtherwiseConstantCount4294967304BeforeGuardPage() {
+    @Test(
+        .disabled(if: isSVE, "Highway narrows a count to 32 bits on SVE, which the port does not")
+    ) func loadFirstOtherwiseConstantCount4294967304BeforeGuardPage() {
         checkLoadFirstOtherwiseConstantCountBeforeGuardPage(4_294_967_304)
     }
 
-    @Test func loadFirstOtherwiseConstantCount4294967312BeforeGuardPage() {
+    @Test(
+        .disabled(if: isSVE, "Highway narrows a count to 32 bits on SVE, which the port does not")
+    ) func loadFirstOtherwiseConstantCount4294967312BeforeGuardPage() {
         checkLoadFirstOtherwiseConstantCountBeforeGuardPage(4_294_967_312)
     }
 
@@ -377,7 +397,7 @@ extension SIMDFloatConstantTests {
     private func checkLoadFirstOtherwiseConstantOtherwise(_ value: Lane) {
         let mismatches = Mismatches("loadFirstOtherwise with otherwise repeating \(hex(value))")
         let fromInputs = Inputs.buffers(Lane.self, count: H.laneCount, seed: 0x37C1_C7DB_70CA_E78F)
-        let countInputs = Inputs.bufferCounts(lanes: H.laneCount)
+        let countInputs = Inputs.bufferCounts(lanes: H.laneCount, highwayNarrowsOnSVE: true)
         mismatches.check(
             H.repeating(value),
             H(raw: HighwayReference.repeatingF32(value)),

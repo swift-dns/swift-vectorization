@@ -868,7 +868,6 @@ struct ImmediateTemplate {
 
 struct ConstantArgument {
     let name: String
-    var cast = ""
     var applies: (Element) -> Bool = { _ in true }
     var vector = false
     var holds: ((Element) -> String)?
@@ -921,6 +920,7 @@ struct Op {
     let appendsToOutputSpan: Bool
     let clampsSpanCount: Bool
     let limitsCountToSignedMaximum: Applies?
+    let highwayNarrowsCountOnSVE: Bool
     let leavesLanesUnspecified: Bool
     let mightFaultOnMaskedOffLanes: Bool
     let storesThroughSpanElementAddress: Bool
@@ -964,6 +964,7 @@ struct Op {
         appendsToOutputSpan: Bool = true,
         clampsSpanCount: Bool = false,
         limitsCountToSignedMaximum: Applies? = nil,
+        highwayNarrowsCountOnSVE: Bool = false,
         leavesLanesUnspecified: Bool = false,
         mightFaultOnMaskedOffLanes: Bool = false,
         storesThroughSpanElementAddress: Bool = false,
@@ -1019,6 +1020,7 @@ struct Op {
         self.appendsToOutputSpan = appendsToOutputSpan
         self.clampsSpanCount = clampsSpanCount
         self.limitsCountToSignedMaximum = limitsCountToSignedMaximum
+        self.highwayNarrowsCountOnSVE = highwayNarrowsCountOnSVE
         self.leavesLanesUnspecified = leavesLanesUnspecified
         self.mightFaultOnMaskedOffLanes = mightFaultOnMaskedOffLanes
         self.storesThroughSpanElementAddress = storesThroughSpanElementAddress
@@ -3259,6 +3261,10 @@ func sveActiveLanes(_ count: String, for element: Element) -> String {
     "__builtin_sve_svwhilelt_b\(element.bits)_u32(0, (uint32_t)(\(count)))"
 }
 
+func sveCountedLanes(for element: Element) -> String {
+    "__builtin_sve_svwhilelt_b\(element.bits)_u64(0, (uint64_t)(count))"
+}
+
 func sveClampedLanes(for element: Element) -> String {
     let lanes = element.laneCount
     let clamped = "__builtin_constant_p(count) && count > \(lanes) ? \(lanes) : (uint64_t)count"
@@ -3270,7 +3276,7 @@ func sveFirstLanes(for element: Element) -> String {
     let selected = sveBuiltin(
         "sel",
         [
-            sveActiveLanes("count", for: element),
+            sveCountedLanes(for: element),
             sveBuiltin("dup_n", ["(\(unsigned.cType))-1"], for: unsigned),
             sveBuiltin("dup_n", ["0"], for: unsigned),
         ],
@@ -3446,7 +3452,7 @@ func sveWidening(from narrow: Element, to wide: Element) -> String? {
 }
 
 func sveLoadFirst(for element: Element, spanned: Bool = false) -> String {
-    let active = spanned ? sveClampedLanes(for: element) : sveActiveLanes("count", for: element)
+    let active = spanned ? sveClampedLanes(for: element) : sveCountedLanes(for: element)
     let loaded = sveBuiltin("ld1", [active, "from"], for: element)
     return vectorResult(sveResult(loaded, for: element), for: element)
 }
@@ -15245,7 +15251,6 @@ let basicOps: [Op] = [
         span: .first,
         constantArgument: ConstantArgument(
             name: "count",
-            cast: "(uint32_t)",
             applies: { element in
                 element.bits >= 32 && !(element.category == .float && element.bits == 32)
             }
@@ -15265,7 +15270,8 @@ let basicOps: [Op] = [
         helpers: TargetBodies(
             avx2: { element in x86LoadFirstHelpers(for: element) },
             sse2: { element in x86LoadFirstHelpers(for: element) }
-        )
+        ),
+        highwayNarrowsCountOnSVE: true
     ) { element in
         let size = "\(clampedCount(to: element.laneCount)) * sizeof(\(element.cType))"
         return """
@@ -17086,7 +17092,7 @@ let basicOps: [Op] = [
         .mask,
         .all,
         section: .createMask,
-        constantArgument: ConstantArgument(name: "count", cast: "(uint32_t)"),
+        constantArgument: ConstantArgument(name: "count"),
         targets: TargetBodies(
             neon: { element in signedFirstLanes(for: element) },
             sve2_128: { element in sveFirstLanes(for: element) },
@@ -17098,7 +17104,8 @@ let basicOps: [Op] = [
                 element.bits == 64
                     ? x86Int64FirstLanes(for: element) : signedFirstLanes(for: element)
             }
-        )
+        ),
+        highwayNarrowsCountOnSVE: true
     ) { element in
         let lanes = element.laneCount
         let offsets = iota(as: element.cUnsignedVector, lanes: lanes)
@@ -29426,7 +29433,7 @@ func sveBlendedStore(for element: Element) -> String {
 }
 
 func sveLoadFirstOtherwise(for element: Element) -> String {
-    let active = sveActiveLanes("count", for: element)
+    let active = sveCountedLanes(for: element)
     let loaded = sveBuiltin("ld1", [active, "from"], for: element)
     let selected = sveBuiltin(
         "sel",
@@ -29440,14 +29447,14 @@ func sveSafeFill(for element: Element) -> String {
     let filled = sveBuiltin("dup_n", ["value"], for: element)
     let stored = sveBuiltin(
         "st1",
-        [sveActiveLanes("count", for: element), "to", filled],
+        [sveCountedLanes(for: element), "to", filled],
         for: element
     )
     return "\(stored);"
 }
 
 func sveSafeCopy(for element: Element) -> String {
-    let active = sveActiveLanes("count", for: element)
+    let active = sveCountedLanes(for: element)
     let loaded = sveBuiltin("ld1", [active, "from"], for: element)
     return "\(sveBuiltin("st1", [active, "to", loaded], for: element));"
 }
@@ -30170,7 +30177,7 @@ func x86BlendedMaskedLoad(for element: Element) -> String {
 
 func sveActiveGatherLanes(selecting: Bool, firstLanes: Bool, for element: Element) -> String {
     if selecting { return svePredicate(of: "mask", for: element) }
-    return firstLanes ? sveActiveLanes("count", for: element) : sveAllLanes(of: element)
+    return firstLanes ? sveCountedLanes(for: element) : sveAllLanes(of: element)
 }
 
 func sveGathering(
@@ -30380,7 +30387,8 @@ let memoryOps: [Op] =
                     )
                 }
             ),
-            limitsCountToSignedMaximum: .allAndHalfPrecision(bits: [8, 16])
+            limitsCountToSignedMaximum: .allAndHalfPrecision(bits: [8, 16]),
+            highwayNarrowsCountOnSVE: true
         ) { element in
             portableLoadFirstOtherwise(for: element)
         },
@@ -30490,7 +30498,8 @@ let memoryOps: [Op] =
             section: .scatterGather,
             span: .gathered,
             identifier: "gatherFirst",
-            targets: x86GatherTargets(firstLanes: true)
+            targets: x86GatherTargets(firstLanes: true),
+            highwayNarrowsCountOnSVE: true
         ) { element in
             gatheredFirst(for: element)
         },
@@ -30503,7 +30512,8 @@ let memoryOps: [Op] =
             section: .scatterGather,
             span: .gathered,
             identifier: "gatherFirstOtherwise",
-            targets: x86GatherTargets(otherwise: true, firstLanes: true)
+            targets: x86GatherTargets(otherwise: true, firstLanes: true),
+            highwayNarrowsCountOnSVE: true
         ) { element in
             gatheredFirst(otherwise: true, for: element)
         },
@@ -30568,7 +30578,8 @@ let memoryOps: [Op] =
             span: .gathered,
             identifier: "scatterFirst",
             targets: x86Avx3ScatterTargets(firstLanes: true),
-            appendsToOutputSpan: false
+            appendsToOutputSpan: false,
+            highwayNarrowsCountOnSVE: true
         ) { element in
             scatteredLanes("to[indices[i]] = a[i];", condition: "i < count", for: element)
         },
@@ -45196,7 +45207,6 @@ func cBody(of op: Op, for element: Element) -> String {
         let arguments = bindings(of: op, for: element)
             .filter { !$0.cDeclaration.isEmpty }
             .map { String($0.cDeclaration.split(separator: " ").last ?? "") }
-            .map { $0 == constant.name ? "\(constant.cast)\($0)" : $0 }
         let call = "\(neonHelperName(of: op, for: element))(\(arguments.joined(separator: ", ")))"
         let delegation = op.returns == .void ? "\(call);\n  return;" : "return \(call);"
         let known =
@@ -57212,9 +57222,11 @@ func referenceInputs(
         case .count where op.clampsSpanCount:
             values = "Inputs.counts(through: \(guarded ? "H.laneCount" : "2 * H.laneCount"))"
         case .count where usesSpanCounts(of: op, for: element):
-            values = "Inputs.bufferCounts(lanes: H.laneCount)"
+            values = "Inputs.bufferCounts(lanes: H.laneCount\(narrowedCountArgument(of: op)))"
         case .count:
-            values = "Inputs.maskCounts(lanes: H.laneCount, lane: \(element.swiftMaskLane).self)"
+            let lane = "lane: \(element.swiftMaskLane).self"
+            values =
+                "Inputs.maskCounts(lanes: H.laneCount, \(lane)\(narrowedCountArgument(of: op)))"
         case .shiftAmount:
             values = "Inputs.shiftAmounts(bits: \(element.bits), inContract: \(inContract))"
         case .shiftCounts:
@@ -57409,6 +57421,17 @@ let assertionsDisabling: Disabling = (
 let maskedOffLanesDisabling: Disabling = (
     "SIMDTarget.memoryOpsMightFault", "The lanes the mask leaves out can fault on this target"
 )
+
+let narrowedCountDisabling: Disabling = (
+    "isSVE", "Highway narrows a count to 32 bits on SVE, which the port does not"
+)
+
+func narrowedCountDisablings(of op: Op, parameter: Parameter, literal: String) -> [Disabling] {
+    guard op.highwayNarrowsCountOnSVE, parameter == .count, let count = Int(literal),
+        count >= 1 << 32
+    else { return [] }
+    return [narrowedCountDisabling]
+}
 
 func outOfContractDisabling(of op: Op) -> [Disabling] {
     if op.requiresTrueLane {
@@ -61102,6 +61125,10 @@ func constantGroups(of op: Op, for element: Element) -> [[Int]] {
     }.sorted { $0.lexicographicallyPrecedes($1) }
 }
 
+func narrowedCountArgument(of op: Op) -> String {
+    op.highwayNarrowsCountOnSVE ? ", highwayNarrowsOnSVE: true" : ""
+}
+
 func usesSpanCounts(of op: Op, for element: Element) -> Bool {
     op.span != nil && op.limitsCountToSignedMaximum?.matches(element) != true
 }
@@ -62341,6 +62368,11 @@ func constantTests(of op: Op, for element: Element) -> [String] {
                             value.literal,
                             of: op.parameters[index],
                             in: op
+                        ),
+                        disabling: narrowedCountDisablings(
+                            of: op,
+                            parameter: op.parameters[index],
+                            literal: value.literal
                         ),
                         calls: ["\(helper)(\(value.literal))"]
                     )

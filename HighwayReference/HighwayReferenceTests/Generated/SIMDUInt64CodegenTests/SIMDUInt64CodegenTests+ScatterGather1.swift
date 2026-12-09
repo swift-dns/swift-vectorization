@@ -278,7 +278,7 @@ extension SIMDUInt64CodegenTests {
             seed: 0xD32B_2192_92B4_47D2,
             inContract: true
         )
-        let countInputs = Inputs.bufferCounts(lanes: H.laneCount)
+        let countInputs = Inputs.bufferCounts(lanes: H.laneCount, highwayNarrowsOnSVE: true)
         for (from, indices, count) in mixedTriples(
             fromInputs,
             indicesInputs,
@@ -318,7 +318,7 @@ extension SIMDUInt64CodegenTests {
             seed: 0x9A84_02E4_ACED_7CC5,
             inContract: true
         )
-        let countInputs = Inputs.bufferCounts(lanes: H.laneCount)
+        let countInputs = Inputs.bufferCounts(lanes: H.laneCount, highwayNarrowsOnSVE: true)
         for (from, indices, count) in mixedTriples(
             fromInputs,
             indicesInputs,
@@ -350,7 +350,7 @@ extension SIMDUInt64CodegenTests {
             seed: 0xCB64_B148_167C_469B,
             inContract: true
         )
-        let countInputs = Inputs.bufferCounts(lanes: H.laneCount)
+        let countInputs = Inputs.bufferCounts(lanes: H.laneCount, highwayNarrowsOnSVE: true)
         for (from, indices, count) in mixedTriples(
             fromInputs,
             indicesInputs,
@@ -379,7 +379,7 @@ extension SIMDUInt64CodegenTests {
     @Test func gatherFirstConstantIndices() {
         let mismatches = Mismatches("portGatherFirstU64ConstantIndices")
         let fromInputs = Inputs.buffers(Lane.self, count: H.laneCount, seed: 0x64C3_8318_37AF_D038)
-        let countInputs = Inputs.bufferCounts(lanes: H.laneCount)
+        let countInputs = Inputs.bufferCounts(lanes: H.laneCount, highwayNarrowsOnSVE: true)
         for (from, count) in everyPair(fromInputs, countInputs) {
             let (portResult, referenceResult) = from.withUnsafeBufferPointer { source in
                 (
@@ -405,7 +405,7 @@ extension SIMDUInt64CodegenTests {
     @Test func gatherFirstConstantIndicesBeforeGuardPage() {
         let mismatches = Mismatches("portGatherFirstU64ConstantIndices before a guard page")
         let fromInputs = Inputs.buffers(Lane.self, count: H.laneCount, seed: 0x47B8_E6D6_9F1D_B051)
-        let countInputs = Inputs.bufferCounts(lanes: H.laneCount)
+        let countInputs = Inputs.bufferCounts(lanes: H.laneCount, highwayNarrowsOnSVE: true)
         for (from, count) in everyPair(fromInputs, countInputs) {
             let (portResult, referenceResult) = unsafe withGuardedLanes(from) { source in
                 (
@@ -425,7 +425,7 @@ extension SIMDUInt64CodegenTests {
     @Test func gatherFirstConstantIndicesMisaligned() {
         let mismatches = Mismatches("portGatherFirstU64ConstantIndices on misaligned memory")
         let fromInputs = Inputs.buffers(Lane.self, count: H.laneCount, seed: 0x6AE4_E3AC_1B14_C565)
-        let countInputs = Inputs.bufferCounts(lanes: H.laneCount)
+        let countInputs = Inputs.bufferCounts(lanes: H.laneCount, highwayNarrowsOnSVE: true)
         for (from, count) in everyPair(fromInputs, countInputs) {
             let (portResult, referenceResult) = unsafe withMisalignedLanes(
                 from,
@@ -813,7 +813,7 @@ extension SIMDUInt64CodegenTests {
             seed: 0xEF13_0B24_35DD_5BDD,
             inContract: true
         )
-        let countInputs = Inputs.bufferCounts(lanes: H.laneCount)
+        let countInputs = Inputs.bufferCounts(lanes: H.laneCount, highwayNarrowsOnSVE: true)
         for (otherwise, from, indices, count) in mixedQuadruples(
             otherwiseInputs,
             fromInputs,
@@ -857,7 +857,7 @@ extension SIMDUInt64CodegenTests {
             seed: 0x2161_1F8F_03E5_0282,
             inContract: true
         )
-        let countInputs = Inputs.bufferCounts(lanes: H.laneCount)
+        let countInputs = Inputs.bufferCounts(lanes: H.laneCount, highwayNarrowsOnSVE: true)
         for (otherwise, from, indices, count) in mixedQuadruples(
             otherwiseInputs,
             fromInputs,
@@ -901,7 +901,7 @@ extension SIMDUInt64CodegenTests {
             seed: 0x2BC0_627C_3F2C_B6B8,
             inContract: true
         )
-        let countInputs = Inputs.bufferCounts(lanes: H.laneCount)
+        let countInputs = Inputs.bufferCounts(lanes: H.laneCount, highwayNarrowsOnSVE: true)
         for (otherwise, from, indices, count) in mixedQuadruples(
             otherwiseInputs,
             fromInputs,
@@ -942,7 +942,7 @@ extension SIMDUInt64CodegenTests {
         let mismatches = Mismatches("portGatherFirstOtherwiseU64ConstantIndices")
         let otherwiseInputs = Inputs.vectors(H.self, seed: 0x24BE_0551_709C_AB1E)
         let fromInputs = Inputs.buffers(Lane.self, count: H.laneCount, seed: 0x24BE_0651_709C_ACD1)
-        let countInputs = Inputs.bufferCounts(lanes: H.laneCount)
+        let countInputs = Inputs.bufferCounts(lanes: H.laneCount, highwayNarrowsOnSVE: true)
         for (otherwise, from, count) in mixedTriples(
             otherwiseInputs,
             fromInputs,
@@ -978,7 +978,7 @@ extension SIMDUInt64CodegenTests {
         )
         let otherwiseInputs = Inputs.vectors(H.self, seed: 0xF91A_7E72_ADF4_12AF)
         let fromInputs = Inputs.buffers(Lane.self, count: H.laneCount, seed: 0xF91A_7D72_ADF4_10FC)
-        let countInputs = Inputs.bufferCounts(lanes: H.laneCount)
+        let countInputs = Inputs.bufferCounts(lanes: H.laneCount, highwayNarrowsOnSVE: true)
         for (otherwise, from, count) in mixedTriples(
             otherwiseInputs,
             fromInputs,
@@ -1014,7 +1014,7 @@ extension SIMDUInt64CodegenTests {
         )
         let otherwiseInputs = Inputs.vectors(H.self, seed: 0xD411_1D63_F8F8_DAD7)
         let fromInputs = Inputs.buffers(Lane.self, count: H.laneCount, seed: 0xD411_1C63_F8F8_D924)
-        let countInputs = Inputs.bufferCounts(lanes: H.laneCount)
+        let countInputs = Inputs.bufferCounts(lanes: H.laneCount, highwayNarrowsOnSVE: true)
         for (otherwise, from, count) in mixedTriples(
             otherwiseInputs,
             fromInputs,
@@ -1176,7 +1176,7 @@ extension SIMDUInt64CodegenTests {
             seed: 0xFD71_26BC_831A_CBFB,
             inContract: true
         )
-        let countInputs = Inputs.bufferCounts(lanes: H.laneCount)
+        let countInputs = Inputs.bufferCounts(lanes: H.laneCount, highwayNarrowsOnSVE: true)
         for (from, indices, count) in mixedTriples(
             fromInputs,
             indicesInputs,
@@ -1218,7 +1218,7 @@ extension SIMDUInt64CodegenTests {
             seed: 0x8908_106A_92C3_95F8,
             inContract: true
         )
-        let countInputs = Inputs.bufferCounts(lanes: H.laneCount)
+        let countInputs = Inputs.bufferCounts(lanes: H.laneCount, highwayNarrowsOnSVE: true)
         for (from, indices, count) in mixedTriples(
             fromInputs,
             indicesInputs,
@@ -1260,7 +1260,7 @@ extension SIMDUInt64CodegenTests {
             seed: 0x7AE0_6CF9_5A07_105A,
             inContract: true
         )
-        let countInputs = Inputs.bufferCounts(lanes: H.laneCount)
+        let countInputs = Inputs.bufferCounts(lanes: H.laneCount, highwayNarrowsOnSVE: true)
         for (from, indices, count) in mixedTriples(
             fromInputs,
             indicesInputs,

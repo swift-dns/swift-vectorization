@@ -208,6 +208,10 @@ These differences are deliberate:
 - `firstLanes(count:)` and the `otherwise:` forms of `loadFirst` on NEON select every lane for any
   count of at least `laneCount`, as Highway's x86 and EMU128 ops do. Highway's NEON `FirstN`, and
   its `LoadNOr` of 8-bit and 16-bit lanes, wrap counts above the lane type's signed maximum.
+- On the SVE targets, `firstLanes(count:)`, the pointer forms of `loadFirst`, `storeRepeating` and
+  `copy`, the `otherwise:` forms of `loadFirst`, and the `count:` forms of `gather` and `scatter`
+  use all 64 bits of the count. Highway's SVE `FirstN`, and its ops that build on it, narrow the
+  count to 32 bits, so a count of 2^32 or more selects `count mod 2^32` lanes there.
 - The slide ops' `by:` forms trap on lane amounts outside the range Highway defines: `0..<laneCount`
   for `slideUpLanes` and `slideDownLanes` of a vector or of a mask, whose results at `laneCount`
   differ by target in Highway, and `0...laneCount` for their `fillingWith:` forms. The lookup ops'

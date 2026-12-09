@@ -10,7 +10,7 @@ extension SIMDFloatConstantTests {
     private func checkGatherFirstConstantIndices(_ value: Int32) {
         let mismatches = Mismatches("gatherFirst with indices repeating \(hex(value))")
         let fromInputs = Inputs.buffers(Lane.self, count: H.laneCount, seed: 0x03FA_91A3_ACD1_7274)
-        let countInputs = Inputs.bufferCounts(lanes: H.laneCount)
+        let countInputs = Inputs.bufferCounts(lanes: H.laneCount, highwayNarrowsOnSVE: true)
         for (from, count) in everyPair(fromInputs, countInputs) {
             let (portResult, referenceResult) = from.withUnsafeBufferPointer { source in
                 (
@@ -55,7 +55,7 @@ extension SIMDFloatConstantTests {
             seed: 0x73A4_CD64_9728_7107,
             inContract: true
         )
-        let countInputs = Inputs.bufferCounts(lanes: H.laneCount)
+        let countInputs = Inputs.bufferCounts(lanes: H.laneCount, highwayNarrowsOnSVE: true)
         mismatches.check(
             H.repeating(value),
             H(raw: HighwayReference.repeatingF32(value)),
@@ -176,7 +176,7 @@ extension SIMDFloatConstantTests {
         let mismatches = Mismatches("gatherFirstOtherwise with indices repeating \(hex(value))")
         let otherwiseInputs = Inputs.vectors(H.self, seed: 0x5714_CF64_B6F3_E35A)
         let fromInputs = Inputs.buffers(Lane.self, count: H.laneCount, seed: 0x5714_D064_B6F3_E50D)
-        let countInputs = Inputs.bufferCounts(lanes: H.laneCount)
+        let countInputs = Inputs.bufferCounts(lanes: H.laneCount, highwayNarrowsOnSVE: true)
         for (otherwise, from, count) in mixedTriples(
             otherwiseInputs,
             fromInputs,
@@ -575,7 +575,7 @@ extension SIMDFloatConstantTests {
             seed: 0xE585_56E4_98A4_36D2,
             inContract: true
         )
-        let countInputs = Inputs.bufferCounts(lanes: H.laneCount)
+        let countInputs = Inputs.bufferCounts(lanes: H.laneCount, highwayNarrowsOnSVE: true)
         mismatches.check(
             H.repeating(value),
             H(raw: HighwayReference.repeatingF32(value)),

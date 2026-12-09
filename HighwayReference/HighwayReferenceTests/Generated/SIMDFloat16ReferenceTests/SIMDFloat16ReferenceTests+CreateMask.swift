@@ -9,7 +9,11 @@ import Vectorization
 extension SIMDFloat16ReferenceTests {
     @Test func firstLanes() {
         let mismatches = Mismatches("firstLanes")
-        let countInputs = Inputs.maskCounts(lanes: H.laneCount, lane: Int16.self)
+        let countInputs = Inputs.maskCounts(
+            lanes: H.laneCount,
+            lane: Int16.self,
+            highwayNarrowsOnSVE: true
+        )
         for count in countInputs {
             mismatches.check(
                 H.firstLanes(count: count),

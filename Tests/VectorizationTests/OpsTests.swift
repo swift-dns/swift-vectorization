@@ -802,13 +802,20 @@ struct OpsTests {
             for lane in lanes..<(lanes + 4) { unsafe bytes[lane] = 0xEE }
             let readable = unsafe UnsafeBufferPointer(start: bytes, count: count)
             var loaded = ContiguousArray<UInt8>(repeating: 0, count: lanes)
+            var loadedOtherwise = ContiguousArray<UInt8>(repeating: 0, count: lanes)
             var widened = ContiguousArray<UInt16>(repeating: 0, count: W.laneCount)
 
             var loadedDestination = loaded.mutableSpan
             H.store(H.loadFirst(from: unsafe readable.span), to: &loadedDestination)
+            var otherwiseDestination = loadedOtherwise.mutableSpan
+            H.store(
+                H.loadFirst(from: unsafe readable.span, otherwise: H.repeating(0x7F)),
+                to: &otherwiseDestination
+            )
             var widenedDestination = widened.mutableSpan
             W.store(W.loadFirstWidening(from: unsafe readable.span), to: &widenedDestination)
             #expect(Array(loaded) == Array(input))
+            #expect(Array(loadedOtherwise) == Array(input))
             #expect(Array(widened) == input.prefix(W.laneCount).map(UInt16.init))
 
             for lane in 0..<lanes { unsafe bytes[lane] = 0 }

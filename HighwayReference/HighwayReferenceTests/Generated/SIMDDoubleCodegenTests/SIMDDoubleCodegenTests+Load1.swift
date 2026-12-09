@@ -84,7 +84,7 @@ extension SIMDDoubleCodegenTests {
     @Test func loadFirst() {
         let mismatches = Mismatches("portLoadFirstF64")
         let fromInputs = Inputs.buffers(Lane.self, count: H.laneCount, seed: 0xCABB_7E90_68CC_1349)
-        let countInputs = Inputs.bufferCounts(lanes: H.laneCount)
+        let countInputs = Inputs.bufferCounts(lanes: H.laneCount, highwayNarrowsOnSVE: true)
         for (from, count) in everyPair(fromInputs, countInputs) {
             let (portResult, referenceResult) = from.withUnsafeBufferPointer { source in
                 (
@@ -104,7 +104,7 @@ extension SIMDDoubleCodegenTests {
     @Test func loadFirstBeforeGuardPage() {
         let mismatches = Mismatches("portLoadFirstF64 before a guard page")
         let fromInputs = Inputs.buffers(Lane.self, count: H.laneCount, seed: 0x7142_C873_DD55_41E6)
-        let countInputs = Inputs.bufferCounts(lanes: H.laneCount)
+        let countInputs = Inputs.bufferCounts(lanes: H.laneCount, highwayNarrowsOnSVE: true)
         for (from, count) in everyPair(fromInputs, countInputs) {
             let (portResult, referenceResult) = unsafe withGuardedLanes(Array(from.prefix(count))) {
                 source in
@@ -125,7 +125,7 @@ extension SIMDDoubleCodegenTests {
     @Test func loadFirstMisaligned() {
         let mismatches = Mismatches("portLoadFirstF64 on misaligned memory")
         let fromInputs = Inputs.buffers(Lane.self, count: H.laneCount, seed: 0x1330_1B4E_81DB_4EEC)
-        let countInputs = Inputs.bufferCounts(lanes: H.laneCount)
+        let countInputs = Inputs.bufferCounts(lanes: H.laneCount, highwayNarrowsOnSVE: true)
         for (from, count) in everyPair(fromInputs, countInputs) {
             let (portResult, referenceResult) = unsafe withMisalignedLanes(
                 from,
@@ -664,7 +664,7 @@ extension SIMDDoubleCodegenTests {
         let mismatches = Mismatches("portLoadFirstOtherwiseF64")
         let otherwiseInputs = Inputs.vectors(H.self, seed: 0x757C_AB86_564E_73CB)
         let fromInputs = Inputs.buffers(Lane.self, count: H.laneCount, seed: 0x757C_AA86_564E_7218)
-        let countInputs = Inputs.bufferCounts(lanes: H.laneCount)
+        let countInputs = Inputs.bufferCounts(lanes: H.laneCount, highwayNarrowsOnSVE: true)
         for (otherwise, from, count) in mixedTriples(
             otherwiseInputs,
             fromInputs,
@@ -698,7 +698,7 @@ extension SIMDDoubleCodegenTests {
         let mismatches = Mismatches("portLoadFirstOtherwiseF64 before a guard page")
         let otherwiseInputs = Inputs.vectors(H.self, seed: 0x8992_38CC_7188_6D90)
         let fromInputs = Inputs.buffers(Lane.self, count: H.laneCount, seed: 0x8992_39CC_7188_6F43)
-        let countInputs = Inputs.bufferCounts(lanes: H.laneCount)
+        let countInputs = Inputs.bufferCounts(lanes: H.laneCount, highwayNarrowsOnSVE: true)
         for (otherwise, from, count) in mixedTriples(
             otherwiseInputs,
             fromInputs,
@@ -733,7 +733,7 @@ extension SIMDDoubleCodegenTests {
         let mismatches = Mismatches("portLoadFirstOtherwiseF64 on misaligned memory")
         let otherwiseInputs = Inputs.vectors(H.self, seed: 0xF14B_2520_7614_A272)
         let fromInputs = Inputs.buffers(Lane.self, count: H.laneCount, seed: 0xF14B_2620_7614_A425)
-        let countInputs = Inputs.bufferCounts(lanes: H.laneCount)
+        let countInputs = Inputs.bufferCounts(lanes: H.laneCount, highwayNarrowsOnSVE: true)
         for (otherwise, from, count) in mixedTriples(
             otherwiseInputs,
             fromInputs,
@@ -851,7 +851,7 @@ extension SIMDDoubleCodegenTests {
     @Test func loadFirstOtherwiseConstantOtherwise() {
         let mismatches = Mismatches("portLoadFirstOtherwiseF64ConstantOtherwise")
         let fromInputs = Inputs.buffers(Lane.self, count: H.laneCount, seed: 0x5999_24B2_D6C5_F11A)
-        let countInputs = Inputs.bufferCounts(lanes: H.laneCount)
+        let countInputs = Inputs.bufferCounts(lanes: H.laneCount, highwayNarrowsOnSVE: true)
         for (from, count) in everyPair(fromInputs, countInputs) {
             let (portResult, referenceResult) = from.withUnsafeBufferPointer { source in
                 (
@@ -879,7 +879,7 @@ extension SIMDDoubleCodegenTests {
             "portLoadFirstOtherwiseF64ConstantOtherwise before a guard page"
         )
         let fromInputs = Inputs.buffers(Lane.self, count: H.laneCount, seed: 0x6EB0_DD77_9E2B_EF8D)
-        let countInputs = Inputs.bufferCounts(lanes: H.laneCount)
+        let countInputs = Inputs.bufferCounts(lanes: H.laneCount, highwayNarrowsOnSVE: true)
         for (from, count) in everyPair(fromInputs, countInputs) {
             let (portResult, referenceResult) = unsafe withGuardedLanes(Array(from.prefix(count))) {
                 source in
@@ -902,7 +902,7 @@ extension SIMDDoubleCodegenTests {
             "portLoadFirstOtherwiseF64ConstantOtherwise on misaligned memory"
         )
         let fromInputs = Inputs.buffers(Lane.self, count: H.laneCount, seed: 0xED0A_A46E_D9DA_F293)
-        let countInputs = Inputs.bufferCounts(lanes: H.laneCount)
+        let countInputs = Inputs.bufferCounts(lanes: H.laneCount, highwayNarrowsOnSVE: true)
         for (from, count) in everyPair(fromInputs, countInputs) {
             let (portResult, referenceResult) = unsafe withMisalignedLanes(
                 from,
