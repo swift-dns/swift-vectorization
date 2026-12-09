@@ -35,6 +35,7 @@ NEON SelectBelowSpanU16
 NEON SelectBelowSpanU32
 NEON SelectBelowSpanU64
 NEON SelectBelowSpanU8
+NEON TwoTablesLookupLanesBF16ConstantB
 SSE2 DividingI16
 SSE2 DividingU8
 SSE2 MultiplyingHighU64
