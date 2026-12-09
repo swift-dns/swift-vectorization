@@ -1596,18 +1596,16 @@ extension SIMD where Lane == Float {
     ///
     /// Corresponds to Google Highway's `SlideUpLanes`.
     ///
-    /// The result is implementation-defined if `lanes` equals `laneCount`.
-    ///
     /// - Parameters:
     ///   - vector: The vector to slide up.
     ///   - lanes: The number of lanes to slide up by.
     /// - Returns: The vector slid up by `lanes` lanes.
-    /// - Precondition: `lanes` is in range of `0...laneCount`.
+    /// - Precondition: `lanes` is in range of `0..<laneCount`.
     @export(implementation) @inline(always)
     public static func slideUpLanes(_ vector: SIMD, by lanes: Int) -> SIMD {
         precondition(
-            lanes >= 0 && lanes <= laneCount,
-            "Lane amount is negative or more than a vector has lanes"
+            lanes >= 0 && lanes < laneCount,
+            "Lane amount is negative or at least as many as a vector has lanes"
         )
         return unsafe slideUpLanes(vector, byUnchecked: lanes)
     }
@@ -1616,18 +1614,16 @@ extension SIMD where Lane == Float {
     ///
     /// Corresponds to Google Highway's `SlideUpLanes`.
     ///
-    /// The result is implementation-defined if `lanes` equals `laneCount`.
-    ///
     /// - Parameters:
     ///   - vector: The vector to slide up.
     ///   - lanes: The number of lanes to slide up by.
     /// - Returns: The vector slid up by `lanes` lanes.
-    /// - Requires: `lanes` is in range of `0...laneCount`.
+    /// - Requires: `lanes` is in range of `0..<laneCount`.
     @unsafe @export(implementation) @inline(always)
     public static func slideUpLanes(_ vector: SIMD, byUnchecked lanes: Int) -> SIMD {
         assert(
-            lanes >= 0 && lanes <= laneCount,
-            "Lane amount is negative or more than a vector has lanes"
+            lanes >= 0 && lanes < laneCount,
+            "Lane amount is negative or at least as many as a vector has lanes"
         )
         return SIMD(raw: cvectorization_ops_slide_up_lanes_f32(vector.raw, lanes))
     }
@@ -1680,18 +1676,16 @@ extension SIMD where Lane == Float {
     ///
     /// Corresponds to Google Highway's `SlideDownLanes`.
     ///
-    /// The result is implementation-defined if `lanes` equals `laneCount`.
-    ///
     /// - Parameters:
     ///   - vector: The vector to slide down.
     ///   - lanes: The number of lanes to slide down by.
     /// - Returns: The vector slid down by `lanes` lanes.
-    /// - Precondition: `lanes` is in range of `0...laneCount`.
+    /// - Precondition: `lanes` is in range of `0..<laneCount`.
     @export(implementation) @inline(always)
     public static func slideDownLanes(_ vector: SIMD, by lanes: Int) -> SIMD {
         precondition(
-            lanes >= 0 && lanes <= laneCount,
-            "Lane amount is negative or more than a vector has lanes"
+            lanes >= 0 && lanes < laneCount,
+            "Lane amount is negative or at least as many as a vector has lanes"
         )
         return unsafe slideDownLanes(vector, byUnchecked: lanes)
     }
@@ -1700,18 +1694,16 @@ extension SIMD where Lane == Float {
     ///
     /// Corresponds to Google Highway's `SlideDownLanes`.
     ///
-    /// The result is implementation-defined if `lanes` equals `laneCount`.
-    ///
     /// - Parameters:
     ///   - vector: The vector to slide down.
     ///   - lanes: The number of lanes to slide down by.
     /// - Returns: The vector slid down by `lanes` lanes.
-    /// - Requires: `lanes` is in range of `0...laneCount`.
+    /// - Requires: `lanes` is in range of `0..<laneCount`.
     @unsafe @export(implementation) @inline(always)
     public static func slideDownLanes(_ vector: SIMD, byUnchecked lanes: Int) -> SIMD {
         assert(
-            lanes >= 0 && lanes <= laneCount,
-            "Lane amount is negative or more than a vector has lanes"
+            lanes >= 0 && lanes < laneCount,
+            "Lane amount is negative or at least as many as a vector has lanes"
         )
         return SIMD(raw: cvectorization_ops_slide_down_lanes_f32(vector.raw, lanes))
     }

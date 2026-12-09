@@ -20,20 +20,6 @@ extension SIMDInt32ReferenceTests {
         mismatches.record()
     }
 
-    @Test func slideUpLanesOutOfContract() {
-        let mismatches = Mismatches("slideUpLanes out of contract")
-        let aInputs = Inputs.vectors(H.self, seed: 0x7508_F224_5413_7757)
-        let lanesInputs = Inputs.laneAmounts(lanes: H.laneCount, inContract: false)
-        for (a, lanes) in everyPair(aInputs, lanesInputs) {
-            mismatches.check(
-                H.slideUpLanes(a, by: lanes),
-                H(raw: HighwayReference.slideUpLanesI32(a.raw, lanes)),
-                "a: \(describe(a)), lanes: \(lanes)"
-            )
-        }
-        mismatches.record()
-    }
-
     @Test func slideUpLanesFillingWith() {
         let mismatches = Mismatches("slideUpLanesFillingWith")
         let fillInputs = Inputs.vectors(H.self, seed: 0x7CF6_02FC_B24F_86CF)
@@ -78,20 +64,6 @@ extension SIMDInt32ReferenceTests {
         let mismatches = Mismatches("slideDownLanes")
         let aInputs = Inputs.vectors(H.self, seed: 0x0CEC_AEF7_3B9F_F705)
         let lanesInputs = Inputs.laneAmounts(lanes: H.laneCount, inContract: true)
-        for (a, lanes) in everyPair(aInputs, lanesInputs) {
-            mismatches.check(
-                H.slideDownLanes(a, by: lanes),
-                H(raw: HighwayReference.slideDownLanesI32(a.raw, lanes)),
-                "a: \(describe(a)), lanes: \(lanes)"
-            )
-        }
-        mismatches.record()
-    }
-
-    @Test func slideDownLanesOutOfContract() {
-        let mismatches = Mismatches("slideDownLanes out of contract")
-        let aInputs = Inputs.vectors(H.self, seed: 0xC051_8F7D_34F1_5DCE)
-        let lanesInputs = Inputs.laneAmounts(lanes: H.laneCount, inContract: false)
         for (a, lanes) in everyPair(aInputs, lanesInputs) {
             mismatches.check(
                 H.slideDownLanes(a, by: lanes),

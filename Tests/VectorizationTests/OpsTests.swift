@@ -532,6 +532,48 @@ struct OpsTests {
         }
     }
 
+    @Test("A mask slide by all lanes but one leaves a single lane true")
+    func slideMasks() {
+        typealias H = SIMD<UInt8>
+        let lanes = H.laneCount
+        let mask = H.repeatingMask(true)
+
+        let up = H.slideUpLanes(mask, by: lanes - 1)
+        let down = H.slideDownLanes(mask, by: lanes - 1)
+        let uncheckedUp = unsafe H.slideUpLanes(mask, byUnchecked: lanes - 1)
+        let uncheckedDown = unsafe H.slideDownLanes(mask, byUnchecked: lanes - 1)
+
+        for slid in [up, uncheckedUp] {
+            #expect(H.trueCount(slid) == 1)
+            #expect(H.firstTrueIndex(slid) == lanes - 1)
+        }
+        for slid in [down, uncheckedDown] {
+            #expect(H.trueCount(slid) == 1)
+            #expect(H.firstTrueIndex(slid) == 0)
+        }
+    }
+
+    @Test("A slide with a fill by all lanes returns the fill")
+    func slideFillingByAllLanes() {
+        typealias H = SIMD<UInt8>
+        let lanes = H.laneCount
+        let input = ContiguousArray((0..<lanes).map { UInt8($0 &+ 1) })
+        let filler = ContiguousArray((0..<lanes).map { UInt8($0 &+ 0x41) })
+        let vector = H.load(from: input.span)
+        let fill = H.load(from: filler.span)
+
+        #expect(stored(H.slideUpLanes(vector, by: lanes, fillingWith: fill)) == Array(filler))
+        #expect(stored(H.slideDownLanes(vector, by: lanes, fillingWith: fill)) == Array(filler))
+        #expect(
+            stored(unsafe H.slideUpLanes(vector, byUnchecked: lanes, fillingWith: fill))
+                == Array(filler)
+        )
+        #expect(
+            stored(unsafe H.slideDownLanes(vector, byUnchecked: lanes, fillingWith: fill))
+                == Array(filler)
+        )
+    }
+
     @Test("A partial load only reads the lanes it is asked for")
     func partialLoad() {
         typealias H = SIMD<UInt8>
@@ -1483,29 +1525,42 @@ struct OpsTests {
         }
     }
 
-    @Test("Checked lane amount ops trap on an amount outside 0...laneCount")
-    func checkedLaneAmountOpsTrap() async {
+    @Test("Checked slides trap on an amount outside 0..<laneCount")
+    func checkedSlidesTrap() async {
         await #expect(processExitsWith: .failure) {
             _ = SIMD<UInt8>.slideUpLanes(SIMD<UInt8>.repeatingMask(true), by: -1)
         }
         await #expect(processExitsWith: .failure) {
+            _ = SIMD<UInt8>.slideUpLanes(
+                SIMD<UInt8>.repeatingMask(true),
+                by: SIMD<UInt8>.laneCount
+            )
+        }
+        await #expect(processExitsWith: .failure) {
+            _ = SIMD<UInt8>.slideDownLanes(SIMD<UInt8>.repeatingMask(true), by: -1)
+        }
+        await #expect(processExitsWith: .failure) {
             _ = SIMD<UInt8>.slideDownLanes(
                 SIMD<UInt8>.repeatingMask(true),
-                by: SIMD<UInt8>.laneCount + 1
+                by: SIMD<UInt8>.laneCount
             )
         }
         await #expect(processExitsWith: .failure) {
             _ = SIMD<UInt8>.slideUpLanes(SIMD<UInt8>.zero(), by: -1)
         }
         await #expect(processExitsWith: .failure) {
-            _ = SIMD<UInt8>.slideUpLanes(SIMD<UInt8>.zero(), by: SIMD<UInt8>.laneCount + 1)
+            _ = SIMD<UInt8>.slideUpLanes(SIMD<UInt8>.zero(), by: SIMD<UInt8>.laneCount)
         }
         await #expect(processExitsWith: .failure) {
             _ = SIMD<UInt8>.slideDownLanes(SIMD<UInt8>.zero(), by: -1)
         }
         await #expect(processExitsWith: .failure) {
-            _ = SIMD<UInt8>.slideDownLanes(SIMD<UInt8>.zero(), by: SIMD<UInt8>.laneCount + 1)
+            _ = SIMD<UInt8>.slideDownLanes(SIMD<UInt8>.zero(), by: SIMD<UInt8>.laneCount)
         }
+    }
+
+    @Test("Checked slides with a fill trap on an amount outside 0...laneCount")
+    func checkedFillingSlidesTrap() async {
         await #expect(processExitsWith: .failure) {
             _ = SIMD<UInt8>.slideUpLanes(
                 SIMD<UInt8>.zero(),

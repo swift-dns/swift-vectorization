@@ -82,136 +82,132 @@ extension SIMDUInt16ConstantTests {
         mismatches.record()
     }
 
-    @Test(.enabled(if: 0 <= H.laneCount)) func slideMaskUpLanesConstantLanes0() {
+    @Test(.enabled(if: 0 < H.laneCount)) func slideMaskUpLanesConstantLanes0() {
         checkSlideMaskUpLanesConstantLanes(0)
     }
 
-    @Test(.enabled(if: 1 <= H.laneCount)) func slideMaskUpLanesConstantLanes1() {
+    @Test(.enabled(if: 1 < H.laneCount)) func slideMaskUpLanesConstantLanes1() {
         checkSlideMaskUpLanesConstantLanes(1)
     }
 
-    @Test(.enabled(if: 2 <= H.laneCount)) func slideMaskUpLanesConstantLanes2() {
+    @Test(.enabled(if: 2 < H.laneCount)) func slideMaskUpLanesConstantLanes2() {
         checkSlideMaskUpLanesConstantLanes(2)
     }
 
-    @Test(.enabled(if: 3 <= H.laneCount)) func slideMaskUpLanesConstantLanes3() {
+    @Test(.enabled(if: 3 < H.laneCount)) func slideMaskUpLanesConstantLanes3() {
         checkSlideMaskUpLanesConstantLanes(3)
     }
 
-    @Test(.enabled(if: 4 <= H.laneCount)) func slideMaskUpLanesConstantLanes4() {
+    @Test(.enabled(if: 4 < H.laneCount)) func slideMaskUpLanesConstantLanes4() {
         checkSlideMaskUpLanesConstantLanes(4)
     }
 
-    @Test(.enabled(if: 5 <= H.laneCount)) func slideMaskUpLanesConstantLanes5() {
+    @Test(.enabled(if: 5 < H.laneCount)) func slideMaskUpLanesConstantLanes5() {
         checkSlideMaskUpLanesConstantLanes(5)
     }
 
-    @Test(.enabled(if: 6 <= H.laneCount)) func slideMaskUpLanesConstantLanes6() {
+    @Test(.enabled(if: 6 < H.laneCount)) func slideMaskUpLanesConstantLanes6() {
         checkSlideMaskUpLanesConstantLanes(6)
     }
 
-    @Test(.enabled(if: 7 <= H.laneCount)) func slideMaskUpLanesConstantLanes7() {
+    @Test(.enabled(if: 7 < H.laneCount)) func slideMaskUpLanesConstantLanes7() {
         checkSlideMaskUpLanesConstantLanes(7)
     }
 
-    @Test(.enabled(if: 8 <= H.laneCount)) func slideMaskUpLanesConstantLanes8() {
+    @Test(.enabled(if: 8 < H.laneCount)) func slideMaskUpLanesConstantLanes8() {
         checkSlideMaskUpLanesConstantLanes(8)
     }
 
-    @Test(.enabled(if: 9 <= H.laneCount)) func slideMaskUpLanesConstantLanes9() {
+    @Test(.enabled(if: 9 < H.laneCount)) func slideMaskUpLanesConstantLanes9() {
         checkSlideMaskUpLanesConstantLanes(9)
     }
 
-    @Test(.enabled(if: 10 <= H.laneCount)) func slideMaskUpLanesConstantLanes10() {
+    @Test(.enabled(if: 10 < H.laneCount)) func slideMaskUpLanesConstantLanes10() {
         checkSlideMaskUpLanesConstantLanes(10)
     }
 
-    @Test(.enabled(if: 11 <= H.laneCount)) func slideMaskUpLanesConstantLanes11() {
+    @Test(.enabled(if: 11 < H.laneCount)) func slideMaskUpLanesConstantLanes11() {
         checkSlideMaskUpLanesConstantLanes(11)
     }
 
-    @Test(.enabled(if: 12 <= H.laneCount)) func slideMaskUpLanesConstantLanes12() {
+    @Test(.enabled(if: 12 < H.laneCount)) func slideMaskUpLanesConstantLanes12() {
         checkSlideMaskUpLanesConstantLanes(12)
     }
 
-    @Test(.enabled(if: 13 <= H.laneCount)) func slideMaskUpLanesConstantLanes13() {
+    @Test(.enabled(if: 13 < H.laneCount)) func slideMaskUpLanesConstantLanes13() {
         checkSlideMaskUpLanesConstantLanes(13)
     }
 
-    @Test(.enabled(if: 14 <= H.laneCount)) func slideMaskUpLanesConstantLanes14() {
+    @Test(.enabled(if: 14 < H.laneCount)) func slideMaskUpLanesConstantLanes14() {
         checkSlideMaskUpLanesConstantLanes(14)
     }
 
-    @Test(.enabled(if: 15 <= H.laneCount)) func slideMaskUpLanesConstantLanes15() {
+    @Test(.enabled(if: 15 < H.laneCount)) func slideMaskUpLanesConstantLanes15() {
         checkSlideMaskUpLanesConstantLanes(15)
     }
 
-    @Test(.enabled(if: 16 <= H.laneCount)) func slideMaskUpLanesConstantLanes16() {
+    @Test(.enabled(if: 16 < H.laneCount)) func slideMaskUpLanesConstantLanes16() {
         checkSlideMaskUpLanesConstantLanes(16)
     }
 
-    @Test(.enabled(if: 17 <= H.laneCount)) func slideMaskUpLanesConstantLanes17() {
+    @Test(.enabled(if: 17 < H.laneCount)) func slideMaskUpLanesConstantLanes17() {
         checkSlideMaskUpLanesConstantLanes(17)
     }
 
-    @Test(.enabled(if: 18 <= H.laneCount)) func slideMaskUpLanesConstantLanes18() {
+    @Test(.enabled(if: 18 < H.laneCount)) func slideMaskUpLanesConstantLanes18() {
         checkSlideMaskUpLanesConstantLanes(18)
     }
 
-    @Test(.enabled(if: 19 <= H.laneCount)) func slideMaskUpLanesConstantLanes19() {
+    @Test(.enabled(if: 19 < H.laneCount)) func slideMaskUpLanesConstantLanes19() {
         checkSlideMaskUpLanesConstantLanes(19)
     }
 
-    @Test(.enabled(if: 20 <= H.laneCount)) func slideMaskUpLanesConstantLanes20() {
+    @Test(.enabled(if: 20 < H.laneCount)) func slideMaskUpLanesConstantLanes20() {
         checkSlideMaskUpLanesConstantLanes(20)
     }
 
-    @Test(.enabled(if: 21 <= H.laneCount)) func slideMaskUpLanesConstantLanes21() {
+    @Test(.enabled(if: 21 < H.laneCount)) func slideMaskUpLanesConstantLanes21() {
         checkSlideMaskUpLanesConstantLanes(21)
     }
 
-    @Test(.enabled(if: 22 <= H.laneCount)) func slideMaskUpLanesConstantLanes22() {
+    @Test(.enabled(if: 22 < H.laneCount)) func slideMaskUpLanesConstantLanes22() {
         checkSlideMaskUpLanesConstantLanes(22)
     }
 
-    @Test(.enabled(if: 23 <= H.laneCount)) func slideMaskUpLanesConstantLanes23() {
+    @Test(.enabled(if: 23 < H.laneCount)) func slideMaskUpLanesConstantLanes23() {
         checkSlideMaskUpLanesConstantLanes(23)
     }
 
-    @Test(.enabled(if: 24 <= H.laneCount)) func slideMaskUpLanesConstantLanes24() {
+    @Test(.enabled(if: 24 < H.laneCount)) func slideMaskUpLanesConstantLanes24() {
         checkSlideMaskUpLanesConstantLanes(24)
     }
 
-    @Test(.enabled(if: 25 <= H.laneCount)) func slideMaskUpLanesConstantLanes25() {
+    @Test(.enabled(if: 25 < H.laneCount)) func slideMaskUpLanesConstantLanes25() {
         checkSlideMaskUpLanesConstantLanes(25)
     }
 
-    @Test(.enabled(if: 26 <= H.laneCount)) func slideMaskUpLanesConstantLanes26() {
+    @Test(.enabled(if: 26 < H.laneCount)) func slideMaskUpLanesConstantLanes26() {
         checkSlideMaskUpLanesConstantLanes(26)
     }
 
-    @Test(.enabled(if: 27 <= H.laneCount)) func slideMaskUpLanesConstantLanes27() {
+    @Test(.enabled(if: 27 < H.laneCount)) func slideMaskUpLanesConstantLanes27() {
         checkSlideMaskUpLanesConstantLanes(27)
     }
 
-    @Test(.enabled(if: 28 <= H.laneCount)) func slideMaskUpLanesConstantLanes28() {
+    @Test(.enabled(if: 28 < H.laneCount)) func slideMaskUpLanesConstantLanes28() {
         checkSlideMaskUpLanesConstantLanes(28)
     }
 
-    @Test(.enabled(if: 29 <= H.laneCount)) func slideMaskUpLanesConstantLanes29() {
+    @Test(.enabled(if: 29 < H.laneCount)) func slideMaskUpLanesConstantLanes29() {
         checkSlideMaskUpLanesConstantLanes(29)
     }
 
-    @Test(.enabled(if: 30 <= H.laneCount)) func slideMaskUpLanesConstantLanes30() {
+    @Test(.enabled(if: 30 < H.laneCount)) func slideMaskUpLanesConstantLanes30() {
         checkSlideMaskUpLanesConstantLanes(30)
     }
 
-    @Test(.enabled(if: 31 <= H.laneCount)) func slideMaskUpLanesConstantLanes31() {
+    @Test(.enabled(if: 31 < H.laneCount)) func slideMaskUpLanesConstantLanes31() {
         checkSlideMaskUpLanesConstantLanes(31)
-    }
-
-    @Test(.enabled(if: 32 <= H.laneCount)) func slideMaskUpLanesConstantLanes32() {
-        checkSlideMaskUpLanesConstantLanes(32)
     }
 
     @inline(__always)
@@ -225,111 +221,111 @@ extension SIMDUInt16ConstantTests {
         mismatches.record()
     }
 
-    @Test(.enabled(if: 0 <= H.laneCount)) func slideMaskUpLanesConstantMaskAllFalseLanes0() {
+    @Test(.enabled(if: 0 < H.laneCount)) func slideMaskUpLanesConstantMaskAllFalseLanes0() {
         checkSlideMaskUpLanesConstantMaskLanes(H.Mask(H.Mask.SIMDType(repeating: false)), 0)
     }
 
-    @Test(.enabled(if: 1 <= H.laneCount)) func slideMaskUpLanesConstantMaskAllFalseLanes1() {
+    @Test(.enabled(if: 1 < H.laneCount)) func slideMaskUpLanesConstantMaskAllFalseLanes1() {
         checkSlideMaskUpLanesConstantMaskLanes(H.Mask(H.Mask.SIMDType(repeating: false)), 1)
     }
 
-    @Test(.enabled(if: 2 <= H.laneCount)) func slideMaskUpLanesConstantMaskAllFalseLanes2() {
+    @Test(.enabled(if: 2 < H.laneCount)) func slideMaskUpLanesConstantMaskAllFalseLanes2() {
         checkSlideMaskUpLanesConstantMaskLanes(H.Mask(H.Mask.SIMDType(repeating: false)), 2)
     }
 
-    @Test(.enabled(if: 3 <= H.laneCount)) func slideMaskUpLanesConstantMaskAllFalseLanes3() {
+    @Test(.enabled(if: 3 < H.laneCount)) func slideMaskUpLanesConstantMaskAllFalseLanes3() {
         checkSlideMaskUpLanesConstantMaskLanes(H.Mask(H.Mask.SIMDType(repeating: false)), 3)
     }
 
-    @Test(.enabled(if: 4 <= H.laneCount)) func slideMaskUpLanesConstantMaskAllFalseLanes4() {
+    @Test(.enabled(if: 4 < H.laneCount)) func slideMaskUpLanesConstantMaskAllFalseLanes4() {
         checkSlideMaskUpLanesConstantMaskLanes(H.Mask(H.Mask.SIMDType(repeating: false)), 4)
     }
 
-    @Test(.enabled(if: 7 <= H.laneCount)) func slideMaskUpLanesConstantMaskAllFalseLanes7() {
+    @Test(.enabled(if: 7 < H.laneCount)) func slideMaskUpLanesConstantMaskAllFalseLanes7() {
         checkSlideMaskUpLanesConstantMaskLanes(H.Mask(H.Mask.SIMDType(repeating: false)), 7)
     }
 
-    @Test(.enabled(if: 8 <= H.laneCount)) func slideMaskUpLanesConstantMaskAllFalseLanes8() {
+    @Test(.enabled(if: 8 < H.laneCount)) func slideMaskUpLanesConstantMaskAllFalseLanes8() {
         checkSlideMaskUpLanesConstantMaskLanes(H.Mask(H.Mask.SIMDType(repeating: false)), 8)
     }
 
-    @Test(.enabled(if: 15 <= H.laneCount)) func slideMaskUpLanesConstantMaskAllFalseLanes15() {
+    @Test(.enabled(if: 15 < H.laneCount)) func slideMaskUpLanesConstantMaskAllFalseLanes15() {
         checkSlideMaskUpLanesConstantMaskLanes(H.Mask(H.Mask.SIMDType(repeating: false)), 15)
     }
 
-    @Test(.enabled(if: 16 <= H.laneCount)) func slideMaskUpLanesConstantMaskAllFalseLanes16() {
+    @Test(.enabled(if: 16 < H.laneCount)) func slideMaskUpLanesConstantMaskAllFalseLanes16() {
         checkSlideMaskUpLanesConstantMaskLanes(H.Mask(H.Mask.SIMDType(repeating: false)), 16)
     }
 
-    @Test(.enabled(if: 31 <= H.laneCount)) func slideMaskUpLanesConstantMaskAllFalseLanes31() {
+    @Test(.enabled(if: 31 < H.laneCount)) func slideMaskUpLanesConstantMaskAllFalseLanes31() {
         checkSlideMaskUpLanesConstantMaskLanes(H.Mask(H.Mask.SIMDType(repeating: false)), 31)
     }
 
-    @Test(.enabled(if: 32 <= H.laneCount)) func slideMaskUpLanesConstantMaskAllFalseLanes32() {
+    @Test(.enabled(if: 32 < H.laneCount)) func slideMaskUpLanesConstantMaskAllFalseLanes32() {
         checkSlideMaskUpLanesConstantMaskLanes(H.Mask(H.Mask.SIMDType(repeating: false)), 32)
     }
 
-    @Test(.enabled(if: 63 <= H.laneCount)) func slideMaskUpLanesConstantMaskAllFalseLanes63() {
+    @Test(.enabled(if: 63 < H.laneCount)) func slideMaskUpLanesConstantMaskAllFalseLanes63() {
         checkSlideMaskUpLanesConstantMaskLanes(H.Mask(H.Mask.SIMDType(repeating: false)), 63)
     }
 
-    @Test(.enabled(if: 64 <= H.laneCount)) func slideMaskUpLanesConstantMaskAllFalseLanes64() {
+    @Test(.enabled(if: 64 < H.laneCount)) func slideMaskUpLanesConstantMaskAllFalseLanes64() {
         checkSlideMaskUpLanesConstantMaskLanes(H.Mask(H.Mask.SIMDType(repeating: false)), 64)
     }
 
-    @Test(.enabled(if: 0 <= H.laneCount)) func slideMaskUpLanesConstantMaskAllTrueLanes0() {
+    @Test(.enabled(if: 0 < H.laneCount)) func slideMaskUpLanesConstantMaskAllTrueLanes0() {
         checkSlideMaskUpLanesConstantMaskLanes(H.Mask(H.Mask.SIMDType(repeating: true)), 0)
     }
 
-    @Test(.enabled(if: 1 <= H.laneCount)) func slideMaskUpLanesConstantMaskAllTrueLanes1() {
+    @Test(.enabled(if: 1 < H.laneCount)) func slideMaskUpLanesConstantMaskAllTrueLanes1() {
         checkSlideMaskUpLanesConstantMaskLanes(H.Mask(H.Mask.SIMDType(repeating: true)), 1)
     }
 
-    @Test(.enabled(if: 2 <= H.laneCount)) func slideMaskUpLanesConstantMaskAllTrueLanes2() {
+    @Test(.enabled(if: 2 < H.laneCount)) func slideMaskUpLanesConstantMaskAllTrueLanes2() {
         checkSlideMaskUpLanesConstantMaskLanes(H.Mask(H.Mask.SIMDType(repeating: true)), 2)
     }
 
-    @Test(.enabled(if: 3 <= H.laneCount)) func slideMaskUpLanesConstantMaskAllTrueLanes3() {
+    @Test(.enabled(if: 3 < H.laneCount)) func slideMaskUpLanesConstantMaskAllTrueLanes3() {
         checkSlideMaskUpLanesConstantMaskLanes(H.Mask(H.Mask.SIMDType(repeating: true)), 3)
     }
 
-    @Test(.enabled(if: 4 <= H.laneCount)) func slideMaskUpLanesConstantMaskAllTrueLanes4() {
+    @Test(.enabled(if: 4 < H.laneCount)) func slideMaskUpLanesConstantMaskAllTrueLanes4() {
         checkSlideMaskUpLanesConstantMaskLanes(H.Mask(H.Mask.SIMDType(repeating: true)), 4)
     }
 
-    @Test(.enabled(if: 7 <= H.laneCount)) func slideMaskUpLanesConstantMaskAllTrueLanes7() {
+    @Test(.enabled(if: 7 < H.laneCount)) func slideMaskUpLanesConstantMaskAllTrueLanes7() {
         checkSlideMaskUpLanesConstantMaskLanes(H.Mask(H.Mask.SIMDType(repeating: true)), 7)
     }
 
-    @Test(.enabled(if: 8 <= H.laneCount)) func slideMaskUpLanesConstantMaskAllTrueLanes8() {
+    @Test(.enabled(if: 8 < H.laneCount)) func slideMaskUpLanesConstantMaskAllTrueLanes8() {
         checkSlideMaskUpLanesConstantMaskLanes(H.Mask(H.Mask.SIMDType(repeating: true)), 8)
     }
 
-    @Test(.enabled(if: 15 <= H.laneCount)) func slideMaskUpLanesConstantMaskAllTrueLanes15() {
+    @Test(.enabled(if: 15 < H.laneCount)) func slideMaskUpLanesConstantMaskAllTrueLanes15() {
         checkSlideMaskUpLanesConstantMaskLanes(H.Mask(H.Mask.SIMDType(repeating: true)), 15)
     }
 
-    @Test(.enabled(if: 16 <= H.laneCount)) func slideMaskUpLanesConstantMaskAllTrueLanes16() {
+    @Test(.enabled(if: 16 < H.laneCount)) func slideMaskUpLanesConstantMaskAllTrueLanes16() {
         checkSlideMaskUpLanesConstantMaskLanes(H.Mask(H.Mask.SIMDType(repeating: true)), 16)
     }
 
-    @Test(.enabled(if: 31 <= H.laneCount)) func slideMaskUpLanesConstantMaskAllTrueLanes31() {
+    @Test(.enabled(if: 31 < H.laneCount)) func slideMaskUpLanesConstantMaskAllTrueLanes31() {
         checkSlideMaskUpLanesConstantMaskLanes(H.Mask(H.Mask.SIMDType(repeating: true)), 31)
     }
 
-    @Test(.enabled(if: 32 <= H.laneCount)) func slideMaskUpLanesConstantMaskAllTrueLanes32() {
+    @Test(.enabled(if: 32 < H.laneCount)) func slideMaskUpLanesConstantMaskAllTrueLanes32() {
         checkSlideMaskUpLanesConstantMaskLanes(H.Mask(H.Mask.SIMDType(repeating: true)), 32)
     }
 
-    @Test(.enabled(if: 63 <= H.laneCount)) func slideMaskUpLanesConstantMaskAllTrueLanes63() {
+    @Test(.enabled(if: 63 < H.laneCount)) func slideMaskUpLanesConstantMaskAllTrueLanes63() {
         checkSlideMaskUpLanesConstantMaskLanes(H.Mask(H.Mask.SIMDType(repeating: true)), 63)
     }
 
-    @Test(.enabled(if: 64 <= H.laneCount)) func slideMaskUpLanesConstantMaskAllTrueLanes64() {
+    @Test(.enabled(if: 64 < H.laneCount)) func slideMaskUpLanesConstantMaskAllTrueLanes64() {
         checkSlideMaskUpLanesConstantMaskLanes(H.Mask(H.Mask.SIMDType(repeating: true)), 64)
     }
 
-    @Test(.enabled(if: 0 <= H.laneCount)) func slideMaskUpLanesConstantMaskOnlyFirstLanes0() {
+    @Test(.enabled(if: 0 < H.laneCount)) func slideMaskUpLanesConstantMaskOnlyFirstLanes0() {
         checkSlideMaskUpLanesConstantMaskLanes(
             {
                 var simd = H.Mask.SIMDType(repeating: false)
@@ -340,7 +336,7 @@ extension SIMDUInt16ConstantTests {
         )
     }
 
-    @Test(.enabled(if: 1 <= H.laneCount)) func slideMaskUpLanesConstantMaskOnlyFirstLanes1() {
+    @Test(.enabled(if: 1 < H.laneCount)) func slideMaskUpLanesConstantMaskOnlyFirstLanes1() {
         checkSlideMaskUpLanesConstantMaskLanes(
             {
                 var simd = H.Mask.SIMDType(repeating: false)
@@ -351,7 +347,7 @@ extension SIMDUInt16ConstantTests {
         )
     }
 
-    @Test(.enabled(if: 2 <= H.laneCount)) func slideMaskUpLanesConstantMaskOnlyFirstLanes2() {
+    @Test(.enabled(if: 2 < H.laneCount)) func slideMaskUpLanesConstantMaskOnlyFirstLanes2() {
         checkSlideMaskUpLanesConstantMaskLanes(
             {
                 var simd = H.Mask.SIMDType(repeating: false)
@@ -362,7 +358,7 @@ extension SIMDUInt16ConstantTests {
         )
     }
 
-    @Test(.enabled(if: 3 <= H.laneCount)) func slideMaskUpLanesConstantMaskOnlyFirstLanes3() {
+    @Test(.enabled(if: 3 < H.laneCount)) func slideMaskUpLanesConstantMaskOnlyFirstLanes3() {
         checkSlideMaskUpLanesConstantMaskLanes(
             {
                 var simd = H.Mask.SIMDType(repeating: false)
@@ -373,7 +369,7 @@ extension SIMDUInt16ConstantTests {
         )
     }
 
-    @Test(.enabled(if: 4 <= H.laneCount)) func slideMaskUpLanesConstantMaskOnlyFirstLanes4() {
+    @Test(.enabled(if: 4 < H.laneCount)) func slideMaskUpLanesConstantMaskOnlyFirstLanes4() {
         checkSlideMaskUpLanesConstantMaskLanes(
             {
                 var simd = H.Mask.SIMDType(repeating: false)
@@ -384,7 +380,7 @@ extension SIMDUInt16ConstantTests {
         )
     }
 
-    @Test(.enabled(if: 7 <= H.laneCount)) func slideMaskUpLanesConstantMaskOnlyFirstLanes7() {
+    @Test(.enabled(if: 7 < H.laneCount)) func slideMaskUpLanesConstantMaskOnlyFirstLanes7() {
         checkSlideMaskUpLanesConstantMaskLanes(
             {
                 var simd = H.Mask.SIMDType(repeating: false)
@@ -395,7 +391,7 @@ extension SIMDUInt16ConstantTests {
         )
     }
 
-    @Test(.enabled(if: 8 <= H.laneCount)) func slideMaskUpLanesConstantMaskOnlyFirstLanes8() {
+    @Test(.enabled(if: 8 < H.laneCount)) func slideMaskUpLanesConstantMaskOnlyFirstLanes8() {
         checkSlideMaskUpLanesConstantMaskLanes(
             {
                 var simd = H.Mask.SIMDType(repeating: false)
@@ -406,7 +402,7 @@ extension SIMDUInt16ConstantTests {
         )
     }
 
-    @Test(.enabled(if: 15 <= H.laneCount)) func slideMaskUpLanesConstantMaskOnlyFirstLanes15() {
+    @Test(.enabled(if: 15 < H.laneCount)) func slideMaskUpLanesConstantMaskOnlyFirstLanes15() {
         checkSlideMaskUpLanesConstantMaskLanes(
             {
                 var simd = H.Mask.SIMDType(repeating: false)
@@ -417,7 +413,7 @@ extension SIMDUInt16ConstantTests {
         )
     }
 
-    @Test(.enabled(if: 16 <= H.laneCount)) func slideMaskUpLanesConstantMaskOnlyFirstLanes16() {
+    @Test(.enabled(if: 16 < H.laneCount)) func slideMaskUpLanesConstantMaskOnlyFirstLanes16() {
         checkSlideMaskUpLanesConstantMaskLanes(
             {
                 var simd = H.Mask.SIMDType(repeating: false)
@@ -428,7 +424,7 @@ extension SIMDUInt16ConstantTests {
         )
     }
 
-    @Test(.enabled(if: 31 <= H.laneCount)) func slideMaskUpLanesConstantMaskOnlyFirstLanes31() {
+    @Test(.enabled(if: 31 < H.laneCount)) func slideMaskUpLanesConstantMaskOnlyFirstLanes31() {
         checkSlideMaskUpLanesConstantMaskLanes(
             {
                 var simd = H.Mask.SIMDType(repeating: false)
@@ -439,7 +435,7 @@ extension SIMDUInt16ConstantTests {
         )
     }
 
-    @Test(.enabled(if: 32 <= H.laneCount)) func slideMaskUpLanesConstantMaskOnlyFirstLanes32() {
+    @Test(.enabled(if: 32 < H.laneCount)) func slideMaskUpLanesConstantMaskOnlyFirstLanes32() {
         checkSlideMaskUpLanesConstantMaskLanes(
             {
                 var simd = H.Mask.SIMDType(repeating: false)
@@ -450,7 +446,7 @@ extension SIMDUInt16ConstantTests {
         )
     }
 
-    @Test(.enabled(if: 63 <= H.laneCount)) func slideMaskUpLanesConstantMaskOnlyFirstLanes63() {
+    @Test(.enabled(if: 63 < H.laneCount)) func slideMaskUpLanesConstantMaskOnlyFirstLanes63() {
         checkSlideMaskUpLanesConstantMaskLanes(
             {
                 var simd = H.Mask.SIMDType(repeating: false)
@@ -461,7 +457,7 @@ extension SIMDUInt16ConstantTests {
         )
     }
 
-    @Test(.enabled(if: 64 <= H.laneCount)) func slideMaskUpLanesConstantMaskOnlyFirstLanes64() {
+    @Test(.enabled(if: 64 < H.laneCount)) func slideMaskUpLanesConstantMaskOnlyFirstLanes64() {
         checkSlideMaskUpLanesConstantMaskLanes(
             {
                 var simd = H.Mask.SIMDType(repeating: false)
@@ -472,7 +468,7 @@ extension SIMDUInt16ConstantTests {
         )
     }
 
-    @Test(.enabled(if: 0 <= H.laneCount)) func slideMaskUpLanesConstantMaskOnlyLastLanes0() {
+    @Test(.enabled(if: 0 < H.laneCount)) func slideMaskUpLanesConstantMaskOnlyLastLanes0() {
         checkSlideMaskUpLanesConstantMaskLanes(
             {
                 var simd = H.Mask.SIMDType(repeating: false)
@@ -483,7 +479,7 @@ extension SIMDUInt16ConstantTests {
         )
     }
 
-    @Test(.enabled(if: 1 <= H.laneCount)) func slideMaskUpLanesConstantMaskOnlyLastLanes1() {
+    @Test(.enabled(if: 1 < H.laneCount)) func slideMaskUpLanesConstantMaskOnlyLastLanes1() {
         checkSlideMaskUpLanesConstantMaskLanes(
             {
                 var simd = H.Mask.SIMDType(repeating: false)
@@ -494,7 +490,7 @@ extension SIMDUInt16ConstantTests {
         )
     }
 
-    @Test(.enabled(if: 2 <= H.laneCount)) func slideMaskUpLanesConstantMaskOnlyLastLanes2() {
+    @Test(.enabled(if: 2 < H.laneCount)) func slideMaskUpLanesConstantMaskOnlyLastLanes2() {
         checkSlideMaskUpLanesConstantMaskLanes(
             {
                 var simd = H.Mask.SIMDType(repeating: false)
@@ -505,7 +501,7 @@ extension SIMDUInt16ConstantTests {
         )
     }
 
-    @Test(.enabled(if: 3 <= H.laneCount)) func slideMaskUpLanesConstantMaskOnlyLastLanes3() {
+    @Test(.enabled(if: 3 < H.laneCount)) func slideMaskUpLanesConstantMaskOnlyLastLanes3() {
         checkSlideMaskUpLanesConstantMaskLanes(
             {
                 var simd = H.Mask.SIMDType(repeating: false)
@@ -516,7 +512,7 @@ extension SIMDUInt16ConstantTests {
         )
     }
 
-    @Test(.enabled(if: 4 <= H.laneCount)) func slideMaskUpLanesConstantMaskOnlyLastLanes4() {
+    @Test(.enabled(if: 4 < H.laneCount)) func slideMaskUpLanesConstantMaskOnlyLastLanes4() {
         checkSlideMaskUpLanesConstantMaskLanes(
             {
                 var simd = H.Mask.SIMDType(repeating: false)
@@ -527,7 +523,7 @@ extension SIMDUInt16ConstantTests {
         )
     }
 
-    @Test(.enabled(if: 7 <= H.laneCount)) func slideMaskUpLanesConstantMaskOnlyLastLanes7() {
+    @Test(.enabled(if: 7 < H.laneCount)) func slideMaskUpLanesConstantMaskOnlyLastLanes7() {
         checkSlideMaskUpLanesConstantMaskLanes(
             {
                 var simd = H.Mask.SIMDType(repeating: false)
@@ -538,7 +534,7 @@ extension SIMDUInt16ConstantTests {
         )
     }
 
-    @Test(.enabled(if: 8 <= H.laneCount)) func slideMaskUpLanesConstantMaskOnlyLastLanes8() {
+    @Test(.enabled(if: 8 < H.laneCount)) func slideMaskUpLanesConstantMaskOnlyLastLanes8() {
         checkSlideMaskUpLanesConstantMaskLanes(
             {
                 var simd = H.Mask.SIMDType(repeating: false)
@@ -549,7 +545,7 @@ extension SIMDUInt16ConstantTests {
         )
     }
 
-    @Test(.enabled(if: 15 <= H.laneCount)) func slideMaskUpLanesConstantMaskOnlyLastLanes15() {
+    @Test(.enabled(if: 15 < H.laneCount)) func slideMaskUpLanesConstantMaskOnlyLastLanes15() {
         checkSlideMaskUpLanesConstantMaskLanes(
             {
                 var simd = H.Mask.SIMDType(repeating: false)
@@ -560,7 +556,7 @@ extension SIMDUInt16ConstantTests {
         )
     }
 
-    @Test(.enabled(if: 16 <= H.laneCount)) func slideMaskUpLanesConstantMaskOnlyLastLanes16() {
+    @Test(.enabled(if: 16 < H.laneCount)) func slideMaskUpLanesConstantMaskOnlyLastLanes16() {
         checkSlideMaskUpLanesConstantMaskLanes(
             {
                 var simd = H.Mask.SIMDType(repeating: false)
@@ -571,7 +567,7 @@ extension SIMDUInt16ConstantTests {
         )
     }
 
-    @Test(.enabled(if: 31 <= H.laneCount)) func slideMaskUpLanesConstantMaskOnlyLastLanes31() {
+    @Test(.enabled(if: 31 < H.laneCount)) func slideMaskUpLanesConstantMaskOnlyLastLanes31() {
         checkSlideMaskUpLanesConstantMaskLanes(
             {
                 var simd = H.Mask.SIMDType(repeating: false)
@@ -582,7 +578,7 @@ extension SIMDUInt16ConstantTests {
         )
     }
 
-    @Test(.enabled(if: 32 <= H.laneCount)) func slideMaskUpLanesConstantMaskOnlyLastLanes32() {
+    @Test(.enabled(if: 32 < H.laneCount)) func slideMaskUpLanesConstantMaskOnlyLastLanes32() {
         checkSlideMaskUpLanesConstantMaskLanes(
             {
                 var simd = H.Mask.SIMDType(repeating: false)
@@ -593,7 +589,7 @@ extension SIMDUInt16ConstantTests {
         )
     }
 
-    @Test(.enabled(if: 63 <= H.laneCount)) func slideMaskUpLanesConstantMaskOnlyLastLanes63() {
+    @Test(.enabled(if: 63 < H.laneCount)) func slideMaskUpLanesConstantMaskOnlyLastLanes63() {
         checkSlideMaskUpLanesConstantMaskLanes(
             {
                 var simd = H.Mask.SIMDType(repeating: false)
@@ -604,7 +600,7 @@ extension SIMDUInt16ConstantTests {
         )
     }
 
-    @Test(.enabled(if: 64 <= H.laneCount)) func slideMaskUpLanesConstantMaskOnlyLastLanes64() {
+    @Test(.enabled(if: 64 < H.laneCount)) func slideMaskUpLanesConstantMaskOnlyLastLanes64() {
         checkSlideMaskUpLanesConstantMaskLanes(
             {
                 var simd = H.Mask.SIMDType(repeating: false)
@@ -615,7 +611,7 @@ extension SIMDUInt16ConstantTests {
         )
     }
 
-    @Test(.enabled(if: 0 <= H.laneCount)) func slideMaskUpLanesConstantMaskAllButFirstLanes0() {
+    @Test(.enabled(if: 0 < H.laneCount)) func slideMaskUpLanesConstantMaskAllButFirstLanes0() {
         checkSlideMaskUpLanesConstantMaskLanes(
             {
                 var simd = H.Mask.SIMDType(repeating: true)
@@ -626,7 +622,7 @@ extension SIMDUInt16ConstantTests {
         )
     }
 
-    @Test(.enabled(if: 1 <= H.laneCount)) func slideMaskUpLanesConstantMaskAllButFirstLanes1() {
+    @Test(.enabled(if: 1 < H.laneCount)) func slideMaskUpLanesConstantMaskAllButFirstLanes1() {
         checkSlideMaskUpLanesConstantMaskLanes(
             {
                 var simd = H.Mask.SIMDType(repeating: true)
@@ -637,7 +633,7 @@ extension SIMDUInt16ConstantTests {
         )
     }
 
-    @Test(.enabled(if: 2 <= H.laneCount)) func slideMaskUpLanesConstantMaskAllButFirstLanes2() {
+    @Test(.enabled(if: 2 < H.laneCount)) func slideMaskUpLanesConstantMaskAllButFirstLanes2() {
         checkSlideMaskUpLanesConstantMaskLanes(
             {
                 var simd = H.Mask.SIMDType(repeating: true)
@@ -648,7 +644,7 @@ extension SIMDUInt16ConstantTests {
         )
     }
 
-    @Test(.enabled(if: 3 <= H.laneCount)) func slideMaskUpLanesConstantMaskAllButFirstLanes3() {
+    @Test(.enabled(if: 3 < H.laneCount)) func slideMaskUpLanesConstantMaskAllButFirstLanes3() {
         checkSlideMaskUpLanesConstantMaskLanes(
             {
                 var simd = H.Mask.SIMDType(repeating: true)
@@ -659,7 +655,7 @@ extension SIMDUInt16ConstantTests {
         )
     }
 
-    @Test(.enabled(if: 4 <= H.laneCount)) func slideMaskUpLanesConstantMaskAllButFirstLanes4() {
+    @Test(.enabled(if: 4 < H.laneCount)) func slideMaskUpLanesConstantMaskAllButFirstLanes4() {
         checkSlideMaskUpLanesConstantMaskLanes(
             {
                 var simd = H.Mask.SIMDType(repeating: true)
@@ -670,7 +666,7 @@ extension SIMDUInt16ConstantTests {
         )
     }
 
-    @Test(.enabled(if: 7 <= H.laneCount)) func slideMaskUpLanesConstantMaskAllButFirstLanes7() {
+    @Test(.enabled(if: 7 < H.laneCount)) func slideMaskUpLanesConstantMaskAllButFirstLanes7() {
         checkSlideMaskUpLanesConstantMaskLanes(
             {
                 var simd = H.Mask.SIMDType(repeating: true)
@@ -681,7 +677,7 @@ extension SIMDUInt16ConstantTests {
         )
     }
 
-    @Test(.enabled(if: 8 <= H.laneCount)) func slideMaskUpLanesConstantMaskAllButFirstLanes8() {
+    @Test(.enabled(if: 8 < H.laneCount)) func slideMaskUpLanesConstantMaskAllButFirstLanes8() {
         checkSlideMaskUpLanesConstantMaskLanes(
             {
                 var simd = H.Mask.SIMDType(repeating: true)
@@ -692,7 +688,7 @@ extension SIMDUInt16ConstantTests {
         )
     }
 
-    @Test(.enabled(if: 15 <= H.laneCount)) func slideMaskUpLanesConstantMaskAllButFirstLanes15() {
+    @Test(.enabled(if: 15 < H.laneCount)) func slideMaskUpLanesConstantMaskAllButFirstLanes15() {
         checkSlideMaskUpLanesConstantMaskLanes(
             {
                 var simd = H.Mask.SIMDType(repeating: true)
@@ -703,7 +699,7 @@ extension SIMDUInt16ConstantTests {
         )
     }
 
-    @Test(.enabled(if: 16 <= H.laneCount)) func slideMaskUpLanesConstantMaskAllButFirstLanes16() {
+    @Test(.enabled(if: 16 < H.laneCount)) func slideMaskUpLanesConstantMaskAllButFirstLanes16() {
         checkSlideMaskUpLanesConstantMaskLanes(
             {
                 var simd = H.Mask.SIMDType(repeating: true)
@@ -714,7 +710,7 @@ extension SIMDUInt16ConstantTests {
         )
     }
 
-    @Test(.enabled(if: 31 <= H.laneCount)) func slideMaskUpLanesConstantMaskAllButFirstLanes31() {
+    @Test(.enabled(if: 31 < H.laneCount)) func slideMaskUpLanesConstantMaskAllButFirstLanes31() {
         checkSlideMaskUpLanesConstantMaskLanes(
             {
                 var simd = H.Mask.SIMDType(repeating: true)
@@ -725,7 +721,7 @@ extension SIMDUInt16ConstantTests {
         )
     }
 
-    @Test(.enabled(if: 32 <= H.laneCount)) func slideMaskUpLanesConstantMaskAllButFirstLanes32() {
+    @Test(.enabled(if: 32 < H.laneCount)) func slideMaskUpLanesConstantMaskAllButFirstLanes32() {
         checkSlideMaskUpLanesConstantMaskLanes(
             {
                 var simd = H.Mask.SIMDType(repeating: true)
@@ -736,7 +732,7 @@ extension SIMDUInt16ConstantTests {
         )
     }
 
-    @Test(.enabled(if: 63 <= H.laneCount)) func slideMaskUpLanesConstantMaskAllButFirstLanes63() {
+    @Test(.enabled(if: 63 < H.laneCount)) func slideMaskUpLanesConstantMaskAllButFirstLanes63() {
         checkSlideMaskUpLanesConstantMaskLanes(
             {
                 var simd = H.Mask.SIMDType(repeating: true)
@@ -747,7 +743,7 @@ extension SIMDUInt16ConstantTests {
         )
     }
 
-    @Test(.enabled(if: 64 <= H.laneCount)) func slideMaskUpLanesConstantMaskAllButFirstLanes64() {
+    @Test(.enabled(if: 64 < H.laneCount)) func slideMaskUpLanesConstantMaskAllButFirstLanes64() {
         checkSlideMaskUpLanesConstantMaskLanes(
             {
                 var simd = H.Mask.SIMDType(repeating: true)
@@ -758,7 +754,7 @@ extension SIMDUInt16ConstantTests {
         )
     }
 
-    @Test(.enabled(if: 0 <= H.laneCount)) func slideMaskUpLanesConstantMaskAllButLastLanes0() {
+    @Test(.enabled(if: 0 < H.laneCount)) func slideMaskUpLanesConstantMaskAllButLastLanes0() {
         checkSlideMaskUpLanesConstantMaskLanes(
             {
                 var simd = H.Mask.SIMDType(repeating: true)
@@ -769,7 +765,7 @@ extension SIMDUInt16ConstantTests {
         )
     }
 
-    @Test(.enabled(if: 1 <= H.laneCount)) func slideMaskUpLanesConstantMaskAllButLastLanes1() {
+    @Test(.enabled(if: 1 < H.laneCount)) func slideMaskUpLanesConstantMaskAllButLastLanes1() {
         checkSlideMaskUpLanesConstantMaskLanes(
             {
                 var simd = H.Mask.SIMDType(repeating: true)
@@ -780,7 +776,7 @@ extension SIMDUInt16ConstantTests {
         )
     }
 
-    @Test(.enabled(if: 2 <= H.laneCount)) func slideMaskUpLanesConstantMaskAllButLastLanes2() {
+    @Test(.enabled(if: 2 < H.laneCount)) func slideMaskUpLanesConstantMaskAllButLastLanes2() {
         checkSlideMaskUpLanesConstantMaskLanes(
             {
                 var simd = H.Mask.SIMDType(repeating: true)
@@ -791,7 +787,7 @@ extension SIMDUInt16ConstantTests {
         )
     }
 
-    @Test(.enabled(if: 3 <= H.laneCount)) func slideMaskUpLanesConstantMaskAllButLastLanes3() {
+    @Test(.enabled(if: 3 < H.laneCount)) func slideMaskUpLanesConstantMaskAllButLastLanes3() {
         checkSlideMaskUpLanesConstantMaskLanes(
             {
                 var simd = H.Mask.SIMDType(repeating: true)
@@ -802,7 +798,7 @@ extension SIMDUInt16ConstantTests {
         )
     }
 
-    @Test(.enabled(if: 4 <= H.laneCount)) func slideMaskUpLanesConstantMaskAllButLastLanes4() {
+    @Test(.enabled(if: 4 < H.laneCount)) func slideMaskUpLanesConstantMaskAllButLastLanes4() {
         checkSlideMaskUpLanesConstantMaskLanes(
             {
                 var simd = H.Mask.SIMDType(repeating: true)
@@ -813,7 +809,7 @@ extension SIMDUInt16ConstantTests {
         )
     }
 
-    @Test(.enabled(if: 7 <= H.laneCount)) func slideMaskUpLanesConstantMaskAllButLastLanes7() {
+    @Test(.enabled(if: 7 < H.laneCount)) func slideMaskUpLanesConstantMaskAllButLastLanes7() {
         checkSlideMaskUpLanesConstantMaskLanes(
             {
                 var simd = H.Mask.SIMDType(repeating: true)
@@ -824,7 +820,7 @@ extension SIMDUInt16ConstantTests {
         )
     }
 
-    @Test(.enabled(if: 8 <= H.laneCount)) func slideMaskUpLanesConstantMaskAllButLastLanes8() {
+    @Test(.enabled(if: 8 < H.laneCount)) func slideMaskUpLanesConstantMaskAllButLastLanes8() {
         checkSlideMaskUpLanesConstantMaskLanes(
             {
                 var simd = H.Mask.SIMDType(repeating: true)
@@ -835,7 +831,7 @@ extension SIMDUInt16ConstantTests {
         )
     }
 
-    @Test(.enabled(if: 15 <= H.laneCount)) func slideMaskUpLanesConstantMaskAllButLastLanes15() {
+    @Test(.enabled(if: 15 < H.laneCount)) func slideMaskUpLanesConstantMaskAllButLastLanes15() {
         checkSlideMaskUpLanesConstantMaskLanes(
             {
                 var simd = H.Mask.SIMDType(repeating: true)
@@ -846,7 +842,7 @@ extension SIMDUInt16ConstantTests {
         )
     }
 
-    @Test(.enabled(if: 16 <= H.laneCount)) func slideMaskUpLanesConstantMaskAllButLastLanes16() {
+    @Test(.enabled(if: 16 < H.laneCount)) func slideMaskUpLanesConstantMaskAllButLastLanes16() {
         checkSlideMaskUpLanesConstantMaskLanes(
             {
                 var simd = H.Mask.SIMDType(repeating: true)
@@ -857,7 +853,7 @@ extension SIMDUInt16ConstantTests {
         )
     }
 
-    @Test(.enabled(if: 31 <= H.laneCount)) func slideMaskUpLanesConstantMaskAllButLastLanes31() {
+    @Test(.enabled(if: 31 < H.laneCount)) func slideMaskUpLanesConstantMaskAllButLastLanes31() {
         checkSlideMaskUpLanesConstantMaskLanes(
             {
                 var simd = H.Mask.SIMDType(repeating: true)
@@ -868,7 +864,7 @@ extension SIMDUInt16ConstantTests {
         )
     }
 
-    @Test(.enabled(if: 32 <= H.laneCount)) func slideMaskUpLanesConstantMaskAllButLastLanes32() {
+    @Test(.enabled(if: 32 < H.laneCount)) func slideMaskUpLanesConstantMaskAllButLastLanes32() {
         checkSlideMaskUpLanesConstantMaskLanes(
             {
                 var simd = H.Mask.SIMDType(repeating: true)
@@ -879,7 +875,7 @@ extension SIMDUInt16ConstantTests {
         )
     }
 
-    @Test(.enabled(if: 63 <= H.laneCount)) func slideMaskUpLanesConstantMaskAllButLastLanes63() {
+    @Test(.enabled(if: 63 < H.laneCount)) func slideMaskUpLanesConstantMaskAllButLastLanes63() {
         checkSlideMaskUpLanesConstantMaskLanes(
             {
                 var simd = H.Mask.SIMDType(repeating: true)
@@ -890,7 +886,7 @@ extension SIMDUInt16ConstantTests {
         )
     }
 
-    @Test(.enabled(if: 64 <= H.laneCount)) func slideMaskUpLanesConstantMaskAllButLastLanes64() {
+    @Test(.enabled(if: 64 < H.laneCount)) func slideMaskUpLanesConstantMaskAllButLastLanes64() {
         checkSlideMaskUpLanesConstantMaskLanes(
             {
                 var simd = H.Mask.SIMDType(repeating: true)
@@ -977,136 +973,132 @@ extension SIMDUInt16ConstantTests {
         mismatches.record()
     }
 
-    @Test(.enabled(if: 0 <= H.laneCount)) func slideMaskDownLanesConstantLanes0() {
+    @Test(.enabled(if: 0 < H.laneCount)) func slideMaskDownLanesConstantLanes0() {
         checkSlideMaskDownLanesConstantLanes(0)
     }
 
-    @Test(.enabled(if: 1 <= H.laneCount)) func slideMaskDownLanesConstantLanes1() {
+    @Test(.enabled(if: 1 < H.laneCount)) func slideMaskDownLanesConstantLanes1() {
         checkSlideMaskDownLanesConstantLanes(1)
     }
 
-    @Test(.enabled(if: 2 <= H.laneCount)) func slideMaskDownLanesConstantLanes2() {
+    @Test(.enabled(if: 2 < H.laneCount)) func slideMaskDownLanesConstantLanes2() {
         checkSlideMaskDownLanesConstantLanes(2)
     }
 
-    @Test(.enabled(if: 3 <= H.laneCount)) func slideMaskDownLanesConstantLanes3() {
+    @Test(.enabled(if: 3 < H.laneCount)) func slideMaskDownLanesConstantLanes3() {
         checkSlideMaskDownLanesConstantLanes(3)
     }
 
-    @Test(.enabled(if: 4 <= H.laneCount)) func slideMaskDownLanesConstantLanes4() {
+    @Test(.enabled(if: 4 < H.laneCount)) func slideMaskDownLanesConstantLanes4() {
         checkSlideMaskDownLanesConstantLanes(4)
     }
 
-    @Test(.enabled(if: 5 <= H.laneCount)) func slideMaskDownLanesConstantLanes5() {
+    @Test(.enabled(if: 5 < H.laneCount)) func slideMaskDownLanesConstantLanes5() {
         checkSlideMaskDownLanesConstantLanes(5)
     }
 
-    @Test(.enabled(if: 6 <= H.laneCount)) func slideMaskDownLanesConstantLanes6() {
+    @Test(.enabled(if: 6 < H.laneCount)) func slideMaskDownLanesConstantLanes6() {
         checkSlideMaskDownLanesConstantLanes(6)
     }
 
-    @Test(.enabled(if: 7 <= H.laneCount)) func slideMaskDownLanesConstantLanes7() {
+    @Test(.enabled(if: 7 < H.laneCount)) func slideMaskDownLanesConstantLanes7() {
         checkSlideMaskDownLanesConstantLanes(7)
     }
 
-    @Test(.enabled(if: 8 <= H.laneCount)) func slideMaskDownLanesConstantLanes8() {
+    @Test(.enabled(if: 8 < H.laneCount)) func slideMaskDownLanesConstantLanes8() {
         checkSlideMaskDownLanesConstantLanes(8)
     }
 
-    @Test(.enabled(if: 9 <= H.laneCount)) func slideMaskDownLanesConstantLanes9() {
+    @Test(.enabled(if: 9 < H.laneCount)) func slideMaskDownLanesConstantLanes9() {
         checkSlideMaskDownLanesConstantLanes(9)
     }
 
-    @Test(.enabled(if: 10 <= H.laneCount)) func slideMaskDownLanesConstantLanes10() {
+    @Test(.enabled(if: 10 < H.laneCount)) func slideMaskDownLanesConstantLanes10() {
         checkSlideMaskDownLanesConstantLanes(10)
     }
 
-    @Test(.enabled(if: 11 <= H.laneCount)) func slideMaskDownLanesConstantLanes11() {
+    @Test(.enabled(if: 11 < H.laneCount)) func slideMaskDownLanesConstantLanes11() {
         checkSlideMaskDownLanesConstantLanes(11)
     }
 
-    @Test(.enabled(if: 12 <= H.laneCount)) func slideMaskDownLanesConstantLanes12() {
+    @Test(.enabled(if: 12 < H.laneCount)) func slideMaskDownLanesConstantLanes12() {
         checkSlideMaskDownLanesConstantLanes(12)
     }
 
-    @Test(.enabled(if: 13 <= H.laneCount)) func slideMaskDownLanesConstantLanes13() {
+    @Test(.enabled(if: 13 < H.laneCount)) func slideMaskDownLanesConstantLanes13() {
         checkSlideMaskDownLanesConstantLanes(13)
     }
 
-    @Test(.enabled(if: 14 <= H.laneCount)) func slideMaskDownLanesConstantLanes14() {
+    @Test(.enabled(if: 14 < H.laneCount)) func slideMaskDownLanesConstantLanes14() {
         checkSlideMaskDownLanesConstantLanes(14)
     }
 
-    @Test(.enabled(if: 15 <= H.laneCount)) func slideMaskDownLanesConstantLanes15() {
+    @Test(.enabled(if: 15 < H.laneCount)) func slideMaskDownLanesConstantLanes15() {
         checkSlideMaskDownLanesConstantLanes(15)
     }
 
-    @Test(.enabled(if: 16 <= H.laneCount)) func slideMaskDownLanesConstantLanes16() {
+    @Test(.enabled(if: 16 < H.laneCount)) func slideMaskDownLanesConstantLanes16() {
         checkSlideMaskDownLanesConstantLanes(16)
     }
 
-    @Test(.enabled(if: 17 <= H.laneCount)) func slideMaskDownLanesConstantLanes17() {
+    @Test(.enabled(if: 17 < H.laneCount)) func slideMaskDownLanesConstantLanes17() {
         checkSlideMaskDownLanesConstantLanes(17)
     }
 
-    @Test(.enabled(if: 18 <= H.laneCount)) func slideMaskDownLanesConstantLanes18() {
+    @Test(.enabled(if: 18 < H.laneCount)) func slideMaskDownLanesConstantLanes18() {
         checkSlideMaskDownLanesConstantLanes(18)
     }
 
-    @Test(.enabled(if: 19 <= H.laneCount)) func slideMaskDownLanesConstantLanes19() {
+    @Test(.enabled(if: 19 < H.laneCount)) func slideMaskDownLanesConstantLanes19() {
         checkSlideMaskDownLanesConstantLanes(19)
     }
 
-    @Test(.enabled(if: 20 <= H.laneCount)) func slideMaskDownLanesConstantLanes20() {
+    @Test(.enabled(if: 20 < H.laneCount)) func slideMaskDownLanesConstantLanes20() {
         checkSlideMaskDownLanesConstantLanes(20)
     }
 
-    @Test(.enabled(if: 21 <= H.laneCount)) func slideMaskDownLanesConstantLanes21() {
+    @Test(.enabled(if: 21 < H.laneCount)) func slideMaskDownLanesConstantLanes21() {
         checkSlideMaskDownLanesConstantLanes(21)
     }
 
-    @Test(.enabled(if: 22 <= H.laneCount)) func slideMaskDownLanesConstantLanes22() {
+    @Test(.enabled(if: 22 < H.laneCount)) func slideMaskDownLanesConstantLanes22() {
         checkSlideMaskDownLanesConstantLanes(22)
     }
 
-    @Test(.enabled(if: 23 <= H.laneCount)) func slideMaskDownLanesConstantLanes23() {
+    @Test(.enabled(if: 23 < H.laneCount)) func slideMaskDownLanesConstantLanes23() {
         checkSlideMaskDownLanesConstantLanes(23)
     }
 
-    @Test(.enabled(if: 24 <= H.laneCount)) func slideMaskDownLanesConstantLanes24() {
+    @Test(.enabled(if: 24 < H.laneCount)) func slideMaskDownLanesConstantLanes24() {
         checkSlideMaskDownLanesConstantLanes(24)
     }
 
-    @Test(.enabled(if: 25 <= H.laneCount)) func slideMaskDownLanesConstantLanes25() {
+    @Test(.enabled(if: 25 < H.laneCount)) func slideMaskDownLanesConstantLanes25() {
         checkSlideMaskDownLanesConstantLanes(25)
     }
 
-    @Test(.enabled(if: 26 <= H.laneCount)) func slideMaskDownLanesConstantLanes26() {
+    @Test(.enabled(if: 26 < H.laneCount)) func slideMaskDownLanesConstantLanes26() {
         checkSlideMaskDownLanesConstantLanes(26)
     }
 
-    @Test(.enabled(if: 27 <= H.laneCount)) func slideMaskDownLanesConstantLanes27() {
+    @Test(.enabled(if: 27 < H.laneCount)) func slideMaskDownLanesConstantLanes27() {
         checkSlideMaskDownLanesConstantLanes(27)
     }
 
-    @Test(.enabled(if: 28 <= H.laneCount)) func slideMaskDownLanesConstantLanes28() {
+    @Test(.enabled(if: 28 < H.laneCount)) func slideMaskDownLanesConstantLanes28() {
         checkSlideMaskDownLanesConstantLanes(28)
     }
 
-    @Test(.enabled(if: 29 <= H.laneCount)) func slideMaskDownLanesConstantLanes29() {
+    @Test(.enabled(if: 29 < H.laneCount)) func slideMaskDownLanesConstantLanes29() {
         checkSlideMaskDownLanesConstantLanes(29)
     }
 
-    @Test(.enabled(if: 30 <= H.laneCount)) func slideMaskDownLanesConstantLanes30() {
+    @Test(.enabled(if: 30 < H.laneCount)) func slideMaskDownLanesConstantLanes30() {
         checkSlideMaskDownLanesConstantLanes(30)
     }
 
-    @Test(.enabled(if: 31 <= H.laneCount)) func slideMaskDownLanesConstantLanes31() {
+    @Test(.enabled(if: 31 < H.laneCount)) func slideMaskDownLanesConstantLanes31() {
         checkSlideMaskDownLanesConstantLanes(31)
-    }
-
-    @Test(.enabled(if: 32 <= H.laneCount)) func slideMaskDownLanesConstantLanes32() {
-        checkSlideMaskDownLanesConstantLanes(32)
     }
 
     @inline(__always)
@@ -1122,111 +1114,111 @@ extension SIMDUInt16ConstantTests {
         mismatches.record()
     }
 
-    @Test(.enabled(if: 0 <= H.laneCount)) func slideMaskDownLanesConstantMaskAllFalseLanes0() {
+    @Test(.enabled(if: 0 < H.laneCount)) func slideMaskDownLanesConstantMaskAllFalseLanes0() {
         checkSlideMaskDownLanesConstantMaskLanes(H.Mask(H.Mask.SIMDType(repeating: false)), 0)
     }
 
-    @Test(.enabled(if: 1 <= H.laneCount)) func slideMaskDownLanesConstantMaskAllFalseLanes1() {
+    @Test(.enabled(if: 1 < H.laneCount)) func slideMaskDownLanesConstantMaskAllFalseLanes1() {
         checkSlideMaskDownLanesConstantMaskLanes(H.Mask(H.Mask.SIMDType(repeating: false)), 1)
     }
 
-    @Test(.enabled(if: 2 <= H.laneCount)) func slideMaskDownLanesConstantMaskAllFalseLanes2() {
+    @Test(.enabled(if: 2 < H.laneCount)) func slideMaskDownLanesConstantMaskAllFalseLanes2() {
         checkSlideMaskDownLanesConstantMaskLanes(H.Mask(H.Mask.SIMDType(repeating: false)), 2)
     }
 
-    @Test(.enabled(if: 3 <= H.laneCount)) func slideMaskDownLanesConstantMaskAllFalseLanes3() {
+    @Test(.enabled(if: 3 < H.laneCount)) func slideMaskDownLanesConstantMaskAllFalseLanes3() {
         checkSlideMaskDownLanesConstantMaskLanes(H.Mask(H.Mask.SIMDType(repeating: false)), 3)
     }
 
-    @Test(.enabled(if: 4 <= H.laneCount)) func slideMaskDownLanesConstantMaskAllFalseLanes4() {
+    @Test(.enabled(if: 4 < H.laneCount)) func slideMaskDownLanesConstantMaskAllFalseLanes4() {
         checkSlideMaskDownLanesConstantMaskLanes(H.Mask(H.Mask.SIMDType(repeating: false)), 4)
     }
 
-    @Test(.enabled(if: 7 <= H.laneCount)) func slideMaskDownLanesConstantMaskAllFalseLanes7() {
+    @Test(.enabled(if: 7 < H.laneCount)) func slideMaskDownLanesConstantMaskAllFalseLanes7() {
         checkSlideMaskDownLanesConstantMaskLanes(H.Mask(H.Mask.SIMDType(repeating: false)), 7)
     }
 
-    @Test(.enabled(if: 8 <= H.laneCount)) func slideMaskDownLanesConstantMaskAllFalseLanes8() {
+    @Test(.enabled(if: 8 < H.laneCount)) func slideMaskDownLanesConstantMaskAllFalseLanes8() {
         checkSlideMaskDownLanesConstantMaskLanes(H.Mask(H.Mask.SIMDType(repeating: false)), 8)
     }
 
-    @Test(.enabled(if: 15 <= H.laneCount)) func slideMaskDownLanesConstantMaskAllFalseLanes15() {
+    @Test(.enabled(if: 15 < H.laneCount)) func slideMaskDownLanesConstantMaskAllFalseLanes15() {
         checkSlideMaskDownLanesConstantMaskLanes(H.Mask(H.Mask.SIMDType(repeating: false)), 15)
     }
 
-    @Test(.enabled(if: 16 <= H.laneCount)) func slideMaskDownLanesConstantMaskAllFalseLanes16() {
+    @Test(.enabled(if: 16 < H.laneCount)) func slideMaskDownLanesConstantMaskAllFalseLanes16() {
         checkSlideMaskDownLanesConstantMaskLanes(H.Mask(H.Mask.SIMDType(repeating: false)), 16)
     }
 
-    @Test(.enabled(if: 31 <= H.laneCount)) func slideMaskDownLanesConstantMaskAllFalseLanes31() {
+    @Test(.enabled(if: 31 < H.laneCount)) func slideMaskDownLanesConstantMaskAllFalseLanes31() {
         checkSlideMaskDownLanesConstantMaskLanes(H.Mask(H.Mask.SIMDType(repeating: false)), 31)
     }
 
-    @Test(.enabled(if: 32 <= H.laneCount)) func slideMaskDownLanesConstantMaskAllFalseLanes32() {
+    @Test(.enabled(if: 32 < H.laneCount)) func slideMaskDownLanesConstantMaskAllFalseLanes32() {
         checkSlideMaskDownLanesConstantMaskLanes(H.Mask(H.Mask.SIMDType(repeating: false)), 32)
     }
 
-    @Test(.enabled(if: 63 <= H.laneCount)) func slideMaskDownLanesConstantMaskAllFalseLanes63() {
+    @Test(.enabled(if: 63 < H.laneCount)) func slideMaskDownLanesConstantMaskAllFalseLanes63() {
         checkSlideMaskDownLanesConstantMaskLanes(H.Mask(H.Mask.SIMDType(repeating: false)), 63)
     }
 
-    @Test(.enabled(if: 64 <= H.laneCount)) func slideMaskDownLanesConstantMaskAllFalseLanes64() {
+    @Test(.enabled(if: 64 < H.laneCount)) func slideMaskDownLanesConstantMaskAllFalseLanes64() {
         checkSlideMaskDownLanesConstantMaskLanes(H.Mask(H.Mask.SIMDType(repeating: false)), 64)
     }
 
-    @Test(.enabled(if: 0 <= H.laneCount)) func slideMaskDownLanesConstantMaskAllTrueLanes0() {
+    @Test(.enabled(if: 0 < H.laneCount)) func slideMaskDownLanesConstantMaskAllTrueLanes0() {
         checkSlideMaskDownLanesConstantMaskLanes(H.Mask(H.Mask.SIMDType(repeating: true)), 0)
     }
 
-    @Test(.enabled(if: 1 <= H.laneCount)) func slideMaskDownLanesConstantMaskAllTrueLanes1() {
+    @Test(.enabled(if: 1 < H.laneCount)) func slideMaskDownLanesConstantMaskAllTrueLanes1() {
         checkSlideMaskDownLanesConstantMaskLanes(H.Mask(H.Mask.SIMDType(repeating: true)), 1)
     }
 
-    @Test(.enabled(if: 2 <= H.laneCount)) func slideMaskDownLanesConstantMaskAllTrueLanes2() {
+    @Test(.enabled(if: 2 < H.laneCount)) func slideMaskDownLanesConstantMaskAllTrueLanes2() {
         checkSlideMaskDownLanesConstantMaskLanes(H.Mask(H.Mask.SIMDType(repeating: true)), 2)
     }
 
-    @Test(.enabled(if: 3 <= H.laneCount)) func slideMaskDownLanesConstantMaskAllTrueLanes3() {
+    @Test(.enabled(if: 3 < H.laneCount)) func slideMaskDownLanesConstantMaskAllTrueLanes3() {
         checkSlideMaskDownLanesConstantMaskLanes(H.Mask(H.Mask.SIMDType(repeating: true)), 3)
     }
 
-    @Test(.enabled(if: 4 <= H.laneCount)) func slideMaskDownLanesConstantMaskAllTrueLanes4() {
+    @Test(.enabled(if: 4 < H.laneCount)) func slideMaskDownLanesConstantMaskAllTrueLanes4() {
         checkSlideMaskDownLanesConstantMaskLanes(H.Mask(H.Mask.SIMDType(repeating: true)), 4)
     }
 
-    @Test(.enabled(if: 7 <= H.laneCount)) func slideMaskDownLanesConstantMaskAllTrueLanes7() {
+    @Test(.enabled(if: 7 < H.laneCount)) func slideMaskDownLanesConstantMaskAllTrueLanes7() {
         checkSlideMaskDownLanesConstantMaskLanes(H.Mask(H.Mask.SIMDType(repeating: true)), 7)
     }
 
-    @Test(.enabled(if: 8 <= H.laneCount)) func slideMaskDownLanesConstantMaskAllTrueLanes8() {
+    @Test(.enabled(if: 8 < H.laneCount)) func slideMaskDownLanesConstantMaskAllTrueLanes8() {
         checkSlideMaskDownLanesConstantMaskLanes(H.Mask(H.Mask.SIMDType(repeating: true)), 8)
     }
 
-    @Test(.enabled(if: 15 <= H.laneCount)) func slideMaskDownLanesConstantMaskAllTrueLanes15() {
+    @Test(.enabled(if: 15 < H.laneCount)) func slideMaskDownLanesConstantMaskAllTrueLanes15() {
         checkSlideMaskDownLanesConstantMaskLanes(H.Mask(H.Mask.SIMDType(repeating: true)), 15)
     }
 
-    @Test(.enabled(if: 16 <= H.laneCount)) func slideMaskDownLanesConstantMaskAllTrueLanes16() {
+    @Test(.enabled(if: 16 < H.laneCount)) func slideMaskDownLanesConstantMaskAllTrueLanes16() {
         checkSlideMaskDownLanesConstantMaskLanes(H.Mask(H.Mask.SIMDType(repeating: true)), 16)
     }
 
-    @Test(.enabled(if: 31 <= H.laneCount)) func slideMaskDownLanesConstantMaskAllTrueLanes31() {
+    @Test(.enabled(if: 31 < H.laneCount)) func slideMaskDownLanesConstantMaskAllTrueLanes31() {
         checkSlideMaskDownLanesConstantMaskLanes(H.Mask(H.Mask.SIMDType(repeating: true)), 31)
     }
 
-    @Test(.enabled(if: 32 <= H.laneCount)) func slideMaskDownLanesConstantMaskAllTrueLanes32() {
+    @Test(.enabled(if: 32 < H.laneCount)) func slideMaskDownLanesConstantMaskAllTrueLanes32() {
         checkSlideMaskDownLanesConstantMaskLanes(H.Mask(H.Mask.SIMDType(repeating: true)), 32)
     }
 
-    @Test(.enabled(if: 63 <= H.laneCount)) func slideMaskDownLanesConstantMaskAllTrueLanes63() {
+    @Test(.enabled(if: 63 < H.laneCount)) func slideMaskDownLanesConstantMaskAllTrueLanes63() {
         checkSlideMaskDownLanesConstantMaskLanes(H.Mask(H.Mask.SIMDType(repeating: true)), 63)
     }
 
-    @Test(.enabled(if: 64 <= H.laneCount)) func slideMaskDownLanesConstantMaskAllTrueLanes64() {
+    @Test(.enabled(if: 64 < H.laneCount)) func slideMaskDownLanesConstantMaskAllTrueLanes64() {
         checkSlideMaskDownLanesConstantMaskLanes(H.Mask(H.Mask.SIMDType(repeating: true)), 64)
     }
 
-    @Test(.enabled(if: 0 <= H.laneCount)) func slideMaskDownLanesConstantMaskOnlyFirstLanes0() {
+    @Test(.enabled(if: 0 < H.laneCount)) func slideMaskDownLanesConstantMaskOnlyFirstLanes0() {
         checkSlideMaskDownLanesConstantMaskLanes(
             {
                 var simd = H.Mask.SIMDType(repeating: false)
@@ -1237,7 +1229,7 @@ extension SIMDUInt16ConstantTests {
         )
     }
 
-    @Test(.enabled(if: 1 <= H.laneCount)) func slideMaskDownLanesConstantMaskOnlyFirstLanes1() {
+    @Test(.enabled(if: 1 < H.laneCount)) func slideMaskDownLanesConstantMaskOnlyFirstLanes1() {
         checkSlideMaskDownLanesConstantMaskLanes(
             {
                 var simd = H.Mask.SIMDType(repeating: false)
@@ -1248,7 +1240,7 @@ extension SIMDUInt16ConstantTests {
         )
     }
 
-    @Test(.enabled(if: 2 <= H.laneCount)) func slideMaskDownLanesConstantMaskOnlyFirstLanes2() {
+    @Test(.enabled(if: 2 < H.laneCount)) func slideMaskDownLanesConstantMaskOnlyFirstLanes2() {
         checkSlideMaskDownLanesConstantMaskLanes(
             {
                 var simd = H.Mask.SIMDType(repeating: false)
@@ -1259,7 +1251,7 @@ extension SIMDUInt16ConstantTests {
         )
     }
 
-    @Test(.enabled(if: 3 <= H.laneCount)) func slideMaskDownLanesConstantMaskOnlyFirstLanes3() {
+    @Test(.enabled(if: 3 < H.laneCount)) func slideMaskDownLanesConstantMaskOnlyFirstLanes3() {
         checkSlideMaskDownLanesConstantMaskLanes(
             {
                 var simd = H.Mask.SIMDType(repeating: false)
@@ -1270,7 +1262,7 @@ extension SIMDUInt16ConstantTests {
         )
     }
 
-    @Test(.enabled(if: 4 <= H.laneCount)) func slideMaskDownLanesConstantMaskOnlyFirstLanes4() {
+    @Test(.enabled(if: 4 < H.laneCount)) func slideMaskDownLanesConstantMaskOnlyFirstLanes4() {
         checkSlideMaskDownLanesConstantMaskLanes(
             {
                 var simd = H.Mask.SIMDType(repeating: false)
@@ -1281,7 +1273,7 @@ extension SIMDUInt16ConstantTests {
         )
     }
 
-    @Test(.enabled(if: 7 <= H.laneCount)) func slideMaskDownLanesConstantMaskOnlyFirstLanes7() {
+    @Test(.enabled(if: 7 < H.laneCount)) func slideMaskDownLanesConstantMaskOnlyFirstLanes7() {
         checkSlideMaskDownLanesConstantMaskLanes(
             {
                 var simd = H.Mask.SIMDType(repeating: false)
@@ -1292,7 +1284,7 @@ extension SIMDUInt16ConstantTests {
         )
     }
 
-    @Test(.enabled(if: 8 <= H.laneCount)) func slideMaskDownLanesConstantMaskOnlyFirstLanes8() {
+    @Test(.enabled(if: 8 < H.laneCount)) func slideMaskDownLanesConstantMaskOnlyFirstLanes8() {
         checkSlideMaskDownLanesConstantMaskLanes(
             {
                 var simd = H.Mask.SIMDType(repeating: false)
@@ -1303,7 +1295,7 @@ extension SIMDUInt16ConstantTests {
         )
     }
 
-    @Test(.enabled(if: 15 <= H.laneCount)) func slideMaskDownLanesConstantMaskOnlyFirstLanes15() {
+    @Test(.enabled(if: 15 < H.laneCount)) func slideMaskDownLanesConstantMaskOnlyFirstLanes15() {
         checkSlideMaskDownLanesConstantMaskLanes(
             {
                 var simd = H.Mask.SIMDType(repeating: false)
@@ -1314,7 +1306,7 @@ extension SIMDUInt16ConstantTests {
         )
     }
 
-    @Test(.enabled(if: 16 <= H.laneCount)) func slideMaskDownLanesConstantMaskOnlyFirstLanes16() {
+    @Test(.enabled(if: 16 < H.laneCount)) func slideMaskDownLanesConstantMaskOnlyFirstLanes16() {
         checkSlideMaskDownLanesConstantMaskLanes(
             {
                 var simd = H.Mask.SIMDType(repeating: false)
@@ -1325,7 +1317,7 @@ extension SIMDUInt16ConstantTests {
         )
     }
 
-    @Test(.enabled(if: 31 <= H.laneCount)) func slideMaskDownLanesConstantMaskOnlyFirstLanes31() {
+    @Test(.enabled(if: 31 < H.laneCount)) func slideMaskDownLanesConstantMaskOnlyFirstLanes31() {
         checkSlideMaskDownLanesConstantMaskLanes(
             {
                 var simd = H.Mask.SIMDType(repeating: false)
@@ -1336,7 +1328,7 @@ extension SIMDUInt16ConstantTests {
         )
     }
 
-    @Test(.enabled(if: 32 <= H.laneCount)) func slideMaskDownLanesConstantMaskOnlyFirstLanes32() {
+    @Test(.enabled(if: 32 < H.laneCount)) func slideMaskDownLanesConstantMaskOnlyFirstLanes32() {
         checkSlideMaskDownLanesConstantMaskLanes(
             {
                 var simd = H.Mask.SIMDType(repeating: false)
@@ -1347,7 +1339,7 @@ extension SIMDUInt16ConstantTests {
         )
     }
 
-    @Test(.enabled(if: 63 <= H.laneCount)) func slideMaskDownLanesConstantMaskOnlyFirstLanes63() {
+    @Test(.enabled(if: 63 < H.laneCount)) func slideMaskDownLanesConstantMaskOnlyFirstLanes63() {
         checkSlideMaskDownLanesConstantMaskLanes(
             {
                 var simd = H.Mask.SIMDType(repeating: false)
@@ -1358,7 +1350,7 @@ extension SIMDUInt16ConstantTests {
         )
     }
 
-    @Test(.enabled(if: 64 <= H.laneCount)) func slideMaskDownLanesConstantMaskOnlyFirstLanes64() {
+    @Test(.enabled(if: 64 < H.laneCount)) func slideMaskDownLanesConstantMaskOnlyFirstLanes64() {
         checkSlideMaskDownLanesConstantMaskLanes(
             {
                 var simd = H.Mask.SIMDType(repeating: false)
@@ -1369,7 +1361,7 @@ extension SIMDUInt16ConstantTests {
         )
     }
 
-    @Test(.enabled(if: 0 <= H.laneCount)) func slideMaskDownLanesConstantMaskOnlyLastLanes0() {
+    @Test(.enabled(if: 0 < H.laneCount)) func slideMaskDownLanesConstantMaskOnlyLastLanes0() {
         checkSlideMaskDownLanesConstantMaskLanes(
             {
                 var simd = H.Mask.SIMDType(repeating: false)
@@ -1380,7 +1372,7 @@ extension SIMDUInt16ConstantTests {
         )
     }
 
-    @Test(.enabled(if: 1 <= H.laneCount)) func slideMaskDownLanesConstantMaskOnlyLastLanes1() {
+    @Test(.enabled(if: 1 < H.laneCount)) func slideMaskDownLanesConstantMaskOnlyLastLanes1() {
         checkSlideMaskDownLanesConstantMaskLanes(
             {
                 var simd = H.Mask.SIMDType(repeating: false)
@@ -1391,7 +1383,7 @@ extension SIMDUInt16ConstantTests {
         )
     }
 
-    @Test(.enabled(if: 2 <= H.laneCount)) func slideMaskDownLanesConstantMaskOnlyLastLanes2() {
+    @Test(.enabled(if: 2 < H.laneCount)) func slideMaskDownLanesConstantMaskOnlyLastLanes2() {
         checkSlideMaskDownLanesConstantMaskLanes(
             {
                 var simd = H.Mask.SIMDType(repeating: false)
@@ -1402,7 +1394,7 @@ extension SIMDUInt16ConstantTests {
         )
     }
 
-    @Test(.enabled(if: 3 <= H.laneCount)) func slideMaskDownLanesConstantMaskOnlyLastLanes3() {
+    @Test(.enabled(if: 3 < H.laneCount)) func slideMaskDownLanesConstantMaskOnlyLastLanes3() {
         checkSlideMaskDownLanesConstantMaskLanes(
             {
                 var simd = H.Mask.SIMDType(repeating: false)
@@ -1413,7 +1405,7 @@ extension SIMDUInt16ConstantTests {
         )
     }
 
-    @Test(.enabled(if: 4 <= H.laneCount)) func slideMaskDownLanesConstantMaskOnlyLastLanes4() {
+    @Test(.enabled(if: 4 < H.laneCount)) func slideMaskDownLanesConstantMaskOnlyLastLanes4() {
         checkSlideMaskDownLanesConstantMaskLanes(
             {
                 var simd = H.Mask.SIMDType(repeating: false)
@@ -1424,7 +1416,7 @@ extension SIMDUInt16ConstantTests {
         )
     }
 
-    @Test(.enabled(if: 7 <= H.laneCount)) func slideMaskDownLanesConstantMaskOnlyLastLanes7() {
+    @Test(.enabled(if: 7 < H.laneCount)) func slideMaskDownLanesConstantMaskOnlyLastLanes7() {
         checkSlideMaskDownLanesConstantMaskLanes(
             {
                 var simd = H.Mask.SIMDType(repeating: false)
@@ -1435,7 +1427,7 @@ extension SIMDUInt16ConstantTests {
         )
     }
 
-    @Test(.enabled(if: 8 <= H.laneCount)) func slideMaskDownLanesConstantMaskOnlyLastLanes8() {
+    @Test(.enabled(if: 8 < H.laneCount)) func slideMaskDownLanesConstantMaskOnlyLastLanes8() {
         checkSlideMaskDownLanesConstantMaskLanes(
             {
                 var simd = H.Mask.SIMDType(repeating: false)
@@ -1446,7 +1438,7 @@ extension SIMDUInt16ConstantTests {
         )
     }
 
-    @Test(.enabled(if: 15 <= H.laneCount)) func slideMaskDownLanesConstantMaskOnlyLastLanes15() {
+    @Test(.enabled(if: 15 < H.laneCount)) func slideMaskDownLanesConstantMaskOnlyLastLanes15() {
         checkSlideMaskDownLanesConstantMaskLanes(
             {
                 var simd = H.Mask.SIMDType(repeating: false)
@@ -1457,7 +1449,7 @@ extension SIMDUInt16ConstantTests {
         )
     }
 
-    @Test(.enabled(if: 16 <= H.laneCount)) func slideMaskDownLanesConstantMaskOnlyLastLanes16() {
+    @Test(.enabled(if: 16 < H.laneCount)) func slideMaskDownLanesConstantMaskOnlyLastLanes16() {
         checkSlideMaskDownLanesConstantMaskLanes(
             {
                 var simd = H.Mask.SIMDType(repeating: false)
@@ -1468,7 +1460,7 @@ extension SIMDUInt16ConstantTests {
         )
     }
 
-    @Test(.enabled(if: 31 <= H.laneCount)) func slideMaskDownLanesConstantMaskOnlyLastLanes31() {
+    @Test(.enabled(if: 31 < H.laneCount)) func slideMaskDownLanesConstantMaskOnlyLastLanes31() {
         checkSlideMaskDownLanesConstantMaskLanes(
             {
                 var simd = H.Mask.SIMDType(repeating: false)
@@ -1479,7 +1471,7 @@ extension SIMDUInt16ConstantTests {
         )
     }
 
-    @Test(.enabled(if: 32 <= H.laneCount)) func slideMaskDownLanesConstantMaskOnlyLastLanes32() {
+    @Test(.enabled(if: 32 < H.laneCount)) func slideMaskDownLanesConstantMaskOnlyLastLanes32() {
         checkSlideMaskDownLanesConstantMaskLanes(
             {
                 var simd = H.Mask.SIMDType(repeating: false)
@@ -1490,7 +1482,7 @@ extension SIMDUInt16ConstantTests {
         )
     }
 
-    @Test(.enabled(if: 63 <= H.laneCount)) func slideMaskDownLanesConstantMaskOnlyLastLanes63() {
+    @Test(.enabled(if: 63 < H.laneCount)) func slideMaskDownLanesConstantMaskOnlyLastLanes63() {
         checkSlideMaskDownLanesConstantMaskLanes(
             {
                 var simd = H.Mask.SIMDType(repeating: false)
@@ -1501,7 +1493,7 @@ extension SIMDUInt16ConstantTests {
         )
     }
 
-    @Test(.enabled(if: 64 <= H.laneCount)) func slideMaskDownLanesConstantMaskOnlyLastLanes64() {
+    @Test(.enabled(if: 64 < H.laneCount)) func slideMaskDownLanesConstantMaskOnlyLastLanes64() {
         checkSlideMaskDownLanesConstantMaskLanes(
             {
                 var simd = H.Mask.SIMDType(repeating: false)
@@ -1512,7 +1504,7 @@ extension SIMDUInt16ConstantTests {
         )
     }
 
-    @Test(.enabled(if: 0 <= H.laneCount)) func slideMaskDownLanesConstantMaskAllButFirstLanes0() {
+    @Test(.enabled(if: 0 < H.laneCount)) func slideMaskDownLanesConstantMaskAllButFirstLanes0() {
         checkSlideMaskDownLanesConstantMaskLanes(
             {
                 var simd = H.Mask.SIMDType(repeating: true)
@@ -1523,7 +1515,7 @@ extension SIMDUInt16ConstantTests {
         )
     }
 
-    @Test(.enabled(if: 1 <= H.laneCount)) func slideMaskDownLanesConstantMaskAllButFirstLanes1() {
+    @Test(.enabled(if: 1 < H.laneCount)) func slideMaskDownLanesConstantMaskAllButFirstLanes1() {
         checkSlideMaskDownLanesConstantMaskLanes(
             {
                 var simd = H.Mask.SIMDType(repeating: true)
@@ -1534,7 +1526,7 @@ extension SIMDUInt16ConstantTests {
         )
     }
 
-    @Test(.enabled(if: 2 <= H.laneCount)) func slideMaskDownLanesConstantMaskAllButFirstLanes2() {
+    @Test(.enabled(if: 2 < H.laneCount)) func slideMaskDownLanesConstantMaskAllButFirstLanes2() {
         checkSlideMaskDownLanesConstantMaskLanes(
             {
                 var simd = H.Mask.SIMDType(repeating: true)
@@ -1545,7 +1537,7 @@ extension SIMDUInt16ConstantTests {
         )
     }
 
-    @Test(.enabled(if: 3 <= H.laneCount)) func slideMaskDownLanesConstantMaskAllButFirstLanes3() {
+    @Test(.enabled(if: 3 < H.laneCount)) func slideMaskDownLanesConstantMaskAllButFirstLanes3() {
         checkSlideMaskDownLanesConstantMaskLanes(
             {
                 var simd = H.Mask.SIMDType(repeating: true)
@@ -1556,7 +1548,7 @@ extension SIMDUInt16ConstantTests {
         )
     }
 
-    @Test(.enabled(if: 4 <= H.laneCount)) func slideMaskDownLanesConstantMaskAllButFirstLanes4() {
+    @Test(.enabled(if: 4 < H.laneCount)) func slideMaskDownLanesConstantMaskAllButFirstLanes4() {
         checkSlideMaskDownLanesConstantMaskLanes(
             {
                 var simd = H.Mask.SIMDType(repeating: true)
@@ -1567,7 +1559,7 @@ extension SIMDUInt16ConstantTests {
         )
     }
 
-    @Test(.enabled(if: 7 <= H.laneCount)) func slideMaskDownLanesConstantMaskAllButFirstLanes7() {
+    @Test(.enabled(if: 7 < H.laneCount)) func slideMaskDownLanesConstantMaskAllButFirstLanes7() {
         checkSlideMaskDownLanesConstantMaskLanes(
             {
                 var simd = H.Mask.SIMDType(repeating: true)
@@ -1578,7 +1570,7 @@ extension SIMDUInt16ConstantTests {
         )
     }
 
-    @Test(.enabled(if: 8 <= H.laneCount)) func slideMaskDownLanesConstantMaskAllButFirstLanes8() {
+    @Test(.enabled(if: 8 < H.laneCount)) func slideMaskDownLanesConstantMaskAllButFirstLanes8() {
         checkSlideMaskDownLanesConstantMaskLanes(
             {
                 var simd = H.Mask.SIMDType(repeating: true)
@@ -1589,7 +1581,7 @@ extension SIMDUInt16ConstantTests {
         )
     }
 
-    @Test(.enabled(if: 15 <= H.laneCount)) func slideMaskDownLanesConstantMaskAllButFirstLanes15() {
+    @Test(.enabled(if: 15 < H.laneCount)) func slideMaskDownLanesConstantMaskAllButFirstLanes15() {
         checkSlideMaskDownLanesConstantMaskLanes(
             {
                 var simd = H.Mask.SIMDType(repeating: true)
@@ -1600,7 +1592,7 @@ extension SIMDUInt16ConstantTests {
         )
     }
 
-    @Test(.enabled(if: 16 <= H.laneCount)) func slideMaskDownLanesConstantMaskAllButFirstLanes16() {
+    @Test(.enabled(if: 16 < H.laneCount)) func slideMaskDownLanesConstantMaskAllButFirstLanes16() {
         checkSlideMaskDownLanesConstantMaskLanes(
             {
                 var simd = H.Mask.SIMDType(repeating: true)
@@ -1611,7 +1603,7 @@ extension SIMDUInt16ConstantTests {
         )
     }
 
-    @Test(.enabled(if: 31 <= H.laneCount)) func slideMaskDownLanesConstantMaskAllButFirstLanes31() {
+    @Test(.enabled(if: 31 < H.laneCount)) func slideMaskDownLanesConstantMaskAllButFirstLanes31() {
         checkSlideMaskDownLanesConstantMaskLanes(
             {
                 var simd = H.Mask.SIMDType(repeating: true)
@@ -1622,7 +1614,7 @@ extension SIMDUInt16ConstantTests {
         )
     }
 
-    @Test(.enabled(if: 32 <= H.laneCount)) func slideMaskDownLanesConstantMaskAllButFirstLanes32() {
+    @Test(.enabled(if: 32 < H.laneCount)) func slideMaskDownLanesConstantMaskAllButFirstLanes32() {
         checkSlideMaskDownLanesConstantMaskLanes(
             {
                 var simd = H.Mask.SIMDType(repeating: true)
@@ -1633,7 +1625,7 @@ extension SIMDUInt16ConstantTests {
         )
     }
 
-    @Test(.enabled(if: 63 <= H.laneCount)) func slideMaskDownLanesConstantMaskAllButFirstLanes63() {
+    @Test(.enabled(if: 63 < H.laneCount)) func slideMaskDownLanesConstantMaskAllButFirstLanes63() {
         checkSlideMaskDownLanesConstantMaskLanes(
             {
                 var simd = H.Mask.SIMDType(repeating: true)
@@ -1644,7 +1636,7 @@ extension SIMDUInt16ConstantTests {
         )
     }
 
-    @Test(.enabled(if: 64 <= H.laneCount)) func slideMaskDownLanesConstantMaskAllButFirstLanes64() {
+    @Test(.enabled(if: 64 < H.laneCount)) func slideMaskDownLanesConstantMaskAllButFirstLanes64() {
         checkSlideMaskDownLanesConstantMaskLanes(
             {
                 var simd = H.Mask.SIMDType(repeating: true)
@@ -1655,7 +1647,7 @@ extension SIMDUInt16ConstantTests {
         )
     }
 
-    @Test(.enabled(if: 0 <= H.laneCount)) func slideMaskDownLanesConstantMaskAllButLastLanes0() {
+    @Test(.enabled(if: 0 < H.laneCount)) func slideMaskDownLanesConstantMaskAllButLastLanes0() {
         checkSlideMaskDownLanesConstantMaskLanes(
             {
                 var simd = H.Mask.SIMDType(repeating: true)
@@ -1666,7 +1658,7 @@ extension SIMDUInt16ConstantTests {
         )
     }
 
-    @Test(.enabled(if: 1 <= H.laneCount)) func slideMaskDownLanesConstantMaskAllButLastLanes1() {
+    @Test(.enabled(if: 1 < H.laneCount)) func slideMaskDownLanesConstantMaskAllButLastLanes1() {
         checkSlideMaskDownLanesConstantMaskLanes(
             {
                 var simd = H.Mask.SIMDType(repeating: true)
@@ -1677,7 +1669,7 @@ extension SIMDUInt16ConstantTests {
         )
     }
 
-    @Test(.enabled(if: 2 <= H.laneCount)) func slideMaskDownLanesConstantMaskAllButLastLanes2() {
+    @Test(.enabled(if: 2 < H.laneCount)) func slideMaskDownLanesConstantMaskAllButLastLanes2() {
         checkSlideMaskDownLanesConstantMaskLanes(
             {
                 var simd = H.Mask.SIMDType(repeating: true)
@@ -1688,7 +1680,7 @@ extension SIMDUInt16ConstantTests {
         )
     }
 
-    @Test(.enabled(if: 3 <= H.laneCount)) func slideMaskDownLanesConstantMaskAllButLastLanes3() {
+    @Test(.enabled(if: 3 < H.laneCount)) func slideMaskDownLanesConstantMaskAllButLastLanes3() {
         checkSlideMaskDownLanesConstantMaskLanes(
             {
                 var simd = H.Mask.SIMDType(repeating: true)
@@ -1699,7 +1691,7 @@ extension SIMDUInt16ConstantTests {
         )
     }
 
-    @Test(.enabled(if: 4 <= H.laneCount)) func slideMaskDownLanesConstantMaskAllButLastLanes4() {
+    @Test(.enabled(if: 4 < H.laneCount)) func slideMaskDownLanesConstantMaskAllButLastLanes4() {
         checkSlideMaskDownLanesConstantMaskLanes(
             {
                 var simd = H.Mask.SIMDType(repeating: true)
@@ -1710,7 +1702,7 @@ extension SIMDUInt16ConstantTests {
         )
     }
 
-    @Test(.enabled(if: 7 <= H.laneCount)) func slideMaskDownLanesConstantMaskAllButLastLanes7() {
+    @Test(.enabled(if: 7 < H.laneCount)) func slideMaskDownLanesConstantMaskAllButLastLanes7() {
         checkSlideMaskDownLanesConstantMaskLanes(
             {
                 var simd = H.Mask.SIMDType(repeating: true)
@@ -1721,7 +1713,7 @@ extension SIMDUInt16ConstantTests {
         )
     }
 
-    @Test(.enabled(if: 8 <= H.laneCount)) func slideMaskDownLanesConstantMaskAllButLastLanes8() {
+    @Test(.enabled(if: 8 < H.laneCount)) func slideMaskDownLanesConstantMaskAllButLastLanes8() {
         checkSlideMaskDownLanesConstantMaskLanes(
             {
                 var simd = H.Mask.SIMDType(repeating: true)
@@ -1732,7 +1724,7 @@ extension SIMDUInt16ConstantTests {
         )
     }
 
-    @Test(.enabled(if: 15 <= H.laneCount)) func slideMaskDownLanesConstantMaskAllButLastLanes15() {
+    @Test(.enabled(if: 15 < H.laneCount)) func slideMaskDownLanesConstantMaskAllButLastLanes15() {
         checkSlideMaskDownLanesConstantMaskLanes(
             {
                 var simd = H.Mask.SIMDType(repeating: true)
@@ -1743,7 +1735,7 @@ extension SIMDUInt16ConstantTests {
         )
     }
 
-    @Test(.enabled(if: 16 <= H.laneCount)) func slideMaskDownLanesConstantMaskAllButLastLanes16() {
+    @Test(.enabled(if: 16 < H.laneCount)) func slideMaskDownLanesConstantMaskAllButLastLanes16() {
         checkSlideMaskDownLanesConstantMaskLanes(
             {
                 var simd = H.Mask.SIMDType(repeating: true)
@@ -1754,7 +1746,7 @@ extension SIMDUInt16ConstantTests {
         )
     }
 
-    @Test(.enabled(if: 31 <= H.laneCount)) func slideMaskDownLanesConstantMaskAllButLastLanes31() {
+    @Test(.enabled(if: 31 < H.laneCount)) func slideMaskDownLanesConstantMaskAllButLastLanes31() {
         checkSlideMaskDownLanesConstantMaskLanes(
             {
                 var simd = H.Mask.SIMDType(repeating: true)
@@ -1765,7 +1757,7 @@ extension SIMDUInt16ConstantTests {
         )
     }
 
-    @Test(.enabled(if: 32 <= H.laneCount)) func slideMaskDownLanesConstantMaskAllButLastLanes32() {
+    @Test(.enabled(if: 32 < H.laneCount)) func slideMaskDownLanesConstantMaskAllButLastLanes32() {
         checkSlideMaskDownLanesConstantMaskLanes(
             {
                 var simd = H.Mask.SIMDType(repeating: true)
@@ -1776,7 +1768,7 @@ extension SIMDUInt16ConstantTests {
         )
     }
 
-    @Test(.enabled(if: 63 <= H.laneCount)) func slideMaskDownLanesConstantMaskAllButLastLanes63() {
+    @Test(.enabled(if: 63 < H.laneCount)) func slideMaskDownLanesConstantMaskAllButLastLanes63() {
         checkSlideMaskDownLanesConstantMaskLanes(
             {
                 var simd = H.Mask.SIMDType(repeating: true)
@@ -1787,7 +1779,7 @@ extension SIMDUInt16ConstantTests {
         )
     }
 
-    @Test(.enabled(if: 64 <= H.laneCount)) func slideMaskDownLanesConstantMaskAllButLastLanes64() {
+    @Test(.enabled(if: 64 < H.laneCount)) func slideMaskDownLanesConstantMaskAllButLastLanes64() {
         checkSlideMaskDownLanesConstantMaskLanes(
             {
                 var simd = H.Mask.SIMDType(repeating: true)

@@ -2017,18 +2017,16 @@ extension SIMD where Lane == Int64 {
     ///
     /// Corresponds to Google Highway's `SlideMaskUpLanes`.
     ///
-    /// The result is implementation-defined if `lanes` equals `laneCount`.
-    ///
     /// - Parameters:
     ///   - mask: The mask to slide up.
     ///   - lanes: The number of lanes to slide up by.
     /// - Returns: The mask slid up by `lanes` lanes.
-    /// - Precondition: `lanes` is in range of `0...laneCount`.
+    /// - Precondition: `lanes` is in range of `0..<laneCount`.
     @export(implementation) @inline(always)
     public static func slideUpLanes(_ mask: Mask, by lanes: Int) -> Mask {
         precondition(
-            lanes >= 0 && lanes <= laneCount,
-            "Lane amount is negative or more than a vector has lanes"
+            lanes >= 0 && lanes < laneCount,
+            "Lane amount is negative or at least as many as a vector has lanes"
         )
         return unsafe slideUpLanes(mask, byUnchecked: lanes)
     }
@@ -2037,18 +2035,16 @@ extension SIMD where Lane == Int64 {
     ///
     /// Corresponds to Google Highway's `SlideMaskUpLanes`.
     ///
-    /// The result is implementation-defined if `lanes` equals `laneCount`.
-    ///
     /// - Parameters:
     ///   - mask: The mask to slide up.
     ///   - lanes: The number of lanes to slide up by.
     /// - Returns: The mask slid up by `lanes` lanes.
-    /// - Requires: `lanes` is in range of `0...laneCount`.
+    /// - Requires: `lanes` is in range of `0..<laneCount`.
     @unsafe @export(implementation) @inline(always)
     public static func slideUpLanes(_ mask: Mask, byUnchecked lanes: Int) -> Mask {
         assert(
-            lanes >= 0 && lanes <= laneCount,
-            "Lane amount is negative or more than a vector has lanes"
+            lanes >= 0 && lanes < laneCount,
+            "Lane amount is negative or at least as many as a vector has lanes"
         )
         return Mask(raw: cvectorization_ops_slide_mask_up_lanes_i64(mask.raw, lanes))
     }
@@ -2057,18 +2053,16 @@ extension SIMD where Lane == Int64 {
     ///
     /// Corresponds to Google Highway's `SlideMaskDownLanes`.
     ///
-    /// The result is implementation-defined if `lanes` equals `laneCount`.
-    ///
     /// - Parameters:
     ///   - mask: The mask to slide down.
     ///   - lanes: The number of lanes to slide down by.
     /// - Returns: The mask slid down by `lanes` lanes.
-    /// - Precondition: `lanes` is in range of `0...laneCount`.
+    /// - Precondition: `lanes` is in range of `0..<laneCount`.
     @export(implementation) @inline(always)
     public static func slideDownLanes(_ mask: Mask, by lanes: Int) -> Mask {
         precondition(
-            lanes >= 0 && lanes <= laneCount,
-            "Lane amount is negative or more than a vector has lanes"
+            lanes >= 0 && lanes < laneCount,
+            "Lane amount is negative or at least as many as a vector has lanes"
         )
         return unsafe slideDownLanes(mask, byUnchecked: lanes)
     }
@@ -2077,18 +2071,16 @@ extension SIMD where Lane == Int64 {
     ///
     /// Corresponds to Google Highway's `SlideMaskDownLanes`.
     ///
-    /// The result is implementation-defined if `lanes` equals `laneCount`.
-    ///
     /// - Parameters:
     ///   - mask: The mask to slide down.
     ///   - lanes: The number of lanes to slide down by.
     /// - Returns: The mask slid down by `lanes` lanes.
-    /// - Requires: `lanes` is in range of `0...laneCount`.
+    /// - Requires: `lanes` is in range of `0..<laneCount`.
     @unsafe @export(implementation) @inline(always)
     public static func slideDownLanes(_ mask: Mask, byUnchecked lanes: Int) -> Mask {
         assert(
-            lanes >= 0 && lanes <= laneCount,
-            "Lane amount is negative or more than a vector has lanes"
+            lanes >= 0 && lanes < laneCount,
+            "Lane amount is negative or at least as many as a vector has lanes"
         )
         return Mask(raw: cvectorization_ops_slide_mask_down_lanes_i64(mask.raw, lanes))
     }
@@ -3951,83 +3943,5 @@ extension SIMD where Lane == Int64 {
             )
             initializedCount &+= addingCount
         }
-    }
-
-    /// Stores `vector[i]` to `target[i]` where `mask[i]` is true.
-    ///
-    /// Corresponds to Google Highway's `BlendedStore`.
-    ///
-    /// May fault even where `mask` is false, if the elements of `target` there are not accessible.
-    ///
-    /// The store may not be atomic, so other threads must not update the first `laneCount` elements
-    /// of `target` at the same time without synchronization.
-    ///
-    /// - Parameters:
-    ///   - vector: The vector whose lanes are stored.
-    ///   - target: The pointer to store to.
-    ///   - mask: The lanes to store.
-    @export(implementation) @inline(always)
-    public static func store(
-        _ vector: SIMD,
-        to target: UnsafeMutablePointer<Lane>,
-        where mask: Mask
-    ) {
-        unsafe cvectorization_ops_store_where_i64(vector.raw, mask.raw, target)
-    }
-
-    /// Stores `vector[i]` to `span[i]` where `mask[i]` is true.
-    ///
-    /// Corresponds to Google Highway's `BlendedStore`.
-    ///
-    /// The store may not be atomic, so other threads must not update the first `laneCount` elements
-    /// of `span` at the same time without synchronization.
-    ///
-    /// - Parameters:
-    ///   - vector: The vector whose lanes are stored.
-    ///   - span: The span to store to.
-    ///   - mask: The lanes to store.
-    /// - Precondition: `span` has at least `laneCount` elements.
-    @available(SwiftStdlib 5.1, *)
-    @export(implementation) @inline(always)
-    public static func store(_ vector: SIMD, to span: inout MutableSpan<Lane>, where mask: Mask) {
-        precondition(span.count >= laneCount, "Span has fewer elements than a vector has lanes")
-        unsafe store(vector, toUnchecked: &span, where: mask)
-    }
-
-    /// Stores `vector[i]` to `span[i]` where `mask[i]` is true.
-    ///
-    /// Corresponds to Google Highway's `BlendedStore`.
-    ///
-    /// The store may not be atomic, so other threads must not update the first `laneCount` elements
-    /// of `span` at the same time without synchronization.
-    ///
-    /// - Parameters:
-    ///   - vector: The vector whose lanes are stored.
-    ///   - span: The span to store to.
-    ///   - mask: The lanes to store.
-    /// - Requires: `span` has at least `laneCount` elements.
-    @available(SwiftStdlib 5.1, *)
-    @unsafe @export(implementation) @inline(always)
-    public static func store(
-        _ vector: SIMD,
-        toUnchecked span: inout MutableSpan<Lane>,
-        where mask: Mask
-    ) {
-        assert(span.count >= laneCount, "Span has fewer elements than a vector has lanes")
-        #if compiler(>=6.4)
-        unsafe cvectorization_ops_store_where_non_null_i64(
-            vector.raw,
-            mask.raw,
-            &span[unchecked: 0]
-        )
-        #else
-        span.withUnsafeMutableBufferPointer {
-            unsafe cvectorization_ops_store_where_i64(
-                vector.raw,
-                mask.raw,
-                $0.baseAddress.unsafelyUnwrapped
-            )
-        }
-        #endif
     }
 }

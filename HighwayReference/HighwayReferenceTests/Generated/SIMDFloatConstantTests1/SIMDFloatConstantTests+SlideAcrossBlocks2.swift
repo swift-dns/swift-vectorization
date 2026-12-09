@@ -20,72 +20,68 @@ extension SIMDFloatConstantTests {
         mismatches.record()
     }
 
-    @Test(.enabled(if: 0 <= H.laneCount)) func slideDownLanesConstantLanes0() {
+    @Test(.enabled(if: 0 < H.laneCount)) func slideDownLanesConstantLanes0() {
         checkSlideDownLanesConstantLanes(0)
     }
 
-    @Test(.enabled(if: 1 <= H.laneCount)) func slideDownLanesConstantLanes1() {
+    @Test(.enabled(if: 1 < H.laneCount)) func slideDownLanesConstantLanes1() {
         checkSlideDownLanesConstantLanes(1)
     }
 
-    @Test(.enabled(if: 2 <= H.laneCount)) func slideDownLanesConstantLanes2() {
+    @Test(.enabled(if: 2 < H.laneCount)) func slideDownLanesConstantLanes2() {
         checkSlideDownLanesConstantLanes(2)
     }
 
-    @Test(.enabled(if: 3 <= H.laneCount)) func slideDownLanesConstantLanes3() {
+    @Test(.enabled(if: 3 < H.laneCount)) func slideDownLanesConstantLanes3() {
         checkSlideDownLanesConstantLanes(3)
     }
 
-    @Test(.enabled(if: 4 <= H.laneCount)) func slideDownLanesConstantLanes4() {
+    @Test(.enabled(if: 4 < H.laneCount)) func slideDownLanesConstantLanes4() {
         checkSlideDownLanesConstantLanes(4)
     }
 
-    @Test(.enabled(if: 5 <= H.laneCount)) func slideDownLanesConstantLanes5() {
+    @Test(.enabled(if: 5 < H.laneCount)) func slideDownLanesConstantLanes5() {
         checkSlideDownLanesConstantLanes(5)
     }
 
-    @Test(.enabled(if: 6 <= H.laneCount)) func slideDownLanesConstantLanes6() {
+    @Test(.enabled(if: 6 < H.laneCount)) func slideDownLanesConstantLanes6() {
         checkSlideDownLanesConstantLanes(6)
     }
 
-    @Test(.enabled(if: 7 <= H.laneCount)) func slideDownLanesConstantLanes7() {
+    @Test(.enabled(if: 7 < H.laneCount)) func slideDownLanesConstantLanes7() {
         checkSlideDownLanesConstantLanes(7)
     }
 
-    @Test(.enabled(if: 8 <= H.laneCount)) func slideDownLanesConstantLanes8() {
+    @Test(.enabled(if: 8 < H.laneCount)) func slideDownLanesConstantLanes8() {
         checkSlideDownLanesConstantLanes(8)
     }
 
-    @Test(.enabled(if: 9 <= H.laneCount)) func slideDownLanesConstantLanes9() {
+    @Test(.enabled(if: 9 < H.laneCount)) func slideDownLanesConstantLanes9() {
         checkSlideDownLanesConstantLanes(9)
     }
 
-    @Test(.enabled(if: 10 <= H.laneCount)) func slideDownLanesConstantLanes10() {
+    @Test(.enabled(if: 10 < H.laneCount)) func slideDownLanesConstantLanes10() {
         checkSlideDownLanesConstantLanes(10)
     }
 
-    @Test(.enabled(if: 11 <= H.laneCount)) func slideDownLanesConstantLanes11() {
+    @Test(.enabled(if: 11 < H.laneCount)) func slideDownLanesConstantLanes11() {
         checkSlideDownLanesConstantLanes(11)
     }
 
-    @Test(.enabled(if: 12 <= H.laneCount)) func slideDownLanesConstantLanes12() {
+    @Test(.enabled(if: 12 < H.laneCount)) func slideDownLanesConstantLanes12() {
         checkSlideDownLanesConstantLanes(12)
     }
 
-    @Test(.enabled(if: 13 <= H.laneCount)) func slideDownLanesConstantLanes13() {
+    @Test(.enabled(if: 13 < H.laneCount)) func slideDownLanesConstantLanes13() {
         checkSlideDownLanesConstantLanes(13)
     }
 
-    @Test(.enabled(if: 14 <= H.laneCount)) func slideDownLanesConstantLanes14() {
+    @Test(.enabled(if: 14 < H.laneCount)) func slideDownLanesConstantLanes14() {
         checkSlideDownLanesConstantLanes(14)
     }
 
-    @Test(.enabled(if: 15 <= H.laneCount)) func slideDownLanesConstantLanes15() {
+    @Test(.enabled(if: 15 < H.laneCount)) func slideDownLanesConstantLanes15() {
         checkSlideDownLanesConstantLanes(15)
-    }
-
-    @Test(.enabled(if: 16 <= H.laneCount)) func slideDownLanesConstantLanes16() {
-        checkSlideDownLanesConstantLanes(16)
     }
 
     @inline(__always)
@@ -106,159 +102,159 @@ extension SIMDFloatConstantTests {
         mismatches.record()
     }
 
-    @Test(.enabled(if: 0 <= H.laneCount)) func slideDownLanesConstantAOneLanes0() {
+    @Test(.enabled(if: 0 < H.laneCount)) func slideDownLanesConstantAOneLanes0() {
         checkSlideDownLanesConstantALanes(1.0, 0)
     }
 
-    @Test(.enabled(if: 1 <= H.laneCount)) func slideDownLanesConstantAOneLanes1() {
+    @Test(.enabled(if: 1 < H.laneCount)) func slideDownLanesConstantAOneLanes1() {
         checkSlideDownLanesConstantALanes(1.0, 1)
     }
 
-    @Test(.enabled(if: 2 <= H.laneCount)) func slideDownLanesConstantAOneLanes2() {
+    @Test(.enabled(if: 2 < H.laneCount)) func slideDownLanesConstantAOneLanes2() {
         checkSlideDownLanesConstantALanes(1.0, 2)
     }
 
-    @Test(.enabled(if: 3 <= H.laneCount)) func slideDownLanesConstantAOneLanes3() {
+    @Test(.enabled(if: 3 < H.laneCount)) func slideDownLanesConstantAOneLanes3() {
         checkSlideDownLanesConstantALanes(1.0, 3)
     }
 
-    @Test(.enabled(if: 4 <= H.laneCount)) func slideDownLanesConstantAOneLanes4() {
+    @Test(.enabled(if: 4 < H.laneCount)) func slideDownLanesConstantAOneLanes4() {
         checkSlideDownLanesConstantALanes(1.0, 4)
     }
 
-    @Test(.enabled(if: 7 <= H.laneCount)) func slideDownLanesConstantAOneLanes7() {
+    @Test(.enabled(if: 7 < H.laneCount)) func slideDownLanesConstantAOneLanes7() {
         checkSlideDownLanesConstantALanes(1.0, 7)
     }
 
-    @Test(.enabled(if: 8 <= H.laneCount)) func slideDownLanesConstantAOneLanes8() {
+    @Test(.enabled(if: 8 < H.laneCount)) func slideDownLanesConstantAOneLanes8() {
         checkSlideDownLanesConstantALanes(1.0, 8)
     }
 
-    @Test(.enabled(if: 15 <= H.laneCount)) func slideDownLanesConstantAOneLanes15() {
+    @Test(.enabled(if: 15 < H.laneCount)) func slideDownLanesConstantAOneLanes15() {
         checkSlideDownLanesConstantALanes(1.0, 15)
     }
 
-    @Test(.enabled(if: 16 <= H.laneCount)) func slideDownLanesConstantAOneLanes16() {
+    @Test(.enabled(if: 16 < H.laneCount)) func slideDownLanesConstantAOneLanes16() {
         checkSlideDownLanesConstantALanes(1.0, 16)
     }
 
-    @Test(.enabled(if: 31 <= H.laneCount)) func slideDownLanesConstantAOneLanes31() {
+    @Test(.enabled(if: 31 < H.laneCount)) func slideDownLanesConstantAOneLanes31() {
         checkSlideDownLanesConstantALanes(1.0, 31)
     }
 
-    @Test(.enabled(if: 32 <= H.laneCount)) func slideDownLanesConstantAOneLanes32() {
+    @Test(.enabled(if: 32 < H.laneCount)) func slideDownLanesConstantAOneLanes32() {
         checkSlideDownLanesConstantALanes(1.0, 32)
     }
 
-    @Test(.enabled(if: 63 <= H.laneCount)) func slideDownLanesConstantAOneLanes63() {
+    @Test(.enabled(if: 63 < H.laneCount)) func slideDownLanesConstantAOneLanes63() {
         checkSlideDownLanesConstantALanes(1.0, 63)
     }
 
-    @Test(.enabled(if: 64 <= H.laneCount)) func slideDownLanesConstantAOneLanes64() {
+    @Test(.enabled(if: 64 < H.laneCount)) func slideDownLanesConstantAOneLanes64() {
         checkSlideDownLanesConstantALanes(1.0, 64)
     }
 
-    @Test(.enabled(if: 0 <= H.laneCount)) func slideDownLanesConstantAMinusTwoPointFiveLanes0() {
+    @Test(.enabled(if: 0 < H.laneCount)) func slideDownLanesConstantAMinusTwoPointFiveLanes0() {
         checkSlideDownLanesConstantALanes(-2.5, 0)
     }
 
-    @Test(.enabled(if: 1 <= H.laneCount)) func slideDownLanesConstantAMinusTwoPointFiveLanes1() {
+    @Test(.enabled(if: 1 < H.laneCount)) func slideDownLanesConstantAMinusTwoPointFiveLanes1() {
         checkSlideDownLanesConstantALanes(-2.5, 1)
     }
 
-    @Test(.enabled(if: 2 <= H.laneCount)) func slideDownLanesConstantAMinusTwoPointFiveLanes2() {
+    @Test(.enabled(if: 2 < H.laneCount)) func slideDownLanesConstantAMinusTwoPointFiveLanes2() {
         checkSlideDownLanesConstantALanes(-2.5, 2)
     }
 
-    @Test(.enabled(if: 3 <= H.laneCount)) func slideDownLanesConstantAMinusTwoPointFiveLanes3() {
+    @Test(.enabled(if: 3 < H.laneCount)) func slideDownLanesConstantAMinusTwoPointFiveLanes3() {
         checkSlideDownLanesConstantALanes(-2.5, 3)
     }
 
-    @Test(.enabled(if: 4 <= H.laneCount)) func slideDownLanesConstantAMinusTwoPointFiveLanes4() {
+    @Test(.enabled(if: 4 < H.laneCount)) func slideDownLanesConstantAMinusTwoPointFiveLanes4() {
         checkSlideDownLanesConstantALanes(-2.5, 4)
     }
 
-    @Test(.enabled(if: 7 <= H.laneCount)) func slideDownLanesConstantAMinusTwoPointFiveLanes7() {
+    @Test(.enabled(if: 7 < H.laneCount)) func slideDownLanesConstantAMinusTwoPointFiveLanes7() {
         checkSlideDownLanesConstantALanes(-2.5, 7)
     }
 
-    @Test(.enabled(if: 8 <= H.laneCount)) func slideDownLanesConstantAMinusTwoPointFiveLanes8() {
+    @Test(.enabled(if: 8 < H.laneCount)) func slideDownLanesConstantAMinusTwoPointFiveLanes8() {
         checkSlideDownLanesConstantALanes(-2.5, 8)
     }
 
-    @Test(.enabled(if: 15 <= H.laneCount)) func slideDownLanesConstantAMinusTwoPointFiveLanes15() {
+    @Test(.enabled(if: 15 < H.laneCount)) func slideDownLanesConstantAMinusTwoPointFiveLanes15() {
         checkSlideDownLanesConstantALanes(-2.5, 15)
     }
 
-    @Test(.enabled(if: 16 <= H.laneCount)) func slideDownLanesConstantAMinusTwoPointFiveLanes16() {
+    @Test(.enabled(if: 16 < H.laneCount)) func slideDownLanesConstantAMinusTwoPointFiveLanes16() {
         checkSlideDownLanesConstantALanes(-2.5, 16)
     }
 
-    @Test(.enabled(if: 31 <= H.laneCount)) func slideDownLanesConstantAMinusTwoPointFiveLanes31() {
+    @Test(.enabled(if: 31 < H.laneCount)) func slideDownLanesConstantAMinusTwoPointFiveLanes31() {
         checkSlideDownLanesConstantALanes(-2.5, 31)
     }
 
-    @Test(.enabled(if: 32 <= H.laneCount)) func slideDownLanesConstantAMinusTwoPointFiveLanes32() {
+    @Test(.enabled(if: 32 < H.laneCount)) func slideDownLanesConstantAMinusTwoPointFiveLanes32() {
         checkSlideDownLanesConstantALanes(-2.5, 32)
     }
 
-    @Test(.enabled(if: 63 <= H.laneCount)) func slideDownLanesConstantAMinusTwoPointFiveLanes63() {
+    @Test(.enabled(if: 63 < H.laneCount)) func slideDownLanesConstantAMinusTwoPointFiveLanes63() {
         checkSlideDownLanesConstantALanes(-2.5, 63)
     }
 
-    @Test(.enabled(if: 64 <= H.laneCount)) func slideDownLanesConstantAMinusTwoPointFiveLanes64() {
+    @Test(.enabled(if: 64 < H.laneCount)) func slideDownLanesConstantAMinusTwoPointFiveLanes64() {
         checkSlideDownLanesConstantALanes(-2.5, 64)
     }
 
-    @Test(.enabled(if: 0 <= H.laneCount)) func slideDownLanesConstantAHalfLanes0() {
+    @Test(.enabled(if: 0 < H.laneCount)) func slideDownLanesConstantAHalfLanes0() {
         checkSlideDownLanesConstantALanes(0.5, 0)
     }
 
-    @Test(.enabled(if: 1 <= H.laneCount)) func slideDownLanesConstantAHalfLanes1() {
+    @Test(.enabled(if: 1 < H.laneCount)) func slideDownLanesConstantAHalfLanes1() {
         checkSlideDownLanesConstantALanes(0.5, 1)
     }
 
-    @Test(.enabled(if: 2 <= H.laneCount)) func slideDownLanesConstantAHalfLanes2() {
+    @Test(.enabled(if: 2 < H.laneCount)) func slideDownLanesConstantAHalfLanes2() {
         checkSlideDownLanesConstantALanes(0.5, 2)
     }
 
-    @Test(.enabled(if: 3 <= H.laneCount)) func slideDownLanesConstantAHalfLanes3() {
+    @Test(.enabled(if: 3 < H.laneCount)) func slideDownLanesConstantAHalfLanes3() {
         checkSlideDownLanesConstantALanes(0.5, 3)
     }
 
-    @Test(.enabled(if: 4 <= H.laneCount)) func slideDownLanesConstantAHalfLanes4() {
+    @Test(.enabled(if: 4 < H.laneCount)) func slideDownLanesConstantAHalfLanes4() {
         checkSlideDownLanesConstantALanes(0.5, 4)
     }
 
-    @Test(.enabled(if: 7 <= H.laneCount)) func slideDownLanesConstantAHalfLanes7() {
+    @Test(.enabled(if: 7 < H.laneCount)) func slideDownLanesConstantAHalfLanes7() {
         checkSlideDownLanesConstantALanes(0.5, 7)
     }
 
-    @Test(.enabled(if: 8 <= H.laneCount)) func slideDownLanesConstantAHalfLanes8() {
+    @Test(.enabled(if: 8 < H.laneCount)) func slideDownLanesConstantAHalfLanes8() {
         checkSlideDownLanesConstantALanes(0.5, 8)
     }
 
-    @Test(.enabled(if: 15 <= H.laneCount)) func slideDownLanesConstantAHalfLanes15() {
+    @Test(.enabled(if: 15 < H.laneCount)) func slideDownLanesConstantAHalfLanes15() {
         checkSlideDownLanesConstantALanes(0.5, 15)
     }
 
-    @Test(.enabled(if: 16 <= H.laneCount)) func slideDownLanesConstantAHalfLanes16() {
+    @Test(.enabled(if: 16 < H.laneCount)) func slideDownLanesConstantAHalfLanes16() {
         checkSlideDownLanesConstantALanes(0.5, 16)
     }
 
-    @Test(.enabled(if: 31 <= H.laneCount)) func slideDownLanesConstantAHalfLanes31() {
+    @Test(.enabled(if: 31 < H.laneCount)) func slideDownLanesConstantAHalfLanes31() {
         checkSlideDownLanesConstantALanes(0.5, 31)
     }
 
-    @Test(.enabled(if: 32 <= H.laneCount)) func slideDownLanesConstantAHalfLanes32() {
+    @Test(.enabled(if: 32 < H.laneCount)) func slideDownLanesConstantAHalfLanes32() {
         checkSlideDownLanesConstantALanes(0.5, 32)
     }
 
-    @Test(.enabled(if: 63 <= H.laneCount)) func slideDownLanesConstantAHalfLanes63() {
+    @Test(.enabled(if: 63 < H.laneCount)) func slideDownLanesConstantAHalfLanes63() {
         checkSlideDownLanesConstantALanes(0.5, 63)
     }
 
-    @Test(.enabled(if: 64 <= H.laneCount)) func slideDownLanesConstantAHalfLanes64() {
+    @Test(.enabled(if: 64 < H.laneCount)) func slideDownLanesConstantAHalfLanes64() {
         checkSlideDownLanesConstantALanes(0.5, 64)
     }
 
@@ -289,67 +285,67 @@ extension SIMDFloatConstantTests {
         mismatches.record()
     }
 
-    @Test(.enabled(if: 0 <= H.laneCount))
-    func slideDownLanesConstantAOneAndMinusTwoPointFiveLanes0() {
+    @Test(.enabled(if: 0 < H.laneCount)) func slideDownLanesConstantAOneAndMinusTwoPointFiveLanes0()
+    {
         checkSlideDownLanesConstantALanesAlternating(1.0, -2.5, 0)
     }
 
-    @Test(.enabled(if: 1 <= H.laneCount))
-    func slideDownLanesConstantAOneAndMinusTwoPointFiveLanes1() {
+    @Test(.enabled(if: 1 < H.laneCount)) func slideDownLanesConstantAOneAndMinusTwoPointFiveLanes1()
+    {
         checkSlideDownLanesConstantALanesAlternating(1.0, -2.5, 1)
     }
 
-    @Test(.enabled(if: 2 <= H.laneCount))
-    func slideDownLanesConstantAOneAndMinusTwoPointFiveLanes2() {
+    @Test(.enabled(if: 2 < H.laneCount)) func slideDownLanesConstantAOneAndMinusTwoPointFiveLanes2()
+    {
         checkSlideDownLanesConstantALanesAlternating(1.0, -2.5, 2)
     }
 
-    @Test(.enabled(if: 3 <= H.laneCount))
-    func slideDownLanesConstantAOneAndMinusTwoPointFiveLanes3() {
+    @Test(.enabled(if: 3 < H.laneCount)) func slideDownLanesConstantAOneAndMinusTwoPointFiveLanes3()
+    {
         checkSlideDownLanesConstantALanesAlternating(1.0, -2.5, 3)
     }
 
-    @Test(.enabled(if: 4 <= H.laneCount))
-    func slideDownLanesConstantAOneAndMinusTwoPointFiveLanes4() {
+    @Test(.enabled(if: 4 < H.laneCount)) func slideDownLanesConstantAOneAndMinusTwoPointFiveLanes4()
+    {
         checkSlideDownLanesConstantALanesAlternating(1.0, -2.5, 4)
     }
 
-    @Test(.enabled(if: 7 <= H.laneCount))
-    func slideDownLanesConstantAOneAndMinusTwoPointFiveLanes7() {
+    @Test(.enabled(if: 7 < H.laneCount)) func slideDownLanesConstantAOneAndMinusTwoPointFiveLanes7()
+    {
         checkSlideDownLanesConstantALanesAlternating(1.0, -2.5, 7)
     }
 
-    @Test(.enabled(if: 8 <= H.laneCount))
-    func slideDownLanesConstantAOneAndMinusTwoPointFiveLanes8() {
+    @Test(.enabled(if: 8 < H.laneCount)) func slideDownLanesConstantAOneAndMinusTwoPointFiveLanes8()
+    {
         checkSlideDownLanesConstantALanesAlternating(1.0, -2.5, 8)
     }
 
-    @Test(.enabled(if: 15 <= H.laneCount))
+    @Test(.enabled(if: 15 < H.laneCount))
     func slideDownLanesConstantAOneAndMinusTwoPointFiveLanes15() {
         checkSlideDownLanesConstantALanesAlternating(1.0, -2.5, 15)
     }
 
-    @Test(.enabled(if: 16 <= H.laneCount))
+    @Test(.enabled(if: 16 < H.laneCount))
     func slideDownLanesConstantAOneAndMinusTwoPointFiveLanes16() {
         checkSlideDownLanesConstantALanesAlternating(1.0, -2.5, 16)
     }
 
-    @Test(.enabled(if: 31 <= H.laneCount))
+    @Test(.enabled(if: 31 < H.laneCount))
     func slideDownLanesConstantAOneAndMinusTwoPointFiveLanes31() {
         checkSlideDownLanesConstantALanesAlternating(1.0, -2.5, 31)
     }
 
-    @Test(.enabled(if: 32 <= H.laneCount))
+    @Test(.enabled(if: 32 < H.laneCount))
     func slideDownLanesConstantAOneAndMinusTwoPointFiveLanes32() {
         checkSlideDownLanesConstantALanesAlternating(1.0, -2.5, 32)
     }
 
-    @Test(.enabled(if: 63 <= H.laneCount))
+    @Test(.enabled(if: 63 < H.laneCount))
     func slideDownLanesConstantAOneAndMinusTwoPointFiveLanes63() {
         checkSlideDownLanesConstantALanesAlternating(1.0, -2.5, 63)
     }
 
-    @Test(.enabled(if: 64 <= H.laneCount))
+    @Test(.enabled(if: 64 < H.laneCount))
     func slideDownLanesConstantAOneAndMinusTwoPointFiveLanes64() {
         checkSlideDownLanesConstantALanesAlternating(1.0, -2.5, 64)
     }
