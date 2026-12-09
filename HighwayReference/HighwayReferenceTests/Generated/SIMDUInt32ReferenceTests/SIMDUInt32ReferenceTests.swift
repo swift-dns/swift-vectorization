@@ -22,6 +22,12 @@ struct SIMDUInt32ReferenceTests {
         mismatches.record()
     }
 
+    @Test func compressedIsPartition() {
+        let mismatches = Mismatches("compressedIsPartition")
+        mismatches.check(H.compressedIsPartition, HighwayReference.compressedIsPartitionU32(), "")
+        mismatches.record()
+    }
+
     @Test func canLookup8() {
         let mismatches = Mismatches("canLookup8")
         mismatches.check(H.canLookup8, HighwayReference.canLookup8U32(), "")

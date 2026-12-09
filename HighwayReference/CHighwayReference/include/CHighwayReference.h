@@ -224,6 +224,7 @@ typedef cvectorization_ops_raw_vector_u8 OutVectorU8 __attribute__((aligned(16))
 HWY_INLINE size_t laneCountU8() { return hn::Lanes(TagU8()); }
 HWY_INLINE size_t blockCountU8() { return hn::Blocks(TagU8()); }
 HWY_INLINE bool compressTailIsDeterministicU8() { return compressTailIsDeterministic<uint8_t>(); }
+HWY_INLINE bool compressedIsPartitionU8() { return hn::CompressIsPartition<uint8_t>::value != 0; }
 HWY_INLINE bool canLookup8U8() { return hn::CanLookup8(TagU8()); }
 HWY_INLINE bool canLookup16U8() { return hn::CanLookup16(TagU8()); }
 HWY_INLINE bool canLookup32U8() { return hn::CanLookup32(TagU8()); }
@@ -331,6 +332,7 @@ typedef cvectorization_ops_raw_vector_u16 OutVectorU16 __attribute__((aligned(16
 HWY_INLINE size_t laneCountU16() { return hn::Lanes(TagU16()); }
 HWY_INLINE size_t blockCountU16() { return hn::Blocks(TagU16()); }
 HWY_INLINE bool compressTailIsDeterministicU16() { return compressTailIsDeterministic<uint16_t>(); }
+HWY_INLINE bool compressedIsPartitionU16() { return hn::CompressIsPartition<uint16_t>::value != 0; }
 HWY_INLINE bool canLookup8U16() { return hn::CanLookup8(TagU16()); }
 HWY_INLINE bool canLookup16U16() { return hn::CanLookup16(TagU16()); }
 HWY_INLINE bool canLookup32U16() { return hn::CanLookup32(TagU16()); }
@@ -415,6 +417,7 @@ typedef cvectorization_ops_raw_vector_u32 OutVectorU32 __attribute__((aligned(16
 HWY_INLINE size_t laneCountU32() { return hn::Lanes(TagU32()); }
 HWY_INLINE size_t blockCountU32() { return hn::Blocks(TagU32()); }
 HWY_INLINE bool compressTailIsDeterministicU32() { return compressTailIsDeterministic<uint32_t>(); }
+HWY_INLINE bool compressedIsPartitionU32() { return hn::CompressIsPartition<uint32_t>::value != 0; }
 HWY_INLINE bool canLookup8U32() { return hn::CanLookup8(TagU32()); }
 HWY_INLINE bool canLookup16U32() { return hn::CanLookup16(TagU32()); }
 HWY_INLINE bool canLookup32U32() { return hn::CanLookup32(TagU32()); }
@@ -477,6 +480,7 @@ typedef cvectorization_ops_raw_vector_u64 OutVectorU64 __attribute__((aligned(16
 HWY_INLINE size_t laneCountU64() { return hn::Lanes(TagU64()); }
 HWY_INLINE size_t blockCountU64() { return hn::Blocks(TagU64()); }
 HWY_INLINE bool compressTailIsDeterministicU64() { return compressTailIsDeterministic<uint64_t>(); }
+HWY_INLINE bool compressedIsPartitionU64() { return hn::CompressIsPartition<uint64_t>::value != 0; }
 HWY_INLINE bool canLookup8U64() { return hn::CanLookup8(TagU64()); }
 HWY_INLINE bool canLookup16U64() { return hn::CanLookup16(TagU64()); }
 HWY_INLINE bool canReverse4U64() { return hn::Lanes(TagU64()) >= 4; }
@@ -538,6 +542,7 @@ typedef cvectorization_ops_raw_vector_i8 OutVectorI8 __attribute__((aligned(16))
 HWY_INLINE size_t laneCountI8() { return hn::Lanes(TagI8()); }
 HWY_INLINE size_t blockCountI8() { return hn::Blocks(TagI8()); }
 HWY_INLINE bool compressTailIsDeterministicI8() { return compressTailIsDeterministic<int8_t>(); }
+HWY_INLINE bool compressedIsPartitionI8() { return hn::CompressIsPartition<int8_t>::value != 0; }
 HWY_INLINE bool canLookup8I8() { return hn::CanLookup8(TagI8()); }
 HWY_INLINE bool canLookup16I8() { return hn::CanLookup16(TagI8()); }
 HWY_INLINE bool canLookup32I8() { return hn::CanLookup32(TagI8()); }
@@ -645,6 +650,7 @@ typedef cvectorization_ops_raw_vector_i16 OutVectorI16 __attribute__((aligned(16
 HWY_INLINE size_t laneCountI16() { return hn::Lanes(TagI16()); }
 HWY_INLINE size_t blockCountI16() { return hn::Blocks(TagI16()); }
 HWY_INLINE bool compressTailIsDeterministicI16() { return compressTailIsDeterministic<int16_t>(); }
+HWY_INLINE bool compressedIsPartitionI16() { return hn::CompressIsPartition<int16_t>::value != 0; }
 HWY_INLINE bool canLookup8I16() { return hn::CanLookup8(TagI16()); }
 HWY_INLINE bool canLookup16I16() { return hn::CanLookup16(TagI16()); }
 HWY_INLINE bool canLookup32I16() { return hn::CanLookup32(TagI16()); }
@@ -729,6 +735,7 @@ typedef cvectorization_ops_raw_vector_i32 OutVectorI32 __attribute__((aligned(16
 HWY_INLINE size_t laneCountI32() { return hn::Lanes(TagI32()); }
 HWY_INLINE size_t blockCountI32() { return hn::Blocks(TagI32()); }
 HWY_INLINE bool compressTailIsDeterministicI32() { return compressTailIsDeterministic<int32_t>(); }
+HWY_INLINE bool compressedIsPartitionI32() { return hn::CompressIsPartition<int32_t>::value != 0; }
 HWY_INLINE bool canLookup8I32() { return hn::CanLookup8(TagI32()); }
 HWY_INLINE bool canLookup16I32() { return hn::CanLookup16(TagI32()); }
 HWY_INLINE bool canLookup32I32() { return hn::CanLookup32(TagI32()); }
@@ -791,6 +798,7 @@ typedef cvectorization_ops_raw_vector_i64 OutVectorI64 __attribute__((aligned(16
 HWY_INLINE size_t laneCountI64() { return hn::Lanes(TagI64()); }
 HWY_INLINE size_t blockCountI64() { return hn::Blocks(TagI64()); }
 HWY_INLINE bool compressTailIsDeterministicI64() { return compressTailIsDeterministic<int64_t>(); }
+HWY_INLINE bool compressedIsPartitionI64() { return hn::CompressIsPartition<int64_t>::value != 0; }
 HWY_INLINE bool canLookup8I64() { return hn::CanLookup8(TagI64()); }
 HWY_INLINE bool canLookup16I64() { return hn::CanLookup16(TagI64()); }
 HWY_INLINE bool canReverse4I64() { return hn::Lanes(TagI64()) >= 4; }
@@ -852,6 +860,7 @@ typedef cvectorization_ops_raw_vector_f32 OutVectorF32 __attribute__((aligned(16
 HWY_INLINE size_t laneCountF32() { return hn::Lanes(TagF32()); }
 HWY_INLINE size_t blockCountF32() { return hn::Blocks(TagF32()); }
 HWY_INLINE bool compressTailIsDeterministicF32() { return compressTailIsDeterministic<float>(); }
+HWY_INLINE bool compressedIsPartitionF32() { return hn::CompressIsPartition<float>::value != 0; }
 HWY_INLINE bool canLookup8F32() { return hn::CanLookup8(TagF32()); }
 HWY_INLINE bool canLookup16F32() { return hn::CanLookup16(TagF32()); }
 HWY_INLINE bool canLookup32F32() { return hn::CanLookup32(TagF32()); }
@@ -914,6 +923,7 @@ typedef cvectorization_ops_raw_vector_f64 OutVectorF64 __attribute__((aligned(16
 HWY_INLINE size_t laneCountF64() { return hn::Lanes(TagF64()); }
 HWY_INLINE size_t blockCountF64() { return hn::Blocks(TagF64()); }
 HWY_INLINE bool compressTailIsDeterministicF64() { return compressTailIsDeterministic<double>(); }
+HWY_INLINE bool compressedIsPartitionF64() { return hn::CompressIsPartition<double>::value != 0; }
 HWY_INLINE bool canLookup8F64() { return hn::CanLookup8(TagF64()); }
 HWY_INLINE bool canLookup16F64() { return hn::CanLookup16(TagF64()); }
 HWY_INLINE bool canReverse4F64() { return hn::Lanes(TagF64()) >= 4; }
@@ -975,6 +985,7 @@ typedef cvectorization_ops_raw_vector_f16 OutVectorF16 __attribute__((aligned(16
 HWY_INLINE size_t laneCountF16() { return hn::Lanes(TagF16()); }
 HWY_INLINE size_t blockCountF16() { return hn::Blocks(TagF16()); }
 HWY_INLINE bool compressTailIsDeterministicF16() { return compressTailIsDeterministic<hwy::float16_t>(); }
+HWY_INLINE bool compressedIsPartitionF16() { return hn::CompressIsPartition<hwy::float16_t>::value != 0; }
 HWY_INLINE bool canLookup8F16() { return hn::CanLookup8(TagF16()); }
 HWY_INLINE bool canLookup16F16() { return hn::CanLookup16(TagF16()); }
 HWY_INLINE bool canReverse4F16() { return hn::Lanes(TagF16()) >= 4; }
@@ -1081,6 +1092,7 @@ typedef cvectorization_ops_raw_vector_bf16 OutVectorBF16 __attribute__((aligned(
 HWY_INLINE size_t laneCountBF16() { return hn::Lanes(TagBF16()); }
 HWY_INLINE size_t blockCountBF16() { return hn::Blocks(TagBF16()); }
 HWY_INLINE bool compressTailIsDeterministicBF16() { return compressTailIsDeterministic<hwy::bfloat16_t>(); }
+HWY_INLINE bool compressedIsPartitionBF16() { return hn::CompressIsPartition<hwy::bfloat16_t>::value != 0; }
 HWY_INLINE bool canLookup8BF16() { return hn::CanLookup8(TagBF16()); }
 HWY_INLINE bool canLookup16BF16() { return hn::CanLookup16(TagBF16()); }
 HWY_INLINE bool canReverse4BF16() { return hn::Lanes(TagBF16()) >= 4; }

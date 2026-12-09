@@ -2,6 +2,23 @@
 
 extension UInt16 {
     @export(implementation) @inline(always)
+    public static func _compressed(
+        _ vector: SIMD<UInt16>,
+        bits: UnsafePointer<UInt8>
+    ) -> SIMD<UInt16> {
+        unsafe SIMD<UInt16>.compressed(vector, bits: bits)
+    }
+
+    @available(SwiftStdlib 5.1, *)
+    @unsafe @export(implementation) @inline(always)
+    public static func _compressed(
+        _ vector: SIMD<UInt16>,
+        bitsUnchecked span: Span<UInt8>
+    ) -> SIMD<UInt16> {
+        unsafe SIMD<UInt16>.compressed(vector, bitsUnchecked: span)
+    }
+
+    @export(implementation) @inline(always)
     public static func _partitioned(
         _ vector: SIMD<UInt16>,
         where mask: SIMD<UInt16>.Mask

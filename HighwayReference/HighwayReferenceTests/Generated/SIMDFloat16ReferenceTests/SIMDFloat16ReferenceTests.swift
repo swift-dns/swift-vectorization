@@ -23,6 +23,12 @@ struct SIMDFloat16ReferenceTests {
         mismatches.record()
     }
 
+    @Test func compressedIsPartition() {
+        let mismatches = Mismatches("compressedIsPartition")
+        mismatches.check(H.compressedIsPartition, HighwayReference.compressedIsPartitionF16(), "")
+        mismatches.record()
+    }
+
     @Test func canLookup8() {
         let mismatches = Mismatches("canLookup8")
         mismatches.check(H.canLookup8, HighwayReference.canLookup8F16(), "")

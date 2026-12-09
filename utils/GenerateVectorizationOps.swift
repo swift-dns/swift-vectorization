@@ -26364,7 +26364,10 @@ func x86Avx3EmulatedCompressed(not: Bool, for element: Element) -> String {
 
 func x86Avx3Partitioned(for element: Element) -> String {
     guard element.width == 64, element.bits < 32 else {
-        return partitioned(isPartition: element.bits == 64, for: element)
+        return partitioned(
+            isPartition: x86CompressIsPartition(level: .avx3, for: element),
+            for: element
+        )
     }
     let type = x86MaskType(lanes: element.laneCount)
     let accepted = x86Avx3EmulatedCompression(bits: "bits", tag: "", for: element)
@@ -26813,6 +26816,34 @@ func neonPartitionedBytes(for element: Element) -> String {
         """
 }
 
+func neonCompressIsPartition(for element: Element) -> Bool {
+    element.bits != 8
+}
+
+func sve2_128CompressIsPartition(for element: Element) -> Bool {
+    element.bits == 64
+}
+
+func sveCompressIsPartition(for element: Element) -> Bool {
+    element.bits == 64 && element.width == 32
+}
+
+func x86CompressIsPartition(level: X86Level, for element: Element) -> Bool {
+    level >= .avx3 ? element.bits == 64 : element.bits != 8
+}
+
+func compressIsPartitionTargets() -> TargetBodies<Element> {
+    TargetBodies(
+        neon: { "return \(neonCompressIsPartition(for: $0));" },
+        sve2_128: { "return \(sve2_128CompressIsPartition(for: $0));" },
+        sve: { "return \(sveCompressIsPartition(for: $0));" },
+        avx3dl: { "return \(x86CompressIsPartition(level: .avx3dl, for: $0));" },
+        avx3: { "return \(x86CompressIsPartition(level: .avx3, for: $0));" },
+        avx2: { "return \(x86CompressIsPartition(level: .avx2, for: $0));" },
+        sse2: { "return \(x86CompressIsPartition(level: .sse2, for: $0));" }
+    )
+}
+
 func partitioned(isPartition: Bool, for element: Element) -> String {
     let compressed = "\(cFunctionName("compressed", element))(\(rawName("a")), \(rawName("mask")))"
     guard !isPartition else { return "return \(compressed);" }
@@ -26964,18 +26995,18 @@ let compressOps: [Op] = [
         slidesByTrueCount: .integer(bits: [8]),
         identifier: "partitioned",
         targets: TargetBodies(
-            neon: { partitioned(isPartition: $0.bits != 8, for: $0) },
+            neon: { partitioned(isPartition: neonCompressIsPartition(for: $0), for: $0) },
             sve2_128: {
                 switch $0.bits {
                 case 64: nil
-                case 32: partitioned(isPartition: false, for: $0)
+                case 32: partitioned(isPartition: sve2_128CompressIsPartition(for: $0), for: $0)
                 case 16: neonCompressed(not: false, for: $0)
                 default: neonPartitionedBytes(for: $0)
                 }
             },
             sve: { element in
                 let body = partitioned(
-                    isPartition: element.bits == 64 && element.width == 32,
+                    isPartition: sveCompressIsPartition(for: element),
                     for: element
                 )
                 guard element.bits <= 16 else { return body }
@@ -26985,10 +27016,16 @@ let compressOps: [Op] = [
                     otherwise: body
                 )
             },
-            avx3dl: { partitioned(isPartition: $0.bits == 64, for: $0) },
+            avx3dl: {
+                partitioned(isPartition: x86CompressIsPartition(level: .avx3dl, for: $0), for: $0)
+            },
             avx3: { x86Avx3Partitioned(for: $0) },
-            avx2: { partitioned(isPartition: $0.bits != 8, for: $0) },
-            sse2: { partitioned(isPartition: $0.bits != 8, for: $0) }
+            avx2: {
+                partitioned(isPartition: x86CompressIsPartition(level: .avx2, for: $0), for: $0)
+            },
+            sse2: {
+                partitioned(isPartition: x86CompressIsPartition(level: .sse2, for: $0), for: $0)
+            }
         )
     ) { element in
         portableCompressed(not: false, for: element)
@@ -44859,6 +44896,8 @@ func generateReferenceHeader() -> String {
         let tailIsDeterministic = referenceFunctionName("compressTailIsDeterministic", element)
         output += "HWY_INLINE bool \(tailIsDeterministic)()"
         output += " { return compressTailIsDeterministic<\(element.hwyType)>(); }\n"
+        output += "HWY_INLINE bool \(referenceFunctionName("compressedIsPartition", element))()"
+        output += " { return hn::CompressIsPartition<\(element.hwyType)>::value != 0; }\n"
         for capability in laneCapabilities where capability.applies.matches(element) {
             output += "HWY_INLINE bool \(referenceFunctionName(capability.name, element))()"
             output += " { return \(capability.reference(for: element)); }\n"
@@ -47510,6 +47549,16 @@ func generateHeader() -> String {
             name: cFunctionName("alignment", element),
             parameters: [],
             body: "return CVECTORIZATION_OPS_VECTOR_BYTES;"
+        )
+        output += cFunction(
+            returns: "bool",
+            name: cFunctionName("compressedIsPartition", element),
+            parameters: [],
+            body: cBody(
+                compressIsPartitionTargets(),
+                for: element,
+                portable: { _ in "return true;" }
+            )
         )
         output += cRawConversions(of: element)
         output += cNarrowRawConversions(of: element)
@@ -51198,7 +51247,12 @@ let documentationEntries = [
         summary:
             "Returns the lanes of `vector` where `mask` is true, compacted into the lowest lanes "
             + "in order.",
-        paragraphs: ["The lanes after the compacted ones are implementation-defined."],
+        paragraphs: [
+            """
+            The lanes after the compacted ones are the lanes where `mask` is false if \
+            `compressedIsPartition` is true, and implementation-defined otherwise.
+            """
+        ],
         parameters: [
             "vector": "The vector whose lanes are compacted.",
             "mask": "The mask whose true lanes are compacted.",
@@ -51210,7 +51264,12 @@ let documentationEntries = [
         summary:
             "Returns the lanes of `vector` whose bit in `bits` is set, compacted into the lowest "
             + "lanes in order.",
-        paragraphs: ["The lanes after the compacted ones are implementation-defined."],
+        paragraphs: [
+            """
+            The lanes after the compacted ones are the lanes whose bit in `bits` is clear if \
+            `compressedIsPartition` is true, and implementation-defined otherwise.
+            """
+        ],
         parameters: [
             "vector": "The vector whose lanes are compacted.",
             "bits":
@@ -51242,7 +51301,12 @@ let documentationEntries = [
         summary:
             "Returns the lanes of `vector` where `mask` is false, compacted into the lowest lanes "
             + "in order.",
-        paragraphs: ["The lanes after the compacted ones are implementation-defined."],
+        paragraphs: [
+            """
+            The lanes after the compacted ones are the lanes where `mask` is true if \
+            `compressedIsPartition` is true, and implementation-defined otherwise.
+            """
+        ],
         parameters: [
             "vector": "The vector whose lanes are compacted.",
             "mask": "The mask whose false lanes are compacted.",
@@ -54740,6 +54804,12 @@ func staticRequirements(of elementProtocol: ElementProtocol) -> [StaticRequireme
                 documentation:
                     "The alignment in bytes that the aligned memory ops require: the size of a `SIMD<Lane>`."
             ),
+            StaticRequirement(
+                name: "compressedIsPartition",
+                type: "Bool",
+                documentation:
+                    "Whether `compressed` puts the lanes it leaves out last, as Highway's `CompressIsPartition`."
+            ),
         ]
     }
     for capability in laneCapabilities
@@ -58163,6 +58233,17 @@ func laneCapabilityReferenceTest(_ capability: LaneCapability, for element: Elem
     )
 }
 
+func compressedIsPartitionReferenceTest(for element: Element) -> String {
+    let call = referenceCall(referenceFunctionName("compressedIsPartition", element), [])
+    return referenceTestFunction(
+        "compressedIsPartition",
+        label: "compressedIsPartition",
+        for: element,
+        inputs: [],
+        statements: "mismatches.check(H.compressedIsPartition, \(call), \"\")"
+    )
+}
+
 func blockCountReferenceTest(for element: Element) -> String {
     let call = referenceCall(referenceFunctionName("blockCount", element), [])
     return referenceTestFunction(
@@ -58602,7 +58683,10 @@ let referenceTestImports = """
     """
 
 func generateReferenceTests(_ element: Element) -> String {
-    var tests = [laneCountReferenceTest(for: element), blockCountReferenceTest(for: element)]
+    var tests = [
+        laneCountReferenceTest(for: element), blockCountReferenceTest(for: element),
+        compressedIsPartitionReferenceTest(for: element),
+    ]
     for capability in laneCapabilities where capability.applies.matches(element) {
         tests.append(laneCapabilityReferenceTest(capability, for: element))
     }

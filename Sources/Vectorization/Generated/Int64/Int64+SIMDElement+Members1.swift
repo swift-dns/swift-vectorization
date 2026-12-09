@@ -13,6 +13,11 @@ extension Int64 {
     public static var _alignment: Int { cvectorization_ops_alignment_i64() }
 
     @export(implementation) @inline(always)
+    public static var _compressedIsPartition: Bool {
+        cvectorization_ops_compressed_is_partition_i64()
+    }
+
+    @export(implementation) @inline(always)
     public static var _canLookup8: Bool { cvectorization_ops_can_lookup8_i64() }
 
     @export(implementation) @inline(always)
