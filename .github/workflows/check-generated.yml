@@ -78,7 +78,5 @@ jobs:
 
       - name: Check documentation coverage
         run: |
-          SWIFT_HOST_LIBRARIES="$(swift -print-target-info | jq -er '.paths.runtimeResourcePath')/host"
-          swift -I "${SWIFT_HOST_LIBRARIES}" -L "${SWIFT_HOST_LIBRARIES}" \
-            -Xlinker -rpath -Xlinker "${SWIFT_HOST_LIBRARIES}" \
-            utils/CheckDocumentation.swift
+          HOST="$(swift -print-target-info | jq -er '.paths.runtimeResourcePath')/host"
+          swift -I "$HOST" -L "$HOST" utils/CheckDocumentation.swift

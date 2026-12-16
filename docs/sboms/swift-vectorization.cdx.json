@@ -93,11 +93,11 @@
       "type" : "library",
       "version" : "unknown"
     },
-    "timestamp" : "2026-11-21T00:18:28Z",
+    "timestamp" : "2026-12-16T19:14:07Z",
     "tools" : {
       "components" : [
         {
-          "bom-ref" : "urn:uuid:b0868514-df8c-4b91-a9fa-0a00fc170019",
+          "bom-ref" : "urn:uuid:739cd932-89d5-41e8-8805-a33028e67f34",
           "licenses" : [
             {
               "license" : {
@@ -107,15 +107,15 @@
             }
           ],
           "name" : "swift-package-manager",
-          "purl" : "pkg:swift/github.com/swiftlang/swift-package-manager@6.4.3",
+          "purl" : "pkg:swift/github.com/swiftlang/swift-package-manager@6.4.4",
           "scope" : "excluded",
           "type" : "application",
-          "version" : "6.4.3"
+          "version" : "6.4.4"
         }
       ]
     }
   },
-  "serialNumber" : "urn:uuid:ed42f09e-5cee-44bd-8260-388170f4d7be",
+  "serialNumber" : "urn:uuid:002265d0-eb8f-473d-bf3f-56caa5cda310",
   "specVersion" : "1.7",
   "version" : 1
 }
