@@ -856,14 +856,14 @@ extension SIMD where Lane: SIMDNumericElement {
         Lane._upperHalf(mask)
     }
 
-    /// Returns a mask whose upper half is `upper` and whose lower half is `lower`.
+    /// Returns a mask with the first argument in its upper half and the second in its lower half.
     ///
     /// Corresponds to Google Highway's `CombineMasks`.
     ///
     /// - Parameters:
-    ///   - upper: The lanes of the upper half.
-    ///   - lower: The lanes of the lower half.
-    /// - Returns: The combined mask.
+    ///   - upper: The last `laneCount / 2` lanes of the result.
+    ///   - lower: The first `laneCount / 2` lanes of the result.
+    /// - Returns: The lanes of `lower` followed by those of `upper`.
     @_disfavoredOverload @export(implementation) @inline(always)
     public static func combining(_ upper: HalfMask, _ lower: HalfMask) -> Mask {
         Lane._combining(upper, lower)

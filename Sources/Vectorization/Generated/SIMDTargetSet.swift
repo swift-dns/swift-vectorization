@@ -2,8 +2,15 @@
 
 /// A set of Highway's targets, with Highway's bit for each of them.
 public struct SIMDTargetSet: OptionSet, Sendable, Hashable {
+    /// A bitfield with one bit per Highway target.
+    ///
+    /// For example, a set containing only `.avx2` has the value `1 << 9`.
     public let rawValue: Int64
 
+    /// Creates a set from a Highway target bitfield, preserving unrecognized bits.
+    ///
+    /// - Parameters:
+    ///   - rawValue: The bitwise OR of the target bits. Zero creates an empty set.
     @export(implementation) @inline(always)
     public init(rawValue: Int64) {
         self.rawValue = rawValue
@@ -132,6 +139,7 @@ public struct SIMDTargetSet: OptionSet, Sendable, Hashable {
         return names
     }
 
+    /// Returns the name of the single target identified by `target`, or `"Unknown"`.
     private static func name(of target: Int64) -> String {
         switch SIMDTargetSet(rawValue: target) {
         case .sse2: "SSE2"

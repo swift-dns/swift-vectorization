@@ -3,21 +3,38 @@
 public import CVectorizationOps
 
 extension BFloat16: SIMDQuarterVectorElement {
+    /// The representation of `SIMD<BFloat16>` passed to the C ops.
     public typealias _RawVector = cvectorization_ops_raw_vector_bf16
+    /// The representation of `SIMD<BFloat16>.Mask` passed to the C ops.
     public typealias _RawMask = cvectorization_ops_raw_mask_bf16
+    /// The `UInt16` bit patterns of the lanes in `SIMD<BFloat16>.simd`.
     public typealias _SIMDVector = cvectorization_ops_vector_bf16
+    /// The Swift `SIMDMask` type of `SIMD<BFloat16>.Mask.simd`.
     public typealias _SIMDMask = SIMDMask<cvectorization_ops_mask_bf16>
+    /// The representation of `SIMD<BFloat16>.HalfVector` passed to the C ops.
     public typealias _RawHalfVector = cvectorization_ops_raw_half_vector_bf16
+    /// The representation of `SIMD<BFloat16>.HalfMask` passed to the C ops.
     public typealias _RawHalfMask = cvectorization_ops_raw_half_mask_bf16
+    /// The `UInt16` bit patterns of the lanes in `SIMD<BFloat16>.HalfVector.simd`.
     public typealias _SIMDHalfVector = cvectorization_ops_half_vector_bf16
+    /// The signed integer lanes that hold the mask bits of `SIMD<BFloat16>.HalfMask.simd`.
     public typealias _SIMDHalfMask = cvectorization_ops_half_mask_bf16
+    /// The representation of `SIMD<BFloat16>.BlockVector` passed to the C ops.
     public typealias _RawBlockVector = cvectorization_ops_raw_block_bf16
+    /// The `UInt16` bit patterns of the lanes in `SIMD<BFloat16>.BlockVector.simd`.
     public typealias _SIMDBlockVector = cvectorization_ops_block_bf16
+    /// The integer type of each index in `SIMD<BFloat16>.Indices`.
     public typealias IndexLane = Int16
+    /// The unsigned integer type of the same size as `BFloat16`.
     public typealias UnsignedLane = UInt16
+    /// The signed integer type of the same size as `BFloat16`.
     public typealias SignedLane = Int16
+    /// The representation of `SIMD<BFloat16>.QuarterVector` passed to the C ops.
     public typealias _RawQuarterVector = cvectorization_ops_raw_quarter_vector_bf16
+    /// The representation of `SIMD<BFloat16>.QuarterMask` passed to the C ops.
     public typealias _RawQuarterMask = cvectorization_ops_raw_quarter_mask_bf16
+    /// The `UInt16` bit patterns of the lanes in `SIMD<BFloat16>.QuarterVector.simd`.
     public typealias _SIMDQuarterVector = cvectorization_ops_quarter_vector_bf16
+    /// The signed integer lanes that hold the mask bits of `SIMD<BFloat16>.QuarterMask.simd`.
     public typealias _SIMDQuarterMask = cvectorization_ops_quarter_mask_bf16
 }

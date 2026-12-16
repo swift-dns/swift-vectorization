@@ -5,19 +5,34 @@ public import CVectorizationOps
 extension UInt64: SIMDUnsignedIntegerElement, SIMDFloatConvertibleElement, SIMDWideIntegerElement,
     SIMDGatherableElement
 {
+    /// The representation of `SIMD<UInt64>` passed to the C ops.
     public typealias _RawVector = cvectorization_ops_raw_vector_u64
+    /// The representation of `SIMD<UInt64>.Mask` passed to the C ops.
     public typealias _RawMask = cvectorization_ops_raw_mask_u64
+    /// The Swift representation of `SIMD<UInt64>` in lane order.
     public typealias _SIMDVector = cvectorization_ops_vector_u64
+    /// The Swift `SIMDMask` type of `SIMD<UInt64>.Mask.simd`.
     public typealias _SIMDMask = SIMDMask<cvectorization_ops_mask_u64>
+    /// The representation of `SIMD<UInt64>.HalfVector` passed to the C ops.
     public typealias _RawHalfVector = cvectorization_ops_raw_half_vector_u64
+    /// The representation of `SIMD<UInt64>.HalfMask` passed to the C ops.
     public typealias _RawHalfMask = cvectorization_ops_raw_half_mask_u64
+    /// The Swift representation of `SIMD<UInt64>.HalfVector` in lane order.
     public typealias _SIMDHalfVector = cvectorization_ops_half_vector_u64
+    /// The signed integer lanes that hold the mask bits of `SIMD<UInt64>.HalfMask.simd`.
     public typealias _SIMDHalfMask = cvectorization_ops_half_mask_u64
+    /// The representation of `SIMD<UInt64>.BlockVector` passed to the C ops.
     public typealias _RawBlockVector = cvectorization_ops_raw_block_u64
+    /// The Swift representation of `SIMD<UInt64>.BlockVector` in lane order.
     public typealias _SIMDBlockVector = cvectorization_ops_block_u64
+    /// The integer type of each index in `SIMD<UInt64>.Indices`.
     public typealias IndexLane = UInt64
+    /// The unsigned integer type of the same size as `UInt64`.
     public typealias UnsignedLane = UInt64
+    /// The signed integer type of the same size as `UInt64`.
     public typealias SignedLane = Int64
+    /// The unsigned integer type half the size of `UInt64`.
     public typealias NarrowLane = UInt32
+    /// The floating-point type of the same size as `UInt64`.
     public typealias FloatLane = Double
 }

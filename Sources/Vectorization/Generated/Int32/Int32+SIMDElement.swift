@@ -5,20 +5,36 @@ public import CVectorizationOps
 extension Int32: SIMDSignedIntegerElement, SIMDFloatConvertibleElement, SIMDWideIntegerElement,
     SIMDWidenableIntegerElement, SIMDGatherableElement
 {
+    /// The representation of `SIMD<Int32>` passed to the C ops.
     public typealias _RawVector = cvectorization_ops_raw_vector_i32
+    /// The representation of `SIMD<Int32>.Mask` passed to the C ops.
     public typealias _RawMask = cvectorization_ops_raw_mask_i32
+    /// The Swift representation of `SIMD<Int32>` in lane order.
     public typealias _SIMDVector = cvectorization_ops_vector_i32
+    /// The Swift `SIMDMask` type of `SIMD<Int32>.Mask.simd`.
     public typealias _SIMDMask = SIMDMask<cvectorization_ops_mask_i32>
+    /// The representation of `SIMD<Int32>.HalfVector` passed to the C ops.
     public typealias _RawHalfVector = cvectorization_ops_raw_half_vector_i32
+    /// The representation of `SIMD<Int32>.HalfMask` passed to the C ops.
     public typealias _RawHalfMask = cvectorization_ops_raw_half_mask_i32
+    /// The Swift representation of `SIMD<Int32>.HalfVector` in lane order.
     public typealias _SIMDHalfVector = cvectorization_ops_half_vector_i32
+    /// The signed integer lanes that hold the mask bits of `SIMD<Int32>.HalfMask.simd`.
     public typealias _SIMDHalfMask = cvectorization_ops_half_mask_i32
+    /// The representation of `SIMD<Int32>.BlockVector` passed to the C ops.
     public typealias _RawBlockVector = cvectorization_ops_raw_block_i32
+    /// The Swift representation of `SIMD<Int32>.BlockVector` in lane order.
     public typealias _SIMDBlockVector = cvectorization_ops_block_i32
+    /// The integer type of each index in `SIMD<Int32>.Indices`.
     public typealias IndexLane = Int32
+    /// The unsigned integer type of the same size as `Int32`.
     public typealias UnsignedLane = UInt32
+    /// The signed integer type of the same size as `Int32`.
     public typealias SignedLane = Int32
+    /// The signed integer type twice the size of `Int32`.
     public typealias WideLane = Int64
+    /// The signed integer type half the size of `Int32`.
     public typealias NarrowLane = Int16
+    /// The floating-point type of the same size as `Int32`.
     public typealias FloatLane = Float
 }

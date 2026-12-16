@@ -14832,7 +14832,21 @@ func indexLimitMembers(for element: Element) -> String {
         return ""
     }
     let maximum = "1 << \(element.bits - 1)"
+    let stride = element.bits / 8
+    let width = stride == 4 ? "four" : "eight"
+    let lastOffset = 3 * stride
     return """
+            /// Returns the exclusive upper bound for gather and scatter indices or byte offsets.
+            ///
+            /// Four `\(element.swiftType)` values occupy \(4 * stride) bytes. The last \(width)-byte read can start at
+            /// offset \(lastOffset), so the same span allows indices `0..<4` and byte offsets `0..<\(lastOffset + 1)`.
+            ///
+            /// - Parameters:
+            ///   - count: The number of elements in the span.
+            ///   - stride: The step between elements. Pass `1` for indices and the element's
+            ///     stride in bytes for byte offsets.
+            /// - Returns: The limit, capped at `\(maximum)` so the last valid index fits in an `\(element.swiftType)`.
+            ///   Use `UInt(bitPattern: limit)` to read the result as unsigned.
             @export(implementation) @inline(always)
             package static func indexLimit(count: Int, stride: Int) -> Int {
                 guard count > 0 else { return 0 }
@@ -14868,6 +14882,14 @@ func laneCapabilityMembers(for element: Element) -> String {
     for capability in laneCapabilities
     where capability.applies.matches(element) && !requirements.contains(capability.name) {
         let name = capability.name
+        let lanes = element.bits == 8 ? "byte" : "`\(element.swiftType)`"
+        output +=
+            "    /// Whether this target supports `\(capability.opName)` for \(lanes) lanes.\n"
+        output += "    ///\n"
+        if case .lookup(let size) = capability, size.lanes == 64 {
+            output += "    /// On 128-bit NEON, `lookup64` selects 16 bytes from a 64-byte table.\n"
+        }
+        output += "    /// The checked span overload traps if `\(name)` is false.\n"
         output += "    @export(implementation) @inline(always)\n"
         output += "    public static var \(name): Bool { \(cFunctionName(name, element))() }\n\n"
     }
@@ -46252,8 +46274,15 @@ func generateTargetSet() -> String {
 
         /// A set of Highway's targets, with Highway's bit for each of them.
         public struct SIMDTargetSet: OptionSet, Sendable, Hashable {
+        /// A bitfield with one bit per Highway target.
+        ///
+        /// For example, a set containing only `.avx2` has the value `1 << 9`.
         public let rawValue: Int64
 
+        /// Creates a set from a Highway target bitfield, preserving unrecognized bits.
+        ///
+        /// - Parameters:
+        ///   - rawValue: The bitwise OR of the target bits. Zero creates an empty set.
         @export(implementation) @inline(always)
         public init(rawValue: Int64) {
         self.rawValue = rawValue
@@ -46272,6 +46301,7 @@ func generateTargetSet() -> String {
         return names
         }
 
+        /// Returns the name of the single target identified by `target`, or `"Unknown"`.
         private static func name(of target: Int64) -> String {
         switch SIMDTargetSet(rawValue: target) {
         \(names.joined(separator: "\n"))
@@ -48755,12 +48785,20 @@ struct DocumentedParameter {
 /// exists for, and the conditions that its checks stand for, one per check and in their order.
 struct FormDocumentation {
     let subject: DocumentedSubject
-    var lane: DocumentedLane
+    let lane: DocumentedLane
     let parameters: [DocumentedParameter]
     let returnsValue: Bool
     var writesMemory = false
     var isSpanForm = false
     var conditions: [String] = []
+
+    var parameterNames: [String: String] {
+        var names: [String: String] = [:]
+        for parameter in parameters where parameter.name != parameter.role {
+            names[parameter.role] = parameter.name
+        }
+        return names
+    }
 }
 
 enum DocumentedRequirement {
@@ -48885,6 +48923,8 @@ struct Documentation {
     var specificity: Int {
         (lanes?.specificity ?? 0) + (source?.specificity ?? 0)
     }
+
+    var summarySentence: String { formula.map { "Returns `\($0)`." } ?? summary ?? "" }
 
     var selections: [LaneSelection] {
         [lanes, source].compactMap { $0 } + paragraphs.compactMap(\.lanes)
@@ -49023,12 +49063,14 @@ let documentationEntries = [
     ),
     Documentation(
         "combining",
-        summary: "Returns a vector whose upper half is `upper` and whose lower half is `lower`.",
+        summary:
+            "Returns a vector with the first argument in its upper half and the second in its "
+            + "lower half.",
         parameters: [
-            "upper": "The lanes of the upper half.",
-            "lower": "The lanes of the lower half.",
+            "upper": "The last `laneCount / 2` lanes of the result.",
+            "lower": "The first `laneCount / 2` lanes of the result.",
         ],
-        returns: "The combined vector."
+        returns: "The lanes of `lower` followed by those of `upper`."
     ),
     Documentation(
         "load",
@@ -50344,12 +50386,14 @@ let documentationEntries = [
     ),
     Documentation(
         "combiningMasks",
-        summary: "Returns a mask whose upper half is `upper` and whose lower half is `lower`.",
+        summary:
+            "Returns a mask with the first argument in its upper half and the second in its "
+            + "lower half.",
         parameters: [
-            "upper": "The lanes of the upper half.",
-            "lower": "The lanes of the lower half.",
+            "upper": "The last `laneCount / 2` lanes of the result.",
+            "lower": "The first `laneCount / 2` lanes of the result.",
         ],
-        returns: "The combined mask."
+        returns: "The lanes of `lower` followed by those of `upper`."
     ),
     Documentation(
         "lowerHalfOfMask",
@@ -54142,6 +54186,11 @@ func requirementSentence(_ conditions: [String]) -> String {
     }
 }
 
+func commentLines(_ lines: [String]) -> String {
+    let comment = lines.map { $0.isEmpty ? "///" : "/// \($0)" }
+    return "\(comment.joined(separator: "\n    "))\n    "
+}
+
 /// The documentation comment of the public function that `form` describes, or an empty string
 /// where its op has no text yet, which it then lists as undocumented. It ends where the
 /// function's attributes begin, so that it goes in front of them. `signature` is the function's
@@ -54156,10 +54205,7 @@ func documentationComment(
         return ""
     }
     let key = form.subject.key
-    var names: [String: String] = [:]
-    for parameter in form.parameters where parameter.name != parameter.role {
-        names[parameter.role] = parameter.name
-    }
+    var names = form.parameterNames
     if let element = form.lane.element { names["Lane"] = element.swiftType }
     func text(_ text: String) -> String {
         let renamedText = renamed(text, names)
@@ -54171,7 +54217,7 @@ func documentationComment(
         )
     }
 
-    var summary = entry.formula.map { "Returns `\($0)`." } ?? entry.summary ?? ""
+    var summary = entry.summarySentence
     if entry.wraps, case let overflow = overflowClause(for: form.lane.lanes), !overflow.isEmpty {
         summary = "\(summary.dropLast())\(overflow)."
     }
@@ -54226,8 +54272,7 @@ func documentationComment(
         )
     }
     if !sections.isEmpty { lines += [""] + sections }
-    let comment = lines.map { $0.isEmpty ? "///" : "/// \($0)" }
-    return "\(comment.joined(separator: "\n    "))\n    "
+    return commentLines(lines)
 }
 
 func documentedParameters(
@@ -54675,7 +54720,23 @@ struct ElementLink {
     let name: String
     let protocolName: String
     let bound: String
+    let summary: String
+    var example: String?
     let target: (Element) -> Element?
+
+    func summary(for element: Element, target: Element) -> String {
+        guard target.bits != element.bits else {
+            return renamed(summary, ["Self": element.swiftType])
+        }
+        let category =
+            switch target.category {
+            case .unsignedInteger: "unsigned integer"
+            case .signedInteger: "signed integer"
+            case .float, .float16, .bfloat16: "floating-point"
+            }
+        let size = target.bits > element.bits ? "twice" : "half"
+        return "The \(category) type \(size) the size of `\(element.swiftType)`."
+    }
 }
 
 let elementLinks = [
@@ -54683,30 +54744,40 @@ let elementLinks = [
         name: "UnsignedLane",
         protocolName: "SIMDElement",
         bound: "SIMDUnsignedIntegerElement where UnsignedLane.UnsignedLane == UnsignedLane",
+        summary: "The unsigned integer type of the same size as `Self`.",
         target: { unsignedElement(of: $0) }
     ),
     ElementLink(
         name: "SignedLane",
         protocolName: "SIMDElement",
         bound: "SIMDSignedIntegerElement where SignedLane.SignedLane == SignedLane",
+        summary: "The signed integer type of the same size as `Self`.",
         target: { signedElement(of: $0) }
     ),
     ElementLink(
         name: "WideLane",
         protocolName: "SIMDWidenableElement",
         bound: "SIMDNarrowableElement where WideLane.NarrowLane == Self",
+        summary:
+            "A type twice the size of `Self` in the same category (unsigned, signed, or floating-point).",
+        example: "For example, `Int16.WideLane` is `Int32` and `Float.WideLane` is `Double`.",
         target: { wideElement(of: $0) }
     ),
     ElementLink(
         name: "NarrowLane",
         protocolName: "SIMDNarrowableElement",
         bound: "SIMDWidenableElement where NarrowLane.WideLane == Self",
+        summary:
+            "A type half the size of `Self` in the same category (unsigned, signed, or floating-point).",
+        example: "For example, `UInt16.NarrowLane` is `UInt8` and `Double.NarrowLane` is `Float`.",
         target: { narrowElement(of: $0) }
     ),
     ElementLink(
         name: "FloatLane",
         protocolName: "SIMDFloatConvertibleElement",
         bound: "SIMDFloatElement",
+        summary: "The floating-point type of the same size as `Self`.",
+        example: "For example, `Int32.FloatLane` and `UInt32.FloatLane` are both `Float`.",
         target: { floatElement(of: $0) }
     ),
 ]
@@ -54779,23 +54850,105 @@ func simdTypeName(of shape: Shape, isMask: Bool = false) -> String {
     "_SIMD\(isMask ? shape.swiftMask : shape.swiftVector)"
 }
 
-func simdTypeDocumentation(of name: String, shape: Shape, isMask: Bool = false) -> String {
-    let width =
-        switch shape {
-        case .full: "whose width is the target's"
-        case .half: "half the target's width"
-        case .quarter: "a quarter of the target's width"
-        case .eighth: "an eighth of the target's width"
-        case .block: "128 bits wide"
+/// Each shape has two representations. The C ops take `raw`, while `simd` exposes the
+/// lane values. Emit the same pairs for the protocol and for each conforming lane type.
+func storageDeclarations(of shape: Shape, for element: Element? = nil) -> String {
+    let scope = element?.swiftType ?? "Self"
+    func declaration(raw: Bool, mask: Bool) -> String {
+        let type = mask ? swiftMaskType(shape, scope: scope) : swiftVectorType(shape, scope: scope)
+        let name =
+            raw ? rawTypeName(of: shape, isMask: mask) : simdTypeName(of: shape, isMask: mask)
+        let summary: String
+        if raw {
+            summary = "The representation of `\(type)` passed to the C ops."
+        } else if mask && shape == .full {
+            summary = "The Swift `SIMDMask` type of `\(type).simd`."
+        } else if mask {
+            summary = "The signed integer lanes that hold the mask bits of `\(type).simd`."
+        } else if element?.category == .bfloat16 {
+            summary = "The `UInt16` bit patterns of the lanes in `\(type).simd`."
+        } else {
+            summary = "The Swift representation of `\(type)` in lane order."
         }
-    let subject = shape == .full && isMask ? "SIMD mask type" : "SIMD type"
-    return "/// The \(subject) that `\(name)` converts to and from, \(width)."
+        let comment = "    /// \(summary)\n"
+        guard let element else {
+            return comment + "    associatedtype \(name)\(raw ? ": Sendable" : "")\n"
+        }
+        let storage =
+            if raw {
+                mask ? element.cRawMask(of: shape) : element.rawVectorType(of: shape)
+            } else {
+                mask ? simdMaskType(of: element, shape: shape) : element.cVector(of: shape)
+            }
+        return comment + "    public typealias \(name) = \(storage)\n"
+    }
+    var declarations = ""
+    for raw in [true, false] {
+        declarations += declaration(raw: raw, mask: false)
+        if shape.hasMask { declarations += declaration(raw: raw, mask: true) }
+    }
+    return declarations
+}
+
+func simdTypeDocumentation(of name: String, shape: Shape, isMask: Bool = false) -> String {
+    if isMask {
+        switch shape {
+        case .full:
+            return "/// A standard library `SIMDMask` with one Boolean per lane of `SIMD<Lane>`."
+        case .half:
+            return """
+                /// Signed integer lane bits as a Swift SIMD vector, or a scalar for one lane.
+                """
+        default:
+            return "/// A Swift SIMD vector of signed integer lane bits."
+        }
+    }
+    if shape == .eighth { return "/// A Swift SIMD vector with one byte per lane." }
+    let type = shape == .half ? "SIMD vector or scalar" : "SIMD vector"
+    return """
+        /// The Swift \(type) that holds the lanes of `\(name)`.
+        ///
+        /// For `BFloat16`, each lane holds the value's `UInt16` bit pattern.
+        """
+}
+
+func rawInitializerDocumentation(isMask: Bool, includesByteExample: Bool = false) -> String {
+    guard isMask else {
+        return """
+            /// Creates a vector from the bits returned by `raw`.
+            ///
+            /// - Parameters:
+            ///   - raw: The lane values in the target's vector layout.
+            """
+    }
+    let detail =
+        includesByteExample
+        ? """
+        /// The result is implementation-defined for other bit patterns. In a byte lane,
+        /// for example, use `0xFF` for `true`. The meaning of `0x01` depends on the
+        /// target and the operation.
+        """
+        : "/// The result is implementation-defined for other bit patterns."
+    return """
+        /// Creates a mask with `false` for all-zero lanes and `true` for lanes with all bits set.
+        ///
+        \(detail)
+        ///
+        /// - Parameters:
+        ///   - raw: The lane bits in the target's mask layout.
+        """
 }
 
 struct StaticRequirement {
     let name: String
     let type: String
     let documentation: String
+
+    func reference(for scope: String) -> String {
+        let reference = "See `SIMD<\(scope)>.\(name)`."
+        let text = "\(documentation) \(reference)"
+        return text.count <= documentationWidth ? text : reference
+    }
 }
 
 func staticRequirements(of elementProtocol: ElementProtocol) -> [StaticRequirement] {
@@ -54806,26 +54959,22 @@ func staticRequirements(of elementProtocol: ElementProtocol) -> [StaticRequireme
             StaticRequirement(
                 name: "laneCount",
                 type: "Int",
-                documentation:
-                    "How many lanes of `Lane` a `SIMD<Lane>` holds on the target this was compiled for."
+                documentation: "The number of lanes in a full vector on this target."
             ),
             StaticRequirement(
                 name: "blockCount",
                 type: "Int",
-                documentation:
-                    "How many 16-byte blocks a `SIMD<Lane>` holds on the target this was compiled for."
+                documentation: "The number of 16-byte blocks in a full vector."
             ),
             StaticRequirement(
                 name: "alignment",
                 type: "Int",
-                documentation:
-                    "The alignment in bytes that the aligned memory ops require: the size of a `SIMD<Lane>`."
+                documentation: "The alignment in bytes for aligned loads and stores."
             ),
             StaticRequirement(
                 name: "compressedIsPartition",
                 type: "Bool",
-                documentation:
-                    "Whether `compressed` puts the lanes it leaves out last, as Highway's `CompressIsPartition`."
+                documentation: "Whether `compressed` puts unselected lanes last."
             ),
         ]
     }
@@ -54840,7 +54989,7 @@ func staticRequirements(of elementProtocol: ElementProtocol) -> [StaticRequireme
                 name: capability.name,
                 type: "Bool",
                 documentation:
-                    "Whether a `SIMD<Lane>` holds enough lanes for `\(capability.opName)` on the target this was compiled for."
+                    "Whether `\(capability.opName)` is available for this lane width."
             )
         )
     }
@@ -54863,12 +55012,14 @@ func isAlignedForms(
                 returnClause: returnClause,
                 arguments: "pointer",
                 takesPointers: true,
-                documentation: FormDocumentation(
-                    subject: .isAligned,
-                    lane: .generic([]),
-                    parameters: [DocumentedParameter("pointer")],
-                    returnsValue: true
-                )
+                documentedForm: { lane in
+                    FormDocumentation(
+                        subject: .isAligned,
+                        lane: lane,
+                        parameters: [DocumentedParameter("pointer")],
+                        returnsValue: true
+                    )
+                }
             ),
             alignedAddressCondition("pointer", to: vectorSizeInBytes)
         ),
@@ -54879,13 +55030,15 @@ func isAlignedForms(
                 returnClause: returnClause,
                 arguments: "span",
                 hasSpanAvailability: true,
-                documentation: FormDocumentation(
-                    subject: .isAligned,
-                    lane: .generic([]),
-                    parameters: [DocumentedParameter("span", role: "pointer")],
-                    returnsValue: true,
-                    isSpanForm: true
-                )
+                documentedForm: { lane in
+                    FormDocumentation(
+                        subject: .isAligned,
+                        lane: lane,
+                        parameters: [DocumentedParameter("span", role: "pointer")],
+                        returnsValue: true,
+                        isSpanForm: true
+                    )
+                }
             ),
             alignedSpanCondition(of: "span", to: vectorSizeInBytes)
         ),
@@ -54896,16 +55049,12 @@ func isAlignedMembers(for element: Element) -> String {
     elementProtocols.filter { $0.isConformed(by: element) }
         .flatMap { isAlignedForms(of: $0, scope: nil) }
         .map { form, condition in
-            var documentation = form.documentation
-            documentation?.lane = .concrete(element)
-            let comment = documentation.map {
-                documentationComment(
-                    $0,
-                    signature: "\(form.name)(\(form.parameters))\(form.returnClause)"
-                )
-            }
+            let comment = documentationComment(
+                form.documentedForm(.concrete(element)),
+                signature: "\(form.name)(\(form.parameters))\(form.returnClause)"
+            )
             return """
-                    \(comment ?? "")\(form.availability)@export(implementation) @inline(always)
+                    \(comment)\(form.availability)@export(implementation) @inline(always)
                     public static func \(form.name)(\(form.parameters))\(form.returnClause) {
                         \(condition)
                     }
@@ -54914,23 +55063,21 @@ func isAlignedMembers(for element: Element) -> String {
         }.joined(separator: "\n")
 }
 
-func descriptionForms(
-    of elementProtocol: ElementProtocol,
-    scope: String
-) -> [(form: RequirementForm, type: String, shape: Shape, isMask: Bool)] {
+struct DescriptionForm {
+    let type: String
+    let shape: Shape
+    let isMask: Bool
+
+    var signature: String { "static func _description(_ a: \(type)) -> String" }
+    var comment: String { "/// Returns the type name and lane values. See `\(type).description`." }
+}
+
+func descriptionForms(of elementProtocol: ElementProtocol, scope: String) -> [DescriptionForm] {
     elementProtocol.shapes.flatMap { shape in
         (shape.hasMask ? [false, true] : [false]).map { isMask in
             let type =
                 isMask ? swiftMaskType(shape, scope: scope) : swiftVectorType(shape, scope: scope)
-            return (
-                RequirementForm(
-                    name: "description",
-                    parameters: "_ a: \(type)",
-                    returnClause: " -> String",
-                    arguments: "a"
-                ),
-                type, shape, isMask
-            )
+            return DescriptionForm(type: type, shape: shape, isMask: isMask)
         }
     }
 }
@@ -54945,10 +55092,9 @@ func describedLaneKind(of element: Element, isMask: Bool) -> String? {
     }
 }
 
-func descriptionWitness(
-    _ description: (form: RequirementForm, type: String, shape: Shape, isMask: Bool),
-    for element: Element
-) -> String {
+/// A half vector of 64-bit lanes can have just one lane, which Swift imports as a scalar.
+/// Combine two copies to obtain a vector with `scalarCount` and print only its first half.
+func descriptionWitness(_ description: DescriptionForm, for element: Element) -> String {
     let isWidened = element.laneCount(of: description.shape) == 1
     let lanes = isWidened ? "\(element.vectorType).combining(a, a).simd" : "a.simd"
     let count = isWidened ? "lanes.scalarCount / 2" : "lanes.scalarCount"
@@ -54959,10 +55105,10 @@ func descriptionWitness(
         } else {
             "_describeFloat16Lanes(\(arguments))"
         }
-    let form = description.form
     return """
+            \(description.comment)
             @export(implementation) @inline(always)
-            public static func _\(form.name)(\(form.parameters))\(form.returnClause) {
+            public \(description.signature) {
                 let lanes = \(lanes)
                 return withUnsafePointer(to: lanes) {
                     unsafe \(call)
@@ -54994,12 +55140,97 @@ struct RequirementForm {
     var isUnchecked = false
     var takesPointers = false
     var genericChecking: GenericChecking?
-    var documentation: FormDocumentation?
+    let documentedForm: (DocumentedLane) -> FormDocumentation
+    var forwardingSummary: String?
+    var additionalRequirements: [String] = []
 
     var unsafeAttribute: String { isUnchecked ? "@unsafe " : "" }
     var callKeyword: String { isUnchecked || takesPointers ? "unsafe " : "" }
     var availability: String { hasSpanAvailability ? "\(spanAvailability)\n" : "" }
+
+    /// Whether this overload needs its own protocol requirement.
+    ///
+    /// For example, both span overloads of `load` use `_load(fromUnchecked:)`.
+    /// The checked overload verifies the span length before making the call.
     var isRequirement: Bool { genericChecking == nil }
+
+    /// The public spelling uses the labels in the call. A requirement may add a suffix to a
+    /// label or take an extra `as:` argument to distinguish otherwise identical overloads.
+    var publicName: String {
+        let labels = arguments.split(separator: ", ").map { argument in
+            argument.firstIndex(of: ":").map { String(argument[...$0]) } ?? "_:"
+        }
+        return "\(name)(\(labels.joined()))"
+    }
+
+    var requirement: DocumentedRequirement {
+        isUnchecked || takesPointers ? .requires : .precondition
+    }
+
+    /// A checked gather verifies the indices but still requires a nonnegative count. Keep
+    /// the caller's obligations separate from the conditions that the operation checks.
+    func forwardingConditions(_ form: FormDocumentation) -> [(DocumentedRequirement, [String])] {
+        var conditions = form.conditions
+        var requirements = additionalRequirements
+        if form.parameters.contains(where: { $0.name == "count" }) {
+            requirements.insert("`count` is nonnegative", at: 0)
+        }
+        if form.isSpanForm
+            && ["loadAligned", "storeAligned", "storeStreaming"].contains(form.subject.key)
+        {
+            let units = form.lane.element?.bits == 8 ? "bytes" : "elements"
+            conditions = [
+                "`span` has at least `laneCount` \(units) and starts at an address aligned to "
+                    + "the vector size (`alignment` bytes)"
+            ]
+        }
+        if requirement == .requires { return [(.requires, conditions + requirements)] }
+        return [(.precondition, conditions), (.requires, requirements)]
+    }
+
+    func referenceComment(in lane: DocumentedLane, scope: String) -> String {
+        let form = documentedForm(lane)
+        guard let entry = documentation(of: form.subject, in: lane) else {
+            recordUndocumented(form, signature: publicName)
+            return ""
+        }
+        let owner = swiftVectorType(scope: scope)
+        var names = form.parameterNames
+        names["Lane"] = scope
+        for property in ["laneCount", "blockCount", "alignment"] + laneCapabilities.map(\.name) {
+            names[property] = "\(owner).\(property)"
+        }
+        var summary = forwardingSummary ?? entry.summarySentence
+        if entry.formula == "source[i]" { summary = "Returns `source[i]` in lane `i`." }
+        if entry.wraps {
+            let clause =
+                if let element = lane.element, element.category == .unsignedInteger,
+                    element.bits == 8
+                {
+                    " modulo 256"
+                } else if LaneSelection.integer.admitsAny(lane.lanes) {
+                    ", wrapping on integer overflow"
+                } else {
+                    ""
+                }
+            summary = "\(summary.dropLast())\(clause)."
+        }
+        let qualified = "See `\(owner).\(publicName)`."
+        let reference =
+            qualified.count <= documentationWidth ? qualified : "See `SIMD.\(publicName)`."
+        let text = "\(renamed(summary, names)) \(reference)"
+        var lines = [text.count <= documentationWidth ? text : reference]
+        let sections = forwardingConditions(form).filter { !$0.1.isEmpty }
+        if !sections.isEmpty { lines.append("") }
+        for (kind, conditions) in sections {
+            lines += documentationLines(
+                renamed(requirementSentence(conditions), names),
+                first: "- \(kind.heading): ",
+                rest: "  "
+            )
+        }
+        return commentLines(lines)
+    }
 
     func forwarding(
         to callee: String,
@@ -55028,16 +55259,9 @@ func spanRequirementForms(_ forms: SpanForms, scope: String?) -> [RequirementFor
     let returnClause =
         forms.returns == .void ? "" : " -> \(swiftReturnType(forms.returns, scope: scope))"
     let checked = spanSignature(forms, checked: true)
-    let spanChecked = forms.spans.flatMap { spanConditions(of: $0, in: nil) }
-    let documentation = FormDocumentation(
-        subject: forms.subject,
-        lane: .generic([]),
-        parameters: forms.documentedParameters,
-        returnsValue: forms.returns != .void,
-        writesMemory: forms.isMutable,
-        isSpanForm: true,
-        conditions: spanChecked + forms.conditions(nil)
-    )
+    func documentation(_ lane: DocumentedLane) -> FormDocumentation {
+        spanDocumentation(forms, lane: lane)
+    }
     var requirementForms = [
         RequirementForm(
             name: forms.name,
@@ -55045,7 +55269,7 @@ func spanRequirementForms(_ forms: SpanForms, scope: String?) -> [RequirementFor
             returnClause: returnClause,
             arguments: checked.arguments,
             hasSpanAvailability: true,
-            documentation: documentation
+            documentedForm: documentation
         )
     ]
     if forms.takesCountFromSpans { return requirementForms }
@@ -55053,7 +55277,7 @@ func spanRequirementForms(_ forms: SpanForms, scope: String?) -> [RequirementFor
     if !forms.hasLaneSpecificChecks {
         requirementForms[0].genericChecking = GenericChecking(
             checks: forms.spans.flatMap(spanChecks(of:)),
-            conditions: spanChecked,
+            conditions: forms.spans.flatMap { spanConditions(of: $0, in: nil) },
             uncheckedArguments: unchecked.arguments
         )
     }
@@ -55065,7 +55289,7 @@ func spanRequirementForms(_ forms: SpanForms, scope: String?) -> [RequirementFor
             arguments: unchecked.arguments,
             hasSpanAvailability: true,
             isUnchecked: true,
-            documentation: documentation
+            documentedForm: documentation
         )
     )
     return requirementForms
@@ -55075,7 +55299,9 @@ func outputSpanRequirementForms(_ forms: SpanForms) -> [RequirementForm] {
     let name = outputSpanName(forms)
     let checked = outputSpanSignature(forms, checked: true)
     let unchecked = outputSpanSignature(forms, checked: false)
-    let documentation = outputSpanDocumentation(forms, lane: .generic([]))
+    func documentation(_ lane: DocumentedLane) -> FormDocumentation {
+        outputSpanDocumentation(forms, lane: lane)
+    }
     return [
         RequirementForm(
             name: name,
@@ -55085,10 +55311,10 @@ func outputSpanRequirementForms(_ forms: SpanForms) -> [RequirementForm] {
             hasSpanAvailability: true,
             genericChecking: GenericChecking(
                 checks: outputSpanChecks(forms.extent),
-                conditions: documentation.conditions,
+                conditions: outputSpanConditions(forms.extent, in: nil),
                 uncheckedArguments: unchecked.arguments
             ),
-            documentation: documentation
+            documentedForm: documentation
         ),
         RequirementForm(
             name: name,
@@ -55097,9 +55323,39 @@ func outputSpanRequirementForms(_ forms: SpanForms) -> [RequirementForm] {
             arguments: unchecked.arguments,
             hasSpanAvailability: true,
             isUnchecked: true,
-            documentation: documentation
+            documentedForm: documentation
         ),
     ]
+}
+
+/// A pointer has no count to check. State the extent of the memory the caller supplies, using
+/// the same layout as the span overload, including any alignment stricter than a single lane's.
+func pointerRequirements(of span: SpanArgument, for op: Op) -> [String] {
+    let pointer = "`\(span.pointer)`"
+    let access = span.isMutable ? "writing" : "reading"
+    func valid(_ count: String, unit: String = "elements") -> String {
+        "\(pointer) is valid for \(access) `\(count)` \(unit)"
+    }
+    switch span.extent {
+    case .vectors(let count, let aligned):
+        let extent = valid(count == 1 ? "laneCount" : "\(count) * laneCount")
+        guard aligned else { return [extent] }
+        return ["\(extent) and is aligned to the vector size (`alignment` bytes)"]
+    case .first:
+        return [valid(op.clampsSpanCount ? "count" : "min(count, laneCount)")]
+    case .table(let lanes):
+        return ["\(valid(String(lanes))) and is aligned to the size of the table"]
+    case .maskBytes:
+        return [valid("(laneCount + 7) / 8", unit: "bytes")]
+    case .block:
+        return [valid("16", unit: "bytes")]
+    case .halfVector, .quarterVector, .eighthVector:
+        return [valid(partialExtentLanes(span.extent))]
+    case .gathered:
+        let index = op.parameters.contains(.pointerOffsets) ? "byte offset" : "index"
+        let action = span.isMutable ? "writable" : "readable"
+        return ["Each \(index) in use selects a full \(action) element relative to \(pointer)"]
+    }
 }
 
 func requirementForms(
@@ -55108,15 +55364,15 @@ func requirementForms(
     scope: String?
 ) -> [RequirementForm] {
     let returnClause = op.returns == .void ? "" : " -> \(swiftReturnType(op.returns, scope: scope))"
-    let documentation =
-        scope == nil
-        ? formDocumentation(
+    func documentation(_ lane: DocumentedLane) -> FormDocumentation {
+        formDocumentation(
             of: op,
-            lane: .generic([]),
+            lane: lane,
             conditions: hasCheckedForms(op)
-                ? uncheckedFormConditions(of: op, in: nil)
-                : laneCapabilityConditions(of: op, in: nil)
-        ) : nil
+                ? uncheckedFormConditions(of: op, in: lane.element)
+                : laneCapabilityConditions(of: op, in: lane.element)
+        )
+    }
     var forms = [
         RequirementForm(
             name: op.swiftName,
@@ -55124,7 +55380,7 @@ func requirementForms(
             returnClause: returnClause,
             arguments: swiftCallArguments(of: op, for: element),
             takesPointers: isUnsafe(op),
-            documentation: documentation
+            documentedForm: documentation
         )
     ]
     if hasCheckedForms(op) {
@@ -55135,7 +55391,7 @@ func requirementForms(
             returnClause: returnClause,
             arguments: swiftCallArguments(of: op, for: element, checked: false),
             isUnchecked: true,
-            documentation: documentation
+            documentedForm: documentation
         )
         if let checks = genericFormChecks(of: op), let conditions = genericFormConditions(of: op) {
             forms[0].genericChecking = GenericChecking(
@@ -55146,7 +55402,26 @@ func requirementForms(
         }
         forms.append(unchecked)
     }
+    if op.requiresTrueLane {
+        forms[0].additionalRequirements.append("At least one lane of `mask` is true")
+    }
+    switch op.identifier {
+    case "testingBit":
+        forms[0].additionalRequirements.append("Each lane of `bit` has exactly one bit set")
+    case "neitherTrue":
+        forms[0].additionalRequirements.append("No lane is true in both `lhs` and `rhs`")
+    case "vectorRoundingToNearestOrEven":
+        forms[0].additionalRequirements.append("No lane of `vector` is NaN")
+    default:
+        break
+    }
     if let spans = spanForms(of: op, for: element, scope: scope, roleNames: true) {
+        forms[0].additionalRequirements += spans.spans.flatMap {
+            pointerRequirements(of: $0, for: op)
+        }
+        if op.identifier == "copy" {
+            forms[0].additionalRequirements.append("`source` and `target` do not overlap")
+        }
         forms += spanRequirementForms(spans, scope: scope)
         if spans.isMutable && spans.appendsToOutput {
             forms += outputSpanRequirementForms(spans)
@@ -55155,45 +55430,55 @@ func requirementForms(
     return forms
 }
 
-func requirementDeclaration(_ form: RequirementForm, generics: String = "") -> String {
-    let availability = form.hasSpanAvailability ? "    \(spanAvailability)\n" : ""
+func requirementDeclaration(
+    _ form: RequirementForm,
+    in lane: DocumentedLane,
+    scope: String = "Self",
+    generics: String = "",
+    availability: String? = nil
+) -> String {
+    let comment = form.referenceComment(in: lane, scope: scope)
+    let attribute = availability.map { "\($0)\n    " } ?? ""
     let signature = "static func _\(form.name)\(generics)(\(form.parameters))\(form.returnClause)"
-    return "\(availability)    \(form.unsafeAttribute)\(signature)\n"
+    return "    \(comment)\(attribute)\(form.availability)\(form.unsafeAttribute)\(signature)\n"
 }
 
 func protocolDeclaration(_ elementProtocol: ElementProtocol) -> String {
-    var members = ""
-    for shape in elementProtocol.shapes {
-        members += "    associatedtype \(rawTypeName(of: shape)): Sendable\n"
-        if shape.hasMask {
-            members += "    associatedtype \(rawTypeName(of: shape, isMask: true)): Sendable\n"
-        }
-        members += "    associatedtype \(simdTypeName(of: shape))\n"
-        if shape.hasMask {
-            members += "    associatedtype \(simdTypeName(of: shape, isMask: true))\n"
-        }
-    }
+    var members = elementProtocol.shapes.map { storageDeclarations(of: $0) }.joined()
     if elementProtocol.parents.isEmpty {
-        members +=
-            "    associatedtype IndexLane: SIMDElement where IndexLane.IndexLane == IndexLane\n"
+        members += """
+                /// The type of a table index, always an integer of the same size as `Self`.
+                ///
+                /// Integer lanes use their own type. Floating-point lanes use the signed
+                /// integer of that size, so `SIMD<Float>.Indices` is `SIMD<Int32>`.
+                associatedtype IndexLane: SIMDElement where IndexLane.IndexLane == IndexLane
+
+            """
     }
     for link in elementLinks where link.protocolName == elementProtocol.name {
+        members += "    /// \(link.summary)\n"
+        if let example = link.example { members += "    ///\n    /// \(example)\n" }
         members += "    associatedtype \(link.name): \(link.bound)\n"
     }
     let statics = staticRequirements(of: elementProtocol)
     if !statics.isEmpty {
         members += members.isEmpty ? "" : "\n"
-        members += statics.map { "    static var _\($0.name): \($0.type) { get }\n" }.joined()
-    }
-    let forms =
-        isAlignedForms(of: elementProtocol, scope: "Self").map(\.form)
-        + descriptionForms(of: elementProtocol, scope: "Self").map(\.form)
-        + (protocolRequirementOps[elementProtocol.name] ?? []).flatMap {
-            requirementForms(of: $0, scope: "Self").filter(\.isRequirement)
+        for requirement in statics {
+            members += "    /// \(requirement.reference(for: "Self"))\n"
+            members += "    static var _\(requirement.name): \(requirement.type) { get }\n"
         }
-    if !forms.isEmpty {
+    }
+    let lane = DocumentedLane.generic(elementProtocol.conformers)
+    let alignment = isAlignedForms(of: elementProtocol, scope: "Self")
+    let descriptions = descriptionForms(of: elementProtocol, scope: "Self")
+    let forms = (protocolRequirementOps[elementProtocol.name] ?? []).flatMap {
+        requirementForms(of: $0, scope: "Self").filter(\.isRequirement)
+    }
+    if !alignment.isEmpty || !descriptions.isEmpty || !forms.isEmpty {
         members += members.isEmpty ? "" : "\n"
-        members += forms.map { requirementDeclaration($0) }.joined()
+        members += alignment.map { requirementDeclaration($0.form, in: lane) }.joined()
+        members += descriptions.map { "    \($0.comment)\n    \($0.signature)\n" }.joined()
+        members += forms.map { requirementDeclaration($0, in: lane) }.joined()
     }
     let links = linkRequirements[elementProtocol.name] ?? []
     if !links.isEmpty {
@@ -55216,24 +55501,87 @@ func generateProtocols() -> String {
     return "\(generationNotice)\n\n\(declarations)\n"
 }
 
-func genericTypeDeclaration(named name: String, shape: Shape, isMask: Bool) -> String {
-    """
-    public struct \(name): Sendable, CustomStringConvertible {
-        \(simdTypeDocumentation(of: name, shape: shape, isMask: isMask))
-        public typealias SIMDType = Lane.\(simdTypeName(of: shape, isMask: isMask))
-
-        public var raw: Lane.\(rawTypeName(of: shape, isMask: isMask))
-
-        @export(implementation) @inline(always)
-        public init(raw: Lane.\(rawTypeName(of: shape, isMask: isMask))) {
-            self.raw = raw
+func nestedTypeDocumentation(of shape: Shape, isMask: Bool) -> String {
+    if isMask {
+        let vector = shape == .full ? "SIMD<Lane>" : shape.swiftVector
+        let article = shape == .eighth ? "an" : "a"
+        let summary =
+            "/// A mask that stores `true` or `false` for each lane of \(article) `\(vector)`."
+        if shape == .half {
+            return """
+                \(summary)
+                ///
+                /// When splitting a masked vector, pair `lowerHalf(mask)` with `lowerHalf(vector)`.
+                """
         }
-
-        /// The name of the type and its lanes, as the standard library's SIMD types write them.
-        @export(implementation) @inline(always)
-        public var description: String { Lane._description(self) }
+        return summary
     }
-    """
+    switch shape {
+    case .half:
+        return """
+            /// A vector with the same lane type as `SIMD<Lane>` and half as many lanes.
+            ///
+            /// To obtain a half vector, use `lowerHalf(_:)` or `upperHalf(_:)`, or load
+            /// `laneCount / 2` elements with `loadHalf(from:)`.
+            """
+    case .quarter:
+        return """
+            /// A vector with the same lane type as `SIMD<Lane>` and a quarter as many lanes.
+            ///
+            /// Use `loadQuarter(from:)` to load `laneCount / 4` elements.
+            """
+    case .eighth:
+        return """
+            /// A vector with the same lane type as `SIMD<Lane>` and an eighth as many lanes.
+            ///
+            /// Use `loadEighth(from:)` to load `laneCount / 8` elements.
+            """
+    case .block:
+        return """
+            /// A 16-byte vector with the same lane type as `SIMD<Lane>`.
+            ///
+            /// Use `block(_:at:)` to extract one of the `blockCount` blocks of a full vector.
+            """
+    case .full:
+        fatalError("A full vector is not a nested type")
+    }
+}
+
+func genericTypeDeclaration(named name: String, shape: Shape, isMask: Bool) -> String {
+    let simdType = simdTypeDocumentation(of: name, shape: shape, isMask: isMask)
+    let rawInitializer = rawInitializerDocumentation(
+        isMask: isMask,
+        includesByteExample: shape == .full
+    )
+    let layout = "/// The \(isMask ? "mask" : "vector") in the target's storage layout."
+    let raw =
+        shape.isPartial
+        ? """
+        \(layout)
+        ///
+        /// The layout can include extra storage after the last lane.
+        """
+        : layout
+    return """
+        \(nestedTypeDocumentation(of: shape, isMask: isMask))
+        public struct \(name): Sendable, CustomStringConvertible {
+        \(swiftIndented(simdType))
+            public typealias SIMDType = Lane.\(simdTypeName(of: shape, isMask: isMask))
+
+        \(swiftIndented(raw))
+            public var raw: Lane.\(rawTypeName(of: shape, isMask: isMask))
+
+        \(swiftIndented(rawInitializer))
+            @export(implementation) @inline(always)
+            public init(raw: Lane.\(rawTypeName(of: shape, isMask: isMask))) {
+                self.raw = raw
+            }
+
+            /// The name of the type and its lanes, as the standard library's SIMD types write them.
+            @export(implementation) @inline(always)
+            public var description: String { Lane._description(self) }
+        }
+        """
 }
 
 func nestedTypeDeclarations(of elementProtocol: ElementProtocol) -> [String] {
@@ -55250,7 +55598,16 @@ func nestedTypeDeclarations(of elementProtocol: ElementProtocol) -> [String] {
             )
         }
         if shape == .full {
-            declarations.append("public typealias Indices = SIMD<Lane.IndexLane>")
+            declarations.append(
+                """
+                /// A vector of integer indices, one for each lane of the result.
+                ///
+                /// The indices need not be unique. With two tables, index `laneCount` selects
+                /// the first lane of the second table. For example, looking up `[4, 0, 0, 5]`
+                /// in `[10, 11, 12, 13]` and `[20, 21, 22, 23]` gives `[20, 10, 10, 21]`.
+                public typealias Indices = SIMD<Lane.IndexLane>
+                """
+            )
         }
         return declarations
     }
@@ -55264,16 +55621,22 @@ func swiftIndented(_ text: String) -> String {
 func generateSIMD() -> String {
     let root = elementProtocols[0]
     let nested = swiftIndented(nestedTypeDeclarations(of: root).joined(separator: "\n\n"))
+    let simdType = simdTypeDocumentation(of: "SIMD", shape: .full)
     var output = """
         \(generationNotice)
 
-        /// A vector of `Lane` values as wide as the target's vectors, and the ops over such vectors.
+        /// A vector of `Lane` values with `laneCount` lanes.
+        ///
+        /// The target this was compiled for determines the lane count. For example, `SIMD<UInt8>`
+        /// has 16 lanes on NEON, 32 on AVX2 and 64 on SVE compiled for 512-bit vectors.
         public struct SIMD<Lane: SIMDElement>: Sendable, CustomStringConvertible {
-            \(simdTypeDocumentation(of: "SIMD", shape: .full))
+        \(swiftIndented(simdType))
             public typealias SIMDType = Lane._SIMDVector
 
+            /// The vector in the target's storage layout.
             public var raw: Lane._RawVector
 
+        \(swiftIndented(rawInitializerDocumentation(isMask: false)))
             @export(implementation) @inline(always)
             public init(raw: Lane._RawVector) {
                 self.raw = raw
@@ -55304,27 +55667,28 @@ func generateSIMD() -> String {
 
 func forwardingMember(
     _ form: RequirementForm,
-    named name: String,
     calling callee: String,
-    disfavored: Bool,
+    witnessFor scope: String? = nil,
     generics: String = "",
     constraints: String = "",
     body: String? = nil,
-    documenting lane: DocumentedLane? = nil
+    documenting lane: DocumentedLane
 ) -> String {
-    let disfavoredAttribute = disfavored ? "@_disfavoredOverload " : ""
+    let name = scope == nil ? form.name : "_\(form.name)"
+    let disfavoredAttribute = scope == nil ? "@_disfavoredOverload " : ""
     let whereClause = constraints.isEmpty ? "" : " where \(constraints)"
-    var comment = ""
+    let comment: String
     if let checking = form.genericChecking, checking.conditions.count != checking.checks.count {
         fatalError(
             "\(name) has \(checking.checks.count) checks but \(checking.conditions.count) conditions"
         )
     }
-    if let lane, var documentation = form.documentation {
-        documentation.lane = lane
+    if let scope {
+        comment = form.referenceComment(in: lane, scope: scope)
+    } else {
         comment = documentationComment(
-            documentation,
-            requirement: form.isUnchecked || form.takesPointers ? .requires : .precondition,
+            form.documentedForm(lane),
+            requirement: form.requirement,
             signature: "\(name)\(generics)(\(form.parameters))\(form.returnClause)"
         )
     }
@@ -55338,15 +55702,19 @@ func forwardingMember(
 
 func forwardingProperty(
     _ requirement: StaticRequirement,
-    named name: String,
-    calling callee: String,
-    documented: Bool,
-    disfavored: Bool
+    for element: Element? = nil
 ) -> String {
-    let documentation = documented ? "/// \(requirement.documentation)\n" : ""
-    let disfavoredAttribute = disfavored ? "@_disfavoredOverload " : ""
+    let name = element == nil ? requirement.name : "_\(requirement.name)"
+    let callee =
+        element.map { staticWitnessBody(of: requirement, for: $0) }
+        ?? "Lane._\(requirement.name)"
+    let documentation =
+        element.map { requirement.reference(for: $0.swiftType) }
+        ?? requirement.documentation
+    let disfavoredAttribute = element == nil ? "@_disfavoredOverload " : ""
     return """
-            \(documentation)\(disfavoredAttribute)@export(implementation) @inline(always)
+            /// \(documentation)
+            \(disfavoredAttribute)@export(implementation) @inline(always)
             public static var \(name): \(requirement.type) { \(callee) }
         """
 }
@@ -55824,8 +56192,9 @@ func linkRequirementForms(of linkForm: LinkForm, instance: LinkInstance) -> [Req
 func linkRequirementDeclarations(of linkForm: LinkForm) -> [String] {
     linkRepresentatives(of: linkForm).flatMap { representative in
         let expected = linkRequirementForms(of: linkForm, instance: representative)
-        for instance in linkInstances(of: [representative.op.identifier])
-        where linkForm.isWitnessed(instance) {
+        let instances = linkInstances(of: [representative.op.identifier])
+            .filter(linkForm.isWitnessed)
+        for instance in instances {
             let forms = linkRequirementForms(of: linkForm, instance: instance)
             guard
                 forms.count == expected.count
@@ -55838,7 +56207,10 @@ func linkRequirementDeclarations(of linkForm: LinkForm) -> [String] {
                 )
             }
         }
-        return expected.filter(\.isRequirement).map { requirementDeclaration($0) }
+        let lane = DocumentedLane.generic(instances.map(\.lane), sources: instances.map(\.source))
+        return expected.filter(\.isRequirement).map {
+            requirementDeclaration($0, in: lane, scope: linkForm.requirementLane)
+        }
     }
 }
 
@@ -55859,9 +56231,9 @@ func linkWitnessMembers(of linkForm: LinkForm, for element: Element) -> [Section
                 guarded(
                     forwardingMember(
                         $0.relabeledParameters(with: linkForm.labelSuffix),
-                        named: "_\($0.name)",
                         calling: "\(instance.lane.vectorType).\($0.name)",
-                        disfavored: false
+                        witnessFor: instance.lane.swiftType,
+                        documenting: .concrete(instance.lane, source: instance.source)
                     ),
                     involving: involved,
                     testing: false
@@ -55900,9 +56272,7 @@ func linkPublicMembers(of linkForm: LinkForm) -> [SectionMember] {
                 }
                 return forwardingMember(
                     spelled,
-                    named: form.name,
                     calling: callee,
-                    disfavored: true,
                     generics: linkForm.genericParameter.isEmpty
                         ? "" : "<\(linkForm.genericParameter)>",
                     constraints: linkForm.constraint,
@@ -55996,28 +56366,40 @@ func dispatchLane(of source: DispatchSource) -> Element {
 
 func dispatchRequirementForm(_ source: DispatchSource, scope: String) -> RequirementForm {
     guard
-        let form = requirementForms(of: source.op, for: dispatchLane(of: source), scope: scope)
+        var form = requirementForms(of: source.op, for: dispatchLane(of: source), scope: scope)
             .first
     else { fatalError("\(source.op.identifier) has no form") }
+    let result = resultShape(of: source.op)
+    if source.shape == result {
+        form.forwardingSummary =
+            source.element.swiftType == scope
+            ? "Returns `vector` unchanged." : "Returns the same bits as `vector`."
+    } else if source.element.bytes(of: source.shape) > source.element.bytes(of: result) {
+        form.forwardingSummary = "Keeps the first bytes of `vector`."
+    } else {
+        form.forwardingSummary =
+            source.op.growth == .zeroed
+            ? "Fills the extra bytes with zeros." : "Leaves the extra bytes unspecified."
+    }
     return form
-}
-
-func guardedRequirement(_ text: String, involving involved: [Element]) -> String {
-    guard let element = involved.first(where: { $0.compilationCondition != nil }),
-        let condition = element.compilationCondition
-    else { return text }
-    return "#if \(condition)\n    \(element.swiftAvailability ?? "")\n\(text)#endif\n"
 }
 
 func dispatchRequirementDeclarations() -> [String: [String]] {
     var declarations: [String: [String]] = [:]
     for family in dispatchFamilies {
+        let lanes = elements.filter { $0.supports(family.resultShape) }
         for source in family.sources {
             var form = dispatchRequirementForm(source, scope: "Self")
             form = form.relabeledParameters(with: source.labelSuffix)
-            declarations[shapeProtocolName(family.resultShape), default: []].append(
-                guardedRequirement(requirementDeclaration(form), involving: [source.element])
+            var declaration = requirementDeclaration(
+                form,
+                in: .generic(lanes, sources: [source.element]),
+                availability: source.element.swiftAvailability
             )
+            if let condition = source.element.compilationCondition {
+                declaration = "#if \(condition)\n\(declaration)#endif\n"
+            }
+            declarations[shapeProtocolName(family.resultShape), default: []].append(declaration)
         }
         for shape in family.sourceShapes {
             guard let source = family.sources.first(where: { $0.shape == shape }) else { continue }
@@ -56025,8 +56407,14 @@ func dispatchRequirementDeclarations() -> [String: [String]] {
             form = form.respelled(source: source.element, as: "Self")
             form.parameters += ", as result: Result.Type"
             let generics = "<Result: \(shapeProtocolName(family.resultShape))>"
+            let sources = family.sources.filter { $0.shape == shape }.map(\.element)
             declarations[shapeProtocolName(shape), default: []].append(
-                requirementDeclaration(form, generics: generics)
+                requirementDeclaration(
+                    form,
+                    in: .generic(lanes, sources: sources),
+                    scope: "Result",
+                    generics: generics
+                )
             )
         }
     }
@@ -56060,11 +56448,11 @@ func dispatchWitnessMembers(for element: Element) -> [SectionMember] {
                             guarded(
                                 forwardingMember(
                                     form,
-                                    named: "_\(form.name)",
                                     calling: "\(element.vectorType).\(form.name)",
-                                    disfavored: false,
+                                    witnessFor: element.swiftType,
                                     body: isIdentity
-                                        ? swiftOperandNames(of: source.op, count: 1)[0] : nil
+                                        ? swiftOperandNames(of: source.op, count: 1)[0] : nil,
+                                    documenting: .concrete(element, source: source.element)
                                 ),
                                 involving: involved,
                                 testing: false
@@ -56091,12 +56479,15 @@ func dispatchWitnessMembers(for element: Element) -> [SectionMember] {
                     inside: [
                         forwardingMember(
                             form,
-                            named: "_\(form.name)",
                             calling: callee,
-                            disfavored: false,
+                            witnessFor: "Result",
                             generics: "<Result: \(shapeProtocolName(family.resultShape))>",
                             body:
-                                "\(callee)(\(form.relabeledArguments(with: source.labelSuffix).arguments))"
+                                "\(callee)(\(form.relabeledArguments(with: source.labelSuffix).arguments))",
+                            documenting: .generic(
+                                elements.filter { $0.supports(family.resultShape) },
+                                sources: [element]
+                            )
                         )
                     ]
                 )
@@ -56125,9 +56516,7 @@ func dispatchPublicMembers(of family: DispatchFamily) -> [SectionMember] {
             inside: [
                 forwardingMember(
                     publicForm,
-                    named: publicForm.name,
                     calling: callee,
-                    disfavored: true,
                     generics: "<Source: \(shapeProtocolName(shape))>",
                     body: "\(callee)(\(publicForm.arguments), as: Lane.self)",
                     documenting: lane
@@ -56147,7 +56536,9 @@ func fromUnsignedMask(_ expression: String, to lane: String) -> String {
 
 func rebindingRequirementDeclarations() -> [String] {
     [
+        "    /// Returns the same mask bits for `UnsignedLane`. See `SIMD<UnsignedLane>.mask(rebinding:)`.\n",
         "    static func _maskToUnsigned(_ mask: SIMD<Self>.Mask) -> SIMD<UnsignedLane>.Mask\n",
+        "    /// Returns the same mask bits for `Self`. See `SIMD<Self>.mask(rebinding:)`.\n",
         "    static func _mask(fromUnsigned mask: SIMD<UnsignedLane>.Mask) -> SIMD<Self>.Mask\n",
     ]
 }
@@ -56165,12 +56556,14 @@ func rebindingWitnessMembers(for element: Element) -> [SectionMember] {
             section: op.section,
             inside: [
                 """
+                    /// Returns the same mask bits for `\(unsigned.swiftType)`. See `\(unsigned.vectorType).mask(rebinding:)`.
                     @export(implementation) @inline(always)
                     public static func _maskToUnsigned(_ mask: \(swiftMaskType(scope: element.swiftType))) -> \(swiftMaskType(scope: unsigned.swiftType)) {
                         \(toUnsigned)
                     }
                 """,
                 """
+                    /// Returns the same mask bits for `\(element.swiftType)`. See `\(element.vectorType).mask(rebinding:)`.
                     @export(implementation) @inline(always)
                     public static func _mask(fromUnsigned mask: \(swiftMaskType(scope: unsigned.swiftType))) -> \(swiftMaskType(scope: element.swiftType)) {
                         \(fromUnsigned)
@@ -56608,18 +57001,7 @@ func generateLinkTests(_ element: Element) -> String {
 
 func generateGenericMembers(of elementProtocol: ElementProtocol) -> [SectionMember] {
     var members = staticRequirements(of: elementProtocol).map { requirement in
-        SectionMember(
-            section: .initialization,
-            inside: [
-                forwardingProperty(
-                    requirement,
-                    named: requirement.name,
-                    calling: "Lane._\(requirement.name)",
-                    documented: true,
-                    disfavored: true
-                )
-            ]
-        )
+        SectionMember(section: .initialization, inside: [forwardingProperty(requirement)])
     }
     let lane = DocumentedLane.generic(elementProtocol.conformers)
     members += isAlignedForms(of: elementProtocol, scope: nil).map {
@@ -56628,9 +57010,7 @@ func generateGenericMembers(of elementProtocol: ElementProtocol) -> [SectionMemb
             inside: [
                 forwardingMember(
                     $0.form,
-                    named: $0.form.name,
                     calling: "Lane._\($0.form.name)",
-                    disfavored: true,
                     documenting: lane
                 )
             ]
@@ -56642,9 +57022,7 @@ func generateGenericMembers(of elementProtocol: ElementProtocol) -> [SectionMemb
             inside: requirementForms(of: op, scope: nil).map {
                 forwardingMember(
                     $0,
-                    named: $0.name,
                     calling: "Lane._\($0.name)",
-                    disfavored: true,
                     documenting: lane
                 )
             }
@@ -56659,15 +57037,7 @@ func generateElementWitnesses(_ element: Element) -> [SectionMember] {
         members += staticRequirements(of: elementProtocol).map { requirement in
             SectionMember(
                 section: .initialization,
-                inside: [
-                    forwardingProperty(
-                        requirement,
-                        named: "_\(requirement.name)",
-                        calling: staticWitnessBody(of: requirement, for: element),
-                        documented: false,
-                        disfavored: false
-                    )
-                ]
+                inside: [forwardingProperty(requirement, for: element)]
             )
         }
         members += descriptionForms(of: elementProtocol, scope: element.swiftType).map {
@@ -56682,9 +57052,9 @@ func generateElementWitnesses(_ element: Element) -> [SectionMember] {
                 inside: [
                     forwardingMember(
                         $0.form,
-                        named: "_\($0.form.name)",
                         calling: "\(element.vectorType).\($0.form.name)",
-                        disfavored: false
+                        witnessFor: element.swiftType,
+                        documenting: .concrete(element)
                     )
                 ]
             )
@@ -56696,9 +57066,9 @@ func generateElementWitnesses(_ element: Element) -> [SectionMember] {
                     .map {
                         forwardingMember(
                             $0,
-                            named: "_\($0.name)",
                             calling: "\(element.vectorType).\($0.name)",
-                            disfavored: false
+                            witnessFor: element.swiftType,
+                            documenting: .concrete(element)
                         )
                     }
             )
@@ -56712,22 +57082,9 @@ func simdMaskType(of element: Element, shape: Shape) -> String {
 }
 
 func conformanceAliases(of elementProtocol: ElementProtocol, for element: Element) -> String {
-    var aliases = ""
-    for shape in elementProtocol.shapes {
-        aliases +=
-            "    public typealias \(rawTypeName(of: shape)) = \(element.rawVectorType(of: shape))\n"
-        if shape.hasMask {
-            aliases +=
-                "    public typealias \(rawTypeName(of: shape, isMask: true)) = \(element.cRawMask(of: shape))\n"
-        }
-        aliases +=
-            "    public typealias \(simdTypeName(of: shape)) = \(element.cVector(of: shape))\n"
-        if shape.hasMask {
-            aliases +=
-                "    public typealias \(simdTypeName(of: shape, isMask: true)) = \(simdMaskType(of: element, shape: shape))\n"
-        }
-    }
+    var aliases = elementProtocol.shapes.map { storageDeclarations(of: $0, for: element) }.joined()
     if elementProtocol.parents.isEmpty {
+        aliases += "    /// The integer type of each index in `\(element.vectorType).Indices`.\n"
         aliases +=
             "    public typealias IndexLane = \(laneIndexElement(of: element).swiftType)\n"
     }
@@ -56737,6 +57094,7 @@ func conformanceAliases(of elementProtocol: ElementProtocol, for element: Elemen
                 "\(element.swiftType) conforms to \(elementProtocol.name) without a \(link.name)"
             )
         }
+        aliases += "    /// \(link.summary(for: element, target: target))\n"
         aliases += "    public typealias \(link.name) = \(target.swiftType)\n"
     }
     return aliases
@@ -56772,25 +57130,140 @@ func generateElementConformance(_ element: Element) -> String {
     return output
 }
 
-func concreteTypeMembers(
-    raw: String,
-    toRaw: String?,
-    fromRaw: String?,
-    isMask: Bool = false
-) -> String {
-    let conversion = toRaw.map { "\($0)(simd\(isMask ? "._storage" : ""))" } ?? "simd"
-    let reading = fromRaw.map { isMask ? "SIMDType(\($0)(raw))" : "\($0)(raw)" } ?? "raw"
+func simdConversionDocumentation(
+    of element: Element,
+    shape: Shape,
+    isMask: Bool
+) -> (initializer: String, property: String) {
+    let hasScalarForm = shape == .half && element.bits == 64
+    if isMask {
+        if shape == .full {
+            return (
+                """
+                /// Creates a mask from the lane bits of a standard library `SIMDMask`.
+                ///
+                /// - Parameters:
+                ///   - simd: The source mask in lane order.
+                """,
+                """
+                /// The lane bits as a standard library `SIMDMask`.
+                ///
+                /// The returned mask's subscript reads the sign bit of each lane.
+                """
+            )
+        }
+        let scalar =
+            hasScalarForm
+            ? "\n///\n/// With 16-byte full vectors, `SIMDType` is a single `Int64`."
+            : ""
+        return (
+            """
+            /// Creates a mask with `false` for each zero lane and `true` for each lane equal to `-1`.
+            ///
+            /// The result is implementation-defined for other bit patterns.\(scalar)
+            ///
+            /// - Parameters:
+            ///   - simd: The signed integers in lane order.
+            """,
+            """
+            /// The mask's lane bits as signed integers, in lane order.\(scalar)
+            """
+        )
+    }
+    if element.category == .bfloat16 {
+        return (
+            """
+            /// Creates a vector by reinterpreting the bits of each `UInt16` lane as a `BFloat16`.
+            ///
+            /// For example, a lane containing `0x3F80` becomes `1.0`.
+            ///
+            /// - Parameters:
+            ///   - simd: The bit patterns in lane order.
+            """,
+            """
+            /// The bits of each `BFloat16` lane reinterpreted as a `UInt16`.
+            ///
+            /// A lane whose value is `1.0` appears as `0x3F80`. To recover the first
+            /// value, use `BFloat16(bitPattern: vector.simd[0])`.
+            """
+        )
+    }
+    if element.swiftType == "UInt8" {
+        return (
+            """
+            /// Creates a vector from the bytes of a Swift SIMD vector.
+            ///
+            /// - Parameters:
+            ///   - simd: The source bytes. `simd[0]` becomes lane zero.
+            """,
+            "/// The bytes in the order that `store(_:to:)` writes them."
+        )
+    }
+    if hasScalarForm {
+        let scalar = "/// With 16-byte full vectors, `SIMDType` is a single `\(element.swiftType)`."
+        return (
+            """
+            /// Creates a vector from its Swift SIMD representation.
+            ///
+            \(scalar)
+            ///
+            /// - Parameters:
+            ///   - simd: The source values in lane order.
+            """,
+            """
+            /// The lane values in the order that `store(_:to:)` writes them.
+            ///
+            \(scalar)
+            """
+        )
+    }
+    return (
+        """
+        /// Creates a vector from the lanes of a Swift SIMD vector.
+        ///
+        /// - Parameters:
+        ///   - simd: The source values. `simd[0]` becomes lane zero.
+        """,
+        "/// The lane values in the order that `store(_:to:)` writes them."
+    )
+}
+
+func concreteTypeMembers(of element: Element, shape: Shape, isMask: Bool = false) -> String {
+    let raw = isMask ? element.cRawMask(of: shape) : element.rawVectorType(of: shape)
+    let conversion: String
+    let reading: String
+    if isMask && shape == .full {
+        conversion = "\(element.cToRawMask(of: shape))(simd._storage)"
+        reading = "SIMDType(\(element.cFromRawMask(of: shape))(raw))"
+    } else if isMask {
+        conversion = "\(element.cToRawMask(of: shape))(simd)"
+        reading = "\(element.cFromRawMask(of: shape))(raw)"
+    } else if shape != .full || element.hasOpaqueVector {
+        conversion = "\(element.cToRawVector(of: shape))(simd)"
+        reading = "\(element.cFromRawVector(of: shape))(raw)"
+    } else {
+        conversion = "simd"
+        reading = "raw"
+    }
+    let rawInitializer = rawInitializerDocumentation(
+        isMask: isMask,
+        includesByteExample: shape == .full && element.bits == 8
+    )
+    let documentation = simdConversionDocumentation(of: element, shape: shape, isMask: isMask)
     return """
+        \(swiftIndented(rawInitializer))
             @export(implementation) @inline(always)
             public init(raw: \(raw)) {
                 self.raw = raw
             }
 
+        \(swiftIndented(documentation.initializer))
             @export(implementation) @inline(always)
             public init(_ simd: SIMDType) {
                 raw = \(conversion)
             }
 
+        \(swiftIndented(documentation.property))
             @export(implementation) @inline(always)
             public var simd: SIMDType { \(reading) }
 
@@ -56811,11 +57284,7 @@ func narrowConcreteExtensions(of element: Element, shape: Shape) -> [String] {
         concreteExtension(
             "SIMD.\(shape.swiftVector)",
             of: element,
-            members: concreteTypeMembers(
-                raw: element.cRawVector(of: shape),
-                toRaw: element.cToRawVector(of: shape),
-                fromRaw: element.cFromRawVector(of: shape)
-            )
+            members: concreteTypeMembers(of: element, shape: shape)
         )
     ]
     if shape.hasMask {
@@ -56823,11 +57292,7 @@ func narrowConcreteExtensions(of element: Element, shape: Shape) -> [String] {
             concreteExtension(
                 "SIMD.\(shape.swiftMask)",
                 of: element,
-                members: concreteTypeMembers(
-                    raw: element.cRawMask(of: shape),
-                    toRaw: element.cToRawMask(of: shape),
-                    fromRaw: element.cFromRawMask(of: shape)
-                )
+                members: concreteTypeMembers(of: element, shape: shape, isMask: true)
             )
         )
     }
@@ -56839,21 +57304,12 @@ func generateElement(_ element: Element) -> String {
         concreteExtension(
             "SIMD",
             of: element,
-            members: concreteTypeMembers(
-                raw: element.rawVectorType(of: .full),
-                toRaw: element.hasOpaqueVector ? element.cToRawVector : nil,
-                fromRaw: element.hasOpaqueVector ? element.cFromRawVector : nil
-            )
+            members: concreteTypeMembers(of: element, shape: .full)
         ),
         concreteExtension(
             "SIMD.Mask",
             of: element,
-            members: concreteTypeMembers(
-                raw: element.cRawMask,
-                toRaw: element.cToRawMask,
-                fromRaw: element.cFromRawMask,
-                isMask: true
-            )
+            members: concreteTypeMembers(of: element, shape: .full, isMask: true)
         ),
     ]
     extensions += narrowShapes(of: element).flatMap {
@@ -62852,6 +63308,11 @@ let maximumUnformattedMembersFileLines = 2000
 
 let constantTestParts = 3
 
+/// Splits members into files of roughly equal size, keeping them in declaration order.
+///
+/// The line count determines how many files to write. The byte count determines
+/// where to split them. Both counts exclude documentation so that editing a
+/// comment leaves each declaration in the same file.
 func balanced(_ members: [SectionMember]) -> [[SectionMember]] {
     let lines = members.reduce(0) { $0 + $1.lineCount }
     let count = max(

@@ -3,84 +3,151 @@
 public import CVectorizationOps
 
 extension SIMD where Lane == Int32 {
+    /// Creates a vector from the bits returned by `raw`.
+    ///
+    /// - Parameters:
+    ///   - raw: The lane values in the target's vector layout.
     @export(implementation) @inline(always)
     public init(raw: cvectorization_ops_raw_vector_i32) {
         self.raw = raw
     }
 
+    /// Creates a vector from the lanes of a Swift SIMD vector.
+    ///
+    /// - Parameters:
+    ///   - simd: The source values. `simd[0]` becomes lane zero.
     @export(implementation) @inline(always)
     public init(_ simd: SIMDType) {
         raw = cvectorization_ops_to_raw_vector_i32(simd)
     }
 
+    /// The lane values in the order that `store(_:to:)` writes them.
     @export(implementation) @inline(always)
     public var simd: SIMDType { cvectorization_ops_from_raw_vector_i32(raw) }
 }
 
 extension SIMD.Mask where Lane == Int32 {
+    /// Creates a mask with `false` for all-zero lanes and `true` for lanes with all bits set.
+    ///
+    /// The result is implementation-defined for other bit patterns.
+    ///
+    /// - Parameters:
+    ///   - raw: The lane bits in the target's mask layout.
     @export(implementation) @inline(always)
     public init(raw: cvectorization_ops_raw_mask_i32) {
         self.raw = raw
     }
 
+    /// Creates a mask from the lane bits of a standard library `SIMDMask`.
+    ///
+    /// - Parameters:
+    ///   - simd: The source mask in lane order.
     @export(implementation) @inline(always)
     public init(_ simd: SIMDType) {
         raw = cvectorization_ops_to_raw_mask_i32(simd._storage)
     }
 
+    /// The lane bits as a standard library `SIMDMask`.
+    ///
+    /// The returned mask's subscript reads the sign bit of each lane.
     @export(implementation) @inline(always)
     public var simd: SIMDType { SIMDType(cvectorization_ops_from_raw_mask_i32(raw)) }
 }
 
 extension SIMD.HalfVector where Lane == Int32 {
+    /// Creates a vector from the bits returned by `raw`.
+    ///
+    /// - Parameters:
+    ///   - raw: The lane values in the target's vector layout.
     @export(implementation) @inline(always)
     public init(raw: cvectorization_ops_raw_half_vector_i32) {
         self.raw = raw
     }
 
+    /// Creates a vector from the lanes of a Swift SIMD vector.
+    ///
+    /// - Parameters:
+    ///   - simd: The source values. `simd[0]` becomes lane zero.
     @export(implementation) @inline(always)
     public init(_ simd: SIMDType) {
         raw = cvectorization_ops_to_raw_half_vector_i32(simd)
     }
 
+    /// The lane values in the order that `store(_:to:)` writes them.
     @export(implementation) @inline(always)
     public var simd: SIMDType { cvectorization_ops_from_raw_half_vector_i32(raw) }
 }
 
 extension SIMD.HalfMask where Lane == Int32 {
+    /// Creates a mask with `false` for all-zero lanes and `true` for lanes with all bits set.
+    ///
+    /// The result is implementation-defined for other bit patterns.
+    ///
+    /// - Parameters:
+    ///   - raw: The lane bits in the target's mask layout.
     @export(implementation) @inline(always)
     public init(raw: cvectorization_ops_raw_half_mask_i32) {
         self.raw = raw
     }
 
+    /// Creates a mask with `false` for each zero lane and `true` for each lane equal to `-1`.
+    ///
+    /// The result is implementation-defined for other bit patterns.
+    ///
+    /// - Parameters:
+    ///   - simd: The signed integers in lane order.
     @export(implementation) @inline(always)
     public init(_ simd: SIMDType) {
         raw = cvectorization_ops_to_raw_half_mask_i32(simd)
     }
 
+    /// The mask's lane bits as signed integers, in lane order.
     @export(implementation) @inline(always)
     public var simd: SIMDType { cvectorization_ops_from_raw_half_mask_i32(raw) }
 }
 
 extension SIMD.BlockVector where Lane == Int32 {
+    /// Creates a vector from the bits returned by `raw`.
+    ///
+    /// - Parameters:
+    ///   - raw: The lane values in the target's vector layout.
     @export(implementation) @inline(always)
     public init(raw: cvectorization_ops_raw_block_i32) {
         self.raw = raw
     }
 
+    /// Creates a vector from the lanes of a Swift SIMD vector.
+    ///
+    /// - Parameters:
+    ///   - simd: The source values. `simd[0]` becomes lane zero.
     @export(implementation) @inline(always)
     public init(_ simd: SIMDType) {
         raw = cvectorization_ops_to_raw_block_i32(simd)
     }
 
+    /// The lane values in the order that `store(_:to:)` writes them.
     @export(implementation) @inline(always)
     public var simd: SIMDType { cvectorization_ops_from_raw_block_i32(raw) }
 }
 
 extension SIMD where Lane == Int32 {
+    /// Whether this target supports `lookup32` for `Int32` lanes.
+    ///
+    /// The checked span overload traps if `canLookup32` is false.
     @export(implementation) @inline(always)
     public static var canLookup32: Bool { cvectorization_ops_can_lookup32_i32() }
 
+    /// Returns the exclusive upper bound for gather and scatter indices or byte offsets.
+    ///
+    /// Four `Int32` values occupy 16 bytes. The last four-byte read can start at
+    /// offset 12, so the same span allows indices `0..<4` and byte offsets `0..<13`.
+    ///
+    /// - Parameters:
+    ///   - count: The number of elements in the span.
+    ///   - stride: The step between elements. Pass `1` for indices and the element's
+    ///     stride in bytes for byte offsets.
+    /// - Returns: The limit, capped at `1 << 31` so the last valid index fits in an `Int32`.
+    ///   Use `UInt(bitPattern: limit)` to read the result as unsigned.
     @export(implementation) @inline(always)
     package static func indexLimit(count: Int, stride: Int) -> Int {
         guard count > 0 else { return 0 }

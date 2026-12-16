@@ -5,30 +5,50 @@ public import CVectorizationOps
 extension Int16: SIMDSignedIntegerElement, SIMDQuarterVectorElement, SIMDWideIntegerElement,
     SIMDWidenableIntegerElement
 {
+    /// The representation of `SIMD<Int16>` passed to the C ops.
     public typealias _RawVector = cvectorization_ops_raw_vector_i16
+    /// The representation of `SIMD<Int16>.Mask` passed to the C ops.
     public typealias _RawMask = cvectorization_ops_raw_mask_i16
+    /// The Swift representation of `SIMD<Int16>` in lane order.
     public typealias _SIMDVector = cvectorization_ops_vector_i16
+    /// The Swift `SIMDMask` type of `SIMD<Int16>.Mask.simd`.
     public typealias _SIMDMask = SIMDMask<cvectorization_ops_mask_i16>
+    /// The representation of `SIMD<Int16>.HalfVector` passed to the C ops.
     public typealias _RawHalfVector = cvectorization_ops_raw_half_vector_i16
+    /// The representation of `SIMD<Int16>.HalfMask` passed to the C ops.
     public typealias _RawHalfMask = cvectorization_ops_raw_half_mask_i16
+    /// The Swift representation of `SIMD<Int16>.HalfVector` in lane order.
     public typealias _SIMDHalfVector = cvectorization_ops_half_vector_i16
+    /// The signed integer lanes that hold the mask bits of `SIMD<Int16>.HalfMask.simd`.
     public typealias _SIMDHalfMask = cvectorization_ops_half_mask_i16
+    /// The representation of `SIMD<Int16>.BlockVector` passed to the C ops.
     public typealias _RawBlockVector = cvectorization_ops_raw_block_i16
+    /// The Swift representation of `SIMD<Int16>.BlockVector` in lane order.
     public typealias _SIMDBlockVector = cvectorization_ops_block_i16
+    /// The integer type of each index in `SIMD<Int16>.Indices`.
     public typealias IndexLane = Int16
+    /// The unsigned integer type of the same size as `Int16`.
     public typealias UnsignedLane = UInt16
+    /// The signed integer type of the same size as `Int16`.
     public typealias SignedLane = Int16
+    /// The representation of `SIMD<Int16>.QuarterVector` passed to the C ops.
     public typealias _RawQuarterVector = cvectorization_ops_raw_quarter_vector_i16
+    /// The representation of `SIMD<Int16>.QuarterMask` passed to the C ops.
     public typealias _RawQuarterMask = cvectorization_ops_raw_quarter_mask_i16
+    /// The Swift representation of `SIMD<Int16>.QuarterVector` in lane order.
     public typealias _SIMDQuarterVector = cvectorization_ops_quarter_vector_i16
+    /// The signed integer lanes that hold the mask bits of `SIMD<Int16>.QuarterMask.simd`.
     public typealias _SIMDQuarterMask = cvectorization_ops_quarter_mask_i16
+    /// The signed integer type twice the size of `Int16`.
     public typealias WideLane = Int32
+    /// The signed integer type half the size of `Int16`.
     public typealias NarrowLane = Int8
 }
 
 #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
 @available(SwiftStdlib 5.3, *)
 extension Int16: SIMDFloatConvertibleElement {
+    /// The floating-point type of the same size as `Int16`.
     public typealias FloatLane = Float16
 }
 #endif
