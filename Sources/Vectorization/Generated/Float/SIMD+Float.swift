@@ -8,7 +8,7 @@ extension SIMD where Lane == Float {
     /// - Parameters:
     ///   - raw: The lane values in the target's vector layout.
     @export(implementation) @inline(always)
-    public init(raw: cvectorization_ops_vector_f32) {
+    package init(raw: cvectorization_ops_vector_f32) {
         self.raw = raw
     }
 
@@ -34,7 +34,7 @@ extension SIMD.Mask where Lane == Float {
     /// - Parameters:
     ///   - raw: The lane bits in the target's mask layout.
     @export(implementation) @inline(always)
-    public init(raw: cvectorization_ops_raw_mask_f32) {
+    package init(raw: cvectorization_ops_raw_mask_f32) {
         self.raw = raw
     }
 
@@ -60,7 +60,7 @@ extension SIMD.HalfVector where Lane == Float {
     /// - Parameters:
     ///   - raw: The lane values in the target's vector layout.
     @export(implementation) @inline(always)
-    public init(raw: cvectorization_ops_raw_half_vector_f32) {
+    package init(raw: cvectorization_ops_raw_half_vector_f32) {
         self.raw = raw
     }
 
@@ -86,7 +86,7 @@ extension SIMD.HalfMask where Lane == Float {
     /// - Parameters:
     ///   - raw: The lane bits in the target's mask layout.
     @export(implementation) @inline(always)
-    public init(raw: cvectorization_ops_raw_half_mask_f32) {
+    package init(raw: cvectorization_ops_raw_half_mask_f32) {
         self.raw = raw
     }
 
@@ -112,7 +112,7 @@ extension SIMD.BlockVector where Lane == Float {
     /// - Parameters:
     ///   - raw: The lane values in the target's vector layout.
     @export(implementation) @inline(always)
-    public init(raw: cvectorization_ops_raw_block_f32) {
+    package init(raw: cvectorization_ops_raw_block_f32) {
         self.raw = raw
     }
 

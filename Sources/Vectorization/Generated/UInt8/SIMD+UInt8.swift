@@ -8,7 +8,7 @@ extension SIMD where Lane == UInt8 {
     /// - Parameters:
     ///   - raw: The lane values in the target's vector layout.
     @export(implementation) @inline(always)
-    public init(raw: cvectorization_ops_raw_vector_u8) {
+    package init(raw: cvectorization_ops_raw_vector_u8) {
         self.raw = raw
     }
 
@@ -36,7 +36,7 @@ extension SIMD.Mask where Lane == UInt8 {
     /// - Parameters:
     ///   - raw: The lane bits in the target's mask layout.
     @export(implementation) @inline(always)
-    public init(raw: cvectorization_ops_raw_mask_u8) {
+    package init(raw: cvectorization_ops_raw_mask_u8) {
         self.raw = raw
     }
 
@@ -62,7 +62,7 @@ extension SIMD.HalfVector where Lane == UInt8 {
     /// - Parameters:
     ///   - raw: The lane values in the target's vector layout.
     @export(implementation) @inline(always)
-    public init(raw: cvectorization_ops_raw_half_vector_u8) {
+    package init(raw: cvectorization_ops_raw_half_vector_u8) {
         self.raw = raw
     }
 
@@ -88,7 +88,7 @@ extension SIMD.HalfMask where Lane == UInt8 {
     /// - Parameters:
     ///   - raw: The lane bits in the target's mask layout.
     @export(implementation) @inline(always)
-    public init(raw: cvectorization_ops_raw_half_mask_u8) {
+    package init(raw: cvectorization_ops_raw_half_mask_u8) {
         self.raw = raw
     }
 
@@ -114,7 +114,7 @@ extension SIMD.QuarterVector where Lane == UInt8 {
     /// - Parameters:
     ///   - raw: The lane values in the target's vector layout.
     @export(implementation) @inline(always)
-    public init(raw: cvectorization_ops_raw_quarter_vector_u8) {
+    package init(raw: cvectorization_ops_raw_quarter_vector_u8) {
         self.raw = raw
     }
 
@@ -140,7 +140,7 @@ extension SIMD.QuarterMask where Lane == UInt8 {
     /// - Parameters:
     ///   - raw: The lane bits in the target's mask layout.
     @export(implementation) @inline(always)
-    public init(raw: cvectorization_ops_raw_quarter_mask_u8) {
+    package init(raw: cvectorization_ops_raw_quarter_mask_u8) {
         self.raw = raw
     }
 
@@ -166,7 +166,7 @@ extension SIMD.EighthVector where Lane == UInt8 {
     /// - Parameters:
     ///   - raw: The lane values in the target's vector layout.
     @export(implementation) @inline(always)
-    public init(raw: cvectorization_ops_raw_eighth_vector_u8) {
+    package init(raw: cvectorization_ops_raw_eighth_vector_u8) {
         self.raw = raw
     }
 
@@ -192,7 +192,7 @@ extension SIMD.EighthMask where Lane == UInt8 {
     /// - Parameters:
     ///   - raw: The lane bits in the target's mask layout.
     @export(implementation) @inline(always)
-    public init(raw: cvectorization_ops_raw_eighth_mask_u8) {
+    package init(raw: cvectorization_ops_raw_eighth_mask_u8) {
         self.raw = raw
     }
 
@@ -218,7 +218,7 @@ extension SIMD.BlockVector where Lane == UInt8 {
     /// - Parameters:
     ///   - raw: The lane values in the target's vector layout.
     @export(implementation) @inline(always)
-    public init(raw: cvectorization_ops_raw_block_u8) {
+    package init(raw: cvectorization_ops_raw_block_u8) {
         self.raw = raw
     }
 

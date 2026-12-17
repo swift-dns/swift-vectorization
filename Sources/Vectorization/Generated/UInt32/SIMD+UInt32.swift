@@ -8,7 +8,7 @@ extension SIMD where Lane == UInt32 {
     /// - Parameters:
     ///   - raw: The lane values in the target's vector layout.
     @export(implementation) @inline(always)
-    public init(raw: cvectorization_ops_raw_vector_u32) {
+    package init(raw: cvectorization_ops_raw_vector_u32) {
         self.raw = raw
     }
 
@@ -34,7 +34,7 @@ extension SIMD.Mask where Lane == UInt32 {
     /// - Parameters:
     ///   - raw: The lane bits in the target's mask layout.
     @export(implementation) @inline(always)
-    public init(raw: cvectorization_ops_raw_mask_u32) {
+    package init(raw: cvectorization_ops_raw_mask_u32) {
         self.raw = raw
     }
 
@@ -60,7 +60,7 @@ extension SIMD.HalfVector where Lane == UInt32 {
     /// - Parameters:
     ///   - raw: The lane values in the target's vector layout.
     @export(implementation) @inline(always)
-    public init(raw: cvectorization_ops_raw_half_vector_u32) {
+    package init(raw: cvectorization_ops_raw_half_vector_u32) {
         self.raw = raw
     }
 
@@ -86,7 +86,7 @@ extension SIMD.HalfMask where Lane == UInt32 {
     /// - Parameters:
     ///   - raw: The lane bits in the target's mask layout.
     @export(implementation) @inline(always)
-    public init(raw: cvectorization_ops_raw_half_mask_u32) {
+    package init(raw: cvectorization_ops_raw_half_mask_u32) {
         self.raw = raw
     }
 
@@ -112,7 +112,7 @@ extension SIMD.BlockVector where Lane == UInt32 {
     /// - Parameters:
     ///   - raw: The lane values in the target's vector layout.
     @export(implementation) @inline(always)
-    public init(raw: cvectorization_ops_raw_block_u32) {
+    package init(raw: cvectorization_ops_raw_block_u32) {
         self.raw = raw
     }
 

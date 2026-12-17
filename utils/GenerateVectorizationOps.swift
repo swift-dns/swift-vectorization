@@ -55569,11 +55569,12 @@ func genericTypeDeclaration(named name: String, shape: Shape, isMask: Bool) -> S
             public typealias SIMDType = Lane.\(simdTypeName(of: shape, isMask: isMask))
 
         \(swiftIndented(raw))
-            public var raw: Lane.\(rawTypeName(of: shape, isMask: isMask))
+            @usableFromInline
+            package var raw: Lane.\(rawTypeName(of: shape, isMask: isMask))
 
         \(swiftIndented(rawInitializer))
             @export(implementation) @inline(always)
-            public init(raw: Lane.\(rawTypeName(of: shape, isMask: isMask))) {
+            package init(raw: Lane.\(rawTypeName(of: shape, isMask: isMask))) {
                 self.raw = raw
             }
 
@@ -55634,11 +55635,12 @@ func generateSIMD() -> String {
             public typealias SIMDType = Lane._SIMDVector
 
             /// The vector in the target's storage layout.
-            public var raw: Lane._RawVector
+            @usableFromInline
+            package var raw: Lane._RawVector
 
         \(swiftIndented(rawInitializerDocumentation(isMask: false)))
             @export(implementation) @inline(always)
-            public init(raw: Lane._RawVector) {
+            package init(raw: Lane._RawVector) {
                 self.raw = raw
             }
 
@@ -57253,7 +57255,7 @@ func concreteTypeMembers(of element: Element, shape: Shape, isMask: Bool = false
     return """
         \(swiftIndented(rawInitializer))
             @export(implementation) @inline(always)
-            public init(raw: \(raw)) {
+            package init(raw: \(raw)) {
                 self.raw = raw
             }
 

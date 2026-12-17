@@ -11,14 +11,15 @@ public struct SIMD<Lane: SIMDElement>: Sendable, CustomStringConvertible {
     public typealias SIMDType = Lane._SIMDVector
 
     /// The vector in the target's storage layout.
-    public var raw: Lane._RawVector
+    @usableFromInline
+    package var raw: Lane._RawVector
 
     /// Creates a vector from the bits returned by `raw`.
     ///
     /// - Parameters:
     ///   - raw: The lane values in the target's vector layout.
     @export(implementation) @inline(always)
-    public init(raw: Lane._RawVector) {
+    package init(raw: Lane._RawVector) {
         self.raw = raw
     }
 
@@ -32,7 +33,8 @@ public struct SIMD<Lane: SIMDElement>: Sendable, CustomStringConvertible {
         public typealias SIMDType = Lane._SIMDMask
 
         /// The mask in the target's storage layout.
-        public var raw: Lane._RawMask
+        @usableFromInline
+        package var raw: Lane._RawMask
 
         /// Creates a mask with `false` for all-zero lanes and `true` for lanes with all bits set.
         ///
@@ -43,7 +45,7 @@ public struct SIMD<Lane: SIMDElement>: Sendable, CustomStringConvertible {
         /// - Parameters:
         ///   - raw: The lane bits in the target's mask layout.
         @export(implementation) @inline(always)
-        public init(raw: Lane._RawMask) {
+        package init(raw: Lane._RawMask) {
             self.raw = raw
         }
 
@@ -72,14 +74,15 @@ public struct SIMD<Lane: SIMDElement>: Sendable, CustomStringConvertible {
         /// The vector in the target's storage layout.
         ///
         /// The layout can include extra storage after the last lane.
-        public var raw: Lane._RawHalfVector
+        @usableFromInline
+        package var raw: Lane._RawHalfVector
 
         /// Creates a vector from the bits returned by `raw`.
         ///
         /// - Parameters:
         ///   - raw: The lane values in the target's vector layout.
         @export(implementation) @inline(always)
-        public init(raw: Lane._RawHalfVector) {
+        package init(raw: Lane._RawHalfVector) {
             self.raw = raw
         }
 
@@ -98,7 +101,8 @@ public struct SIMD<Lane: SIMDElement>: Sendable, CustomStringConvertible {
         /// The mask in the target's storage layout.
         ///
         /// The layout can include extra storage after the last lane.
-        public var raw: Lane._RawHalfMask
+        @usableFromInline
+        package var raw: Lane._RawHalfMask
 
         /// Creates a mask with `false` for all-zero lanes and `true` for lanes with all bits set.
         ///
@@ -107,7 +111,7 @@ public struct SIMD<Lane: SIMDElement>: Sendable, CustomStringConvertible {
         /// - Parameters:
         ///   - raw: The lane bits in the target's mask layout.
         @export(implementation) @inline(always)
-        public init(raw: Lane._RawHalfMask) {
+        package init(raw: Lane._RawHalfMask) {
             self.raw = raw
         }
 
@@ -126,14 +130,15 @@ public struct SIMD<Lane: SIMDElement>: Sendable, CustomStringConvertible {
         public typealias SIMDType = Lane._SIMDBlockVector
 
         /// The vector in the target's storage layout.
-        public var raw: Lane._RawBlockVector
+        @usableFromInline
+        package var raw: Lane._RawBlockVector
 
         /// Creates a vector from the bits returned by `raw`.
         ///
         /// - Parameters:
         ///   - raw: The lane values in the target's vector layout.
         @export(implementation) @inline(always)
-        public init(raw: Lane._RawBlockVector) {
+        package init(raw: Lane._RawBlockVector) {
             self.raw = raw
         }
 
@@ -156,14 +161,15 @@ extension SIMD where Lane: SIMDQuarterVectorElement {
         /// The vector in the target's storage layout.
         ///
         /// The layout can include extra storage after the last lane.
-        public var raw: Lane._RawQuarterVector
+        @usableFromInline
+        package var raw: Lane._RawQuarterVector
 
         /// Creates a vector from the bits returned by `raw`.
         ///
         /// - Parameters:
         ///   - raw: The lane values in the target's vector layout.
         @export(implementation) @inline(always)
-        public init(raw: Lane._RawQuarterVector) {
+        package init(raw: Lane._RawQuarterVector) {
             self.raw = raw
         }
 
@@ -180,7 +186,8 @@ extension SIMD where Lane: SIMDQuarterVectorElement {
         /// The mask in the target's storage layout.
         ///
         /// The layout can include extra storage after the last lane.
-        public var raw: Lane._RawQuarterMask
+        @usableFromInline
+        package var raw: Lane._RawQuarterMask
 
         /// Creates a mask with `false` for all-zero lanes and `true` for lanes with all bits set.
         ///
@@ -189,7 +196,7 @@ extension SIMD where Lane: SIMDQuarterVectorElement {
         /// - Parameters:
         ///   - raw: The lane bits in the target's mask layout.
         @export(implementation) @inline(always)
-        public init(raw: Lane._RawQuarterMask) {
+        package init(raw: Lane._RawQuarterMask) {
             self.raw = raw
         }
 
@@ -210,14 +217,15 @@ extension SIMD where Lane: SIMDEighthVectorElement {
         /// The vector in the target's storage layout.
         ///
         /// The layout can include extra storage after the last lane.
-        public var raw: Lane._RawEighthVector
+        @usableFromInline
+        package var raw: Lane._RawEighthVector
 
         /// Creates a vector from the bits returned by `raw`.
         ///
         /// - Parameters:
         ///   - raw: The lane values in the target's vector layout.
         @export(implementation) @inline(always)
-        public init(raw: Lane._RawEighthVector) {
+        package init(raw: Lane._RawEighthVector) {
             self.raw = raw
         }
 
@@ -234,7 +242,8 @@ extension SIMD where Lane: SIMDEighthVectorElement {
         /// The mask in the target's storage layout.
         ///
         /// The layout can include extra storage after the last lane.
-        public var raw: Lane._RawEighthMask
+        @usableFromInline
+        package var raw: Lane._RawEighthMask
 
         /// Creates a mask with `false` for all-zero lanes and `true` for lanes with all bits set.
         ///
@@ -243,7 +252,7 @@ extension SIMD where Lane: SIMDEighthVectorElement {
         /// - Parameters:
         ///   - raw: The lane bits in the target's mask layout.
         @export(implementation) @inline(always)
-        public init(raw: Lane._RawEighthMask) {
+        package init(raw: Lane._RawEighthMask) {
             self.raw = raw
         }
 
