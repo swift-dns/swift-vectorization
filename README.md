@@ -182,9 +182,9 @@ When an op meets two NaNs with different payloads, as in an addition, a multipli
 an absolute difference, minimum or maximum on SVE, which payload comes out is up to the compiler, in
 Highway as in the port.
 
-A mask made from a vector whose lanes are not all zeros or all ones, with `mask(from:)` or
-`Mask(raw:)`, behaves in every op as Highway's `MaskFromVec` of the same vector does on the same
-target, which Highway leaves to the target. On NEON, SSE2 through AVX2 and EMU128 each op reads the
+For lanes with some but not all bits set, Highway leaves the result of `MaskFromVec` up to the
+target. Each op treats the mask returned by `mask(from:)` as Highway's op treats the result of
+`MaskFromVec` on the same target. On NEON, SSE2 through AVX2 and EMU128 each op reads the
 bits of the mask that Highway's op reads, on the AVX-512 targets only the sign bit of each lane
 counts, and on SVE2_128 a lane is true when it is not zero, compared as a number for `SIMD<Float>`,
 `SIMD<Double>` and `SIMD<Float16>`, so that `-0.0` is false there.

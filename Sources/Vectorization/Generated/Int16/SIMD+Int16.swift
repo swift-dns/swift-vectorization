@@ -8,7 +8,7 @@ extension SIMD where Lane == Int16 {
     /// - Parameters:
     ///   - raw: The lane values in the target's vector layout.
     @export(implementation) @inline(always)
-    public init(raw: cvectorization_ops_raw_vector_i16) {
+    package init(raw: cvectorization_ops_raw_vector_i16) {
         self.raw = raw
     }
 
@@ -34,7 +34,7 @@ extension SIMD.Mask where Lane == Int16 {
     /// - Parameters:
     ///   - raw: The lane bits in the target's mask layout.
     @export(implementation) @inline(always)
-    public init(raw: cvectorization_ops_raw_mask_i16) {
+    package init(raw: cvectorization_ops_raw_mask_i16) {
         self.raw = raw
     }
 
@@ -60,7 +60,7 @@ extension SIMD.HalfVector where Lane == Int16 {
     /// - Parameters:
     ///   - raw: The lane values in the target's vector layout.
     @export(implementation) @inline(always)
-    public init(raw: cvectorization_ops_raw_half_vector_i16) {
+    package init(raw: cvectorization_ops_raw_half_vector_i16) {
         self.raw = raw
     }
 
@@ -86,7 +86,7 @@ extension SIMD.HalfMask where Lane == Int16 {
     /// - Parameters:
     ///   - raw: The lane bits in the target's mask layout.
     @export(implementation) @inline(always)
-    public init(raw: cvectorization_ops_raw_half_mask_i16) {
+    package init(raw: cvectorization_ops_raw_half_mask_i16) {
         self.raw = raw
     }
 
@@ -112,7 +112,7 @@ extension SIMD.QuarterVector where Lane == Int16 {
     /// - Parameters:
     ///   - raw: The lane values in the target's vector layout.
     @export(implementation) @inline(always)
-    public init(raw: cvectorization_ops_raw_quarter_vector_i16) {
+    package init(raw: cvectorization_ops_raw_quarter_vector_i16) {
         self.raw = raw
     }
 
@@ -138,7 +138,7 @@ extension SIMD.QuarterMask where Lane == Int16 {
     /// - Parameters:
     ///   - raw: The lane bits in the target's mask layout.
     @export(implementation) @inline(always)
-    public init(raw: cvectorization_ops_raw_quarter_mask_i16) {
+    package init(raw: cvectorization_ops_raw_quarter_mask_i16) {
         self.raw = raw
     }
 
@@ -164,7 +164,7 @@ extension SIMD.BlockVector where Lane == Int16 {
     /// - Parameters:
     ///   - raw: The lane values in the target's vector layout.
     @export(implementation) @inline(always)
-    public init(raw: cvectorization_ops_raw_block_i16) {
+    package init(raw: cvectorization_ops_raw_block_i16) {
         self.raw = raw
     }
 
