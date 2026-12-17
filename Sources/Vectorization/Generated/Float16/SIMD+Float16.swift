@@ -5,112 +5,187 @@ public import CVectorizationOps
 
 @available(SwiftStdlib 5.3, *)
 extension SIMD where Lane == Float16 {
+    /// Creates a vector from the bits returned by `raw`.
+    ///
+    /// - Parameters:
+    ///   - raw: The lane values in the target's vector layout.
     @export(implementation) @inline(always)
     public init(raw: cvectorization_ops_vector_f16) {
         self.raw = raw
     }
 
+    /// Creates a vector from the lanes of a Swift SIMD vector.
+    ///
+    /// - Parameters:
+    ///   - simd: The source values. `simd[0]` becomes lane zero.
     @export(implementation) @inline(always)
     public init(_ simd: SIMDType) {
         raw = simd
     }
 
+    /// The lane values in the order that `store(_:to:)` writes them.
     @export(implementation) @inline(always)
     public var simd: SIMDType { raw }
 }
 
 @available(SwiftStdlib 5.3, *)
 extension SIMD.Mask where Lane == Float16 {
+    /// Creates a mask with `false` for all-zero lanes and `true` for lanes with all bits set.
+    ///
+    /// The result is implementation-defined for other bit patterns.
+    ///
+    /// - Parameters:
+    ///   - raw: The lane bits in the target's mask layout.
     @export(implementation) @inline(always)
     public init(raw: cvectorization_ops_raw_mask_f16) {
         self.raw = raw
     }
 
+    /// Creates a mask from the lane bits of a standard library `SIMDMask`.
+    ///
+    /// - Parameters:
+    ///   - simd: The source mask in lane order.
     @export(implementation) @inline(always)
     public init(_ simd: SIMDType) {
         raw = cvectorization_ops_to_raw_mask_f16(simd._storage)
     }
 
+    /// The lane bits as a standard library `SIMDMask`.
+    ///
+    /// The returned mask's subscript reads the sign bit of each lane.
     @export(implementation) @inline(always)
     public var simd: SIMDType { SIMDType(cvectorization_ops_from_raw_mask_f16(raw)) }
 }
 
 @available(SwiftStdlib 5.3, *)
 extension SIMD.HalfVector where Lane == Float16 {
+    /// Creates a vector from the bits returned by `raw`.
+    ///
+    /// - Parameters:
+    ///   - raw: The lane values in the target's vector layout.
     @export(implementation) @inline(always)
     public init(raw: cvectorization_ops_raw_half_vector_f16) {
         self.raw = raw
     }
 
+    /// Creates a vector from the lanes of a Swift SIMD vector.
+    ///
+    /// - Parameters:
+    ///   - simd: The source values. `simd[0]` becomes lane zero.
     @export(implementation) @inline(always)
     public init(_ simd: SIMDType) {
         raw = cvectorization_ops_to_raw_half_vector_f16(simd)
     }
 
+    /// The lane values in the order that `store(_:to:)` writes them.
     @export(implementation) @inline(always)
     public var simd: SIMDType { cvectorization_ops_from_raw_half_vector_f16(raw) }
 }
 
 @available(SwiftStdlib 5.3, *)
 extension SIMD.HalfMask where Lane == Float16 {
+    /// Creates a mask with `false` for all-zero lanes and `true` for lanes with all bits set.
+    ///
+    /// The result is implementation-defined for other bit patterns.
+    ///
+    /// - Parameters:
+    ///   - raw: The lane bits in the target's mask layout.
     @export(implementation) @inline(always)
     public init(raw: cvectorization_ops_raw_half_mask_f16) {
         self.raw = raw
     }
 
+    /// Creates a mask with `false` for each zero lane and `true` for each lane equal to `-1`.
+    ///
+    /// The result is implementation-defined for other bit patterns.
+    ///
+    /// - Parameters:
+    ///   - simd: The signed integers in lane order.
     @export(implementation) @inline(always)
     public init(_ simd: SIMDType) {
         raw = cvectorization_ops_to_raw_half_mask_f16(simd)
     }
 
+    /// The mask's lane bits as signed integers, in lane order.
     @export(implementation) @inline(always)
     public var simd: SIMDType { cvectorization_ops_from_raw_half_mask_f16(raw) }
 }
 
 @available(SwiftStdlib 5.3, *)
 extension SIMD.QuarterVector where Lane == Float16 {
+    /// Creates a vector from the bits returned by `raw`.
+    ///
+    /// - Parameters:
+    ///   - raw: The lane values in the target's vector layout.
     @export(implementation) @inline(always)
     public init(raw: cvectorization_ops_raw_quarter_vector_f16) {
         self.raw = raw
     }
 
+    /// Creates a vector from the lanes of a Swift SIMD vector.
+    ///
+    /// - Parameters:
+    ///   - simd: The source values. `simd[0]` becomes lane zero.
     @export(implementation) @inline(always)
     public init(_ simd: SIMDType) {
         raw = cvectorization_ops_to_raw_quarter_vector_f16(simd)
     }
 
+    /// The lane values in the order that `store(_:to:)` writes them.
     @export(implementation) @inline(always)
     public var simd: SIMDType { cvectorization_ops_from_raw_quarter_vector_f16(raw) }
 }
 
 @available(SwiftStdlib 5.3, *)
 extension SIMD.QuarterMask where Lane == Float16 {
+    /// Creates a mask with `false` for all-zero lanes and `true` for lanes with all bits set.
+    ///
+    /// The result is implementation-defined for other bit patterns.
+    ///
+    /// - Parameters:
+    ///   - raw: The lane bits in the target's mask layout.
     @export(implementation) @inline(always)
     public init(raw: cvectorization_ops_raw_quarter_mask_f16) {
         self.raw = raw
     }
 
+    /// Creates a mask with `false` for each zero lane and `true` for each lane equal to `-1`.
+    ///
+    /// The result is implementation-defined for other bit patterns.
+    ///
+    /// - Parameters:
+    ///   - simd: The signed integers in lane order.
     @export(implementation) @inline(always)
     public init(_ simd: SIMDType) {
         raw = cvectorization_ops_to_raw_quarter_mask_f16(simd)
     }
 
+    /// The mask's lane bits as signed integers, in lane order.
     @export(implementation) @inline(always)
     public var simd: SIMDType { cvectorization_ops_from_raw_quarter_mask_f16(raw) }
 }
 
 @available(SwiftStdlib 5.3, *)
 extension SIMD.BlockVector where Lane == Float16 {
+    /// Creates a vector from the bits returned by `raw`.
+    ///
+    /// - Parameters:
+    ///   - raw: The lane values in the target's vector layout.
     @export(implementation) @inline(always)
     public init(raw: cvectorization_ops_raw_block_f16) {
         self.raw = raw
     }
 
+    /// Creates a vector from the lanes of a Swift SIMD vector.
+    ///
+    /// - Parameters:
+    ///   - simd: The source values. `simd[0]` becomes lane zero.
     @export(implementation) @inline(always)
     public init(_ simd: SIMDType) {
         raw = cvectorization_ops_to_raw_block_f16(simd)
     }
 
+    /// The lane values in the order that `store(_:to:)` writes them.
     @export(implementation) @inline(always)
     public var simd: SIMDType { cvectorization_ops_from_raw_block_f16(raw) }
 }

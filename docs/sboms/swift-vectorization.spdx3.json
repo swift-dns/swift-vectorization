@@ -2,41 +2,41 @@
   "@context" : "https://spdx.org/rdf/3.0.1/spdx-context.jsonld",
   "@graph" : [
     {
-      "creationInfo" : "urn:uuid:b0868514-df8c-4b91-a9fa-0a00fc170019:creationInfo",
-      "from" : "urn:uuid:b0868514-df8c-4b91-a9fa-0a00fc170019",
+      "creationInfo" : "urn:uuid:739cd932-89d5-41e8-8805-a33028e67f34:creationInfo",
+      "from" : "urn:uuid:739cd932-89d5-41e8-8805-a33028e67f34",
       "relationshipType" : "hasDeclaredLicense",
-      "spdxId" : "urn:uuid:b0868514-df8c-4b91-a9fa-0a00fc170019-hasDeclaredLicense-urn:spdx:Apache-2.0",
+      "spdxId" : "urn:uuid:739cd932-89d5-41e8-8805-a33028e67f34-hasDeclaredLicense-urn:spdx:Apache-2.0",
       "to" : [
         "urn:spdx:Apache-2.0"
       ],
       "type" : "Relationship"
     },
     {
-      "creationInfo" : "urn:uuid:b0868514-df8c-4b91-a9fa-0a00fc170019:creationInfo",
+      "creationInfo" : "urn:uuid:739cd932-89d5-41e8-8805-a33028e67f34:creationInfo",
       "simplelicensing_licenseExpression" : "Apache-2.0",
       "spdxId" : "urn:spdx:Apache-2.0",
       "type" : "simplelicensing_LicenseExpression"
     },
     {
-      "@id" : "urn:uuid:b0868514-df8c-4b91-a9fa-0a00fc170019:creationInfo",
-      "created" : "2026-11-21T00:18:28Z",
+      "@id" : "urn:uuid:739cd932-89d5-41e8-8805-a33028e67f34:creationInfo",
+      "created" : "2026-12-16T19:14:07Z",
       "createdBy" : [
-        "urn:uuid:b0868514-df8c-4b91-a9fa-0a00fc170019"
+        "urn:uuid:739cd932-89d5-41e8-8805-a33028e67f34"
       ],
-      "specVersion" : "6.4.3",
+      "specVersion" : "6.4.4",
       "type" : "CreationInfo"
     },
     {
-      "creationInfo" : "urn:uuid:b0868514-df8c-4b91-a9fa-0a00fc170019:creationInfo",
+      "creationInfo" : "urn:uuid:739cd932-89d5-41e8-8805-a33028e67f34:creationInfo",
       "name" : "swift-package-manager",
-      "spdxId" : "urn:uuid:b0868514-df8c-4b91-a9fa-0a00fc170019",
+      "spdxId" : "urn:uuid:739cd932-89d5-41e8-8805-a33028e67f34",
       "type" : "Agent"
     },
     {
       "@id" : "_:creationInfo",
-      "created" : "2026-11-21T00:18:28Z",
+      "created" : "2026-12-16T19:14:07Z",
       "createdBy" : [
-        "urn:uuid:b0868514-df8c-4b91-a9fa-0a00fc170019"
+        "urn:uuid:739cd932-89d5-41e8-8805-a33028e67f34"
       ],
       "specVersion" : "3.0.1",
       "type" : "CreationInfo"
@@ -50,14 +50,14 @@
       "rootElement" : [
         "urn:spdx:swift-vectorization"
       ],
-      "spdxId" : "urn:uuid:cffe1d46-6421-468c-b393-1864302a0d7b",
+      "spdxId" : "urn:uuid:9d62527e-77b4-4b83-bb8d-4a44c77a9f0c",
       "type" : "software_Sbom"
     },
     {
       "creationInfo" : "_:creationInfo",
-      "from" : "urn:uuid:cffe1d46-6421-468c-b393-1864302a0d7b",
+      "from" : "urn:uuid:9d62527e-77b4-4b83-bb8d-4a44c77a9f0c",
       "relationshipType" : "describes",
-      "spdxId" : "urn:uuid:cffe1d46-6421-468c-b393-1864302a0d7b-describes-urn:spdx:swift-vectorization",
+      "spdxId" : "urn:uuid:9d62527e-77b4-4b83-bb8d-4a44c77a9f0c-describes-urn:spdx:swift-vectorization",
       "to" : [
         "urn:spdx:swift-vectorization"
       ],
@@ -70,9 +70,9 @@
         "software"
       ],
       "rootElement" : [
-        "urn:uuid:cffe1d46-6421-468c-b393-1864302a0d7b"
+        "urn:uuid:9d62527e-77b4-4b83-bb8d-4a44c77a9f0c"
       ],
-      "spdxId" : "urn:uuid:ed42f09e-5cee-44bd-8260-388170f4d7be",
+      "spdxId" : "urn:uuid:002265d0-eb8f-473d-bf3f-56caa5cda310",
       "type" : "SpdxDocument"
     },
     {

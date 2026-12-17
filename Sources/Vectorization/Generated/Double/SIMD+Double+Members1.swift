@@ -1830,14 +1830,14 @@ extension SIMD where Lane == Double {
         HalfMask(raw: cvectorization_ops_upper_half_of_mask_f64(mask.raw))
     }
 
-    /// Returns a mask whose upper half is `upper` and whose lower half is `lower`.
+    /// Returns a mask with the first argument in its upper half and the second in its lower half.
     ///
     /// Corresponds to Google Highway's `CombineMasks`.
     ///
     /// - Parameters:
-    ///   - upper: The lanes of the upper half.
-    ///   - lower: The lanes of the lower half.
-    /// - Returns: The combined mask.
+    ///   - upper: The last `laneCount / 2` lanes of the result.
+    ///   - lower: The first `laneCount / 2` lanes of the result.
+    /// - Returns: The lanes of `lower` followed by those of `upper`.
     @export(implementation) @inline(always)
     public static func combining(_ upper: HalfMask, _ lower: HalfMask) -> Mask {
         Mask(raw: cvectorization_ops_combining_masks_f64(upper.raw, lower.raw))

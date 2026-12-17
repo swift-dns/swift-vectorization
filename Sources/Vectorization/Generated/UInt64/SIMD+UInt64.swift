@@ -3,76 +3,137 @@
 public import CVectorizationOps
 
 extension SIMD where Lane == UInt64 {
+    /// Creates a vector from the bits returned by `raw`.
+    ///
+    /// - Parameters:
+    ///   - raw: The lane values in the target's vector layout.
     @export(implementation) @inline(always)
     public init(raw: cvectorization_ops_raw_vector_u64) {
         self.raw = raw
     }
 
+    /// Creates a vector from the lanes of a Swift SIMD vector.
+    ///
+    /// - Parameters:
+    ///   - simd: The source values. `simd[0]` becomes lane zero.
     @export(implementation) @inline(always)
     public init(_ simd: SIMDType) {
         raw = cvectorization_ops_to_raw_vector_u64(simd)
     }
 
+    /// The lane values in the order that `store(_:to:)` writes them.
     @export(implementation) @inline(always)
     public var simd: SIMDType { cvectorization_ops_from_raw_vector_u64(raw) }
 }
 
 extension SIMD.Mask where Lane == UInt64 {
+    /// Creates a mask with `false` for all-zero lanes and `true` for lanes with all bits set.
+    ///
+    /// The result is implementation-defined for other bit patterns.
+    ///
+    /// - Parameters:
+    ///   - raw: The lane bits in the target's mask layout.
     @export(implementation) @inline(always)
     public init(raw: cvectorization_ops_raw_mask_u64) {
         self.raw = raw
     }
 
+    /// Creates a mask from the lane bits of a standard library `SIMDMask`.
+    ///
+    /// - Parameters:
+    ///   - simd: The source mask in lane order.
     @export(implementation) @inline(always)
     public init(_ simd: SIMDType) {
         raw = cvectorization_ops_to_raw_mask_u64(simd._storage)
     }
 
+    /// The lane bits as a standard library `SIMDMask`.
+    ///
+    /// The returned mask's subscript reads the sign bit of each lane.
     @export(implementation) @inline(always)
     public var simd: SIMDType { SIMDType(cvectorization_ops_from_raw_mask_u64(raw)) }
 }
 
 extension SIMD.HalfVector where Lane == UInt64 {
+    /// Creates a vector from the bits returned by `raw`.
+    ///
+    /// - Parameters:
+    ///   - raw: The lane values in the target's vector layout.
     @export(implementation) @inline(always)
     public init(raw: cvectorization_ops_raw_half_vector_u64) {
         self.raw = raw
     }
 
+    /// Creates a vector from its Swift SIMD representation.
+    ///
+    /// With 16-byte full vectors, `SIMDType` is a single `UInt64`.
+    ///
+    /// - Parameters:
+    ///   - simd: The source values in lane order.
     @export(implementation) @inline(always)
     public init(_ simd: SIMDType) {
         raw = cvectorization_ops_to_raw_half_vector_u64(simd)
     }
 
+    /// The lane values in the order that `store(_:to:)` writes them.
+    ///
+    /// With 16-byte full vectors, `SIMDType` is a single `UInt64`.
     @export(implementation) @inline(always)
     public var simd: SIMDType { cvectorization_ops_from_raw_half_vector_u64(raw) }
 }
 
 extension SIMD.HalfMask where Lane == UInt64 {
+    /// Creates a mask with `false` for all-zero lanes and `true` for lanes with all bits set.
+    ///
+    /// The result is implementation-defined for other bit patterns.
+    ///
+    /// - Parameters:
+    ///   - raw: The lane bits in the target's mask layout.
     @export(implementation) @inline(always)
     public init(raw: cvectorization_ops_raw_half_mask_u64) {
         self.raw = raw
     }
 
+    /// Creates a mask with `false` for each zero lane and `true` for each lane equal to `-1`.
+    ///
+    /// The result is implementation-defined for other bit patterns.
+    ///
+    /// With 16-byte full vectors, `SIMDType` is a single `Int64`.
+    ///
+    /// - Parameters:
+    ///   - simd: The signed integers in lane order.
     @export(implementation) @inline(always)
     public init(_ simd: SIMDType) {
         raw = cvectorization_ops_to_raw_half_mask_u64(simd)
     }
 
+    /// The mask's lane bits as signed integers, in lane order.
+    ///
+    /// With 16-byte full vectors, `SIMDType` is a single `Int64`.
     @export(implementation) @inline(always)
     public var simd: SIMDType { cvectorization_ops_from_raw_half_mask_u64(raw) }
 }
 
 extension SIMD.BlockVector where Lane == UInt64 {
+    /// Creates a vector from the bits returned by `raw`.
+    ///
+    /// - Parameters:
+    ///   - raw: The lane values in the target's vector layout.
     @export(implementation) @inline(always)
     public init(raw: cvectorization_ops_raw_block_u64) {
         self.raw = raw
     }
 
+    /// Creates a vector from the lanes of a Swift SIMD vector.
+    ///
+    /// - Parameters:
+    ///   - simd: The source values. `simd[0]` becomes lane zero.
     @export(implementation) @inline(always)
     public init(_ simd: SIMDType) {
         raw = cvectorization_ops_to_raw_block_u64(simd)
     }
 
+    /// The lane values in the order that `store(_:to:)` writes them.
     @export(implementation) @inline(always)
     public var simd: SIMDType { cvectorization_ops_from_raw_block_u64(raw) }
 }

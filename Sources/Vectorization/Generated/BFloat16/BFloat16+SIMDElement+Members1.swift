@@ -3,32 +3,41 @@
 public import CVectorizationOps
 
 extension BFloat16 {
+    /// The number of lanes in a full vector on this target. See `SIMD<BFloat16>.laneCount`.
     @export(implementation) @inline(always)
     public static var _laneCount: Int { cvectorization_ops_lane_count_bf16() }
 
+    /// The number of 16-byte blocks in a full vector. See `SIMD<BFloat16>.blockCount`.
     @export(implementation) @inline(always)
     public static var _blockCount: Int { cvectorization_ops_block_count_bf16() }
 
+    /// The alignment in bytes for aligned loads and stores. See `SIMD<BFloat16>.alignment`.
     @export(implementation) @inline(always)
     public static var _alignment: Int { cvectorization_ops_alignment_bf16() }
 
+    /// Whether `compressed` puts unselected lanes last. See `SIMD<BFloat16>.compressedIsPartition`.
     @export(implementation) @inline(always)
     public static var _compressedIsPartition: Bool {
         cvectorization_ops_compressed_is_partition_bf16()
     }
 
+    /// Whether `lookup8` is available for this lane width. See `SIMD<BFloat16>.canLookup8`.
     @export(implementation) @inline(always)
     public static var _canLookup8: Bool { cvectorization_ops_can_lookup8_bf16() }
 
+    /// Whether `lookup16` is available for this lane width. See `SIMD<BFloat16>.canLookup16`.
     @export(implementation) @inline(always)
     public static var _canLookup16: Bool { cvectorization_ops_can_lookup16_bf16() }
 
+    /// Whether `reversed4` is available for this lane width. See `SIMD<BFloat16>.canReverse4`.
     @export(implementation) @inline(always)
     public static var _canReverse4: Bool { cvectorization_ops_can_reverse4_bf16() }
 
+    /// Whether `reversed8` is available for this lane width. See `SIMD<BFloat16>.canReverse8`.
     @export(implementation) @inline(always)
     public static var _canReverse8: Bool { cvectorization_ops_can_reverse8_bf16() }
 
+    /// Returns the type name and lane values. See `SIMD<BFloat16>.description`.
     @export(implementation) @inline(always)
     public static func _description(_ a: SIMD<BFloat16>) -> String {
         let lanes = a.simd
@@ -37,6 +46,7 @@ extension BFloat16 {
         }
     }
 
+    /// Returns the type name and lane values. See `SIMD<BFloat16>.Mask.description`.
     @export(implementation) @inline(always)
     public static func _description(_ a: SIMD<BFloat16>.Mask) -> String {
         let lanes = a.simd
@@ -45,6 +55,7 @@ extension BFloat16 {
         }
     }
 
+    /// Returns the type name and lane values. See `SIMD<BFloat16>.HalfVector.description`.
     @export(implementation) @inline(always)
     public static func _description(_ a: SIMD<BFloat16>.HalfVector) -> String {
         let lanes = a.simd
@@ -53,6 +64,7 @@ extension BFloat16 {
         }
     }
 
+    /// Returns the type name and lane values. See `SIMD<BFloat16>.HalfMask.description`.
     @export(implementation) @inline(always)
     public static func _description(_ a: SIMD<BFloat16>.HalfMask) -> String {
         let lanes = a.simd
@@ -61,6 +73,7 @@ extension BFloat16 {
         }
     }
 
+    /// Returns the type name and lane values. See `SIMD<BFloat16>.BlockVector.description`.
     @export(implementation) @inline(always)
     public static func _description(_ a: SIMD<BFloat16>.BlockVector) -> String {
         let lanes = a.simd
@@ -69,26 +82,31 @@ extension BFloat16 {
         }
     }
 
+    /// Returns a vector whose lanes are all zero. See `SIMD<BFloat16>.zero()`.
     @export(implementation) @inline(always)
     public static func _zero() -> SIMD<BFloat16> {
         SIMD<BFloat16>.zero()
     }
 
+    /// Returns a vector whose lanes all equal `value`. See `SIMD<BFloat16>.repeating(_:)`.
     @export(implementation) @inline(always)
     public static func _repeating(_ value: BFloat16) -> SIMD<BFloat16> {
         SIMD<BFloat16>.repeating(value)
     }
 
+    /// See `SIMD<BFloat16>.signBit()`.
     @export(implementation) @inline(always)
     public static func _signBit() -> SIMD<BFloat16> {
         SIMD<BFloat16>.signBit()
     }
 
+    /// Returns a vector whose lane values are unspecified. See `SIMD<BFloat16>.unspecified()`.
     @export(implementation) @inline(always)
     public static func _unspecified() -> SIMD<BFloat16> {
         SIMD<BFloat16>.unspecified()
     }
 
+    /// Returns `mask[i] ? value : 0`. See `SIMD<BFloat16>.repeating(_:where:)`.
     @export(implementation) @inline(always)
     public static func _repeating(
         _ value: BFloat16,
@@ -97,6 +115,7 @@ extension BFloat16 {
         SIMD<BFloat16>.repeating(value, where: mask)
     }
 
+    /// See `SIMD<BFloat16>.repeating(_:where:otherwise:)`.
     @export(implementation) @inline(always)
     public static func _repeating(
         _ value: BFloat16,
@@ -106,6 +125,7 @@ extension BFloat16 {
         SIMD<BFloat16>.repeating(value, where: mask, otherwise: otherwise)
     }
 
+    /// Returns the type name and lane values. See `SIMD<BFloat16>.QuarterVector.description`.
     @export(implementation) @inline(always)
     public static func _description(_ a: SIMD<BFloat16>.QuarterVector) -> String {
         let lanes = a.simd
@@ -114,6 +134,7 @@ extension BFloat16 {
         }
     }
 
+    /// Returns the type name and lane values. See `SIMD<BFloat16>.QuarterMask.description`.
     @export(implementation) @inline(always)
     public static func _description(_ a: SIMD<BFloat16>.QuarterMask) -> String {
         let lanes = a.simd
@@ -122,6 +143,9 @@ extension BFloat16 {
         }
     }
 
+    /// See `SIMD<BFloat16>.replacingLane(_:atUnchecked:with:)`.
+    ///
+    /// - Requires: `index` is in range of `0..<SIMD<BFloat16>.laneCount`.
     @unsafe @export(implementation) @inline(always)
     public static func _replacingLane(
         _ vector: SIMD<BFloat16>,
@@ -131,52 +155,70 @@ extension BFloat16 {
         unsafe SIMD<BFloat16>.replacingLane(vector, atUnchecked: index, with: value)
     }
 
+    /// Returns whether every bit of `vector` is set. See `SIMD<BFloat16>.allBitsSet(_:)`.
     @export(implementation) @inline(always)
     public static func _allBitsSet(_ vector: SIMD<BFloat16>) -> Bool {
         SIMD<BFloat16>.allBitsSet(vector)
     }
 
+    /// Returns a mask whose first `count` lanes are true. See `SIMD<BFloat16>.firstLanes(count:)`.
+    ///
+    /// - Requires: `count` is nonnegative.
     @export(implementation) @inline(always)
     public static func _firstLanes(count: Int) -> SIMD<BFloat16>.Mask {
         SIMD<BFloat16>.firstLanes(count: count)
     }
 
+    /// Returns a mask whose lanes are all false. See `SIMD<BFloat16>.falseMask()`.
     @export(implementation) @inline(always)
     public static func _falseMask() -> SIMD<BFloat16>.Mask {
         SIMD<BFloat16>.falseMask()
     }
 
+    /// Returns a mask whose lanes are all `value`. See `SIMD<BFloat16>.repeatingMask(_:)`.
     @export(implementation) @inline(always)
     public static func _repeatingMask(_ value: Bool) -> SIMD<BFloat16>.Mask {
         SIMD<BFloat16>.repeatingMask(value)
     }
 
+    /// See `SIMD<BFloat16>.repeatingBlockMask(bits:)`.
     @export(implementation) @inline(always)
     public static func _repeatingBlockMask(bits: UInt) -> SIMD<BFloat16>.Mask {
         SIMD<BFloat16>.repeatingBlockMask(bits: bits)
     }
 
+    /// See `SIMD<BFloat16>.loadMask(from:)`.
+    ///
+    /// - Requires: `source` is valid for reading `(SIMD<BFloat16>.laneCount + 7) / 8` bytes.
     @export(implementation) @inline(always)
     public static func _loadMask(from source: UnsafePointer<UInt8>) -> SIMD<BFloat16>.Mask {
         unsafe SIMD<BFloat16>.loadMask(from: source)
     }
 
+    /// See `SIMD<BFloat16>.loadMask(fromUnchecked:)`.
+    ///
+    /// - Requires: `span` has at least `(SIMD<BFloat16>.laneCount + 7) / 8` elements.
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _loadMask(fromUnchecked span: Span<UInt8>) -> SIMD<BFloat16>.Mask {
         unsafe SIMD<BFloat16>.loadMask(fromUnchecked: span)
     }
 
+    /// See `SIMD<BFloat16>.vector(from:)`.
     @export(implementation) @inline(always)
     public static func _vector(from mask: SIMD<BFloat16>.Mask) -> SIMD<BFloat16> {
         SIMD<BFloat16>.vector(from: mask)
     }
 
+    /// See `SIMD<BFloat16>.bits(of:)`.
     @export(implementation) @inline(always)
     public static func _bits(of mask: SIMD<BFloat16>.Mask) -> UInt64 {
         SIMD<BFloat16>.bits(of: mask)
     }
 
+    /// See `SIMD<BFloat16>.storeMask(_:to:)`.
+    ///
+    /// - Requires: `target` is valid for writing `(SIMD<BFloat16>.laneCount + 7) / 8` bytes.
     @export(implementation) @inline(always)
     public static func _storeMask(
         _ mask: SIMD<BFloat16>.Mask,
@@ -185,6 +227,9 @@ extension BFloat16 {
         unsafe SIMD<BFloat16>.storeMask(mask, to: target)
     }
 
+    /// See `SIMD<BFloat16>.storeMask(_:toUnchecked:)`.
+    ///
+    /// - Requires: `span` has at least `(SIMD<BFloat16>.laneCount + 7) / 8` elements.
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _storeMask(
@@ -194,6 +239,9 @@ extension BFloat16 {
         unsafe SIMD<BFloat16>.storeMask(mask, toUnchecked: &span)
     }
 
+    /// See `SIMD<BFloat16>.appendMask(_:toUnchecked:)`.
+    ///
+    /// - Requires: `output.freeCapacity` is at least `(SIMD<BFloat16>.laneCount + 7) / 8`.
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _appendMask(
@@ -203,36 +251,45 @@ extension BFloat16 {
         unsafe SIMD<BFloat16>.appendMask(mask, toUnchecked: &output)
     }
 
+    /// Returns the same mask bits for `UInt16`. See `SIMD<UInt16>.mask(rebinding:)`.
     @export(implementation) @inline(always)
     public static func _maskToUnsigned(_ mask: SIMD<BFloat16>.Mask) -> SIMD<UInt16>.Mask {
         SIMD<UInt16>.mask(rebinding: mask)
     }
 
+    /// Returns the same mask bits for `BFloat16`. See `SIMD<BFloat16>.mask(rebinding:)`.
     @export(implementation) @inline(always)
     public static func _mask(fromUnsigned mask: SIMD<UInt16>.Mask) -> SIMD<BFloat16>.Mask {
         SIMD<BFloat16>.mask(rebinding: mask)
     }
 
+    /// Returns the lower half of `mask`. See `SIMD<BFloat16>.lowerHalf(_:)`.
     @export(implementation) @inline(always)
     public static func _lowerHalf(_ mask: SIMD<BFloat16>.Mask) -> SIMD<BFloat16>.HalfMask {
         SIMD<BFloat16>.lowerHalf(mask)
     }
 
+    /// Returns whether every lane of `mask` is false. See `SIMD<BFloat16>.allFalse(_:)`.
     @export(implementation) @inline(always)
     public static func _allFalse(_ mask: SIMD<BFloat16>.Mask) -> Bool {
         SIMD<BFloat16>.allFalse(mask)
     }
 
+    /// See `SIMD<BFloat16>.lastTrueIndex(_:)`.
     @export(implementation) @inline(always)
     public static func _lastTrueIndex(_ mask: SIMD<BFloat16>.Mask) -> Int {
         SIMD<BFloat16>.lastTrueIndex(mask)
     }
 
+    /// See `SIMD<BFloat16>.knownLastTrueIndex(_:)`.
+    ///
+    /// - Requires: At least one lane of `mask` is true.
     @export(implementation) @inline(always)
     public static func _knownLastTrueIndex(_ mask: SIMD<BFloat16>.Mask) -> Int {
         SIMD<BFloat16>.knownLastTrueIndex(mask)
     }
 
+    /// Returns `mask[i] ? ifTrue[i] : ifFalse[i]`. See `SIMD<BFloat16>.selecting(_:_:_:)`.
     @export(implementation) @inline(always)
     public static func _selecting(
         _ mask: SIMD<BFloat16>.Mask,
@@ -242,6 +299,7 @@ extension BFloat16 {
         SIMD<BFloat16>.selecting(mask, ifTrue, ifFalse)
     }
 
+    /// Returns `mask[i] ? ifTrue[i] : 0`. See `SIMD<BFloat16>.selectingOrZero(_:_:)`.
     @export(implementation) @inline(always)
     public static func _selectingOrZero(
         _ mask: SIMD<BFloat16>.Mask,
@@ -250,6 +308,7 @@ extension BFloat16 {
         SIMD<BFloat16>.selectingOrZero(mask, ifTrue)
     }
 
+    /// Returns `mask[i] ? 0 : ifFalse[i]`. See `SIMD<BFloat16>.zeroingSelected(_:_:)`.
     @export(implementation) @inline(always)
     public static func _zeroingSelected(
         _ mask: SIMD<BFloat16>.Mask,
@@ -258,64 +317,89 @@ extension BFloat16 {
         SIMD<BFloat16>.zeroingSelected(mask, ifFalse)
     }
 
+    /// Returns `!mask[i]`. See `SIMD<BFloat16>.bitwiseNot(_:)`.
     @export(implementation) @inline(always)
     public static func _bitwiseNot(_ mask: SIMD<BFloat16>.Mask) -> SIMD<BFloat16>.Mask {
         SIMD<BFloat16>.bitwiseNot(mask)
     }
 
+    /// See `SIMD<BFloat16>.onlyFirstTrue(_:)`.
     @export(implementation) @inline(always)
     public static func _onlyFirstTrue(_ mask: SIMD<BFloat16>.Mask) -> SIMD<BFloat16>.Mask {
         SIMD<BFloat16>.onlyFirstTrue(mask)
     }
 
+    /// See `SIMD<BFloat16>.beforeFirstTrue(_:)`.
     @export(implementation) @inline(always)
     public static func _beforeFirstTrue(_ mask: SIMD<BFloat16>.Mask) -> SIMD<BFloat16>.Mask {
         SIMD<BFloat16>.beforeFirstTrue(mask)
     }
 
+    /// See `SIMD<BFloat16>.atOrBeforeFirstTrue(_:)`.
     @export(implementation) @inline(always)
     public static func _atOrBeforeFirstTrue(_ mask: SIMD<BFloat16>.Mask) -> SIMD<BFloat16>.Mask {
         SIMD<BFloat16>.atOrBeforeFirstTrue(mask)
     }
 
+    /// See `SIMD<BFloat16>.atOrAfterFirstTrue(_:)`.
     @export(implementation) @inline(always)
     public static func _atOrAfterFirstTrue(_ mask: SIMD<BFloat16>.Mask) -> SIMD<BFloat16>.Mask {
         SIMD<BFloat16>.atOrAfterFirstTrue(mask)
     }
 
+    /// See `SIMD<BFloat16>.isAligned(_:)`.
     @export(implementation) @inline(always)
     public static func _isAligned(_ pointer: UnsafePointer<BFloat16>) -> Bool {
         unsafe SIMD<BFloat16>.isAligned(pointer)
     }
 
+    /// See `SIMD<BFloat16>.isAligned(_:)`.
     @available(SwiftStdlib 5.1, *)
     @export(implementation) @inline(always)
     public static func _isAligned(_ span: Span<BFloat16>) -> Bool {
         SIMD<BFloat16>.isAligned(span)
     }
 
+    /// Returns `source[i]` in lane `i`. See `SIMD<BFloat16>.load(from:)`.
+    ///
+    /// - Requires: `source` is valid for reading `SIMD<BFloat16>.laneCount` elements.
     @export(implementation) @inline(always)
     public static func _load(from source: UnsafePointer<BFloat16>) -> SIMD<BFloat16> {
         unsafe SIMD<BFloat16>.load(from: source)
     }
 
+    /// Returns `span[i]` in lane `i`. See `SIMD<BFloat16>.load(fromUnchecked:)`.
+    ///
+    /// - Requires: `span` has at least `SIMD<BFloat16>.laneCount` elements.
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _load(fromUnchecked span: Span<BFloat16>) -> SIMD<BFloat16> {
         unsafe SIMD<BFloat16>.load(fromUnchecked: span)
     }
 
+    /// Returns `source[i]` in lane `i`. See `SIMD<BFloat16>.loadAligned(from:)`.
+    ///
+    /// - Requires: `source` is valid for reading `SIMD<BFloat16>.laneCount` elements and is aligned
+    ///   to the vector size (`SIMD<BFloat16>.alignment` bytes).
     @export(implementation) @inline(always)
     public static func _loadAligned(from source: UnsafePointer<BFloat16>) -> SIMD<BFloat16> {
         unsafe SIMD<BFloat16>.loadAligned(from: source)
     }
 
+    /// Returns `span[i]` in lane `i`. See `SIMD<BFloat16>.loadAligned(fromUnchecked:)`.
+    ///
+    /// - Requires: `span` has at least `SIMD<BFloat16>.laneCount` elements and starts at an address
+    ///   aligned to the vector size (`SIMD<BFloat16>.alignment` bytes).
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _loadAligned(fromUnchecked span: Span<BFloat16>) -> SIMD<BFloat16> {
         unsafe SIMD<BFloat16>.loadAligned(fromUnchecked: span)
     }
 
+    /// See `SIMD<BFloat16>.loadFirst(from:count:)`.
+    ///
+    /// - Requires: `count` is nonnegative and `source` is valid for reading
+    ///   `min(count, SIMD<BFloat16>.laneCount)` elements.
     @export(implementation) @inline(always)
     public static func _loadFirst(
         from source: UnsafePointer<BFloat16>,
@@ -324,23 +408,33 @@ extension BFloat16 {
         unsafe SIMD<BFloat16>.loadFirst(from: source, count: count)
     }
 
+    /// See `SIMD<BFloat16>.loadFirst(from:)`.
     @available(SwiftStdlib 5.1, *)
     @export(implementation) @inline(always)
     public static func _loadFirst(from span: Span<BFloat16>) -> SIMD<BFloat16> {
         SIMD<BFloat16>.loadFirst(from: span)
     }
 
+    /// See `SIMD<BFloat16>.loadRepeatingBlock(from:)`.
+    ///
+    /// - Requires: `source` is valid for reading `16` bytes.
     @export(implementation) @inline(always)
     public static func _loadRepeatingBlock(from source: UnsafePointer<BFloat16>) -> SIMD<BFloat16> {
         unsafe SIMD<BFloat16>.loadRepeatingBlock(from: source)
     }
 
+    /// See `SIMD<BFloat16>.loadRepeatingBlock(fromUnchecked:)`.
+    ///
+    /// - Requires: `span` has at least `8` elements.
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _loadRepeatingBlock(fromUnchecked span: Span<BFloat16>) -> SIMD<BFloat16> {
         unsafe SIMD<BFloat16>.loadRepeatingBlock(fromUnchecked: span)
     }
 
+    /// Returns `mask[i] ? source[i] : 0`. See `SIMD<BFloat16>.load(from:where:)`.
+    ///
+    /// - Requires: `source` is valid for reading `SIMD<BFloat16>.laneCount` elements.
     @export(implementation) @inline(always)
     public static func _load(
         from source: UnsafePointer<BFloat16>,
@@ -349,6 +443,9 @@ extension BFloat16 {
         unsafe SIMD<BFloat16>.load(from: source, where: mask)
     }
 
+    /// Returns `mask[i] ? span[i] : 0`. See `SIMD<BFloat16>.load(fromUnchecked:where:)`.
+    ///
+    /// - Requires: `span` has at least `SIMD<BFloat16>.laneCount` elements.
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _load(
@@ -358,6 +455,9 @@ extension BFloat16 {
         unsafe SIMD<BFloat16>.load(fromUnchecked: span, where: mask)
     }
 
+    /// See `SIMD<BFloat16>.load(from:where:otherwise:)`.
+    ///
+    /// - Requires: `source` is valid for reading `SIMD<BFloat16>.laneCount` elements.
     @export(implementation) @inline(always)
     public static func _load(
         from source: UnsafePointer<BFloat16>,
@@ -367,6 +467,9 @@ extension BFloat16 {
         unsafe SIMD<BFloat16>.load(from: source, where: mask, otherwise: otherwise)
     }
 
+    /// See `SIMD<BFloat16>.load(fromUnchecked:where:otherwise:)`.
+    ///
+    /// - Requires: `span` has at least `SIMD<BFloat16>.laneCount` elements.
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _load(
@@ -377,6 +480,10 @@ extension BFloat16 {
         unsafe SIMD<BFloat16>.load(fromUnchecked: span, where: mask, otherwise: otherwise)
     }
 
+    /// See `SIMD<BFloat16>.loadFirst(from:count:otherwise:)`.
+    ///
+    /// - Requires: `count` is nonnegative and `source` is valid for reading
+    ///   `min(count, SIMD<BFloat16>.laneCount)` elements.
     @export(implementation) @inline(always)
     public static func _loadFirst(
         from source: UnsafePointer<BFloat16>,
@@ -386,6 +493,7 @@ extension BFloat16 {
         unsafe SIMD<BFloat16>.loadFirst(from: source, count: count, otherwise: otherwise)
     }
 
+    /// See `SIMD<BFloat16>.loadFirst(from:otherwise:)`.
     @available(SwiftStdlib 5.1, *)
     @export(implementation) @inline(always)
     public static func _loadFirst(
@@ -395,6 +503,9 @@ extension BFloat16 {
         SIMD<BFloat16>.loadFirst(from: span, otherwise: otherwise)
     }
 
+    /// See `SIMD<BFloat16>.loadingUpperHalf(_:from:)`.
+    ///
+    /// - Requires: `source` is valid for reading `SIMD<BFloat16>.laneCount / 2` elements.
     @export(implementation) @inline(always)
     public static func _loadingUpperHalf(
         _ vector: SIMD<BFloat16>,
@@ -403,6 +514,9 @@ extension BFloat16 {
         unsafe SIMD<BFloat16>.loadingUpperHalf(vector, from: source)
     }
 
+    /// See `SIMD<BFloat16>.loadingUpperHalf(_:fromUnchecked:)`.
+    ///
+    /// - Requires: `span` has at least `SIMD<BFloat16>.laneCount / 2` elements.
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _loadingUpperHalf(
@@ -412,18 +526,27 @@ extension BFloat16 {
         unsafe SIMD<BFloat16>.loadingUpperHalf(vector, fromUnchecked: span)
     }
 
+    /// Returns `source[i]` in lane `i`. See `SIMD<BFloat16>.loadHalf(from:)`.
+    ///
+    /// - Requires: `source` is valid for reading `SIMD<BFloat16>.laneCount / 2` elements.
     @export(implementation) @inline(always)
     public static func _loadHalf(from source: UnsafePointer<BFloat16>) -> SIMD<BFloat16>.HalfVector
     {
         unsafe SIMD<BFloat16>.loadHalf(from: source)
     }
 
+    /// Returns `span[i]` in lane `i`. See `SIMD<BFloat16>.loadHalf(fromUnchecked:)`.
+    ///
+    /// - Requires: `span` has at least `SIMD<BFloat16>.laneCount / 2` elements.
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _loadHalf(fromUnchecked span: Span<BFloat16>) -> SIMD<BFloat16>.HalfVector {
         unsafe SIMD<BFloat16>.loadHalf(fromUnchecked: span)
     }
 
+    /// Returns `source[i]` in lane `i`. See `SIMD<BFloat16>.loadBlock(from:)`.
+    ///
+    /// - Requires: `source` is valid for reading `16` bytes.
     @export(implementation) @inline(always)
     public static func _loadBlock(
         from source: UnsafePointer<BFloat16>
@@ -431,6 +554,9 @@ extension BFloat16 {
         unsafe SIMD<BFloat16>.loadBlock(from: source)
     }
 
+    /// Returns `span[i]` in lane `i`. See `SIMD<BFloat16>.loadBlock(fromUnchecked:)`.
+    ///
+    /// - Requires: `span` has at least `8` elements.
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _loadBlock(fromUnchecked span: Span<BFloat16>) -> SIMD<BFloat16>.BlockVector
@@ -438,6 +564,9 @@ extension BFloat16 {
         unsafe SIMD<BFloat16>.loadBlock(fromUnchecked: span)
     }
 
+    /// Returns `source[i]` in lane `i`. See `SIMD<BFloat16>.loadQuarter(from:)`.
+    ///
+    /// - Requires: `source` is valid for reading `SIMD<BFloat16>.laneCount / 4` elements.
     @export(implementation) @inline(always)
     public static func _loadQuarter(
         from source: UnsafePointer<BFloat16>
@@ -445,6 +574,9 @@ extension BFloat16 {
         unsafe SIMD<BFloat16>.loadQuarter(from: source)
     }
 
+    /// Returns `span[i]` in lane `i`. See `SIMD<BFloat16>.loadQuarter(fromUnchecked:)`.
+    ///
+    /// - Requires: `span` has at least `SIMD<BFloat16>.laneCount / 4` elements.
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _loadQuarter(
@@ -453,11 +585,17 @@ extension BFloat16 {
         unsafe SIMD<BFloat16>.loadQuarter(fromUnchecked: span)
     }
 
+    /// Stores `vector[i]` to `target[i]`. See `SIMD<BFloat16>.store(_:to:)`.
+    ///
+    /// - Requires: `target` is valid for writing `SIMD<BFloat16>.laneCount` elements.
     @export(implementation) @inline(always)
     public static func _store(_ vector: SIMD<BFloat16>, to target: UnsafeMutablePointer<BFloat16>) {
         unsafe SIMD<BFloat16>.store(vector, to: target)
     }
 
+    /// Stores `vector[i]` to `span[i]`. See `SIMD<BFloat16>.store(_:toUnchecked:)`.
+    ///
+    /// - Requires: `span` has at least `SIMD<BFloat16>.laneCount` elements.
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _store(
@@ -467,6 +605,9 @@ extension BFloat16 {
         unsafe SIMD<BFloat16>.store(vector, toUnchecked: &span)
     }
 
+    /// Appends `vector[i]` to `output`. See `SIMD<BFloat16>.append(_:toUnchecked:)`.
+    ///
+    /// - Requires: `output.freeCapacity` is at least `SIMD<BFloat16>.laneCount`.
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _append(
@@ -476,6 +617,10 @@ extension BFloat16 {
         unsafe SIMD<BFloat16>.append(vector, toUnchecked: &output)
     }
 
+    /// Stores `vector[i]` to `target[i]`. See `SIMD<BFloat16>.storeAligned(_:to:)`.
+    ///
+    /// - Requires: `target` is valid for writing `SIMD<BFloat16>.laneCount` elements and is aligned
+    ///   to the vector size (`SIMD<BFloat16>.alignment` bytes).
     @export(implementation) @inline(always)
     public static func _storeAligned(
         _ vector: SIMD<BFloat16>,
@@ -484,6 +629,10 @@ extension BFloat16 {
         unsafe SIMD<BFloat16>.storeAligned(vector, to: target)
     }
 
+    /// Stores `vector[i]` to `span[i]`. See `SIMD<BFloat16>.storeAligned(_:toUnchecked:)`.
+    ///
+    /// - Requires: `span` has at least `SIMD<BFloat16>.laneCount` elements and starts at an address
+    ///   aligned to the vector size (`SIMD<BFloat16>.alignment` bytes).
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _storeAligned(
@@ -493,6 +642,10 @@ extension BFloat16 {
         unsafe SIMD<BFloat16>.storeAligned(vector, toUnchecked: &span)
     }
 
+    /// Appends `vector[i]` to `output`. See `SIMD<BFloat16>.appendAligned(_:toUnchecked:)`.
+    ///
+    /// - Requires: `output.freeCapacity` is at least `SIMD<BFloat16>.laneCount` and `output`
+    ///   continues at an address aligned to `SIMD<BFloat16>.alignment`.
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _appendAligned(
@@ -502,6 +655,10 @@ extension BFloat16 {
         unsafe SIMD<BFloat16>.appendAligned(vector, toUnchecked: &output)
     }
 
+    /// See `SIMD<BFloat16>.storeFirst(_:to:count:)`.
+    ///
+    /// - Requires: `count` is nonnegative and `target` is valid for writing
+    ///   `min(count, SIMD<BFloat16>.laneCount)` elements.
     @export(implementation) @inline(always)
     public static func _storeFirst(
         _ vector: SIMD<BFloat16>,
@@ -511,12 +668,17 @@ extension BFloat16 {
         unsafe SIMD<BFloat16>.storeFirst(vector, to: target, count: count)
     }
 
+    /// Stores the first lanes of `vector` to `span`. See `SIMD<BFloat16>.storeFirst(_:to:)`.
     @available(SwiftStdlib 5.1, *)
     @export(implementation) @inline(always)
     public static func _storeFirst(_ vector: SIMD<BFloat16>, to span: inout MutableSpan<BFloat16>) {
         SIMD<BFloat16>.storeFirst(vector, to: &span)
     }
 
+    /// See `SIMD<BFloat16>.append(_:addingCount:toUnchecked:)`.
+    ///
+    /// - Requires: `addingCount` is in range of `0...SIMD<BFloat16>.laneCount` and
+    ///   `output.freeCapacity` is at least `addingCount`.
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _append(
@@ -527,6 +689,9 @@ extension BFloat16 {
         unsafe SIMD<BFloat16>.append(vector, addingCount: addingCount, toUnchecked: &output)
     }
 
+    /// See `SIMD<BFloat16>.store(_:to:where:)`.
+    ///
+    /// - Requires: `target` is valid for writing `SIMD<BFloat16>.laneCount` elements.
     @export(implementation) @inline(always)
     public static func _store(
         _ vector: SIMD<BFloat16>,
@@ -536,6 +701,9 @@ extension BFloat16 {
         unsafe SIMD<BFloat16>.store(vector, to: target, where: mask)
     }
 
+    /// See `SIMD<BFloat16>.store(_:toUnchecked:where:)`.
+    ///
+    /// - Requires: `span` has at least `SIMD<BFloat16>.laneCount` elements.
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _store(
@@ -546,6 +714,9 @@ extension BFloat16 {
         unsafe SIMD<BFloat16>.store(vector, toUnchecked: &span, where: mask)
     }
 
+    /// See `SIMD<BFloat16>.storeRepeating(_:count:to:)`.
+    ///
+    /// - Requires: `count` is nonnegative and `target` is valid for writing `count` elements.
     @export(implementation) @inline(always)
     public static func _storeRepeating(
         _ value: BFloat16,
@@ -555,12 +726,17 @@ extension BFloat16 {
         unsafe SIMD<BFloat16>.storeRepeating(value, count: count, to: target)
     }
 
+    /// Stores `value` to the first elements of `span`. See `SIMD<BFloat16>.storeRepeating(_:to:)`.
     @available(SwiftStdlib 5.1, *)
     @export(implementation) @inline(always)
     public static func _storeRepeating(_ value: BFloat16, to span: inout MutableSpan<BFloat16>) {
         SIMD<BFloat16>.storeRepeating(value, to: &span)
     }
 
+    /// See `SIMD<BFloat16>.copy(count:from:to:)`.
+    ///
+    /// - Requires: `count` is nonnegative, `source` is valid for reading `count` elements, `target`
+    ///   is valid for writing `count` elements, and `source` and `target` do not overlap.
     @export(implementation) @inline(always)
     public static func _copy(
         count: Int,
@@ -570,12 +746,16 @@ extension BFloat16 {
         unsafe SIMD<BFloat16>.copy(count: count, from: source, to: target)
     }
 
+    /// Copies the first elements of `source` to `target`. See `SIMD<BFloat16>.copy(from:to:)`.
     @available(SwiftStdlib 5.1, *)
     @export(implementation) @inline(always)
     public static func _copy(from source: Span<BFloat16>, to target: inout MutableSpan<BFloat16>) {
         SIMD<BFloat16>.copy(from: source, to: &target)
     }
 
+    /// Stores `vector[i]` to `target[i]`. See `SIMD<BFloat16>.store(_:to:)`.
+    ///
+    /// - Requires: `target` is valid for writing `SIMD<BFloat16>.laneCount / 2` elements.
     @export(implementation) @inline(always)
     public static func _store(
         _ vector: SIMD<BFloat16>.HalfVector,
@@ -584,6 +764,9 @@ extension BFloat16 {
         unsafe SIMD<BFloat16>.store(vector, to: target)
     }
 
+    /// Stores `vector[i]` to `span[i]`. See `SIMD<BFloat16>.store(_:toUnchecked:)`.
+    ///
+    /// - Requires: `span` has at least `SIMD<BFloat16>.laneCount / 2` elements.
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _store(
@@ -593,6 +776,9 @@ extension BFloat16 {
         unsafe SIMD<BFloat16>.store(vector, toUnchecked: &span)
     }
 
+    /// Appends `vector[i]` to `output`. See `SIMD<BFloat16>.append(_:toUnchecked:)`.
+    ///
+    /// - Requires: `output.freeCapacity` is at least `SIMD<BFloat16>.laneCount / 2`.
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _append(
@@ -602,6 +788,9 @@ extension BFloat16 {
         unsafe SIMD<BFloat16>.append(vector, toUnchecked: &output)
     }
 
+    /// Stores `vector[i]` to `target[i]`. See `SIMD<BFloat16>.store(_:to:)`.
+    ///
+    /// - Requires: `target` is valid for writing `16` bytes.
     @export(implementation) @inline(always)
     public static func _store(
         _ vector: SIMD<BFloat16>.BlockVector,
@@ -610,6 +799,9 @@ extension BFloat16 {
         unsafe SIMD<BFloat16>.store(vector, to: target)
     }
 
+    /// Stores `vector[i]` to `span[i]`. See `SIMD<BFloat16>.store(_:toUnchecked:)`.
+    ///
+    /// - Requires: `span` has at least `8` elements.
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _store(
@@ -619,6 +811,9 @@ extension BFloat16 {
         unsafe SIMD<BFloat16>.store(vector, toUnchecked: &span)
     }
 
+    /// Appends `vector[i]` to `output`. See `SIMD<BFloat16>.append(_:toUnchecked:)`.
+    ///
+    /// - Requires: `output.freeCapacity` is at least `8`.
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _append(
@@ -628,6 +823,9 @@ extension BFloat16 {
         unsafe SIMD<BFloat16>.append(vector, toUnchecked: &output)
     }
 
+    /// Stores `vector[i]` to `target[i]`. See `SIMD<BFloat16>.store(_:to:)`.
+    ///
+    /// - Requires: `target` is valid for writing `SIMD<BFloat16>.laneCount / 4` elements.
     @export(implementation) @inline(always)
     public static func _store(
         _ vector: SIMD<BFloat16>.QuarterVector,
@@ -636,6 +834,9 @@ extension BFloat16 {
         unsafe SIMD<BFloat16>.store(vector, to: target)
     }
 
+    /// Stores `vector[i]` to `span[i]`. See `SIMD<BFloat16>.store(_:toUnchecked:)`.
+    ///
+    /// - Requires: `span` has at least `SIMD<BFloat16>.laneCount / 4` elements.
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _store(
@@ -645,6 +846,9 @@ extension BFloat16 {
         unsafe SIMD<BFloat16>.store(vector, toUnchecked: &span)
     }
 
+    /// Appends `vector[i]` to `output`. See `SIMD<BFloat16>.append(_:toUnchecked:)`.
+    ///
+    /// - Requires: `output.freeCapacity` is at least `SIMD<BFloat16>.laneCount / 4`.
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _append(
@@ -654,6 +858,9 @@ extension BFloat16 {
         unsafe SIMD<BFloat16>.append(vector, toUnchecked: &output)
     }
 
+    /// See `SIMD<BFloat16>.loadInterleaved2(from:_:_:)`.
+    ///
+    /// - Requires: `source` is valid for reading `2 * SIMD<BFloat16>.laneCount` elements.
     @export(implementation) @inline(always)
     public static func _loadInterleaved2(
         from source: UnsafePointer<BFloat16>,
@@ -663,6 +870,9 @@ extension BFloat16 {
         unsafe SIMD<BFloat16>.loadInterleaved2(from: source, &first, &second)
     }
 
+    /// See `SIMD<BFloat16>.loadInterleaved2(fromUnchecked:_:_:)`.
+    ///
+    /// - Requires: `span` has at least `2 * SIMD<BFloat16>.laneCount` elements.
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _loadInterleaved2(
@@ -673,6 +883,9 @@ extension BFloat16 {
         unsafe SIMD<BFloat16>.loadInterleaved2(fromUnchecked: span, &first, &second)
     }
 
+    /// See `SIMD<BFloat16>.loadInterleaved3(from:_:_:_:)`.
+    ///
+    /// - Requires: `source` is valid for reading `3 * SIMD<BFloat16>.laneCount` elements.
     @export(implementation) @inline(always)
     public static func _loadInterleaved3(
         from source: UnsafePointer<BFloat16>,
@@ -683,6 +896,9 @@ extension BFloat16 {
         unsafe SIMD<BFloat16>.loadInterleaved3(from: source, &first, &second, &third)
     }
 
+    /// See `SIMD<BFloat16>.loadInterleaved3(fromUnchecked:_:_:_:)`.
+    ///
+    /// - Requires: `span` has at least `3 * SIMD<BFloat16>.laneCount` elements.
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _loadInterleaved3(
@@ -694,6 +910,9 @@ extension BFloat16 {
         unsafe SIMD<BFloat16>.loadInterleaved3(fromUnchecked: span, &first, &second, &third)
     }
 
+    /// See `SIMD<BFloat16>.loadInterleaved4(from:_:_:_:_:)`.
+    ///
+    /// - Requires: `source` is valid for reading `4 * SIMD<BFloat16>.laneCount` elements.
     @export(implementation) @inline(always)
     public static func _loadInterleaved4(
         from source: UnsafePointer<BFloat16>,
@@ -705,6 +924,9 @@ extension BFloat16 {
         unsafe SIMD<BFloat16>.loadInterleaved4(from: source, &first, &second, &third, &fourth)
     }
 
+    /// See `SIMD<BFloat16>.loadInterleaved4(fromUnchecked:_:_:_:_:)`.
+    ///
+    /// - Requires: `span` has at least `4 * SIMD<BFloat16>.laneCount` elements.
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _loadInterleaved4(
@@ -723,6 +945,9 @@ extension BFloat16 {
         )
     }
 
+    /// See `SIMD<BFloat16>.storeInterleaved2(_:_:to:)`.
+    ///
+    /// - Requires: `target` is valid for writing `2 * SIMD<BFloat16>.laneCount` elements.
     @export(implementation) @inline(always)
     public static func _storeInterleaved2(
         _ first: SIMD<BFloat16>,
@@ -732,6 +957,9 @@ extension BFloat16 {
         unsafe SIMD<BFloat16>.storeInterleaved2(first, second, to: target)
     }
 
+    /// See `SIMD<BFloat16>.storeInterleaved2(_:_:toUnchecked:)`.
+    ///
+    /// - Requires: `span` has at least `2 * SIMD<BFloat16>.laneCount` elements.
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _storeInterleaved2(
@@ -742,6 +970,9 @@ extension BFloat16 {
         unsafe SIMD<BFloat16>.storeInterleaved2(first, second, toUnchecked: &span)
     }
 
+    /// See `SIMD<BFloat16>.appendInterleaved2(_:_:toUnchecked:)`.
+    ///
+    /// - Requires: `output.freeCapacity` is at least `2 * SIMD<BFloat16>.laneCount`.
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _appendInterleaved2(
@@ -752,6 +983,9 @@ extension BFloat16 {
         unsafe SIMD<BFloat16>.appendInterleaved2(first, second, toUnchecked: &output)
     }
 
+    /// See `SIMD<BFloat16>.storeInterleaved3(_:_:_:to:)`.
+    ///
+    /// - Requires: `target` is valid for writing `3 * SIMD<BFloat16>.laneCount` elements.
     @export(implementation) @inline(always)
     public static func _storeInterleaved3(
         _ first: SIMD<BFloat16>,
@@ -762,6 +996,9 @@ extension BFloat16 {
         unsafe SIMD<BFloat16>.storeInterleaved3(first, second, third, to: target)
     }
 
+    /// See `SIMD<BFloat16>.storeInterleaved3(_:_:_:toUnchecked:)`.
+    ///
+    /// - Requires: `span` has at least `3 * SIMD<BFloat16>.laneCount` elements.
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _storeInterleaved3(
@@ -773,6 +1010,9 @@ extension BFloat16 {
         unsafe SIMD<BFloat16>.storeInterleaved3(first, second, third, toUnchecked: &span)
     }
 
+    /// See `SIMD<BFloat16>.appendInterleaved3(_:_:_:toUnchecked:)`.
+    ///
+    /// - Requires: `output.freeCapacity` is at least `3 * SIMD<BFloat16>.laneCount`.
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _appendInterleaved3(
@@ -784,6 +1024,9 @@ extension BFloat16 {
         unsafe SIMD<BFloat16>.appendInterleaved3(first, second, third, toUnchecked: &output)
     }
 
+    /// See `SIMD<BFloat16>.storeInterleaved4(_:_:_:_:to:)`.
+    ///
+    /// - Requires: `target` is valid for writing `4 * SIMD<BFloat16>.laneCount` elements.
     @export(implementation) @inline(always)
     public static func _storeInterleaved4(
         _ first: SIMD<BFloat16>,
@@ -795,6 +1038,9 @@ extension BFloat16 {
         unsafe SIMD<BFloat16>.storeInterleaved4(first, second, third, fourth, to: target)
     }
 
+    /// See `SIMD<BFloat16>.storeInterleaved4(_:_:_:_:toUnchecked:)`.
+    ///
+    /// - Requires: `span` has at least `4 * SIMD<BFloat16>.laneCount` elements.
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _storeInterleaved4(
@@ -807,6 +1053,9 @@ extension BFloat16 {
         unsafe SIMD<BFloat16>.storeInterleaved4(first, second, third, fourth, toUnchecked: &span)
     }
 
+    /// See `SIMD<BFloat16>.appendInterleaved4(_:_:_:_:toUnchecked:)`.
+    ///
+    /// - Requires: `output.freeCapacity` is at least `4 * SIMD<BFloat16>.laneCount`.
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _appendInterleaved4(
@@ -819,6 +1068,9 @@ extension BFloat16 {
         unsafe SIMD<BFloat16>.appendInterleaved4(first, second, third, fourth, toUnchecked: &output)
     }
 
+    /// See `SIMD<BFloat16>.tableLookupBytes(_:at:)`.
+    ///
+    /// - Precondition: Every byte of `indices` is in range of `0...15`.
     @export(implementation) @inline(always)
     public static func _tableLookupBytes(
         _ table: SIMD<BFloat16>,
@@ -827,6 +1079,9 @@ extension BFloat16 {
         SIMD<BFloat16>.tableLookupBytes(table, at: indices)
     }
 
+    /// See `SIMD<BFloat16>.tableLookupBytes(_:atUnchecked:)`.
+    ///
+    /// - Requires: Every byte of `indices` is in range of `0...15`.
     @unsafe @export(implementation) @inline(always)
     public static func _tableLookupBytes(
         _ table: SIMD<BFloat16>,
@@ -835,6 +1090,9 @@ extension BFloat16 {
         unsafe SIMD<BFloat16>.tableLookupBytes(table, atUnchecked: indices)
     }
 
+    /// See `SIMD<BFloat16>.tableLookupBytesOrZero(_:at:)`.
+    ///
+    /// - Precondition: Every byte of `indices` is in range of `0...15` or `128...255`.
     @export(implementation) @inline(always)
     public static func _tableLookupBytesOrZero(
         _ table: SIMD<BFloat16>,
@@ -843,6 +1101,9 @@ extension BFloat16 {
         SIMD<BFloat16>.tableLookupBytesOrZero(table, at: indices)
     }
 
+    /// See `SIMD<BFloat16>.tableLookupBytesOrZero(_:atUnchecked:)`.
+    ///
+    /// - Requires: Every byte of `indices` is in range of `0...15` or `128...255`.
     @unsafe @export(implementation) @inline(always)
     public static func _tableLookupBytesOrZero(
         _ table: SIMD<BFloat16>,
@@ -851,6 +1112,9 @@ extension BFloat16 {
         unsafe SIMD<BFloat16>.tableLookupBytesOrZero(table, atUnchecked: indices)
     }
 
+    /// See `SIMD<BFloat16>.shiftedLeftLanes(_:byUnchecked:)`.
+    ///
+    /// - Requires: `lanes` is in range of `0...8`.
     @unsafe @export(implementation) @inline(always)
     public static func _shiftedLeftLanes(
         _ vector: SIMD<BFloat16>,
@@ -859,6 +1123,9 @@ extension BFloat16 {
         unsafe SIMD<BFloat16>.shiftedLeftLanes(vector, byUnchecked: lanes)
     }
 
+    /// See `SIMD<BFloat16>.combinedShiftedRightBytes(_:_:byUnchecked:)`.
+    ///
+    /// - Requires: `bytes` is in range of `1...15`.
     @unsafe @export(implementation) @inline(always)
     public static func _combinedShiftedRightBytes(
         _ upper: SIMD<BFloat16>,
@@ -868,6 +1135,9 @@ extension BFloat16 {
         unsafe SIMD<BFloat16>.combinedShiftedRightBytes(upper, lower, byUnchecked: bytes)
     }
 
+    /// See `SIMD<BFloat16>.combinedShiftedRightLanes(_:_:byUnchecked:)`.
+    ///
+    /// - Requires: `lanes` is in range of `1...7`.
     @unsafe @export(implementation) @inline(always)
     public static func _combinedShiftedRightLanes(
         _ upper: SIMD<BFloat16>,
@@ -877,31 +1147,39 @@ extension BFloat16 {
         unsafe SIMD<BFloat16>.combinedShiftedRightLanes(upper, lower, byUnchecked: lanes)
     }
 
+    /// Returns `vector[SIMD<BFloat16>.laneCount - 1 - i]`. See `SIMD<BFloat16>.reversed(_:)`.
     @export(implementation) @inline(always)
     public static func _reversed(_ vector: SIMD<BFloat16>) -> SIMD<BFloat16> {
         SIMD<BFloat16>.reversed(vector)
     }
 
+    /// Returns `vector` with its blocks in reverse order. See `SIMD<BFloat16>.reversedBlocks(_:)`.
     @export(implementation) @inline(always)
     public static func _reversedBlocks(_ vector: SIMD<BFloat16>) -> SIMD<BFloat16> {
         SIMD<BFloat16>.reversedBlocks(vector)
     }
 
+    /// Returns `vector[i ^ 1]`. See `SIMD<BFloat16>.reversed2(_:)`.
     @export(implementation) @inline(always)
     public static func _reversed2(_ vector: SIMD<BFloat16>) -> SIMD<BFloat16> {
         SIMD<BFloat16>.reversed2(vector)
     }
 
+    /// Returns `vector[i ^ 3]`. See `SIMD<BFloat16>.reversed4(_:)`.
     @export(implementation) @inline(always)
     public static func _reversed4(_ vector: SIMD<BFloat16>) -> SIMD<BFloat16> {
         SIMD<BFloat16>.reversed4(vector)
     }
 
+    /// Returns `vector[i ^ 7]`. See `SIMD<BFloat16>.reversed8(_:)`.
     @export(implementation) @inline(always)
     public static func _reversed8(_ vector: SIMD<BFloat16>) -> SIMD<BFloat16> {
         SIMD<BFloat16>.reversed8(vector)
     }
 
+    /// Returns `table[indices[i]]`. See `SIMD<BFloat16>.tableLookupLanes(_:at:)`.
+    ///
+    /// - Precondition: Every lane of `indices` is in range of `0..<SIMD<BFloat16>.laneCount`.
     @export(implementation) @inline(always)
     public static func _tableLookupLanes(
         _ table: SIMD<BFloat16>,
@@ -910,6 +1188,9 @@ extension BFloat16 {
         SIMD<BFloat16>.tableLookupLanes(table, at: indices)
     }
 
+    /// Returns `table[indices[i]]`. See `SIMD<BFloat16>.tableLookupLanes(_:atUnchecked:)`.
+    ///
+    /// - Requires: Every lane of `indices` is in range of `0..<SIMD<BFloat16>.laneCount`.
     @unsafe @export(implementation) @inline(always)
     public static func _tableLookupLanes(
         _ table: SIMD<BFloat16>,
@@ -918,6 +1199,9 @@ extension BFloat16 {
         unsafe SIMD<BFloat16>.tableLookupLanes(table, atUnchecked: indices)
     }
 
+    /// See `SIMD<BFloat16>.twoTablesLookupLanes(_:_:at:)`.
+    ///
+    /// - Precondition: Every lane of `indices` is in range of `0..<2 * SIMD<BFloat16>.laneCount`.
     @export(implementation) @inline(always)
     public static func _twoTablesLookupLanes(
         _ lowerTable: SIMD<BFloat16>,
@@ -927,6 +1211,9 @@ extension BFloat16 {
         SIMD<BFloat16>.twoTablesLookupLanes(lowerTable, upperTable, at: indices)
     }
 
+    /// See `SIMD<BFloat16>.twoTablesLookupLanes(_:_:atUnchecked:)`.
+    ///
+    /// - Requires: Every lane of `indices` is in range of `0..<2 * SIMD<BFloat16>.laneCount`.
     @unsafe @export(implementation) @inline(always)
     public static func _twoTablesLookupLanes(
         _ lowerTable: SIMD<BFloat16>,
@@ -936,11 +1223,17 @@ extension BFloat16 {
         unsafe SIMD<BFloat16>.twoTablesLookupLanes(lowerTable, upperTable, atUnchecked: indices)
     }
 
+    /// See `SIMD<BFloat16>.indices(from:)`.
+    ///
+    /// - Precondition: Every lane of `vector` is in range of `0..<2 * SIMD<BFloat16>.laneCount`.
     @export(implementation) @inline(always)
     public static func _indices(from vector: SIMD<BFloat16>.Indices) -> SIMD<BFloat16>.Indices {
         SIMD<BFloat16>.indices(from: vector)
     }
 
+    /// See `SIMD<BFloat16>.indices(fromUnchecked:)`.
+    ///
+    /// - Requires: Every lane of `vector` is in range of `0..<2 * SIMD<BFloat16>.laneCount`.
     @unsafe @export(implementation) @inline(always)
     public static func _indices(
         fromUnchecked vector: SIMD<BFloat16>.Indices
@@ -948,11 +1241,13 @@ extension BFloat16 {
         unsafe SIMD<BFloat16>.indices(fromUnchecked: vector)
     }
 
+    /// Returns `i > 0 ? vector[i - 1] : 0`. See `SIMD<BFloat16>.slide1Up(_:)`.
     @export(implementation) @inline(always)
     public static func _slide1Up(_ vector: SIMD<BFloat16>) -> SIMD<BFloat16> {
         SIMD<BFloat16>.slide1Up(vector)
     }
 
+    /// Returns `i > 0 ? vector[i - 1] : fill`. See `SIMD<BFloat16>.slide1Up(_:fillingWith:)`.
     @export(implementation) @inline(always)
     public static func _slide1Up(
         _ vector: SIMD<BFloat16>,
@@ -961,6 +1256,7 @@ extension BFloat16 {
         SIMD<BFloat16>.slide1Up(vector, fillingWith: fill)
     }
 
+    /// See `SIMD<BFloat16>.slide1Down(_:fillingWith:)`.
     @export(implementation) @inline(always)
     public static func _slide1Down(
         _ vector: SIMD<BFloat16>,
@@ -969,6 +1265,9 @@ extension BFloat16 {
         SIMD<BFloat16>.slide1Down(vector, fillingWith: fill)
     }
 
+    /// See `SIMD<BFloat16>.slideUpBlocks(_:byUnchecked:)`.
+    ///
+    /// - Requires: `blocks` is in range of `0..<SIMD<BFloat16>.blockCount`.
     @unsafe @export(implementation) @inline(always)
     public static func _slideUpBlocks(
         _ vector: SIMD<BFloat16>,
@@ -977,6 +1276,9 @@ extension BFloat16 {
         unsafe SIMD<BFloat16>.slideUpBlocks(vector, byUnchecked: blocks)
     }
 
+    /// See `SIMD<BFloat16>.slideDownBlocks(_:byUnchecked:)`.
+    ///
+    /// - Requires: `blocks` is in range of `0..<SIMD<BFloat16>.blockCount`.
     @unsafe @export(implementation) @inline(always)
     public static func _slideDownBlocks(
         _ vector: SIMD<BFloat16>,
@@ -985,6 +1287,9 @@ extension BFloat16 {
         unsafe SIMD<BFloat16>.slideDownBlocks(vector, byUnchecked: blocks)
     }
 
+    /// See `SIMD<BFloat16>.combinedSlideDownLanes(_:_:byUnchecked:)`.
+    ///
+    /// - Requires: `lanes` is in range of `1..<SIMD<BFloat16>.laneCount`.
     @unsafe @export(implementation) @inline(always)
     public static func _combinedSlideDownLanes(
         _ upper: SIMD<BFloat16>,
@@ -994,6 +1299,9 @@ extension BFloat16 {
         unsafe SIMD<BFloat16>.combinedSlideDownLanes(upper, lower, byUnchecked: lanes)
     }
 
+    /// Returns block `index` of `vector`. See `SIMD<BFloat16>.block(_:atUnchecked:)`.
+    ///
+    /// - Requires: `index` is in range of `0..<SIMD<BFloat16>.blockCount`.
     @unsafe @export(implementation) @inline(always)
     public static func _block(
         _ vector: SIMD<BFloat16>,
@@ -1002,6 +1310,9 @@ extension BFloat16 {
         unsafe SIMD<BFloat16>.block(vector, atUnchecked: index)
     }
 
+    /// See `SIMD<BFloat16>.replacingBlock(_:atUnchecked:with:)`.
+    ///
+    /// - Requires: `index` is in range of `0..<SIMD<BFloat16>.blockCount`.
     @unsafe @export(implementation) @inline(always)
     public static func _replacingBlock(
         _ vector: SIMD<BFloat16>,
@@ -1011,6 +1322,7 @@ extension BFloat16 {
         unsafe SIMD<BFloat16>.replacingBlock(vector, atUnchecked: index, with: block)
     }
 
+    /// Returns a tuple of `first` and `second`. See `SIMD<BFloat16>.create2(_:_:)`.
     @export(implementation) @inline(always)
     public static func _create2(
         _ first: SIMD<BFloat16>,
@@ -1019,6 +1331,9 @@ extension BFloat16 {
         SIMD<BFloat16>.create2(first, second)
     }
 
+    /// Returns the vector of `tuple` at `index`. See `SIMD<BFloat16>.get2(_:atUnchecked:)`.
+    ///
+    /// - Requires: `index` is in range of `0..<2`.
     @unsafe @export(implementation) @inline(always)
     public static func _get2(
         _ tuple: (SIMD<BFloat16>, SIMD<BFloat16>),
@@ -1027,6 +1342,9 @@ extension BFloat16 {
         unsafe SIMD<BFloat16>.get2(tuple, atUnchecked: index)
     }
 
+    /// See `SIMD<BFloat16>.set2(_:atUnchecked:to:)`.
+    ///
+    /// - Requires: `index` is in range of `0..<2`.
     @unsafe @export(implementation) @inline(always)
     public static func _set2(
         _ tuple: (SIMD<BFloat16>, SIMD<BFloat16>),
@@ -1036,6 +1354,7 @@ extension BFloat16 {
         unsafe SIMD<BFloat16>.set2(tuple, atUnchecked: index, to: vector)
     }
 
+    /// Returns a tuple of `first`, `second` and `third`. See `SIMD<BFloat16>.create3(_:_:_:)`.
     @export(implementation) @inline(always)
     public static func _create3(
         _ first: SIMD<BFloat16>,
@@ -1045,6 +1364,9 @@ extension BFloat16 {
         SIMD<BFloat16>.create3(first, second, third)
     }
 
+    /// Returns the vector of `tuple` at `index`. See `SIMD<BFloat16>.get3(_:atUnchecked:)`.
+    ///
+    /// - Requires: `index` is in range of `0..<3`.
     @unsafe @export(implementation) @inline(always)
     public static func _get3(
         _ tuple: (SIMD<BFloat16>, SIMD<BFloat16>, SIMD<BFloat16>),
@@ -1053,6 +1375,9 @@ extension BFloat16 {
         unsafe SIMD<BFloat16>.get3(tuple, atUnchecked: index)
     }
 
+    /// See `SIMD<BFloat16>.set3(_:atUnchecked:to:)`.
+    ///
+    /// - Requires: `index` is in range of `0..<3`.
     @unsafe @export(implementation) @inline(always)
     public static func _set3(
         _ tuple: (SIMD<BFloat16>, SIMD<BFloat16>, SIMD<BFloat16>),
@@ -1062,6 +1387,7 @@ extension BFloat16 {
         unsafe SIMD<BFloat16>.set3(tuple, atUnchecked: index, to: vector)
     }
 
+    /// See `SIMD<BFloat16>.create4(_:_:_:_:)`.
     @export(implementation) @inline(always)
     public static func _create4(
         _ first: SIMD<BFloat16>,
@@ -1072,6 +1398,9 @@ extension BFloat16 {
         SIMD<BFloat16>.create4(first, second, third, fourth)
     }
 
+    /// Returns the vector of `tuple` at `index`. See `SIMD<BFloat16>.get4(_:atUnchecked:)`.
+    ///
+    /// - Requires: `index` is in range of `0..<4`.
     @unsafe @export(implementation) @inline(always)
     public static func _get4(
         _ tuple: (SIMD<BFloat16>, SIMD<BFloat16>, SIMD<BFloat16>, SIMD<BFloat16>),
@@ -1080,6 +1409,9 @@ extension BFloat16 {
         unsafe SIMD<BFloat16>.get4(tuple, atUnchecked: index)
     }
 
+    /// See `SIMD<BFloat16>.set4(_:atUnchecked:to:)`.
+    ///
+    /// - Requires: `index` is in range of `0..<4`.
     @unsafe @export(implementation) @inline(always)
     public static func _set4(
         _ tuple: (SIMD<BFloat16>, SIMD<BFloat16>, SIMD<BFloat16>, SIMD<BFloat16>),
@@ -1089,6 +1421,10 @@ extension BFloat16 {
         unsafe SIMD<BFloat16>.set4(tuple, atUnchecked: index, to: vector)
     }
 
+    /// See `SIMD<BFloat16>.storeStreaming(_:to:)`.
+    ///
+    /// - Requires: `target` is valid for writing `SIMD<BFloat16>.laneCount` elements and is aligned
+    ///   to the vector size (`SIMD<BFloat16>.alignment` bytes).
     @export(implementation) @inline(always)
     public static func _storeStreaming(
         _ vector: SIMD<BFloat16>,
@@ -1097,6 +1433,10 @@ extension BFloat16 {
         unsafe SIMD<BFloat16>.storeStreaming(vector, to: target)
     }
 
+    /// See `SIMD<BFloat16>.storeStreaming(_:toUnchecked:)`.
+    ///
+    /// - Requires: `span` has at least `SIMD<BFloat16>.laneCount` elements and starts at an address
+    ///   aligned to the vector size (`SIMD<BFloat16>.alignment` bytes).
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _storeStreaming(
@@ -1106,6 +1446,7 @@ extension BFloat16 {
         unsafe SIMD<BFloat16>.storeStreaming(vector, toUnchecked: &span)
     }
 
+    /// See `SIMD<BFloat16>.compressed(_:where:)`.
     @export(implementation) @inline(always)
     public static func _compressed(
         _ vector: SIMD<BFloat16>,
@@ -1114,6 +1455,7 @@ extension BFloat16 {
         SIMD<BFloat16>.compressed(vector, where: mask)
     }
 
+    /// See `SIMD<BFloat16>.compressedNot(_:where:)`.
     @export(implementation) @inline(always)
     public static func _compressedNot(
         _ vector: SIMD<BFloat16>,
@@ -1122,6 +1464,9 @@ extension BFloat16 {
         SIMD<BFloat16>.compressedNot(vector, where: mask)
     }
 
+    /// See `SIMD<BFloat16>.compressed(_:bits:)`.
+    ///
+    /// - Requires: `bits` is valid for reading `(SIMD<BFloat16>.laneCount + 7) / 8` bytes.
     @export(implementation) @inline(always)
     public static func _compressed(
         _ vector: SIMD<BFloat16>,
@@ -1130,6 +1475,9 @@ extension BFloat16 {
         unsafe SIMD<BFloat16>.compressed(vector, bits: bits)
     }
 
+    /// See `SIMD<BFloat16>.compressed(_:bitsUnchecked:)`.
+    ///
+    /// - Requires: `span` has at least `(SIMD<BFloat16>.laneCount + 7) / 8` elements.
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _compressed(
@@ -1139,6 +1487,7 @@ extension BFloat16 {
         unsafe SIMD<BFloat16>.compressed(vector, bitsUnchecked: span)
     }
 
+    /// See `SIMD<BFloat16>.expanded(_:where:)`.
     @export(implementation) @inline(always)
     public static func _expanded(
         _ vector: SIMD<BFloat16>,
@@ -1147,6 +1496,9 @@ extension BFloat16 {
         SIMD<BFloat16>.expanded(vector, where: mask)
     }
 
+    /// See `SIMD<BFloat16>.loadExpanded(from:where:)`.
+    ///
+    /// - Requires: `source` is valid for reading `SIMD<BFloat16>.laneCount` elements.
     @export(implementation) @inline(always)
     public static func _loadExpanded(
         from source: UnsafePointer<BFloat16>,
@@ -1155,6 +1507,9 @@ extension BFloat16 {
         unsafe SIMD<BFloat16>.loadExpanded(from: source, where: mask)
     }
 
+    /// See `SIMD<BFloat16>.loadExpanded(fromUnchecked:where:)`.
+    ///
+    /// - Requires: `span` has at least `SIMD<BFloat16>.laneCount` elements.
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _loadExpanded(
@@ -1164,6 +1519,9 @@ extension BFloat16 {
         unsafe SIMD<BFloat16>.loadExpanded(fromUnchecked: span, where: mask)
     }
 
+    /// See `SIMD<BFloat16>.loadExpanded(from:where:otherwise:)`.
+    ///
+    /// - Requires: `source` is valid for reading `SIMD<BFloat16>.laneCount` elements.
     @export(implementation) @inline(always)
     public static func _loadExpanded(
         from source: UnsafePointer<BFloat16>,
@@ -1173,6 +1531,9 @@ extension BFloat16 {
         unsafe SIMD<BFloat16>.loadExpanded(from: source, where: mask, otherwise: otherwise)
     }
 
+    /// See `SIMD<BFloat16>.loadExpanded(fromUnchecked:where:otherwise:)`.
+    ///
+    /// - Requires: `span` has at least `SIMD<BFloat16>.laneCount` elements.
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _loadExpanded(
@@ -1183,6 +1544,7 @@ extension BFloat16 {
         unsafe SIMD<BFloat16>.loadExpanded(fromUnchecked: span, where: mask, otherwise: otherwise)
     }
 
+    /// See `SIMD<BFloat16>.oddEvenBlocks(_:_:)`.
     @export(implementation) @inline(always)
     public static func _oddEvenBlocks(
         _ odd: SIMD<BFloat16>,
@@ -1191,11 +1553,13 @@ extension BFloat16 {
         SIMD<BFloat16>.oddEvenBlocks(odd, even)
     }
 
+    /// See `SIMD<BFloat16>.swappingAdjacentBlocks(_:)`.
     @export(implementation) @inline(always)
     public static func _swappingAdjacentBlocks(_ vector: SIMD<BFloat16>) -> SIMD<BFloat16> {
         SIMD<BFloat16>.swappingAdjacentBlocks(vector)
     }
 
+    /// See `SIMD<BFloat16>.interleavingEvenBlocks(_:_:)`.
     @export(implementation) @inline(always)
     public static func _interleavingEvenBlocks(
         _ lhs: SIMD<BFloat16>,
@@ -1204,6 +1568,7 @@ extension BFloat16 {
         SIMD<BFloat16>.interleavingEvenBlocks(lhs, rhs)
     }
 
+    /// See `SIMD<BFloat16>.interleavingOddBlocks(_:_:)`.
     @export(implementation) @inline(always)
     public static func _interleavingOddBlocks(
         _ lhs: SIMD<BFloat16>,
@@ -1212,6 +1577,7 @@ extension BFloat16 {
         SIMD<BFloat16>.interleavingOddBlocks(lhs, rhs)
     }
 
+    /// See `SIMD<BFloat16>.interleavingLowerBlocks(_:_:)`.
     @export(implementation) @inline(always)
     public static func _interleavingLowerBlocks(
         _ lhs: SIMD<BFloat16>,
@@ -1220,6 +1586,7 @@ extension BFloat16 {
         SIMD<BFloat16>.interleavingLowerBlocks(lhs, rhs)
     }
 
+    /// See `SIMD<BFloat16>.interleavingUpperBlocks(_:_:)`.
     @export(implementation) @inline(always)
     public static func _interleavingUpperBlocks(
         _ lhs: SIMD<BFloat16>,
@@ -1228,6 +1595,9 @@ extension BFloat16 {
         SIMD<BFloat16>.interleavingUpperBlocks(lhs, rhs)
     }
 
+    /// See `SIMD<BFloat16>.broadcasting(_:blockUnchecked:)`.
+    ///
+    /// - Requires: `block` is in range of `0..<SIMD<BFloat16>.blockCount`.
     @unsafe @export(implementation) @inline(always)
     public static func _broadcasting(
         _ vector: SIMD<BFloat16>,
@@ -1236,6 +1606,7 @@ extension BFloat16 {
         unsafe SIMD<BFloat16>.broadcasting(vector, blockUnchecked: block)
     }
 
+    /// See `SIMD<BFloat16>.concatenatingLowerLower(_:_:)`.
     @export(implementation) @inline(always)
     public static func _concatenatingLowerLower(
         _ upper: SIMD<BFloat16>,
@@ -1244,6 +1615,7 @@ extension BFloat16 {
         SIMD<BFloat16>.concatenatingLowerLower(upper, lower)
     }
 
+    /// See `SIMD<BFloat16>.concatenatingUpperUpper(_:_:)`.
     @export(implementation) @inline(always)
     public static func _concatenatingUpperUpper(
         _ upper: SIMD<BFloat16>,
@@ -1252,6 +1624,7 @@ extension BFloat16 {
         SIMD<BFloat16>.concatenatingUpperUpper(upper, lower)
     }
 
+    /// See `SIMD<BFloat16>.concatenatingUpperLower(_:_:)`.
     @export(implementation) @inline(always)
     public static func _concatenatingUpperLower(
         _ upper: SIMD<BFloat16>,
@@ -1260,16 +1633,19 @@ extension BFloat16 {
         SIMD<BFloat16>.concatenatingUpperLower(upper, lower)
     }
 
+    /// Returns the lower half of `vector`. See `SIMD<BFloat16>.lowerHalf(_:)`.
     @export(implementation) @inline(always)
     public static func _lowerHalf(_ vector: SIMD<BFloat16>) -> SIMD<BFloat16>.HalfVector {
         SIMD<BFloat16>.lowerHalf(vector)
     }
 
+    /// Returns the upper half of `vector`. See `SIMD<BFloat16>.upperHalf(_:)`.
     @export(implementation) @inline(always)
     public static func _upperHalf(_ vector: SIMD<BFloat16>) -> SIMD<BFloat16>.HalfVector {
         SIMD<BFloat16>.upperHalf(vector)
     }
 
+    /// See `SIMD<BFloat16>.combining(_:_:)`.
     @export(implementation) @inline(always)
     public static func _combining(
         _ upper: SIMD<BFloat16>.HalfVector,
@@ -1278,62 +1654,74 @@ extension BFloat16 {
         SIMD<BFloat16>.combining(upper, lower)
     }
 
+    /// See `SIMD<BFloat16>.zeroExtending(_:)`.
     @export(implementation) @inline(always)
     public static func _zeroExtending(_ vector: SIMD<BFloat16>.HalfVector) -> SIMD<BFloat16> {
         SIMD<BFloat16>.zeroExtending(vector)
     }
 
+    /// Returns the same bits as `vector`. See `SIMD<BFloat16>.vector(bitPattern:)`.
     @export(implementation) @inline(always)
     public static func _vector(bitPatternOfUInt8 vector: SIMD<UInt8>) -> SIMD<BFloat16> {
         SIMD<BFloat16>.vector(bitPattern: vector)
     }
 
+    /// Returns the same bits as `vector`. See `SIMD<BFloat16>.vector(bitPattern:)`.
     @export(implementation) @inline(always)
     public static func _vector(bitPatternOfUInt16 vector: SIMD<UInt16>) -> SIMD<BFloat16> {
         SIMD<BFloat16>.vector(bitPattern: vector)
     }
 
+    /// Returns the same bits as `vector`. See `SIMD<BFloat16>.vector(bitPattern:)`.
     @export(implementation) @inline(always)
     public static func _vector(bitPatternOfUInt32 vector: SIMD<UInt32>) -> SIMD<BFloat16> {
         SIMD<BFloat16>.vector(bitPattern: vector)
     }
 
+    /// Returns the same bits as `vector`. See `SIMD<BFloat16>.vector(bitPattern:)`.
     @export(implementation) @inline(always)
     public static func _vector(bitPatternOfUInt64 vector: SIMD<UInt64>) -> SIMD<BFloat16> {
         SIMD<BFloat16>.vector(bitPattern: vector)
     }
 
+    /// Returns the same bits as `vector`. See `SIMD<BFloat16>.vector(bitPattern:)`.
     @export(implementation) @inline(always)
     public static func _vector(bitPatternOfInt8 vector: SIMD<Int8>) -> SIMD<BFloat16> {
         SIMD<BFloat16>.vector(bitPattern: vector)
     }
 
+    /// Returns the same bits as `vector`. See `SIMD<BFloat16>.vector(bitPattern:)`.
     @export(implementation) @inline(always)
     public static func _vector(bitPatternOfInt16 vector: SIMD<Int16>) -> SIMD<BFloat16> {
         SIMD<BFloat16>.vector(bitPattern: vector)
     }
 
+    /// Returns the same bits as `vector`. See `SIMD<BFloat16>.vector(bitPattern:)`.
     @export(implementation) @inline(always)
     public static func _vector(bitPatternOfInt32 vector: SIMD<Int32>) -> SIMD<BFloat16> {
         SIMD<BFloat16>.vector(bitPattern: vector)
     }
 
+    /// Returns the same bits as `vector`. See `SIMD<BFloat16>.vector(bitPattern:)`.
     @export(implementation) @inline(always)
     public static func _vector(bitPatternOfInt64 vector: SIMD<Int64>) -> SIMD<BFloat16> {
         SIMD<BFloat16>.vector(bitPattern: vector)
     }
 
+    /// Returns the same bits as `vector`. See `SIMD<BFloat16>.vector(bitPattern:)`.
     @export(implementation) @inline(always)
     public static func _vector(bitPatternOfFloat vector: SIMD<Float>) -> SIMD<BFloat16> {
         SIMD<BFloat16>.vector(bitPattern: vector)
     }
 
+    /// Returns the same bits as `vector`. See `SIMD<BFloat16>.vector(bitPattern:)`.
     @export(implementation) @inline(always)
     public static func _vector(bitPatternOfDouble vector: SIMD<Double>) -> SIMD<BFloat16> {
         SIMD<BFloat16>.vector(bitPattern: vector)
     }
 
     #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
+    /// Returns the same bits as `vector`. See `SIMD<BFloat16>.vector(bitPattern:)`.
     @available(SwiftStdlib 5.3, *)
     @export(implementation) @inline(always)
     public static func _vector(bitPatternOfFloat16 vector: SIMD<Float16>) -> SIMD<BFloat16> {
@@ -1341,11 +1729,13 @@ extension BFloat16 {
     }
     #endif
 
+    /// Returns `vector` unchanged. See `SIMD<BFloat16>.vector(bitPattern:)`.
     @export(implementation) @inline(always)
     public static func _vector(bitPatternOfBFloat16 vector: SIMD<BFloat16>) -> SIMD<BFloat16> {
         vector
     }
 
+    /// Returns the same bits as `vector`. See `SIMD<Result>.vector(bitPattern:)`.
     @export(implementation) @inline(always)
     public static func _vector<Result: SIMDElement>(
         bitPattern vector: SIMD<BFloat16>,
@@ -1354,17 +1744,20 @@ extension BFloat16 {
         Result._vector(bitPatternOfBFloat16: vector)
     }
 
+    /// Returns the same bits as `vector`. See `SIMD<BFloat16>.vector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _vector(resizingOfUInt8 vector: SIMD<UInt8>) -> SIMD<BFloat16> {
         SIMD<BFloat16>.vector(resizing: vector)
     }
 
+    /// Leaves the extra bytes unspecified. See `SIMD<BFloat16>.vector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _vector(resizingOfHalfUInt8 vector: SIMD<UInt8>.HalfVector) -> SIMD<BFloat16>
     {
         SIMD<BFloat16>.vector(resizing: vector)
     }
 
+    /// Leaves the extra bytes unspecified. See `SIMD<BFloat16>.vector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _vector(
         resizingOfQuarterUInt8 vector: SIMD<UInt8>.QuarterVector
@@ -1372,6 +1765,7 @@ extension BFloat16 {
         SIMD<BFloat16>.vector(resizing: vector)
     }
 
+    /// Leaves the extra bytes unspecified. See `SIMD<BFloat16>.vector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _vector(
         resizingOfEighthUInt8 vector: SIMD<UInt8>.EighthVector
@@ -1379,11 +1773,13 @@ extension BFloat16 {
         SIMD<BFloat16>.vector(resizing: vector)
     }
 
+    /// Returns the same bits as `vector`. See `SIMD<BFloat16>.vector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _vector(resizingOfUInt16 vector: SIMD<UInt16>) -> SIMD<BFloat16> {
         SIMD<BFloat16>.vector(resizing: vector)
     }
 
+    /// Leaves the extra bytes unspecified. See `SIMD<BFloat16>.vector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _vector(
         resizingOfHalfUInt16 vector: SIMD<UInt16>.HalfVector
@@ -1391,6 +1787,7 @@ extension BFloat16 {
         SIMD<BFloat16>.vector(resizing: vector)
     }
 
+    /// Leaves the extra bytes unspecified. See `SIMD<BFloat16>.vector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _vector(
         resizingOfQuarterUInt16 vector: SIMD<UInt16>.QuarterVector
@@ -1398,11 +1795,13 @@ extension BFloat16 {
         SIMD<BFloat16>.vector(resizing: vector)
     }
 
+    /// Returns the same bits as `vector`. See `SIMD<BFloat16>.vector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _vector(resizingOfUInt32 vector: SIMD<UInt32>) -> SIMD<BFloat16> {
         SIMD<BFloat16>.vector(resizing: vector)
     }
 
+    /// Leaves the extra bytes unspecified. See `SIMD<BFloat16>.vector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _vector(
         resizingOfHalfUInt32 vector: SIMD<UInt32>.HalfVector
@@ -1410,11 +1809,13 @@ extension BFloat16 {
         SIMD<BFloat16>.vector(resizing: vector)
     }
 
+    /// Returns the same bits as `vector`. See `SIMD<BFloat16>.vector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _vector(resizingOfUInt64 vector: SIMD<UInt64>) -> SIMD<BFloat16> {
         SIMD<BFloat16>.vector(resizing: vector)
     }
 
+    /// Leaves the extra bytes unspecified. See `SIMD<BFloat16>.vector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _vector(
         resizingOfHalfUInt64 vector: SIMD<UInt64>.HalfVector
@@ -1422,16 +1823,19 @@ extension BFloat16 {
         SIMD<BFloat16>.vector(resizing: vector)
     }
 
+    /// Returns the same bits as `vector`. See `SIMD<BFloat16>.vector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _vector(resizingOfInt8 vector: SIMD<Int8>) -> SIMD<BFloat16> {
         SIMD<BFloat16>.vector(resizing: vector)
     }
 
+    /// Leaves the extra bytes unspecified. See `SIMD<BFloat16>.vector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _vector(resizingOfHalfInt8 vector: SIMD<Int8>.HalfVector) -> SIMD<BFloat16> {
         SIMD<BFloat16>.vector(resizing: vector)
     }
 
+    /// Leaves the extra bytes unspecified. See `SIMD<BFloat16>.vector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _vector(
         resizingOfQuarterInt8 vector: SIMD<Int8>.QuarterVector
@@ -1439,6 +1843,7 @@ extension BFloat16 {
         SIMD<BFloat16>.vector(resizing: vector)
     }
 
+    /// Leaves the extra bytes unspecified. See `SIMD<BFloat16>.vector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _vector(
         resizingOfEighthInt8 vector: SIMD<Int8>.EighthVector
@@ -1446,17 +1851,20 @@ extension BFloat16 {
         SIMD<BFloat16>.vector(resizing: vector)
     }
 
+    /// Returns the same bits as `vector`. See `SIMD<BFloat16>.vector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _vector(resizingOfInt16 vector: SIMD<Int16>) -> SIMD<BFloat16> {
         SIMD<BFloat16>.vector(resizing: vector)
     }
 
+    /// Leaves the extra bytes unspecified. See `SIMD<BFloat16>.vector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _vector(resizingOfHalfInt16 vector: SIMD<Int16>.HalfVector) -> SIMD<BFloat16>
     {
         SIMD<BFloat16>.vector(resizing: vector)
     }
 
+    /// Leaves the extra bytes unspecified. See `SIMD<BFloat16>.vector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _vector(
         resizingOfQuarterInt16 vector: SIMD<Int16>.QuarterVector
@@ -1464,22 +1872,26 @@ extension BFloat16 {
         SIMD<BFloat16>.vector(resizing: vector)
     }
 
+    /// Returns the same bits as `vector`. See `SIMD<BFloat16>.vector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _vector(resizingOfInt32 vector: SIMD<Int32>) -> SIMD<BFloat16> {
         SIMD<BFloat16>.vector(resizing: vector)
     }
 
+    /// Leaves the extra bytes unspecified. See `SIMD<BFloat16>.vector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _vector(resizingOfHalfInt32 vector: SIMD<Int32>.HalfVector) -> SIMD<BFloat16>
     {
         SIMD<BFloat16>.vector(resizing: vector)
     }
 
+    /// Returns the same bits as `vector`. See `SIMD<BFloat16>.vector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _vector(resizingOfInt64 vector: SIMD<Int64>) -> SIMD<BFloat16> {
         SIMD<BFloat16>.vector(resizing: vector)
     }
 
+    /// Leaves the extra bytes unspecified. See `SIMD<BFloat16>.vector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _vector(resizingOfHalfInt64 vector: SIMD<Int64>.HalfVector) -> SIMD<BFloat16>
     {

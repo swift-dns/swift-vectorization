@@ -3,26 +3,48 @@
 public import CVectorizationOps
 
 extension UInt8: SIMDUnsignedIntegerElement, SIMDEighthVectorElement, SIMDWidenableIntegerElement {
+    /// The representation of `SIMD<UInt8>` passed to the C ops.
     public typealias _RawVector = cvectorization_ops_raw_vector_u8
+    /// The representation of `SIMD<UInt8>.Mask` passed to the C ops.
     public typealias _RawMask = cvectorization_ops_raw_mask_u8
+    /// The Swift representation of `SIMD<UInt8>` in lane order.
     public typealias _SIMDVector = cvectorization_ops_vector_u8
+    /// The Swift `SIMDMask` type of `SIMD<UInt8>.Mask.simd`.
     public typealias _SIMDMask = SIMDMask<cvectorization_ops_mask_u8>
+    /// The representation of `SIMD<UInt8>.HalfVector` passed to the C ops.
     public typealias _RawHalfVector = cvectorization_ops_raw_half_vector_u8
+    /// The representation of `SIMD<UInt8>.HalfMask` passed to the C ops.
     public typealias _RawHalfMask = cvectorization_ops_raw_half_mask_u8
+    /// The Swift representation of `SIMD<UInt8>.HalfVector` in lane order.
     public typealias _SIMDHalfVector = cvectorization_ops_half_vector_u8
+    /// The signed integer lanes that hold the mask bits of `SIMD<UInt8>.HalfMask.simd`.
     public typealias _SIMDHalfMask = cvectorization_ops_half_mask_u8
+    /// The representation of `SIMD<UInt8>.BlockVector` passed to the C ops.
     public typealias _RawBlockVector = cvectorization_ops_raw_block_u8
+    /// The Swift representation of `SIMD<UInt8>.BlockVector` in lane order.
     public typealias _SIMDBlockVector = cvectorization_ops_block_u8
+    /// The integer type of each index in `SIMD<UInt8>.Indices`.
     public typealias IndexLane = UInt8
+    /// The unsigned integer type of the same size as `UInt8`.
     public typealias UnsignedLane = UInt8
+    /// The signed integer type of the same size as `UInt8`.
     public typealias SignedLane = Int8
+    /// The representation of `SIMD<UInt8>.QuarterVector` passed to the C ops.
     public typealias _RawQuarterVector = cvectorization_ops_raw_quarter_vector_u8
+    /// The representation of `SIMD<UInt8>.QuarterMask` passed to the C ops.
     public typealias _RawQuarterMask = cvectorization_ops_raw_quarter_mask_u8
+    /// The Swift representation of `SIMD<UInt8>.QuarterVector` in lane order.
     public typealias _SIMDQuarterVector = cvectorization_ops_quarter_vector_u8
+    /// The signed integer lanes that hold the mask bits of `SIMD<UInt8>.QuarterMask.simd`.
     public typealias _SIMDQuarterMask = cvectorization_ops_quarter_mask_u8
+    /// The representation of `SIMD<UInt8>.EighthVector` passed to the C ops.
     public typealias _RawEighthVector = cvectorization_ops_raw_eighth_vector_u8
+    /// The representation of `SIMD<UInt8>.EighthMask` passed to the C ops.
     public typealias _RawEighthMask = cvectorization_ops_raw_eighth_mask_u8
+    /// The Swift representation of `SIMD<UInt8>.EighthVector` in lane order.
     public typealias _SIMDEighthVector = cvectorization_ops_eighth_vector_u8
+    /// The signed integer lanes that hold the mask bits of `SIMD<UInt8>.EighthMask.simd`.
     public typealias _SIMDEighthMask = cvectorization_ops_eighth_mask_u8
+    /// The unsigned integer type twice the size of `UInt8`.
     public typealias WideLane = UInt16
 }

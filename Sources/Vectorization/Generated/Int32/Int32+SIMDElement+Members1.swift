@@ -3,32 +3,41 @@
 public import CVectorizationOps
 
 extension Int32 {
+    /// The number of lanes in a full vector on this target. See `SIMD<Int32>.laneCount`.
     @export(implementation) @inline(always)
     public static var _laneCount: Int { cvectorization_ops_lane_count_i32() }
 
+    /// The number of 16-byte blocks in a full vector. See `SIMD<Int32>.blockCount`.
     @export(implementation) @inline(always)
     public static var _blockCount: Int { cvectorization_ops_block_count_i32() }
 
+    /// The alignment in bytes for aligned loads and stores. See `SIMD<Int32>.alignment`.
     @export(implementation) @inline(always)
     public static var _alignment: Int { cvectorization_ops_alignment_i32() }
 
+    /// Whether `compressed` puts unselected lanes last. See `SIMD<Int32>.compressedIsPartition`.
     @export(implementation) @inline(always)
     public static var _compressedIsPartition: Bool {
         cvectorization_ops_compressed_is_partition_i32()
     }
 
+    /// Whether `lookup8` is available for this lane width. See `SIMD<Int32>.canLookup8`.
     @export(implementation) @inline(always)
     public static var _canLookup8: Bool { cvectorization_ops_can_lookup8_i32() }
 
+    /// Whether `lookup16` is available for this lane width. See `SIMD<Int32>.canLookup16`.
     @export(implementation) @inline(always)
     public static var _canLookup16: Bool { cvectorization_ops_can_lookup16_i32() }
 
+    /// Whether `reversed4` is available for this lane width. See `SIMD<Int32>.canReverse4`.
     @export(implementation) @inline(always)
     public static var _canReverse4: Bool { cvectorization_ops_can_reverse4_i32() }
 
+    /// Whether `reversed8` is available for this lane width. See `SIMD<Int32>.canReverse8`.
     @export(implementation) @inline(always)
     public static var _canReverse8: Bool { cvectorization_ops_can_reverse8_i32() }
 
+    /// Returns the type name and lane values. See `SIMD<Int32>.description`.
     @export(implementation) @inline(always)
     public static func _description(_ a: SIMD<Int32>) -> String {
         let lanes = a.simd
@@ -37,6 +46,7 @@ extension Int32 {
         }
     }
 
+    /// Returns the type name and lane values. See `SIMD<Int32>.Mask.description`.
     @export(implementation) @inline(always)
     public static func _description(_ a: SIMD<Int32>.Mask) -> String {
         let lanes = a.simd
@@ -45,6 +55,7 @@ extension Int32 {
         }
     }
 
+    /// Returns the type name and lane values. See `SIMD<Int32>.HalfVector.description`.
     @export(implementation) @inline(always)
     public static func _description(_ a: SIMD<Int32>.HalfVector) -> String {
         let lanes = a.simd
@@ -53,6 +64,7 @@ extension Int32 {
         }
     }
 
+    /// Returns the type name and lane values. See `SIMD<Int32>.HalfMask.description`.
     @export(implementation) @inline(always)
     public static func _description(_ a: SIMD<Int32>.HalfMask) -> String {
         let lanes = a.simd
@@ -61,6 +73,7 @@ extension Int32 {
         }
     }
 
+    /// Returns the type name and lane values. See `SIMD<Int32>.BlockVector.description`.
     @export(implementation) @inline(always)
     public static func _description(_ a: SIMD<Int32>.BlockVector) -> String {
         let lanes = a.simd
@@ -69,31 +82,37 @@ extension Int32 {
         }
     }
 
+    /// Returns a vector whose lanes are all zero. See `SIMD<Int32>.zero()`.
     @export(implementation) @inline(always)
     public static func _zero() -> SIMD<Int32> {
         SIMD<Int32>.zero()
     }
 
+    /// Returns a vector whose lanes all equal `value`. See `SIMD<Int32>.repeating(_:)`.
     @export(implementation) @inline(always)
     public static func _repeating(_ value: Int32) -> SIMD<Int32> {
         SIMD<Int32>.repeating(value)
     }
 
+    /// See `SIMD<Int32>.signBit()`.
     @export(implementation) @inline(always)
     public static func _signBit() -> SIMD<Int32> {
         SIMD<Int32>.signBit()
     }
 
+    /// Returns a vector whose lane values are unspecified. See `SIMD<Int32>.unspecified()`.
     @export(implementation) @inline(always)
     public static func _unspecified() -> SIMD<Int32> {
         SIMD<Int32>.unspecified()
     }
 
+    /// Returns `mask[i] ? value : 0`. See `SIMD<Int32>.repeating(_:where:)`.
     @export(implementation) @inline(always)
     public static func _repeating(_ value: Int32, where mask: SIMD<Int32>.Mask) -> SIMD<Int32> {
         SIMD<Int32>.repeating(value, where: mask)
     }
 
+    /// Returns `mask[i] ? value : otherwise[i]`. See `SIMD<Int32>.repeating(_:where:otherwise:)`.
     @export(implementation) @inline(always)
     public static func _repeating(
         _ value: Int32,
@@ -103,11 +122,15 @@ extension Int32 {
         SIMD<Int32>.repeating(value, where: mask, otherwise: otherwise)
     }
 
+    /// See `SIMD<Int32>.iota(_:)`.
     @export(implementation) @inline(always)
     public static func _iota(_ value: Int32) -> SIMD<Int32> {
         SIMD<Int32>.iota(value)
     }
 
+    /// See `SIMD<Int32>.replacingLane(_:atUnchecked:with:)`.
+    ///
+    /// - Requires: `index` is in range of `0..<SIMD<Int32>.laneCount`.
     @unsafe @export(implementation) @inline(always)
     public static func _replacingLane(
         _ vector: SIMD<Int32>,
@@ -117,36 +140,45 @@ extension Int32 {
         unsafe SIMD<Int32>.replacingLane(vector, atUnchecked: index, with: value)
     }
 
+    /// Returns `vector[0]`. See `SIMD<Int32>.firstLane(_:)`.
     @export(implementation) @inline(always)
     public static func _firstLane(_ vector: SIMD<Int32>) -> Int32 {
         SIMD<Int32>.firstLane(vector)
     }
 
+    /// Returns `vector[index]`. See `SIMD<Int32>.lane(_:atUnchecked:)`.
+    ///
+    /// - Requires: `index` is in range of `0..<SIMD<Int32>.laneCount`.
     @unsafe @export(implementation) @inline(always)
     public static func _lane(_ vector: SIMD<Int32>, atUnchecked index: Int) -> Int32 {
         unsafe SIMD<Int32>.lane(vector, atUnchecked: index)
     }
 
+    /// Returns `lhs[i] + rhs[i]`, wrapping on integer overflow. See `SIMD<Int32>.adding(_:_:)`.
     @export(implementation) @inline(always)
     public static func _adding(_ lhs: SIMD<Int32>, _ rhs: SIMD<Int32>) -> SIMD<Int32> {
         SIMD<Int32>.adding(lhs, rhs)
     }
 
+    /// See `SIMD<Int32>.subtracting(_:_:)`.
     @export(implementation) @inline(always)
     public static func _subtracting(_ lhs: SIMD<Int32>, _ rhs: SIMD<Int32>) -> SIMD<Int32> {
         SIMD<Int32>.subtracting(lhs, rhs)
     }
 
+    /// See `SIMD<Int32>.addingSubtracting(_:_:)`.
     @export(implementation) @inline(always)
     public static func _addingSubtracting(_ lhs: SIMD<Int32>, _ rhs: SIMD<Int32>) -> SIMD<Int32> {
         SIMD<Int32>.addingSubtracting(lhs, rhs)
     }
 
+    /// Returns `lhs[i] / rhs[i]`. See `SIMD<Int32>.dividing(_:_:)`.
     @export(implementation) @inline(always)
     public static func _dividing(_ lhs: SIMD<Int32>, _ rhs: SIMD<Int32>) -> SIMD<Int32> {
         SIMD<Int32>.dividing(lhs, rhs)
     }
 
+    /// See `SIMD<Int32>.clamped(_:between:and:)`.
     @export(implementation) @inline(always)
     public static func _clamped(
         _ vector: SIMD<Int32>,
@@ -156,117 +188,140 @@ extension Int32 {
         SIMD<Int32>.clamped(vector, between: lowerBound, and: upperBound)
     }
 
+    /// Returns `abs(lhs[i] - rhs[i])`. See `SIMD<Int32>.absoluteDifference(_:_:)`.
     @export(implementation) @inline(always)
     public static func _absoluteDifference(_ lhs: SIMD<Int32>, _ rhs: SIMD<Int32>) -> SIMD<Int32> {
         SIMD<Int32>.absoluteDifference(lhs, rhs)
     }
 
+    /// See `SIMD<Int32>.pairwiseAdding(_:_:)`.
     @export(implementation) @inline(always)
     public static func _pairwiseAdding(_ lhs: SIMD<Int32>, _ rhs: SIMD<Int32>) -> SIMD<Int32> {
         SIMD<Int32>.pairwiseAdding(lhs, rhs)
     }
 
+    /// See `SIMD<Int32>.pairwiseSubtracting(_:_:)`.
     @export(implementation) @inline(always)
     public static func _pairwiseSubtracting(_ lhs: SIMD<Int32>, _ rhs: SIMD<Int32>) -> SIMD<Int32> {
         SIMD<Int32>.pairwiseSubtracting(lhs, rhs)
     }
 
+    /// Returns `lhs[i] % rhs[i]`. See `SIMD<Int32>.remainder(_:_:)`.
     @export(implementation) @inline(always)
     public static func _remainder(_ lhs: SIMD<Int32>, _ rhs: SIMD<Int32>) -> SIMD<Int32> {
         SIMD<Int32>.remainder(lhs, rhs)
     }
 
+    /// See `SIMD<Int32>.saturatingAdding(_:_:)`.
     @export(implementation) @inline(always)
     public static func _saturatingAdding(_ lhs: SIMD<Int32>, _ rhs: SIMD<Int32>) -> SIMD<Int32> {
         SIMD<Int32>.saturatingAdding(lhs, rhs)
     }
 
+    /// See `SIMD<Int32>.saturatingSubtracting(_:_:)`.
     @export(implementation) @inline(always)
     public static func _saturatingSubtracting(_ lhs: SIMD<Int32>, _ rhs: SIMD<Int32>) -> SIMD<Int32>
     {
         SIMD<Int32>.saturatingSubtracting(lhs, rhs)
     }
 
+    /// Returns `(lhs[i] + rhs[i] + 1) >> 1`. See `SIMD<Int32>.roundedAverage(_:_:)`.
     @export(implementation) @inline(always)
     public static func _roundedAverage(_ lhs: SIMD<Int32>, _ rhs: SIMD<Int32>) -> SIMD<Int32> {
         SIMD<Int32>.roundedAverage(lhs, rhs)
     }
 
+    /// Returns `-vector[i]`, wrapping on integer overflow. See `SIMD<Int32>.negated(_:)`.
     @export(implementation) @inline(always)
     public static func _negated(_ vector: SIMD<Int32>) -> SIMD<Int32> {
         SIMD<Int32>.negated(vector)
     }
 
+    /// Returns `abs(vector[i])`, wrapping on integer overflow. See `SIMD<Int32>.magnitude(_:)`.
     @export(implementation) @inline(always)
     public static func _magnitude(_ vector: SIMD<Int32>) -> SIMD<Int32> {
         SIMD<Int32>.magnitude(vector)
     }
 
+    /// See `SIMD<Int32>.saturatingNegated(_:)`.
     @export(implementation) @inline(always)
     public static func _saturatingNegated(_ vector: SIMD<Int32>) -> SIMD<Int32> {
         SIMD<Int32>.saturatingNegated(vector)
     }
 
+    /// See `SIMD<Int32>.saturatingMagnitude(_:)`.
     @export(implementation) @inline(always)
     public static func _saturatingMagnitude(_ vector: SIMD<Int32>) -> SIMD<Int32> {
         SIMD<Int32>.saturatingMagnitude(vector)
     }
 
+    /// See `SIMD<Int64>.sumsOf2(_:)`.
     @export(implementation) @inline(always)
     public static func _sumsOf2(_ vector: SIMD<Int32>) -> SIMD<Int64> {
         SIMD<Int64>.sumsOf2(vector)
     }
 
+    /// Returns `min(lhs[i], rhs[i])`. See `SIMD<Int32>.minimum(_:_:)`.
     @export(implementation) @inline(always)
     public static func _minimum(_ lhs: SIMD<Int32>, _ rhs: SIMD<Int32>) -> SIMD<Int32> {
         SIMD<Int32>.minimum(lhs, rhs)
     }
 
+    /// Returns `max(lhs[i], rhs[i])`. See `SIMD<Int32>.maximum(_:_:)`.
     @export(implementation) @inline(always)
     public static func _maximum(_ lhs: SIMD<Int32>, _ rhs: SIMD<Int32>) -> SIMD<Int32> {
         SIMD<Int32>.maximum(lhs, rhs)
     }
 
+    /// Returns `min(lhs[i], rhs[i])`. See `SIMD<Int32>.minimumNumber(_:_:)`.
     @export(implementation) @inline(always)
     public static func _minimumNumber(_ lhs: SIMD<Int32>, _ rhs: SIMD<Int32>) -> SIMD<Int32> {
         SIMD<Int32>.minimumNumber(lhs, rhs)
     }
 
+    /// Returns `max(lhs[i], rhs[i])`. See `SIMD<Int32>.maximumNumber(_:_:)`.
     @export(implementation) @inline(always)
     public static func _maximumNumber(_ lhs: SIMD<Int32>, _ rhs: SIMD<Int32>) -> SIMD<Int32> {
         SIMD<Int32>.maximumNumber(lhs, rhs)
     }
 
+    /// See `SIMD<Int32>.minimumMagnitude(_:_:)`.
     @export(implementation) @inline(always)
     public static func _minimumMagnitude(_ lhs: SIMD<Int32>, _ rhs: SIMD<Int32>) -> SIMD<Int32> {
         SIMD<Int32>.minimumMagnitude(lhs, rhs)
     }
 
+    /// See `SIMD<Int32>.maximumMagnitude(_:_:)`.
     @export(implementation) @inline(always)
     public static func _maximumMagnitude(_ lhs: SIMD<Int32>, _ rhs: SIMD<Int32>) -> SIMD<Int32> {
         SIMD<Int32>.maximumMagnitude(lhs, rhs)
     }
 
+    /// See `SIMD<Int32>.multiplying(_:_:)`.
     @export(implementation) @inline(always)
     public static func _multiplying(_ lhs: SIMD<Int32>, _ rhs: SIMD<Int32>) -> SIMD<Int32> {
         SIMD<Int32>.multiplying(lhs, rhs)
     }
 
+    /// See `SIMD<Int32>.multiplyingHigh(_:_:)`.
     @export(implementation) @inline(always)
     public static func _multiplyingHigh(_ lhs: SIMD<Int32>, _ rhs: SIMD<Int32>) -> SIMD<Int32> {
         SIMD<Int32>.multiplyingHigh(lhs, rhs)
     }
 
+    /// See `SIMD<Int32>.multiplyingEven(_:_:)`.
     @export(implementation) @inline(always)
     public static func _multiplyingEven(_ lhs: SIMD<Int16>, _ rhs: SIMD<Int16>) -> SIMD<Int32> {
         SIMD<Int32>.multiplyingEven(lhs, rhs)
     }
 
+    /// See `SIMD<Int32>.multiplyingOdd(_:_:)`.
     @export(implementation) @inline(always)
     public static func _multiplyingOdd(_ lhs: SIMD<Int16>, _ rhs: SIMD<Int16>) -> SIMD<Int32> {
         SIMD<Int32>.multiplyingOdd(lhs, rhs)
     }
 
+    /// See `SIMD<Int32>.multiplyAccumulating(_:_:_:_:)`.
     @export(implementation) @inline(always)
     public static func _multiplyAccumulating(
         _ lhs: SIMD<Int16>,
@@ -277,6 +332,7 @@ extension Int32 {
         SIMD<Int32>.multiplyAccumulating(lhs, rhs, low, &high)
     }
 
+    /// See `SIMD<Int32>.multiplyAdding(_:_:_:)`.
     @export(implementation) @inline(always)
     public static func _multiplyAdding(
         _ lhs: SIMD<Int32>,
@@ -286,6 +342,7 @@ extension Int32 {
         SIMD<Int32>.multiplyAdding(lhs, rhs, addend)
     }
 
+    /// See `SIMD<Int32>.negatedMultiplyAdding(_:_:_:)`.
     @export(implementation) @inline(always)
     public static func _negatedMultiplyAdding(
         _ lhs: SIMD<Int32>,
@@ -295,6 +352,7 @@ extension Int32 {
         SIMD<Int32>.negatedMultiplyAdding(lhs, rhs, addend)
     }
 
+    /// See `SIMD<Int32>.multiplySubtracting(_:_:_:)`.
     @export(implementation) @inline(always)
     public static func _multiplySubtracting(
         _ lhs: SIMD<Int32>,
@@ -304,6 +362,7 @@ extension Int32 {
         SIMD<Int32>.multiplySubtracting(lhs, rhs, addend)
     }
 
+    /// See `SIMD<Int32>.negatedMultiplySubtracting(_:_:_:)`.
     @export(implementation) @inline(always)
     public static func _negatedMultiplySubtracting(
         _ lhs: SIMD<Int32>,
@@ -313,6 +372,7 @@ extension Int32 {
         SIMD<Int32>.negatedMultiplySubtracting(lhs, rhs, addend)
     }
 
+    /// See `SIMD<Int32>.multiplyAddingSubtracting(_:_:_:)`.
     @export(implementation) @inline(always)
     public static func _multiplyAddingSubtracting(
         _ lhs: SIMD<Int32>,
@@ -322,6 +382,7 @@ extension Int32 {
         SIMD<Int32>.multiplyAddingSubtracting(lhs, rhs, addend)
     }
 
+    /// See `SIMD<Int32>.multiplySubtractingAdding(_:_:_:)`.
     @export(implementation) @inline(always)
     public static func _multiplySubtractingAdding(
         _ lhs: SIMD<Int32>,
@@ -331,11 +392,13 @@ extension Int32 {
         SIMD<Int32>.multiplySubtractingAdding(lhs, rhs, addend)
     }
 
+    /// See `SIMD<Int32>.multiplyingComplex(_:_:)`.
     @export(implementation) @inline(always)
     public static func _multiplyingComplex(_ lhs: SIMD<Int32>, _ rhs: SIMD<Int32>) -> SIMD<Int32> {
         SIMD<Int32>.multiplyingComplex(lhs, rhs)
     }
 
+    /// See `SIMD<Int32>.multiplyingComplexConjugate(_:_:)`.
     @export(implementation) @inline(always)
     public static func _multiplyingComplexConjugate(
         _ lhs: SIMD<Int32>,
@@ -344,6 +407,7 @@ extension Int32 {
         SIMD<Int32>.multiplyingComplexConjugate(lhs, rhs)
     }
 
+    /// See `SIMD<Int32>.multiplyAddingComplex(_:_:_:)`.
     @export(implementation) @inline(always)
     public static func _multiplyAddingComplex(
         _ lhs: SIMD<Int32>,
@@ -353,6 +417,7 @@ extension Int32 {
         SIMD<Int32>.multiplyAddingComplex(lhs, rhs, addend)
     }
 
+    /// See `SIMD<Int32>.multiplyAddingComplexConjugate(_:_:_:)`.
     @export(implementation) @inline(always)
     public static func _multiplyAddingComplexConjugate(
         _ lhs: SIMD<Int32>,
@@ -362,6 +427,7 @@ extension Int32 {
         SIMD<Int32>.multiplyAddingComplexConjugate(lhs, rhs, addend)
     }
 
+    /// See `SIMD<Int32>.multiplyingComplex(_:_:where:otherwise:)`.
     @export(implementation) @inline(always)
     public static func _multiplyingComplex(
         _ lhs: SIMD<Int32>,
@@ -372,6 +438,7 @@ extension Int32 {
         SIMD<Int32>.multiplyingComplex(lhs, rhs, where: mask, otherwise: otherwise)
     }
 
+    /// See `SIMD<Int32>.multiplyingComplexConjugate(_:_:where:)`.
     @export(implementation) @inline(always)
     public static func _multiplyingComplexConjugate(
         _ lhs: SIMD<Int32>,
@@ -381,6 +448,7 @@ extension Int32 {
         SIMD<Int32>.multiplyingComplexConjugate(lhs, rhs, where: mask)
     }
 
+    /// See `SIMD<Int32>.multiplyAddingComplexConjugate(_:_:_:where:)`.
     @export(implementation) @inline(always)
     public static func _multiplyAddingComplexConjugate(
         _ lhs: SIMD<Int32>,
@@ -391,31 +459,37 @@ extension Int32 {
         SIMD<Int32>.multiplyAddingComplexConjugate(lhs, rhs, addend, where: mask)
     }
 
+    /// See `SIMD<Int32>.complexConjugate(_:)`.
     @export(implementation) @inline(always)
     public static func _complexConjugate(_ vector: SIMD<Int32>) -> SIMD<Int32> {
         SIMD<Int32>.complexConjugate(vector)
     }
 
+    /// Returns `vector[i] << bits`. See `SIMD<Int32>.shiftedLeft(_:by:)`.
     @export(implementation) @inline(always)
     public static func _shiftedLeft(_ vector: SIMD<Int32>, by bits: Int) -> SIMD<Int32> {
         SIMD<Int32>.shiftedLeft(vector, by: bits)
     }
 
+    /// Returns `vector[i] >> bits`. See `SIMD<Int32>.shiftedRight(_:by:)`.
     @export(implementation) @inline(always)
     public static func _shiftedRight(_ vector: SIMD<Int32>, by bits: Int) -> SIMD<Int32> {
         SIMD<Int32>.shiftedRight(vector, by: bits)
     }
 
+    /// Returns `vector[i] << bits[i]`. See `SIMD<Int32>.shiftedLeft(_:by:)`.
     @export(implementation) @inline(always)
     public static func _shiftedLeft(_ vector: SIMD<Int32>, by bits: SIMD<Int32>) -> SIMD<Int32> {
         SIMD<Int32>.shiftedLeft(vector, by: bits)
     }
 
+    /// Returns `vector[i] >> bits[i]`. See `SIMD<Int32>.shiftedRight(_:by:)`.
     @export(implementation) @inline(always)
     public static func _shiftedRight(_ vector: SIMD<Int32>, by bits: SIMD<Int32>) -> SIMD<Int32> {
         SIMD<Int32>.shiftedRight(vector, by: bits)
     }
 
+    /// See `SIMD<Int32>.roundingShiftedRight(_:by:)`.
     @export(implementation) @inline(always)
     public static func _roundingShiftedRight(
         _ vector: SIMD<Int32>,
@@ -424,56 +498,67 @@ extension Int32 {
         SIMD<Int32>.roundingShiftedRight(vector, by: bits)
     }
 
+    /// See `SIMD<Int32>.roundingShiftedRight(_:by:)`.
     @export(implementation) @inline(always)
     public static func _roundingShiftedRight(_ vector: SIMD<Int32>, by bits: Int) -> SIMD<Int32> {
         SIMD<Int32>.roundingShiftedRight(vector, by: bits)
     }
 
+    /// See `SIMD<Int32>.rotatedLeft(_:by:)`.
     @export(implementation) @inline(always)
     public static func _rotatedLeft(_ vector: SIMD<Int32>, by bits: SIMD<Int32>) -> SIMD<Int32> {
         SIMD<Int32>.rotatedLeft(vector, by: bits)
     }
 
+    /// See `SIMD<Int32>.rotatedRight(_:by:)`.
     @export(implementation) @inline(always)
     public static func _rotatedRight(_ vector: SIMD<Int32>, by bits: SIMD<Int32>) -> SIMD<Int32> {
         SIMD<Int32>.rotatedRight(vector, by: bits)
     }
 
+    /// See `SIMD<Int32>.rotatedLeft(_:by:)`.
     @export(implementation) @inline(always)
     public static func _rotatedLeft(_ vector: SIMD<Int32>, by bits: Int) -> SIMD<Int32> {
         SIMD<Int32>.rotatedLeft(vector, by: bits)
     }
 
+    /// See `SIMD<Int32>.rotatedRight(_:by:)`.
     @export(implementation) @inline(always)
     public static func _rotatedRight(_ vector: SIMD<Int32>, by bits: Int) -> SIMD<Int32> {
         SIMD<Int32>.rotatedRight(vector, by: bits)
     }
 
+    /// Returns whether every bit of `vector` is set. See `SIMD<Int32>.allBitsSet(_:)`.
     @export(implementation) @inline(always)
     public static func _allBitsSet(_ vector: SIMD<Int32>) -> Bool {
         SIMD<Int32>.allBitsSet(vector)
     }
 
+    /// Returns `lhs[i] & rhs[i]`. See `SIMD<Int32>.bitwiseAnd(_:_:)`.
     @export(implementation) @inline(always)
     public static func _bitwiseAnd(_ lhs: SIMD<Int32>, _ rhs: SIMD<Int32>) -> SIMD<Int32> {
         SIMD<Int32>.bitwiseAnd(lhs, rhs)
     }
 
+    /// Returns `lhs[i] | rhs[i]`. See `SIMD<Int32>.bitwiseOr(_:_:)`.
     @export(implementation) @inline(always)
     public static func _bitwiseOr(_ lhs: SIMD<Int32>, _ rhs: SIMD<Int32>) -> SIMD<Int32> {
         SIMD<Int32>.bitwiseOr(lhs, rhs)
     }
 
+    /// Returns `lhs[i] ^ rhs[i]`. See `SIMD<Int32>.bitwiseXor(_:_:)`.
     @export(implementation) @inline(always)
     public static func _bitwiseXor(_ lhs: SIMD<Int32>, _ rhs: SIMD<Int32>) -> SIMD<Int32> {
         SIMD<Int32>.bitwiseXor(lhs, rhs)
     }
 
+    /// Returns `~lhs[i] & rhs[i]`. See `SIMD<Int32>.bitwiseAndNot(_:_:)`.
     @export(implementation) @inline(always)
     public static func _bitwiseAndNot(_ lhs: SIMD<Int32>, _ rhs: SIMD<Int32>) -> SIMD<Int32> {
         SIMD<Int32>.bitwiseAndNot(lhs, rhs)
     }
 
+    /// Returns `first[i] & (second[i] ^ third[i])`. See `SIMD<Int32>.bitwiseAndXor(_:_:_:)`.
     @export(implementation) @inline(always)
     public static func _bitwiseAndXor(
         _ first: SIMD<Int32>,
@@ -483,6 +568,7 @@ extension Int32 {
         SIMD<Int32>.bitwiseAndXor(first, second, third)
     }
 
+    /// Returns `first[i] ^ second[i] ^ third[i]`. See `SIMD<Int32>.bitwiseXor(_:_:_:)`.
     @export(implementation) @inline(always)
     public static func _bitwiseXor(
         _ first: SIMD<Int32>,
@@ -492,6 +578,7 @@ extension Int32 {
         SIMD<Int32>.bitwiseXor(first, second, third)
     }
 
+    /// Returns `first[i] | second[i] | third[i]`. See `SIMD<Int32>.bitwiseOr(_:_:_:)`.
     @export(implementation) @inline(always)
     public static func _bitwiseOr(
         _ first: SIMD<Int32>,
@@ -501,6 +588,7 @@ extension Int32 {
         SIMD<Int32>.bitwiseOr(first, second, third)
     }
 
+    /// Returns `first[i] | (second[i] & third[i])`. See `SIMD<Int32>.bitwiseOrAnd(_:_:_:)`.
     @export(implementation) @inline(always)
     public static func _bitwiseOrAnd(
         _ first: SIMD<Int32>,
@@ -510,6 +598,7 @@ extension Int32 {
         SIMD<Int32>.bitwiseOrAnd(first, second, third)
     }
 
+    /// Returns `first[i] ^ (~second[i] & third[i])`. See `SIMD<Int32>.bitwiseXorAndNot(_:_:_:)`.
     @export(implementation) @inline(always)
     public static func _bitwiseXorAndNot(
         _ first: SIMD<Int32>,
@@ -519,6 +608,7 @@ extension Int32 {
         SIMD<Int32>.bitwiseXorAndNot(first, second, third)
     }
 
+    /// See `SIMD<Int32>.bitwiseSelecting(_:_:_:)`.
     @export(implementation) @inline(always)
     public static func _bitwiseSelecting(
         _ mask: SIMD<Int32>,
@@ -528,6 +618,7 @@ extension Int32 {
         SIMD<Int32>.bitwiseSelecting(mask, ifTrue, ifFalse)
     }
 
+    /// Returns `mask[i] ? lhs[i] & rhs[i] : 0`. See `SIMD<Int32>.bitwiseAnd(_:_:where:)`.
     @export(implementation) @inline(always)
     public static func _bitwiseAnd(
         _ lhs: SIMD<Int32>,
@@ -537,6 +628,7 @@ extension Int32 {
         SIMD<Int32>.bitwiseAnd(lhs, rhs, where: mask)
     }
 
+    /// Returns `mask[i] ? lhs[i] | rhs[i] : 0`. See `SIMD<Int32>.bitwiseOr(_:_:where:)`.
     @export(implementation) @inline(always)
     public static func _bitwiseOr(
         _ lhs: SIMD<Int32>,
@@ -546,6 +638,7 @@ extension Int32 {
         SIMD<Int32>.bitwiseOr(lhs, rhs, where: mask)
     }
 
+    /// Returns `mask[i] ? lhs[i] ^ rhs[i] : 0`. See `SIMD<Int32>.bitwiseXor(_:_:where:)`.
     @export(implementation) @inline(always)
     public static func _bitwiseXor(
         _ lhs: SIMD<Int32>,
@@ -555,6 +648,7 @@ extension Int32 {
         SIMD<Int32>.bitwiseXor(lhs, rhs, where: mask)
     }
 
+    /// See `SIMD<Int32>.bitwiseAnd(_:_:where:otherwise:)`.
     @export(implementation) @inline(always)
     public static func _bitwiseAnd(
         _ lhs: SIMD<Int32>,
@@ -565,6 +659,7 @@ extension Int32 {
         SIMD<Int32>.bitwiseAnd(lhs, rhs, where: mask, otherwise: otherwise)
     }
 
+    /// See `SIMD<Int32>.bitwiseOr(_:_:where:otherwise:)`.
     @export(implementation) @inline(always)
     public static func _bitwiseOr(
         _ lhs: SIMD<Int32>,
@@ -575,6 +670,7 @@ extension Int32 {
         SIMD<Int32>.bitwiseOr(lhs, rhs, where: mask, otherwise: otherwise)
     }
 
+    /// See `SIMD<Int32>.bitwiseXor(_:_:where:otherwise:)`.
     @export(implementation) @inline(always)
     public static func _bitwiseXor(
         _ lhs: SIMD<Int32>,
@@ -585,31 +681,37 @@ extension Int32 {
         SIMD<Int32>.bitwiseXor(lhs, rhs, where: mask, otherwise: otherwise)
     }
 
+    /// Returns whether every bit of `vector` is clear. See `SIMD<Int32>.allBitsClear(_:)`.
     @export(implementation) @inline(always)
     public static func _allBitsClear(_ vector: SIMD<Int32>) -> Bool {
         SIMD<Int32>.allBitsClear(vector)
     }
 
+    /// Returns `~vector[i]`. See `SIMD<Int32>.bitwiseNot(_:)`.
     @export(implementation) @inline(always)
     public static func _bitwiseNot(_ vector: SIMD<Int32>) -> SIMD<Int32> {
         SIMD<Int32>.bitwiseNot(vector)
     }
 
+    /// Returns `vector[i].leadingZeroBitCount`. See `SIMD<Int32>.leadingZeroBitCount(_:)`.
     @export(implementation) @inline(always)
     public static func _leadingZeroBitCount(_ vector: SIMD<Int32>) -> SIMD<Int32> {
         SIMD<Int32>.leadingZeroBitCount(vector)
     }
 
+    /// Returns `vector[i].trailingZeroBitCount`. See `SIMD<Int32>.trailingZeroBitCount(_:)`.
     @export(implementation) @inline(always)
     public static func _trailingZeroBitCount(_ vector: SIMD<Int32>) -> SIMD<Int32> {
         SIMD<Int32>.trailingZeroBitCount(vector)
     }
 
+    /// See `SIMD<Int32>.highestSetBitIndex(_:)`.
     @export(implementation) @inline(always)
     public static func _highestSetBitIndex(_ vector: SIMD<Int32>) -> SIMD<Int32> {
         SIMD<Int32>.highestSetBitIndex(vector)
     }
 
+    /// See `SIMD<Int32>.leadingZeroBitCount(_:where:)`.
     @export(implementation) @inline(always)
     public static func _leadingZeroBitCount(
         _ vector: SIMD<Int32>,
@@ -618,11 +720,13 @@ extension Int32 {
         SIMD<Int32>.leadingZeroBitCount(vector, where: mask)
     }
 
+    /// Returns `vector[i] < 0 ? 0 : vector[i]`. See `SIMD<Int32>.zeroingNegative(_:)`.
     @export(implementation) @inline(always)
     public static func _zeroingNegative(_ vector: SIMD<Int32>) -> SIMD<Int32> {
         SIMD<Int32>.zeroingNegative(vector)
     }
 
+    /// See `SIMD<Int32>.selectingIfNegative(_:_:_:)`.
     @export(implementation) @inline(always)
     public static func _selectingIfNegative(
         _ vector: SIMD<Int32>,
@@ -632,6 +736,7 @@ extension Int32 {
         SIMD<Int32>.selectingIfNegative(vector, ifTrue, ifFalse)
     }
 
+    /// Returns `vector[i] < 0 ? ifTrue[i] : 0`. See `SIMD<Int32>.selectingIfNegativeOrZero(_:_:)`.
     @export(implementation) @inline(always)
     public static func _selectingIfNegativeOrZero(
         _ vector: SIMD<Int32>,
@@ -640,6 +745,7 @@ extension Int32 {
         SIMD<Int32>.selectingIfNegativeOrZero(vector, ifTrue)
     }
 
+    /// Returns `vector[i] < 0 ? 0 : ifFalse[i]`. See `SIMD<Int32>.zeroingIfNegative(_:_:)`.
     @export(implementation) @inline(always)
     public static func _zeroingIfNegative(
         _ vector: SIMD<Int32>,
@@ -648,6 +754,7 @@ extension Int32 {
         SIMD<Int32>.zeroingIfNegative(vector, ifFalse)
     }
 
+    /// See `SIMD<Int32>.negatingIfNegative(_:_:)`.
     @export(implementation) @inline(always)
     public static func _negatingIfNegative(
         _ sign: SIMD<Int32>,
@@ -656,57 +763,76 @@ extension Int32 {
         SIMD<Int32>.negatingIfNegative(sign, vector)
     }
 
+    /// Returns `vector[i] < 0 ? -1 : 0`. See `SIMD<Int32>.broadcastingSignBit(_:)`.
     @export(implementation) @inline(always)
     public static func _broadcastingSignBit(_ vector: SIMD<Int32>) -> SIMD<Int32> {
         SIMD<Int32>.broadcastingSignBit(vector)
     }
 
+    /// Returns a mask whose first `count` lanes are true. See `SIMD<Int32>.firstLanes(count:)`.
+    ///
+    /// - Requires: `count` is nonnegative.
     @export(implementation) @inline(always)
     public static func _firstLanes(count: Int) -> SIMD<Int32>.Mask {
         SIMD<Int32>.firstLanes(count: count)
     }
 
+    /// Returns a mask whose lanes are all false. See `SIMD<Int32>.falseMask()`.
     @export(implementation) @inline(always)
     public static func _falseMask() -> SIMD<Int32>.Mask {
         SIMD<Int32>.falseMask()
     }
 
+    /// Returns a mask whose lanes are all `value`. See `SIMD<Int32>.repeatingMask(_:)`.
     @export(implementation) @inline(always)
     public static func _repeatingMask(_ value: Bool) -> SIMD<Int32>.Mask {
         SIMD<Int32>.repeatingMask(value)
     }
 
+    /// See `SIMD<Int32>.repeatingBlockMask(bits:)`.
     @export(implementation) @inline(always)
     public static func _repeatingBlockMask(bits: UInt) -> SIMD<Int32>.Mask {
         SIMD<Int32>.repeatingBlockMask(bits: bits)
     }
 
+    /// See `SIMD<Int32>.loadMask(from:)`.
+    ///
+    /// - Requires: `source` is valid for reading `(SIMD<Int32>.laneCount + 7) / 8` bytes.
     @export(implementation) @inline(always)
     public static func _loadMask(from source: UnsafePointer<UInt8>) -> SIMD<Int32>.Mask {
         unsafe SIMD<Int32>.loadMask(from: source)
     }
 
+    /// See `SIMD<Int32>.loadMask(fromUnchecked:)`.
+    ///
+    /// - Requires: `span` has at least `(SIMD<Int32>.laneCount + 7) / 8` elements.
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _loadMask(fromUnchecked span: Span<UInt8>) -> SIMD<Int32>.Mask {
         unsafe SIMD<Int32>.loadMask(fromUnchecked: span)
     }
 
+    /// See `SIMD<Int32>.mask(from:)`.
     @export(implementation) @inline(always)
     public static func _mask(from vector: SIMD<Int32>) -> SIMD<Int32>.Mask {
         SIMD<Int32>.mask(from: vector)
     }
 
+    /// See `SIMD<Int32>.vector(from:)`.
     @export(implementation) @inline(always)
     public static func _vector(from mask: SIMD<Int32>.Mask) -> SIMD<Int32> {
         SIMD<Int32>.vector(from: mask)
     }
 
+    /// See `SIMD<Int32>.bits(of:)`.
     @export(implementation) @inline(always)
     public static func _bits(of mask: SIMD<Int32>.Mask) -> UInt64 {
         SIMD<Int32>.bits(of: mask)
     }
 
+    /// See `SIMD<Int32>.storeMask(_:to:)`.
+    ///
+    /// - Requires: `target` is valid for writing `(SIMD<Int32>.laneCount + 7) / 8` bytes.
     @export(implementation) @inline(always)
     public static func _storeMask(
         _ mask: SIMD<Int32>.Mask,
@@ -715,6 +841,9 @@ extension Int32 {
         unsafe SIMD<Int32>.storeMask(mask, to: target)
     }
 
+    /// See `SIMD<Int32>.storeMask(_:toUnchecked:)`.
+    ///
+    /// - Requires: `span` has at least `(SIMD<Int32>.laneCount + 7) / 8` elements.
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _storeMask(
@@ -724,6 +853,9 @@ extension Int32 {
         unsafe SIMD<Int32>.storeMask(mask, toUnchecked: &span)
     }
 
+    /// See `SIMD<Int32>.appendMask(_:toUnchecked:)`.
+    ///
+    /// - Requires: `output.freeCapacity` is at least `(SIMD<Int32>.laneCount + 7) / 8`.
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _appendMask(
@@ -733,16 +865,19 @@ extension Int32 {
         unsafe SIMD<Int32>.appendMask(mask, toUnchecked: &output)
     }
 
+    /// Returns the same mask bits for `UInt32`. See `SIMD<UInt32>.mask(rebinding:)`.
     @export(implementation) @inline(always)
     public static func _maskToUnsigned(_ mask: SIMD<Int32>.Mask) -> SIMD<UInt32>.Mask {
         SIMD<UInt32>.mask(rebinding: mask)
     }
 
+    /// Returns the same mask bits for `Int32`. See `SIMD<Int32>.mask(rebinding:)`.
     @export(implementation) @inline(always)
     public static func _mask(fromUnsigned mask: SIMD<UInt32>.Mask) -> SIMD<Int32>.Mask {
         SIMD<Int32>.mask(rebinding: mask)
     }
 
+    /// See `SIMD<Int32>.mask(narrowing:_:)`.
     @export(implementation) @inline(always)
     public static func _mask(
         narrowing lower: SIMD<UInt64>.Mask,
@@ -751,26 +886,31 @@ extension Int32 {
         SIMD<Int32>.mask(narrowing: lower, upper)
     }
 
+    /// See `SIMD<Int32>.halfMask(narrowing:)`.
     @export(implementation) @inline(always)
     public static func _halfMask(narrowing mask: SIMD<UInt64>.Mask) -> SIMD<Int32>.HalfMask {
         SIMD<Int32>.halfMask(narrowing: mask)
     }
 
+    /// See `SIMD<UInt64>.mask(widening:)`.
     @export(implementation) @inline(always)
     public static func _mask(widening mask: SIMD<Int32>.HalfMask) -> SIMD<UInt64>.Mask {
         SIMD<UInt64>.mask(widening: mask)
     }
 
+    /// Returns the lower half of `mask`. See `SIMD<Int32>.lowerHalf(_:)`.
     @export(implementation) @inline(always)
     public static func _lowerHalf(_ mask: SIMD<Int32>.Mask) -> SIMD<Int32>.HalfMask {
         SIMD<Int32>.lowerHalf(mask)
     }
 
+    /// Returns the upper half of `mask`. See `SIMD<Int32>.upperHalf(_:)`.
     @export(implementation) @inline(always)
     public static func _upperHalf(_ mask: SIMD<Int32>.Mask) -> SIMD<Int32>.HalfMask {
         SIMD<Int32>.upperHalf(mask)
     }
 
+    /// See `SIMD<Int32>.combining(_:_:)`.
     @export(implementation) @inline(always)
     public static func _combining(
         _ upper: SIMD<Int32>.HalfMask,
@@ -779,6 +919,9 @@ extension Int32 {
         SIMD<Int32>.combining(upper, lower)
     }
 
+    /// See `SIMD<Int32>.slideUpLanes(_:byUnchecked:)`.
+    ///
+    /// - Requires: `lanes` is in range of `0..<SIMD<Int32>.laneCount`.
     @unsafe @export(implementation) @inline(always)
     public static func _slideUpLanes(
         _ mask: SIMD<Int32>.Mask,
@@ -787,6 +930,9 @@ extension Int32 {
         unsafe SIMD<Int32>.slideUpLanes(mask, byUnchecked: lanes)
     }
 
+    /// See `SIMD<Int32>.slideDownLanes(_:byUnchecked:)`.
+    ///
+    /// - Requires: `lanes` is in range of `0..<SIMD<Int32>.laneCount`.
     @unsafe @export(implementation) @inline(always)
     public static func _slideDownLanes(
         _ mask: SIMD<Int32>.Mask,
@@ -795,51 +941,65 @@ extension Int32 {
         unsafe SIMD<Int32>.slideDownLanes(mask, byUnchecked: lanes)
     }
 
+    /// Returns `i > 0 ? mask[i - 1] : false`. See `SIMD<Int32>.slide1Up(_:)`.
     @export(implementation) @inline(always)
     public static func _slide1Up(_ mask: SIMD<Int32>.Mask) -> SIMD<Int32>.Mask {
         SIMD<Int32>.slide1Up(mask)
     }
 
+    /// See `SIMD<Int32>.slide1Down(_:)`.
     @export(implementation) @inline(always)
     public static func _slide1Down(_ mask: SIMD<Int32>.Mask) -> SIMD<Int32>.Mask {
         SIMD<Int32>.slide1Down(mask)
     }
 
+    /// Returns whether every lane of `mask` is false. See `SIMD<Int32>.allFalse(_:)`.
     @export(implementation) @inline(always)
     public static func _allFalse(_ mask: SIMD<Int32>.Mask) -> Bool {
         SIMD<Int32>.allFalse(mask)
     }
 
+    /// See `SIMD<Int32>.lastTrueIndex(_:)`.
     @export(implementation) @inline(always)
     public static func _lastTrueIndex(_ mask: SIMD<Int32>.Mask) -> Int {
         SIMD<Int32>.lastTrueIndex(mask)
     }
 
+    /// See `SIMD<Int32>.knownLastTrueIndex(_:)`.
+    ///
+    /// - Requires: At least one lane of `mask` is true.
     @export(implementation) @inline(always)
     public static func _knownLastTrueIndex(_ mask: SIMD<Int32>.Mask) -> Int {
         SIMD<Int32>.knownLastTrueIndex(mask)
     }
 
+    /// Returns whether every lane of `mask` is true. See `SIMD<Int32>.allTrue(_:)`.
     @export(implementation) @inline(always)
     public static func _allTrue(_ mask: SIMD<Int32>.Mask) -> Bool {
         SIMD<Int32>.allTrue(mask)
     }
 
+    /// Returns how many lanes of `mask` are true. See `SIMD<Int32>.trueCount(_:)`.
     @export(implementation) @inline(always)
     public static func _trueCount(_ mask: SIMD<Int32>.Mask) -> Int {
         SIMD<Int32>.trueCount(mask)
     }
 
+    /// See `SIMD<Int32>.firstTrueIndex(_:)`.
     @export(implementation) @inline(always)
     public static func _firstTrueIndex(_ mask: SIMD<Int32>.Mask) -> Int {
         SIMD<Int32>.firstTrueIndex(mask)
     }
 
+    /// See `SIMD<Int32>.knownFirstTrueIndex(_:)`.
+    ///
+    /// - Requires: At least one lane of `mask` is true.
     @export(implementation) @inline(always)
     public static func _knownFirstTrueIndex(_ mask: SIMD<Int32>.Mask) -> Int {
         SIMD<Int32>.knownFirstTrueIndex(mask)
     }
 
+    /// Returns `mask[i] ? ifTrue[i] : ifFalse[i]`. See `SIMD<Int32>.selecting(_:_:_:)`.
     @export(implementation) @inline(always)
     public static func _selecting(
         _ mask: SIMD<Int32>.Mask,
@@ -849,6 +1009,7 @@ extension Int32 {
         SIMD<Int32>.selecting(mask, ifTrue, ifFalse)
     }
 
+    /// Returns `mask[i] ? ifTrue[i] : 0`. See `SIMD<Int32>.selectingOrZero(_:_:)`.
     @export(implementation) @inline(always)
     public static func _selectingOrZero(
         _ mask: SIMD<Int32>.Mask,
@@ -857,6 +1018,7 @@ extension Int32 {
         SIMD<Int32>.selectingOrZero(mask, ifTrue)
     }
 
+    /// Returns `mask[i] ? 0 : ifFalse[i]`. See `SIMD<Int32>.zeroingSelected(_:_:)`.
     @export(implementation) @inline(always)
     public static func _zeroingSelected(
         _ mask: SIMD<Int32>.Mask,
@@ -865,6 +1027,7 @@ extension Int32 {
         SIMD<Int32>.zeroingSelected(mask, ifFalse)
     }
 
+    /// See `SIMD<Int32>.selecting(_:_:_:)`.
     @export(implementation) @inline(always)
     public static func _selecting(
         _ mask: SIMD<Int32>,
@@ -874,31 +1037,37 @@ extension Int32 {
         SIMD<Int32>.selecting(mask, ifTrue, ifFalse)
     }
 
+    /// Returns `!mask[i]`. See `SIMD<Int32>.bitwiseNot(_:)`.
     @export(implementation) @inline(always)
     public static func _bitwiseNot(_ mask: SIMD<Int32>.Mask) -> SIMD<Int32>.Mask {
         SIMD<Int32>.bitwiseNot(mask)
     }
 
+    /// See `SIMD<Int32>.onlyFirstTrue(_:)`.
     @export(implementation) @inline(always)
     public static func _onlyFirstTrue(_ mask: SIMD<Int32>.Mask) -> SIMD<Int32>.Mask {
         SIMD<Int32>.onlyFirstTrue(mask)
     }
 
+    /// See `SIMD<Int32>.beforeFirstTrue(_:)`.
     @export(implementation) @inline(always)
     public static func _beforeFirstTrue(_ mask: SIMD<Int32>.Mask) -> SIMD<Int32>.Mask {
         SIMD<Int32>.beforeFirstTrue(mask)
     }
 
+    /// See `SIMD<Int32>.atOrBeforeFirstTrue(_:)`.
     @export(implementation) @inline(always)
     public static func _atOrBeforeFirstTrue(_ mask: SIMD<Int32>.Mask) -> SIMD<Int32>.Mask {
         SIMD<Int32>.atOrBeforeFirstTrue(mask)
     }
 
+    /// See `SIMD<Int32>.atOrAfterFirstTrue(_:)`.
     @export(implementation) @inline(always)
     public static func _atOrAfterFirstTrue(_ mask: SIMD<Int32>.Mask) -> SIMD<Int32>.Mask {
         SIMD<Int32>.atOrAfterFirstTrue(mask)
     }
 
+    /// Returns `lhs[i] && rhs[i]`. See `SIMD<Int32>.bitwiseAnd(_:_:)`.
     @export(implementation) @inline(always)
     public static func _bitwiseAnd(
         _ lhs: SIMD<Int32>.Mask,
@@ -907,6 +1076,7 @@ extension Int32 {
         SIMD<Int32>.bitwiseAnd(lhs, rhs)
     }
 
+    /// Returns `!lhs[i] && rhs[i]`. See `SIMD<Int32>.bitwiseAndNot(_:_:)`.
     @export(implementation) @inline(always)
     public static func _bitwiseAndNot(
         _ lhs: SIMD<Int32>.Mask,
@@ -915,6 +1085,7 @@ extension Int32 {
         SIMD<Int32>.bitwiseAndNot(lhs, rhs)
     }
 
+    /// Returns `lhs[i] || rhs[i]`. See `SIMD<Int32>.bitwiseOr(_:_:)`.
     @export(implementation) @inline(always)
     public static func _bitwiseOr(
         _ lhs: SIMD<Int32>.Mask,
@@ -923,6 +1094,7 @@ extension Int32 {
         SIMD<Int32>.bitwiseOr(lhs, rhs)
     }
 
+    /// Returns `lhs[i] != rhs[i]`. See `SIMD<Int32>.bitwiseXor(_:_:)`.
     @export(implementation) @inline(always)
     public static func _bitwiseXor(
         _ lhs: SIMD<Int32>.Mask,
@@ -931,6 +1103,9 @@ extension Int32 {
         SIMD<Int32>.bitwiseXor(lhs, rhs)
     }
 
+    /// Returns `!lhs[i] && !rhs[i]`. See `SIMD<Int32>.neitherTrue(_:_:)`.
+    ///
+    /// - Requires: No lane is true in both `lhs` and `rhs`.
     @export(implementation) @inline(always)
     public static func _neitherTrue(
         _ lhs: SIMD<Int32>.Mask,
@@ -939,26 +1114,31 @@ extension Int32 {
         SIMD<Int32>.neitherTrue(lhs, rhs)
     }
 
+    /// Returns `lhs[i] == rhs[i]`. See `SIMD<Int32>.equalTo(_:_:)`.
     @export(implementation) @inline(always)
     public static func _equalTo(_ lhs: SIMD<Int32>, _ rhs: SIMD<Int32>) -> SIMD<Int32>.Mask {
         SIMD<Int32>.equalTo(lhs, rhs)
     }
 
+    /// Returns `lhs[i] != rhs[i]`. See `SIMD<Int32>.notEqualTo(_:_:)`.
     @export(implementation) @inline(always)
     public static func _notEqualTo(_ lhs: SIMD<Int32>, _ rhs: SIMD<Int32>) -> SIMD<Int32>.Mask {
         SIMD<Int32>.notEqualTo(lhs, rhs)
     }
 
+    /// Returns `lhs[i] < rhs[i]`. See `SIMD<Int32>.lessThan(_:_:)`.
     @export(implementation) @inline(always)
     public static func _lessThan(_ lhs: SIMD<Int32>, _ rhs: SIMD<Int32>) -> SIMD<Int32>.Mask {
         SIMD<Int32>.lessThan(lhs, rhs)
     }
 
+    /// Returns `lhs[i] > rhs[i]`. See `SIMD<Int32>.greaterThan(_:_:)`.
     @export(implementation) @inline(always)
     public static func _greaterThan(_ lhs: SIMD<Int32>, _ rhs: SIMD<Int32>) -> SIMD<Int32>.Mask {
         SIMD<Int32>.greaterThan(lhs, rhs)
     }
 
+    /// Returns `lhs[i] <= rhs[i]`. See `SIMD<Int32>.lessThanOrEqualTo(_:_:)`.
     @export(implementation) @inline(always)
     public static func _lessThanOrEqualTo(
         _ lhs: SIMD<Int32>,
@@ -967,6 +1147,7 @@ extension Int32 {
         SIMD<Int32>.lessThanOrEqualTo(lhs, rhs)
     }
 
+    /// Returns `lhs[i] >= rhs[i]`. See `SIMD<Int32>.greaterThanOrEqualTo(_:_:)`.
     @export(implementation) @inline(always)
     public static func _greaterThanOrEqualTo(
         _ lhs: SIMD<Int32>,
@@ -975,71 +1156,105 @@ extension Int32 {
         SIMD<Int32>.greaterThanOrEqualTo(lhs, rhs)
     }
 
+    /// Returns `(vector[i] & bit[i]) == bit[i]`. See `SIMD<Int32>.testingBit(_:_:)`.
+    ///
+    /// - Requires: Each lane of `bit` has exactly one bit set.
     @export(implementation) @inline(always)
     public static func _testingBit(_ vector: SIMD<Int32>, _ bit: SIMD<Int32>) -> SIMD<Int32>.Mask {
         SIMD<Int32>.testingBit(vector, bit)
     }
 
+    /// Returns `vector[i] < 0`. See `SIMD<Int32>.isNegative(_:)`.
     @export(implementation) @inline(always)
     public static func _isNegative(_ vector: SIMD<Int32>) -> SIMD<Int32>.Mask {
         SIMD<Int32>.isNegative(vector)
     }
 
+    /// See `SIMD<Int32>.isAligned(_:)`.
     @export(implementation) @inline(always)
     public static func _isAligned(_ pointer: UnsafePointer<Int32>) -> Bool {
         unsafe SIMD<Int32>.isAligned(pointer)
     }
 
+    /// See `SIMD<Int32>.isAligned(_:)`.
     @available(SwiftStdlib 5.1, *)
     @export(implementation) @inline(always)
     public static func _isAligned(_ span: Span<Int32>) -> Bool {
         SIMD<Int32>.isAligned(span)
     }
 
+    /// Returns `source[i]` in lane `i`. See `SIMD<Int32>.load(from:)`.
+    ///
+    /// - Requires: `source` is valid for reading `SIMD<Int32>.laneCount` elements.
     @export(implementation) @inline(always)
     public static func _load(from source: UnsafePointer<Int32>) -> SIMD<Int32> {
         unsafe SIMD<Int32>.load(from: source)
     }
 
+    /// Returns `span[i]` in lane `i`. See `SIMD<Int32>.load(fromUnchecked:)`.
+    ///
+    /// - Requires: `span` has at least `SIMD<Int32>.laneCount` elements.
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _load(fromUnchecked span: Span<Int32>) -> SIMD<Int32> {
         unsafe SIMD<Int32>.load(fromUnchecked: span)
     }
 
+    /// Returns `source[i]` in lane `i`. See `SIMD<Int32>.loadAligned(from:)`.
+    ///
+    /// - Requires: `source` is valid for reading `SIMD<Int32>.laneCount` elements and is aligned to
+    ///   the vector size (`SIMD<Int32>.alignment` bytes).
     @export(implementation) @inline(always)
     public static func _loadAligned(from source: UnsafePointer<Int32>) -> SIMD<Int32> {
         unsafe SIMD<Int32>.loadAligned(from: source)
     }
 
+    /// Returns `span[i]` in lane `i`. See `SIMD<Int32>.loadAligned(fromUnchecked:)`.
+    ///
+    /// - Requires: `span` has at least `SIMD<Int32>.laneCount` elements and starts at an address
+    ///   aligned to the vector size (`SIMD<Int32>.alignment` bytes).
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _loadAligned(fromUnchecked span: Span<Int32>) -> SIMD<Int32> {
         unsafe SIMD<Int32>.loadAligned(fromUnchecked: span)
     }
 
+    /// See `SIMD<Int32>.loadFirst(from:count:)`.
+    ///
+    /// - Requires: `count` is nonnegative and `source` is valid for reading
+    ///   `min(count, SIMD<Int32>.laneCount)` elements.
     @export(implementation) @inline(always)
     public static func _loadFirst(from source: UnsafePointer<Int32>, count: Int) -> SIMD<Int32> {
         unsafe SIMD<Int32>.loadFirst(from: source, count: count)
     }
 
+    /// See `SIMD<Int32>.loadFirst(from:)`.
     @available(SwiftStdlib 5.1, *)
     @export(implementation) @inline(always)
     public static func _loadFirst(from span: Span<Int32>) -> SIMD<Int32> {
         SIMD<Int32>.loadFirst(from: span)
     }
 
+    /// See `SIMD<Int32>.loadRepeatingBlock(from:)`.
+    ///
+    /// - Requires: `source` is valid for reading `16` bytes.
     @export(implementation) @inline(always)
     public static func _loadRepeatingBlock(from source: UnsafePointer<Int32>) -> SIMD<Int32> {
         unsafe SIMD<Int32>.loadRepeatingBlock(from: source)
     }
 
+    /// See `SIMD<Int32>.loadRepeatingBlock(fromUnchecked:)`.
+    ///
+    /// - Requires: `span` has at least `4` elements.
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _loadRepeatingBlock(fromUnchecked span: Span<Int32>) -> SIMD<Int32> {
         unsafe SIMD<Int32>.loadRepeatingBlock(fromUnchecked: span)
     }
 
+    /// Returns `mask[i] ? source[i] : 0`. See `SIMD<Int32>.load(from:where:)`.
+    ///
+    /// - Requires: `source` is valid for reading `SIMD<Int32>.laneCount` elements.
     @export(implementation) @inline(always)
     public static func _load(
         from source: UnsafePointer<Int32>,
@@ -1048,6 +1263,9 @@ extension Int32 {
         unsafe SIMD<Int32>.load(from: source, where: mask)
     }
 
+    /// Returns `mask[i] ? span[i] : 0`. See `SIMD<Int32>.load(fromUnchecked:where:)`.
+    ///
+    /// - Requires: `span` has at least `SIMD<Int32>.laneCount` elements.
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _load(
@@ -1057,6 +1275,9 @@ extension Int32 {
         unsafe SIMD<Int32>.load(fromUnchecked: span, where: mask)
     }
 
+    /// Returns `mask[i] ? source[i] : otherwise[i]`. See `SIMD<Int32>.load(from:where:otherwise:)`.
+    ///
+    /// - Requires: `source` is valid for reading `SIMD<Int32>.laneCount` elements.
     @export(implementation) @inline(always)
     public static func _load(
         from source: UnsafePointer<Int32>,
@@ -1066,6 +1287,9 @@ extension Int32 {
         unsafe SIMD<Int32>.load(from: source, where: mask, otherwise: otherwise)
     }
 
+    /// See `SIMD<Int32>.load(fromUnchecked:where:otherwise:)`.
+    ///
+    /// - Requires: `span` has at least `SIMD<Int32>.laneCount` elements.
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _load(
@@ -1076,6 +1300,10 @@ extension Int32 {
         unsafe SIMD<Int32>.load(fromUnchecked: span, where: mask, otherwise: otherwise)
     }
 
+    /// See `SIMD<Int32>.loadFirst(from:count:otherwise:)`.
+    ///
+    /// - Requires: `count` is nonnegative and `source` is valid for reading
+    ///   `min(count, SIMD<Int32>.laneCount)` elements.
     @export(implementation) @inline(always)
     public static func _loadFirst(
         from source: UnsafePointer<Int32>,
@@ -1085,12 +1313,16 @@ extension Int32 {
         unsafe SIMD<Int32>.loadFirst(from: source, count: count, otherwise: otherwise)
     }
 
+    /// See `SIMD<Int32>.loadFirst(from:otherwise:)`.
     @available(SwiftStdlib 5.1, *)
     @export(implementation) @inline(always)
     public static func _loadFirst(from span: Span<Int32>, otherwise: SIMD<Int32>) -> SIMD<Int32> {
         SIMD<Int32>.loadFirst(from: span, otherwise: otherwise)
     }
 
+    /// See `SIMD<Int32>.loadingUpperHalf(_:from:)`.
+    ///
+    /// - Requires: `source` is valid for reading `SIMD<Int32>.laneCount / 2` elements.
     @export(implementation) @inline(always)
     public static func _loadingUpperHalf(
         _ vector: SIMD<Int32>,
@@ -1099,6 +1331,9 @@ extension Int32 {
         unsafe SIMD<Int32>.loadingUpperHalf(vector, from: source)
     }
 
+    /// See `SIMD<Int32>.loadingUpperHalf(_:fromUnchecked:)`.
+    ///
+    /// - Requires: `span` has at least `SIMD<Int32>.laneCount / 2` elements.
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _loadingUpperHalf(
@@ -1108,51 +1343,80 @@ extension Int32 {
         unsafe SIMD<Int32>.loadingUpperHalf(vector, fromUnchecked: span)
     }
 
+    /// Returns `source[i]` in lane `i`. See `SIMD<Int32>.loadHalf(from:)`.
+    ///
+    /// - Requires: `source` is valid for reading `SIMD<Int32>.laneCount / 2` elements.
     @export(implementation) @inline(always)
     public static func _loadHalf(from source: UnsafePointer<Int32>) -> SIMD<Int32>.HalfVector {
         unsafe SIMD<Int32>.loadHalf(from: source)
     }
 
+    /// Returns `span[i]` in lane `i`. See `SIMD<Int32>.loadHalf(fromUnchecked:)`.
+    ///
+    /// - Requires: `span` has at least `SIMD<Int32>.laneCount / 2` elements.
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _loadHalf(fromUnchecked span: Span<Int32>) -> SIMD<Int32>.HalfVector {
         unsafe SIMD<Int32>.loadHalf(fromUnchecked: span)
     }
 
+    /// Returns `source[i]` in lane `i`. See `SIMD<Int32>.loadBlock(from:)`.
+    ///
+    /// - Requires: `source` is valid for reading `16` bytes.
     @export(implementation) @inline(always)
     public static func _loadBlock(from source: UnsafePointer<Int32>) -> SIMD<Int32>.BlockVector {
         unsafe SIMD<Int32>.loadBlock(from: source)
     }
 
+    /// Returns `span[i]` in lane `i`. See `SIMD<Int32>.loadBlock(fromUnchecked:)`.
+    ///
+    /// - Requires: `span` has at least `4` elements.
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _loadBlock(fromUnchecked span: Span<Int32>) -> SIMD<Int32>.BlockVector {
         unsafe SIMD<Int32>.loadBlock(fromUnchecked: span)
     }
 
+    /// Stores `vector[i]` to `target[i]`. See `SIMD<Int32>.store(_:to:)`.
+    ///
+    /// - Requires: `target` is valid for writing `SIMD<Int32>.laneCount` elements.
     @export(implementation) @inline(always)
     public static func _store(_ vector: SIMD<Int32>, to target: UnsafeMutablePointer<Int32>) {
         unsafe SIMD<Int32>.store(vector, to: target)
     }
 
+    /// Stores `vector[i]` to `span[i]`. See `SIMD<Int32>.store(_:toUnchecked:)`.
+    ///
+    /// - Requires: `span` has at least `SIMD<Int32>.laneCount` elements.
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _store(_ vector: SIMD<Int32>, toUnchecked span: inout MutableSpan<Int32>) {
         unsafe SIMD<Int32>.store(vector, toUnchecked: &span)
     }
 
+    /// Appends `vector[i]` to `output`. See `SIMD<Int32>.append(_:toUnchecked:)`.
+    ///
+    /// - Requires: `output.freeCapacity` is at least `SIMD<Int32>.laneCount`.
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _append(_ vector: SIMD<Int32>, toUnchecked output: inout OutputSpan<Int32>) {
         unsafe SIMD<Int32>.append(vector, toUnchecked: &output)
     }
 
+    /// Stores `vector[i]` to `target[i]`. See `SIMD<Int32>.storeAligned(_:to:)`.
+    ///
+    /// - Requires: `target` is valid for writing `SIMD<Int32>.laneCount` elements and is aligned to
+    ///   the vector size (`SIMD<Int32>.alignment` bytes).
     @export(implementation) @inline(always)
     public static func _storeAligned(_ vector: SIMD<Int32>, to target: UnsafeMutablePointer<Int32>)
     {
         unsafe SIMD<Int32>.storeAligned(vector, to: target)
     }
 
+    /// Stores `vector[i]` to `span[i]`. See `SIMD<Int32>.storeAligned(_:toUnchecked:)`.
+    ///
+    /// - Requires: `span` has at least `SIMD<Int32>.laneCount` elements and starts at an address
+    ///   aligned to the vector size (`SIMD<Int32>.alignment` bytes).
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _storeAligned(
@@ -1162,6 +1426,10 @@ extension Int32 {
         unsafe SIMD<Int32>.storeAligned(vector, toUnchecked: &span)
     }
 
+    /// Appends `vector[i]` to `output`. See `SIMD<Int32>.appendAligned(_:toUnchecked:)`.
+    ///
+    /// - Requires: `output.freeCapacity` is at least `SIMD<Int32>.laneCount` and `output` continues
+    ///   at an address aligned to `SIMD<Int32>.alignment`.
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _appendAligned(
@@ -1171,6 +1439,10 @@ extension Int32 {
         unsafe SIMD<Int32>.appendAligned(vector, toUnchecked: &output)
     }
 
+    /// Stores the first lanes of `vector` to `target`. See `SIMD<Int32>.storeFirst(_:to:count:)`.
+    ///
+    /// - Requires: `count` is nonnegative and `target` is valid for writing
+    ///   `min(count, SIMD<Int32>.laneCount)` elements.
     @export(implementation) @inline(always)
     public static func _storeFirst(
         _ vector: SIMD<Int32>,
@@ -1180,12 +1452,17 @@ extension Int32 {
         unsafe SIMD<Int32>.storeFirst(vector, to: target, count: count)
     }
 
+    /// Stores the first lanes of `vector` to `span`. See `SIMD<Int32>.storeFirst(_:to:)`.
     @available(SwiftStdlib 5.1, *)
     @export(implementation) @inline(always)
     public static func _storeFirst(_ vector: SIMD<Int32>, to span: inout MutableSpan<Int32>) {
         SIMD<Int32>.storeFirst(vector, to: &span)
     }
 
+    /// See `SIMD<Int32>.append(_:addingCount:toUnchecked:)`.
+    ///
+    /// - Requires: `addingCount` is in range of `0...SIMD<Int32>.laneCount` and
+    ///   `output.freeCapacity` is at least `addingCount`.
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _append(
@@ -1196,6 +1473,9 @@ extension Int32 {
         unsafe SIMD<Int32>.append(vector, addingCount: addingCount, toUnchecked: &output)
     }
 
+    /// See `SIMD<Int32>.store(_:to:where:)`.
+    ///
+    /// - Requires: `target` is valid for writing `SIMD<Int32>.laneCount` elements.
     @export(implementation) @inline(always)
     public static func _store(
         _ vector: SIMD<Int32>,
@@ -1205,6 +1485,9 @@ extension Int32 {
         unsafe SIMD<Int32>.store(vector, to: target, where: mask)
     }
 
+    /// See `SIMD<Int32>.store(_:toUnchecked:where:)`.
+    ///
+    /// - Requires: `span` has at least `SIMD<Int32>.laneCount` elements.
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _store(
@@ -1215,6 +1498,9 @@ extension Int32 {
         unsafe SIMD<Int32>.store(vector, toUnchecked: &span, where: mask)
     }
 
+    /// See `SIMD<Int32>.storeRepeating(_:count:to:)`.
+    ///
+    /// - Requires: `count` is nonnegative and `target` is valid for writing `count` elements.
     @export(implementation) @inline(always)
     public static func _storeRepeating(
         _ value: Int32,
@@ -1224,12 +1510,17 @@ extension Int32 {
         unsafe SIMD<Int32>.storeRepeating(value, count: count, to: target)
     }
 
+    /// Stores `value` to the first elements of `span`. See `SIMD<Int32>.storeRepeating(_:to:)`.
     @available(SwiftStdlib 5.1, *)
     @export(implementation) @inline(always)
     public static func _storeRepeating(_ value: Int32, to span: inout MutableSpan<Int32>) {
         SIMD<Int32>.storeRepeating(value, to: &span)
     }
 
+    /// Copies the first elements of `source` to `target`. See `SIMD<Int32>.copy(count:from:to:)`.
+    ///
+    /// - Requires: `count` is nonnegative, `source` is valid for reading `count` elements, `target`
+    ///   is valid for writing `count` elements, and `source` and `target` do not overlap.
     @export(implementation) @inline(always)
     public static func _copy(
         count: Int,
@@ -1239,12 +1530,16 @@ extension Int32 {
         unsafe SIMD<Int32>.copy(count: count, from: source, to: target)
     }
 
+    /// Copies the first elements of `source` to `target`. See `SIMD<Int32>.copy(from:to:)`.
     @available(SwiftStdlib 5.1, *)
     @export(implementation) @inline(always)
     public static func _copy(from source: Span<Int32>, to target: inout MutableSpan<Int32>) {
         SIMD<Int32>.copy(from: source, to: &target)
     }
 
+    /// Stores `vector[i]` to `target[i]`. See `SIMD<Int32>.store(_:to:)`.
+    ///
+    /// - Requires: `target` is valid for writing `SIMD<Int32>.laneCount / 2` elements.
     @export(implementation) @inline(always)
     public static func _store(
         _ vector: SIMD<Int32>.HalfVector,
@@ -1253,6 +1548,9 @@ extension Int32 {
         unsafe SIMD<Int32>.store(vector, to: target)
     }
 
+    /// Stores `vector[i]` to `span[i]`. See `SIMD<Int32>.store(_:toUnchecked:)`.
+    ///
+    /// - Requires: `span` has at least `SIMD<Int32>.laneCount / 2` elements.
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _store(
@@ -1262,6 +1560,9 @@ extension Int32 {
         unsafe SIMD<Int32>.store(vector, toUnchecked: &span)
     }
 
+    /// Appends `vector[i]` to `output`. See `SIMD<Int32>.append(_:toUnchecked:)`.
+    ///
+    /// - Requires: `output.freeCapacity` is at least `SIMD<Int32>.laneCount / 2`.
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _append(
@@ -1271,6 +1572,9 @@ extension Int32 {
         unsafe SIMD<Int32>.append(vector, toUnchecked: &output)
     }
 
+    /// Stores `vector[i]` to `target[i]`. See `SIMD<Int32>.store(_:to:)`.
+    ///
+    /// - Requires: `target` is valid for writing `16` bytes.
     @export(implementation) @inline(always)
     public static func _store(
         _ vector: SIMD<Int32>.BlockVector,
@@ -1279,6 +1583,9 @@ extension Int32 {
         unsafe SIMD<Int32>.store(vector, to: target)
     }
 
+    /// Stores `vector[i]` to `span[i]`. See `SIMD<Int32>.store(_:toUnchecked:)`.
+    ///
+    /// - Requires: `span` has at least `4` elements.
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _store(
@@ -1288,6 +1595,9 @@ extension Int32 {
         unsafe SIMD<Int32>.store(vector, toUnchecked: &span)
     }
 
+    /// Appends `vector[i]` to `output`. See `SIMD<Int32>.append(_:toUnchecked:)`.
+    ///
+    /// - Requires: `output.freeCapacity` is at least `4`.
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _append(
@@ -1297,6 +1607,9 @@ extension Int32 {
         unsafe SIMD<Int32>.append(vector, toUnchecked: &output)
     }
 
+    /// See `SIMD<Int32>.loadInterleaved2(from:_:_:)`.
+    ///
+    /// - Requires: `source` is valid for reading `2 * SIMD<Int32>.laneCount` elements.
     @export(implementation) @inline(always)
     public static func _loadInterleaved2(
         from source: UnsafePointer<Int32>,
@@ -1306,6 +1619,9 @@ extension Int32 {
         unsafe SIMD<Int32>.loadInterleaved2(from: source, &first, &second)
     }
 
+    /// See `SIMD<Int32>.loadInterleaved2(fromUnchecked:_:_:)`.
+    ///
+    /// - Requires: `span` has at least `2 * SIMD<Int32>.laneCount` elements.
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _loadInterleaved2(
@@ -1316,6 +1632,9 @@ extension Int32 {
         unsafe SIMD<Int32>.loadInterleaved2(fromUnchecked: span, &first, &second)
     }
 
+    /// See `SIMD<Int32>.loadInterleaved3(from:_:_:_:)`.
+    ///
+    /// - Requires: `source` is valid for reading `3 * SIMD<Int32>.laneCount` elements.
     @export(implementation) @inline(always)
     public static func _loadInterleaved3(
         from source: UnsafePointer<Int32>,
@@ -1326,6 +1645,9 @@ extension Int32 {
         unsafe SIMD<Int32>.loadInterleaved3(from: source, &first, &second, &third)
     }
 
+    /// See `SIMD<Int32>.loadInterleaved3(fromUnchecked:_:_:_:)`.
+    ///
+    /// - Requires: `span` has at least `3 * SIMD<Int32>.laneCount` elements.
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _loadInterleaved3(
@@ -1337,6 +1659,9 @@ extension Int32 {
         unsafe SIMD<Int32>.loadInterleaved3(fromUnchecked: span, &first, &second, &third)
     }
 
+    /// See `SIMD<Int32>.loadInterleaved4(from:_:_:_:_:)`.
+    ///
+    /// - Requires: `source` is valid for reading `4 * SIMD<Int32>.laneCount` elements.
     @export(implementation) @inline(always)
     public static func _loadInterleaved4(
         from source: UnsafePointer<Int32>,
@@ -1348,6 +1673,9 @@ extension Int32 {
         unsafe SIMD<Int32>.loadInterleaved4(from: source, &first, &second, &third, &fourth)
     }
 
+    /// See `SIMD<Int32>.loadInterleaved4(fromUnchecked:_:_:_:_:)`.
+    ///
+    /// - Requires: `span` has at least `4 * SIMD<Int32>.laneCount` elements.
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _loadInterleaved4(
@@ -1360,6 +1688,9 @@ extension Int32 {
         unsafe SIMD<Int32>.loadInterleaved4(fromUnchecked: span, &first, &second, &third, &fourth)
     }
 
+    /// See `SIMD<Int32>.storeInterleaved2(_:_:to:)`.
+    ///
+    /// - Requires: `target` is valid for writing `2 * SIMD<Int32>.laneCount` elements.
     @export(implementation) @inline(always)
     public static func _storeInterleaved2(
         _ first: SIMD<Int32>,
@@ -1369,6 +1700,9 @@ extension Int32 {
         unsafe SIMD<Int32>.storeInterleaved2(first, second, to: target)
     }
 
+    /// See `SIMD<Int32>.storeInterleaved2(_:_:toUnchecked:)`.
+    ///
+    /// - Requires: `span` has at least `2 * SIMD<Int32>.laneCount` elements.
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _storeInterleaved2(
@@ -1379,6 +1713,9 @@ extension Int32 {
         unsafe SIMD<Int32>.storeInterleaved2(first, second, toUnchecked: &span)
     }
 
+    /// See `SIMD<Int32>.appendInterleaved2(_:_:toUnchecked:)`.
+    ///
+    /// - Requires: `output.freeCapacity` is at least `2 * SIMD<Int32>.laneCount`.
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _appendInterleaved2(
@@ -1389,6 +1726,9 @@ extension Int32 {
         unsafe SIMD<Int32>.appendInterleaved2(first, second, toUnchecked: &output)
     }
 
+    /// See `SIMD<Int32>.storeInterleaved3(_:_:_:to:)`.
+    ///
+    /// - Requires: `target` is valid for writing `3 * SIMD<Int32>.laneCount` elements.
     @export(implementation) @inline(always)
     public static func _storeInterleaved3(
         _ first: SIMD<Int32>,
@@ -1399,6 +1739,9 @@ extension Int32 {
         unsafe SIMD<Int32>.storeInterleaved3(first, second, third, to: target)
     }
 
+    /// See `SIMD<Int32>.storeInterleaved3(_:_:_:toUnchecked:)`.
+    ///
+    /// - Requires: `span` has at least `3 * SIMD<Int32>.laneCount` elements.
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _storeInterleaved3(
@@ -1410,6 +1753,9 @@ extension Int32 {
         unsafe SIMD<Int32>.storeInterleaved3(first, second, third, toUnchecked: &span)
     }
 
+    /// See `SIMD<Int32>.appendInterleaved3(_:_:_:toUnchecked:)`.
+    ///
+    /// - Requires: `output.freeCapacity` is at least `3 * SIMD<Int32>.laneCount`.
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _appendInterleaved3(
@@ -1421,6 +1767,9 @@ extension Int32 {
         unsafe SIMD<Int32>.appendInterleaved3(first, second, third, toUnchecked: &output)
     }
 
+    /// See `SIMD<Int32>.storeInterleaved4(_:_:_:_:to:)`.
+    ///
+    /// - Requires: `target` is valid for writing `4 * SIMD<Int32>.laneCount` elements.
     @export(implementation) @inline(always)
     public static func _storeInterleaved4(
         _ first: SIMD<Int32>,
@@ -1432,6 +1781,9 @@ extension Int32 {
         unsafe SIMD<Int32>.storeInterleaved4(first, second, third, fourth, to: target)
     }
 
+    /// See `SIMD<Int32>.storeInterleaved4(_:_:_:_:toUnchecked:)`.
+    ///
+    /// - Requires: `span` has at least `4 * SIMD<Int32>.laneCount` elements.
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _storeInterleaved4(
@@ -1444,6 +1796,9 @@ extension Int32 {
         unsafe SIMD<Int32>.storeInterleaved4(first, second, third, fourth, toUnchecked: &span)
     }
 
+    /// See `SIMD<Int32>.appendInterleaved4(_:_:_:_:toUnchecked:)`.
+    ///
+    /// - Requires: `output.freeCapacity` is at least `4 * SIMD<Int32>.laneCount`.
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _appendInterleaved4(
@@ -1456,6 +1811,9 @@ extension Int32 {
         unsafe SIMD<Int32>.appendInterleaved4(first, second, third, fourth, toUnchecked: &output)
     }
 
+    /// See `SIMD<Int32>.tableLookupBytes(_:at:)`.
+    ///
+    /// - Precondition: Every byte of `indices` is in range of `0...15`.
     @export(implementation) @inline(always)
     public static func _tableLookupBytes(
         _ table: SIMD<Int32>,
@@ -1464,6 +1822,9 @@ extension Int32 {
         SIMD<Int32>.tableLookupBytes(table, at: indices)
     }
 
+    /// See `SIMD<Int32>.tableLookupBytes(_:atUnchecked:)`.
+    ///
+    /// - Requires: Every byte of `indices` is in range of `0...15`.
     @unsafe @export(implementation) @inline(always)
     public static func _tableLookupBytes(
         _ table: SIMD<Int32>,
@@ -1472,6 +1833,9 @@ extension Int32 {
         unsafe SIMD<Int32>.tableLookupBytes(table, atUnchecked: indices)
     }
 
+    /// See `SIMD<Int32>.tableLookupBytesOrZero(_:at:)`.
+    ///
+    /// - Precondition: Every byte of `indices` is in range of `0...15` or `128...255`.
     @export(implementation) @inline(always)
     public static func _tableLookupBytesOrZero(
         _ table: SIMD<Int32>,
@@ -1480,6 +1844,9 @@ extension Int32 {
         SIMD<Int32>.tableLookupBytesOrZero(table, at: indices)
     }
 
+    /// See `SIMD<Int32>.tableLookupBytesOrZero(_:atUnchecked:)`.
+    ///
+    /// - Requires: Every byte of `indices` is in range of `0...15` or `128...255`.
     @unsafe @export(implementation) @inline(always)
     public static func _tableLookupBytesOrZero(
         _ table: SIMD<Int32>,
@@ -1488,12 +1855,14 @@ extension Int32 {
         unsafe SIMD<Int32>.tableLookupBytesOrZero(table, atUnchecked: indices)
     }
 
+    /// See `SIMD<Int32>.pairwiseAddingBlocks(_:_:)`.
     @export(implementation) @inline(always)
     public static func _pairwiseAddingBlocks(_ lhs: SIMD<Int32>, _ rhs: SIMD<Int32>) -> SIMD<Int32>
     {
         SIMD<Int32>.pairwiseAddingBlocks(lhs, rhs)
     }
 
+    /// See `SIMD<Int32>.pairwiseSubtractingBlocks(_:_:)`.
     @export(implementation) @inline(always)
     public static func _pairwiseSubtractingBlocks(
         _ lhs: SIMD<Int32>,
@@ -1502,6 +1871,9 @@ extension Int32 {
         SIMD<Int32>.pairwiseSubtractingBlocks(lhs, rhs)
     }
 
+    /// See `SIMD<Int32>.broadcastingInBlocks(_:laneUnchecked:)`.
+    ///
+    /// - Requires: `lane` is in range of `0...3`.
     @unsafe @export(implementation) @inline(always)
     public static func _broadcastingInBlocks(
         _ vector: SIMD<Int32>,
@@ -1510,6 +1882,9 @@ extension Int32 {
         unsafe SIMD<Int32>.broadcastingInBlocks(vector, laneUnchecked: lane)
     }
 
+    /// See `SIMD<Int32>.shiftedLeftLanes(_:byUnchecked:)`.
+    ///
+    /// - Requires: `lanes` is in range of `0...4`.
     @unsafe @export(implementation) @inline(always)
     public static func _shiftedLeftLanes(
         _ vector: SIMD<Int32>,
@@ -1518,6 +1893,9 @@ extension Int32 {
         unsafe SIMD<Int32>.shiftedLeftLanes(vector, byUnchecked: lanes)
     }
 
+    /// See `SIMD<Int32>.combinedShiftedRightBytes(_:_:byUnchecked:)`.
+    ///
+    /// - Requires: `bytes` is in range of `1...15`.
     @unsafe @export(implementation) @inline(always)
     public static func _combinedShiftedRightBytes(
         _ upper: SIMD<Int32>,
@@ -1527,6 +1905,9 @@ extension Int32 {
         unsafe SIMD<Int32>.combinedShiftedRightBytes(upper, lower, byUnchecked: bytes)
     }
 
+    /// See `SIMD<Int32>.combinedShiftedRightLanes(_:_:byUnchecked:)`.
+    ///
+    /// - Requires: `lanes` is in range of `1...3`.
     @unsafe @export(implementation) @inline(always)
     public static func _combinedShiftedRightLanes(
         _ upper: SIMD<Int32>,
@@ -1536,6 +1917,9 @@ extension Int32 {
         unsafe SIMD<Int32>.combinedShiftedRightLanes(upper, lower, byUnchecked: lanes)
     }
 
+    /// See `SIMD<Int32>.shiftedLeftBytes(_:byUnchecked:)`.
+    ///
+    /// - Requires: `bytes` is in range of `0...16`.
     @unsafe @export(implementation) @inline(always)
     public static func _shiftedLeftBytes(
         _ vector: SIMD<Int32>,
@@ -1544,6 +1928,9 @@ extension Int32 {
         unsafe SIMD<Int32>.shiftedLeftBytes(vector, byUnchecked: bytes)
     }
 
+    /// See `SIMD<Int32>.shiftedRightBytes(_:byUnchecked:)`.
+    ///
+    /// - Requires: `bytes` is in range of `0...16`.
     @unsafe @export(implementation) @inline(always)
     public static func _shiftedRightBytes(
         _ vector: SIMD<Int32>,
@@ -1552,6 +1939,9 @@ extension Int32 {
         unsafe SIMD<Int32>.shiftedRightBytes(vector, byUnchecked: bytes)
     }
 
+    /// See `SIMD<Int32>.shiftedRightLanes(_:byUnchecked:)`.
+    ///
+    /// - Requires: `lanes` is in range of `0...4`.
     @unsafe @export(implementation) @inline(always)
     public static func _shiftedRightLanes(
         _ vector: SIMD<Int32>,
@@ -1560,36 +1950,47 @@ extension Int32 {
         unsafe SIMD<Int32>.shiftedRightLanes(vector, byUnchecked: lanes)
     }
 
+    /// Returns `vector[SIMD<Int32>.laneCount - 1 - i]`. See `SIMD<Int32>.reversed(_:)`.
     @export(implementation) @inline(always)
     public static func _reversed(_ vector: SIMD<Int32>) -> SIMD<Int32> {
         SIMD<Int32>.reversed(vector)
     }
 
+    /// Returns `vector` with its blocks in reverse order. See `SIMD<Int32>.reversedBlocks(_:)`.
     @export(implementation) @inline(always)
     public static func _reversedBlocks(_ vector: SIMD<Int32>) -> SIMD<Int32> {
         SIMD<Int32>.reversedBlocks(vector)
     }
 
+    /// Returns `vector[i ^ 1]`. See `SIMD<Int32>.reversed2(_:)`.
     @export(implementation) @inline(always)
     public static func _reversed2(_ vector: SIMD<Int32>) -> SIMD<Int32> {
         SIMD<Int32>.reversed2(vector)
     }
 
+    /// Returns `vector[i ^ 3]`. See `SIMD<Int32>.reversed4(_:)`.
     @export(implementation) @inline(always)
     public static func _reversed4(_ vector: SIMD<Int32>) -> SIMD<Int32> {
         SIMD<Int32>.reversed4(vector)
     }
 
+    /// Returns `vector[i ^ 7]`. See `SIMD<Int32>.reversed8(_:)`.
+    ///
+    /// - Precondition: `SIMD<Int32>.canReverse8` is true.
     @export(implementation) @inline(always)
     public static func _reversed8(_ vector: SIMD<Int32>) -> SIMD<Int32> {
         SIMD<Int32>.reversed8(vector)
     }
 
+    /// See `SIMD<Int32>.bitReversed(_:)`.
     @export(implementation) @inline(always)
     public static func _bitReversed(_ vector: SIMD<Int32>) -> SIMD<Int32> {
         SIMD<Int32>.bitReversed(vector)
     }
 
+    /// Returns `table[indices[i]]`. See `SIMD<Int32>.tableLookupLanes(_:at:)`.
+    ///
+    /// - Precondition: Every lane of `indices` is in range of `0..<SIMD<Int32>.laneCount`.
     @export(implementation) @inline(always)
     public static func _tableLookupLanes(
         _ table: SIMD<Int32>,
@@ -1598,6 +1999,9 @@ extension Int32 {
         SIMD<Int32>.tableLookupLanes(table, at: indices)
     }
 
+    /// Returns `table[indices[i]]`. See `SIMD<Int32>.tableLookupLanes(_:atUnchecked:)`.
+    ///
+    /// - Requires: Every lane of `indices` is in range of `0..<SIMD<Int32>.laneCount`.
     @unsafe @export(implementation) @inline(always)
     public static func _tableLookupLanes(
         _ table: SIMD<Int32>,
@@ -1606,6 +2010,9 @@ extension Int32 {
         unsafe SIMD<Int32>.tableLookupLanes(table, atUnchecked: indices)
     }
 
+    /// See `SIMD<Int32>.twoTablesLookupLanes(_:_:at:)`.
+    ///
+    /// - Precondition: Every lane of `indices` is in range of `0..<2 * SIMD<Int32>.laneCount`.
     @export(implementation) @inline(always)
     public static func _twoTablesLookupLanes(
         _ lowerTable: SIMD<Int32>,
@@ -1615,6 +2022,9 @@ extension Int32 {
         SIMD<Int32>.twoTablesLookupLanes(lowerTable, upperTable, at: indices)
     }
 
+    /// See `SIMD<Int32>.twoTablesLookupLanes(_:_:atUnchecked:)`.
+    ///
+    /// - Requires: Every lane of `indices` is in range of `0..<2 * SIMD<Int32>.laneCount`.
     @unsafe @export(implementation) @inline(always)
     public static func _twoTablesLookupLanes(
         _ lowerTable: SIMD<Int32>,
@@ -1624,16 +2034,27 @@ extension Int32 {
         unsafe SIMD<Int32>.twoTablesLookupLanes(lowerTable, upperTable, atUnchecked: indices)
     }
 
+    /// See `SIMD<Int32>.indices(from:)`.
+    ///
+    /// - Precondition: Every lane of `vector` is in range of `0..<2 * SIMD<Int32>.laneCount`.
     @export(implementation) @inline(always)
     public static func _indices(from vector: SIMD<Int32>.Indices) -> SIMD<Int32>.Indices {
         SIMD<Int32>.indices(from: vector)
     }
 
+    /// See `SIMD<Int32>.indices(fromUnchecked:)`.
+    ///
+    /// - Requires: Every lane of `vector` is in range of `0..<2 * SIMD<Int32>.laneCount`.
     @unsafe @export(implementation) @inline(always)
     public static func _indices(fromUnchecked vector: SIMD<Int32>.Indices) -> SIMD<Int32>.Indices {
         unsafe SIMD<Int32>.indices(fromUnchecked: vector)
     }
 
+    /// Returns `source[indices[i]]`. See `SIMD<Int32>.lookup8(at:from:)`.
+    ///
+    /// - Requires: Every lane of `indices` is in range of `0...7`, `SIMD<Int32>.canLookup8` is
+    ///   true, and `source` is valid for reading `8` elements and is aligned to the size of the
+    ///   table.
     @export(implementation) @inline(always)
     public static func _lookup8(
         at indices: SIMD<Int32>.Indices,
@@ -1642,6 +2063,11 @@ extension Int32 {
         unsafe SIMD<Int32>.lookup8(at: indices, from: source)
     }
 
+    /// Returns `span[indices[i]]`. See `SIMD<Int32>.lookup8(at:from:)`.
+    ///
+    /// - Precondition: `span` has at least `8` elements, `span` starts at an address aligned to the
+    ///   size of `8` elements, every lane of `indices` is in range of `0...7`, and
+    ///   `SIMD<Int32>.canLookup8` is true.
     @available(SwiftStdlib 5.1, *)
     @export(implementation) @inline(always)
     public static func _lookup8(
@@ -1651,6 +2077,11 @@ extension Int32 {
         SIMD<Int32>.lookup8(at: indices, from: span)
     }
 
+    /// Returns `span[indices[i]]`. See `SIMD<Int32>.lookup8(at:fromUnchecked:)`.
+    ///
+    /// - Requires: `span` has at least `8` elements, `span` starts at an address aligned to the
+    ///   size of `8` elements, every lane of `indices` is in range of `0...7`, and
+    ///   `SIMD<Int32>.canLookup8` is true.
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _lookup8(
@@ -1660,6 +2091,11 @@ extension Int32 {
         unsafe SIMD<Int32>.lookup8(at: indices, fromUnchecked: span)
     }
 
+    /// Returns `source[indices[i]]`. See `SIMD<Int32>.lookup16(at:from:)`.
+    ///
+    /// - Requires: Every lane of `indices` is in range of `0...15`, `SIMD<Int32>.canLookup16` is
+    ///   true, and `source` is valid for reading `16` elements and is aligned to the size of the
+    ///   table.
     @export(implementation) @inline(always)
     public static func _lookup16(
         at indices: SIMD<Int32>.Indices,
@@ -1668,6 +2104,11 @@ extension Int32 {
         unsafe SIMD<Int32>.lookup16(at: indices, from: source)
     }
 
+    /// Returns `span[indices[i]]`. See `SIMD<Int32>.lookup16(at:from:)`.
+    ///
+    /// - Precondition: `span` has at least `16` elements, `span` starts at an address aligned to
+    ///   the size of `16` elements, every lane of `indices` is in range of `0...15`, and
+    ///   `SIMD<Int32>.canLookup16` is true.
     @available(SwiftStdlib 5.1, *)
     @export(implementation) @inline(always)
     public static func _lookup16(
@@ -1677,6 +2118,11 @@ extension Int32 {
         SIMD<Int32>.lookup16(at: indices, from: span)
     }
 
+    /// Returns `span[indices[i]]`. See `SIMD<Int32>.lookup16(at:fromUnchecked:)`.
+    ///
+    /// - Requires: `span` has at least `16` elements, `span` starts at an address aligned to the
+    ///   size of `16` elements, every lane of `indices` is in range of `0...15`, and
+    ///   `SIMD<Int32>.canLookup16` is true.
     @available(SwiftStdlib 5.1, *)
     @unsafe @export(implementation) @inline(always)
     public static func _lookup16(
@@ -1686,6 +2132,10 @@ extension Int32 {
         unsafe SIMD<Int32>.lookup16(at: indices, fromUnchecked: span)
     }
 
+    /// See `SIMD<Int32>.shuffledPer4Lanes(_:unchecked:_:_:_:)`.
+    ///
+    /// - Requires: `index3` is in range of `0...3`, `index2` is in range of `0...3`, `index1` is in
+    ///   range of `0...3`, and `index0` is in range of `0...3`.
     @unsafe @export(implementation) @inline(always)
     public static func _shuffledPer4Lanes(
         _ vector: SIMD<Int32>,
@@ -1697,27 +2147,36 @@ extension Int32 {
         unsafe SIMD<Int32>.shuffledPer4Lanes(vector, unchecked: index3, index2, index1, index0)
     }
 
+    /// Returns `i > 0 ? vector[i - 1] : 0`. See `SIMD<Int32>.slide1Up(_:)`.
     @export(implementation) @inline(always)
     public static func _slide1Up(_ vector: SIMD<Int32>) -> SIMD<Int32> {
         SIMD<Int32>.slide1Up(vector)
     }
 
+    /// Returns `i > 0 ? vector[i - 1] : fill`. See `SIMD<Int32>.slide1Up(_:fillingWith:)`.
     @export(implementation) @inline(always)
     public static func _slide1Up(_ vector: SIMD<Int32>, fillingWith fill: Int32) -> SIMD<Int32> {
         SIMD<Int32>.slide1Up(vector, fillingWith: fill)
     }
 
+    /// See `SIMD<Int32>.slide1Down(_:fillingWith:)`.
     @export(implementation) @inline(always)
     public static func _slide1Down(_ vector: SIMD<Int32>, fillingWith fill: Int32) -> SIMD<Int32> {
         SIMD<Int32>.slide1Down(vector, fillingWith: fill)
     }
 
+    /// See `SIMD<Int32>.slideUpBlocks(_:byUnchecked:)`.
+    ///
+    /// - Requires: `blocks` is in range of `0..<SIMD<Int32>.blockCount`.
     @unsafe @export(implementation) @inline(always)
     public static func _slideUpBlocks(_ vector: SIMD<Int32>, byUnchecked blocks: Int) -> SIMD<Int32>
     {
         unsafe SIMD<Int32>.slideUpBlocks(vector, byUnchecked: blocks)
     }
 
+    /// See `SIMD<Int32>.slideDownBlocks(_:byUnchecked:)`.
+    ///
+    /// - Requires: `blocks` is in range of `0..<SIMD<Int32>.blockCount`.
     @unsafe @export(implementation) @inline(always)
     public static func _slideDownBlocks(
         _ vector: SIMD<Int32>,
@@ -1726,6 +2185,9 @@ extension Int32 {
         unsafe SIMD<Int32>.slideDownBlocks(vector, byUnchecked: blocks)
     }
 
+    /// See `SIMD<Int32>.combinedSlideDownLanes(_:_:byUnchecked:)`.
+    ///
+    /// - Requires: `lanes` is in range of `1..<SIMD<Int32>.laneCount`.
     @unsafe @export(implementation) @inline(always)
     public static func _combinedSlideDownLanes(
         _ upper: SIMD<Int32>,
@@ -1735,11 +2197,17 @@ extension Int32 {
         unsafe SIMD<Int32>.combinedSlideDownLanes(upper, lower, byUnchecked: lanes)
     }
 
+    /// See `SIMD<Int32>.slideUpLanes(_:byUnchecked:)`.
+    ///
+    /// - Requires: `lanes` is in range of `0..<SIMD<Int32>.laneCount`.
     @unsafe @export(implementation) @inline(always)
     public static func _slideUpLanes(_ vector: SIMD<Int32>, byUnchecked lanes: Int) -> SIMD<Int32> {
         unsafe SIMD<Int32>.slideUpLanes(vector, byUnchecked: lanes)
     }
 
+    /// See `SIMD<Int32>.slideUpLanes(_:byUnchecked:fillingWith:)`.
+    ///
+    /// - Requires: `lanes` is in range of `0...SIMD<Int32>.laneCount`.
     @unsafe @export(implementation) @inline(always)
     public static func _slideUpLanes(
         _ vector: SIMD<Int32>,
@@ -1749,12 +2217,18 @@ extension Int32 {
         unsafe SIMD<Int32>.slideUpLanes(vector, byUnchecked: lanes, fillingWith: fill)
     }
 
+    /// See `SIMD<Int32>.slideDownLanes(_:byUnchecked:)`.
+    ///
+    /// - Requires: `lanes` is in range of `0..<SIMD<Int32>.laneCount`.
     @unsafe @export(implementation) @inline(always)
     public static func _slideDownLanes(_ vector: SIMD<Int32>, byUnchecked lanes: Int) -> SIMD<Int32>
     {
         unsafe SIMD<Int32>.slideDownLanes(vector, byUnchecked: lanes)
     }
 
+    /// See `SIMD<Int32>.slideDownLanes(_:byUnchecked:fillingWith:)`.
+    ///
+    /// - Requires: `lanes` is in range of `0...SIMD<Int32>.laneCount`.
     @unsafe @export(implementation) @inline(always)
     public static func _slideDownLanes(
         _ vector: SIMD<Int32>,
@@ -1764,41 +2238,49 @@ extension Int32 {
         unsafe SIMD<Int32>.slideDownLanes(vector, byUnchecked: lanes, fillingWith: fill)
     }
 
+    /// See `SIMD<Int32>.slide1Down(_:)`.
     @export(implementation) @inline(always)
     public static func _slide1Down(_ vector: SIMD<Int32>) -> SIMD<Int32> {
         SIMD<Int32>.slide1Down(vector)
     }
 
+    /// See `SIMD<Int32>.sum(_:)`.
     @export(implementation) @inline(always)
     public static func _sum(_ vector: SIMD<Int32>) -> Int32 {
         SIMD<Int32>.sum(vector)
     }
 
+    /// Returns the smallest lane of `vector`. See `SIMD<Int32>.smallest(_:)`.
     @export(implementation) @inline(always)
     public static func _smallest(_ vector: SIMD<Int32>) -> Int32 {
         SIMD<Int32>.smallest(vector)
     }
 
+    /// Returns the largest lane of `vector`. See `SIMD<Int32>.largest(_:)`.
     @export(implementation) @inline(always)
     public static func _largest(_ vector: SIMD<Int32>) -> Int32 {
         SIMD<Int32>.largest(vector)
     }
 
+    /// See `SIMD<Int32>.repeatingSum(_:)`.
     @export(implementation) @inline(always)
     public static func _repeatingSum(_ vector: SIMD<Int32>) -> SIMD<Int32> {
         SIMD<Int32>.repeatingSum(vector)
     }
 
+    /// See `SIMD<Int32>.repeatingSmallest(_:)`.
     @export(implementation) @inline(always)
     public static func _repeatingSmallest(_ vector: SIMD<Int32>) -> SIMD<Int32> {
         SIMD<Int32>.repeatingSmallest(vector)
     }
 
+    /// See `SIMD<Int32>.repeatingLargest(_:)`.
     @export(implementation) @inline(always)
     public static func _repeatingLargest(_ vector: SIMD<Int32>) -> SIMD<Int32> {
         SIMD<Int32>.repeatingLargest(vector)
     }
 
+    /// See `SIMD<Int32>.minimum(_:_:where:otherwise:)`.
     @export(implementation) @inline(always)
     public static func _minimum(
         _ lhs: SIMD<Int32>,
@@ -1809,6 +2291,7 @@ extension Int32 {
         SIMD<Int32>.minimum(lhs, rhs, where: mask, otherwise: otherwise)
     }
 
+    /// See `SIMD<Int32>.maximum(_:_:where:otherwise:)`.
     @export(implementation) @inline(always)
     public static func _maximum(
         _ lhs: SIMD<Int32>,
@@ -1819,6 +2302,7 @@ extension Int32 {
         SIMD<Int32>.maximum(lhs, rhs, where: mask, otherwise: otherwise)
     }
 
+    /// See `SIMD<Int32>.adding(_:_:where:otherwise:)`.
     @export(implementation) @inline(always)
     public static func _adding(
         _ lhs: SIMD<Int32>,
@@ -1829,6 +2313,7 @@ extension Int32 {
         SIMD<Int32>.adding(lhs, rhs, where: mask, otherwise: otherwise)
     }
 
+    /// See `SIMD<Int32>.subtracting(_:_:where:otherwise:)`.
     @export(implementation) @inline(always)
     public static func _subtracting(
         _ lhs: SIMD<Int32>,
@@ -1839,6 +2324,7 @@ extension Int32 {
         SIMD<Int32>.subtracting(lhs, rhs, where: mask, otherwise: otherwise)
     }
 
+    /// See `SIMD<Int32>.multiplying(_:_:where:otherwise:)`.
     @export(implementation) @inline(always)
     public static func _multiplying(
         _ lhs: SIMD<Int32>,
@@ -1849,6 +2335,7 @@ extension Int32 {
         SIMD<Int32>.multiplying(lhs, rhs, where: mask, otherwise: otherwise)
     }
 
+    /// See `SIMD<Int32>.dividing(_:_:where:otherwise:)`.
     @export(implementation) @inline(always)
     public static func _dividing(
         _ lhs: SIMD<Int32>,
@@ -1859,6 +2346,7 @@ extension Int32 {
         SIMD<Int32>.dividing(lhs, rhs, where: mask, otherwise: otherwise)
     }
 
+    /// See `SIMD<Int32>.multiplyAdding(_:_:_:where:otherwise:)`.
     @export(implementation) @inline(always)
     public static func _multiplyAdding(
         _ lhs: SIMD<Int32>,
@@ -1870,6 +2358,7 @@ extension Int32 {
         SIMD<Int32>.multiplyAdding(lhs, rhs, addend, where: mask, otherwise: otherwise)
     }
 
+    /// See `SIMD<Int32>.multiplySubtracting(_:_:_:where:otherwise:)`.
     @export(implementation) @inline(always)
     public static func _multiplySubtracting(
         _ lhs: SIMD<Int32>,
@@ -1881,6 +2370,7 @@ extension Int32 {
         SIMD<Int32>.multiplySubtracting(lhs, rhs, addend, where: mask, otherwise: otherwise)
     }
 
+    /// See `SIMD<Int32>.negatedMultiplyAdding(_:_:_:where:otherwise:)`.
     @export(implementation) @inline(always)
     public static func _negatedMultiplyAdding(
         _ lhs: SIMD<Int32>,
@@ -1892,6 +2382,7 @@ extension Int32 {
         SIMD<Int32>.negatedMultiplyAdding(lhs, rhs, addend, where: mask, otherwise: otherwise)
     }
 
+    /// See `SIMD<Int32>.negatedMultiplySubtracting(_:_:_:where:otherwise:)`.
     @export(implementation) @inline(always)
     public static func _negatedMultiplySubtracting(
         _ lhs: SIMD<Int32>,
@@ -1903,6 +2394,7 @@ extension Int32 {
         SIMD<Int32>.negatedMultiplySubtracting(lhs, rhs, addend, where: mask, otherwise: otherwise)
     }
 
+    /// See `SIMD<Int32>.remainder(_:_:where:otherwise:)`.
     @export(implementation) @inline(always)
     public static func _remainder(
         _ lhs: SIMD<Int32>,
@@ -1913,6 +2405,7 @@ extension Int32 {
         SIMD<Int32>.remainder(lhs, rhs, where: mask, otherwise: otherwise)
     }
 
+    /// See `SIMD<Int32>.magnitude(_:where:otherwise:)`.
     @export(implementation) @inline(always)
     public static func _magnitude(
         _ vector: SIMD<Int32>,
@@ -1922,6 +2415,7 @@ extension Int32 {
         SIMD<Int32>.magnitude(vector, where: mask, otherwise: otherwise)
     }
 
+    /// Returns `mask[i] ? max(lhs[i], rhs[i]) : 0`. See `SIMD<Int32>.maximum(_:_:where:)`.
     @export(implementation) @inline(always)
     public static func _maximum(
         _ lhs: SIMD<Int32>,
@@ -1931,6 +2425,7 @@ extension Int32 {
         SIMD<Int32>.maximum(lhs, rhs, where: mask)
     }
 
+    /// See `SIMD<Int32>.adding(_:_:where:)`.
     @export(implementation) @inline(always)
     public static func _adding(
         _ lhs: SIMD<Int32>,
@@ -1940,6 +2435,7 @@ extension Int32 {
         SIMD<Int32>.adding(lhs, rhs, where: mask)
     }
 
+    /// See `SIMD<Int32>.subtracting(_:_:where:)`.
     @export(implementation) @inline(always)
     public static func _subtracting(
         _ lhs: SIMD<Int32>,
@@ -1949,6 +2445,7 @@ extension Int32 {
         SIMD<Int32>.subtracting(lhs, rhs, where: mask)
     }
 
+    /// See `SIMD<Int32>.multiplying(_:_:where:)`.
     @export(implementation) @inline(always)
     public static func _multiplying(
         _ lhs: SIMD<Int32>,
@@ -1958,6 +2455,7 @@ extension Int32 {
         SIMD<Int32>.multiplying(lhs, rhs, where: mask)
     }
 
+    /// Returns `mask[i] ? lhs[i] / rhs[i] : 0`. See `SIMD<Int32>.dividing(_:_:where:)`.
     @export(implementation) @inline(always)
     public static func _dividing(
         _ lhs: SIMD<Int32>,
@@ -1967,6 +2465,7 @@ extension Int32 {
         SIMD<Int32>.dividing(lhs, rhs, where: mask)
     }
 
+    /// See `SIMD<Int32>.multiplyAdding(_:_:_:where:)`.
     @export(implementation) @inline(always)
     public static func _multiplyAdding(
         _ lhs: SIMD<Int32>,
@@ -1977,6 +2476,7 @@ extension Int32 {
         SIMD<Int32>.multiplyAdding(lhs, rhs, addend, where: mask)
     }
 
+    /// See `SIMD<Int32>.multiplySubtracting(_:_:_:where:)`.
     @export(implementation) @inline(always)
     public static func _multiplySubtracting(
         _ lhs: SIMD<Int32>,
@@ -1987,6 +2487,7 @@ extension Int32 {
         SIMD<Int32>.multiplySubtracting(lhs, rhs, addend, where: mask)
     }
 
+    /// See `SIMD<Int32>.negatedMultiplyAdding(_:_:_:where:)`.
     @export(implementation) @inline(always)
     public static func _negatedMultiplyAdding(
         _ lhs: SIMD<Int32>,
@@ -1997,6 +2498,7 @@ extension Int32 {
         SIMD<Int32>.negatedMultiplyAdding(lhs, rhs, addend, where: mask)
     }
 
+    /// See `SIMD<Int32>.negatedMultiplySubtracting(_:_:_:where:)`.
     @export(implementation) @inline(always)
     public static func _negatedMultiplySubtracting(
         _ lhs: SIMD<Int32>,
@@ -2007,6 +2509,7 @@ extension Int32 {
         SIMD<Int32>.negatedMultiplySubtracting(lhs, rhs, addend, where: mask)
     }
 
+    /// See `SIMD<Int32>.magnitude(_:where:)`.
     @export(implementation) @inline(always)
     public static func _magnitude(
         _ vector: SIMD<Int32>,
@@ -2015,6 +2518,7 @@ extension Int32 {
         SIMD<Int32>.magnitude(vector, where: mask)
     }
 
+    /// Returns `mask[i] ? vector[i] << bits[i] : 0`. See `SIMD<Int32>.shiftedLeft(_:by:where:)`.
     @export(implementation) @inline(always)
     public static func _shiftedLeft(
         _ vector: SIMD<Int32>,
@@ -2024,6 +2528,7 @@ extension Int32 {
         SIMD<Int32>.shiftedLeft(vector, by: bits, where: mask)
     }
 
+    /// See `SIMD<Int32>.shiftedLeft(_:by:where:otherwise:)`.
     @export(implementation) @inline(always)
     public static func _shiftedLeft(
         _ vector: SIMD<Int32>,
@@ -2034,6 +2539,7 @@ extension Int32 {
         SIMD<Int32>.shiftedLeft(vector, by: bits, where: mask, otherwise: otherwise)
     }
 
+    /// Returns `mask[i] ? vector[i] >> bits[i] : 0`. See `SIMD<Int32>.shiftedRight(_:by:where:)`.
     @export(implementation) @inline(always)
     public static func _shiftedRight(
         _ vector: SIMD<Int32>,
@@ -2043,6 +2549,7 @@ extension Int32 {
         SIMD<Int32>.shiftedRight(vector, by: bits, where: mask)
     }
 
+    /// See `SIMD<Int32>.shiftedRight(_:by:where:otherwise:)`.
     @export(implementation) @inline(always)
     public static func _shiftedRight(
         _ vector: SIMD<Int32>,
@@ -2053,6 +2560,7 @@ extension Int32 {
         SIMD<Int32>.shiftedRight(vector, by: bits, where: mask, otherwise: otherwise)
     }
 
+    /// Returns `mask[i] ? vector[i] << bits : 0`. See `SIMD<Int32>.shiftedLeft(_:by:where:)`.
     @export(implementation) @inline(always)
     public static func _shiftedLeft(
         _ vector: SIMD<Int32>,
@@ -2062,6 +2570,7 @@ extension Int32 {
         SIMD<Int32>.shiftedLeft(vector, by: bits, where: mask)
     }
 
+    /// See `SIMD<Int32>.shiftedLeft(_:by:where:otherwise:)`.
     @export(implementation) @inline(always)
     public static func _shiftedLeft(
         _ vector: SIMD<Int32>,
@@ -2072,6 +2581,7 @@ extension Int32 {
         SIMD<Int32>.shiftedLeft(vector, by: bits, where: mask, otherwise: otherwise)
     }
 
+    /// Returns `mask[i] ? vector[i] >> bits : 0`. See `SIMD<Int32>.shiftedRight(_:by:where:)`.
     @export(implementation) @inline(always)
     public static func _shiftedRight(
         _ vector: SIMD<Int32>,
@@ -2081,6 +2591,7 @@ extension Int32 {
         SIMD<Int32>.shiftedRight(vector, by: bits, where: mask)
     }
 
+    /// See `SIMD<Int32>.shiftedRight(_:by:where:otherwise:)`.
     @export(implementation) @inline(always)
     public static func _shiftedRight(
         _ vector: SIMD<Int32>,
@@ -2091,6 +2602,7 @@ extension Int32 {
         SIMD<Int32>.shiftedRight(vector, by: bits, where: mask, otherwise: otherwise)
     }
 
+    /// Returns `mask[i] ? lhs[i] == rhs[i] : false`. See `SIMD<Int32>.equalTo(_:_:where:)`.
     @export(implementation) @inline(always)
     public static func _equalTo(
         _ lhs: SIMD<Int32>,
@@ -2100,6 +2612,7 @@ extension Int32 {
         SIMD<Int32>.equalTo(lhs, rhs, where: mask)
     }
 
+    /// Returns `mask[i] ? lhs[i] != rhs[i] : false`. See `SIMD<Int32>.notEqualTo(_:_:where:)`.
     @export(implementation) @inline(always)
     public static func _notEqualTo(
         _ lhs: SIMD<Int32>,
@@ -2109,6 +2622,7 @@ extension Int32 {
         SIMD<Int32>.notEqualTo(lhs, rhs, where: mask)
     }
 
+    /// Returns `mask[i] ? lhs[i] < rhs[i] : false`. See `SIMD<Int32>.lessThan(_:_:where:)`.
     @export(implementation) @inline(always)
     public static func _lessThan(
         _ lhs: SIMD<Int32>,
@@ -2118,6 +2632,7 @@ extension Int32 {
         SIMD<Int32>.lessThan(lhs, rhs, where: mask)
     }
 
+    /// Returns `mask[i] ? lhs[i] > rhs[i] : false`. See `SIMD<Int32>.greaterThan(_:_:where:)`.
     @export(implementation) @inline(always)
     public static func _greaterThan(
         _ lhs: SIMD<Int32>,

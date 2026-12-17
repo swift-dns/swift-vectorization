@@ -3,106 +3,201 @@
 public import CVectorizationOps
 
 extension SIMD where Lane == BFloat16 {
+    /// Creates a vector from the bits returned by `raw`.
+    ///
+    /// - Parameters:
+    ///   - raw: The lane values in the target's vector layout.
     @export(implementation) @inline(always)
     public init(raw: cvectorization_ops_raw_vector_bf16) {
         self.raw = raw
     }
 
+    /// Creates a vector by reinterpreting the bits of each `UInt16` lane as a `BFloat16`.
+    ///
+    /// For example, a lane containing `0x3F80` becomes `1.0`.
+    ///
+    /// - Parameters:
+    ///   - simd: The bit patterns in lane order.
     @export(implementation) @inline(always)
     public init(_ simd: SIMDType) {
         raw = cvectorization_ops_to_raw_vector_bf16(simd)
     }
 
+    /// The bits of each `BFloat16` lane reinterpreted as a `UInt16`.
+    ///
+    /// A lane whose value is `1.0` appears as `0x3F80`. To recover the first
+    /// value, use `BFloat16(bitPattern: vector.simd[0])`.
     @export(implementation) @inline(always)
     public var simd: SIMDType { cvectorization_ops_from_raw_vector_bf16(raw) }
 }
 
 extension SIMD.Mask where Lane == BFloat16 {
+    /// Creates a mask with `false` for all-zero lanes and `true` for lanes with all bits set.
+    ///
+    /// The result is implementation-defined for other bit patterns.
+    ///
+    /// - Parameters:
+    ///   - raw: The lane bits in the target's mask layout.
     @export(implementation) @inline(always)
     public init(raw: cvectorization_ops_raw_mask_bf16) {
         self.raw = raw
     }
 
+    /// Creates a mask from the lane bits of a standard library `SIMDMask`.
+    ///
+    /// - Parameters:
+    ///   - simd: The source mask in lane order.
     @export(implementation) @inline(always)
     public init(_ simd: SIMDType) {
         raw = cvectorization_ops_to_raw_mask_bf16(simd._storage)
     }
 
+    /// The lane bits as a standard library `SIMDMask`.
+    ///
+    /// The returned mask's subscript reads the sign bit of each lane.
     @export(implementation) @inline(always)
     public var simd: SIMDType { SIMDType(cvectorization_ops_from_raw_mask_bf16(raw)) }
 }
 
 extension SIMD.HalfVector where Lane == BFloat16 {
+    /// Creates a vector from the bits returned by `raw`.
+    ///
+    /// - Parameters:
+    ///   - raw: The lane values in the target's vector layout.
     @export(implementation) @inline(always)
     public init(raw: cvectorization_ops_raw_half_vector_bf16) {
         self.raw = raw
     }
 
+    /// Creates a vector by reinterpreting the bits of each `UInt16` lane as a `BFloat16`.
+    ///
+    /// For example, a lane containing `0x3F80` becomes `1.0`.
+    ///
+    /// - Parameters:
+    ///   - simd: The bit patterns in lane order.
     @export(implementation) @inline(always)
     public init(_ simd: SIMDType) {
         raw = cvectorization_ops_to_raw_half_vector_bf16(simd)
     }
 
+    /// The bits of each `BFloat16` lane reinterpreted as a `UInt16`.
+    ///
+    /// A lane whose value is `1.0` appears as `0x3F80`. To recover the first
+    /// value, use `BFloat16(bitPattern: vector.simd[0])`.
     @export(implementation) @inline(always)
     public var simd: SIMDType { cvectorization_ops_from_raw_half_vector_bf16(raw) }
 }
 
 extension SIMD.HalfMask where Lane == BFloat16 {
+    /// Creates a mask with `false` for all-zero lanes and `true` for lanes with all bits set.
+    ///
+    /// The result is implementation-defined for other bit patterns.
+    ///
+    /// - Parameters:
+    ///   - raw: The lane bits in the target's mask layout.
     @export(implementation) @inline(always)
     public init(raw: cvectorization_ops_raw_half_mask_bf16) {
         self.raw = raw
     }
 
+    /// Creates a mask with `false` for each zero lane and `true` for each lane equal to `-1`.
+    ///
+    /// The result is implementation-defined for other bit patterns.
+    ///
+    /// - Parameters:
+    ///   - simd: The signed integers in lane order.
     @export(implementation) @inline(always)
     public init(_ simd: SIMDType) {
         raw = cvectorization_ops_to_raw_half_mask_bf16(simd)
     }
 
+    /// The mask's lane bits as signed integers, in lane order.
     @export(implementation) @inline(always)
     public var simd: SIMDType { cvectorization_ops_from_raw_half_mask_bf16(raw) }
 }
 
 extension SIMD.QuarterVector where Lane == BFloat16 {
+    /// Creates a vector from the bits returned by `raw`.
+    ///
+    /// - Parameters:
+    ///   - raw: The lane values in the target's vector layout.
     @export(implementation) @inline(always)
     public init(raw: cvectorization_ops_raw_quarter_vector_bf16) {
         self.raw = raw
     }
 
+    /// Creates a vector by reinterpreting the bits of each `UInt16` lane as a `BFloat16`.
+    ///
+    /// For example, a lane containing `0x3F80` becomes `1.0`.
+    ///
+    /// - Parameters:
+    ///   - simd: The bit patterns in lane order.
     @export(implementation) @inline(always)
     public init(_ simd: SIMDType) {
         raw = cvectorization_ops_to_raw_quarter_vector_bf16(simd)
     }
 
+    /// The bits of each `BFloat16` lane reinterpreted as a `UInt16`.
+    ///
+    /// A lane whose value is `1.0` appears as `0x3F80`. To recover the first
+    /// value, use `BFloat16(bitPattern: vector.simd[0])`.
     @export(implementation) @inline(always)
     public var simd: SIMDType { cvectorization_ops_from_raw_quarter_vector_bf16(raw) }
 }
 
 extension SIMD.QuarterMask where Lane == BFloat16 {
+    /// Creates a mask with `false` for all-zero lanes and `true` for lanes with all bits set.
+    ///
+    /// The result is implementation-defined for other bit patterns.
+    ///
+    /// - Parameters:
+    ///   - raw: The lane bits in the target's mask layout.
     @export(implementation) @inline(always)
     public init(raw: cvectorization_ops_raw_quarter_mask_bf16) {
         self.raw = raw
     }
 
+    /// Creates a mask with `false` for each zero lane and `true` for each lane equal to `-1`.
+    ///
+    /// The result is implementation-defined for other bit patterns.
+    ///
+    /// - Parameters:
+    ///   - simd: The signed integers in lane order.
     @export(implementation) @inline(always)
     public init(_ simd: SIMDType) {
         raw = cvectorization_ops_to_raw_quarter_mask_bf16(simd)
     }
 
+    /// The mask's lane bits as signed integers, in lane order.
     @export(implementation) @inline(always)
     public var simd: SIMDType { cvectorization_ops_from_raw_quarter_mask_bf16(raw) }
 }
 
 extension SIMD.BlockVector where Lane == BFloat16 {
+    /// Creates a vector from the bits returned by `raw`.
+    ///
+    /// - Parameters:
+    ///   - raw: The lane values in the target's vector layout.
     @export(implementation) @inline(always)
     public init(raw: cvectorization_ops_raw_block_bf16) {
         self.raw = raw
     }
 
+    /// Creates a vector by reinterpreting the bits of each `UInt16` lane as a `BFloat16`.
+    ///
+    /// For example, a lane containing `0x3F80` becomes `1.0`.
+    ///
+    /// - Parameters:
+    ///   - simd: The bit patterns in lane order.
     @export(implementation) @inline(always)
     public init(_ simd: SIMDType) {
         raw = cvectorization_ops_to_raw_block_bf16(simd)
     }
 
+    /// The bits of each `BFloat16` lane reinterpreted as a `UInt16`.
+    ///
+    /// A lane whose value is `1.0` appears as `0x3F80`. To recover the first
+    /// value, use `BFloat16(bitPattern: vector.simd[0])`.
     @export(implementation) @inline(always)
     public var simd: SIMDType { cvectorization_ops_from_raw_block_bf16(raw) }
 }

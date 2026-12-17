@@ -3,25 +3,40 @@
 public import CVectorizationOps
 
 extension Float: SIMDFloatElement, SIMDWidenableElement, SIMDGatherableElement {
+    /// The representation of `SIMD<Float>` passed to the C ops.
     public typealias _RawVector = cvectorization_ops_vector_f32
+    /// The representation of `SIMD<Float>.Mask` passed to the C ops.
     public typealias _RawMask = cvectorization_ops_raw_mask_f32
+    /// The Swift representation of `SIMD<Float>` in lane order.
     public typealias _SIMDVector = cvectorization_ops_vector_f32
+    /// The Swift `SIMDMask` type of `SIMD<Float>.Mask.simd`.
     public typealias _SIMDMask = SIMDMask<cvectorization_ops_mask_f32>
+    /// The representation of `SIMD<Float>.HalfVector` passed to the C ops.
     public typealias _RawHalfVector = cvectorization_ops_raw_half_vector_f32
+    /// The representation of `SIMD<Float>.HalfMask` passed to the C ops.
     public typealias _RawHalfMask = cvectorization_ops_raw_half_mask_f32
+    /// The Swift representation of `SIMD<Float>.HalfVector` in lane order.
     public typealias _SIMDHalfVector = cvectorization_ops_half_vector_f32
+    /// The signed integer lanes that hold the mask bits of `SIMD<Float>.HalfMask.simd`.
     public typealias _SIMDHalfMask = cvectorization_ops_half_mask_f32
+    /// The representation of `SIMD<Float>.BlockVector` passed to the C ops.
     public typealias _RawBlockVector = cvectorization_ops_raw_block_f32
+    /// The Swift representation of `SIMD<Float>.BlockVector` in lane order.
     public typealias _SIMDBlockVector = cvectorization_ops_block_f32
+    /// The integer type of each index in `SIMD<Float>.Indices`.
     public typealias IndexLane = Int32
+    /// The unsigned integer type of the same size as `Float`.
     public typealias UnsignedLane = UInt32
+    /// The signed integer type of the same size as `Float`.
     public typealias SignedLane = Int32
+    /// The floating-point type twice the size of `Float`.
     public typealias WideLane = Double
 }
 
 #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
 @available(SwiftStdlib 5.3, *)
 extension Float: SIMDNarrowableElement {
+    /// The floating-point type half the size of `Float`.
     public typealias NarrowLane = Float16
 }
 #endif

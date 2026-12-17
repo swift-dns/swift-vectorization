@@ -4,12 +4,16 @@
 
 @available(SwiftStdlib 5.3, *)
 extension Float16 {
+    /// See `SIMD<Float16>.largest(_:where:)`.
     @export(implementation) @inline(always)
     public static func _largest(_ vector: SIMD<Float16>, where mask: SIMD<Float16>.Mask) -> Float16
     {
         SIMD<Float16>.largest(vector, where: mask)
     }
 
+    /// Returns block `index` of `vector`. See `SIMD<Float16>.block(_:atUnchecked:)`.
+    ///
+    /// - Requires: `index` is in range of `0..<SIMD<Float16>.blockCount`.
     @unsafe @export(implementation) @inline(always)
     public static func _block(
         _ vector: SIMD<Float16>,
@@ -18,6 +22,9 @@ extension Float16 {
         unsafe SIMD<Float16>.block(vector, atUnchecked: index)
     }
 
+    /// See `SIMD<Float16>.replacingBlock(_:atUnchecked:with:)`.
+    ///
+    /// - Requires: `index` is in range of `0..<SIMD<Float16>.blockCount`.
     @unsafe @export(implementation) @inline(always)
     public static func _replacingBlock(
         _ vector: SIMD<Float16>,
@@ -27,6 +34,7 @@ extension Float16 {
         unsafe SIMD<Float16>.replacingBlock(vector, atUnchecked: index, with: block)
     }
 
+    /// Returns a tuple of `first` and `second`. See `SIMD<Float16>.create2(_:_:)`.
     @export(implementation) @inline(always)
     public static func _create2(
         _ first: SIMD<Float16>,
@@ -35,6 +43,9 @@ extension Float16 {
         SIMD<Float16>.create2(first, second)
     }
 
+    /// Returns the vector of `tuple` at `index`. See `SIMD<Float16>.get2(_:atUnchecked:)`.
+    ///
+    /// - Requires: `index` is in range of `0..<2`.
     @unsafe @export(implementation) @inline(always)
     public static func _get2(
         _ tuple: (SIMD<Float16>, SIMD<Float16>),
@@ -43,6 +54,9 @@ extension Float16 {
         unsafe SIMD<Float16>.get2(tuple, atUnchecked: index)
     }
 
+    /// See `SIMD<Float16>.set2(_:atUnchecked:to:)`.
+    ///
+    /// - Requires: `index` is in range of `0..<2`.
     @unsafe @export(implementation) @inline(always)
     public static func _set2(
         _ tuple: (SIMD<Float16>, SIMD<Float16>),
@@ -52,6 +66,7 @@ extension Float16 {
         unsafe SIMD<Float16>.set2(tuple, atUnchecked: index, to: vector)
     }
 
+    /// Returns a tuple of `first`, `second` and `third`. See `SIMD<Float16>.create3(_:_:_:)`.
     @export(implementation) @inline(always)
     public static func _create3(
         _ first: SIMD<Float16>,
@@ -61,6 +76,9 @@ extension Float16 {
         SIMD<Float16>.create3(first, second, third)
     }
 
+    /// Returns the vector of `tuple` at `index`. See `SIMD<Float16>.get3(_:atUnchecked:)`.
+    ///
+    /// - Requires: `index` is in range of `0..<3`.
     @unsafe @export(implementation) @inline(always)
     public static func _get3(
         _ tuple: (SIMD<Float16>, SIMD<Float16>, SIMD<Float16>),
@@ -69,6 +87,9 @@ extension Float16 {
         unsafe SIMD<Float16>.get3(tuple, atUnchecked: index)
     }
 
+    /// See `SIMD<Float16>.set3(_:atUnchecked:to:)`.
+    ///
+    /// - Requires: `index` is in range of `0..<3`.
     @unsafe @export(implementation) @inline(always)
     public static func _set3(
         _ tuple: (SIMD<Float16>, SIMD<Float16>, SIMD<Float16>),
@@ -78,6 +99,7 @@ extension Float16 {
         unsafe SIMD<Float16>.set3(tuple, atUnchecked: index, to: vector)
     }
 
+    /// See `SIMD<Float16>.create4(_:_:_:_:)`.
     @export(implementation) @inline(always)
     public static func _create4(
         _ first: SIMD<Float16>,
@@ -88,6 +110,9 @@ extension Float16 {
         SIMD<Float16>.create4(first, second, third, fourth)
     }
 
+    /// Returns the vector of `tuple` at `index`. See `SIMD<Float16>.get4(_:atUnchecked:)`.
+    ///
+    /// - Requires: `index` is in range of `0..<4`.
     @unsafe @export(implementation) @inline(always)
     public static func _get4(
         _ tuple: (SIMD<Float16>, SIMD<Float16>, SIMD<Float16>, SIMD<Float16>),
@@ -96,6 +121,9 @@ extension Float16 {
         unsafe SIMD<Float16>.get4(tuple, atUnchecked: index)
     }
 
+    /// See `SIMD<Float16>.set4(_:atUnchecked:to:)`.
+    ///
+    /// - Requires: `index` is in range of `0..<4`.
     @unsafe @export(implementation) @inline(always)
     public static func _set4(
         _ tuple: (SIMD<Float16>, SIMD<Float16>, SIMD<Float16>, SIMD<Float16>),
@@ -105,6 +133,10 @@ extension Float16 {
         unsafe SIMD<Float16>.set4(tuple, atUnchecked: index, to: vector)
     }
 
+    /// See `SIMD<Float16>.storeStreaming(_:to:)`.
+    ///
+    /// - Requires: `target` is valid for writing `SIMD<Float16>.laneCount` elements and is aligned
+    ///   to the vector size (`SIMD<Float16>.alignment` bytes).
     @export(implementation) @inline(always)
     public static func _storeStreaming(
         _ vector: SIMD<Float16>,
@@ -113,6 +145,10 @@ extension Float16 {
         unsafe SIMD<Float16>.storeStreaming(vector, to: target)
     }
 
+    /// See `SIMD<Float16>.storeStreaming(_:toUnchecked:)`.
+    ///
+    /// - Requires: `span` has at least `SIMD<Float16>.laneCount` elements and starts at an address
+    ///   aligned to the vector size (`SIMD<Float16>.alignment` bytes).
     @unsafe @export(implementation) @inline(always)
     public static func _storeStreaming(
         _ vector: SIMD<Float16>,
@@ -121,6 +157,7 @@ extension Float16 {
         unsafe SIMD<Float16>.storeStreaming(vector, toUnchecked: &span)
     }
 
+    /// See `SIMD<Float16>.compressed(_:where:)`.
     @export(implementation) @inline(always)
     public static func _compressed(
         _ vector: SIMD<Float16>,
@@ -129,6 +166,7 @@ extension Float16 {
         SIMD<Float16>.compressed(vector, where: mask)
     }
 
+    /// See `SIMD<Float16>.compressedNot(_:where:)`.
     @export(implementation) @inline(always)
     public static func _compressedNot(
         _ vector: SIMD<Float16>,
@@ -137,6 +175,9 @@ extension Float16 {
         SIMD<Float16>.compressedNot(vector, where: mask)
     }
 
+    /// See `SIMD<Float16>.compressed(_:bits:)`.
+    ///
+    /// - Requires: `bits` is valid for reading `(SIMD<Float16>.laneCount + 7) / 8` bytes.
     @export(implementation) @inline(always)
     public static func _compressed(
         _ vector: SIMD<Float16>,
@@ -145,6 +186,9 @@ extension Float16 {
         unsafe SIMD<Float16>.compressed(vector, bits: bits)
     }
 
+    /// See `SIMD<Float16>.compressed(_:bitsUnchecked:)`.
+    ///
+    /// - Requires: `span` has at least `(SIMD<Float16>.laneCount + 7) / 8` elements.
     @unsafe @export(implementation) @inline(always)
     public static func _compressed(
         _ vector: SIMD<Float16>,
@@ -153,6 +197,7 @@ extension Float16 {
         unsafe SIMD<Float16>.compressed(vector, bitsUnchecked: span)
     }
 
+    /// See `SIMD<Float16>.partitioned(_:where:)`.
     @export(implementation) @inline(always)
     public static func _partitioned(
         _ vector: SIMD<Float16>,
@@ -161,6 +206,9 @@ extension Float16 {
         SIMD<Float16>.partitioned(vector, where: mask)
     }
 
+    /// See `SIMD<Float16>.storeCompressed(_:where:to:)`.
+    ///
+    /// - Requires: `target` is valid for writing `SIMD<Float16>.laneCount` elements.
     @export(implementation) @inline(always)
     public static func _storeCompressed(
         _ vector: SIMD<Float16>,
@@ -170,6 +218,9 @@ extension Float16 {
         unsafe SIMD<Float16>.storeCompressed(vector, where: mask, to: target)
     }
 
+    /// See `SIMD<Float16>.storeCompressed(_:where:toUnchecked:)`.
+    ///
+    /// - Requires: `span` has at least `SIMD<Float16>.laneCount` elements.
     @unsafe @export(implementation) @inline(always)
     public static func _storeCompressed(
         _ vector: SIMD<Float16>,
@@ -179,6 +230,9 @@ extension Float16 {
         unsafe SIMD<Float16>.storeCompressed(vector, where: mask, toUnchecked: &span)
     }
 
+    /// See `SIMD<Float16>.storeCompressedBlended(_:where:to:)`.
+    ///
+    /// - Requires: `target` is valid for writing `SIMD<Float16>.laneCount` elements.
     @export(implementation) @inline(always)
     public static func _storeCompressedBlended(
         _ vector: SIMD<Float16>,
@@ -188,6 +242,9 @@ extension Float16 {
         unsafe SIMD<Float16>.storeCompressedBlended(vector, where: mask, to: target)
     }
 
+    /// See `SIMD<Float16>.storeCompressedBlended(_:where:toUnchecked:)`.
+    ///
+    /// - Requires: `span` has at least `SIMD<Float16>.laneCount` elements.
     @unsafe @export(implementation) @inline(always)
     public static func _storeCompressedBlended(
         _ vector: SIMD<Float16>,
@@ -197,6 +254,10 @@ extension Float16 {
         unsafe SIMD<Float16>.storeCompressedBlended(vector, where: mask, toUnchecked: &span)
     }
 
+    /// See `SIMD<Float16>.storeCompressed(_:bits:to:)`.
+    ///
+    /// - Requires: `bits` is valid for reading `(SIMD<Float16>.laneCount + 7) / 8` bytes and
+    ///   `target` is valid for writing `SIMD<Float16>.laneCount` elements.
     @export(implementation) @inline(always)
     public static func _storeCompressed(
         _ vector: SIMD<Float16>,
@@ -206,6 +267,10 @@ extension Float16 {
         unsafe SIMD<Float16>.storeCompressed(vector, bits: bits, to: target)
     }
 
+    /// See `SIMD<Float16>.storeCompressed(_:bitsUnchecked:toUnchecked:)`.
+    ///
+    /// - Requires: `bits` has at least `(SIMD<Float16>.laneCount + 7) / 8` elements and `target`
+    ///   has at least `SIMD<Float16>.laneCount` elements.
     @unsafe @export(implementation) @inline(always)
     public static func _storeCompressed(
         _ vector: SIMD<Float16>,
@@ -215,6 +280,7 @@ extension Float16 {
         unsafe SIMD<Float16>.storeCompressed(vector, bitsUnchecked: bits, toUnchecked: &target)
     }
 
+    /// See `SIMD<Float16>.expanded(_:where:)`.
     @export(implementation) @inline(always)
     public static func _expanded(
         _ vector: SIMD<Float16>,
@@ -223,6 +289,9 @@ extension Float16 {
         SIMD<Float16>.expanded(vector, where: mask)
     }
 
+    /// See `SIMD<Float16>.loadExpanded(from:where:)`.
+    ///
+    /// - Requires: `source` is valid for reading `SIMD<Float16>.laneCount` elements.
     @export(implementation) @inline(always)
     public static func _loadExpanded(
         from source: UnsafePointer<Float16>,
@@ -231,6 +300,9 @@ extension Float16 {
         unsafe SIMD<Float16>.loadExpanded(from: source, where: mask)
     }
 
+    /// See `SIMD<Float16>.loadExpanded(fromUnchecked:where:)`.
+    ///
+    /// - Requires: `span` has at least `SIMD<Float16>.laneCount` elements.
     @unsafe @export(implementation) @inline(always)
     public static func _loadExpanded(
         fromUnchecked span: Span<Float16>,
@@ -239,6 +311,9 @@ extension Float16 {
         unsafe SIMD<Float16>.loadExpanded(fromUnchecked: span, where: mask)
     }
 
+    /// See `SIMD<Float16>.loadExpanded(from:where:otherwise:)`.
+    ///
+    /// - Requires: `source` is valid for reading `SIMD<Float16>.laneCount` elements.
     @export(implementation) @inline(always)
     public static func _loadExpanded(
         from source: UnsafePointer<Float16>,
@@ -248,6 +323,9 @@ extension Float16 {
         unsafe SIMD<Float16>.loadExpanded(from: source, where: mask, otherwise: otherwise)
     }
 
+    /// See `SIMD<Float16>.loadExpanded(fromUnchecked:where:otherwise:)`.
+    ///
+    /// - Requires: `span` has at least `SIMD<Float16>.laneCount` elements.
     @unsafe @export(implementation) @inline(always)
     public static func _loadExpanded(
         fromUnchecked span: Span<Float16>,
@@ -257,6 +335,7 @@ extension Float16 {
         unsafe SIMD<Float16>.loadExpanded(fromUnchecked: span, where: mask, otherwise: otherwise)
     }
 
+    /// See `SIMD<Float16>.interleavingLower(_:_:)`.
     @export(implementation) @inline(always)
     public static func _interleavingLower(
         _ lhs: SIMD<Float16>,
@@ -265,6 +344,7 @@ extension Float16 {
         SIMD<Float16>.interleavingLower(lhs, rhs)
     }
 
+    /// See `SIMD<Float16>.interleavingUpper(_:_:)`.
     @export(implementation) @inline(always)
     public static func _interleavingUpper(
         _ lhs: SIMD<Float16>,
@@ -273,6 +353,7 @@ extension Float16 {
         SIMD<Float16>.interleavingUpper(lhs, rhs)
     }
 
+    /// Returns `i % 2 == 0 ? lhs[i] : rhs[i - 1]`. See `SIMD<Float16>.interleavingEven(_:_:)`.
     @export(implementation) @inline(always)
     public static func _interleavingEven(
         _ lhs: SIMD<Float16>,
@@ -281,38 +362,45 @@ extension Float16 {
         SIMD<Float16>.interleavingEven(lhs, rhs)
     }
 
+    /// Returns `i % 2 == 0 ? lhs[i + 1] : rhs[i]`. See `SIMD<Float16>.interleavingOdd(_:_:)`.
     @export(implementation) @inline(always)
     public static func _interleavingOdd(_ lhs: SIMD<Float16>, _ rhs: SIMD<Float16>) -> SIMD<Float16>
     {
         SIMD<Float16>.interleavingOdd(lhs, rhs)
     }
 
+    /// Returns `i % 2 == 0 ? even[i] : odd[i]`. See `SIMD<Float16>.oddEven(_:_:)`.
     @export(implementation) @inline(always)
     public static func _oddEven(_ odd: SIMD<Float16>, _ even: SIMD<Float16>) -> SIMD<Float16> {
         SIMD<Float16>.oddEven(odd, even)
     }
 
+    /// Returns `vector[i & ~1]`. See `SIMD<Float16>.duplicatingEven(_:)`.
     @export(implementation) @inline(always)
     public static func _duplicatingEven(_ vector: SIMD<Float16>) -> SIMD<Float16> {
         SIMD<Float16>.duplicatingEven(vector)
     }
 
+    /// Returns `vector[i | 1]`. See `SIMD<Float16>.duplicatingOdd(_:)`.
     @export(implementation) @inline(always)
     public static func _duplicatingOdd(_ vector: SIMD<Float16>) -> SIMD<Float16> {
         SIMD<Float16>.duplicatingOdd(vector)
     }
 
+    /// See `SIMD<Float16>.oddEvenBlocks(_:_:)`.
     @export(implementation) @inline(always)
     public static func _oddEvenBlocks(_ odd: SIMD<Float16>, _ even: SIMD<Float16>) -> SIMD<Float16>
     {
         SIMD<Float16>.oddEvenBlocks(odd, even)
     }
 
+    /// See `SIMD<Float16>.swappingAdjacentBlocks(_:)`.
     @export(implementation) @inline(always)
     public static func _swappingAdjacentBlocks(_ vector: SIMD<Float16>) -> SIMD<Float16> {
         SIMD<Float16>.swappingAdjacentBlocks(vector)
     }
 
+    /// See `SIMD<Float16>.interleavingEvenBlocks(_:_:)`.
     @export(implementation) @inline(always)
     public static func _interleavingEvenBlocks(
         _ lhs: SIMD<Float16>,
@@ -321,6 +409,7 @@ extension Float16 {
         SIMD<Float16>.interleavingEvenBlocks(lhs, rhs)
     }
 
+    /// See `SIMD<Float16>.interleavingOddBlocks(_:_:)`.
     @export(implementation) @inline(always)
     public static func _interleavingOddBlocks(
         _ lhs: SIMD<Float16>,
@@ -329,6 +418,7 @@ extension Float16 {
         SIMD<Float16>.interleavingOddBlocks(lhs, rhs)
     }
 
+    /// See `SIMD<Float16>.interleavingLowerBlocks(_:_:)`.
     @export(implementation) @inline(always)
     public static func _interleavingLowerBlocks(
         _ lhs: SIMD<Float16>,
@@ -337,6 +427,7 @@ extension Float16 {
         SIMD<Float16>.interleavingLowerBlocks(lhs, rhs)
     }
 
+    /// See `SIMD<Float16>.interleavingUpperBlocks(_:_:)`.
     @export(implementation) @inline(always)
     public static func _interleavingUpperBlocks(
         _ lhs: SIMD<Float16>,
@@ -345,6 +436,9 @@ extension Float16 {
         SIMD<Float16>.interleavingUpperBlocks(lhs, rhs)
     }
 
+    /// See `SIMD<Float16>.broadcasting(_:blockUnchecked:)`.
+    ///
+    /// - Requires: `block` is in range of `0..<SIMD<Float16>.blockCount`.
     @unsafe @export(implementation) @inline(always)
     public static func _broadcasting(
         _ vector: SIMD<Float16>,
@@ -353,6 +447,9 @@ extension Float16 {
         unsafe SIMD<Float16>.broadcasting(vector, blockUnchecked: block)
     }
 
+    /// See `SIMD<Float16>.broadcasting(_:laneUnchecked:)`.
+    ///
+    /// - Requires: `lane` is in range of `0..<SIMD<Float16>.laneCount`.
     @unsafe @export(implementation) @inline(always)
     public static func _broadcasting(
         _ vector: SIMD<Float16>,
@@ -361,6 +458,7 @@ extension Float16 {
         unsafe SIMD<Float16>.broadcasting(vector, laneUnchecked: lane)
     }
 
+    /// See `SIMD<Float16>.concatenatingLowerLower(_:_:)`.
     @export(implementation) @inline(always)
     public static func _concatenatingLowerLower(
         _ upper: SIMD<Float16>,
@@ -369,6 +467,7 @@ extension Float16 {
         SIMD<Float16>.concatenatingLowerLower(upper, lower)
     }
 
+    /// See `SIMD<Float16>.concatenatingUpperUpper(_:_:)`.
     @export(implementation) @inline(always)
     public static func _concatenatingUpperUpper(
         _ upper: SIMD<Float16>,
@@ -377,6 +476,7 @@ extension Float16 {
         SIMD<Float16>.concatenatingUpperUpper(upper, lower)
     }
 
+    /// See `SIMD<Float16>.concatenatingUpperLower(_:_:)`.
     @export(implementation) @inline(always)
     public static func _concatenatingUpperLower(
         _ upper: SIMD<Float16>,
@@ -385,16 +485,19 @@ extension Float16 {
         SIMD<Float16>.concatenatingUpperLower(upper, lower)
     }
 
+    /// Returns the lower half of `vector`. See `SIMD<Float16>.lowerHalf(_:)`.
     @export(implementation) @inline(always)
     public static func _lowerHalf(_ vector: SIMD<Float16>) -> SIMD<Float16>.HalfVector {
         SIMD<Float16>.lowerHalf(vector)
     }
 
+    /// Returns the upper half of `vector`. See `SIMD<Float16>.upperHalf(_:)`.
     @export(implementation) @inline(always)
     public static func _upperHalf(_ vector: SIMD<Float16>) -> SIMD<Float16>.HalfVector {
         SIMD<Float16>.upperHalf(vector)
     }
 
+    /// See `SIMD<Float16>.combining(_:_:)`.
     @export(implementation) @inline(always)
     public static func _combining(
         _ upper: SIMD<Float16>.HalfVector,
@@ -403,11 +506,13 @@ extension Float16 {
         SIMD<Float16>.combining(upper, lower)
     }
 
+    /// See `SIMD<Float16>.zeroExtending(_:)`.
     @export(implementation) @inline(always)
     public static func _zeroExtending(_ vector: SIMD<Float16>.HalfVector) -> SIMD<Float16> {
         SIMD<Float16>.zeroExtending(vector)
     }
 
+    /// See `SIMD<Float16>.concatenatingLowerUpper(_:_:)`.
     @export(implementation) @inline(always)
     public static func _concatenatingLowerUpper(
         _ upper: SIMD<Float16>,
@@ -416,6 +521,7 @@ extension Float16 {
         SIMD<Float16>.concatenatingLowerUpper(upper, lower)
     }
 
+    /// See `SIMD<Float16>.concatenatingOdd(_:_:)`.
     @export(implementation) @inline(always)
     public static func _concatenatingOdd(
         _ upper: SIMD<Float16>,
@@ -424,6 +530,7 @@ extension Float16 {
         SIMD<Float16>.concatenatingOdd(upper, lower)
     }
 
+    /// See `SIMD<Float16>.concatenatingEven(_:_:)`.
     @export(implementation) @inline(always)
     public static func _concatenatingEven(
         _ upper: SIMD<Float16>,
@@ -432,6 +539,7 @@ extension Float16 {
         SIMD<Float16>.concatenatingEven(upper, lower)
     }
 
+    /// See `SIMD<Float16>.interleavingWholeLower(_:_:)`.
     @export(implementation) @inline(always)
     public static func _interleavingWholeLower(
         _ lhs: SIMD<Float16>,
@@ -440,6 +548,7 @@ extension Float16 {
         SIMD<Float16>.interleavingWholeLower(lhs, rhs)
     }
 
+    /// See `SIMD<Float16>.interleavingWholeUpper(_:_:)`.
     @export(implementation) @inline(always)
     public static func _interleavingWholeUpper(
         _ lhs: SIMD<Float16>,
@@ -448,66 +557,79 @@ extension Float16 {
         SIMD<Float16>.interleavingWholeUpper(lhs, rhs)
     }
 
+    /// Returns the same bits as `vector`. See `SIMD<Float16>.vector(bitPattern:)`.
     @export(implementation) @inline(always)
     public static func _vector(bitPatternOfUInt8 vector: SIMD<UInt8>) -> SIMD<Float16> {
         SIMD<Float16>.vector(bitPattern: vector)
     }
 
+    /// Returns the same bits as `vector`. See `SIMD<Float16>.vector(bitPattern:)`.
     @export(implementation) @inline(always)
     public static func _vector(bitPatternOfUInt16 vector: SIMD<UInt16>) -> SIMD<Float16> {
         SIMD<Float16>.vector(bitPattern: vector)
     }
 
+    /// Returns the same bits as `vector`. See `SIMD<Float16>.vector(bitPattern:)`.
     @export(implementation) @inline(always)
     public static func _vector(bitPatternOfUInt32 vector: SIMD<UInt32>) -> SIMD<Float16> {
         SIMD<Float16>.vector(bitPattern: vector)
     }
 
+    /// Returns the same bits as `vector`. See `SIMD<Float16>.vector(bitPattern:)`.
     @export(implementation) @inline(always)
     public static func _vector(bitPatternOfUInt64 vector: SIMD<UInt64>) -> SIMD<Float16> {
         SIMD<Float16>.vector(bitPattern: vector)
     }
 
+    /// Returns the same bits as `vector`. See `SIMD<Float16>.vector(bitPattern:)`.
     @export(implementation) @inline(always)
     public static func _vector(bitPatternOfInt8 vector: SIMD<Int8>) -> SIMD<Float16> {
         SIMD<Float16>.vector(bitPattern: vector)
     }
 
+    /// Returns the same bits as `vector`. See `SIMD<Float16>.vector(bitPattern:)`.
     @export(implementation) @inline(always)
     public static func _vector(bitPatternOfInt16 vector: SIMD<Int16>) -> SIMD<Float16> {
         SIMD<Float16>.vector(bitPattern: vector)
     }
 
+    /// Returns the same bits as `vector`. See `SIMD<Float16>.vector(bitPattern:)`.
     @export(implementation) @inline(always)
     public static func _vector(bitPatternOfInt32 vector: SIMD<Int32>) -> SIMD<Float16> {
         SIMD<Float16>.vector(bitPattern: vector)
     }
 
+    /// Returns the same bits as `vector`. See `SIMD<Float16>.vector(bitPattern:)`.
     @export(implementation) @inline(always)
     public static func _vector(bitPatternOfInt64 vector: SIMD<Int64>) -> SIMD<Float16> {
         SIMD<Float16>.vector(bitPattern: vector)
     }
 
+    /// Returns the same bits as `vector`. See `SIMD<Float16>.vector(bitPattern:)`.
     @export(implementation) @inline(always)
     public static func _vector(bitPatternOfFloat vector: SIMD<Float>) -> SIMD<Float16> {
         SIMD<Float16>.vector(bitPattern: vector)
     }
 
+    /// Returns the same bits as `vector`. See `SIMD<Float16>.vector(bitPattern:)`.
     @export(implementation) @inline(always)
     public static func _vector(bitPatternOfDouble vector: SIMD<Double>) -> SIMD<Float16> {
         SIMD<Float16>.vector(bitPattern: vector)
     }
 
+    /// Returns `vector` unchanged. See `SIMD<Float16>.vector(bitPattern:)`.
     @export(implementation) @inline(always)
     public static func _vector(bitPatternOfFloat16 vector: SIMD<Float16>) -> SIMD<Float16> {
         vector
     }
 
+    /// Returns the same bits as `vector`. See `SIMD<Float16>.vector(bitPattern:)`.
     @export(implementation) @inline(always)
     public static func _vector(bitPatternOfBFloat16 vector: SIMD<BFloat16>) -> SIMD<Float16> {
         SIMD<Float16>.vector(bitPattern: vector)
     }
 
+    /// Returns the same bits as `vector`. See `SIMD<Result>.vector(bitPattern:)`.
     @export(implementation) @inline(always)
     public static func _vector<Result: SIMDElement>(
         bitPattern vector: SIMD<Float16>,
@@ -516,17 +638,20 @@ extension Float16 {
         Result._vector(bitPatternOfFloat16: vector)
     }
 
+    /// Returns the same bits as `vector`. See `SIMD<Float16>.vector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _vector(resizingOfUInt8 vector: SIMD<UInt8>) -> SIMD<Float16> {
         SIMD<Float16>.vector(resizing: vector)
     }
 
+    /// Leaves the extra bytes unspecified. See `SIMD<Float16>.vector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _vector(resizingOfHalfUInt8 vector: SIMD<UInt8>.HalfVector) -> SIMD<Float16>
     {
         SIMD<Float16>.vector(resizing: vector)
     }
 
+    /// Leaves the extra bytes unspecified. See `SIMD<Float16>.vector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _vector(
         resizingOfQuarterUInt8 vector: SIMD<UInt8>.QuarterVector
@@ -534,6 +659,7 @@ extension Float16 {
         SIMD<Float16>.vector(resizing: vector)
     }
 
+    /// Leaves the extra bytes unspecified. See `SIMD<Float16>.vector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _vector(
         resizingOfEighthUInt8 vector: SIMD<UInt8>.EighthVector
@@ -541,11 +667,13 @@ extension Float16 {
         SIMD<Float16>.vector(resizing: vector)
     }
 
+    /// Returns the same bits as `vector`. See `SIMD<Float16>.vector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _vector(resizingOfUInt16 vector: SIMD<UInt16>) -> SIMD<Float16> {
         SIMD<Float16>.vector(resizing: vector)
     }
 
+    /// Leaves the extra bytes unspecified. See `SIMD<Float16>.vector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _vector(
         resizingOfHalfUInt16 vector: SIMD<UInt16>.HalfVector
@@ -553,6 +681,7 @@ extension Float16 {
         SIMD<Float16>.vector(resizing: vector)
     }
 
+    /// Leaves the extra bytes unspecified. See `SIMD<Float16>.vector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _vector(
         resizingOfQuarterUInt16 vector: SIMD<UInt16>.QuarterVector
@@ -560,11 +689,13 @@ extension Float16 {
         SIMD<Float16>.vector(resizing: vector)
     }
 
+    /// Returns the same bits as `vector`. See `SIMD<Float16>.vector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _vector(resizingOfUInt32 vector: SIMD<UInt32>) -> SIMD<Float16> {
         SIMD<Float16>.vector(resizing: vector)
     }
 
+    /// Leaves the extra bytes unspecified. See `SIMD<Float16>.vector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _vector(
         resizingOfHalfUInt32 vector: SIMD<UInt32>.HalfVector
@@ -572,11 +703,13 @@ extension Float16 {
         SIMD<Float16>.vector(resizing: vector)
     }
 
+    /// Returns the same bits as `vector`. See `SIMD<Float16>.vector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _vector(resizingOfUInt64 vector: SIMD<UInt64>) -> SIMD<Float16> {
         SIMD<Float16>.vector(resizing: vector)
     }
 
+    /// Leaves the extra bytes unspecified. See `SIMD<Float16>.vector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _vector(
         resizingOfHalfUInt64 vector: SIMD<UInt64>.HalfVector
@@ -584,16 +717,19 @@ extension Float16 {
         SIMD<Float16>.vector(resizing: vector)
     }
 
+    /// Returns the same bits as `vector`. See `SIMD<Float16>.vector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _vector(resizingOfInt8 vector: SIMD<Int8>) -> SIMD<Float16> {
         SIMD<Float16>.vector(resizing: vector)
     }
 
+    /// Leaves the extra bytes unspecified. See `SIMD<Float16>.vector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _vector(resizingOfHalfInt8 vector: SIMD<Int8>.HalfVector) -> SIMD<Float16> {
         SIMD<Float16>.vector(resizing: vector)
     }
 
+    /// Leaves the extra bytes unspecified. See `SIMD<Float16>.vector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _vector(
         resizingOfQuarterInt8 vector: SIMD<Int8>.QuarterVector
@@ -601,6 +737,7 @@ extension Float16 {
         SIMD<Float16>.vector(resizing: vector)
     }
 
+    /// Leaves the extra bytes unspecified. See `SIMD<Float16>.vector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _vector(
         resizingOfEighthInt8 vector: SIMD<Int8>.EighthVector
@@ -608,17 +745,20 @@ extension Float16 {
         SIMD<Float16>.vector(resizing: vector)
     }
 
+    /// Returns the same bits as `vector`. See `SIMD<Float16>.vector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _vector(resizingOfInt16 vector: SIMD<Int16>) -> SIMD<Float16> {
         SIMD<Float16>.vector(resizing: vector)
     }
 
+    /// Leaves the extra bytes unspecified. See `SIMD<Float16>.vector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _vector(resizingOfHalfInt16 vector: SIMD<Int16>.HalfVector) -> SIMD<Float16>
     {
         SIMD<Float16>.vector(resizing: vector)
     }
 
+    /// Leaves the extra bytes unspecified. See `SIMD<Float16>.vector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _vector(
         resizingOfQuarterInt16 vector: SIMD<Int16>.QuarterVector
@@ -626,44 +766,52 @@ extension Float16 {
         SIMD<Float16>.vector(resizing: vector)
     }
 
+    /// Returns the same bits as `vector`. See `SIMD<Float16>.vector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _vector(resizingOfInt32 vector: SIMD<Int32>) -> SIMD<Float16> {
         SIMD<Float16>.vector(resizing: vector)
     }
 
+    /// Leaves the extra bytes unspecified. See `SIMD<Float16>.vector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _vector(resizingOfHalfInt32 vector: SIMD<Int32>.HalfVector) -> SIMD<Float16>
     {
         SIMD<Float16>.vector(resizing: vector)
     }
 
+    /// Returns the same bits as `vector`. See `SIMD<Float16>.vector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _vector(resizingOfInt64 vector: SIMD<Int64>) -> SIMD<Float16> {
         SIMD<Float16>.vector(resizing: vector)
     }
 
+    /// Leaves the extra bytes unspecified. See `SIMD<Float16>.vector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _vector(resizingOfHalfInt64 vector: SIMD<Int64>.HalfVector) -> SIMD<Float16>
     {
         SIMD<Float16>.vector(resizing: vector)
     }
 
+    /// Returns the same bits as `vector`. See `SIMD<Float16>.vector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _vector(resizingOfFloat vector: SIMD<Float>) -> SIMD<Float16> {
         SIMD<Float16>.vector(resizing: vector)
     }
 
+    /// Leaves the extra bytes unspecified. See `SIMD<Float16>.vector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _vector(resizingOfHalfFloat vector: SIMD<Float>.HalfVector) -> SIMD<Float16>
     {
         SIMD<Float16>.vector(resizing: vector)
     }
 
+    /// Returns the same bits as `vector`. See `SIMD<Float16>.vector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _vector(resizingOfDouble vector: SIMD<Double>) -> SIMD<Float16> {
         SIMD<Float16>.vector(resizing: vector)
     }
 
+    /// Leaves the extra bytes unspecified. See `SIMD<Float16>.vector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _vector(
         resizingOfHalfDouble vector: SIMD<Double>.HalfVector
@@ -671,11 +819,13 @@ extension Float16 {
         SIMD<Float16>.vector(resizing: vector)
     }
 
+    /// Returns `vector` unchanged. See `SIMD<Float16>.vector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _vector(resizingOfFloat16 vector: SIMD<Float16>) -> SIMD<Float16> {
         vector
     }
 
+    /// Leaves the extra bytes unspecified. See `SIMD<Float16>.vector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _vector(
         resizingOfHalfFloat16 vector: SIMD<Float16>.HalfVector
@@ -683,6 +833,7 @@ extension Float16 {
         SIMD<Float16>.vector(resizing: vector)
     }
 
+    /// Leaves the extra bytes unspecified. See `SIMD<Float16>.vector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _vector(
         resizingOfQuarterFloat16 vector: SIMD<Float16>.QuarterVector
@@ -690,11 +841,13 @@ extension Float16 {
         SIMD<Float16>.vector(resizing: vector)
     }
 
+    /// Returns the same bits as `vector`. See `SIMD<Float16>.vector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _vector(resizingOfBFloat16 vector: SIMD<BFloat16>) -> SIMD<Float16> {
         SIMD<Float16>.vector(resizing: vector)
     }
 
+    /// Leaves the extra bytes unspecified. See `SIMD<Float16>.vector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _vector(
         resizingOfHalfBFloat16 vector: SIMD<BFloat16>.HalfVector
@@ -702,6 +855,7 @@ extension Float16 {
         SIMD<Float16>.vector(resizing: vector)
     }
 
+    /// Leaves the extra bytes unspecified. See `SIMD<Float16>.vector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _vector(
         resizingOfQuarterBFloat16 vector: SIMD<BFloat16>.QuarterVector
@@ -709,6 +863,7 @@ extension Float16 {
         SIMD<Float16>.vector(resizing: vector)
     }
 
+    /// Returns the same bits as `vector`. See `SIMD<Result>.vector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _vector<Result: SIMDElement>(
         resizing vector: SIMD<Float16>,
@@ -717,6 +872,7 @@ extension Float16 {
         Result._vector(resizingOfFloat16: vector)
     }
 
+    /// Leaves the extra bytes unspecified. See `SIMD<Result>.vector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _vector<Result: SIMDElement>(
         resizing vector: SIMD<Float16>.HalfVector,
@@ -725,6 +881,7 @@ extension Float16 {
         Result._vector(resizingOfHalfFloat16: vector)
     }
 
+    /// Leaves the extra bytes unspecified. See `SIMD<Result>.vector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _vector<Result: SIMDElement>(
         resizing vector: SIMD<Float16>.QuarterVector,
@@ -733,11 +890,13 @@ extension Float16 {
         Result._vector(resizingOfQuarterFloat16: vector)
     }
 
+    /// Returns the same bits as `vector`. See `SIMD<Float16>.vector(zeroExtendingResizing:)`.
     @export(implementation) @inline(always)
     public static func _vector(zeroExtendingResizingOfUInt8 vector: SIMD<UInt8>) -> SIMD<Float16> {
         SIMD<Float16>.vector(zeroExtendingResizing: vector)
     }
 
+    /// Fills the extra bytes with zeros. See `SIMD<Float16>.vector(zeroExtendingResizing:)`.
     @export(implementation) @inline(always)
     public static func _vector(
         zeroExtendingResizingOfHalfUInt8 vector: SIMD<UInt8>.HalfVector
@@ -745,6 +904,7 @@ extension Float16 {
         SIMD<Float16>.vector(zeroExtendingResizing: vector)
     }
 
+    /// Fills the extra bytes with zeros. See `SIMD<Float16>.vector(zeroExtendingResizing:)`.
     @export(implementation) @inline(always)
     public static func _vector(
         zeroExtendingResizingOfQuarterUInt8 vector: SIMD<UInt8>.QuarterVector
@@ -752,6 +912,7 @@ extension Float16 {
         SIMD<Float16>.vector(zeroExtendingResizing: vector)
     }
 
+    /// Fills the extra bytes with zeros. See `SIMD<Float16>.vector(zeroExtendingResizing:)`.
     @export(implementation) @inline(always)
     public static func _vector(
         zeroExtendingResizingOfEighthUInt8 vector: SIMD<UInt8>.EighthVector
@@ -759,12 +920,14 @@ extension Float16 {
         SIMD<Float16>.vector(zeroExtendingResizing: vector)
     }
 
+    /// Returns the same bits as `vector`. See `SIMD<Float16>.vector(zeroExtendingResizing:)`.
     @export(implementation) @inline(always)
     public static func _vector(zeroExtendingResizingOfUInt16 vector: SIMD<UInt16>) -> SIMD<Float16>
     {
         SIMD<Float16>.vector(zeroExtendingResizing: vector)
     }
 
+    /// Fills the extra bytes with zeros. See `SIMD<Float16>.vector(zeroExtendingResizing:)`.
     @export(implementation) @inline(always)
     public static func _vector(
         zeroExtendingResizingOfHalfUInt16 vector: SIMD<UInt16>.HalfVector
@@ -772,6 +935,7 @@ extension Float16 {
         SIMD<Float16>.vector(zeroExtendingResizing: vector)
     }
 
+    /// Fills the extra bytes with zeros. See `SIMD<Float16>.vector(zeroExtendingResizing:)`.
     @export(implementation) @inline(always)
     public static func _vector(
         zeroExtendingResizingOfQuarterUInt16 vector: SIMD<UInt16>.QuarterVector
@@ -779,12 +943,14 @@ extension Float16 {
         SIMD<Float16>.vector(zeroExtendingResizing: vector)
     }
 
+    /// Returns the same bits as `vector`. See `SIMD<Float16>.vector(zeroExtendingResizing:)`.
     @export(implementation) @inline(always)
     public static func _vector(zeroExtendingResizingOfUInt32 vector: SIMD<UInt32>) -> SIMD<Float16>
     {
         SIMD<Float16>.vector(zeroExtendingResizing: vector)
     }
 
+    /// Fills the extra bytes with zeros. See `SIMD<Float16>.vector(zeroExtendingResizing:)`.
     @export(implementation) @inline(always)
     public static func _vector(
         zeroExtendingResizingOfHalfUInt32 vector: SIMD<UInt32>.HalfVector
@@ -792,12 +958,14 @@ extension Float16 {
         SIMD<Float16>.vector(zeroExtendingResizing: vector)
     }
 
+    /// Returns the same bits as `vector`. See `SIMD<Float16>.vector(zeroExtendingResizing:)`.
     @export(implementation) @inline(always)
     public static func _vector(zeroExtendingResizingOfUInt64 vector: SIMD<UInt64>) -> SIMD<Float16>
     {
         SIMD<Float16>.vector(zeroExtendingResizing: vector)
     }
 
+    /// Fills the extra bytes with zeros. See `SIMD<Float16>.vector(zeroExtendingResizing:)`.
     @export(implementation) @inline(always)
     public static func _vector(
         zeroExtendingResizingOfHalfUInt64 vector: SIMD<UInt64>.HalfVector
@@ -805,11 +973,13 @@ extension Float16 {
         SIMD<Float16>.vector(zeroExtendingResizing: vector)
     }
 
+    /// Returns the same bits as `vector`. See `SIMD<Float16>.vector(zeroExtendingResizing:)`.
     @export(implementation) @inline(always)
     public static func _vector(zeroExtendingResizingOfInt8 vector: SIMD<Int8>) -> SIMD<Float16> {
         SIMD<Float16>.vector(zeroExtendingResizing: vector)
     }
 
+    /// Fills the extra bytes with zeros. See `SIMD<Float16>.vector(zeroExtendingResizing:)`.
     @export(implementation) @inline(always)
     public static func _vector(
         zeroExtendingResizingOfHalfInt8 vector: SIMD<Int8>.HalfVector
@@ -817,6 +987,7 @@ extension Float16 {
         SIMD<Float16>.vector(zeroExtendingResizing: vector)
     }
 
+    /// Fills the extra bytes with zeros. See `SIMD<Float16>.vector(zeroExtendingResizing:)`.
     @export(implementation) @inline(always)
     public static func _vector(
         zeroExtendingResizingOfQuarterInt8 vector: SIMD<Int8>.QuarterVector
@@ -824,6 +995,7 @@ extension Float16 {
         SIMD<Float16>.vector(zeroExtendingResizing: vector)
     }
 
+    /// Fills the extra bytes with zeros. See `SIMD<Float16>.vector(zeroExtendingResizing:)`.
     @export(implementation) @inline(always)
     public static func _vector(
         zeroExtendingResizingOfEighthInt8 vector: SIMD<Int8>.EighthVector
@@ -831,11 +1003,13 @@ extension Float16 {
         SIMD<Float16>.vector(zeroExtendingResizing: vector)
     }
 
+    /// Returns the same bits as `vector`. See `SIMD<Float16>.vector(zeroExtendingResizing:)`.
     @export(implementation) @inline(always)
     public static func _vector(zeroExtendingResizingOfInt16 vector: SIMD<Int16>) -> SIMD<Float16> {
         SIMD<Float16>.vector(zeroExtendingResizing: vector)
     }
 
+    /// Fills the extra bytes with zeros. See `SIMD<Float16>.vector(zeroExtendingResizing:)`.
     @export(implementation) @inline(always)
     public static func _vector(
         zeroExtendingResizingOfHalfInt16 vector: SIMD<Int16>.HalfVector
@@ -843,6 +1017,7 @@ extension Float16 {
         SIMD<Float16>.vector(zeroExtendingResizing: vector)
     }
 
+    /// Fills the extra bytes with zeros. See `SIMD<Float16>.vector(zeroExtendingResizing:)`.
     @export(implementation) @inline(always)
     public static func _vector(
         zeroExtendingResizingOfQuarterInt16 vector: SIMD<Int16>.QuarterVector
@@ -850,11 +1025,13 @@ extension Float16 {
         SIMD<Float16>.vector(zeroExtendingResizing: vector)
     }
 
+    /// Returns the same bits as `vector`. See `SIMD<Float16>.vector(zeroExtendingResizing:)`.
     @export(implementation) @inline(always)
     public static func _vector(zeroExtendingResizingOfInt32 vector: SIMD<Int32>) -> SIMD<Float16> {
         SIMD<Float16>.vector(zeroExtendingResizing: vector)
     }
 
+    /// Fills the extra bytes with zeros. See `SIMD<Float16>.vector(zeroExtendingResizing:)`.
     @export(implementation) @inline(always)
     public static func _vector(
         zeroExtendingResizingOfHalfInt32 vector: SIMD<Int32>.HalfVector
@@ -862,11 +1039,13 @@ extension Float16 {
         SIMD<Float16>.vector(zeroExtendingResizing: vector)
     }
 
+    /// Returns the same bits as `vector`. See `SIMD<Float16>.vector(zeroExtendingResizing:)`.
     @export(implementation) @inline(always)
     public static func _vector(zeroExtendingResizingOfInt64 vector: SIMD<Int64>) -> SIMD<Float16> {
         SIMD<Float16>.vector(zeroExtendingResizing: vector)
     }
 
+    /// Fills the extra bytes with zeros. See `SIMD<Float16>.vector(zeroExtendingResizing:)`.
     @export(implementation) @inline(always)
     public static func _vector(
         zeroExtendingResizingOfHalfInt64 vector: SIMD<Int64>.HalfVector
@@ -874,11 +1053,13 @@ extension Float16 {
         SIMD<Float16>.vector(zeroExtendingResizing: vector)
     }
 
+    /// Returns the same bits as `vector`. See `SIMD<Float16>.vector(zeroExtendingResizing:)`.
     @export(implementation) @inline(always)
     public static func _vector(zeroExtendingResizingOfFloat vector: SIMD<Float>) -> SIMD<Float16> {
         SIMD<Float16>.vector(zeroExtendingResizing: vector)
     }
 
+    /// Fills the extra bytes with zeros. See `SIMD<Float16>.vector(zeroExtendingResizing:)`.
     @export(implementation) @inline(always)
     public static func _vector(
         zeroExtendingResizingOfHalfFloat vector: SIMD<Float>.HalfVector
@@ -886,12 +1067,14 @@ extension Float16 {
         SIMD<Float16>.vector(zeroExtendingResizing: vector)
     }
 
+    /// Returns the same bits as `vector`. See `SIMD<Float16>.vector(zeroExtendingResizing:)`.
     @export(implementation) @inline(always)
     public static func _vector(zeroExtendingResizingOfDouble vector: SIMD<Double>) -> SIMD<Float16>
     {
         SIMD<Float16>.vector(zeroExtendingResizing: vector)
     }
 
+    /// Fills the extra bytes with zeros. See `SIMD<Float16>.vector(zeroExtendingResizing:)`.
     @export(implementation) @inline(always)
     public static func _vector(
         zeroExtendingResizingOfHalfDouble vector: SIMD<Double>.HalfVector
@@ -899,6 +1082,7 @@ extension Float16 {
         SIMD<Float16>.vector(zeroExtendingResizing: vector)
     }
 
+    /// Returns `vector` unchanged. See `SIMD<Float16>.vector(zeroExtendingResizing:)`.
     @export(implementation) @inline(always)
     public static func _vector(
         zeroExtendingResizingOfFloat16 vector: SIMD<Float16>
@@ -906,6 +1090,7 @@ extension Float16 {
         vector
     }
 
+    /// Fills the extra bytes with zeros. See `SIMD<Float16>.vector(zeroExtendingResizing:)`.
     @export(implementation) @inline(always)
     public static func _vector(
         zeroExtendingResizingOfHalfFloat16 vector: SIMD<Float16>.HalfVector
@@ -913,6 +1098,7 @@ extension Float16 {
         SIMD<Float16>.vector(zeroExtendingResizing: vector)
     }
 
+    /// Fills the extra bytes with zeros. See `SIMD<Float16>.vector(zeroExtendingResizing:)`.
     @export(implementation) @inline(always)
     public static func _vector(
         zeroExtendingResizingOfQuarterFloat16 vector: SIMD<Float16>.QuarterVector
@@ -920,6 +1106,7 @@ extension Float16 {
         SIMD<Float16>.vector(zeroExtendingResizing: vector)
     }
 
+    /// Returns the same bits as `vector`. See `SIMD<Float16>.vector(zeroExtendingResizing:)`.
     @export(implementation) @inline(always)
     public static func _vector(
         zeroExtendingResizingOfBFloat16 vector: SIMD<BFloat16>
@@ -927,6 +1114,7 @@ extension Float16 {
         SIMD<Float16>.vector(zeroExtendingResizing: vector)
     }
 
+    /// Fills the extra bytes with zeros. See `SIMD<Float16>.vector(zeroExtendingResizing:)`.
     @export(implementation) @inline(always)
     public static func _vector(
         zeroExtendingResizingOfHalfBFloat16 vector: SIMD<BFloat16>.HalfVector
@@ -934,6 +1122,7 @@ extension Float16 {
         SIMD<Float16>.vector(zeroExtendingResizing: vector)
     }
 
+    /// Fills the extra bytes with zeros. See `SIMD<Float16>.vector(zeroExtendingResizing:)`.
     @export(implementation) @inline(always)
     public static func _vector(
         zeroExtendingResizingOfQuarterBFloat16 vector: SIMD<BFloat16>.QuarterVector
@@ -941,6 +1130,7 @@ extension Float16 {
         SIMD<Float16>.vector(zeroExtendingResizing: vector)
     }
 
+    /// Returns the same bits as `vector`. See `SIMD<Result>.vector(zeroExtendingResizing:)`.
     @export(implementation) @inline(always)
     public static func _vector<Result: SIMDElement>(
         zeroExtendingResizing vector: SIMD<Float16>,
@@ -949,6 +1139,7 @@ extension Float16 {
         Result._vector(zeroExtendingResizingOfFloat16: vector)
     }
 
+    /// Fills the extra bytes with zeros. See `SIMD<Result>.vector(zeroExtendingResizing:)`.
     @export(implementation) @inline(always)
     public static func _vector<Result: SIMDElement>(
         zeroExtendingResizing vector: SIMD<Float16>.HalfVector,
@@ -957,6 +1148,7 @@ extension Float16 {
         Result._vector(zeroExtendingResizingOfHalfFloat16: vector)
     }
 
+    /// Fills the extra bytes with zeros. See `SIMD<Result>.vector(zeroExtendingResizing:)`.
     @export(implementation) @inline(always)
     public static func _vector<Result: SIMDElement>(
         zeroExtendingResizing vector: SIMD<Float16>.QuarterVector,
@@ -965,12 +1157,14 @@ extension Float16 {
         Result._vector(zeroExtendingResizingOfQuarterFloat16: vector)
     }
 
+    /// Keeps the first bytes of `vector`. See `SIMD<Float16>.halfVector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _halfVector(resizingOfUInt8 vector: SIMD<UInt8>) -> SIMD<Float16>.HalfVector
     {
         SIMD<Float16>.halfVector(resizing: vector)
     }
 
+    /// Returns the same bits as `vector`. See `SIMD<Float16>.halfVector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _halfVector(
         resizingOfHalfUInt8 vector: SIMD<UInt8>.HalfVector
@@ -978,6 +1172,7 @@ extension Float16 {
         SIMD<Float16>.halfVector(resizing: vector)
     }
 
+    /// Leaves the extra bytes unspecified. See `SIMD<Float16>.halfVector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _halfVector(
         resizingOfQuarterUInt8 vector: SIMD<UInt8>.QuarterVector
@@ -985,6 +1180,7 @@ extension Float16 {
         SIMD<Float16>.halfVector(resizing: vector)
     }
 
+    /// Leaves the extra bytes unspecified. See `SIMD<Float16>.halfVector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _halfVector(
         resizingOfEighthUInt8 vector: SIMD<UInt8>.EighthVector
@@ -992,6 +1188,7 @@ extension Float16 {
         SIMD<Float16>.halfVector(resizing: vector)
     }
 
+    /// Keeps the first bytes of `vector`. See `SIMD<Float16>.halfVector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _halfVector(
         resizingOfUInt16 vector: SIMD<UInt16>
@@ -999,6 +1196,7 @@ extension Float16 {
         SIMD<Float16>.halfVector(resizing: vector)
     }
 
+    /// Returns the same bits as `vector`. See `SIMD<Float16>.halfVector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _halfVector(
         resizingOfHalfUInt16 vector: SIMD<UInt16>.HalfVector
@@ -1006,6 +1204,7 @@ extension Float16 {
         SIMD<Float16>.halfVector(resizing: vector)
     }
 
+    /// Leaves the extra bytes unspecified. See `SIMD<Float16>.halfVector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _halfVector(
         resizingOfQuarterUInt16 vector: SIMD<UInt16>.QuarterVector
@@ -1013,6 +1212,7 @@ extension Float16 {
         SIMD<Float16>.halfVector(resizing: vector)
     }
 
+    /// Keeps the first bytes of `vector`. See `SIMD<Float16>.halfVector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _halfVector(
         resizingOfUInt32 vector: SIMD<UInt32>
@@ -1020,6 +1220,7 @@ extension Float16 {
         SIMD<Float16>.halfVector(resizing: vector)
     }
 
+    /// Returns the same bits as `vector`. See `SIMD<Float16>.halfVector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _halfVector(
         resizingOfHalfUInt32 vector: SIMD<UInt32>.HalfVector
@@ -1027,6 +1228,7 @@ extension Float16 {
         SIMD<Float16>.halfVector(resizing: vector)
     }
 
+    /// Keeps the first bytes of `vector`. See `SIMD<Float16>.halfVector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _halfVector(
         resizingOfUInt64 vector: SIMD<UInt64>
@@ -1034,6 +1236,7 @@ extension Float16 {
         SIMD<Float16>.halfVector(resizing: vector)
     }
 
+    /// Returns the same bits as `vector`. See `SIMD<Float16>.halfVector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _halfVector(
         resizingOfHalfUInt64 vector: SIMD<UInt64>.HalfVector
@@ -1041,11 +1244,13 @@ extension Float16 {
         SIMD<Float16>.halfVector(resizing: vector)
     }
 
+    /// Keeps the first bytes of `vector`. See `SIMD<Float16>.halfVector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _halfVector(resizingOfInt8 vector: SIMD<Int8>) -> SIMD<Float16>.HalfVector {
         SIMD<Float16>.halfVector(resizing: vector)
     }
 
+    /// Returns the same bits as `vector`. See `SIMD<Float16>.halfVector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _halfVector(
         resizingOfHalfInt8 vector: SIMD<Int8>.HalfVector
@@ -1053,6 +1258,7 @@ extension Float16 {
         SIMD<Float16>.halfVector(resizing: vector)
     }
 
+    /// Leaves the extra bytes unspecified. See `SIMD<Float16>.halfVector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _halfVector(
         resizingOfQuarterInt8 vector: SIMD<Int8>.QuarterVector
@@ -1060,6 +1266,7 @@ extension Float16 {
         SIMD<Float16>.halfVector(resizing: vector)
     }
 
+    /// Leaves the extra bytes unspecified. See `SIMD<Float16>.halfVector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _halfVector(
         resizingOfEighthInt8 vector: SIMD<Int8>.EighthVector
@@ -1067,12 +1274,14 @@ extension Float16 {
         SIMD<Float16>.halfVector(resizing: vector)
     }
 
+    /// Keeps the first bytes of `vector`. See `SIMD<Float16>.halfVector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _halfVector(resizingOfInt16 vector: SIMD<Int16>) -> SIMD<Float16>.HalfVector
     {
         SIMD<Float16>.halfVector(resizing: vector)
     }
 
+    /// Returns the same bits as `vector`. See `SIMD<Float16>.halfVector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _halfVector(
         resizingOfHalfInt16 vector: SIMD<Int16>.HalfVector
@@ -1080,6 +1289,7 @@ extension Float16 {
         SIMD<Float16>.halfVector(resizing: vector)
     }
 
+    /// Leaves the extra bytes unspecified. See `SIMD<Float16>.halfVector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _halfVector(
         resizingOfQuarterInt16 vector: SIMD<Int16>.QuarterVector
@@ -1087,12 +1297,14 @@ extension Float16 {
         SIMD<Float16>.halfVector(resizing: vector)
     }
 
+    /// Keeps the first bytes of `vector`. See `SIMD<Float16>.halfVector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _halfVector(resizingOfInt32 vector: SIMD<Int32>) -> SIMD<Float16>.HalfVector
     {
         SIMD<Float16>.halfVector(resizing: vector)
     }
 
+    /// Returns the same bits as `vector`. See `SIMD<Float16>.halfVector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _halfVector(
         resizingOfHalfInt32 vector: SIMD<Int32>.HalfVector
@@ -1100,12 +1312,14 @@ extension Float16 {
         SIMD<Float16>.halfVector(resizing: vector)
     }
 
+    /// Keeps the first bytes of `vector`. See `SIMD<Float16>.halfVector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _halfVector(resizingOfInt64 vector: SIMD<Int64>) -> SIMD<Float16>.HalfVector
     {
         SIMD<Float16>.halfVector(resizing: vector)
     }
 
+    /// Returns the same bits as `vector`. See `SIMD<Float16>.halfVector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _halfVector(
         resizingOfHalfInt64 vector: SIMD<Int64>.HalfVector
@@ -1113,12 +1327,14 @@ extension Float16 {
         SIMD<Float16>.halfVector(resizing: vector)
     }
 
+    /// Keeps the first bytes of `vector`. See `SIMD<Float16>.halfVector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _halfVector(resizingOfFloat vector: SIMD<Float>) -> SIMD<Float16>.HalfVector
     {
         SIMD<Float16>.halfVector(resizing: vector)
     }
 
+    /// Returns the same bits as `vector`. See `SIMD<Float16>.halfVector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _halfVector(
         resizingOfHalfFloat vector: SIMD<Float>.HalfVector
@@ -1126,6 +1342,7 @@ extension Float16 {
         SIMD<Float16>.halfVector(resizing: vector)
     }
 
+    /// Keeps the first bytes of `vector`. See `SIMD<Float16>.halfVector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _halfVector(
         resizingOfDouble vector: SIMD<Double>
@@ -1133,6 +1350,7 @@ extension Float16 {
         SIMD<Float16>.halfVector(resizing: vector)
     }
 
+    /// Returns the same bits as `vector`. See `SIMD<Float16>.halfVector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _halfVector(
         resizingOfHalfDouble vector: SIMD<Double>.HalfVector
@@ -1140,6 +1358,7 @@ extension Float16 {
         SIMD<Float16>.halfVector(resizing: vector)
     }
 
+    /// Keeps the first bytes of `vector`. See `SIMD<Float16>.halfVector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _halfVector(
         resizingOfFloat16 vector: SIMD<Float16>
@@ -1147,6 +1366,7 @@ extension Float16 {
         SIMD<Float16>.halfVector(resizing: vector)
     }
 
+    /// Returns `vector` unchanged. See `SIMD<Float16>.halfVector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _halfVector(
         resizingOfHalfFloat16 vector: SIMD<Float16>.HalfVector
@@ -1154,6 +1374,7 @@ extension Float16 {
         vector
     }
 
+    /// Leaves the extra bytes unspecified. See `SIMD<Float16>.halfVector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _halfVector(
         resizingOfQuarterFloat16 vector: SIMD<Float16>.QuarterVector
@@ -1161,6 +1382,7 @@ extension Float16 {
         SIMD<Float16>.halfVector(resizing: vector)
     }
 
+    /// Keeps the first bytes of `vector`. See `SIMD<Float16>.halfVector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _halfVector(
         resizingOfBFloat16 vector: SIMD<BFloat16>
@@ -1168,6 +1390,7 @@ extension Float16 {
         SIMD<Float16>.halfVector(resizing: vector)
     }
 
+    /// Returns the same bits as `vector`. See `SIMD<Float16>.halfVector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _halfVector(
         resizingOfHalfBFloat16 vector: SIMD<BFloat16>.HalfVector
@@ -1175,6 +1398,7 @@ extension Float16 {
         SIMD<Float16>.halfVector(resizing: vector)
     }
 
+    /// Leaves the extra bytes unspecified. See `SIMD<Float16>.halfVector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _halfVector(
         resizingOfQuarterBFloat16 vector: SIMD<BFloat16>.QuarterVector
@@ -1182,6 +1406,7 @@ extension Float16 {
         SIMD<Float16>.halfVector(resizing: vector)
     }
 
+    /// Keeps the first bytes of `vector`. See `SIMD<Result>.halfVector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _halfVector<Result: SIMDElement>(
         resizing vector: SIMD<Float16>,
@@ -1190,6 +1415,7 @@ extension Float16 {
         Result._halfVector(resizingOfFloat16: vector)
     }
 
+    /// Returns the same bits as `vector`. See `SIMD<Result>.halfVector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _halfVector<Result: SIMDElement>(
         resizing vector: SIMD<Float16>.HalfVector,
@@ -1198,6 +1424,7 @@ extension Float16 {
         Result._halfVector(resizingOfHalfFloat16: vector)
     }
 
+    /// Leaves the extra bytes unspecified. See `SIMD<Result>.halfVector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _halfVector<Result: SIMDElement>(
         resizing vector: SIMD<Float16>.QuarterVector,
@@ -1206,6 +1433,7 @@ extension Float16 {
         Result._halfVector(resizingOfQuarterFloat16: vector)
     }
 
+    /// Keeps the first bytes of `vector`. See `SIMD<Float16>.halfVector(zeroExtendingResizing:)`.
     @export(implementation) @inline(always)
     public static func _halfVector(
         zeroExtendingResizingOfUInt8 vector: SIMD<UInt8>
@@ -1213,6 +1441,7 @@ extension Float16 {
         SIMD<Float16>.halfVector(zeroExtendingResizing: vector)
     }
 
+    /// Returns the same bits as `vector`. See `SIMD<Float16>.halfVector(zeroExtendingResizing:)`.
     @export(implementation) @inline(always)
     public static func _halfVector(
         zeroExtendingResizingOfHalfUInt8 vector: SIMD<UInt8>.HalfVector
@@ -1220,6 +1449,7 @@ extension Float16 {
         SIMD<Float16>.halfVector(zeroExtendingResizing: vector)
     }
 
+    /// Fills the extra bytes with zeros. See `SIMD<Float16>.halfVector(zeroExtendingResizing:)`.
     @export(implementation) @inline(always)
     public static func _halfVector(
         zeroExtendingResizingOfQuarterUInt8 vector: SIMD<UInt8>.QuarterVector
@@ -1227,6 +1457,7 @@ extension Float16 {
         SIMD<Float16>.halfVector(zeroExtendingResizing: vector)
     }
 
+    /// Fills the extra bytes with zeros. See `SIMD<Float16>.halfVector(zeroExtendingResizing:)`.
     @export(implementation) @inline(always)
     public static func _halfVector(
         zeroExtendingResizingOfEighthUInt8 vector: SIMD<UInt8>.EighthVector
@@ -1234,6 +1465,7 @@ extension Float16 {
         SIMD<Float16>.halfVector(zeroExtendingResizing: vector)
     }
 
+    /// Keeps the first bytes of `vector`. See `SIMD<Float16>.halfVector(zeroExtendingResizing:)`.
     @export(implementation) @inline(always)
     public static func _halfVector(
         zeroExtendingResizingOfUInt16 vector: SIMD<UInt16>
@@ -1241,6 +1473,7 @@ extension Float16 {
         SIMD<Float16>.halfVector(zeroExtendingResizing: vector)
     }
 
+    /// Returns the same bits as `vector`. See `SIMD<Float16>.halfVector(zeroExtendingResizing:)`.
     @export(implementation) @inline(always)
     public static func _halfVector(
         zeroExtendingResizingOfHalfUInt16 vector: SIMD<UInt16>.HalfVector
@@ -1248,6 +1481,7 @@ extension Float16 {
         SIMD<Float16>.halfVector(zeroExtendingResizing: vector)
     }
 
+    /// Fills the extra bytes with zeros. See `SIMD<Float16>.halfVector(zeroExtendingResizing:)`.
     @export(implementation) @inline(always)
     public static func _halfVector(
         zeroExtendingResizingOfQuarterUInt16 vector: SIMD<UInt16>.QuarterVector
@@ -1255,6 +1489,7 @@ extension Float16 {
         SIMD<Float16>.halfVector(zeroExtendingResizing: vector)
     }
 
+    /// Keeps the first bytes of `vector`. See `SIMD<Float16>.halfVector(zeroExtendingResizing:)`.
     @export(implementation) @inline(always)
     public static func _halfVector(
         zeroExtendingResizingOfUInt32 vector: SIMD<UInt32>
@@ -1262,6 +1497,7 @@ extension Float16 {
         SIMD<Float16>.halfVector(zeroExtendingResizing: vector)
     }
 
+    /// Returns the same bits as `vector`. See `SIMD<Float16>.halfVector(zeroExtendingResizing:)`.
     @export(implementation) @inline(always)
     public static func _halfVector(
         zeroExtendingResizingOfHalfUInt32 vector: SIMD<UInt32>.HalfVector
@@ -1269,6 +1505,7 @@ extension Float16 {
         SIMD<Float16>.halfVector(zeroExtendingResizing: vector)
     }
 
+    /// Keeps the first bytes of `vector`. See `SIMD<Float16>.halfVector(zeroExtendingResizing:)`.
     @export(implementation) @inline(always)
     public static func _halfVector(
         zeroExtendingResizingOfUInt64 vector: SIMD<UInt64>
@@ -1276,6 +1513,7 @@ extension Float16 {
         SIMD<Float16>.halfVector(zeroExtendingResizing: vector)
     }
 
+    /// Returns the same bits as `vector`. See `SIMD<Float16>.halfVector(zeroExtendingResizing:)`.
     @export(implementation) @inline(always)
     public static func _halfVector(
         zeroExtendingResizingOfHalfUInt64 vector: SIMD<UInt64>.HalfVector
@@ -1283,6 +1521,7 @@ extension Float16 {
         SIMD<Float16>.halfVector(zeroExtendingResizing: vector)
     }
 
+    /// Keeps the first bytes of `vector`. See `SIMD<Float16>.halfVector(zeroExtendingResizing:)`.
     @export(implementation) @inline(always)
     public static func _halfVector(
         zeroExtendingResizingOfInt8 vector: SIMD<Int8>
@@ -1290,6 +1529,7 @@ extension Float16 {
         SIMD<Float16>.halfVector(zeroExtendingResizing: vector)
     }
 
+    /// Returns the same bits as `vector`. See `SIMD<Float16>.halfVector(zeroExtendingResizing:)`.
     @export(implementation) @inline(always)
     public static func _halfVector(
         zeroExtendingResizingOfHalfInt8 vector: SIMD<Int8>.HalfVector
@@ -1297,6 +1537,7 @@ extension Float16 {
         SIMD<Float16>.halfVector(zeroExtendingResizing: vector)
     }
 
+    /// Fills the extra bytes with zeros. See `SIMD<Float16>.halfVector(zeroExtendingResizing:)`.
     @export(implementation) @inline(always)
     public static func _halfVector(
         zeroExtendingResizingOfQuarterInt8 vector: SIMD<Int8>.QuarterVector
@@ -1304,6 +1545,7 @@ extension Float16 {
         SIMD<Float16>.halfVector(zeroExtendingResizing: vector)
     }
 
+    /// Fills the extra bytes with zeros. See `SIMD<Float16>.halfVector(zeroExtendingResizing:)`.
     @export(implementation) @inline(always)
     public static func _halfVector(
         zeroExtendingResizingOfEighthInt8 vector: SIMD<Int8>.EighthVector
@@ -1311,6 +1553,7 @@ extension Float16 {
         SIMD<Float16>.halfVector(zeroExtendingResizing: vector)
     }
 
+    /// Keeps the first bytes of `vector`. See `SIMD<Float16>.halfVector(zeroExtendingResizing:)`.
     @export(implementation) @inline(always)
     public static func _halfVector(
         zeroExtendingResizingOfInt16 vector: SIMD<Int16>
@@ -1318,6 +1561,7 @@ extension Float16 {
         SIMD<Float16>.halfVector(zeroExtendingResizing: vector)
     }
 
+    /// Returns the same bits as `vector`. See `SIMD<Float16>.halfVector(zeroExtendingResizing:)`.
     @export(implementation) @inline(always)
     public static func _halfVector(
         zeroExtendingResizingOfHalfInt16 vector: SIMD<Int16>.HalfVector
@@ -1325,6 +1569,7 @@ extension Float16 {
         SIMD<Float16>.halfVector(zeroExtendingResizing: vector)
     }
 
+    /// Fills the extra bytes with zeros. See `SIMD<Float16>.halfVector(zeroExtendingResizing:)`.
     @export(implementation) @inline(always)
     public static func _halfVector(
         zeroExtendingResizingOfQuarterInt16 vector: SIMD<Int16>.QuarterVector
@@ -1332,6 +1577,7 @@ extension Float16 {
         SIMD<Float16>.halfVector(zeroExtendingResizing: vector)
     }
 
+    /// Keeps the first bytes of `vector`. See `SIMD<Float16>.halfVector(zeroExtendingResizing:)`.
     @export(implementation) @inline(always)
     public static func _halfVector(
         zeroExtendingResizingOfInt32 vector: SIMD<Int32>
@@ -1339,6 +1585,7 @@ extension Float16 {
         SIMD<Float16>.halfVector(zeroExtendingResizing: vector)
     }
 
+    /// Returns the same bits as `vector`. See `SIMD<Float16>.halfVector(zeroExtendingResizing:)`.
     @export(implementation) @inline(always)
     public static func _halfVector(
         zeroExtendingResizingOfHalfInt32 vector: SIMD<Int32>.HalfVector
@@ -1346,6 +1593,7 @@ extension Float16 {
         SIMD<Float16>.halfVector(zeroExtendingResizing: vector)
     }
 
+    /// Keeps the first bytes of `vector`. See `SIMD<Float16>.halfVector(zeroExtendingResizing:)`.
     @export(implementation) @inline(always)
     public static func _halfVector(
         zeroExtendingResizingOfInt64 vector: SIMD<Int64>
@@ -1353,6 +1601,7 @@ extension Float16 {
         SIMD<Float16>.halfVector(zeroExtendingResizing: vector)
     }
 
+    /// Returns the same bits as `vector`. See `SIMD<Float16>.halfVector(zeroExtendingResizing:)`.
     @export(implementation) @inline(always)
     public static func _halfVector(
         zeroExtendingResizingOfHalfInt64 vector: SIMD<Int64>.HalfVector
@@ -1360,6 +1609,7 @@ extension Float16 {
         SIMD<Float16>.halfVector(zeroExtendingResizing: vector)
     }
 
+    /// Keeps the first bytes of `vector`. See `SIMD<Float16>.halfVector(zeroExtendingResizing:)`.
     @export(implementation) @inline(always)
     public static func _halfVector(
         zeroExtendingResizingOfFloat vector: SIMD<Float>
@@ -1367,6 +1617,7 @@ extension Float16 {
         SIMD<Float16>.halfVector(zeroExtendingResizing: vector)
     }
 
+    /// Returns the same bits as `vector`. See `SIMD<Float16>.halfVector(zeroExtendingResizing:)`.
     @export(implementation) @inline(always)
     public static func _halfVector(
         zeroExtendingResizingOfHalfFloat vector: SIMD<Float>.HalfVector
@@ -1374,6 +1625,7 @@ extension Float16 {
         SIMD<Float16>.halfVector(zeroExtendingResizing: vector)
     }
 
+    /// Keeps the first bytes of `vector`. See `SIMD<Float16>.halfVector(zeroExtendingResizing:)`.
     @export(implementation) @inline(always)
     public static func _halfVector(
         zeroExtendingResizingOfDouble vector: SIMD<Double>
@@ -1381,6 +1633,7 @@ extension Float16 {
         SIMD<Float16>.halfVector(zeroExtendingResizing: vector)
     }
 
+    /// Returns the same bits as `vector`. See `SIMD<Float16>.halfVector(zeroExtendingResizing:)`.
     @export(implementation) @inline(always)
     public static func _halfVector(
         zeroExtendingResizingOfHalfDouble vector: SIMD<Double>.HalfVector
@@ -1388,6 +1641,7 @@ extension Float16 {
         SIMD<Float16>.halfVector(zeroExtendingResizing: vector)
     }
 
+    /// Keeps the first bytes of `vector`. See `SIMD<Float16>.halfVector(zeroExtendingResizing:)`.
     @export(implementation) @inline(always)
     public static func _halfVector(
         zeroExtendingResizingOfFloat16 vector: SIMD<Float16>
@@ -1395,6 +1649,7 @@ extension Float16 {
         SIMD<Float16>.halfVector(zeroExtendingResizing: vector)
     }
 
+    /// Returns `vector` unchanged. See `SIMD<Float16>.halfVector(zeroExtendingResizing:)`.
     @export(implementation) @inline(always)
     public static func _halfVector(
         zeroExtendingResizingOfHalfFloat16 vector: SIMD<Float16>.HalfVector
@@ -1402,6 +1657,7 @@ extension Float16 {
         vector
     }
 
+    /// Fills the extra bytes with zeros. See `SIMD<Float16>.halfVector(zeroExtendingResizing:)`.
     @export(implementation) @inline(always)
     public static func _halfVector(
         zeroExtendingResizingOfQuarterFloat16 vector: SIMD<Float16>.QuarterVector
@@ -1409,6 +1665,7 @@ extension Float16 {
         SIMD<Float16>.halfVector(zeroExtendingResizing: vector)
     }
 
+    /// Keeps the first bytes of `vector`. See `SIMD<Float16>.halfVector(zeroExtendingResizing:)`.
     @export(implementation) @inline(always)
     public static func _halfVector(
         zeroExtendingResizingOfBFloat16 vector: SIMD<BFloat16>
@@ -1416,6 +1673,7 @@ extension Float16 {
         SIMD<Float16>.halfVector(zeroExtendingResizing: vector)
     }
 
+    /// Returns the same bits as `vector`. See `SIMD<Float16>.halfVector(zeroExtendingResizing:)`.
     @export(implementation) @inline(always)
     public static func _halfVector(
         zeroExtendingResizingOfHalfBFloat16 vector: SIMD<BFloat16>.HalfVector
@@ -1423,6 +1681,7 @@ extension Float16 {
         SIMD<Float16>.halfVector(zeroExtendingResizing: vector)
     }
 
+    /// Fills the extra bytes with zeros. See `SIMD<Float16>.halfVector(zeroExtendingResizing:)`.
     @export(implementation) @inline(always)
     public static func _halfVector(
         zeroExtendingResizingOfQuarterBFloat16 vector: SIMD<BFloat16>.QuarterVector
@@ -1430,6 +1689,7 @@ extension Float16 {
         SIMD<Float16>.halfVector(zeroExtendingResizing: vector)
     }
 
+    /// Keeps the first bytes of `vector`. See `SIMD<Result>.halfVector(zeroExtendingResizing:)`.
     @export(implementation) @inline(always)
     public static func _halfVector<Result: SIMDElement>(
         zeroExtendingResizing vector: SIMD<Float16>,
@@ -1438,6 +1698,7 @@ extension Float16 {
         Result._halfVector(zeroExtendingResizingOfFloat16: vector)
     }
 
+    /// Returns the same bits as `vector`. See `SIMD<Result>.halfVector(zeroExtendingResizing:)`.
     @export(implementation) @inline(always)
     public static func _halfVector<Result: SIMDElement>(
         zeroExtendingResizing vector: SIMD<Float16>.HalfVector,
@@ -1446,6 +1707,7 @@ extension Float16 {
         Result._halfVector(zeroExtendingResizingOfHalfFloat16: vector)
     }
 
+    /// Fills the extra bytes with zeros. See `SIMD<Result>.halfVector(zeroExtendingResizing:)`.
     @export(implementation) @inline(always)
     public static func _halfVector<Result: SIMDElement>(
         zeroExtendingResizing vector: SIMD<Float16>.QuarterVector,
@@ -1454,6 +1716,7 @@ extension Float16 {
         Result._halfVector(zeroExtendingResizingOfQuarterFloat16: vector)
     }
 
+    /// Keeps the first bytes of `vector`. See `SIMD<Float16>.quarterVector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _quarterVector(
         resizingOfUInt8 vector: SIMD<UInt8>
@@ -1461,6 +1724,7 @@ extension Float16 {
         SIMD<Float16>.quarterVector(resizing: vector)
     }
 
+    /// Keeps the first bytes of `vector`. See `SIMD<Float16>.quarterVector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _quarterVector(
         resizingOfHalfUInt8 vector: SIMD<UInt8>.HalfVector
@@ -1468,6 +1732,7 @@ extension Float16 {
         SIMD<Float16>.quarterVector(resizing: vector)
     }
 
+    /// Returns the same bits as `vector`. See `SIMD<Float16>.quarterVector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _quarterVector(
         resizingOfQuarterUInt8 vector: SIMD<UInt8>.QuarterVector
@@ -1475,6 +1740,7 @@ extension Float16 {
         SIMD<Float16>.quarterVector(resizing: vector)
     }
 
+    /// Leaves the extra bytes unspecified. See `SIMD<Float16>.quarterVector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _quarterVector(
         resizingOfEighthUInt8 vector: SIMD<UInt8>.EighthVector
@@ -1482,6 +1748,7 @@ extension Float16 {
         SIMD<Float16>.quarterVector(resizing: vector)
     }
 
+    /// Keeps the first bytes of `vector`. See `SIMD<Float16>.quarterVector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _quarterVector(
         resizingOfUInt16 vector: SIMD<UInt16>
@@ -1489,6 +1756,7 @@ extension Float16 {
         SIMD<Float16>.quarterVector(resizing: vector)
     }
 
+    /// Keeps the first bytes of `vector`. See `SIMD<Float16>.quarterVector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _quarterVector(
         resizingOfHalfUInt16 vector: SIMD<UInt16>.HalfVector
@@ -1496,6 +1764,7 @@ extension Float16 {
         SIMD<Float16>.quarterVector(resizing: vector)
     }
 
+    /// Returns the same bits as `vector`. See `SIMD<Float16>.quarterVector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _quarterVector(
         resizingOfQuarterUInt16 vector: SIMD<UInt16>.QuarterVector
@@ -1503,6 +1772,7 @@ extension Float16 {
         SIMD<Float16>.quarterVector(resizing: vector)
     }
 
+    /// Keeps the first bytes of `vector`. See `SIMD<Float16>.quarterVector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _quarterVector(
         resizingOfUInt32 vector: SIMD<UInt32>
@@ -1510,6 +1780,7 @@ extension Float16 {
         SIMD<Float16>.quarterVector(resizing: vector)
     }
 
+    /// Keeps the first bytes of `vector`. See `SIMD<Float16>.quarterVector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _quarterVector(
         resizingOfHalfUInt32 vector: SIMD<UInt32>.HalfVector
@@ -1517,6 +1788,7 @@ extension Float16 {
         SIMD<Float16>.quarterVector(resizing: vector)
     }
 
+    /// Keeps the first bytes of `vector`. See `SIMD<Float16>.quarterVector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _quarterVector(
         resizingOfUInt64 vector: SIMD<UInt64>
@@ -1524,6 +1796,7 @@ extension Float16 {
         SIMD<Float16>.quarterVector(resizing: vector)
     }
 
+    /// Keeps the first bytes of `vector`. See `SIMD<Float16>.quarterVector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _quarterVector(
         resizingOfHalfUInt64 vector: SIMD<UInt64>.HalfVector
@@ -1531,6 +1804,7 @@ extension Float16 {
         SIMD<Float16>.quarterVector(resizing: vector)
     }
 
+    /// Keeps the first bytes of `vector`. See `SIMD<Float16>.quarterVector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _quarterVector(
         resizingOfInt8 vector: SIMD<Int8>
@@ -1538,6 +1812,7 @@ extension Float16 {
         SIMD<Float16>.quarterVector(resizing: vector)
     }
 
+    /// Keeps the first bytes of `vector`. See `SIMD<Float16>.quarterVector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _quarterVector(
         resizingOfHalfInt8 vector: SIMD<Int8>.HalfVector
@@ -1545,6 +1820,7 @@ extension Float16 {
         SIMD<Float16>.quarterVector(resizing: vector)
     }
 
+    /// Returns the same bits as `vector`. See `SIMD<Float16>.quarterVector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _quarterVector(
         resizingOfQuarterInt8 vector: SIMD<Int8>.QuarterVector
@@ -1552,6 +1828,7 @@ extension Float16 {
         SIMD<Float16>.quarterVector(resizing: vector)
     }
 
+    /// Leaves the extra bytes unspecified. See `SIMD<Float16>.quarterVector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _quarterVector(
         resizingOfEighthInt8 vector: SIMD<Int8>.EighthVector
@@ -1559,6 +1836,7 @@ extension Float16 {
         SIMD<Float16>.quarterVector(resizing: vector)
     }
 
+    /// Keeps the first bytes of `vector`. See `SIMD<Float16>.quarterVector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _quarterVector(
         resizingOfInt16 vector: SIMD<Int16>
@@ -1566,6 +1844,7 @@ extension Float16 {
         SIMD<Float16>.quarterVector(resizing: vector)
     }
 
+    /// Keeps the first bytes of `vector`. See `SIMD<Float16>.quarterVector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _quarterVector(
         resizingOfHalfInt16 vector: SIMD<Int16>.HalfVector
@@ -1573,6 +1852,7 @@ extension Float16 {
         SIMD<Float16>.quarterVector(resizing: vector)
     }
 
+    /// Returns the same bits as `vector`. See `SIMD<Float16>.quarterVector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _quarterVector(
         resizingOfQuarterInt16 vector: SIMD<Int16>.QuarterVector
@@ -1580,6 +1860,7 @@ extension Float16 {
         SIMD<Float16>.quarterVector(resizing: vector)
     }
 
+    /// Keeps the first bytes of `vector`. See `SIMD<Float16>.quarterVector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _quarterVector(
         resizingOfInt32 vector: SIMD<Int32>
@@ -1587,6 +1868,7 @@ extension Float16 {
         SIMD<Float16>.quarterVector(resizing: vector)
     }
 
+    /// Keeps the first bytes of `vector`. See `SIMD<Float16>.quarterVector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _quarterVector(
         resizingOfHalfInt32 vector: SIMD<Int32>.HalfVector
@@ -1594,6 +1876,7 @@ extension Float16 {
         SIMD<Float16>.quarterVector(resizing: vector)
     }
 
+    /// Keeps the first bytes of `vector`. See `SIMD<Float16>.quarterVector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _quarterVector(
         resizingOfInt64 vector: SIMD<Int64>
@@ -1601,6 +1884,7 @@ extension Float16 {
         SIMD<Float16>.quarterVector(resizing: vector)
     }
 
+    /// Keeps the first bytes of `vector`. See `SIMD<Float16>.quarterVector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _quarterVector(
         resizingOfHalfInt64 vector: SIMD<Int64>.HalfVector
@@ -1608,6 +1892,7 @@ extension Float16 {
         SIMD<Float16>.quarterVector(resizing: vector)
     }
 
+    /// Keeps the first bytes of `vector`. See `SIMD<Float16>.quarterVector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _quarterVector(
         resizingOfFloat vector: SIMD<Float>
@@ -1615,6 +1900,7 @@ extension Float16 {
         SIMD<Float16>.quarterVector(resizing: vector)
     }
 
+    /// Keeps the first bytes of `vector`. See `SIMD<Float16>.quarterVector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _quarterVector(
         resizingOfHalfFloat vector: SIMD<Float>.HalfVector
@@ -1622,6 +1908,7 @@ extension Float16 {
         SIMD<Float16>.quarterVector(resizing: vector)
     }
 
+    /// Keeps the first bytes of `vector`. See `SIMD<Float16>.quarterVector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _quarterVector(
         resizingOfDouble vector: SIMD<Double>
@@ -1629,6 +1916,7 @@ extension Float16 {
         SIMD<Float16>.quarterVector(resizing: vector)
     }
 
+    /// Keeps the first bytes of `vector`. See `SIMD<Float16>.quarterVector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _quarterVector(
         resizingOfHalfDouble vector: SIMD<Double>.HalfVector
@@ -1636,6 +1924,7 @@ extension Float16 {
         SIMD<Float16>.quarterVector(resizing: vector)
     }
 
+    /// Keeps the first bytes of `vector`. See `SIMD<Float16>.quarterVector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _quarterVector(
         resizingOfFloat16 vector: SIMD<Float16>
@@ -1643,6 +1932,7 @@ extension Float16 {
         SIMD<Float16>.quarterVector(resizing: vector)
     }
 
+    /// Keeps the first bytes of `vector`. See `SIMD<Float16>.quarterVector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _quarterVector(
         resizingOfHalfFloat16 vector: SIMD<Float16>.HalfVector
@@ -1650,6 +1940,7 @@ extension Float16 {
         SIMD<Float16>.quarterVector(resizing: vector)
     }
 
+    /// Returns `vector` unchanged. See `SIMD<Float16>.quarterVector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _quarterVector(
         resizingOfQuarterFloat16 vector: SIMD<Float16>.QuarterVector
@@ -1657,6 +1948,7 @@ extension Float16 {
         vector
     }
 
+    /// Keeps the first bytes of `vector`. See `SIMD<Float16>.quarterVector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _quarterVector(
         resizingOfBFloat16 vector: SIMD<BFloat16>
@@ -1664,6 +1956,7 @@ extension Float16 {
         SIMD<Float16>.quarterVector(resizing: vector)
     }
 
+    /// Keeps the first bytes of `vector`. See `SIMD<Float16>.quarterVector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _quarterVector(
         resizingOfHalfBFloat16 vector: SIMD<BFloat16>.HalfVector
@@ -1671,6 +1964,7 @@ extension Float16 {
         SIMD<Float16>.quarterVector(resizing: vector)
     }
 
+    /// Returns the same bits as `vector`. See `SIMD<Float16>.quarterVector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _quarterVector(
         resizingOfQuarterBFloat16 vector: SIMD<BFloat16>.QuarterVector
@@ -1678,6 +1972,7 @@ extension Float16 {
         SIMD<Float16>.quarterVector(resizing: vector)
     }
 
+    /// Keeps the first bytes of `vector`. See `SIMD<Result>.quarterVector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _quarterVector<Result: SIMDQuarterVectorElement>(
         resizing vector: SIMD<Float16>,
@@ -1686,6 +1981,7 @@ extension Float16 {
         Result._quarterVector(resizingOfFloat16: vector)
     }
 
+    /// Keeps the first bytes of `vector`. See `SIMD<Result>.quarterVector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _quarterVector<Result: SIMDQuarterVectorElement>(
         resizing vector: SIMD<Float16>.HalfVector,
@@ -1694,6 +1990,7 @@ extension Float16 {
         Result._quarterVector(resizingOfHalfFloat16: vector)
     }
 
+    /// Returns the same bits as `vector`. See `SIMD<Result>.quarterVector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _quarterVector<Result: SIMDQuarterVectorElement>(
         resizing vector: SIMD<Float16>.QuarterVector,
@@ -1702,6 +1999,7 @@ extension Float16 {
         Result._quarterVector(resizingOfQuarterFloat16: vector)
     }
 
+    /// See `SIMD<Float16>.quarterVector(zeroExtendingResizing:)`.
     @export(implementation) @inline(always)
     public static func _quarterVector(
         zeroExtendingResizingOfUInt8 vector: SIMD<UInt8>
@@ -1709,6 +2007,7 @@ extension Float16 {
         SIMD<Float16>.quarterVector(zeroExtendingResizing: vector)
     }
 
+    /// See `SIMD<Float16>.quarterVector(zeroExtendingResizing:)`.
     @export(implementation) @inline(always)
     public static func _quarterVector(
         zeroExtendingResizingOfHalfUInt8 vector: SIMD<UInt8>.HalfVector
@@ -1716,6 +2015,7 @@ extension Float16 {
         SIMD<Float16>.quarterVector(zeroExtendingResizing: vector)
     }
 
+    /// See `SIMD<Float16>.quarterVector(zeroExtendingResizing:)`.
     @export(implementation) @inline(always)
     public static func _quarterVector(
         zeroExtendingResizingOfQuarterUInt8 vector: SIMD<UInt8>.QuarterVector
@@ -1723,6 +2023,7 @@ extension Float16 {
         SIMD<Float16>.quarterVector(zeroExtendingResizing: vector)
     }
 
+    /// Fills the extra bytes with zeros. See `SIMD<Float16>.quarterVector(zeroExtendingResizing:)`.
     @export(implementation) @inline(always)
     public static func _quarterVector(
         zeroExtendingResizingOfEighthUInt8 vector: SIMD<UInt8>.EighthVector
@@ -1730,6 +2031,7 @@ extension Float16 {
         SIMD<Float16>.quarterVector(zeroExtendingResizing: vector)
     }
 
+    /// See `SIMD<Float16>.quarterVector(zeroExtendingResizing:)`.
     @export(implementation) @inline(always)
     public static func _quarterVector(
         zeroExtendingResizingOfUInt16 vector: SIMD<UInt16>
@@ -1737,6 +2039,7 @@ extension Float16 {
         SIMD<Float16>.quarterVector(zeroExtendingResizing: vector)
     }
 
+    /// See `SIMD<Float16>.quarterVector(zeroExtendingResizing:)`.
     @export(implementation) @inline(always)
     public static func _quarterVector(
         zeroExtendingResizingOfHalfUInt16 vector: SIMD<UInt16>.HalfVector
@@ -1744,6 +2047,7 @@ extension Float16 {
         SIMD<Float16>.quarterVector(zeroExtendingResizing: vector)
     }
 
+    /// See `SIMD<Float16>.quarterVector(zeroExtendingResizing:)`.
     @export(implementation) @inline(always)
     public static func _quarterVector(
         zeroExtendingResizingOfQuarterUInt16 vector: SIMD<UInt16>.QuarterVector
@@ -1751,6 +2055,7 @@ extension Float16 {
         SIMD<Float16>.quarterVector(zeroExtendingResizing: vector)
     }
 
+    /// See `SIMD<Float16>.quarterVector(zeroExtendingResizing:)`.
     @export(implementation) @inline(always)
     public static func _quarterVector(
         zeroExtendingResizingOfUInt32 vector: SIMD<UInt32>
@@ -1758,6 +2063,7 @@ extension Float16 {
         SIMD<Float16>.quarterVector(zeroExtendingResizing: vector)
     }
 
+    /// See `SIMD<Float16>.quarterVector(zeroExtendingResizing:)`.
     @export(implementation) @inline(always)
     public static func _quarterVector(
         zeroExtendingResizingOfHalfUInt32 vector: SIMD<UInt32>.HalfVector
@@ -1765,6 +2071,7 @@ extension Float16 {
         SIMD<Float16>.quarterVector(zeroExtendingResizing: vector)
     }
 
+    /// See `SIMD<Float16>.quarterVector(zeroExtendingResizing:)`.
     @export(implementation) @inline(always)
     public static func _quarterVector(
         zeroExtendingResizingOfUInt64 vector: SIMD<UInt64>
@@ -1772,6 +2079,7 @@ extension Float16 {
         SIMD<Float16>.quarterVector(zeroExtendingResizing: vector)
     }
 
+    /// See `SIMD<Float16>.quarterVector(zeroExtendingResizing:)`.
     @export(implementation) @inline(always)
     public static func _quarterVector(
         zeroExtendingResizingOfHalfUInt64 vector: SIMD<UInt64>.HalfVector
@@ -1779,6 +2087,7 @@ extension Float16 {
         SIMD<Float16>.quarterVector(zeroExtendingResizing: vector)
     }
 
+    /// See `SIMD<Float16>.quarterVector(zeroExtendingResizing:)`.
     @export(implementation) @inline(always)
     public static func _quarterVector(
         zeroExtendingResizingOfInt8 vector: SIMD<Int8>
@@ -1786,6 +2095,7 @@ extension Float16 {
         SIMD<Float16>.quarterVector(zeroExtendingResizing: vector)
     }
 
+    /// See `SIMD<Float16>.quarterVector(zeroExtendingResizing:)`.
     @export(implementation) @inline(always)
     public static func _quarterVector(
         zeroExtendingResizingOfHalfInt8 vector: SIMD<Int8>.HalfVector
@@ -1793,6 +2103,7 @@ extension Float16 {
         SIMD<Float16>.quarterVector(zeroExtendingResizing: vector)
     }
 
+    /// See `SIMD<Float16>.quarterVector(zeroExtendingResizing:)`.
     @export(implementation) @inline(always)
     public static func _quarterVector(
         zeroExtendingResizingOfQuarterInt8 vector: SIMD<Int8>.QuarterVector
@@ -1800,6 +2111,7 @@ extension Float16 {
         SIMD<Float16>.quarterVector(zeroExtendingResizing: vector)
     }
 
+    /// Fills the extra bytes with zeros. See `SIMD<Float16>.quarterVector(zeroExtendingResizing:)`.
     @export(implementation) @inline(always)
     public static func _quarterVector(
         zeroExtendingResizingOfEighthInt8 vector: SIMD<Int8>.EighthVector
@@ -1807,6 +2119,7 @@ extension Float16 {
         SIMD<Float16>.quarterVector(zeroExtendingResizing: vector)
     }
 
+    /// See `SIMD<Float16>.quarterVector(zeroExtendingResizing:)`.
     @export(implementation) @inline(always)
     public static func _quarterVector(
         zeroExtendingResizingOfInt16 vector: SIMD<Int16>
@@ -1814,6 +2127,7 @@ extension Float16 {
         SIMD<Float16>.quarterVector(zeroExtendingResizing: vector)
     }
 
+    /// See `SIMD<Float16>.quarterVector(zeroExtendingResizing:)`.
     @export(implementation) @inline(always)
     public static func _quarterVector(
         zeroExtendingResizingOfHalfInt16 vector: SIMD<Int16>.HalfVector
@@ -1821,6 +2135,7 @@ extension Float16 {
         SIMD<Float16>.quarterVector(zeroExtendingResizing: vector)
     }
 
+    /// See `SIMD<Float16>.quarterVector(zeroExtendingResizing:)`.
     @export(implementation) @inline(always)
     public static func _quarterVector(
         zeroExtendingResizingOfQuarterInt16 vector: SIMD<Int16>.QuarterVector
@@ -1828,6 +2143,7 @@ extension Float16 {
         SIMD<Float16>.quarterVector(zeroExtendingResizing: vector)
     }
 
+    /// See `SIMD<Float16>.quarterVector(zeroExtendingResizing:)`.
     @export(implementation) @inline(always)
     public static func _quarterVector(
         zeroExtendingResizingOfInt32 vector: SIMD<Int32>
@@ -1835,6 +2151,7 @@ extension Float16 {
         SIMD<Float16>.quarterVector(zeroExtendingResizing: vector)
     }
 
+    /// See `SIMD<Float16>.quarterVector(zeroExtendingResizing:)`.
     @export(implementation) @inline(always)
     public static func _quarterVector(
         zeroExtendingResizingOfHalfInt32 vector: SIMD<Int32>.HalfVector
@@ -1842,6 +2159,7 @@ extension Float16 {
         SIMD<Float16>.quarterVector(zeroExtendingResizing: vector)
     }
 
+    /// See `SIMD<Float16>.quarterVector(zeroExtendingResizing:)`.
     @export(implementation) @inline(always)
     public static func _quarterVector(
         zeroExtendingResizingOfInt64 vector: SIMD<Int64>
@@ -1849,6 +2167,7 @@ extension Float16 {
         SIMD<Float16>.quarterVector(zeroExtendingResizing: vector)
     }
 
+    /// See `SIMD<Float16>.quarterVector(zeroExtendingResizing:)`.
     @export(implementation) @inline(always)
     public static func _quarterVector(
         zeroExtendingResizingOfHalfInt64 vector: SIMD<Int64>.HalfVector
@@ -1856,6 +2175,7 @@ extension Float16 {
         SIMD<Float16>.quarterVector(zeroExtendingResizing: vector)
     }
 
+    /// See `SIMD<Float16>.quarterVector(zeroExtendingResizing:)`.
     @export(implementation) @inline(always)
     public static func _quarterVector(
         zeroExtendingResizingOfFloat vector: SIMD<Float>
@@ -1863,6 +2183,7 @@ extension Float16 {
         SIMD<Float16>.quarterVector(zeroExtendingResizing: vector)
     }
 
+    /// See `SIMD<Float16>.quarterVector(zeroExtendingResizing:)`.
     @export(implementation) @inline(always)
     public static func _quarterVector(
         zeroExtendingResizingOfHalfFloat vector: SIMD<Float>.HalfVector
@@ -1870,6 +2191,7 @@ extension Float16 {
         SIMD<Float16>.quarterVector(zeroExtendingResizing: vector)
     }
 
+    /// See `SIMD<Float16>.quarterVector(zeroExtendingResizing:)`.
     @export(implementation) @inline(always)
     public static func _quarterVector(
         zeroExtendingResizingOfDouble vector: SIMD<Double>
@@ -1877,6 +2199,7 @@ extension Float16 {
         SIMD<Float16>.quarterVector(zeroExtendingResizing: vector)
     }
 
+    /// See `SIMD<Float16>.quarterVector(zeroExtendingResizing:)`.
     @export(implementation) @inline(always)
     public static func _quarterVector(
         zeroExtendingResizingOfHalfDouble vector: SIMD<Double>.HalfVector
@@ -1884,6 +2207,7 @@ extension Float16 {
         SIMD<Float16>.quarterVector(zeroExtendingResizing: vector)
     }
 
+    /// See `SIMD<Float16>.quarterVector(zeroExtendingResizing:)`.
     @export(implementation) @inline(always)
     public static func _quarterVector(
         zeroExtendingResizingOfFloat16 vector: SIMD<Float16>
@@ -1891,6 +2215,7 @@ extension Float16 {
         SIMD<Float16>.quarterVector(zeroExtendingResizing: vector)
     }
 
+    /// See `SIMD<Float16>.quarterVector(zeroExtendingResizing:)`.
     @export(implementation) @inline(always)
     public static func _quarterVector(
         zeroExtendingResizingOfHalfFloat16 vector: SIMD<Float16>.HalfVector
@@ -1898,6 +2223,7 @@ extension Float16 {
         SIMD<Float16>.quarterVector(zeroExtendingResizing: vector)
     }
 
+    /// Returns `vector` unchanged. See `SIMD<Float16>.quarterVector(zeroExtendingResizing:)`.
     @export(implementation) @inline(always)
     public static func _quarterVector(
         zeroExtendingResizingOfQuarterFloat16 vector: SIMD<Float16>.QuarterVector
@@ -1905,6 +2231,7 @@ extension Float16 {
         vector
     }
 
+    /// See `SIMD<Float16>.quarterVector(zeroExtendingResizing:)`.
     @export(implementation) @inline(always)
     public static func _quarterVector(
         zeroExtendingResizingOfBFloat16 vector: SIMD<BFloat16>
@@ -1912,6 +2239,7 @@ extension Float16 {
         SIMD<Float16>.quarterVector(zeroExtendingResizing: vector)
     }
 
+    /// See `SIMD<Float16>.quarterVector(zeroExtendingResizing:)`.
     @export(implementation) @inline(always)
     public static func _quarterVector(
         zeroExtendingResizingOfHalfBFloat16 vector: SIMD<BFloat16>.HalfVector
@@ -1919,6 +2247,7 @@ extension Float16 {
         SIMD<Float16>.quarterVector(zeroExtendingResizing: vector)
     }
 
+    /// See `SIMD<Float16>.quarterVector(zeroExtendingResizing:)`.
     @export(implementation) @inline(always)
     public static func _quarterVector(
         zeroExtendingResizingOfQuarterBFloat16 vector: SIMD<BFloat16>.QuarterVector
@@ -1926,6 +2255,7 @@ extension Float16 {
         SIMD<Float16>.quarterVector(zeroExtendingResizing: vector)
     }
 
+    /// Keeps the first bytes of `vector`. See `SIMD<Result>.quarterVector(zeroExtendingResizing:)`.
     @export(implementation) @inline(always)
     public static func _quarterVector<Result: SIMDQuarterVectorElement>(
         zeroExtendingResizing vector: SIMD<Float16>,
@@ -1934,6 +2264,7 @@ extension Float16 {
         Result._quarterVector(zeroExtendingResizingOfFloat16: vector)
     }
 
+    /// Keeps the first bytes of `vector`. See `SIMD<Result>.quarterVector(zeroExtendingResizing:)`.
     @export(implementation) @inline(always)
     public static func _quarterVector<Result: SIMDQuarterVectorElement>(
         zeroExtendingResizing vector: SIMD<Float16>.HalfVector,
@@ -1942,6 +2273,7 @@ extension Float16 {
         Result._quarterVector(zeroExtendingResizingOfHalfFloat16: vector)
     }
 
+    /// Returns the same bits as `vector`. See `SIMD<Result>.quarterVector(zeroExtendingResizing:)`.
     @export(implementation) @inline(always)
     public static func _quarterVector<Result: SIMDQuarterVectorElement>(
         zeroExtendingResizing vector: SIMD<Float16>.QuarterVector,
@@ -1950,6 +2282,7 @@ extension Float16 {
         Result._quarterVector(zeroExtendingResizingOfQuarterFloat16: vector)
     }
 
+    /// Keeps the first bytes of `vector`. See `SIMD<Result>.eighthVector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _eighthVector<Result: SIMDEighthVectorElement>(
         resizing vector: SIMD<Float16>,
@@ -1958,6 +2291,7 @@ extension Float16 {
         Result._eighthVector(resizingOfFloat16: vector)
     }
 
+    /// Keeps the first bytes of `vector`. See `SIMD<Result>.eighthVector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _eighthVector<Result: SIMDEighthVectorElement>(
         resizing vector: SIMD<Float16>.HalfVector,
@@ -1966,6 +2300,7 @@ extension Float16 {
         Result._eighthVector(resizingOfHalfFloat16: vector)
     }
 
+    /// Keeps the first bytes of `vector`. See `SIMD<Result>.eighthVector(resizing:)`.
     @export(implementation) @inline(always)
     public static func _eighthVector<Result: SIMDEighthVectorElement>(
         resizing vector: SIMD<Float16>.QuarterVector,
@@ -1974,6 +2309,7 @@ extension Float16 {
         Result._eighthVector(resizingOfQuarterFloat16: vector)
     }
 
+    /// Keeps the first bytes of `vector`. See `SIMD<Result>.eighthVector(zeroExtendingResizing:)`.
     @export(implementation) @inline(always)
     public static func _eighthVector<Result: SIMDEighthVectorElement>(
         zeroExtendingResizing vector: SIMD<Float16>,
@@ -1982,6 +2318,7 @@ extension Float16 {
         Result._eighthVector(zeroExtendingResizingOfFloat16: vector)
     }
 
+    /// Keeps the first bytes of `vector`. See `SIMD<Result>.eighthVector(zeroExtendingResizing:)`.
     @export(implementation) @inline(always)
     public static func _eighthVector<Result: SIMDEighthVectorElement>(
         zeroExtendingResizing vector: SIMD<Float16>.HalfVector,
@@ -1990,6 +2327,7 @@ extension Float16 {
         Result._eighthVector(zeroExtendingResizingOfHalfFloat16: vector)
     }
 
+    /// Keeps the first bytes of `vector`. See `SIMD<Result>.eighthVector(zeroExtendingResizing:)`.
     @export(implementation) @inline(always)
     public static func _eighthVector<Result: SIMDEighthVectorElement>(
         zeroExtendingResizing vector: SIMD<Float16>.QuarterVector,
@@ -1998,46 +2336,57 @@ extension Float16 {
         Result._eighthVector(zeroExtendingResizingOfQuarterFloat16: vector)
     }
 
+    /// See `SIMD<Int16>.vector(roundingToNearestOrEven:)`.
+    ///
+    /// - Requires: No lane of `vector` is NaN.
     @export(implementation) @inline(always)
     public static func _vector(roundingToNearestOrEven vector: SIMD<Float16>) -> SIMD<Int16> {
         SIMD<Int16>.vector(roundingToNearestOrEven: vector)
     }
 
+    /// See `SIMD<Int16>.vector(roundingUp:)`.
     @export(implementation) @inline(always)
     public static func _vector(roundingUp vector: SIMD<Float16>) -> SIMD<Int16> {
         SIMD<Int16>.vector(roundingUp: vector)
     }
 
+    /// See `SIMD<Int16>.vector(roundingDown:)`.
     @export(implementation) @inline(always)
     public static func _vector(roundingDown vector: SIMD<Float16>) -> SIMD<Int16> {
         SIMD<Int16>.vector(roundingDown: vector)
     }
 
+    /// Returns `vector[i]` widened to `Float`. See `SIMD<Float>.vector(widening:)`.
     @export(implementation) @inline(always)
     public static func _vector(widening vector: SIMD<Float16>.HalfVector) -> SIMD<Float> {
         SIMD<Float>.vector(widening: vector)
     }
 
+    /// See `SIMD<Float>.vector(wideningLower:)`.
     @export(implementation) @inline(always)
     public static func _vector(wideningLower vector: SIMD<Float16>) -> SIMD<Float> {
         SIMD<Float>.vector(wideningLower: vector)
     }
 
+    /// See `SIMD<Float>.vector(wideningUpper:)`.
     @export(implementation) @inline(always)
     public static func _vector(wideningUpper vector: SIMD<Float16>) -> SIMD<Float> {
         SIMD<Float>.vector(wideningUpper: vector)
     }
 
+    /// See `SIMD<Float>.vector(wideningEven:)`.
     @export(implementation) @inline(always)
     public static func _vector(wideningEven vector: SIMD<Float16>) -> SIMD<Float> {
         SIMD<Float>.vector(wideningEven: vector)
     }
 
+    /// See `SIMD<Float>.vector(wideningOdd:)`.
     @export(implementation) @inline(always)
     public static func _vector(wideningOdd vector: SIMD<Float16>) -> SIMD<Float> {
         SIMD<Float>.vector(wideningOdd: vector)
     }
 
+    /// See `SIMD<Float>.zippingLower(_:_:)`.
     @export(implementation) @inline(always)
     public static func _zippingLower(_ lhs: SIMD<Float16>, _ rhs: SIMD<Float16>) -> SIMD<Float> {
         SIMD<Float>.zippingLower(lhs, rhs)

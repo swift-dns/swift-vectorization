@@ -75,3 +75,8 @@ jobs:
       - name: Fail if has modifications
         if: steps.check-modifications.outputs.has-modifications == 'true'
         run: exit 1
+
+      - name: Check documentation coverage
+        run: |
+          HOST="$(swift -print-target-info | jq -er '.paths.runtimeResourcePath')/host"
+          swift -I "$HOST" -L "$HOST" utils/CheckDocumentation.swift

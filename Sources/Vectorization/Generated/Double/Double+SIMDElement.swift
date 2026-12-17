@@ -3,18 +3,32 @@
 public import CVectorizationOps
 
 extension Double: SIMDFloatElement, SIMDNarrowableElement, SIMDGatherableElement {
+    /// The representation of `SIMD<Double>` passed to the C ops.
     public typealias _RawVector = cvectorization_ops_vector_f64
+    /// The representation of `SIMD<Double>.Mask` passed to the C ops.
     public typealias _RawMask = cvectorization_ops_raw_mask_f64
+    /// The Swift representation of `SIMD<Double>` in lane order.
     public typealias _SIMDVector = cvectorization_ops_vector_f64
+    /// The Swift `SIMDMask` type of `SIMD<Double>.Mask.simd`.
     public typealias _SIMDMask = SIMDMask<cvectorization_ops_mask_f64>
+    /// The representation of `SIMD<Double>.HalfVector` passed to the C ops.
     public typealias _RawHalfVector = cvectorization_ops_raw_half_vector_f64
+    /// The representation of `SIMD<Double>.HalfMask` passed to the C ops.
     public typealias _RawHalfMask = cvectorization_ops_raw_half_mask_f64
+    /// The Swift representation of `SIMD<Double>.HalfVector` in lane order.
     public typealias _SIMDHalfVector = cvectorization_ops_half_vector_f64
+    /// The signed integer lanes that hold the mask bits of `SIMD<Double>.HalfMask.simd`.
     public typealias _SIMDHalfMask = cvectorization_ops_half_mask_f64
+    /// The representation of `SIMD<Double>.BlockVector` passed to the C ops.
     public typealias _RawBlockVector = cvectorization_ops_raw_block_f64
+    /// The Swift representation of `SIMD<Double>.BlockVector` in lane order.
     public typealias _SIMDBlockVector = cvectorization_ops_block_f64
+    /// The integer type of each index in `SIMD<Double>.Indices`.
     public typealias IndexLane = Int64
+    /// The unsigned integer type of the same size as `Double`.
     public typealias UnsignedLane = UInt64
+    /// The signed integer type of the same size as `Double`.
     public typealias SignedLane = Int64
+    /// The floating-point type half the size of `Double`.
     public typealias NarrowLane = Float
 }

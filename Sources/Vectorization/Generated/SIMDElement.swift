@@ -5,130 +5,266 @@
 /// Conformances are the lane types themselves, so that a kernel can be written once and
 /// used for any lane type: `func sum<Lane: SIMDNumericElement>(_ a: SIMD<Lane>) -> Lane`.
 public protocol SIMDElement {
+    /// The representation of `SIMD<Self>` passed to the C ops.
     associatedtype _RawVector: Sendable
+    /// The representation of `SIMD<Self>.Mask` passed to the C ops.
     associatedtype _RawMask: Sendable
+    /// The Swift representation of `SIMD<Self>` in lane order.
     associatedtype _SIMDVector
+    /// The Swift `SIMDMask` type of `SIMD<Self>.Mask.simd`.
     associatedtype _SIMDMask
+    /// The representation of `SIMD<Self>.HalfVector` passed to the C ops.
     associatedtype _RawHalfVector: Sendable
+    /// The representation of `SIMD<Self>.HalfMask` passed to the C ops.
     associatedtype _RawHalfMask: Sendable
+    /// The Swift representation of `SIMD<Self>.HalfVector` in lane order.
     associatedtype _SIMDHalfVector
+    /// The signed integer lanes that hold the mask bits of `SIMD<Self>.HalfMask.simd`.
     associatedtype _SIMDHalfMask
+    /// The representation of `SIMD<Self>.BlockVector` passed to the C ops.
     associatedtype _RawBlockVector: Sendable
+    /// The Swift representation of `SIMD<Self>.BlockVector` in lane order.
     associatedtype _SIMDBlockVector
+    /// The type of a table index, always an integer of the same size as `Self`.
+    ///
+    /// Integer lanes use their own type. Floating-point lanes use the signed
+    /// integer of that size, so `SIMD<Float>.Indices` is `SIMD<Int32>`.
     associatedtype IndexLane: SIMDElement where IndexLane.IndexLane == IndexLane
+    /// The unsigned integer type of the same size as `Self`.
     associatedtype UnsignedLane: SIMDUnsignedIntegerElement
     where UnsignedLane.UnsignedLane == UnsignedLane
+    /// The signed integer type of the same size as `Self`.
     associatedtype SignedLane: SIMDSignedIntegerElement where SignedLane.SignedLane == SignedLane
 
+    /// The number of lanes in a full vector on this target. See `SIMD<Self>.laneCount`.
     static var _laneCount: Int { get }
+    /// The number of 16-byte blocks in a full vector. See `SIMD<Self>.blockCount`.
     static var _blockCount: Int { get }
+    /// The alignment in bytes for aligned loads and stores. See `SIMD<Self>.alignment`.
     static var _alignment: Int { get }
+    /// Whether `compressed` puts unselected lanes last. See `SIMD<Self>.compressedIsPartition`.
     static var _compressedIsPartition: Bool { get }
+    /// Whether `lookup8` is available for this lane width. See `SIMD<Self>.canLookup8`.
     static var _canLookup8: Bool { get }
+    /// Whether `lookup16` is available for this lane width. See `SIMD<Self>.canLookup16`.
     static var _canLookup16: Bool { get }
+    /// Whether `reversed4` is available for this lane width. See `SIMD<Self>.canReverse4`.
     static var _canReverse4: Bool { get }
+    /// Whether `reversed8` is available for this lane width. See `SIMD<Self>.canReverse8`.
     static var _canReverse8: Bool { get }
 
+    /// See `SIMD<Self>.isAligned(_:)`.
     static func _isAligned(_ pointer: UnsafePointer<Self>) -> Bool
+    /// Returns whether `span` is aligned to `SIMD<Self>.alignment`. See `SIMD<Self>.isAligned(_:)`.
     @available(SwiftStdlib 5.1, *)
     static func _isAligned(_ span: Span<Self>) -> Bool
+    /// Returns the type name and lane values. See `SIMD<Self>.description`.
     static func _description(_ a: SIMD<Self>) -> String
+    /// Returns the type name and lane values. See `SIMD<Self>.Mask.description`.
     static func _description(_ a: SIMD<Self>.Mask) -> String
+    /// Returns the type name and lane values. See `SIMD<Self>.HalfVector.description`.
     static func _description(_ a: SIMD<Self>.HalfVector) -> String
+    /// Returns the type name and lane values. See `SIMD<Self>.HalfMask.description`.
     static func _description(_ a: SIMD<Self>.HalfMask) -> String
+    /// Returns the type name and lane values. See `SIMD<Self>.BlockVector.description`.
     static func _description(_ a: SIMD<Self>.BlockVector) -> String
+    /// Returns a vector whose lanes are all zero. See `SIMD<Self>.zero()`.
     static func _zero() -> SIMD<Self>
+    /// Returns a vector whose lanes all equal `value`. See `SIMD<Self>.repeating(_:)`.
     static func _repeating(_ value: Self) -> SIMD<Self>
+    /// Returns `source[i]` in lane `i`. See `SIMD<Self>.load(from:)`.
+    ///
+    /// - Requires: `source` is valid for reading `SIMD<Self>.laneCount` elements.
     static func _load(from source: UnsafePointer<Self>) -> SIMD<Self>
+    /// Returns `span[i]` in lane `i`. See `SIMD<Self>.load(fromUnchecked:)`.
+    ///
+    /// - Requires: `span` has at least `SIMD<Self>.laneCount` elements.
     @available(SwiftStdlib 5.1, *)
     @unsafe static func _load(fromUnchecked span: Span<Self>) -> SIMD<Self>
+    /// Returns `source[i]` in lane `i`. See `SIMD<Self>.loadAligned(from:)`.
+    ///
+    /// - Requires: `source` is valid for reading `SIMD<Self>.laneCount` elements and is aligned to
+    ///   the vector size (`SIMD<Self>.alignment` bytes).
     static func _loadAligned(from source: UnsafePointer<Self>) -> SIMD<Self>
+    /// Returns `span[i]` in lane `i`. See `SIMD<Self>.loadAligned(fromUnchecked:)`.
+    ///
+    /// - Requires: `span` has at least `SIMD<Self>.laneCount` elements and starts at an address
+    ///   aligned to the vector size (`SIMD<Self>.alignment` bytes).
     @available(SwiftStdlib 5.1, *)
     @unsafe static func _loadAligned(fromUnchecked span: Span<Self>) -> SIMD<Self>
+    /// See `SIMD<Self>.loadFirst(from:count:)`.
+    ///
+    /// - Requires: `count` is nonnegative and `source` is valid for reading
+    ///   `min(count, SIMD<Self>.laneCount)` elements.
     static func _loadFirst(from source: UnsafePointer<Self>, count: Int) -> SIMD<Self>
+    /// See `SIMD<Self>.loadFirst(from:)`.
     @available(SwiftStdlib 5.1, *)
     static func _loadFirst(from span: Span<Self>) -> SIMD<Self>
+    /// Stores `vector[i]` to `target[i]`. See `SIMD<Self>.store(_:to:)`.
+    ///
+    /// - Requires: `target` is valid for writing `SIMD<Self>.laneCount` elements.
     static func _store(_ vector: SIMD<Self>, to target: UnsafeMutablePointer<Self>)
+    /// Stores `vector[i]` to `span[i]`. See `SIMD<Self>.store(_:toUnchecked:)`.
+    ///
+    /// - Requires: `span` has at least `SIMD<Self>.laneCount` elements.
     @available(SwiftStdlib 5.1, *)
     @unsafe static func _store(_ vector: SIMD<Self>, toUnchecked span: inout MutableSpan<Self>)
+    /// Appends `vector[i]` to `output`. See `SIMD<Self>.append(_:toUnchecked:)`.
+    ///
+    /// - Requires: `output.freeCapacity` is at least `SIMD<Self>.laneCount`.
     @available(SwiftStdlib 5.1, *)
     @unsafe static func _append(_ vector: SIMD<Self>, toUnchecked output: inout OutputSpan<Self>)
+    /// Stores `vector[i]` to `target[i]`. See `SIMD<Self>.storeAligned(_:to:)`.
+    ///
+    /// - Requires: `target` is valid for writing `SIMD<Self>.laneCount` elements and is aligned to
+    ///   the vector size (`SIMD<Self>.alignment` bytes).
     static func _storeAligned(_ vector: SIMD<Self>, to target: UnsafeMutablePointer<Self>)
+    /// Stores `vector[i]` to `span[i]`. See `SIMD<Self>.storeAligned(_:toUnchecked:)`.
+    ///
+    /// - Requires: `span` has at least `SIMD<Self>.laneCount` elements and starts at an address
+    ///   aligned to the vector size (`SIMD<Self>.alignment` bytes).
     @available(SwiftStdlib 5.1, *)
     @unsafe static func _storeAligned(
         _ vector: SIMD<Self>,
         toUnchecked span: inout MutableSpan<Self>
     )
+    /// Appends `vector[i]` to `output`. See `SIMD<Self>.appendAligned(_:toUnchecked:)`.
+    ///
+    /// - Requires: `output.freeCapacity` is at least `SIMD<Self>.laneCount` and `output` continues
+    ///   at an address aligned to `SIMD<Self>.alignment`.
     @available(SwiftStdlib 5.1, *)
     @unsafe static func _appendAligned(
         _ vector: SIMD<Self>,
         toUnchecked output: inout OutputSpan<Self>
     )
+    /// Stores the first lanes of `vector` to `target`. See `SIMD<Self>.storeFirst(_:to:count:)`.
+    ///
+    /// - Requires: `count` is nonnegative and `target` is valid for writing
+    ///   `min(count, SIMD<Self>.laneCount)` elements.
     static func _storeFirst(_ vector: SIMD<Self>, to target: UnsafeMutablePointer<Self>, count: Int)
+    /// Stores the first lanes of `vector` to `span`. See `SIMD<Self>.storeFirst(_:to:)`.
     @available(SwiftStdlib 5.1, *)
     static func _storeFirst(_ vector: SIMD<Self>, to span: inout MutableSpan<Self>)
+    /// See `SIMD<Self>.append(_:addingCount:toUnchecked:)`.
+    ///
+    /// - Requires: `addingCount` is in range of `0...SIMD<Self>.laneCount` and
+    ///   `output.freeCapacity` is at least `addingCount`.
     @available(SwiftStdlib 5.1, *)
     @unsafe static func _append(
         _ vector: SIMD<Self>,
         addingCount: Int,
         toUnchecked output: inout OutputSpan<Self>
     )
+    /// Returns `mask[i] ? ifTrue[i] : ifFalse[i]`. See `SIMD<Self>.selecting(_:_:_:)`.
     static func _selecting(
         _ mask: SIMD<Self>.Mask,
         _ ifTrue: SIMD<Self>,
         _ ifFalse: SIMD<Self>
     ) -> SIMD<Self>
+    /// Returns `mask[i] ? ifTrue[i] : 0`. See `SIMD<Self>.selectingOrZero(_:_:)`.
     static func _selectingOrZero(_ mask: SIMD<Self>.Mask, _ ifTrue: SIMD<Self>) -> SIMD<Self>
+    /// Returns `mask[i] ? 0 : ifFalse[i]`. See `SIMD<Self>.zeroingSelected(_:_:)`.
     static func _zeroingSelected(_ mask: SIMD<Self>.Mask, _ ifFalse: SIMD<Self>) -> SIMD<Self>
+    /// Returns a mask whose first `count` lanes are true. See `SIMD<Self>.firstLanes(count:)`.
+    ///
+    /// - Requires: `count` is nonnegative.
     static func _firstLanes(count: Int) -> SIMD<Self>.Mask
+    /// Returns whether every lane of `mask` is false. See `SIMD<Self>.allFalse(_:)`.
     static func _allFalse(_ mask: SIMD<Self>.Mask) -> Bool
+    /// Returns whether every bit of `vector` is set. See `SIMD<Self>.allBitsSet(_:)`.
     static func _allBitsSet(_ vector: SIMD<Self>) -> Bool
+    /// Returns `vector[SIMD<Self>.laneCount - 1 - i]`. See `SIMD<Self>.reversed(_:)`.
     static func _reversed(_ vector: SIMD<Self>) -> SIMD<Self>
+    /// Returns `i > 0 ? vector[i - 1] : 0`. See `SIMD<Self>.slide1Up(_:)`.
     static func _slide1Up(_ vector: SIMD<Self>) -> SIMD<Self>
+    /// Returns `i > 0 ? vector[i - 1] : fill`. See `SIMD<Self>.slide1Up(_:fillingWith:)`.
     static func _slide1Up(_ vector: SIMD<Self>, fillingWith fill: Self) -> SIMD<Self>
+    /// See `SIMD<Self>.slide1Down(_:fillingWith:)`.
     static func _slide1Down(_ vector: SIMD<Self>, fillingWith fill: Self) -> SIMD<Self>
+    /// See `SIMD<Self>.tableLookupBytes(_:at:)`.
+    ///
+    /// - Precondition: Every byte of `indices` is in range of zero up to, but not including, the
+    ///   number of bytes in a block.
     static func _tableLookupBytes(_ table: SIMD<Self>, at indices: SIMD<Self>) -> SIMD<Self>
+    /// See `SIMD<Self>.tableLookupBytes(_:atUnchecked:)`.
+    ///
+    /// - Requires: Every byte of `indices` is in range of zero up to, but not including, the number
+    ///   of bytes in a block.
     @unsafe static func _tableLookupBytes(
         _ table: SIMD<Self>,
         atUnchecked indices: SIMD<Self>
     ) -> SIMD<Self>
+    /// See `SIMD<Self>.tableLookupBytesOrZero(_:at:)`.
+    ///
+    /// - Precondition: Every byte of `indices` is in range of zero up to, but not including, the
+    ///   number of bytes in a block, or has its most significant bit set.
     static func _tableLookupBytesOrZero(_ table: SIMD<Self>, at indices: SIMD<Self>) -> SIMD<Self>
+    /// See `SIMD<Self>.tableLookupBytesOrZero(_:atUnchecked:)`.
+    ///
+    /// - Requires: Every byte of `indices` is in range of zero up to, but not including, the number
+    ///   of bytes in a block, or has its most significant bit set.
     @unsafe static func _tableLookupBytesOrZero(
         _ table: SIMD<Self>,
         atUnchecked indices: SIMD<Self>
     ) -> SIMD<Self>
+    /// Returns `table[indices[i]]`. See `SIMD<Self>.tableLookupLanes(_:at:)`.
+    ///
+    /// - Precondition: Every lane of `indices` is in range of `0..<SIMD<Self>.laneCount`.
     static func _tableLookupLanes(_ table: SIMD<Self>, at indices: SIMD<Self>.Indices) -> SIMD<Self>
+    /// Returns `table[indices[i]]`. See `SIMD<Self>.tableLookupLanes(_:atUnchecked:)`.
+    ///
+    /// - Requires: Every lane of `indices` is in range of `0..<SIMD<Self>.laneCount`.
     @unsafe static func _tableLookupLanes(
         _ table: SIMD<Self>,
         atUnchecked indices: SIMD<Self>.Indices
     ) -> SIMD<Self>
+    /// See `SIMD<Self>.twoTablesLookupLanes(_:_:at:)`.
+    ///
+    /// - Precondition: Every lane of `indices` is in range of zero up to, but not including, twice
+    ///   `SIMD<Self>.laneCount`.
     static func _twoTablesLookupLanes(
         _ lowerTable: SIMD<Self>,
         _ upperTable: SIMD<Self>,
         at indices: SIMD<Self>.Indices
     ) -> SIMD<Self>
+    /// See `SIMD<Self>.twoTablesLookupLanes(_:_:atUnchecked:)`.
+    ///
+    /// - Requires: Every lane of `indices` is in range of zero up to, but not including, twice
+    ///   `SIMD<Self>.laneCount`.
     @unsafe static func _twoTablesLookupLanes(
         _ lowerTable: SIMD<Self>,
         _ upperTable: SIMD<Self>,
         atUnchecked indices: SIMD<Self>.Indices
     ) -> SIMD<Self>
+    /// See `SIMD<Self>.loadInterleaved2(from:_:_:)`.
+    ///
+    /// - Requires: `source` is valid for reading `2 * SIMD<Self>.laneCount` elements.
     static func _loadInterleaved2(
         from source: UnsafePointer<Self>,
         _ first: inout SIMD<Self>,
         _ second: inout SIMD<Self>
     )
+    /// See `SIMD<Self>.loadInterleaved2(fromUnchecked:_:_:)`.
+    ///
+    /// - Requires: `span` has at least `2 * SIMD<Self>.laneCount` elements.
     @available(SwiftStdlib 5.1, *)
     @unsafe static func _loadInterleaved2(
         fromUnchecked span: Span<Self>,
         _ first: inout SIMD<Self>,
         _ second: inout SIMD<Self>
     )
+    /// See `SIMD<Self>.loadInterleaved3(from:_:_:_:)`.
+    ///
+    /// - Requires: `source` is valid for reading `3 * SIMD<Self>.laneCount` elements.
     static func _loadInterleaved3(
         from source: UnsafePointer<Self>,
         _ first: inout SIMD<Self>,
         _ second: inout SIMD<Self>,
         _ third: inout SIMD<Self>
     )
+    /// See `SIMD<Self>.loadInterleaved3(fromUnchecked:_:_:_:)`.
+    ///
+    /// - Requires: `span` has at least `3 * SIMD<Self>.laneCount` elements.
     @available(SwiftStdlib 5.1, *)
     @unsafe static func _loadInterleaved3(
         fromUnchecked span: Span<Self>,
@@ -136,6 +272,9 @@ public protocol SIMDElement {
         _ second: inout SIMD<Self>,
         _ third: inout SIMD<Self>
     )
+    /// See `SIMD<Self>.loadInterleaved4(from:_:_:_:_:)`.
+    ///
+    /// - Requires: `source` is valid for reading `4 * SIMD<Self>.laneCount` elements.
     static func _loadInterleaved4(
         from source: UnsafePointer<Self>,
         _ first: inout SIMD<Self>,
@@ -143,6 +282,9 @@ public protocol SIMDElement {
         _ third: inout SIMD<Self>,
         _ fourth: inout SIMD<Self>
     )
+    /// See `SIMD<Self>.loadInterleaved4(fromUnchecked:_:_:_:_:)`.
+    ///
+    /// - Requires: `span` has at least `4 * SIMD<Self>.laneCount` elements.
     @available(SwiftStdlib 5.1, *)
     @unsafe static func _loadInterleaved4(
         fromUnchecked span: Span<Self>,
@@ -151,29 +293,44 @@ public protocol SIMDElement {
         _ third: inout SIMD<Self>,
         _ fourth: inout SIMD<Self>
     )
+    /// See `SIMD<Self>.storeInterleaved2(_:_:to:)`.
+    ///
+    /// - Requires: `target` is valid for writing `2 * SIMD<Self>.laneCount` elements.
     static func _storeInterleaved2(
         _ first: SIMD<Self>,
         _ second: SIMD<Self>,
         to target: UnsafeMutablePointer<Self>
     )
+    /// See `SIMD<Self>.storeInterleaved2(_:_:toUnchecked:)`.
+    ///
+    /// - Requires: `span` has at least `2 * SIMD<Self>.laneCount` elements.
     @available(SwiftStdlib 5.1, *)
     @unsafe static func _storeInterleaved2(
         _ first: SIMD<Self>,
         _ second: SIMD<Self>,
         toUnchecked span: inout MutableSpan<Self>
     )
+    /// See `SIMD<Self>.appendInterleaved2(_:_:toUnchecked:)`.
+    ///
+    /// - Requires: `output.freeCapacity` is at least `2 * SIMD<Self>.laneCount`.
     @available(SwiftStdlib 5.1, *)
     @unsafe static func _appendInterleaved2(
         _ first: SIMD<Self>,
         _ second: SIMD<Self>,
         toUnchecked output: inout OutputSpan<Self>
     )
+    /// See `SIMD<Self>.storeInterleaved3(_:_:_:to:)`.
+    ///
+    /// - Requires: `target` is valid for writing `3 * SIMD<Self>.laneCount` elements.
     static func _storeInterleaved3(
         _ first: SIMD<Self>,
         _ second: SIMD<Self>,
         _ third: SIMD<Self>,
         to target: UnsafeMutablePointer<Self>
     )
+    /// See `SIMD<Self>.storeInterleaved3(_:_:_:toUnchecked:)`.
+    ///
+    /// - Requires: `span` has at least `3 * SIMD<Self>.laneCount` elements.
     @available(SwiftStdlib 5.1, *)
     @unsafe static func _storeInterleaved3(
         _ first: SIMD<Self>,
@@ -181,6 +338,9 @@ public protocol SIMDElement {
         _ third: SIMD<Self>,
         toUnchecked span: inout MutableSpan<Self>
     )
+    /// See `SIMD<Self>.appendInterleaved3(_:_:_:toUnchecked:)`.
+    ///
+    /// - Requires: `output.freeCapacity` is at least `3 * SIMD<Self>.laneCount`.
     @available(SwiftStdlib 5.1, *)
     @unsafe static func _appendInterleaved3(
         _ first: SIMD<Self>,
@@ -188,6 +348,9 @@ public protocol SIMDElement {
         _ third: SIMD<Self>,
         toUnchecked output: inout OutputSpan<Self>
     )
+    /// See `SIMD<Self>.storeInterleaved4(_:_:_:_:to:)`.
+    ///
+    /// - Requires: `target` is valid for writing `4 * SIMD<Self>.laneCount` elements.
     static func _storeInterleaved4(
         _ first: SIMD<Self>,
         _ second: SIMD<Self>,
@@ -195,6 +358,9 @@ public protocol SIMDElement {
         _ fourth: SIMD<Self>,
         to target: UnsafeMutablePointer<Self>
     )
+    /// See `SIMD<Self>.storeInterleaved4(_:_:_:_:toUnchecked:)`.
+    ///
+    /// - Requires: `span` has at least `4 * SIMD<Self>.laneCount` elements.
     @available(SwiftStdlib 5.1, *)
     @unsafe static func _storeInterleaved4(
         _ first: SIMD<Self>,
@@ -203,6 +369,9 @@ public protocol SIMDElement {
         _ fourth: SIMD<Self>,
         toUnchecked span: inout MutableSpan<Self>
     )
+    /// See `SIMD<Self>.appendInterleaved4(_:_:_:_:toUnchecked:)`.
+    ///
+    /// - Requires: `output.freeCapacity` is at least `4 * SIMD<Self>.laneCount`.
     @available(SwiftStdlib 5.1, *)
     @unsafe static func _appendInterleaved4(
         _ first: SIMD<Self>,
@@ -211,928 +380,1458 @@ public protocol SIMDElement {
         _ fourth: SIMD<Self>,
         toUnchecked output: inout OutputSpan<Self>
     )
+    /// See `SIMD<Self>.signBit()`.
     static func _signBit() -> SIMD<Self>
+    /// Returns a vector whose lane values are unspecified. See `SIMD<Self>.unspecified()`.
     static func _unspecified() -> SIMD<Self>
+    /// Returns a mask whose lanes are all false. See `SIMD<Self>.falseMask()`.
     static func _falseMask() -> SIMD<Self>.Mask
+    /// Returns a mask whose lanes are all `value`. See `SIMD<Self>.repeatingMask(_:)`.
     static func _repeatingMask(_ value: Bool) -> SIMD<Self>.Mask
+    /// See `SIMD<Self>.repeatingBlockMask(bits:)`.
     static func _repeatingBlockMask(bits: UInt) -> SIMD<Self>.Mask
+    /// See `SIMD<Self>.loadMask(from:)`.
+    ///
+    /// - Requires: `source` is valid for reading `(SIMD<Self>.laneCount + 7) / 8` bytes.
     static func _loadMask(from source: UnsafePointer<UInt8>) -> SIMD<Self>.Mask
+    /// See `SIMD<Self>.loadMask(fromUnchecked:)`.
+    ///
+    /// - Requires: `span` has at least `(SIMD<Self>.laneCount + 7) / 8` elements.
     @available(SwiftStdlib 5.1, *)
     @unsafe static func _loadMask(fromUnchecked span: Span<UInt8>) -> SIMD<Self>.Mask
+    /// See `SIMD<Self>.vector(from:)`.
     static func _vector(from mask: SIMD<Self>.Mask) -> SIMD<Self>
+    /// See `SIMD<Self>.bits(of:)`.
     static func _bits(of mask: SIMD<Self>.Mask) -> UInt64
+    /// See `SIMD<Self>.storeMask(_:to:)`.
+    ///
+    /// - Requires: `target` is valid for writing `(SIMD<Self>.laneCount + 7) / 8` bytes.
     static func _storeMask(_ mask: SIMD<Self>.Mask, to target: UnsafeMutablePointer<UInt8>) -> Int
+    /// See `SIMD<Self>.storeMask(_:toUnchecked:)`.
+    ///
+    /// - Requires: `span` has at least `(SIMD<Self>.laneCount + 7) / 8` elements.
     @available(SwiftStdlib 5.1, *)
     @unsafe static func _storeMask(
         _ mask: SIMD<Self>.Mask,
         toUnchecked span: inout MutableSpan<UInt8>
     ) -> Int
+    /// See `SIMD<Self>.appendMask(_:toUnchecked:)`.
+    ///
+    /// - Requires: `output.freeCapacity` is at least `(SIMD<Self>.laneCount + 7) / 8`.
     @available(SwiftStdlib 5.1, *)
     @unsafe static func _appendMask(
         _ mask: SIMD<Self>.Mask,
         toUnchecked output: inout OutputSpan<UInt8>
     )
+    /// See `SIMD<Self>.lastTrueIndex(_:)`.
     static func _lastTrueIndex(_ mask: SIMD<Self>.Mask) -> Int
+    /// See `SIMD<Self>.knownLastTrueIndex(_:)`.
+    ///
+    /// - Requires: At least one lane of `mask` is true.
     static func _knownLastTrueIndex(_ mask: SIMD<Self>.Mask) -> Int
+    /// Returns `!mask[i]`. See `SIMD<Self>.bitwiseNot(_:)`.
     static func _bitwiseNot(_ mask: SIMD<Self>.Mask) -> SIMD<Self>.Mask
+    /// See `SIMD<Self>.onlyFirstTrue(_:)`.
     static func _onlyFirstTrue(_ mask: SIMD<Self>.Mask) -> SIMD<Self>.Mask
+    /// See `SIMD<Self>.beforeFirstTrue(_:)`.
     static func _beforeFirstTrue(_ mask: SIMD<Self>.Mask) -> SIMD<Self>.Mask
+    /// See `SIMD<Self>.atOrBeforeFirstTrue(_:)`.
     static func _atOrBeforeFirstTrue(_ mask: SIMD<Self>.Mask) -> SIMD<Self>.Mask
+    /// See `SIMD<Self>.atOrAfterFirstTrue(_:)`.
     static func _atOrAfterFirstTrue(_ mask: SIMD<Self>.Mask) -> SIMD<Self>.Mask
+    /// See `SIMD<Self>.replacingLane(_:atUnchecked:with:)`.
+    ///
+    /// - Requires: `index` is in range of `0..<SIMD<Self>.laneCount`.
     @unsafe static func _replacingLane(
         _ vector: SIMD<Self>,
         atUnchecked index: Int,
         with value: Self
     ) -> SIMD<Self>
+    /// See `SIMD<Self>.concatenatingLowerLower(_:_:)`.
     static func _concatenatingLowerLower(_ upper: SIMD<Self>, _ lower: SIMD<Self>) -> SIMD<Self>
+    /// See `SIMD<Self>.concatenatingUpperUpper(_:_:)`.
     static func _concatenatingUpperUpper(_ upper: SIMD<Self>, _ lower: SIMD<Self>) -> SIMD<Self>
+    /// See `SIMD<Self>.concatenatingUpperLower(_:_:)`.
     static func _concatenatingUpperLower(_ upper: SIMD<Self>, _ lower: SIMD<Self>) -> SIMD<Self>
+    /// Returns `vector` with its blocks in reverse order. See `SIMD<Self>.reversedBlocks(_:)`.
     static func _reversedBlocks(_ vector: SIMD<Self>) -> SIMD<Self>
+    /// Returns `vector[i ^ 1]`. See `SIMD<Self>.reversed2(_:)`.
     static func _reversed2(_ vector: SIMD<Self>) -> SIMD<Self>
+    /// Returns `vector[i ^ 3]`. See `SIMD<Self>.reversed4(_:)`.
+    ///
+    /// - Precondition: `SIMD<Self>.canReverse4` is true.
     static func _reversed4(_ vector: SIMD<Self>) -> SIMD<Self>
+    /// Returns `vector[i ^ 7]`. See `SIMD<Self>.reversed8(_:)`.
+    ///
+    /// - Precondition: `SIMD<Self>.canReverse8` is true.
     static func _reversed8(_ vector: SIMD<Self>) -> SIMD<Self>
+    /// See `SIMD<Self>.oddEvenBlocks(_:_:)`.
     static func _oddEvenBlocks(_ odd: SIMD<Self>, _ even: SIMD<Self>) -> SIMD<Self>
+    /// See `SIMD<Self>.swappingAdjacentBlocks(_:)`.
     static func _swappingAdjacentBlocks(_ vector: SIMD<Self>) -> SIMD<Self>
+    /// See `SIMD<Self>.interleavingEvenBlocks(_:_:)`.
     static func _interleavingEvenBlocks(_ lhs: SIMD<Self>, _ rhs: SIMD<Self>) -> SIMD<Self>
+    /// See `SIMD<Self>.interleavingOddBlocks(_:_:)`.
     static func _interleavingOddBlocks(_ lhs: SIMD<Self>, _ rhs: SIMD<Self>) -> SIMD<Self>
+    /// See `SIMD<Self>.interleavingLowerBlocks(_:_:)`.
     static func _interleavingLowerBlocks(_ lhs: SIMD<Self>, _ rhs: SIMD<Self>) -> SIMD<Self>
+    /// See `SIMD<Self>.interleavingUpperBlocks(_:_:)`.
     static func _interleavingUpperBlocks(_ lhs: SIMD<Self>, _ rhs: SIMD<Self>) -> SIMD<Self>
+    /// Returns a tuple of `first` and `second`. See `SIMD<Self>.create2(_:_:)`.
     static func _create2(_ first: SIMD<Self>, _ second: SIMD<Self>) -> (SIMD<Self>, SIMD<Self>)
+    /// Returns the vector of `tuple` at `index`. See `SIMD<Self>.get2(_:atUnchecked:)`.
+    ///
+    /// - Requires: `index` is in range of `0..<2`.
     @unsafe static func _get2(
         _ tuple: (SIMD<Self>, SIMD<Self>),
         atUnchecked index: Int
     ) -> SIMD<Self>
+    /// See `SIMD<Self>.set2(_:atUnchecked:to:)`.
+    ///
+    /// - Requires: `index` is in range of `0..<2`.
     @unsafe static func _set2(
         _ tuple: (SIMD<Self>, SIMD<Self>),
         atUnchecked index: Int,
         to vector: SIMD<Self>
     ) -> (SIMD<Self>, SIMD<Self>)
+    /// Returns a tuple of `first`, `second` and `third`. See `SIMD<Self>.create3(_:_:_:)`.
     static func _create3(
         _ first: SIMD<Self>,
         _ second: SIMD<Self>,
         _ third: SIMD<Self>
     ) -> (SIMD<Self>, SIMD<Self>, SIMD<Self>)
+    /// Returns the vector of `tuple` at `index`. See `SIMD<Self>.get3(_:atUnchecked:)`.
+    ///
+    /// - Requires: `index` is in range of `0..<3`.
     @unsafe static func _get3(
         _ tuple: (SIMD<Self>, SIMD<Self>, SIMD<Self>),
         atUnchecked index: Int
     ) -> SIMD<Self>
+    /// See `SIMD<Self>.set3(_:atUnchecked:to:)`.
+    ///
+    /// - Requires: `index` is in range of `0..<3`.
     @unsafe static func _set3(
         _ tuple: (SIMD<Self>, SIMD<Self>, SIMD<Self>),
         atUnchecked index: Int,
         to vector: SIMD<Self>
     ) -> (SIMD<Self>, SIMD<Self>, SIMD<Self>)
+    /// See `SIMD<Self>.create4(_:_:_:_:)`.
     static func _create4(
         _ first: SIMD<Self>,
         _ second: SIMD<Self>,
         _ third: SIMD<Self>,
         _ fourth: SIMD<Self>
     ) -> (SIMD<Self>, SIMD<Self>, SIMD<Self>, SIMD<Self>)
+    /// Returns the vector of `tuple` at `index`. See `SIMD<Self>.get4(_:atUnchecked:)`.
+    ///
+    /// - Requires: `index` is in range of `0..<4`.
     @unsafe static func _get4(
         _ tuple: (SIMD<Self>, SIMD<Self>, SIMD<Self>, SIMD<Self>),
         atUnchecked index: Int
     ) -> SIMD<Self>
+    /// See `SIMD<Self>.set4(_:atUnchecked:to:)`.
+    ///
+    /// - Requires: `index` is in range of `0..<4`.
     @unsafe static func _set4(
         _ tuple: (SIMD<Self>, SIMD<Self>, SIMD<Self>, SIMD<Self>),
         atUnchecked index: Int,
         to vector: SIMD<Self>
     ) -> (SIMD<Self>, SIMD<Self>, SIMD<Self>, SIMD<Self>)
+    /// See `SIMD<Self>.indices(from:)`.
+    ///
+    /// - Precondition: Every lane of `vector` is in range of zero up to, but not including, twice
+    ///   `SIMD<Self>.laneCount`.
     static func _indices(from vector: SIMD<Self>.Indices) -> SIMD<Self>.Indices
+    /// See `SIMD<Self>.indices(fromUnchecked:)`.
+    ///
+    /// - Requires: Every lane of `vector` is in range of zero up to, but not including, twice
+    ///   `SIMD<Self>.laneCount`.
     @unsafe static func _indices(fromUnchecked vector: SIMD<Self>.Indices) -> SIMD<Self>.Indices
+    /// See `SIMD<Self>.compressed(_:where:)`.
     static func _compressed(_ vector: SIMD<Self>, where mask: SIMD<Self>.Mask) -> SIMD<Self>
+    /// See `SIMD<Self>.compressedNot(_:where:)`.
     static func _compressedNot(_ vector: SIMD<Self>, where mask: SIMD<Self>.Mask) -> SIMD<Self>
+    /// See `SIMD<Self>.expanded(_:where:)`.
     static func _expanded(_ vector: SIMD<Self>, where mask: SIMD<Self>.Mask) -> SIMD<Self>
+    /// Returns `mask[i] ? value : 0`. See `SIMD<Self>.repeating(_:where:)`.
     static func _repeating(_ value: Self, where mask: SIMD<Self>.Mask) -> SIMD<Self>
+    /// Returns `mask[i] ? value : otherwise[i]`. See `SIMD<Self>.repeating(_:where:otherwise:)`.
     static func _repeating(
         _ value: Self,
         where mask: SIMD<Self>.Mask,
         otherwise: SIMD<Self>
     ) -> SIMD<Self>
+    /// See `SIMD<Self>.shiftedLeftLanes(_:byUnchecked:)`.
+    ///
+    /// - Requires: `lanes` is in range of zero through the number of lanes in a block.
     @unsafe static func _shiftedLeftLanes(
         _ vector: SIMD<Self>,
         byUnchecked lanes: Int
     ) -> SIMD<Self>
+    /// See `SIMD<Self>.combinedShiftedRightBytes(_:_:byUnchecked:)`.
+    ///
+    /// - Requires: `bytes` is in range of `1...15`.
     @unsafe static func _combinedShiftedRightBytes(
         _ upper: SIMD<Self>,
         _ lower: SIMD<Self>,
         byUnchecked bytes: Int
     ) -> SIMD<Self>
+    /// See `SIMD<Self>.combinedShiftedRightLanes(_:_:byUnchecked:)`.
+    ///
+    /// - Requires: `lanes` is in range of one up to, but not including, the number of lanes in a
+    ///   block.
     @unsafe static func _combinedShiftedRightLanes(
         _ upper: SIMD<Self>,
         _ lower: SIMD<Self>,
         byUnchecked lanes: Int
     ) -> SIMD<Self>
+    /// See `SIMD<Self>.broadcasting(_:blockUnchecked:)`.
+    ///
+    /// - Requires: `block` is in range of `0..<SIMD<Self>.blockCount`.
     @unsafe static func _broadcasting(_ vector: SIMD<Self>, blockUnchecked block: Int) -> SIMD<Self>
+    /// See `SIMD<Self>.slideUpBlocks(_:byUnchecked:)`.
+    ///
+    /// - Requires: `blocks` is in range of `0..<SIMD<Self>.blockCount`.
     @unsafe static func _slideUpBlocks(_ vector: SIMD<Self>, byUnchecked blocks: Int) -> SIMD<Self>
+    /// See `SIMD<Self>.slideDownBlocks(_:byUnchecked:)`.
+    ///
+    /// - Requires: `blocks` is in range of `0..<SIMD<Self>.blockCount`.
     @unsafe static func _slideDownBlocks(
         _ vector: SIMD<Self>,
         byUnchecked blocks: Int
     ) -> SIMD<Self>
+    /// See `SIMD<Self>.combinedSlideDownLanes(_:_:byUnchecked:)`.
+    ///
+    /// - Requires: `lanes` is in range of `1..<SIMD<Self>.laneCount`.
     @unsafe static func _combinedSlideDownLanes(
         _ upper: SIMD<Self>,
         _ lower: SIMD<Self>,
         byUnchecked lanes: Int
     ) -> SIMD<Self>
+    /// See `SIMD<Self>.loadRepeatingBlock(from:)`.
+    ///
+    /// - Requires: `source` is valid for reading `16` bytes.
     static func _loadRepeatingBlock(from source: UnsafePointer<Self>) -> SIMD<Self>
+    /// See `SIMD<Self>.loadRepeatingBlock(fromUnchecked:)`.
+    ///
+    /// - Requires: `span` has at least as many elements as a block has lanes.
     @available(SwiftStdlib 5.1, *)
     @unsafe static func _loadRepeatingBlock(fromUnchecked span: Span<Self>) -> SIMD<Self>
+    /// Returns `mask[i] ? source[i] : 0`. See `SIMD<Self>.load(from:where:)`.
+    ///
+    /// - Requires: `source` is valid for reading `SIMD<Self>.laneCount` elements.
     static func _load(from source: UnsafePointer<Self>, where mask: SIMD<Self>.Mask) -> SIMD<Self>
+    /// Returns `mask[i] ? span[i] : 0`. See `SIMD<Self>.load(fromUnchecked:where:)`.
+    ///
+    /// - Requires: `span` has at least `SIMD<Self>.laneCount` elements.
     @available(SwiftStdlib 5.1, *)
     @unsafe static func _load(
         fromUnchecked span: Span<Self>,
         where mask: SIMD<Self>.Mask
     ) -> SIMD<Self>
+    /// Returns `mask[i] ? source[i] : otherwise[i]`. See `SIMD<Self>.load(from:where:otherwise:)`.
+    ///
+    /// - Requires: `source` is valid for reading `SIMD<Self>.laneCount` elements.
     static func _load(
         from source: UnsafePointer<Self>,
         where mask: SIMD<Self>.Mask,
         otherwise: SIMD<Self>
     ) -> SIMD<Self>
+    /// See `SIMD<Self>.load(fromUnchecked:where:otherwise:)`.
+    ///
+    /// - Requires: `span` has at least `SIMD<Self>.laneCount` elements.
     @available(SwiftStdlib 5.1, *)
     @unsafe static func _load(
         fromUnchecked span: Span<Self>,
         where mask: SIMD<Self>.Mask,
         otherwise: SIMD<Self>
     ) -> SIMD<Self>
+    /// See `SIMD<Self>.loadFirst(from:count:otherwise:)`.
+    ///
+    /// - Requires: `count` is nonnegative and `source` is valid for reading
+    ///   `min(count, SIMD<Self>.laneCount)` elements.
     static func _loadFirst(
         from source: UnsafePointer<Self>,
         count: Int,
         otherwise: SIMD<Self>
     ) -> SIMD<Self>
+    /// See `SIMD<Self>.loadFirst(from:otherwise:)`.
     @available(SwiftStdlib 5.1, *)
     static func _loadFirst(from span: Span<Self>, otherwise: SIMD<Self>) -> SIMD<Self>
+    /// See `SIMD<Self>.loadingUpperHalf(_:from:)`.
+    ///
+    /// - Requires: `source` is valid for reading `SIMD<Self>.laneCount / 2` elements.
     static func _loadingUpperHalf(
         _ vector: SIMD<Self>,
         from source: UnsafePointer<Self>
     ) -> SIMD<Self>
+    /// See `SIMD<Self>.loadingUpperHalf(_:fromUnchecked:)`.
+    ///
+    /// - Requires: `span` has at least `SIMD<Self>.laneCount / 2` elements.
     @available(SwiftStdlib 5.1, *)
     @unsafe static func _loadingUpperHalf(
         _ vector: SIMD<Self>,
         fromUnchecked span: Span<Self>
     ) -> SIMD<Self>
+    /// See `SIMD<Self>.store(_:to:where:)`.
+    ///
+    /// - Requires: `target` is valid for writing `SIMD<Self>.laneCount` elements.
     static func _store(
         _ vector: SIMD<Self>,
         to target: UnsafeMutablePointer<Self>,
         where mask: SIMD<Self>.Mask
     )
+    /// See `SIMD<Self>.store(_:toUnchecked:where:)`.
+    ///
+    /// - Requires: `span` has at least `SIMD<Self>.laneCount` elements.
     @available(SwiftStdlib 5.1, *)
     @unsafe static func _store(
         _ vector: SIMD<Self>,
         toUnchecked span: inout MutableSpan<Self>,
         where mask: SIMD<Self>.Mask
     )
+    /// See `SIMD<Self>.storeRepeating(_:count:to:)`.
+    ///
+    /// - Requires: `count` is nonnegative and `target` is valid for writing `count` elements.
     static func _storeRepeating(_ value: Self, count: Int, to target: UnsafeMutablePointer<Self>)
+    /// Stores `value` to the first elements of `span`. See `SIMD<Self>.storeRepeating(_:to:)`.
     @available(SwiftStdlib 5.1, *)
     static func _storeRepeating(_ value: Self, to span: inout MutableSpan<Self>)
+    /// Copies the first elements of `source` to `target`. See `SIMD<Self>.copy(count:from:to:)`.
+    ///
+    /// - Requires: `count` is nonnegative, `source` is valid for reading `count` elements, `target`
+    ///   is valid for writing `count` elements, and `source` and `target` do not overlap.
     static func _copy(
         count: Int,
         from source: UnsafePointer<Self>,
         to target: UnsafeMutablePointer<Self>
     )
+    /// Copies the first elements of `source` to `target`. See `SIMD<Self>.copy(from:to:)`.
     @available(SwiftStdlib 5.1, *)
     static func _copy(from source: Span<Self>, to target: inout MutableSpan<Self>)
+    /// See `SIMD<Self>.compressed(_:bits:)`.
+    ///
+    /// - Requires: `bits` is valid for reading `(SIMD<Self>.laneCount + 7) / 8` bytes.
     static func _compressed(_ vector: SIMD<Self>, bits: UnsafePointer<UInt8>) -> SIMD<Self>
+    /// See `SIMD<Self>.compressed(_:bitsUnchecked:)`.
+    ///
+    /// - Requires: `span` has at least `(SIMD<Self>.laneCount + 7) / 8` elements.
     @available(SwiftStdlib 5.1, *)
     @unsafe static func _compressed(
         _ vector: SIMD<Self>,
         bitsUnchecked span: Span<UInt8>
     ) -> SIMD<Self>
+    /// See `SIMD<Self>.loadExpanded(from:where:)`.
+    ///
+    /// - Requires: `source` is valid for reading `SIMD<Self>.laneCount` elements.
     static func _loadExpanded(
         from source: UnsafePointer<Self>,
         where mask: SIMD<Self>.Mask
     ) -> SIMD<Self>
+    /// See `SIMD<Self>.loadExpanded(fromUnchecked:where:)`.
+    ///
+    /// - Requires: `span` has at least `SIMD<Self>.laneCount` elements.
     @available(SwiftStdlib 5.1, *)
     @unsafe static func _loadExpanded(
         fromUnchecked span: Span<Self>,
         where mask: SIMD<Self>.Mask
     ) -> SIMD<Self>
+    /// See `SIMD<Self>.loadExpanded(from:where:otherwise:)`.
+    ///
+    /// - Requires: `source` is valid for reading `SIMD<Self>.laneCount` elements.
     static func _loadExpanded(
         from source: UnsafePointer<Self>,
         where mask: SIMD<Self>.Mask,
         otherwise: SIMD<Self>
     ) -> SIMD<Self>
+    /// See `SIMD<Self>.loadExpanded(fromUnchecked:where:otherwise:)`.
+    ///
+    /// - Requires: `span` has at least `SIMD<Self>.laneCount` elements.
     @available(SwiftStdlib 5.1, *)
     @unsafe static func _loadExpanded(
         fromUnchecked span: Span<Self>,
         where mask: SIMD<Self>.Mask,
         otherwise: SIMD<Self>
     ) -> SIMD<Self>
+    /// See `SIMD<Self>.storeStreaming(_:to:)`.
+    ///
+    /// - Requires: `target` is valid for writing `SIMD<Self>.laneCount` elements and is aligned to
+    ///   the vector size (`SIMD<Self>.alignment` bytes).
     static func _storeStreaming(_ vector: SIMD<Self>, to target: UnsafeMutablePointer<Self>)
+    /// See `SIMD<Self>.storeStreaming(_:toUnchecked:)`.
+    ///
+    /// - Requires: `span` has at least `SIMD<Self>.laneCount` elements and starts at an address
+    ///   aligned to the vector size (`SIMD<Self>.alignment` bytes).
     @available(SwiftStdlib 5.1, *)
     @unsafe static func _storeStreaming(
         _ vector: SIMD<Self>,
         toUnchecked span: inout MutableSpan<Self>
     )
+    /// Returns `source[i]` in lane `i`. See `SIMD<Self>.loadHalf(from:)`.
+    ///
+    /// - Requires: `source` is valid for reading `SIMD<Self>.laneCount / 2` elements.
     static func _loadHalf(from source: UnsafePointer<Self>) -> SIMD<Self>.HalfVector
+    /// Returns `span[i]` in lane `i`. See `SIMD<Self>.loadHalf(fromUnchecked:)`.
+    ///
+    /// - Requires: `span` has at least `SIMD<Self>.laneCount / 2` elements.
     @available(SwiftStdlib 5.1, *)
     @unsafe static func _loadHalf(fromUnchecked span: Span<Self>) -> SIMD<Self>.HalfVector
+    /// Stores `vector[i]` to `target[i]`. See `SIMD<Self>.store(_:to:)`.
+    ///
+    /// - Requires: `target` is valid for writing `SIMD<Self>.laneCount / 2` elements.
     static func _store(_ vector: SIMD<Self>.HalfVector, to target: UnsafeMutablePointer<Self>)
+    /// Stores `vector[i]` to `span[i]`. See `SIMD<Self>.store(_:toUnchecked:)`.
+    ///
+    /// - Requires: `span` has at least `SIMD<Self>.laneCount / 2` elements.
     @available(SwiftStdlib 5.1, *)
     @unsafe static func _store(
         _ vector: SIMD<Self>.HalfVector,
         toUnchecked span: inout MutableSpan<Self>
     )
+    /// Appends `vector[i]` to `output`. See `SIMD<Self>.append(_:toUnchecked:)`.
+    ///
+    /// - Requires: `output.freeCapacity` is at least `SIMD<Self>.laneCount / 2`.
     @available(SwiftStdlib 5.1, *)
     @unsafe static func _append(
         _ vector: SIMD<Self>.HalfVector,
         toUnchecked output: inout OutputSpan<Self>
     )
+    /// Returns `source[i]` in lane `i`. See `SIMD<Self>.loadBlock(from:)`.
+    ///
+    /// - Requires: `source` is valid for reading `16` bytes.
     static func _loadBlock(from source: UnsafePointer<Self>) -> SIMD<Self>.BlockVector
+    /// Returns `span[i]` in lane `i`. See `SIMD<Self>.loadBlock(fromUnchecked:)`.
+    ///
+    /// - Requires: `span` has at least as many elements as a block has lanes.
     @available(SwiftStdlib 5.1, *)
     @unsafe static func _loadBlock(fromUnchecked span: Span<Self>) -> SIMD<Self>.BlockVector
+    /// Stores `vector[i]` to `target[i]`. See `SIMD<Self>.store(_:to:)`.
+    ///
+    /// - Requires: `target` is valid for writing `16` bytes.
     static func _store(_ vector: SIMD<Self>.BlockVector, to target: UnsafeMutablePointer<Self>)
+    /// Stores `vector[i]` to `span[i]`. See `SIMD<Self>.store(_:toUnchecked:)`.
+    ///
+    /// - Requires: `span` has at least as many elements as a block has lanes.
     @available(SwiftStdlib 5.1, *)
     @unsafe static func _store(
         _ vector: SIMD<Self>.BlockVector,
         toUnchecked span: inout MutableSpan<Self>
     )
+    /// Appends `vector[i]` to `output`. See `SIMD<Self>.append(_:toUnchecked:)`.
+    ///
+    /// - Requires: `output.freeCapacity` is at least the number of lanes in a block.
     @available(SwiftStdlib 5.1, *)
     @unsafe static func _append(
         _ vector: SIMD<Self>.BlockVector,
         toUnchecked output: inout OutputSpan<Self>
     )
+    /// Returns the lower half of `vector`. See `SIMD<Self>.lowerHalf(_:)`.
     static func _lowerHalf(_ vector: SIMD<Self>) -> SIMD<Self>.HalfVector
+    /// Returns the upper half of `vector`. See `SIMD<Self>.upperHalf(_:)`.
     static func _upperHalf(_ vector: SIMD<Self>) -> SIMD<Self>.HalfVector
+    /// See `SIMD<Self>.combining(_:_:)`.
     static func _combining(
         _ upper: SIMD<Self>.HalfVector,
         _ lower: SIMD<Self>.HalfVector
     ) -> SIMD<Self>
+    /// See `SIMD<Self>.zeroExtending(_:)`.
     static func _zeroExtending(_ vector: SIMD<Self>.HalfVector) -> SIMD<Self>
+    /// Returns the lower half of `mask`. See `SIMD<Self>.lowerHalf(_:)`.
     static func _lowerHalf(_ mask: SIMD<Self>.Mask) -> SIMD<Self>.HalfMask
+    /// Returns block `index` of `vector`. See `SIMD<Self>.block(_:atUnchecked:)`.
+    ///
+    /// - Requires: `index` is in range of `0..<SIMD<Self>.blockCount`.
     @unsafe static func _block(
         _ vector: SIMD<Self>,
         atUnchecked index: Int
     ) -> SIMD<Self>.BlockVector
+    /// See `SIMD<Self>.replacingBlock(_:atUnchecked:with:)`.
+    ///
+    /// - Requires: `index` is in range of `0..<SIMD<Self>.blockCount`.
     @unsafe static func _replacingBlock(
         _ vector: SIMD<Self>,
         atUnchecked index: Int,
         with block: SIMD<Self>.BlockVector
     ) -> SIMD<Self>
 
+    /// Returns the same bits as `vector`. See `SIMD<Self>.vector(bitPattern:)`.
     static func _vector(bitPatternOfUInt8 vector: SIMD<UInt8>) -> SIMD<Self>
+    /// Returns the same bits as `vector`. See `SIMD<Self>.vector(bitPattern:)`.
     static func _vector(bitPatternOfUInt16 vector: SIMD<UInt16>) -> SIMD<Self>
+    /// Returns the same bits as `vector`. See `SIMD<Self>.vector(bitPattern:)`.
     static func _vector(bitPatternOfUInt32 vector: SIMD<UInt32>) -> SIMD<Self>
+    /// Returns the same bits as `vector`. See `SIMD<Self>.vector(bitPattern:)`.
     static func _vector(bitPatternOfUInt64 vector: SIMD<UInt64>) -> SIMD<Self>
+    /// Returns the same bits as `vector`. See `SIMD<Self>.vector(bitPattern:)`.
     static func _vector(bitPatternOfInt8 vector: SIMD<Int8>) -> SIMD<Self>
+    /// Returns the same bits as `vector`. See `SIMD<Self>.vector(bitPattern:)`.
     static func _vector(bitPatternOfInt16 vector: SIMD<Int16>) -> SIMD<Self>
+    /// Returns the same bits as `vector`. See `SIMD<Self>.vector(bitPattern:)`.
     static func _vector(bitPatternOfInt32 vector: SIMD<Int32>) -> SIMD<Self>
+    /// Returns the same bits as `vector`. See `SIMD<Self>.vector(bitPattern:)`.
     static func _vector(bitPatternOfInt64 vector: SIMD<Int64>) -> SIMD<Self>
+    /// Returns the same bits as `vector`. See `SIMD<Self>.vector(bitPattern:)`.
     static func _vector(bitPatternOfFloat vector: SIMD<Float>) -> SIMD<Self>
+    /// Returns the same bits as `vector`. See `SIMD<Self>.vector(bitPattern:)`.
     static func _vector(bitPatternOfDouble vector: SIMD<Double>) -> SIMD<Self>
     #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
+    /// Returns the same bits as `vector`. See `SIMD<Self>.vector(bitPattern:)`.
     @available(SwiftStdlib 5.3, *)
     static func _vector(bitPatternOfFloat16 vector: SIMD<Float16>) -> SIMD<Self>
     #endif
+    /// Returns the same bits as `vector`. See `SIMD<Self>.vector(bitPattern:)`.
     static func _vector(bitPatternOfBFloat16 vector: SIMD<BFloat16>) -> SIMD<Self>
+    /// Returns the same bits as `vector`. See `SIMD<Result>.vector(bitPattern:)`.
     static func _vector<Result: SIMDElement>(
         bitPattern vector: SIMD<Self>,
         as result: Result.Type
     ) -> SIMD<Result>
+    /// Returns the same bits as `vector`. See `SIMD<Self>.vector(resizing:)`.
     static func _vector(resizingOfUInt8 vector: SIMD<UInt8>) -> SIMD<Self>
+    /// Leaves the extra bytes unspecified. See `SIMD<Self>.vector(resizing:)`.
     static func _vector(resizingOfHalfUInt8 vector: SIMD<UInt8>.HalfVector) -> SIMD<Self>
+    /// Leaves the extra bytes unspecified. See `SIMD<Self>.vector(resizing:)`.
     static func _vector(resizingOfQuarterUInt8 vector: SIMD<UInt8>.QuarterVector) -> SIMD<Self>
+    /// Leaves the extra bytes unspecified. See `SIMD<Self>.vector(resizing:)`.
     static func _vector(resizingOfEighthUInt8 vector: SIMD<UInt8>.EighthVector) -> SIMD<Self>
+    /// Returns the same bits as `vector`. See `SIMD<Self>.vector(resizing:)`.
     static func _vector(resizingOfUInt16 vector: SIMD<UInt16>) -> SIMD<Self>
+    /// Leaves the extra bytes unspecified. See `SIMD<Self>.vector(resizing:)`.
     static func _vector(resizingOfHalfUInt16 vector: SIMD<UInt16>.HalfVector) -> SIMD<Self>
+    /// Leaves the extra bytes unspecified. See `SIMD<Self>.vector(resizing:)`.
     static func _vector(resizingOfQuarterUInt16 vector: SIMD<UInt16>.QuarterVector) -> SIMD<Self>
+    /// Returns the same bits as `vector`. See `SIMD<Self>.vector(resizing:)`.
     static func _vector(resizingOfUInt32 vector: SIMD<UInt32>) -> SIMD<Self>
+    /// Leaves the extra bytes unspecified. See `SIMD<Self>.vector(resizing:)`.
     static func _vector(resizingOfHalfUInt32 vector: SIMD<UInt32>.HalfVector) -> SIMD<Self>
+    /// Returns the same bits as `vector`. See `SIMD<Self>.vector(resizing:)`.
     static func _vector(resizingOfUInt64 vector: SIMD<UInt64>) -> SIMD<Self>
+    /// Leaves the extra bytes unspecified. See `SIMD<Self>.vector(resizing:)`.
     static func _vector(resizingOfHalfUInt64 vector: SIMD<UInt64>.HalfVector) -> SIMD<Self>
+    /// Returns the same bits as `vector`. See `SIMD<Self>.vector(resizing:)`.
     static func _vector(resizingOfInt8 vector: SIMD<Int8>) -> SIMD<Self>
+    /// Leaves the extra bytes unspecified. See `SIMD<Self>.vector(resizing:)`.
     static func _vector(resizingOfHalfInt8 vector: SIMD<Int8>.HalfVector) -> SIMD<Self>
+    /// Leaves the extra bytes unspecified. See `SIMD<Self>.vector(resizing:)`.
     static func _vector(resizingOfQuarterInt8 vector: SIMD<Int8>.QuarterVector) -> SIMD<Self>
+    /// Leaves the extra bytes unspecified. See `SIMD<Self>.vector(resizing:)`.
     static func _vector(resizingOfEighthInt8 vector: SIMD<Int8>.EighthVector) -> SIMD<Self>
+    /// Returns the same bits as `vector`. See `SIMD<Self>.vector(resizing:)`.
     static func _vector(resizingOfInt16 vector: SIMD<Int16>) -> SIMD<Self>
+    /// Leaves the extra bytes unspecified. See `SIMD<Self>.vector(resizing:)`.
     static func _vector(resizingOfHalfInt16 vector: SIMD<Int16>.HalfVector) -> SIMD<Self>
+    /// Leaves the extra bytes unspecified. See `SIMD<Self>.vector(resizing:)`.
     static func _vector(resizingOfQuarterInt16 vector: SIMD<Int16>.QuarterVector) -> SIMD<Self>
+    /// Returns the same bits as `vector`. See `SIMD<Self>.vector(resizing:)`.
     static func _vector(resizingOfInt32 vector: SIMD<Int32>) -> SIMD<Self>
+    /// Leaves the extra bytes unspecified. See `SIMD<Self>.vector(resizing:)`.
     static func _vector(resizingOfHalfInt32 vector: SIMD<Int32>.HalfVector) -> SIMD<Self>
+    /// Returns the same bits as `vector`. See `SIMD<Self>.vector(resizing:)`.
     static func _vector(resizingOfInt64 vector: SIMD<Int64>) -> SIMD<Self>
+    /// Leaves the extra bytes unspecified. See `SIMD<Self>.vector(resizing:)`.
     static func _vector(resizingOfHalfInt64 vector: SIMD<Int64>.HalfVector) -> SIMD<Self>
+    /// Returns the same bits as `vector`. See `SIMD<Self>.vector(resizing:)`.
     static func _vector(resizingOfFloat vector: SIMD<Float>) -> SIMD<Self>
+    /// Leaves the extra bytes unspecified. See `SIMD<Self>.vector(resizing:)`.
     static func _vector(resizingOfHalfFloat vector: SIMD<Float>.HalfVector) -> SIMD<Self>
+    /// Returns the same bits as `vector`. See `SIMD<Self>.vector(resizing:)`.
     static func _vector(resizingOfDouble vector: SIMD<Double>) -> SIMD<Self>
+    /// Leaves the extra bytes unspecified. See `SIMD<Self>.vector(resizing:)`.
     static func _vector(resizingOfHalfDouble vector: SIMD<Double>.HalfVector) -> SIMD<Self>
     #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
+    /// Returns the same bits as `vector`. See `SIMD<Self>.vector(resizing:)`.
     @available(SwiftStdlib 5.3, *)
     static func _vector(resizingOfFloat16 vector: SIMD<Float16>) -> SIMD<Self>
+    /// Leaves the extra bytes unspecified. See `SIMD<Self>.vector(resizing:)`.
     @available(SwiftStdlib 5.3, *)
     static func _vector(resizingOfHalfFloat16 vector: SIMD<Float16>.HalfVector) -> SIMD<Self>
+    /// Leaves the extra bytes unspecified. See `SIMD<Self>.vector(resizing:)`.
     @available(SwiftStdlib 5.3, *)
     static func _vector(resizingOfQuarterFloat16 vector: SIMD<Float16>.QuarterVector) -> SIMD<Self>
     #endif
+    /// Returns the same bits as `vector`. See `SIMD<Self>.vector(resizing:)`.
     static func _vector(resizingOfBFloat16 vector: SIMD<BFloat16>) -> SIMD<Self>
+    /// Leaves the extra bytes unspecified. See `SIMD<Self>.vector(resizing:)`.
     static func _vector(resizingOfHalfBFloat16 vector: SIMD<BFloat16>.HalfVector) -> SIMD<Self>
+    /// Leaves the extra bytes unspecified. See `SIMD<Self>.vector(resizing:)`.
     static func _vector(
         resizingOfQuarterBFloat16 vector: SIMD<BFloat16>.QuarterVector
     ) -> SIMD<Self>
+    /// Returns the same bits as `vector`. See `SIMD<Result>.vector(resizing:)`.
     static func _vector<Result: SIMDElement>(
         resizing vector: SIMD<Self>,
         as result: Result.Type
     ) -> SIMD<Result>
+    /// Leaves the extra bytes unspecified. See `SIMD<Result>.vector(resizing:)`.
     static func _vector<Result: SIMDElement>(
         resizing vector: SIMD<Self>.HalfVector,
         as result: Result.Type
     ) -> SIMD<Result>
+    /// Returns the same bits as `vector`. See `SIMD<Self>.vector(zeroExtendingResizing:)`.
     static func _vector(zeroExtendingResizingOfUInt8 vector: SIMD<UInt8>) -> SIMD<Self>
+    /// Fills the extra bytes with zeros. See `SIMD<Self>.vector(zeroExtendingResizing:)`.
     static func _vector(
         zeroExtendingResizingOfHalfUInt8 vector: SIMD<UInt8>.HalfVector
     ) -> SIMD<Self>
+    /// Fills the extra bytes with zeros. See `SIMD<Self>.vector(zeroExtendingResizing:)`.
     static func _vector(
         zeroExtendingResizingOfQuarterUInt8 vector: SIMD<UInt8>.QuarterVector
     ) -> SIMD<Self>
+    /// Fills the extra bytes with zeros. See `SIMD<Self>.vector(zeroExtendingResizing:)`.
     static func _vector(
         zeroExtendingResizingOfEighthUInt8 vector: SIMD<UInt8>.EighthVector
     ) -> SIMD<Self>
+    /// Returns the same bits as `vector`. See `SIMD<Self>.vector(zeroExtendingResizing:)`.
     static func _vector(zeroExtendingResizingOfUInt16 vector: SIMD<UInt16>) -> SIMD<Self>
+    /// Fills the extra bytes with zeros. See `SIMD<Self>.vector(zeroExtendingResizing:)`.
     static func _vector(
         zeroExtendingResizingOfHalfUInt16 vector: SIMD<UInt16>.HalfVector
     ) -> SIMD<Self>
+    /// Fills the extra bytes with zeros. See `SIMD<Self>.vector(zeroExtendingResizing:)`.
     static func _vector(
         zeroExtendingResizingOfQuarterUInt16 vector: SIMD<UInt16>.QuarterVector
     ) -> SIMD<Self>
+    /// Returns the same bits as `vector`. See `SIMD<Self>.vector(zeroExtendingResizing:)`.
     static func _vector(zeroExtendingResizingOfUInt32 vector: SIMD<UInt32>) -> SIMD<Self>
+    /// Fills the extra bytes with zeros. See `SIMD<Self>.vector(zeroExtendingResizing:)`.
     static func _vector(
         zeroExtendingResizingOfHalfUInt32 vector: SIMD<UInt32>.HalfVector
     ) -> SIMD<Self>
+    /// Returns the same bits as `vector`. See `SIMD<Self>.vector(zeroExtendingResizing:)`.
     static func _vector(zeroExtendingResizingOfUInt64 vector: SIMD<UInt64>) -> SIMD<Self>
+    /// Fills the extra bytes with zeros. See `SIMD<Self>.vector(zeroExtendingResizing:)`.
     static func _vector(
         zeroExtendingResizingOfHalfUInt64 vector: SIMD<UInt64>.HalfVector
     ) -> SIMD<Self>
+    /// Returns the same bits as `vector`. See `SIMD<Self>.vector(zeroExtendingResizing:)`.
     static func _vector(zeroExtendingResizingOfInt8 vector: SIMD<Int8>) -> SIMD<Self>
+    /// Fills the extra bytes with zeros. See `SIMD<Self>.vector(zeroExtendingResizing:)`.
     static func _vector(zeroExtendingResizingOfHalfInt8 vector: SIMD<Int8>.HalfVector) -> SIMD<Self>
+    /// Fills the extra bytes with zeros. See `SIMD<Self>.vector(zeroExtendingResizing:)`.
     static func _vector(
         zeroExtendingResizingOfQuarterInt8 vector: SIMD<Int8>.QuarterVector
     ) -> SIMD<Self>
+    /// Fills the extra bytes with zeros. See `SIMD<Self>.vector(zeroExtendingResizing:)`.
     static func _vector(
         zeroExtendingResizingOfEighthInt8 vector: SIMD<Int8>.EighthVector
     ) -> SIMD<Self>
+    /// Returns the same bits as `vector`. See `SIMD<Self>.vector(zeroExtendingResizing:)`.
     static func _vector(zeroExtendingResizingOfInt16 vector: SIMD<Int16>) -> SIMD<Self>
+    /// Fills the extra bytes with zeros. See `SIMD<Self>.vector(zeroExtendingResizing:)`.
     static func _vector(
         zeroExtendingResizingOfHalfInt16 vector: SIMD<Int16>.HalfVector
     ) -> SIMD<Self>
+    /// Fills the extra bytes with zeros. See `SIMD<Self>.vector(zeroExtendingResizing:)`.
     static func _vector(
         zeroExtendingResizingOfQuarterInt16 vector: SIMD<Int16>.QuarterVector
     ) -> SIMD<Self>
+    /// Returns the same bits as `vector`. See `SIMD<Self>.vector(zeroExtendingResizing:)`.
     static func _vector(zeroExtendingResizingOfInt32 vector: SIMD<Int32>) -> SIMD<Self>
+    /// Fills the extra bytes with zeros. See `SIMD<Self>.vector(zeroExtendingResizing:)`.
     static func _vector(
         zeroExtendingResizingOfHalfInt32 vector: SIMD<Int32>.HalfVector
     ) -> SIMD<Self>
+    /// Returns the same bits as `vector`. See `SIMD<Self>.vector(zeroExtendingResizing:)`.
     static func _vector(zeroExtendingResizingOfInt64 vector: SIMD<Int64>) -> SIMD<Self>
+    /// Fills the extra bytes with zeros. See `SIMD<Self>.vector(zeroExtendingResizing:)`.
     static func _vector(
         zeroExtendingResizingOfHalfInt64 vector: SIMD<Int64>.HalfVector
     ) -> SIMD<Self>
+    /// Returns the same bits as `vector`. See `SIMD<Self>.vector(zeroExtendingResizing:)`.
     static func _vector(zeroExtendingResizingOfFloat vector: SIMD<Float>) -> SIMD<Self>
+    /// Fills the extra bytes with zeros. See `SIMD<Self>.vector(zeroExtendingResizing:)`.
     static func _vector(
         zeroExtendingResizingOfHalfFloat vector: SIMD<Float>.HalfVector
     ) -> SIMD<Self>
+    /// Returns the same bits as `vector`. See `SIMD<Self>.vector(zeroExtendingResizing:)`.
     static func _vector(zeroExtendingResizingOfDouble vector: SIMD<Double>) -> SIMD<Self>
+    /// Fills the extra bytes with zeros. See `SIMD<Self>.vector(zeroExtendingResizing:)`.
     static func _vector(
         zeroExtendingResizingOfHalfDouble vector: SIMD<Double>.HalfVector
     ) -> SIMD<Self>
     #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
+    /// Returns the same bits as `vector`. See `SIMD<Self>.vector(zeroExtendingResizing:)`.
     @available(SwiftStdlib 5.3, *)
     static func _vector(zeroExtendingResizingOfFloat16 vector: SIMD<Float16>) -> SIMD<Self>
+    /// Fills the extra bytes with zeros. See `SIMD<Self>.vector(zeroExtendingResizing:)`.
     @available(SwiftStdlib 5.3, *)
     static func _vector(
         zeroExtendingResizingOfHalfFloat16 vector: SIMD<Float16>.HalfVector
     ) -> SIMD<Self>
+    /// Fills the extra bytes with zeros. See `SIMD<Self>.vector(zeroExtendingResizing:)`.
     @available(SwiftStdlib 5.3, *)
     static func _vector(
         zeroExtendingResizingOfQuarterFloat16 vector: SIMD<Float16>.QuarterVector
     ) -> SIMD<Self>
     #endif
+    /// Returns the same bits as `vector`. See `SIMD<Self>.vector(zeroExtendingResizing:)`.
     static func _vector(zeroExtendingResizingOfBFloat16 vector: SIMD<BFloat16>) -> SIMD<Self>
+    /// Fills the extra bytes with zeros. See `SIMD<Self>.vector(zeroExtendingResizing:)`.
     static func _vector(
         zeroExtendingResizingOfHalfBFloat16 vector: SIMD<BFloat16>.HalfVector
     ) -> SIMD<Self>
+    /// Fills the extra bytes with zeros. See `SIMD<Self>.vector(zeroExtendingResizing:)`.
     static func _vector(
         zeroExtendingResizingOfQuarterBFloat16 vector: SIMD<BFloat16>.QuarterVector
     ) -> SIMD<Self>
+    /// Returns the same bits as `vector`. See `SIMD<Result>.vector(zeroExtendingResizing:)`.
     static func _vector<Result: SIMDElement>(
         zeroExtendingResizing vector: SIMD<Self>,
         as result: Result.Type
     ) -> SIMD<Result>
+    /// Fills the extra bytes with zeros. See `SIMD<Result>.vector(zeroExtendingResizing:)`.
     static func _vector<Result: SIMDElement>(
         zeroExtendingResizing vector: SIMD<Self>.HalfVector,
         as result: Result.Type
     ) -> SIMD<Result>
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.halfVector(resizing:)`.
     static func _halfVector(resizingOfUInt8 vector: SIMD<UInt8>) -> SIMD<Self>.HalfVector
+    /// Returns the same bits as `vector`. See `SIMD<Self>.halfVector(resizing:)`.
     static func _halfVector(
         resizingOfHalfUInt8 vector: SIMD<UInt8>.HalfVector
     ) -> SIMD<Self>.HalfVector
+    /// Leaves the extra bytes unspecified. See `SIMD<Self>.halfVector(resizing:)`.
     static func _halfVector(
         resizingOfQuarterUInt8 vector: SIMD<UInt8>.QuarterVector
     ) -> SIMD<Self>.HalfVector
+    /// Leaves the extra bytes unspecified. See `SIMD<Self>.halfVector(resizing:)`.
     static func _halfVector(
         resizingOfEighthUInt8 vector: SIMD<UInt8>.EighthVector
     ) -> SIMD<Self>.HalfVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.halfVector(resizing:)`.
     static func _halfVector(resizingOfUInt16 vector: SIMD<UInt16>) -> SIMD<Self>.HalfVector
+    /// Returns the same bits as `vector`. See `SIMD<Self>.halfVector(resizing:)`.
     static func _halfVector(
         resizingOfHalfUInt16 vector: SIMD<UInt16>.HalfVector
     ) -> SIMD<Self>.HalfVector
+    /// Leaves the extra bytes unspecified. See `SIMD<Self>.halfVector(resizing:)`.
     static func _halfVector(
         resizingOfQuarterUInt16 vector: SIMD<UInt16>.QuarterVector
     ) -> SIMD<Self>.HalfVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.halfVector(resizing:)`.
     static func _halfVector(resizingOfUInt32 vector: SIMD<UInt32>) -> SIMD<Self>.HalfVector
+    /// Returns the same bits as `vector`. See `SIMD<Self>.halfVector(resizing:)`.
     static func _halfVector(
         resizingOfHalfUInt32 vector: SIMD<UInt32>.HalfVector
     ) -> SIMD<Self>.HalfVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.halfVector(resizing:)`.
     static func _halfVector(resizingOfUInt64 vector: SIMD<UInt64>) -> SIMD<Self>.HalfVector
+    /// Returns the same bits as `vector`. See `SIMD<Self>.halfVector(resizing:)`.
     static func _halfVector(
         resizingOfHalfUInt64 vector: SIMD<UInt64>.HalfVector
     ) -> SIMD<Self>.HalfVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.halfVector(resizing:)`.
     static func _halfVector(resizingOfInt8 vector: SIMD<Int8>) -> SIMD<Self>.HalfVector
+    /// Returns the same bits as `vector`. See `SIMD<Self>.halfVector(resizing:)`.
     static func _halfVector(
         resizingOfHalfInt8 vector: SIMD<Int8>.HalfVector
     ) -> SIMD<Self>.HalfVector
+    /// Leaves the extra bytes unspecified. See `SIMD<Self>.halfVector(resizing:)`.
     static func _halfVector(
         resizingOfQuarterInt8 vector: SIMD<Int8>.QuarterVector
     ) -> SIMD<Self>.HalfVector
+    /// Leaves the extra bytes unspecified. See `SIMD<Self>.halfVector(resizing:)`.
     static func _halfVector(
         resizingOfEighthInt8 vector: SIMD<Int8>.EighthVector
     ) -> SIMD<Self>.HalfVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.halfVector(resizing:)`.
     static func _halfVector(resizingOfInt16 vector: SIMD<Int16>) -> SIMD<Self>.HalfVector
+    /// Returns the same bits as `vector`. See `SIMD<Self>.halfVector(resizing:)`.
     static func _halfVector(
         resizingOfHalfInt16 vector: SIMD<Int16>.HalfVector
     ) -> SIMD<Self>.HalfVector
+    /// Leaves the extra bytes unspecified. See `SIMD<Self>.halfVector(resizing:)`.
     static func _halfVector(
         resizingOfQuarterInt16 vector: SIMD<Int16>.QuarterVector
     ) -> SIMD<Self>.HalfVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.halfVector(resizing:)`.
     static func _halfVector(resizingOfInt32 vector: SIMD<Int32>) -> SIMD<Self>.HalfVector
+    /// Returns the same bits as `vector`. See `SIMD<Self>.halfVector(resizing:)`.
     static func _halfVector(
         resizingOfHalfInt32 vector: SIMD<Int32>.HalfVector
     ) -> SIMD<Self>.HalfVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.halfVector(resizing:)`.
     static func _halfVector(resizingOfInt64 vector: SIMD<Int64>) -> SIMD<Self>.HalfVector
+    /// Returns the same bits as `vector`. See `SIMD<Self>.halfVector(resizing:)`.
     static func _halfVector(
         resizingOfHalfInt64 vector: SIMD<Int64>.HalfVector
     ) -> SIMD<Self>.HalfVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.halfVector(resizing:)`.
     static func _halfVector(resizingOfFloat vector: SIMD<Float>) -> SIMD<Self>.HalfVector
+    /// Returns the same bits as `vector`. See `SIMD<Self>.halfVector(resizing:)`.
     static func _halfVector(
         resizingOfHalfFloat vector: SIMD<Float>.HalfVector
     ) -> SIMD<Self>.HalfVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.halfVector(resizing:)`.
     static func _halfVector(resizingOfDouble vector: SIMD<Double>) -> SIMD<Self>.HalfVector
+    /// Returns the same bits as `vector`. See `SIMD<Self>.halfVector(resizing:)`.
     static func _halfVector(
         resizingOfHalfDouble vector: SIMD<Double>.HalfVector
     ) -> SIMD<Self>.HalfVector
     #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.halfVector(resizing:)`.
     @available(SwiftStdlib 5.3, *)
     static func _halfVector(resizingOfFloat16 vector: SIMD<Float16>) -> SIMD<Self>.HalfVector
+    /// Returns the same bits as `vector`. See `SIMD<Self>.halfVector(resizing:)`.
     @available(SwiftStdlib 5.3, *)
     static func _halfVector(
         resizingOfHalfFloat16 vector: SIMD<Float16>.HalfVector
     ) -> SIMD<Self>.HalfVector
+    /// Leaves the extra bytes unspecified. See `SIMD<Self>.halfVector(resizing:)`.
     @available(SwiftStdlib 5.3, *)
     static func _halfVector(
         resizingOfQuarterFloat16 vector: SIMD<Float16>.QuarterVector
     ) -> SIMD<Self>.HalfVector
     #endif
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.halfVector(resizing:)`.
     static func _halfVector(resizingOfBFloat16 vector: SIMD<BFloat16>) -> SIMD<Self>.HalfVector
+    /// Returns the same bits as `vector`. See `SIMD<Self>.halfVector(resizing:)`.
     static func _halfVector(
         resizingOfHalfBFloat16 vector: SIMD<BFloat16>.HalfVector
     ) -> SIMD<Self>.HalfVector
+    /// Leaves the extra bytes unspecified. See `SIMD<Self>.halfVector(resizing:)`.
     static func _halfVector(
         resizingOfQuarterBFloat16 vector: SIMD<BFloat16>.QuarterVector
     ) -> SIMD<Self>.HalfVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Result>.halfVector(resizing:)`.
     static func _halfVector<Result: SIMDElement>(
         resizing vector: SIMD<Self>,
         as result: Result.Type
     ) -> SIMD<Result>.HalfVector
+    /// Returns the same bits as `vector`. See `SIMD<Result>.halfVector(resizing:)`.
     static func _halfVector<Result: SIMDElement>(
         resizing vector: SIMD<Self>.HalfVector,
         as result: Result.Type
     ) -> SIMD<Result>.HalfVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.halfVector(zeroExtendingResizing:)`.
     static func _halfVector(
         zeroExtendingResizingOfUInt8 vector: SIMD<UInt8>
     ) -> SIMD<Self>.HalfVector
+    /// Returns the same bits as `vector`. See `SIMD<Self>.halfVector(zeroExtendingResizing:)`.
     static func _halfVector(
         zeroExtendingResizingOfHalfUInt8 vector: SIMD<UInt8>.HalfVector
     ) -> SIMD<Self>.HalfVector
+    /// Fills the extra bytes with zeros. See `SIMD<Self>.halfVector(zeroExtendingResizing:)`.
     static func _halfVector(
         zeroExtendingResizingOfQuarterUInt8 vector: SIMD<UInt8>.QuarterVector
     ) -> SIMD<Self>.HalfVector
+    /// Fills the extra bytes with zeros. See `SIMD<Self>.halfVector(zeroExtendingResizing:)`.
     static func _halfVector(
         zeroExtendingResizingOfEighthUInt8 vector: SIMD<UInt8>.EighthVector
     ) -> SIMD<Self>.HalfVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.halfVector(zeroExtendingResizing:)`.
     static func _halfVector(
         zeroExtendingResizingOfUInt16 vector: SIMD<UInt16>
     ) -> SIMD<Self>.HalfVector
+    /// Returns the same bits as `vector`. See `SIMD<Self>.halfVector(zeroExtendingResizing:)`.
     static func _halfVector(
         zeroExtendingResizingOfHalfUInt16 vector: SIMD<UInt16>.HalfVector
     ) -> SIMD<Self>.HalfVector
+    /// Fills the extra bytes with zeros. See `SIMD<Self>.halfVector(zeroExtendingResizing:)`.
     static func _halfVector(
         zeroExtendingResizingOfQuarterUInt16 vector: SIMD<UInt16>.QuarterVector
     ) -> SIMD<Self>.HalfVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.halfVector(zeroExtendingResizing:)`.
     static func _halfVector(
         zeroExtendingResizingOfUInt32 vector: SIMD<UInt32>
     ) -> SIMD<Self>.HalfVector
+    /// Returns the same bits as `vector`. See `SIMD<Self>.halfVector(zeroExtendingResizing:)`.
     static func _halfVector(
         zeroExtendingResizingOfHalfUInt32 vector: SIMD<UInt32>.HalfVector
     ) -> SIMD<Self>.HalfVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.halfVector(zeroExtendingResizing:)`.
     static func _halfVector(
         zeroExtendingResizingOfUInt64 vector: SIMD<UInt64>
     ) -> SIMD<Self>.HalfVector
+    /// Returns the same bits as `vector`. See `SIMD<Self>.halfVector(zeroExtendingResizing:)`.
     static func _halfVector(
         zeroExtendingResizingOfHalfUInt64 vector: SIMD<UInt64>.HalfVector
     ) -> SIMD<Self>.HalfVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.halfVector(zeroExtendingResizing:)`.
     static func _halfVector(zeroExtendingResizingOfInt8 vector: SIMD<Int8>) -> SIMD<Self>.HalfVector
+    /// Returns the same bits as `vector`. See `SIMD<Self>.halfVector(zeroExtendingResizing:)`.
     static func _halfVector(
         zeroExtendingResizingOfHalfInt8 vector: SIMD<Int8>.HalfVector
     ) -> SIMD<Self>.HalfVector
+    /// Fills the extra bytes with zeros. See `SIMD<Self>.halfVector(zeroExtendingResizing:)`.
     static func _halfVector(
         zeroExtendingResizingOfQuarterInt8 vector: SIMD<Int8>.QuarterVector
     ) -> SIMD<Self>.HalfVector
+    /// Fills the extra bytes with zeros. See `SIMD<Self>.halfVector(zeroExtendingResizing:)`.
     static func _halfVector(
         zeroExtendingResizingOfEighthInt8 vector: SIMD<Int8>.EighthVector
     ) -> SIMD<Self>.HalfVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.halfVector(zeroExtendingResizing:)`.
     static func _halfVector(
         zeroExtendingResizingOfInt16 vector: SIMD<Int16>
     ) -> SIMD<Self>.HalfVector
+    /// Returns the same bits as `vector`. See `SIMD<Self>.halfVector(zeroExtendingResizing:)`.
     static func _halfVector(
         zeroExtendingResizingOfHalfInt16 vector: SIMD<Int16>.HalfVector
     ) -> SIMD<Self>.HalfVector
+    /// Fills the extra bytes with zeros. See `SIMD<Self>.halfVector(zeroExtendingResizing:)`.
     static func _halfVector(
         zeroExtendingResizingOfQuarterInt16 vector: SIMD<Int16>.QuarterVector
     ) -> SIMD<Self>.HalfVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.halfVector(zeroExtendingResizing:)`.
     static func _halfVector(
         zeroExtendingResizingOfInt32 vector: SIMD<Int32>
     ) -> SIMD<Self>.HalfVector
+    /// Returns the same bits as `vector`. See `SIMD<Self>.halfVector(zeroExtendingResizing:)`.
     static func _halfVector(
         zeroExtendingResizingOfHalfInt32 vector: SIMD<Int32>.HalfVector
     ) -> SIMD<Self>.HalfVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.halfVector(zeroExtendingResizing:)`.
     static func _halfVector(
         zeroExtendingResizingOfInt64 vector: SIMD<Int64>
     ) -> SIMD<Self>.HalfVector
+    /// Returns the same bits as `vector`. See `SIMD<Self>.halfVector(zeroExtendingResizing:)`.
     static func _halfVector(
         zeroExtendingResizingOfHalfInt64 vector: SIMD<Int64>.HalfVector
     ) -> SIMD<Self>.HalfVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.halfVector(zeroExtendingResizing:)`.
     static func _halfVector(
         zeroExtendingResizingOfFloat vector: SIMD<Float>
     ) -> SIMD<Self>.HalfVector
+    /// Returns the same bits as `vector`. See `SIMD<Self>.halfVector(zeroExtendingResizing:)`.
     static func _halfVector(
         zeroExtendingResizingOfHalfFloat vector: SIMD<Float>.HalfVector
     ) -> SIMD<Self>.HalfVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.halfVector(zeroExtendingResizing:)`.
     static func _halfVector(
         zeroExtendingResizingOfDouble vector: SIMD<Double>
     ) -> SIMD<Self>.HalfVector
+    /// Returns the same bits as `vector`. See `SIMD<Self>.halfVector(zeroExtendingResizing:)`.
     static func _halfVector(
         zeroExtendingResizingOfHalfDouble vector: SIMD<Double>.HalfVector
     ) -> SIMD<Self>.HalfVector
     #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.halfVector(zeroExtendingResizing:)`.
     @available(SwiftStdlib 5.3, *)
     static func _halfVector(
         zeroExtendingResizingOfFloat16 vector: SIMD<Float16>
     ) -> SIMD<Self>.HalfVector
+    /// Returns the same bits as `vector`. See `SIMD<Self>.halfVector(zeroExtendingResizing:)`.
     @available(SwiftStdlib 5.3, *)
     static func _halfVector(
         zeroExtendingResizingOfHalfFloat16 vector: SIMD<Float16>.HalfVector
     ) -> SIMD<Self>.HalfVector
+    /// Fills the extra bytes with zeros. See `SIMD<Self>.halfVector(zeroExtendingResizing:)`.
     @available(SwiftStdlib 5.3, *)
     static func _halfVector(
         zeroExtendingResizingOfQuarterFloat16 vector: SIMD<Float16>.QuarterVector
     ) -> SIMD<Self>.HalfVector
     #endif
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.halfVector(zeroExtendingResizing:)`.
     static func _halfVector(
         zeroExtendingResizingOfBFloat16 vector: SIMD<BFloat16>
     ) -> SIMD<Self>.HalfVector
+    /// Returns the same bits as `vector`. See `SIMD<Self>.halfVector(zeroExtendingResizing:)`.
     static func _halfVector(
         zeroExtendingResizingOfHalfBFloat16 vector: SIMD<BFloat16>.HalfVector
     ) -> SIMD<Self>.HalfVector
+    /// Fills the extra bytes with zeros. See `SIMD<Self>.halfVector(zeroExtendingResizing:)`.
     static func _halfVector(
         zeroExtendingResizingOfQuarterBFloat16 vector: SIMD<BFloat16>.QuarterVector
     ) -> SIMD<Self>.HalfVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Result>.halfVector(zeroExtendingResizing:)`.
     static func _halfVector<Result: SIMDElement>(
         zeroExtendingResizing vector: SIMD<Self>,
         as result: Result.Type
     ) -> SIMD<Result>.HalfVector
+    /// Returns the same bits as `vector`. See `SIMD<Result>.halfVector(zeroExtendingResizing:)`.
     static func _halfVector<Result: SIMDElement>(
         zeroExtendingResizing vector: SIMD<Self>.HalfVector,
         as result: Result.Type
     ) -> SIMD<Result>.HalfVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Result>.quarterVector(resizing:)`.
     static func _quarterVector<Result: SIMDQuarterVectorElement>(
         resizing vector: SIMD<Self>,
         as result: Result.Type
     ) -> SIMD<Result>.QuarterVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Result>.quarterVector(resizing:)`.
     static func _quarterVector<Result: SIMDQuarterVectorElement>(
         resizing vector: SIMD<Self>.HalfVector,
         as result: Result.Type
     ) -> SIMD<Result>.QuarterVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Result>.quarterVector(zeroExtendingResizing:)`.
     static func _quarterVector<Result: SIMDQuarterVectorElement>(
         zeroExtendingResizing vector: SIMD<Self>,
         as result: Result.Type
     ) -> SIMD<Result>.QuarterVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Result>.quarterVector(zeroExtendingResizing:)`.
     static func _quarterVector<Result: SIMDQuarterVectorElement>(
         zeroExtendingResizing vector: SIMD<Self>.HalfVector,
         as result: Result.Type
     ) -> SIMD<Result>.QuarterVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Result>.eighthVector(resizing:)`.
     static func _eighthVector<Result: SIMDEighthVectorElement>(
         resizing vector: SIMD<Self>,
         as result: Result.Type
     ) -> SIMD<Result>.EighthVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Result>.eighthVector(resizing:)`.
     static func _eighthVector<Result: SIMDEighthVectorElement>(
         resizing vector: SIMD<Self>.HalfVector,
         as result: Result.Type
     ) -> SIMD<Result>.EighthVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Result>.eighthVector(zeroExtendingResizing:)`.
     static func _eighthVector<Result: SIMDEighthVectorElement>(
         zeroExtendingResizing vector: SIMD<Self>,
         as result: Result.Type
     ) -> SIMD<Result>.EighthVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Result>.eighthVector(zeroExtendingResizing:)`.
     static func _eighthVector<Result: SIMDEighthVectorElement>(
         zeroExtendingResizing vector: SIMD<Self>.HalfVector,
         as result: Result.Type
     ) -> SIMD<Result>.EighthVector
+    /// Returns the same mask bits for `UnsignedLane`. See `SIMD<UnsignedLane>.mask(rebinding:)`.
     static func _maskToUnsigned(_ mask: SIMD<Self>.Mask) -> SIMD<UnsignedLane>.Mask
+    /// Returns the same mask bits for `Self`. See `SIMD<Self>.mask(rebinding:)`.
     static func _mask(fromUnsigned mask: SIMD<UnsignedLane>.Mask) -> SIMD<Self>.Mask
 }
 
 /// The lane types that have numeric ops, which are all but `BFloat16`, and the ops only
 /// they have.
 public protocol SIMDNumericElement: SIMDElement {
+    /// See `SIMD<Self>.iota(_:)`.
     static func _iota(_ value: Self) -> SIMD<Self>
+    /// Returns `lhs[i] + rhs[i]`, wrapping on integer overflow. See `SIMD<Self>.adding(_:_:)`.
     static func _adding(_ lhs: SIMD<Self>, _ rhs: SIMD<Self>) -> SIMD<Self>
+    /// Returns `lhs[i] - rhs[i]`, wrapping on integer overflow. See `SIMD<Self>.subtracting(_:_:)`.
     static func _subtracting(_ lhs: SIMD<Self>, _ rhs: SIMD<Self>) -> SIMD<Self>
+    /// See `SIMD<Self>.addingSubtracting(_:_:)`.
     static func _addingSubtracting(_ lhs: SIMD<Self>, _ rhs: SIMD<Self>) -> SIMD<Self>
+    /// Returns `lhs[i] * rhs[i]`, wrapping on integer overflow. See `SIMD<Self>.multiplying(_:_:)`.
     static func _multiplying(_ lhs: SIMD<Self>, _ rhs: SIMD<Self>) -> SIMD<Self>
+    /// Returns `lhs[i] / rhs[i]`. See `SIMD<Self>.dividing(_:_:)`.
     static func _dividing(_ lhs: SIMD<Self>, _ rhs: SIMD<Self>) -> SIMD<Self>
+    /// Returns `min(lhs[i], rhs[i])`. See `SIMD<Self>.minimum(_:_:)`.
     static func _minimum(_ lhs: SIMD<Self>, _ rhs: SIMD<Self>) -> SIMD<Self>
+    /// Returns `max(lhs[i], rhs[i])`. See `SIMD<Self>.maximum(_:_:)`.
     static func _maximum(_ lhs: SIMD<Self>, _ rhs: SIMD<Self>) -> SIMD<Self>
+    /// See `SIMD<Self>.clamped(_:between:and:)`.
     static func _clamped(
         _ vector: SIMD<Self>,
         between lowerBound: SIMD<Self>,
         and upperBound: SIMD<Self>
     ) -> SIMD<Self>
+    /// Returns `abs(lhs[i] - rhs[i])`. See `SIMD<Self>.absoluteDifference(_:_:)`.
     static func _absoluteDifference(_ lhs: SIMD<Self>, _ rhs: SIMD<Self>) -> SIMD<Self>
+    /// See `SIMD<Self>.multiplyAdding(_:_:_:)`.
     static func _multiplyAdding(
         _ lhs: SIMD<Self>,
         _ rhs: SIMD<Self>,
         _ addend: SIMD<Self>
     ) -> SIMD<Self>
+    /// See `SIMD<Self>.negatedMultiplyAdding(_:_:_:)`.
     static func _negatedMultiplyAdding(
         _ lhs: SIMD<Self>,
         _ rhs: SIMD<Self>,
         _ addend: SIMD<Self>
     ) -> SIMD<Self>
+    /// See `SIMD<Self>.multiplySubtracting(_:_:_:)`.
     static func _multiplySubtracting(
         _ lhs: SIMD<Self>,
         _ rhs: SIMD<Self>,
         _ addend: SIMD<Self>
     ) -> SIMD<Self>
+    /// See `SIMD<Self>.negatedMultiplySubtracting(_:_:_:)`.
     static func _negatedMultiplySubtracting(
         _ lhs: SIMD<Self>,
         _ rhs: SIMD<Self>,
         _ addend: SIMD<Self>
     ) -> SIMD<Self>
+    /// See `SIMD<Self>.multiplyAddingSubtracting(_:_:_:)`.
     static func _multiplyAddingSubtracting(
         _ lhs: SIMD<Self>,
         _ rhs: SIMD<Self>,
         _ addend: SIMD<Self>
     ) -> SIMD<Self>
+    /// See `SIMD<Self>.multiplySubtractingAdding(_:_:_:)`.
     static func _multiplySubtractingAdding(
         _ lhs: SIMD<Self>,
         _ rhs: SIMD<Self>,
         _ addend: SIMD<Self>
     ) -> SIMD<Self>
+    /// See `SIMD<Self>.multiplyingComplex(_:_:)`.
     static func _multiplyingComplex(_ lhs: SIMD<Self>, _ rhs: SIMD<Self>) -> SIMD<Self>
+    /// See `SIMD<Self>.multiplyingComplexConjugate(_:_:)`.
     static func _multiplyingComplexConjugate(_ lhs: SIMD<Self>, _ rhs: SIMD<Self>) -> SIMD<Self>
+    /// See `SIMD<Self>.multiplyAddingComplex(_:_:_:)`.
     static func _multiplyAddingComplex(
         _ lhs: SIMD<Self>,
         _ rhs: SIMD<Self>,
         _ addend: SIMD<Self>
     ) -> SIMD<Self>
+    /// See `SIMD<Self>.multiplyAddingComplexConjugate(_:_:_:)`.
     static func _multiplyAddingComplexConjugate(
         _ lhs: SIMD<Self>,
         _ rhs: SIMD<Self>,
         _ addend: SIMD<Self>
     ) -> SIMD<Self>
+    /// Returns `lhs[i] & rhs[i]`. See `SIMD<Self>.bitwiseAnd(_:_:)`.
     static func _bitwiseAnd(_ lhs: SIMD<Self>, _ rhs: SIMD<Self>) -> SIMD<Self>
+    /// Returns `lhs[i] | rhs[i]`. See `SIMD<Self>.bitwiseOr(_:_:)`.
     static func _bitwiseOr(_ lhs: SIMD<Self>, _ rhs: SIMD<Self>) -> SIMD<Self>
+    /// Returns `lhs[i] ^ rhs[i]`. See `SIMD<Self>.bitwiseXor(_:_:)`.
     static func _bitwiseXor(_ lhs: SIMD<Self>, _ rhs: SIMD<Self>) -> SIMD<Self>
+    /// Returns `~lhs[i] & rhs[i]`. See `SIMD<Self>.bitwiseAndNot(_:_:)`.
     static func _bitwiseAndNot(_ lhs: SIMD<Self>, _ rhs: SIMD<Self>) -> SIMD<Self>
+    /// Returns `first[i] & (second[i] ^ third[i])`. See `SIMD<Self>.bitwiseAndXor(_:_:_:)`.
     static func _bitwiseAndXor(
         _ first: SIMD<Self>,
         _ second: SIMD<Self>,
         _ third: SIMD<Self>
     ) -> SIMD<Self>
+    /// Returns `first[i] ^ second[i] ^ third[i]`. See `SIMD<Self>.bitwiseXor(_:_:_:)`.
     static func _bitwiseXor(
         _ first: SIMD<Self>,
         _ second: SIMD<Self>,
         _ third: SIMD<Self>
     ) -> SIMD<Self>
+    /// Returns `first[i] | second[i] | third[i]`. See `SIMD<Self>.bitwiseOr(_:_:_:)`.
     static func _bitwiseOr(
         _ first: SIMD<Self>,
         _ second: SIMD<Self>,
         _ third: SIMD<Self>
     ) -> SIMD<Self>
+    /// Returns `first[i] | (second[i] & third[i])`. See `SIMD<Self>.bitwiseOrAnd(_:_:_:)`.
     static func _bitwiseOrAnd(
         _ first: SIMD<Self>,
         _ second: SIMD<Self>,
         _ third: SIMD<Self>
     ) -> SIMD<Self>
+    /// Returns `first[i] ^ (~second[i] & third[i])`. See `SIMD<Self>.bitwiseXorAndNot(_:_:_:)`.
     static func _bitwiseXorAndNot(
         _ first: SIMD<Self>,
         _ second: SIMD<Self>,
         _ third: SIMD<Self>
     ) -> SIMD<Self>
+    /// See `SIMD<Self>.bitwiseSelecting(_:_:_:)`.
     static func _bitwiseSelecting(
         _ mask: SIMD<Self>,
         _ ifTrue: SIMD<Self>,
         _ ifFalse: SIMD<Self>
     ) -> SIMD<Self>
+    /// Returns `lhs[i] == rhs[i]`. See `SIMD<Self>.equalTo(_:_:)`.
     static func _equalTo(_ lhs: SIMD<Self>, _ rhs: SIMD<Self>) -> SIMD<Self>.Mask
+    /// Returns `lhs[i] != rhs[i]`. See `SIMD<Self>.notEqualTo(_:_:)`.
     static func _notEqualTo(_ lhs: SIMD<Self>, _ rhs: SIMD<Self>) -> SIMD<Self>.Mask
+    /// Returns `lhs[i] < rhs[i]`. See `SIMD<Self>.lessThan(_:_:)`.
     static func _lessThan(_ lhs: SIMD<Self>, _ rhs: SIMD<Self>) -> SIMD<Self>.Mask
+    /// Returns `lhs[i] > rhs[i]`. See `SIMD<Self>.greaterThan(_:_:)`.
     static func _greaterThan(_ lhs: SIMD<Self>, _ rhs: SIMD<Self>) -> SIMD<Self>.Mask
+    /// See `SIMD<Self>.pairwiseAdding(_:_:)`.
     static func _pairwiseAdding(_ lhs: SIMD<Self>, _ rhs: SIMD<Self>) -> SIMD<Self>
+    /// See `SIMD<Self>.pairwiseSubtracting(_:_:)`.
     static func _pairwiseSubtracting(_ lhs: SIMD<Self>, _ rhs: SIMD<Self>) -> SIMD<Self>
+    /// Returns `min(lhs[i], rhs[i])`. See `SIMD<Self>.minimumNumber(_:_:)`.
     static func _minimumNumber(_ lhs: SIMD<Self>, _ rhs: SIMD<Self>) -> SIMD<Self>
+    /// Returns `max(lhs[i], rhs[i])`. See `SIMD<Self>.maximumNumber(_:_:)`.
     static func _maximumNumber(_ lhs: SIMD<Self>, _ rhs: SIMD<Self>) -> SIMD<Self>
+    /// See `SIMD<Self>.minimumMagnitude(_:_:)`.
     static func _minimumMagnitude(_ lhs: SIMD<Self>, _ rhs: SIMD<Self>) -> SIMD<Self>
+    /// See `SIMD<Self>.maximumMagnitude(_:_:)`.
     static func _maximumMagnitude(_ lhs: SIMD<Self>, _ rhs: SIMD<Self>) -> SIMD<Self>
+    /// Returns `mask[i] ? lhs[i] & rhs[i] : 0`. See `SIMD<Self>.bitwiseAnd(_:_:where:)`.
     static func _bitwiseAnd(
         _ lhs: SIMD<Self>,
         _ rhs: SIMD<Self>,
         where mask: SIMD<Self>.Mask
     ) -> SIMD<Self>
+    /// Returns `mask[i] ? lhs[i] | rhs[i] : 0`. See `SIMD<Self>.bitwiseOr(_:_:where:)`.
     static func _bitwiseOr(
         _ lhs: SIMD<Self>,
         _ rhs: SIMD<Self>,
         where mask: SIMD<Self>.Mask
     ) -> SIMD<Self>
+    /// Returns `mask[i] ? lhs[i] ^ rhs[i] : 0`. See `SIMD<Self>.bitwiseXor(_:_:where:)`.
     static func _bitwiseXor(
         _ lhs: SIMD<Self>,
         _ rhs: SIMD<Self>,
         where mask: SIMD<Self>.Mask
     ) -> SIMD<Self>
+    /// See `SIMD<Self>.bitwiseAnd(_:_:where:otherwise:)`.
     static func _bitwiseAnd(
         _ lhs: SIMD<Self>,
         _ rhs: SIMD<Self>,
         where mask: SIMD<Self>.Mask,
         otherwise: SIMD<Self>
     ) -> SIMD<Self>
+    /// See `SIMD<Self>.bitwiseOr(_:_:where:otherwise:)`.
     static func _bitwiseOr(
         _ lhs: SIMD<Self>,
         _ rhs: SIMD<Self>,
         where mask: SIMD<Self>.Mask,
         otherwise: SIMD<Self>
     ) -> SIMD<Self>
+    /// See `SIMD<Self>.bitwiseXor(_:_:where:otherwise:)`.
     static func _bitwiseXor(
         _ lhs: SIMD<Self>,
         _ rhs: SIMD<Self>,
         where mask: SIMD<Self>.Mask,
         otherwise: SIMD<Self>
     ) -> SIMD<Self>
+    /// Returns whether every lane of `mask` is true. See `SIMD<Self>.allTrue(_:)`.
     static func _allTrue(_ mask: SIMD<Self>.Mask) -> Bool
+    /// Returns whether every bit of `vector` is clear. See `SIMD<Self>.allBitsClear(_:)`.
     static func _allBitsClear(_ vector: SIMD<Self>) -> Bool
+    /// Returns how many lanes of `mask` are true. See `SIMD<Self>.trueCount(_:)`.
     static func _trueCount(_ mask: SIMD<Self>.Mask) -> Int
+    /// See `SIMD<Self>.firstTrueIndex(_:)`.
     static func _firstTrueIndex(_ mask: SIMD<Self>.Mask) -> Int
+    /// See `SIMD<Self>.sum(_:)`.
     static func _sum(_ vector: SIMD<Self>) -> Self
+    /// Returns the smallest lane of `vector`. See `SIMD<Self>.smallest(_:)`.
     static func _smallest(_ vector: SIMD<Self>) -> Self
+    /// Returns the largest lane of `vector`. See `SIMD<Self>.largest(_:)`.
     static func _largest(_ vector: SIMD<Self>) -> Self
+    /// Returns `vector[0]`. See `SIMD<Self>.firstLane(_:)`.
     static func _firstLane(_ vector: SIMD<Self>) -> Self
+    /// Returns `i >= lanes ? vector[i - lanes] : 0`. See `SIMD<Self>.slideUpLanes(_:byUnchecked:)`.
+    ///
+    /// - Requires: `lanes` is in range of `0..<SIMD<Self>.laneCount`.
     @unsafe static func _slideUpLanes(_ vector: SIMD<Self>, byUnchecked lanes: Int) -> SIMD<Self>
+    /// See `SIMD<Self>.slideUpLanes(_:byUnchecked:fillingWith:)`.
+    ///
+    /// - Requires: `lanes` is in range of `0...SIMD<Self>.laneCount`.
     @unsafe static func _slideUpLanes(
         _ vector: SIMD<Self>,
         byUnchecked lanes: Int,
         fillingWith fill: SIMD<Self>
     ) -> SIMD<Self>
+    /// See `SIMD<Self>.slideDownLanes(_:byUnchecked:)`.
+    ///
+    /// - Requires: `lanes` is in range of `0..<SIMD<Self>.laneCount`.
     @unsafe static func _slideDownLanes(_ vector: SIMD<Self>, byUnchecked lanes: Int) -> SIMD<Self>
+    /// See `SIMD<Self>.slideDownLanes(_:byUnchecked:fillingWith:)`.
+    ///
+    /// - Requires: `lanes` is in range of `0...SIMD<Self>.laneCount`.
     @unsafe static func _slideDownLanes(
         _ vector: SIMD<Self>,
         byUnchecked lanes: Int,
         fillingWith fill: SIMD<Self>
     ) -> SIMD<Self>
+    /// Returns `i + 1 < SIMD<Self>.laneCount ? vector[i + 1] : 0`. See `SIMD<Self>.slide1Down(_:)`.
     static func _slide1Down(_ vector: SIMD<Self>) -> SIMD<Self>
+    /// Returns `lhs[i] <= rhs[i]`. See `SIMD<Self>.lessThanOrEqualTo(_:_:)`.
     static func _lessThanOrEqualTo(_ lhs: SIMD<Self>, _ rhs: SIMD<Self>) -> SIMD<Self>.Mask
+    /// Returns `lhs[i] >= rhs[i]`. See `SIMD<Self>.greaterThanOrEqualTo(_:_:)`.
     static func _greaterThanOrEqualTo(_ lhs: SIMD<Self>, _ rhs: SIMD<Self>) -> SIMD<Self>.Mask
+    /// See `SIMD<Self>.mask(from:)`.
     static func _mask(from vector: SIMD<Self>) -> SIMD<Self>.Mask
+    /// See `SIMD<Self>.slideUpLanes(_:byUnchecked:)`.
+    ///
+    /// - Requires: `lanes` is in range of `0..<SIMD<Self>.laneCount`.
     @unsafe static func _slideUpLanes(
         _ mask: SIMD<Self>.Mask,
         byUnchecked lanes: Int
     ) -> SIMD<Self>.Mask
+    /// See `SIMD<Self>.slideDownLanes(_:byUnchecked:)`.
+    ///
+    /// - Requires: `lanes` is in range of `0..<SIMD<Self>.laneCount`.
     @unsafe static func _slideDownLanes(
         _ mask: SIMD<Self>.Mask,
         byUnchecked lanes: Int
     ) -> SIMD<Self>.Mask
+    /// Returns `i > 0 ? mask[i - 1] : false`. See `SIMD<Self>.slide1Up(_:)`.
     static func _slide1Up(_ mask: SIMD<Self>.Mask) -> SIMD<Self>.Mask
+    /// See `SIMD<Self>.slide1Down(_:)`.
     static func _slide1Down(_ mask: SIMD<Self>.Mask) -> SIMD<Self>.Mask
+    /// See `SIMD<Self>.knownFirstTrueIndex(_:)`.
+    ///
+    /// - Requires: At least one lane of `mask` is true.
     static func _knownFirstTrueIndex(_ mask: SIMD<Self>.Mask) -> Int
+    /// See `SIMD<Self>.selecting(_:_:_:)`.
     static func _selecting(
         _ mask: SIMD<Self>,
         _ ifTrue: SIMD<Self>,
         _ ifFalse: SIMD<Self>
     ) -> SIMD<Self>
+    /// Returns `lhs[i] && rhs[i]`. See `SIMD<Self>.bitwiseAnd(_:_:)`.
     static func _bitwiseAnd(_ lhs: SIMD<Self>.Mask, _ rhs: SIMD<Self>.Mask) -> SIMD<Self>.Mask
+    /// Returns `!lhs[i] && rhs[i]`. See `SIMD<Self>.bitwiseAndNot(_:_:)`.
     static func _bitwiseAndNot(_ lhs: SIMD<Self>.Mask, _ rhs: SIMD<Self>.Mask) -> SIMD<Self>.Mask
+    /// Returns `lhs[i] || rhs[i]`. See `SIMD<Self>.bitwiseOr(_:_:)`.
     static func _bitwiseOr(_ lhs: SIMD<Self>.Mask, _ rhs: SIMD<Self>.Mask) -> SIMD<Self>.Mask
+    /// Returns `lhs[i] != rhs[i]`. See `SIMD<Self>.bitwiseXor(_:_:)`.
     static func _bitwiseXor(_ lhs: SIMD<Self>.Mask, _ rhs: SIMD<Self>.Mask) -> SIMD<Self>.Mask
+    /// Returns `!lhs[i] && !rhs[i]`. See `SIMD<Self>.neitherTrue(_:_:)`.
+    ///
+    /// - Requires: No lane is true in both `lhs` and `rhs`.
     static func _neitherTrue(_ lhs: SIMD<Self>.Mask, _ rhs: SIMD<Self>.Mask) -> SIMD<Self>.Mask
+    /// Returns `vector[index]`. See `SIMD<Self>.lane(_:atUnchecked:)`.
+    ///
+    /// - Requires: `index` is in range of `0..<SIMD<Self>.laneCount`.
     @unsafe static func _lane(_ vector: SIMD<Self>, atUnchecked index: Int) -> Self
+    /// See `SIMD<Self>.repeatingSum(_:)`.
     static func _repeatingSum(_ vector: SIMD<Self>) -> SIMD<Self>
+    /// See `SIMD<Self>.repeatingSmallest(_:)`.
     static func _repeatingSmallest(_ vector: SIMD<Self>) -> SIMD<Self>
+    /// See `SIMD<Self>.repeatingLargest(_:)`.
     static func _repeatingLargest(_ vector: SIMD<Self>) -> SIMD<Self>
+    /// See `SIMD<Self>.pairwiseAddingBlocks(_:_:)`.
     static func _pairwiseAddingBlocks(_ lhs: SIMD<Self>, _ rhs: SIMD<Self>) -> SIMD<Self>
+    /// See `SIMD<Self>.pairwiseSubtractingBlocks(_:_:)`.
     static func _pairwiseSubtractingBlocks(_ lhs: SIMD<Self>, _ rhs: SIMD<Self>) -> SIMD<Self>
+    /// See `SIMD<Self>.interleavingLower(_:_:)`.
     static func _interleavingLower(_ lhs: SIMD<Self>, _ rhs: SIMD<Self>) -> SIMD<Self>
+    /// See `SIMD<Self>.interleavingUpper(_:_:)`.
     static func _interleavingUpper(_ lhs: SIMD<Self>, _ rhs: SIMD<Self>) -> SIMD<Self>
+    /// Returns `i % 2 == 0 ? lhs[i] : rhs[i - 1]`. See `SIMD<Self>.interleavingEven(_:_:)`.
     static func _interleavingEven(_ lhs: SIMD<Self>, _ rhs: SIMD<Self>) -> SIMD<Self>
+    /// Returns `i % 2 == 0 ? lhs[i + 1] : rhs[i]`. See `SIMD<Self>.interleavingOdd(_:_:)`.
     static func _interleavingOdd(_ lhs: SIMD<Self>, _ rhs: SIMD<Self>) -> SIMD<Self>
+    /// Returns `i % 2 == 0 ? even[i] : odd[i]`. See `SIMD<Self>.oddEven(_:_:)`.
     static func _oddEven(_ odd: SIMD<Self>, _ even: SIMD<Self>) -> SIMD<Self>
+    /// Returns `vector[i & ~1]`. See `SIMD<Self>.duplicatingEven(_:)`.
     static func _duplicatingEven(_ vector: SIMD<Self>) -> SIMD<Self>
+    /// Returns `vector[i | 1]`. See `SIMD<Self>.duplicatingOdd(_:)`.
     static func _duplicatingOdd(_ vector: SIMD<Self>) -> SIMD<Self>
+    /// See `SIMD<Self>.concatenatingLowerUpper(_:_:)`.
     static func _concatenatingLowerUpper(_ upper: SIMD<Self>, _ lower: SIMD<Self>) -> SIMD<Self>
+    /// See `SIMD<Self>.concatenatingOdd(_:_:)`.
     static func _concatenatingOdd(_ upper: SIMD<Self>, _ lower: SIMD<Self>) -> SIMD<Self>
+    /// See `SIMD<Self>.concatenatingEven(_:_:)`.
     static func _concatenatingEven(_ upper: SIMD<Self>, _ lower: SIMD<Self>) -> SIMD<Self>
+    /// See `SIMD<Self>.interleavingWholeLower(_:_:)`.
     static func _interleavingWholeLower(_ lhs: SIMD<Self>, _ rhs: SIMD<Self>) -> SIMD<Self>
+    /// See `SIMD<Self>.interleavingWholeUpper(_:_:)`.
     static func _interleavingWholeUpper(_ lhs: SIMD<Self>, _ rhs: SIMD<Self>) -> SIMD<Self>
+    /// See `SIMD<Self>.partitioned(_:where:)`.
     static func _partitioned(_ vector: SIMD<Self>, where mask: SIMD<Self>.Mask) -> SIMD<Self>
+    /// Returns `source[indices[i]]`. See `SIMD<Self>.lookup8(at:from:)`.
+    ///
+    /// - Requires: Every lane of `indices` is in range of zero up to, but not including, the number
+    ///   of lanes in the table, `SIMD<Self>.canLookup8` is true, and `source` is valid for reading
+    ///   `8` elements and is aligned to the size of the table.
     static func _lookup8(
         at indices: SIMD<Self>.Indices,
         from source: UnsafePointer<Self>
     ) -> SIMD<Self>
+    /// Returns `span[indices[i]]`. See `SIMD<Self>.lookup8(at:from:)`.
+    ///
+    /// - Precondition: `span` has at least `8` elements, `span` starts at an address aligned to the
+    ///   size of `8` elements, every lane of `indices` is in range of zero up to, but not
+    ///   including, the number of lanes in the table, and `SIMD<Self>.canLookup8` is true.
     @available(SwiftStdlib 5.1, *)
     static func _lookup8(at indices: SIMD<Self>.Indices, from span: Span<Self>) -> SIMD<Self>
+    /// Returns `span[indices[i]]`. See `SIMD<Self>.lookup8(at:fromUnchecked:)`.
+    ///
+    /// - Requires: `span` has at least `8` elements, `span` starts at an address aligned to the
+    ///   size of `8` elements, every lane of `indices` is in range of zero up to, but not
+    ///   including, the number of lanes in the table, and `SIMD<Self>.canLookup8` is true.
     @available(SwiftStdlib 5.1, *)
     @unsafe static func _lookup8(
         at indices: SIMD<Self>.Indices,
         fromUnchecked span: Span<Self>
     ) -> SIMD<Self>
+    /// Returns `source[indices[i]]`. See `SIMD<Self>.lookup16(at:from:)`.
+    ///
+    /// - Requires: Every lane of `indices` is in range of zero up to, but not including, the number
+    ///   of lanes in the table, `SIMD<Self>.canLookup16` is true, and `source` is valid for reading
+    ///   `16` elements and is aligned to the size of the table.
     static func _lookup16(
         at indices: SIMD<Self>.Indices,
         from source: UnsafePointer<Self>
     ) -> SIMD<Self>
+    /// Returns `span[indices[i]]`. See `SIMD<Self>.lookup16(at:from:)`.
+    ///
+    /// - Precondition: `span` has at least `16` elements, `span` starts at an address aligned to
+    ///   the size of `16` elements, every lane of `indices` is in range of zero up to, but not
+    ///   including, the number of lanes in the table, and `SIMD<Self>.canLookup16` is true.
     @available(SwiftStdlib 5.1, *)
     static func _lookup16(at indices: SIMD<Self>.Indices, from span: Span<Self>) -> SIMD<Self>
+    /// Returns `span[indices[i]]`. See `SIMD<Self>.lookup16(at:fromUnchecked:)`.
+    ///
+    /// - Requires: `span` has at least `16` elements, `span` starts at an address aligned to the
+    ///   size of `16` elements, every lane of `indices` is in range of zero up to, but not
+    ///   including, the number of lanes in the table, and `SIMD<Self>.canLookup16` is true.
     @available(SwiftStdlib 5.1, *)
     @unsafe static func _lookup16(
         at indices: SIMD<Self>.Indices,
         fromUnchecked span: Span<Self>
     ) -> SIMD<Self>
+    /// See `SIMD<Self>.minimum(_:_:where:otherwise:)`.
     static func _minimum(
         _ lhs: SIMD<Self>,
         _ rhs: SIMD<Self>,
         where mask: SIMD<Self>.Mask,
         otherwise: SIMD<Self>
     ) -> SIMD<Self>
+    /// Returns `mask[i] ? max(lhs[i], rhs[i]) : 0`. See `SIMD<Self>.maximum(_:_:where:)`.
     static func _maximum(
         _ lhs: SIMD<Self>,
         _ rhs: SIMD<Self>,
         where mask: SIMD<Self>.Mask
     ) -> SIMD<Self>
+    /// See `SIMD<Self>.maximum(_:_:where:otherwise:)`.
     static func _maximum(
         _ lhs: SIMD<Self>,
         _ rhs: SIMD<Self>,
         where mask: SIMD<Self>.Mask,
         otherwise: SIMD<Self>
     ) -> SIMD<Self>
+    /// See `SIMD<Self>.adding(_:_:where:)`.
     static func _adding(
         _ lhs: SIMD<Self>,
         _ rhs: SIMD<Self>,
         where mask: SIMD<Self>.Mask
     ) -> SIMD<Self>
+    /// See `SIMD<Self>.adding(_:_:where:otherwise:)`.
     static func _adding(
         _ lhs: SIMD<Self>,
         _ rhs: SIMD<Self>,
         where mask: SIMD<Self>.Mask,
         otherwise: SIMD<Self>
     ) -> SIMD<Self>
+    /// See `SIMD<Self>.subtracting(_:_:where:)`.
     static func _subtracting(
         _ lhs: SIMD<Self>,
         _ rhs: SIMD<Self>,
         where mask: SIMD<Self>.Mask
     ) -> SIMD<Self>
+    /// See `SIMD<Self>.subtracting(_:_:where:otherwise:)`.
     static func _subtracting(
         _ lhs: SIMD<Self>,
         _ rhs: SIMD<Self>,
         where mask: SIMD<Self>.Mask,
         otherwise: SIMD<Self>
     ) -> SIMD<Self>
+    /// See `SIMD<Self>.multiplying(_:_:where:)`.
     static func _multiplying(
         _ lhs: SIMD<Self>,
         _ rhs: SIMD<Self>,
         where mask: SIMD<Self>.Mask
     ) -> SIMD<Self>
+    /// See `SIMD<Self>.multiplying(_:_:where:otherwise:)`.
     static func _multiplying(
         _ lhs: SIMD<Self>,
         _ rhs: SIMD<Self>,
         where mask: SIMD<Self>.Mask,
         otherwise: SIMD<Self>
     ) -> SIMD<Self>
+    /// Returns `mask[i] ? lhs[i] / rhs[i] : 0`. See `SIMD<Self>.dividing(_:_:where:)`.
     static func _dividing(
         _ lhs: SIMD<Self>,
         _ rhs: SIMD<Self>,
         where mask: SIMD<Self>.Mask
     ) -> SIMD<Self>
+    /// See `SIMD<Self>.dividing(_:_:where:otherwise:)`.
     static func _dividing(
         _ lhs: SIMD<Self>,
         _ rhs: SIMD<Self>,
         where mask: SIMD<Self>.Mask,
         otherwise: SIMD<Self>
     ) -> SIMD<Self>
+    /// See `SIMD<Self>.multiplyAdding(_:_:_:where:)`.
     static func _multiplyAdding(
         _ lhs: SIMD<Self>,
         _ rhs: SIMD<Self>,
         _ addend: SIMD<Self>,
         where mask: SIMD<Self>.Mask
     ) -> SIMD<Self>
+    /// See `SIMD<Self>.multiplyAdding(_:_:_:where:otherwise:)`.
     static func _multiplyAdding(
         _ lhs: SIMD<Self>,
         _ rhs: SIMD<Self>,
@@ -1140,12 +1839,14 @@ public protocol SIMDNumericElement: SIMDElement {
         where mask: SIMD<Self>.Mask,
         otherwise: SIMD<Self>
     ) -> SIMD<Self>
+    /// See `SIMD<Self>.multiplySubtracting(_:_:_:where:)`.
     static func _multiplySubtracting(
         _ lhs: SIMD<Self>,
         _ rhs: SIMD<Self>,
         _ addend: SIMD<Self>,
         where mask: SIMD<Self>.Mask
     ) -> SIMD<Self>
+    /// See `SIMD<Self>.multiplySubtracting(_:_:_:where:otherwise:)`.
     static func _multiplySubtracting(
         _ lhs: SIMD<Self>,
         _ rhs: SIMD<Self>,
@@ -1153,12 +1854,14 @@ public protocol SIMDNumericElement: SIMDElement {
         where mask: SIMD<Self>.Mask,
         otherwise: SIMD<Self>
     ) -> SIMD<Self>
+    /// See `SIMD<Self>.negatedMultiplyAdding(_:_:_:where:)`.
     static func _negatedMultiplyAdding(
         _ lhs: SIMD<Self>,
         _ rhs: SIMD<Self>,
         _ addend: SIMD<Self>,
         where mask: SIMD<Self>.Mask
     ) -> SIMD<Self>
+    /// See `SIMD<Self>.negatedMultiplyAdding(_:_:_:where:otherwise:)`.
     static func _negatedMultiplyAdding(
         _ lhs: SIMD<Self>,
         _ rhs: SIMD<Self>,
@@ -1166,12 +1869,14 @@ public protocol SIMDNumericElement: SIMDElement {
         where mask: SIMD<Self>.Mask,
         otherwise: SIMD<Self>
     ) -> SIMD<Self>
+    /// See `SIMD<Self>.negatedMultiplySubtracting(_:_:_:where:)`.
     static func _negatedMultiplySubtracting(
         _ lhs: SIMD<Self>,
         _ rhs: SIMD<Self>,
         _ addend: SIMD<Self>,
         where mask: SIMD<Self>.Mask
     ) -> SIMD<Self>
+    /// See `SIMD<Self>.negatedMultiplySubtracting(_:_:_:where:otherwise:)`.
     static func _negatedMultiplySubtracting(
         _ lhs: SIMD<Self>,
         _ rhs: SIMD<Self>,
@@ -1179,73 +1884,105 @@ public protocol SIMDNumericElement: SIMDElement {
         where mask: SIMD<Self>.Mask,
         otherwise: SIMD<Self>
     ) -> SIMD<Self>
+    /// See `SIMD<Self>.multiplyingComplex(_:_:where:otherwise:)`.
     static func _multiplyingComplex(
         _ lhs: SIMD<Self>,
         _ rhs: SIMD<Self>,
         where mask: SIMD<Self>.Mask,
         otherwise: SIMD<Self>
     ) -> SIMD<Self>
+    /// See `SIMD<Self>.multiplyingComplexConjugate(_:_:where:)`.
     static func _multiplyingComplexConjugate(
         _ lhs: SIMD<Self>,
         _ rhs: SIMD<Self>,
         where mask: SIMD<Self>.Mask
     ) -> SIMD<Self>
+    /// See `SIMD<Self>.multiplyAddingComplexConjugate(_:_:_:where:)`.
     static func _multiplyAddingComplexConjugate(
         _ lhs: SIMD<Self>,
         _ rhs: SIMD<Self>,
         _ addend: SIMD<Self>,
         where mask: SIMD<Self>.Mask
     ) -> SIMD<Self>
+    /// Returns `mask[i] ? lhs[i] == rhs[i] : false`. See `SIMD<Self>.equalTo(_:_:where:)`.
     static func _equalTo(
         _ lhs: SIMD<Self>,
         _ rhs: SIMD<Self>,
         where mask: SIMD<Self>.Mask
     ) -> SIMD<Self>.Mask
+    /// Returns `mask[i] ? lhs[i] != rhs[i] : false`. See `SIMD<Self>.notEqualTo(_:_:where:)`.
     static func _notEqualTo(
         _ lhs: SIMD<Self>,
         _ rhs: SIMD<Self>,
         where mask: SIMD<Self>.Mask
     ) -> SIMD<Self>.Mask
+    /// Returns `mask[i] ? lhs[i] < rhs[i] : false`. See `SIMD<Self>.lessThan(_:_:where:)`.
     static func _lessThan(
         _ lhs: SIMD<Self>,
         _ rhs: SIMD<Self>,
         where mask: SIMD<Self>.Mask
     ) -> SIMD<Self>.Mask
+    /// Returns `mask[i] ? lhs[i] > rhs[i] : false`. See `SIMD<Self>.greaterThan(_:_:where:)`.
     static func _greaterThan(
         _ lhs: SIMD<Self>,
         _ rhs: SIMD<Self>,
         where mask: SIMD<Self>.Mask
     ) -> SIMD<Self>.Mask
+    /// See `SIMD<Self>.lessThanOrEqualTo(_:_:where:)`.
     static func _lessThanOrEqualTo(
         _ lhs: SIMD<Self>,
         _ rhs: SIMD<Self>,
         where mask: SIMD<Self>.Mask
     ) -> SIMD<Self>.Mask
+    /// See `SIMD<Self>.greaterThanOrEqualTo(_:_:where:)`.
     static func _greaterThanOrEqualTo(
         _ lhs: SIMD<Self>,
         _ rhs: SIMD<Self>,
         where mask: SIMD<Self>.Mask
     ) -> SIMD<Self>.Mask
+    /// See `SIMD<Self>.sum(_:where:)`.
     static func _sum(_ vector: SIMD<Self>, where mask: SIMD<Self>.Mask) -> Self
+    /// See `SIMD<Self>.smallest(_:where:)`.
     static func _smallest(_ vector: SIMD<Self>, where mask: SIMD<Self>.Mask) -> Self
+    /// See `SIMD<Self>.largest(_:where:)`.
     static func _largest(_ vector: SIMD<Self>, where mask: SIMD<Self>.Mask) -> Self
+    /// See `SIMD<Self>.shiftedLeftBytes(_:byUnchecked:)`.
+    ///
+    /// - Requires: `bytes` is in range of `0...16`.
     @unsafe static func _shiftedLeftBytes(
         _ vector: SIMD<Self>,
         byUnchecked bytes: Int
     ) -> SIMD<Self>
+    /// See `SIMD<Self>.shiftedRightBytes(_:byUnchecked:)`.
+    ///
+    /// - Requires: `bytes` is in range of `0...16`.
     @unsafe static func _shiftedRightBytes(
         _ vector: SIMD<Self>,
         byUnchecked bytes: Int
     ) -> SIMD<Self>
+    /// See `SIMD<Self>.shiftedRightLanes(_:byUnchecked:)`.
+    ///
+    /// - Requires: `lanes` is in range of zero through the number of lanes in a block.
     @unsafe static func _shiftedRightLanes(
         _ vector: SIMD<Self>,
         byUnchecked lanes: Int
     ) -> SIMD<Self>
+    /// See `SIMD<Self>.broadcastingInBlocks(_:laneUnchecked:)`.
+    ///
+    /// - Requires: `lane` is in range of zero up to, but not including, the number of lanes in a
+    ///   block.
     @unsafe static func _broadcastingInBlocks(
         _ vector: SIMD<Self>,
         laneUnchecked lane: Int
     ) -> SIMD<Self>
+    /// See `SIMD<Self>.broadcasting(_:laneUnchecked:)`.
+    ///
+    /// - Requires: `lane` is in range of `0..<SIMD<Self>.laneCount`.
     @unsafe static func _broadcasting(_ vector: SIMD<Self>, laneUnchecked lane: Int) -> SIMD<Self>
+    /// See `SIMD<Self>.shuffledPer4Lanes(_:unchecked:_:_:_:)`.
+    ///
+    /// - Requires: `index3` is in range of `0...3`, `index2` is in range of `0...3`, `index1` is in
+    ///   range of `0...3`, and `index0` is in range of `0...3`.
     @unsafe static func _shuffledPer4Lanes(
         _ vector: SIMD<Self>,
         unchecked index3: Int,
@@ -1253,40 +1990,62 @@ public protocol SIMDNumericElement: SIMDElement {
         _ index1: Int,
         _ index0: Int
     ) -> SIMD<Self>
+    /// See `SIMD<Self>.storeCompressed(_:where:to:)`.
+    ///
+    /// - Requires: `target` is valid for writing `SIMD<Self>.laneCount` elements.
     static func _storeCompressed(
         _ vector: SIMD<Self>,
         where mask: SIMD<Self>.Mask,
         to target: UnsafeMutablePointer<Self>
     ) -> Int
+    /// See `SIMD<Self>.storeCompressed(_:where:toUnchecked:)`.
+    ///
+    /// - Requires: `span` has at least `SIMD<Self>.laneCount` elements.
     @available(SwiftStdlib 5.1, *)
     @unsafe static func _storeCompressed(
         _ vector: SIMD<Self>,
         where mask: SIMD<Self>.Mask,
         toUnchecked span: inout MutableSpan<Self>
     ) -> Int
+    /// See `SIMD<Self>.storeCompressedBlended(_:where:to:)`.
+    ///
+    /// - Requires: `target` is valid for writing `SIMD<Self>.laneCount` elements.
     static func _storeCompressedBlended(
         _ vector: SIMD<Self>,
         where mask: SIMD<Self>.Mask,
         to target: UnsafeMutablePointer<Self>
     ) -> Int
+    /// See `SIMD<Self>.storeCompressedBlended(_:where:toUnchecked:)`.
+    ///
+    /// - Requires: `span` has at least `SIMD<Self>.laneCount` elements.
     @available(SwiftStdlib 5.1, *)
     @unsafe static func _storeCompressedBlended(
         _ vector: SIMD<Self>,
         where mask: SIMD<Self>.Mask,
         toUnchecked span: inout MutableSpan<Self>
     ) -> Int
+    /// See `SIMD<Self>.storeCompressed(_:bits:to:)`.
+    ///
+    /// - Requires: `bits` is valid for reading `(SIMD<Self>.laneCount + 7) / 8` bytes and `target`
+    ///   is valid for writing `SIMD<Self>.laneCount` elements.
     static func _storeCompressed(
         _ vector: SIMD<Self>,
         bits: UnsafePointer<UInt8>,
         to target: UnsafeMutablePointer<Self>
     ) -> Int
+    /// See `SIMD<Self>.storeCompressed(_:bitsUnchecked:toUnchecked:)`.
+    ///
+    /// - Requires: `bits` has at least `(SIMD<Self>.laneCount + 7) / 8` elements and `target` has
+    ///   at least `SIMD<Self>.laneCount` elements.
     @available(SwiftStdlib 5.1, *)
     @unsafe static func _storeCompressed(
         _ vector: SIMD<Self>,
         bitsUnchecked bits: Span<UInt8>,
         toUnchecked target: inout MutableSpan<Self>
     ) -> Int
+    /// Returns the upper half of `mask`. See `SIMD<Self>.upperHalf(_:)`.
     static func _upperHalf(_ mask: SIMD<Self>.Mask) -> SIMD<Self>.HalfMask
+    /// See `SIMD<Self>.combining(_:_:)`.
     static func _combining(
         _ upper: SIMD<Self>.HalfMask,
         _ lower: SIMD<Self>.HalfMask
@@ -1295,75 +2054,108 @@ public protocol SIMDNumericElement: SIMDElement {
 
 /// The ops that only the integer lane types have.
 public protocol SIMDIntegerElement: SIMDNumericElement {
+    /// Returns `lhs[i] % rhs[i]`. See `SIMD<Self>.remainder(_:_:)`.
     static func _remainder(_ lhs: SIMD<Self>, _ rhs: SIMD<Self>) -> SIMD<Self>
+    /// See `SIMD<Self>.saturatingAdding(_:_:)`.
     static func _saturatingAdding(_ lhs: SIMD<Self>, _ rhs: SIMD<Self>) -> SIMD<Self>
+    /// See `SIMD<Self>.saturatingSubtracting(_:_:)`.
     static func _saturatingSubtracting(_ lhs: SIMD<Self>, _ rhs: SIMD<Self>) -> SIMD<Self>
+    /// Returns `(lhs[i] + rhs[i] + 1) >> 1`. See `SIMD<Self>.roundedAverage(_:_:)`.
     static func _roundedAverage(_ lhs: SIMD<Self>, _ rhs: SIMD<Self>) -> SIMD<Self>
+    /// Returns `~vector[i]`. See `SIMD<Self>.bitwiseNot(_:)`.
     static func _bitwiseNot(_ vector: SIMD<Self>) -> SIMD<Self>
+    /// Returns `vector[i] << bits`. See `SIMD<Self>.shiftedLeft(_:by:)`.
     static func _shiftedLeft(_ vector: SIMD<Self>, by bits: Int) -> SIMD<Self>
+    /// Returns `vector[i] >> bits`. See `SIMD<Self>.shiftedRight(_:by:)`.
     static func _shiftedRight(_ vector: SIMD<Self>, by bits: Int) -> SIMD<Self>
+    /// Returns `vector[i] << bits[i]`. See `SIMD<Self>.shiftedLeft(_:by:)`.
     static func _shiftedLeft(_ vector: SIMD<Self>, by bits: SIMD<Self>) -> SIMD<Self>
+    /// Returns `vector[i] >> bits[i]`. See `SIMD<Self>.shiftedRight(_:by:)`.
     static func _shiftedRight(_ vector: SIMD<Self>, by bits: SIMD<Self>) -> SIMD<Self>
+    /// See `SIMD<Self>.roundingShiftedRight(_:by:)`.
     static func _roundingShiftedRight(_ vector: SIMD<Self>, by bits: SIMD<Self>) -> SIMD<Self>
+    /// See `SIMD<Self>.roundingShiftedRight(_:by:)`.
     static func _roundingShiftedRight(_ vector: SIMD<Self>, by bits: Int) -> SIMD<Self>
+    /// See `SIMD<Self>.rotatedLeft(_:by:)`.
     static func _rotatedLeft(_ vector: SIMD<Self>, by bits: SIMD<Self>) -> SIMD<Self>
+    /// See `SIMD<Self>.rotatedRight(_:by:)`.
     static func _rotatedRight(_ vector: SIMD<Self>, by bits: SIMD<Self>) -> SIMD<Self>
+    /// See `SIMD<Self>.rotatedLeft(_:by:)`.
     static func _rotatedLeft(_ vector: SIMD<Self>, by bits: Int) -> SIMD<Self>
+    /// See `SIMD<Self>.rotatedRight(_:by:)`.
     static func _rotatedRight(_ vector: SIMD<Self>, by bits: Int) -> SIMD<Self>
+    /// See `SIMD<Self>.multiplyingHigh(_:_:)`.
     static func _multiplyingHigh(_ lhs: SIMD<Self>, _ rhs: SIMD<Self>) -> SIMD<Self>
+    /// Returns `vector[i].leadingZeroBitCount`. See `SIMD<Self>.leadingZeroBitCount(_:)`.
     static func _leadingZeroBitCount(_ vector: SIMD<Self>) -> SIMD<Self>
+    /// Returns `vector[i].trailingZeroBitCount`. See `SIMD<Self>.trailingZeroBitCount(_:)`.
     static func _trailingZeroBitCount(_ vector: SIMD<Self>) -> SIMD<Self>
+    /// See `SIMD<Self>.highestSetBitIndex(_:)`.
     static func _highestSetBitIndex(_ vector: SIMD<Self>) -> SIMD<Self>
+    /// Returns `(vector[i] & bit[i]) == bit[i]`. See `SIMD<Self>.testingBit(_:_:)`.
+    ///
+    /// - Requires: Each lane of `bit` has exactly one bit set.
     static func _testingBit(_ vector: SIMD<Self>, _ bit: SIMD<Self>) -> SIMD<Self>.Mask
+    /// See `SIMD<Self>.bitReversed(_:)`.
     static func _bitReversed(_ vector: SIMD<Self>) -> SIMD<Self>
+    /// See `SIMD<Self>.remainder(_:_:where:otherwise:)`.
     static func _remainder(
         _ lhs: SIMD<Self>,
         _ rhs: SIMD<Self>,
         where mask: SIMD<Self>.Mask,
         otherwise: SIMD<Self>
     ) -> SIMD<Self>
+    /// Returns `mask[i] ? vector[i] << bits[i] : 0`. See `SIMD<Self>.shiftedLeft(_:by:where:)`.
     static func _shiftedLeft(
         _ vector: SIMD<Self>,
         by bits: SIMD<Self>,
         where mask: SIMD<Self>.Mask
     ) -> SIMD<Self>
+    /// See `SIMD<Self>.shiftedLeft(_:by:where:otherwise:)`.
     static func _shiftedLeft(
         _ vector: SIMD<Self>,
         by bits: SIMD<Self>,
         where mask: SIMD<Self>.Mask,
         otherwise: SIMD<Self>
     ) -> SIMD<Self>
+    /// Returns `mask[i] ? vector[i] >> bits[i] : 0`. See `SIMD<Self>.shiftedRight(_:by:where:)`.
     static func _shiftedRight(
         _ vector: SIMD<Self>,
         by bits: SIMD<Self>,
         where mask: SIMD<Self>.Mask
     ) -> SIMD<Self>
+    /// See `SIMD<Self>.shiftedRight(_:by:where:otherwise:)`.
     static func _shiftedRight(
         _ vector: SIMD<Self>,
         by bits: SIMD<Self>,
         where mask: SIMD<Self>.Mask,
         otherwise: SIMD<Self>
     ) -> SIMD<Self>
+    /// See `SIMD<Self>.leadingZeroBitCount(_:where:)`.
     static func _leadingZeroBitCount(
         _ vector: SIMD<Self>,
         where mask: SIMD<Self>.Mask
     ) -> SIMD<Self>
+    /// Returns `mask[i] ? vector[i] << bits : 0`. See `SIMD<Self>.shiftedLeft(_:by:where:)`.
     static func _shiftedLeft(
         _ vector: SIMD<Self>,
         by bits: Int,
         where mask: SIMD<Self>.Mask
     ) -> SIMD<Self>
+    /// See `SIMD<Self>.shiftedLeft(_:by:where:otherwise:)`.
     static func _shiftedLeft(
         _ vector: SIMD<Self>,
         by bits: Int,
         where mask: SIMD<Self>.Mask,
         otherwise: SIMD<Self>
     ) -> SIMD<Self>
+    /// Returns `mask[i] ? vector[i] >> bits : 0`. See `SIMD<Self>.shiftedRight(_:by:where:)`.
     static func _shiftedRight(
         _ vector: SIMD<Self>,
         by bits: Int,
         where mask: SIMD<Self>.Mask
     ) -> SIMD<Self>
+    /// See `SIMD<Self>.shiftedRight(_:by:where:otherwise:)`.
     static func _shiftedRight(
         _ vector: SIMD<Self>,
         by bits: Int,
@@ -1374,33 +2166,48 @@ public protocol SIMDIntegerElement: SIMDNumericElement {
 
 /// The ops that only the unsigned integer lane types have.
 public protocol SIMDUnsignedIntegerElement: SIMDIntegerElement where UnsignedLane == Self {
+    /// Returns `vector[i].nonzeroBitCount`. See `SIMD<Self>.nonzeroBitCount(_:)`.
     static func _nonzeroBitCount(_ vector: SIMD<Self>) -> SIMD<Self>
 }
 
 /// The ops that only the signed integer and floating point lane types have.
 public protocol SIMDSignedElement: SIMDNumericElement {
+    /// Returns `-vector[i]`, wrapping on integer overflow. See `SIMD<Self>.negated(_:)`.
     static func _negated(_ vector: SIMD<Self>) -> SIMD<Self>
+    /// Returns `abs(vector[i])`, wrapping on integer overflow. See `SIMD<Self>.magnitude(_:)`.
     static func _magnitude(_ vector: SIMD<Self>) -> SIMD<Self>
+    /// See `SIMD<Self>.complexConjugate(_:)`.
     static func _complexConjugate(_ vector: SIMD<Self>) -> SIMD<Self>
+    /// Returns `vector[i] < 0 ? 0 : vector[i]`. See `SIMD<Self>.zeroingNegative(_:)`.
     static func _zeroingNegative(_ vector: SIMD<Self>) -> SIMD<Self>
+    /// See `SIMD<Self>.selectingIfNegative(_:_:_:)`.
     static func _selectingIfNegative(
         _ vector: SIMD<Self>,
         _ ifTrue: SIMD<Self>,
         _ ifFalse: SIMD<Self>
     ) -> SIMD<Self>
+    /// Returns `vector[i] < 0 ? ifTrue[i] : 0`. See `SIMD<Self>.selectingIfNegativeOrZero(_:_:)`.
     static func _selectingIfNegativeOrZero(_ vector: SIMD<Self>, _ ifTrue: SIMD<Self>) -> SIMD<Self>
+    /// Returns `vector[i] < 0 ? 0 : ifFalse[i]`. See `SIMD<Self>.zeroingIfNegative(_:_:)`.
     static func _zeroingIfNegative(_ vector: SIMD<Self>, _ ifFalse: SIMD<Self>) -> SIMD<Self>
+    /// See `SIMD<Self>.negatingIfNegative(_:_:)`.
     static func _negatingIfNegative(_ sign: SIMD<Self>, _ vector: SIMD<Self>) -> SIMD<Self>
+    /// Returns whether the sign bit of `vector[i]` is set. See `SIMD<Self>.isNegative(_:)`.
     static func _isNegative(_ vector: SIMD<Self>) -> SIMD<Self>.Mask
 }
 
 /// The ops that only the signed integer lane types have.
 public protocol SIMDSignedIntegerElement: SIMDIntegerElement, SIMDSignedElement
 where SignedLane == Self {
+    /// See `SIMD<Self>.saturatingNegated(_:)`.
     static func _saturatingNegated(_ vector: SIMD<Self>) -> SIMD<Self>
+    /// See `SIMD<Self>.saturatingMagnitude(_:)`.
     static func _saturatingMagnitude(_ vector: SIMD<Self>) -> SIMD<Self>
+    /// Returns `vector[i] < 0 ? -1 : 0`. See `SIMD<Self>.broadcastingSignBit(_:)`.
     static func _broadcastingSignBit(_ vector: SIMD<Self>) -> SIMD<Self>
+    /// See `SIMD<Self>.magnitude(_:where:)`.
     static func _magnitude(_ vector: SIMD<Self>, where mask: SIMD<Self>.Mask) -> SIMD<Self>
+    /// See `SIMD<Self>.magnitude(_:where:otherwise:)`.
     static func _magnitude(
         _ vector: SIMD<Self>,
         where mask: SIMD<Self>.Mask,
@@ -1416,291 +2223,417 @@ where
     SignedLane.FloatLane == Self,
     UnsignedLane.FloatLane == Self
 {
+    /// Returns `magnitude[i]` with the sign of `sign[i]`. See `SIMD<Self>.copyingSign(_:from:)`.
     static func _copyingSign(_ magnitude: SIMD<Self>, from sign: SIMD<Self>) -> SIMD<Self>
+    /// See `SIMD<Self>.copyingSignToMagnitude(_:from:)`.
     static func _copyingSignToMagnitude(
         _ magnitude: SIMD<Self>,
         from sign: SIMD<Self>
     ) -> SIMD<Self>
+    /// Returns `sqrt(vector[i])`. See `SIMD<Self>.squareRoot(_:)`.
     static func _squareRoot(_ vector: SIMD<Self>) -> SIMD<Self>
+    /// See `SIMD<Self>.approximateReciprocalSquareRoot(_:)`.
     static func _approximateReciprocalSquareRoot(_ vector: SIMD<Self>) -> SIMD<Self>
+    /// Returns an approximation of `1.0 / vector[i]`. See `SIMD<Self>.approximateReciprocal(_:)`.
     static func _approximateReciprocal(_ vector: SIMD<Self>) -> SIMD<Self>
+    /// See `SIMD<Self>.exponent(_:)`.
     static func _exponent(_ vector: SIMD<Self>) -> SIMD<Self>
+    /// See `SIMD<Self>.multiplyingRounded(_:_:)`.
     static func _multiplyingRounded(_ lhs: SIMD<Self>, _ rhs: SIMD<Self>) -> SIMD<Self>
+    /// See `SIMD<Self>.roundedToNearestOrEven(_:)`.
     static func _roundedToNearestOrEven(_ vector: SIMD<Self>) -> SIMD<Self>
+    /// Returns `vector[i]` rounded towards zero. See `SIMD<Self>.roundedTowardZero(_:)`.
     static func _roundedTowardZero(_ vector: SIMD<Self>) -> SIMD<Self>
+    /// Returns `vector[i]` rounded towards positive infinity. See `SIMD<Self>.roundedUp(_:)`.
     static func _roundedUp(_ vector: SIMD<Self>) -> SIMD<Self>
+    /// Returns `vector[i]` rounded towards negative infinity. See `SIMD<Self>.roundedDown(_:)`.
     static func _roundedDown(_ vector: SIMD<Self>) -> SIMD<Self>
+    /// See `SIMD<Self>.multiplyingByFloorPowerOf2(_:_:)`.
     static func _multiplyingByFloorPowerOf2(
         _ vector: SIMD<Self>,
         _ exponent: SIMD<Self>
     ) -> SIMD<Self>
+    /// Returns `vector[i].isNaN`. See `SIMD<Self>.isNaN(_:)`.
     static func _isNaN(_ vector: SIMD<Self>) -> SIMD<Self>.Mask
+    /// Returns `lhs[i].isNaN || rhs[i].isNaN`. See `SIMD<Self>.isEitherNaN(_:_:)`.
     static func _isEitherNaN(_ lhs: SIMD<Self>, _ rhs: SIMD<Self>) -> SIMD<Self>.Mask
+    /// Returns `vector[i].isInfinite`. See `SIMD<Self>.isInfinite(_:)`.
     static func _isInfinite(_ vector: SIMD<Self>) -> SIMD<Self>.Mask
+    /// Returns `vector[i].isFinite`. See `SIMD<Self>.isFinite(_:)`.
     static func _isFinite(_ vector: SIMD<Self>) -> SIMD<Self>.Mask
+    /// See `SIMD<Self>.smallestOrNaN(_:)`.
     static func _smallestOrNaN(_ vector: SIMD<Self>) -> Self
+    /// See `SIMD<Self>.largestOrNaN(_:)`.
     static func _largestOrNaN(_ vector: SIMD<Self>) -> Self
+    /// Returns a vector whose lanes are all quiet NaN. See `SIMD<Self>.nan()`.
     static func _nan() -> SIMD<Self>
+    /// Returns a vector whose lanes are all positive infinity. See `SIMD<Self>.infinity()`.
     static func _infinity() -> SIMD<Self>
+    /// See `SIMD<Self>.byteSwapped(_:)`.
     static func _byteSwapped(_ vector: SIMD<Self>) -> SIMD<Self>
+    /// Returns `mask[i] ? sqrt(vector[i]) : 0`. See `SIMD<Self>.squareRoot(_:where:)`.
     static func _squareRoot(_ vector: SIMD<Self>, where mask: SIMD<Self>.Mask) -> SIMD<Self>
+    /// See `SIMD<Self>.squareRoot(_:where:otherwise:)`.
     static func _squareRoot(
         _ vector: SIMD<Self>,
         where mask: SIMD<Self>.Mask,
         otherwise: SIMD<Self>
     ) -> SIMD<Self>
+    /// See `SIMD<Self>.approximateReciprocal(_:where:)`.
     static func _approximateReciprocal(
         _ vector: SIMD<Self>,
         where mask: SIMD<Self>.Mask
     ) -> SIMD<Self>
+    /// See `SIMD<Self>.approximateReciprocalSquareRoot(_:where:)`.
     static func _approximateReciprocalSquareRoot(
         _ vector: SIMD<Self>,
         where mask: SIMD<Self>.Mask
     ) -> SIMD<Self>
+    /// Returns `mask[i] && vector[i].isNaN`. See `SIMD<Self>.isNaN(_:where:)`.
     static func _isNaN(_ vector: SIMD<Self>, where mask: SIMD<Self>.Mask) -> SIMD<Self>.Mask
 
+    /// See `SIMD<SignedLane>.vector(roundingToNearestOrEven:)`.
+    ///
+    /// - Requires: No lane of `vector` is NaN.
     static func _vector(roundingToNearestOrEven vector: SIMD<Self>) -> SIMD<SignedLane>
+    /// See `SIMD<SignedLane>.vector(roundingUp:)`.
     static func _vector(roundingUp vector: SIMD<Self>) -> SIMD<SignedLane>
+    /// See `SIMD<SignedLane>.vector(roundingDown:)`.
     static func _vector(roundingDown vector: SIMD<Self>) -> SIMD<SignedLane>
+    /// See `SIMD<Self>.multiplyingByPowerOf2(_:_:)`.
     static func _multiplyingByPowerOf2(
         _ vector: SIMD<Self>,
         _ exponent: SIMD<SignedLane>
     ) -> SIMD<Self>
+    /// See `SIMD<UnsignedLane>.biasedExponent(_:)`.
     static func _biasedExponent(_ vector: SIMD<Self>) -> SIMD<UnsignedLane>
 }
 
 /// The lane types that have quarter vectors, and the ops on them.
 public protocol SIMDQuarterVectorElement: SIMDElement {
+    /// The representation of `SIMD<Self>.QuarterVector` passed to the C ops.
     associatedtype _RawQuarterVector: Sendable
+    /// The representation of `SIMD<Self>.QuarterMask` passed to the C ops.
     associatedtype _RawQuarterMask: Sendable
+    /// The Swift representation of `SIMD<Self>.QuarterVector` in lane order.
     associatedtype _SIMDQuarterVector
+    /// The signed integer lanes that hold the mask bits of `SIMD<Self>.QuarterMask.simd`.
     associatedtype _SIMDQuarterMask
 
+    /// Returns the type name and lane values. See `SIMD<Self>.QuarterVector.description`.
     static func _description(_ a: SIMD<Self>.QuarterVector) -> String
+    /// Returns the type name and lane values. See `SIMD<Self>.QuarterMask.description`.
     static func _description(_ a: SIMD<Self>.QuarterMask) -> String
+    /// Returns `source[i]` in lane `i`. See `SIMD<Self>.loadQuarter(from:)`.
+    ///
+    /// - Requires: `source` is valid for reading `SIMD<Self>.laneCount / 4` elements.
     static func _loadQuarter(from source: UnsafePointer<Self>) -> SIMD<Self>.QuarterVector
+    /// Returns `span[i]` in lane `i`. See `SIMD<Self>.loadQuarter(fromUnchecked:)`.
+    ///
+    /// - Requires: `span` has at least `SIMD<Self>.laneCount / 4` elements.
     @available(SwiftStdlib 5.1, *)
     @unsafe static func _loadQuarter(fromUnchecked span: Span<Self>) -> SIMD<Self>.QuarterVector
+    /// Stores `vector[i]` to `target[i]`. See `SIMD<Self>.store(_:to:)`.
+    ///
+    /// - Requires: `target` is valid for writing `SIMD<Self>.laneCount / 4` elements.
     static func _store(_ vector: SIMD<Self>.QuarterVector, to target: UnsafeMutablePointer<Self>)
+    /// Stores `vector[i]` to `span[i]`. See `SIMD<Self>.store(_:toUnchecked:)`.
+    ///
+    /// - Requires: `span` has at least `SIMD<Self>.laneCount / 4` elements.
     @available(SwiftStdlib 5.1, *)
     @unsafe static func _store(
         _ vector: SIMD<Self>.QuarterVector,
         toUnchecked span: inout MutableSpan<Self>
     )
+    /// Appends `vector[i]` to `output`. See `SIMD<Self>.append(_:toUnchecked:)`.
+    ///
+    /// - Requires: `output.freeCapacity` is at least `SIMD<Self>.laneCount / 4`.
     @available(SwiftStdlib 5.1, *)
     @unsafe static func _append(
         _ vector: SIMD<Self>.QuarterVector,
         toUnchecked output: inout OutputSpan<Self>
     )
 
+    /// Leaves the extra bytes unspecified. See `SIMD<Result>.vector(resizing:)`.
     static func _vector<Result: SIMDElement>(
         resizing vector: SIMD<Self>.QuarterVector,
         as result: Result.Type
     ) -> SIMD<Result>
+    /// Fills the extra bytes with zeros. See `SIMD<Result>.vector(zeroExtendingResizing:)`.
     static func _vector<Result: SIMDElement>(
         zeroExtendingResizing vector: SIMD<Self>.QuarterVector,
         as result: Result.Type
     ) -> SIMD<Result>
+    /// Leaves the extra bytes unspecified. See `SIMD<Result>.halfVector(resizing:)`.
     static func _halfVector<Result: SIMDElement>(
         resizing vector: SIMD<Self>.QuarterVector,
         as result: Result.Type
     ) -> SIMD<Result>.HalfVector
+    /// Fills the extra bytes with zeros. See `SIMD<Result>.halfVector(zeroExtendingResizing:)`.
     static func _halfVector<Result: SIMDElement>(
         zeroExtendingResizing vector: SIMD<Self>.QuarterVector,
         as result: Result.Type
     ) -> SIMD<Result>.HalfVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.quarterVector(resizing:)`.
     static func _quarterVector(resizingOfUInt8 vector: SIMD<UInt8>) -> SIMD<Self>.QuarterVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.quarterVector(resizing:)`.
     static func _quarterVector(
         resizingOfHalfUInt8 vector: SIMD<UInt8>.HalfVector
     ) -> SIMD<Self>.QuarterVector
+    /// Returns the same bits as `vector`. See `SIMD<Self>.quarterVector(resizing:)`.
     static func _quarterVector(
         resizingOfQuarterUInt8 vector: SIMD<UInt8>.QuarterVector
     ) -> SIMD<Self>.QuarterVector
+    /// Leaves the extra bytes unspecified. See `SIMD<Self>.quarterVector(resizing:)`.
     static func _quarterVector(
         resizingOfEighthUInt8 vector: SIMD<UInt8>.EighthVector
     ) -> SIMD<Self>.QuarterVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.quarterVector(resizing:)`.
     static func _quarterVector(resizingOfUInt16 vector: SIMD<UInt16>) -> SIMD<Self>.QuarterVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.quarterVector(resizing:)`.
     static func _quarterVector(
         resizingOfHalfUInt16 vector: SIMD<UInt16>.HalfVector
     ) -> SIMD<Self>.QuarterVector
+    /// Returns the same bits as `vector`. See `SIMD<Self>.quarterVector(resizing:)`.
     static func _quarterVector(
         resizingOfQuarterUInt16 vector: SIMD<UInt16>.QuarterVector
     ) -> SIMD<Self>.QuarterVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.quarterVector(resizing:)`.
     static func _quarterVector(resizingOfUInt32 vector: SIMD<UInt32>) -> SIMD<Self>.QuarterVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.quarterVector(resizing:)`.
     static func _quarterVector(
         resizingOfHalfUInt32 vector: SIMD<UInt32>.HalfVector
     ) -> SIMD<Self>.QuarterVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.quarterVector(resizing:)`.
     static func _quarterVector(resizingOfUInt64 vector: SIMD<UInt64>) -> SIMD<Self>.QuarterVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.quarterVector(resizing:)`.
     static func _quarterVector(
         resizingOfHalfUInt64 vector: SIMD<UInt64>.HalfVector
     ) -> SIMD<Self>.QuarterVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.quarterVector(resizing:)`.
     static func _quarterVector(resizingOfInt8 vector: SIMD<Int8>) -> SIMD<Self>.QuarterVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.quarterVector(resizing:)`.
     static func _quarterVector(
         resizingOfHalfInt8 vector: SIMD<Int8>.HalfVector
     ) -> SIMD<Self>.QuarterVector
+    /// Returns the same bits as `vector`. See `SIMD<Self>.quarterVector(resizing:)`.
     static func _quarterVector(
         resizingOfQuarterInt8 vector: SIMD<Int8>.QuarterVector
     ) -> SIMD<Self>.QuarterVector
+    /// Leaves the extra bytes unspecified. See `SIMD<Self>.quarterVector(resizing:)`.
     static func _quarterVector(
         resizingOfEighthInt8 vector: SIMD<Int8>.EighthVector
     ) -> SIMD<Self>.QuarterVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.quarterVector(resizing:)`.
     static func _quarterVector(resizingOfInt16 vector: SIMD<Int16>) -> SIMD<Self>.QuarterVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.quarterVector(resizing:)`.
     static func _quarterVector(
         resizingOfHalfInt16 vector: SIMD<Int16>.HalfVector
     ) -> SIMD<Self>.QuarterVector
+    /// Returns the same bits as `vector`. See `SIMD<Self>.quarterVector(resizing:)`.
     static func _quarterVector(
         resizingOfQuarterInt16 vector: SIMD<Int16>.QuarterVector
     ) -> SIMD<Self>.QuarterVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.quarterVector(resizing:)`.
     static func _quarterVector(resizingOfInt32 vector: SIMD<Int32>) -> SIMD<Self>.QuarterVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.quarterVector(resizing:)`.
     static func _quarterVector(
         resizingOfHalfInt32 vector: SIMD<Int32>.HalfVector
     ) -> SIMD<Self>.QuarterVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.quarterVector(resizing:)`.
     static func _quarterVector(resizingOfInt64 vector: SIMD<Int64>) -> SIMD<Self>.QuarterVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.quarterVector(resizing:)`.
     static func _quarterVector(
         resizingOfHalfInt64 vector: SIMD<Int64>.HalfVector
     ) -> SIMD<Self>.QuarterVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.quarterVector(resizing:)`.
     static func _quarterVector(resizingOfFloat vector: SIMD<Float>) -> SIMD<Self>.QuarterVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.quarterVector(resizing:)`.
     static func _quarterVector(
         resizingOfHalfFloat vector: SIMD<Float>.HalfVector
     ) -> SIMD<Self>.QuarterVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.quarterVector(resizing:)`.
     static func _quarterVector(resizingOfDouble vector: SIMD<Double>) -> SIMD<Self>.QuarterVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.quarterVector(resizing:)`.
     static func _quarterVector(
         resizingOfHalfDouble vector: SIMD<Double>.HalfVector
     ) -> SIMD<Self>.QuarterVector
     #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.quarterVector(resizing:)`.
     @available(SwiftStdlib 5.3, *)
     static func _quarterVector(resizingOfFloat16 vector: SIMD<Float16>) -> SIMD<Self>.QuarterVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.quarterVector(resizing:)`.
     @available(SwiftStdlib 5.3, *)
     static func _quarterVector(
         resizingOfHalfFloat16 vector: SIMD<Float16>.HalfVector
     ) -> SIMD<Self>.QuarterVector
+    /// Returns the same bits as `vector`. See `SIMD<Self>.quarterVector(resizing:)`.
     @available(SwiftStdlib 5.3, *)
     static func _quarterVector(
         resizingOfQuarterFloat16 vector: SIMD<Float16>.QuarterVector
     ) -> SIMD<Self>.QuarterVector
     #endif
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.quarterVector(resizing:)`.
     static func _quarterVector(
         resizingOfBFloat16 vector: SIMD<BFloat16>
     ) -> SIMD<Self>.QuarterVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.quarterVector(resizing:)`.
     static func _quarterVector(
         resizingOfHalfBFloat16 vector: SIMD<BFloat16>.HalfVector
     ) -> SIMD<Self>.QuarterVector
+    /// Returns the same bits as `vector`. See `SIMD<Self>.quarterVector(resizing:)`.
     static func _quarterVector(
         resizingOfQuarterBFloat16 vector: SIMD<BFloat16>.QuarterVector
     ) -> SIMD<Self>.QuarterVector
+    /// Returns the same bits as `vector`. See `SIMD<Result>.quarterVector(resizing:)`.
     static func _quarterVector<Result: SIMDQuarterVectorElement>(
         resizing vector: SIMD<Self>.QuarterVector,
         as result: Result.Type
     ) -> SIMD<Result>.QuarterVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.quarterVector(zeroExtendingResizing:)`.
     static func _quarterVector(
         zeroExtendingResizingOfUInt8 vector: SIMD<UInt8>
     ) -> SIMD<Self>.QuarterVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.quarterVector(zeroExtendingResizing:)`.
     static func _quarterVector(
         zeroExtendingResizingOfHalfUInt8 vector: SIMD<UInt8>.HalfVector
     ) -> SIMD<Self>.QuarterVector
+    /// Returns the same bits as `vector`. See `SIMD<Self>.quarterVector(zeroExtendingResizing:)`.
     static func _quarterVector(
         zeroExtendingResizingOfQuarterUInt8 vector: SIMD<UInt8>.QuarterVector
     ) -> SIMD<Self>.QuarterVector
+    /// Fills the extra bytes with zeros. See `SIMD<Self>.quarterVector(zeroExtendingResizing:)`.
     static func _quarterVector(
         zeroExtendingResizingOfEighthUInt8 vector: SIMD<UInt8>.EighthVector
     ) -> SIMD<Self>.QuarterVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.quarterVector(zeroExtendingResizing:)`.
     static func _quarterVector(
         zeroExtendingResizingOfUInt16 vector: SIMD<UInt16>
     ) -> SIMD<Self>.QuarterVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.quarterVector(zeroExtendingResizing:)`.
     static func _quarterVector(
         zeroExtendingResizingOfHalfUInt16 vector: SIMD<UInt16>.HalfVector
     ) -> SIMD<Self>.QuarterVector
+    /// Returns the same bits as `vector`. See `SIMD<Self>.quarterVector(zeroExtendingResizing:)`.
     static func _quarterVector(
         zeroExtendingResizingOfQuarterUInt16 vector: SIMD<UInt16>.QuarterVector
     ) -> SIMD<Self>.QuarterVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.quarterVector(zeroExtendingResizing:)`.
     static func _quarterVector(
         zeroExtendingResizingOfUInt32 vector: SIMD<UInt32>
     ) -> SIMD<Self>.QuarterVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.quarterVector(zeroExtendingResizing:)`.
     static func _quarterVector(
         zeroExtendingResizingOfHalfUInt32 vector: SIMD<UInt32>.HalfVector
     ) -> SIMD<Self>.QuarterVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.quarterVector(zeroExtendingResizing:)`.
     static func _quarterVector(
         zeroExtendingResizingOfUInt64 vector: SIMD<UInt64>
     ) -> SIMD<Self>.QuarterVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.quarterVector(zeroExtendingResizing:)`.
     static func _quarterVector(
         zeroExtendingResizingOfHalfUInt64 vector: SIMD<UInt64>.HalfVector
     ) -> SIMD<Self>.QuarterVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.quarterVector(zeroExtendingResizing:)`.
     static func _quarterVector(
         zeroExtendingResizingOfInt8 vector: SIMD<Int8>
     ) -> SIMD<Self>.QuarterVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.quarterVector(zeroExtendingResizing:)`.
     static func _quarterVector(
         zeroExtendingResizingOfHalfInt8 vector: SIMD<Int8>.HalfVector
     ) -> SIMD<Self>.QuarterVector
+    /// Returns the same bits as `vector`. See `SIMD<Self>.quarterVector(zeroExtendingResizing:)`.
     static func _quarterVector(
         zeroExtendingResizingOfQuarterInt8 vector: SIMD<Int8>.QuarterVector
     ) -> SIMD<Self>.QuarterVector
+    /// Fills the extra bytes with zeros. See `SIMD<Self>.quarterVector(zeroExtendingResizing:)`.
     static func _quarterVector(
         zeroExtendingResizingOfEighthInt8 vector: SIMD<Int8>.EighthVector
     ) -> SIMD<Self>.QuarterVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.quarterVector(zeroExtendingResizing:)`.
     static func _quarterVector(
         zeroExtendingResizingOfInt16 vector: SIMD<Int16>
     ) -> SIMD<Self>.QuarterVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.quarterVector(zeroExtendingResizing:)`.
     static func _quarterVector(
         zeroExtendingResizingOfHalfInt16 vector: SIMD<Int16>.HalfVector
     ) -> SIMD<Self>.QuarterVector
+    /// Returns the same bits as `vector`. See `SIMD<Self>.quarterVector(zeroExtendingResizing:)`.
     static func _quarterVector(
         zeroExtendingResizingOfQuarterInt16 vector: SIMD<Int16>.QuarterVector
     ) -> SIMD<Self>.QuarterVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.quarterVector(zeroExtendingResizing:)`.
     static func _quarterVector(
         zeroExtendingResizingOfInt32 vector: SIMD<Int32>
     ) -> SIMD<Self>.QuarterVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.quarterVector(zeroExtendingResizing:)`.
     static func _quarterVector(
         zeroExtendingResizingOfHalfInt32 vector: SIMD<Int32>.HalfVector
     ) -> SIMD<Self>.QuarterVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.quarterVector(zeroExtendingResizing:)`.
     static func _quarterVector(
         zeroExtendingResizingOfInt64 vector: SIMD<Int64>
     ) -> SIMD<Self>.QuarterVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.quarterVector(zeroExtendingResizing:)`.
     static func _quarterVector(
         zeroExtendingResizingOfHalfInt64 vector: SIMD<Int64>.HalfVector
     ) -> SIMD<Self>.QuarterVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.quarterVector(zeroExtendingResizing:)`.
     static func _quarterVector(
         zeroExtendingResizingOfFloat vector: SIMD<Float>
     ) -> SIMD<Self>.QuarterVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.quarterVector(zeroExtendingResizing:)`.
     static func _quarterVector(
         zeroExtendingResizingOfHalfFloat vector: SIMD<Float>.HalfVector
     ) -> SIMD<Self>.QuarterVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.quarterVector(zeroExtendingResizing:)`.
     static func _quarterVector(
         zeroExtendingResizingOfDouble vector: SIMD<Double>
     ) -> SIMD<Self>.QuarterVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.quarterVector(zeroExtendingResizing:)`.
     static func _quarterVector(
         zeroExtendingResizingOfHalfDouble vector: SIMD<Double>.HalfVector
     ) -> SIMD<Self>.QuarterVector
     #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.quarterVector(zeroExtendingResizing:)`.
     @available(SwiftStdlib 5.3, *)
     static func _quarterVector(
         zeroExtendingResizingOfFloat16 vector: SIMD<Float16>
     ) -> SIMD<Self>.QuarterVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.quarterVector(zeroExtendingResizing:)`.
     @available(SwiftStdlib 5.3, *)
     static func _quarterVector(
         zeroExtendingResizingOfHalfFloat16 vector: SIMD<Float16>.HalfVector
     ) -> SIMD<Self>.QuarterVector
+    /// Returns the same bits as `vector`. See `SIMD<Self>.quarterVector(zeroExtendingResizing:)`.
     @available(SwiftStdlib 5.3, *)
     static func _quarterVector(
         zeroExtendingResizingOfQuarterFloat16 vector: SIMD<Float16>.QuarterVector
     ) -> SIMD<Self>.QuarterVector
     #endif
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.quarterVector(zeroExtendingResizing:)`.
     static func _quarterVector(
         zeroExtendingResizingOfBFloat16 vector: SIMD<BFloat16>
     ) -> SIMD<Self>.QuarterVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.quarterVector(zeroExtendingResizing:)`.
     static func _quarterVector(
         zeroExtendingResizingOfHalfBFloat16 vector: SIMD<BFloat16>.HalfVector
     ) -> SIMD<Self>.QuarterVector
+    /// Returns the same bits as `vector`. See `SIMD<Self>.quarterVector(zeroExtendingResizing:)`.
     static func _quarterVector(
         zeroExtendingResizingOfQuarterBFloat16 vector: SIMD<BFloat16>.QuarterVector
     ) -> SIMD<Self>.QuarterVector
+    /// Returns the same bits as `vector`. See `SIMD<Result>.quarterVector(zeroExtendingResizing:)`.
     static func _quarterVector<Result: SIMDQuarterVectorElement>(
         zeroExtendingResizing vector: SIMD<Self>.QuarterVector,
         as result: Result.Type
     ) -> SIMD<Result>.QuarterVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Result>.eighthVector(resizing:)`.
     static func _eighthVector<Result: SIMDEighthVectorElement>(
         resizing vector: SIMD<Self>.QuarterVector,
         as result: Result.Type
     ) -> SIMD<Result>.EighthVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Result>.eighthVector(zeroExtendingResizing:)`.
     static func _eighthVector<Result: SIMDEighthVectorElement>(
         zeroExtendingResizing vector: SIMD<Self>.QuarterVector,
         as result: Result.Type
@@ -1709,234 +2642,327 @@ public protocol SIMDQuarterVectorElement: SIMDElement {
 
 /// The lane types that have eighth vectors, and the ops on them.
 public protocol SIMDEighthVectorElement: SIMDQuarterVectorElement {
+    /// The representation of `SIMD<Self>.EighthVector` passed to the C ops.
     associatedtype _RawEighthVector: Sendable
+    /// The representation of `SIMD<Self>.EighthMask` passed to the C ops.
     associatedtype _RawEighthMask: Sendable
+    /// The Swift representation of `SIMD<Self>.EighthVector` in lane order.
     associatedtype _SIMDEighthVector
+    /// The signed integer lanes that hold the mask bits of `SIMD<Self>.EighthMask.simd`.
     associatedtype _SIMDEighthMask
 
+    /// Returns the type name and lane values. See `SIMD<Self>.EighthVector.description`.
     static func _description(_ a: SIMD<Self>.EighthVector) -> String
+    /// Returns the type name and lane values. See `SIMD<Self>.EighthMask.description`.
     static func _description(_ a: SIMD<Self>.EighthMask) -> String
+    /// Returns `source[i]` in lane `i`. See `SIMD<Self>.loadEighth(from:)`.
+    ///
+    /// - Requires: `source` is valid for reading `SIMD<Self>.laneCount / 8` elements.
     static func _loadEighth(from source: UnsafePointer<Self>) -> SIMD<Self>.EighthVector
+    /// Returns `span[i]` in lane `i`. See `SIMD<Self>.loadEighth(fromUnchecked:)`.
+    ///
+    /// - Requires: `span` has at least `SIMD<Self>.laneCount / 8` elements.
     @available(SwiftStdlib 5.1, *)
     @unsafe static func _loadEighth(fromUnchecked span: Span<Self>) -> SIMD<Self>.EighthVector
+    /// Stores `vector[i]` to `target[i]`. See `SIMD<Self>.store(_:to:)`.
+    ///
+    /// - Requires: `target` is valid for writing `SIMD<Self>.laneCount / 8` elements.
     static func _store(_ vector: SIMD<Self>.EighthVector, to target: UnsafeMutablePointer<Self>)
+    /// Stores `vector[i]` to `span[i]`. See `SIMD<Self>.store(_:toUnchecked:)`.
+    ///
+    /// - Requires: `span` has at least `SIMD<Self>.laneCount / 8` elements.
     @available(SwiftStdlib 5.1, *)
     @unsafe static func _store(
         _ vector: SIMD<Self>.EighthVector,
         toUnchecked span: inout MutableSpan<Self>
     )
+    /// Appends `vector[i]` to `output`. See `SIMD<Self>.append(_:toUnchecked:)`.
+    ///
+    /// - Requires: `output.freeCapacity` is at least `SIMD<Self>.laneCount / 8`.
     @available(SwiftStdlib 5.1, *)
     @unsafe static func _append(
         _ vector: SIMD<Self>.EighthVector,
         toUnchecked output: inout OutputSpan<Self>
     )
 
+    /// Leaves the extra bytes unspecified. See `SIMD<Result>.vector(resizing:)`.
     static func _vector<Result: SIMDElement>(
         resizing vector: SIMD<Self>.EighthVector,
         as result: Result.Type
     ) -> SIMD<Result>
+    /// Fills the extra bytes with zeros. See `SIMD<Result>.vector(zeroExtendingResizing:)`.
     static func _vector<Result: SIMDElement>(
         zeroExtendingResizing vector: SIMD<Self>.EighthVector,
         as result: Result.Type
     ) -> SIMD<Result>
+    /// Leaves the extra bytes unspecified. See `SIMD<Result>.halfVector(resizing:)`.
     static func _halfVector<Result: SIMDElement>(
         resizing vector: SIMD<Self>.EighthVector,
         as result: Result.Type
     ) -> SIMD<Result>.HalfVector
+    /// Fills the extra bytes with zeros. See `SIMD<Result>.halfVector(zeroExtendingResizing:)`.
     static func _halfVector<Result: SIMDElement>(
         zeroExtendingResizing vector: SIMD<Self>.EighthVector,
         as result: Result.Type
     ) -> SIMD<Result>.HalfVector
+    /// Leaves the extra bytes unspecified. See `SIMD<Result>.quarterVector(resizing:)`.
     static func _quarterVector<Result: SIMDQuarterVectorElement>(
         resizing vector: SIMD<Self>.EighthVector,
         as result: Result.Type
     ) -> SIMD<Result>.QuarterVector
+    /// Fills the extra bytes with zeros. See `SIMD<Result>.quarterVector(zeroExtendingResizing:)`.
     static func _quarterVector<Result: SIMDQuarterVectorElement>(
         zeroExtendingResizing vector: SIMD<Self>.EighthVector,
         as result: Result.Type
     ) -> SIMD<Result>.QuarterVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.eighthVector(resizing:)`.
     static func _eighthVector(resizingOfUInt8 vector: SIMD<UInt8>) -> SIMD<Self>.EighthVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.eighthVector(resizing:)`.
     static func _eighthVector(
         resizingOfHalfUInt8 vector: SIMD<UInt8>.HalfVector
     ) -> SIMD<Self>.EighthVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.eighthVector(resizing:)`.
     static func _eighthVector(
         resizingOfQuarterUInt8 vector: SIMD<UInt8>.QuarterVector
     ) -> SIMD<Self>.EighthVector
+    /// Returns the same bits as `vector`. See `SIMD<Self>.eighthVector(resizing:)`.
     static func _eighthVector(
         resizingOfEighthUInt8 vector: SIMD<UInt8>.EighthVector
     ) -> SIMD<Self>.EighthVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.eighthVector(resizing:)`.
     static func _eighthVector(resizingOfUInt16 vector: SIMD<UInt16>) -> SIMD<Self>.EighthVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.eighthVector(resizing:)`.
     static func _eighthVector(
         resizingOfHalfUInt16 vector: SIMD<UInt16>.HalfVector
     ) -> SIMD<Self>.EighthVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.eighthVector(resizing:)`.
     static func _eighthVector(
         resizingOfQuarterUInt16 vector: SIMD<UInt16>.QuarterVector
     ) -> SIMD<Self>.EighthVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.eighthVector(resizing:)`.
     static func _eighthVector(resizingOfUInt32 vector: SIMD<UInt32>) -> SIMD<Self>.EighthVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.eighthVector(resizing:)`.
     static func _eighthVector(
         resizingOfHalfUInt32 vector: SIMD<UInt32>.HalfVector
     ) -> SIMD<Self>.EighthVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.eighthVector(resizing:)`.
     static func _eighthVector(resizingOfUInt64 vector: SIMD<UInt64>) -> SIMD<Self>.EighthVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.eighthVector(resizing:)`.
     static func _eighthVector(
         resizingOfHalfUInt64 vector: SIMD<UInt64>.HalfVector
     ) -> SIMD<Self>.EighthVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.eighthVector(resizing:)`.
     static func _eighthVector(resizingOfInt8 vector: SIMD<Int8>) -> SIMD<Self>.EighthVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.eighthVector(resizing:)`.
     static func _eighthVector(
         resizingOfHalfInt8 vector: SIMD<Int8>.HalfVector
     ) -> SIMD<Self>.EighthVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.eighthVector(resizing:)`.
     static func _eighthVector(
         resizingOfQuarterInt8 vector: SIMD<Int8>.QuarterVector
     ) -> SIMD<Self>.EighthVector
+    /// Returns the same bits as `vector`. See `SIMD<Self>.eighthVector(resizing:)`.
     static func _eighthVector(
         resizingOfEighthInt8 vector: SIMD<Int8>.EighthVector
     ) -> SIMD<Self>.EighthVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.eighthVector(resizing:)`.
     static func _eighthVector(resizingOfInt16 vector: SIMD<Int16>) -> SIMD<Self>.EighthVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.eighthVector(resizing:)`.
     static func _eighthVector(
         resizingOfHalfInt16 vector: SIMD<Int16>.HalfVector
     ) -> SIMD<Self>.EighthVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.eighthVector(resizing:)`.
     static func _eighthVector(
         resizingOfQuarterInt16 vector: SIMD<Int16>.QuarterVector
     ) -> SIMD<Self>.EighthVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.eighthVector(resizing:)`.
     static func _eighthVector(resizingOfInt32 vector: SIMD<Int32>) -> SIMD<Self>.EighthVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.eighthVector(resizing:)`.
     static func _eighthVector(
         resizingOfHalfInt32 vector: SIMD<Int32>.HalfVector
     ) -> SIMD<Self>.EighthVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.eighthVector(resizing:)`.
     static func _eighthVector(resizingOfInt64 vector: SIMD<Int64>) -> SIMD<Self>.EighthVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.eighthVector(resizing:)`.
     static func _eighthVector(
         resizingOfHalfInt64 vector: SIMD<Int64>.HalfVector
     ) -> SIMD<Self>.EighthVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.eighthVector(resizing:)`.
     static func _eighthVector(resizingOfFloat vector: SIMD<Float>) -> SIMD<Self>.EighthVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.eighthVector(resizing:)`.
     static func _eighthVector(
         resizingOfHalfFloat vector: SIMD<Float>.HalfVector
     ) -> SIMD<Self>.EighthVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.eighthVector(resizing:)`.
     static func _eighthVector(resizingOfDouble vector: SIMD<Double>) -> SIMD<Self>.EighthVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.eighthVector(resizing:)`.
     static func _eighthVector(
         resizingOfHalfDouble vector: SIMD<Double>.HalfVector
     ) -> SIMD<Self>.EighthVector
     #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.eighthVector(resizing:)`.
     @available(SwiftStdlib 5.3, *)
     static func _eighthVector(resizingOfFloat16 vector: SIMD<Float16>) -> SIMD<Self>.EighthVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.eighthVector(resizing:)`.
     @available(SwiftStdlib 5.3, *)
     static func _eighthVector(
         resizingOfHalfFloat16 vector: SIMD<Float16>.HalfVector
     ) -> SIMD<Self>.EighthVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.eighthVector(resizing:)`.
     @available(SwiftStdlib 5.3, *)
     static func _eighthVector(
         resizingOfQuarterFloat16 vector: SIMD<Float16>.QuarterVector
     ) -> SIMD<Self>.EighthVector
     #endif
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.eighthVector(resizing:)`.
     static func _eighthVector(resizingOfBFloat16 vector: SIMD<BFloat16>) -> SIMD<Self>.EighthVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.eighthVector(resizing:)`.
     static func _eighthVector(
         resizingOfHalfBFloat16 vector: SIMD<BFloat16>.HalfVector
     ) -> SIMD<Self>.EighthVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.eighthVector(resizing:)`.
     static func _eighthVector(
         resizingOfQuarterBFloat16 vector: SIMD<BFloat16>.QuarterVector
     ) -> SIMD<Self>.EighthVector
+    /// Returns the same bits as `vector`. See `SIMD<Result>.eighthVector(resizing:)`.
     static func _eighthVector<Result: SIMDEighthVectorElement>(
         resizing vector: SIMD<Self>.EighthVector,
         as result: Result.Type
     ) -> SIMD<Result>.EighthVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.eighthVector(zeroExtendingResizing:)`.
     static func _eighthVector(
         zeroExtendingResizingOfUInt8 vector: SIMD<UInt8>
     ) -> SIMD<Self>.EighthVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.eighthVector(zeroExtendingResizing:)`.
     static func _eighthVector(
         zeroExtendingResizingOfHalfUInt8 vector: SIMD<UInt8>.HalfVector
     ) -> SIMD<Self>.EighthVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.eighthVector(zeroExtendingResizing:)`.
     static func _eighthVector(
         zeroExtendingResizingOfQuarterUInt8 vector: SIMD<UInt8>.QuarterVector
     ) -> SIMD<Self>.EighthVector
+    /// Returns the same bits as `vector`. See `SIMD<Self>.eighthVector(zeroExtendingResizing:)`.
     static func _eighthVector(
         zeroExtendingResizingOfEighthUInt8 vector: SIMD<UInt8>.EighthVector
     ) -> SIMD<Self>.EighthVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.eighthVector(zeroExtendingResizing:)`.
     static func _eighthVector(
         zeroExtendingResizingOfUInt16 vector: SIMD<UInt16>
     ) -> SIMD<Self>.EighthVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.eighthVector(zeroExtendingResizing:)`.
     static func _eighthVector(
         zeroExtendingResizingOfHalfUInt16 vector: SIMD<UInt16>.HalfVector
     ) -> SIMD<Self>.EighthVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.eighthVector(zeroExtendingResizing:)`.
     static func _eighthVector(
         zeroExtendingResizingOfQuarterUInt16 vector: SIMD<UInt16>.QuarterVector
     ) -> SIMD<Self>.EighthVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.eighthVector(zeroExtendingResizing:)`.
     static func _eighthVector(
         zeroExtendingResizingOfUInt32 vector: SIMD<UInt32>
     ) -> SIMD<Self>.EighthVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.eighthVector(zeroExtendingResizing:)`.
     static func _eighthVector(
         zeroExtendingResizingOfHalfUInt32 vector: SIMD<UInt32>.HalfVector
     ) -> SIMD<Self>.EighthVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.eighthVector(zeroExtendingResizing:)`.
     static func _eighthVector(
         zeroExtendingResizingOfUInt64 vector: SIMD<UInt64>
     ) -> SIMD<Self>.EighthVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.eighthVector(zeroExtendingResizing:)`.
     static func _eighthVector(
         zeroExtendingResizingOfHalfUInt64 vector: SIMD<UInt64>.HalfVector
     ) -> SIMD<Self>.EighthVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.eighthVector(zeroExtendingResizing:)`.
     static func _eighthVector(
         zeroExtendingResizingOfInt8 vector: SIMD<Int8>
     ) -> SIMD<Self>.EighthVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.eighthVector(zeroExtendingResizing:)`.
     static func _eighthVector(
         zeroExtendingResizingOfHalfInt8 vector: SIMD<Int8>.HalfVector
     ) -> SIMD<Self>.EighthVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.eighthVector(zeroExtendingResizing:)`.
     static func _eighthVector(
         zeroExtendingResizingOfQuarterInt8 vector: SIMD<Int8>.QuarterVector
     ) -> SIMD<Self>.EighthVector
+    /// Returns the same bits as `vector`. See `SIMD<Self>.eighthVector(zeroExtendingResizing:)`.
     static func _eighthVector(
         zeroExtendingResizingOfEighthInt8 vector: SIMD<Int8>.EighthVector
     ) -> SIMD<Self>.EighthVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.eighthVector(zeroExtendingResizing:)`.
     static func _eighthVector(
         zeroExtendingResizingOfInt16 vector: SIMD<Int16>
     ) -> SIMD<Self>.EighthVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.eighthVector(zeroExtendingResizing:)`.
     static func _eighthVector(
         zeroExtendingResizingOfHalfInt16 vector: SIMD<Int16>.HalfVector
     ) -> SIMD<Self>.EighthVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.eighthVector(zeroExtendingResizing:)`.
     static func _eighthVector(
         zeroExtendingResizingOfQuarterInt16 vector: SIMD<Int16>.QuarterVector
     ) -> SIMD<Self>.EighthVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.eighthVector(zeroExtendingResizing:)`.
     static func _eighthVector(
         zeroExtendingResizingOfInt32 vector: SIMD<Int32>
     ) -> SIMD<Self>.EighthVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.eighthVector(zeroExtendingResizing:)`.
     static func _eighthVector(
         zeroExtendingResizingOfHalfInt32 vector: SIMD<Int32>.HalfVector
     ) -> SIMD<Self>.EighthVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.eighthVector(zeroExtendingResizing:)`.
     static func _eighthVector(
         zeroExtendingResizingOfInt64 vector: SIMD<Int64>
     ) -> SIMD<Self>.EighthVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.eighthVector(zeroExtendingResizing:)`.
     static func _eighthVector(
         zeroExtendingResizingOfHalfInt64 vector: SIMD<Int64>.HalfVector
     ) -> SIMD<Self>.EighthVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.eighthVector(zeroExtendingResizing:)`.
     static func _eighthVector(
         zeroExtendingResizingOfFloat vector: SIMD<Float>
     ) -> SIMD<Self>.EighthVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.eighthVector(zeroExtendingResizing:)`.
     static func _eighthVector(
         zeroExtendingResizingOfHalfFloat vector: SIMD<Float>.HalfVector
     ) -> SIMD<Self>.EighthVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.eighthVector(zeroExtendingResizing:)`.
     static func _eighthVector(
         zeroExtendingResizingOfDouble vector: SIMD<Double>
     ) -> SIMD<Self>.EighthVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.eighthVector(zeroExtendingResizing:)`.
     static func _eighthVector(
         zeroExtendingResizingOfHalfDouble vector: SIMD<Double>.HalfVector
     ) -> SIMD<Self>.EighthVector
     #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.eighthVector(zeroExtendingResizing:)`.
     @available(SwiftStdlib 5.3, *)
     static func _eighthVector(
         zeroExtendingResizingOfFloat16 vector: SIMD<Float16>
     ) -> SIMD<Self>.EighthVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.eighthVector(zeroExtendingResizing:)`.
     @available(SwiftStdlib 5.3, *)
     static func _eighthVector(
         zeroExtendingResizingOfHalfFloat16 vector: SIMD<Float16>.HalfVector
     ) -> SIMD<Self>.EighthVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.eighthVector(zeroExtendingResizing:)`.
     @available(SwiftStdlib 5.3, *)
     static func _eighthVector(
         zeroExtendingResizingOfQuarterFloat16 vector: SIMD<Float16>.QuarterVector
     ) -> SIMD<Self>.EighthVector
     #endif
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.eighthVector(zeroExtendingResizing:)`.
     static func _eighthVector(
         zeroExtendingResizingOfBFloat16 vector: SIMD<BFloat16>
     ) -> SIMD<Self>.EighthVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.eighthVector(zeroExtendingResizing:)`.
     static func _eighthVector(
         zeroExtendingResizingOfHalfBFloat16 vector: SIMD<BFloat16>.HalfVector
     ) -> SIMD<Self>.EighthVector
+    /// Keeps the first bytes of `vector`. See `SIMD<Self>.eighthVector(zeroExtendingResizing:)`.
     static func _eighthVector(
         zeroExtendingResizingOfQuarterBFloat16 vector: SIMD<BFloat16>.QuarterVector
     ) -> SIMD<Self>.EighthVector
+    /// Returns the same bits as `vector`. See `SIMD<Result>.eighthVector(zeroExtendingResizing:)`.
     static func _eighthVector<Result: SIMDEighthVectorElement>(
         zeroExtendingResizing vector: SIMD<Self>.EighthVector,
         as result: Result.Type
@@ -1945,42 +2971,66 @@ public protocol SIMDEighthVectorElement: SIMDQuarterVectorElement {
 
 /// The lane types that have a lane type twice as wide of the same kind.
 public protocol SIMDWidenableElement: SIMDElement {
+    /// A type twice the size of `Self` in the same category (unsigned, signed, or floating-point).
+    ///
+    /// For example, `Int16.WideLane` is `Int32` and `Float.WideLane` is `Double`.
     associatedtype WideLane: SIMDNarrowableElement where WideLane.NarrowLane == Self
 
+    /// Returns `vector[i]` widened to `WideLane`. See `SIMD<WideLane>.vector(widening:)`.
     static func _vector(widening vector: SIMD<Self>.HalfVector) -> SIMD<WideLane>
+    /// See `SIMD<WideLane>.vector(wideningLower:)`.
     static func _vector(wideningLower vector: SIMD<Self>) -> SIMD<WideLane>
+    /// See `SIMD<WideLane>.vector(wideningUpper:)`.
     static func _vector(wideningUpper vector: SIMD<Self>) -> SIMD<WideLane>
+    /// See `SIMD<WideLane>.vector(wideningEven:)`.
     static func _vector(wideningEven vector: SIMD<Self>) -> SIMD<WideLane>
+    /// See `SIMD<WideLane>.vector(wideningOdd:)`.
     static func _vector(wideningOdd vector: SIMD<Self>) -> SIMD<WideLane>
+    /// See `SIMD<WideLane>.sumsOf2(_:)`.
     static func _sumsOf2(_ vector: SIMD<Self>) -> SIMD<WideLane>
+    /// See `SIMD<WideLane>.zippingLower(_:_:)`.
     static func _zippingLower(_ lhs: SIMD<Self>, _ rhs: SIMD<Self>) -> SIMD<WideLane>
+    /// See `SIMD<Self>.mask(narrowing:_:)`.
     static func _mask(
         narrowing lower: SIMD<WideLane.UnsignedLane>.Mask,
         _ upper: SIMD<WideLane.UnsignedLane>.Mask
     ) -> SIMD<Self>.Mask
+    /// See `SIMD<Self>.halfMask(narrowing:)`.
     static func _halfMask(narrowing mask: SIMD<WideLane.UnsignedLane>.Mask) -> SIMD<Self>.HalfMask
+    /// See `SIMD<WideLane.UnsignedLane>.mask(widening:)`.
     static func _mask(widening mask: SIMD<Self>.HalfMask) -> SIMD<WideLane.UnsignedLane>.Mask
 }
 
 /// The lane types that have a lane type half as wide of the same kind.
 public protocol SIMDNarrowableElement: SIMDElement {
+    /// A type half the size of `Self` in the same category (unsigned, signed, or floating-point).
+    ///
+    /// For example, `UInt16.NarrowLane` is `UInt8` and `Double.NarrowLane` is `Float`.
     associatedtype NarrowLane: SIMDWidenableElement where NarrowLane.WideLane == Self
 }
 
 /// The integer lane types that have a floating point lane type of the same width.
 public protocol SIMDFloatConvertibleElement: SIMDIntegerElement {
+    /// The floating-point type of the same size as `Self`.
+    ///
+    /// For example, `Int32.FloatLane` and `UInt32.FloatLane` are both `Float`.
     associatedtype FloatLane: SIMDFloatElement
 
+    /// Returns `vector[i]` converted to `FloatLane`. See `SIMD<FloatLane>.vector(converting:)`.
     static func _vector(convertingToFloat vector: SIMD<Self>) -> SIMD<FloatLane>
+    /// See `SIMD<FloatLane>.vector(converting:where:)`.
     static func _vector(
         convertingToFloat vector: SIMD<Self>,
         where mask: SIMD<FloatLane>.Mask
     ) -> SIMD<FloatLane>
+    /// See `SIMD<Self>.vector(converting:)`.
     static func _vector(convertingFromFloat vector: SIMD<FloatLane>) -> SIMD<Self>
+    /// See `SIMD<Self>.vector(converting:where:)`.
     static func _vector(
         convertingFromFloat vector: SIMD<FloatLane>,
         where mask: SIMD<Self>.Mask
     ) -> SIMD<Self>
+    /// See `SIMD<Self>.vector(convertingInRange:)`.
     static func _vector(convertingInRangeFromFloat vector: SIMD<FloatLane>) -> SIMD<Self>
 }
 
@@ -1988,96 +3038,156 @@ public protocol SIMDFloatConvertibleElement: SIMDIntegerElement {
 /// one twice as wide.
 public protocol SIMDWideIntegerElement: SIMDIntegerElement, SIMDNarrowableElement
 where NarrowLane: SIMDWidenableIntegerElement, UnsignedLane: SIMDWideIntegerElement {
+    /// See `SIMD<Self>.multiplyingEven(_:_:)`.
     static func _multiplyingEven(_ lhs: SIMD<NarrowLane>, _ rhs: SIMD<NarrowLane>) -> SIMD<Self>
+    /// See `SIMD<Self>.multiplyingOdd(_:_:)`.
     static func _multiplyingOdd(_ lhs: SIMD<NarrowLane>, _ rhs: SIMD<NarrowLane>) -> SIMD<Self>
+    /// See `SIMD<Self>.multiplyAccumulating(_:_:_:_:)`.
     static func _multiplyAccumulating(
         _ lhs: SIMD<NarrowLane>,
         _ rhs: SIMD<NarrowLane>,
         _ low: SIMD<Self>,
         _ high: inout SIMD<Self>
     ) -> SIMD<Self>
+    /// See `SIMD<Self>.zippingUpper(_:_:)`.
     static func _zippingUpper(_ lhs: SIMD<NarrowLane>, _ rhs: SIMD<NarrowLane>) -> SIMD<Self>
+    /// See `SIMD<NarrowLane.SignedLane>.halfVector(clamping:)`.
     static func _halfVector(
         clampingToSigned vector: SIMD<Self>
     ) -> SIMD<NarrowLane.SignedLane>.HalfVector
+    /// See `SIMD<NarrowLane.SignedLane>.halfVector(clamping:shiftedRightByUnchecked:)`.
+    ///
+    /// - Requires: `bits` is in range of zero up to, but not including, the number of bits in a
+    ///   source lane.
     @unsafe static func _halfVector(
         clampingToSigned vector: SIMD<Self>,
         shiftedRightByUnchecked bits: Int
     ) -> SIMD<NarrowLane.SignedLane>.HalfVector
+    /// See `SIMD<NarrowLane.SignedLane>.halfVector(clamping:roundingShiftedRightByUnchecked:)`.
+    ///
+    /// - Requires: `bits` is in range of zero up to, but not including, the number of bits in a
+    ///   source lane.
     @unsafe static func _halfVector(
         clampingToSigned vector: SIMD<Self>,
         roundingShiftedRightByUnchecked bits: Int
     ) -> SIMD<NarrowLane.SignedLane>.HalfVector
+    /// See `SIMD<NarrowLane.SignedLane>.vector(clamping:_:)`.
     static func _vector(
         clampingToSigned lower: SIMD<Self>,
         _ upper: SIMD<Self>
     ) -> SIMD<NarrowLane.SignedLane>
+    /// See `SIMD<NarrowLane.SignedLane>.vector(clampingInAnyOrder:_:)`.
     static func _vector(
         clampingInAnyOrderToSigned lhs: SIMD<Self>,
         _ rhs: SIMD<Self>
     ) -> SIMD<NarrowLane.SignedLane>
+    /// See `SIMD<NarrowLane.SignedLane>.vector(clamping:_:shiftedRightByUnchecked:)`.
+    ///
+    /// - Requires: `bits` is in range of zero up to, but not including, the number of bits in a
+    ///   source lane.
     @unsafe static func _vector(
         clampingToSigned lower: SIMD<Self>,
         _ upper: SIMD<Self>,
         shiftedRightByUnchecked bits: Int
     ) -> SIMD<NarrowLane.SignedLane>
+    /// See `SIMD<NarrowLane.SignedLane>.vector(clamping:_:roundingShiftedRightByUnchecked:)`.
+    ///
+    /// - Requires: `bits` is in range of zero up to, but not including, the number of bits in a
+    ///   source lane.
     @unsafe static func _vector(
         clampingToSigned lower: SIMD<Self>,
         _ upper: SIMD<Self>,
         roundingShiftedRightByUnchecked bits: Int
     ) -> SIMD<NarrowLane.SignedLane>
+    /// See `SIMD<NarrowLane.SignedLane>.vector(clampingInAnyOrder:_:shiftedRightByUnchecked:)`.
+    ///
+    /// - Requires: `bits` is in range of zero up to, but not including, the number of bits in a
+    ///   source lane.
     @unsafe static func _vector(
         clampingInAnyOrderToSigned lhs: SIMD<Self>,
         _ rhs: SIMD<Self>,
         shiftedRightByUnchecked bits: Int
     ) -> SIMD<NarrowLane.SignedLane>
+    /// See `SIMD.vector(clampingInAnyOrder:_:roundingShiftedRightByUnchecked:)`.
+    ///
+    /// - Requires: `bits` is in range of zero up to, but not including, the number of bits in a
+    ///   source lane.
     @unsafe static func _vector(
         clampingInAnyOrderToSigned lhs: SIMD<Self>,
         _ rhs: SIMD<Self>,
         roundingShiftedRightByUnchecked bits: Int
     ) -> SIMD<NarrowLane.SignedLane>
+    /// See `SIMD<NarrowLane.UnsignedLane>.halfVector(clamping:)`.
     static func _halfVector(
         clampingToUnsigned vector: SIMD<Self>
     ) -> SIMD<NarrowLane.UnsignedLane>.HalfVector
+    /// See `SIMD<NarrowLane.UnsignedLane>.halfVector(clamping:shiftedRightByUnchecked:)`.
+    ///
+    /// - Requires: `bits` is in range of zero up to, but not including, the number of bits in a
+    ///   source lane.
     @unsafe static func _halfVector(
         clampingToUnsigned vector: SIMD<Self>,
         shiftedRightByUnchecked bits: Int
     ) -> SIMD<NarrowLane.UnsignedLane>.HalfVector
+    /// See `SIMD<NarrowLane.UnsignedLane>.halfVector(clamping:roundingShiftedRightByUnchecked:)`.
+    ///
+    /// - Requires: `bits` is in range of zero up to, but not including, the number of bits in a
+    ///   source lane.
     @unsafe static func _halfVector(
         clampingToUnsigned vector: SIMD<Self>,
         roundingShiftedRightByUnchecked bits: Int
     ) -> SIMD<NarrowLane.UnsignedLane>.HalfVector
+    /// See `SIMD<NarrowLane.UnsignedLane>.vector(clamping:_:)`.
     static func _vector(
         clampingToUnsigned lower: SIMD<Self>,
         _ upper: SIMD<Self>
     ) -> SIMD<NarrowLane.UnsignedLane>
+    /// See `SIMD<NarrowLane.UnsignedLane>.vector(clampingInAnyOrder:_:)`.
     static func _vector(
         clampingInAnyOrderToUnsigned lhs: SIMD<Self>,
         _ rhs: SIMD<Self>
     ) -> SIMD<NarrowLane.UnsignedLane>
+    /// See `SIMD<NarrowLane.UnsignedLane>.vector(clamping:_:shiftedRightByUnchecked:)`.
+    ///
+    /// - Requires: `bits` is in range of zero up to, but not including, the number of bits in a
+    ///   source lane.
     @unsafe static func _vector(
         clampingToUnsigned lower: SIMD<Self>,
         _ upper: SIMD<Self>,
         shiftedRightByUnchecked bits: Int
     ) -> SIMD<NarrowLane.UnsignedLane>
+    /// See `SIMD<NarrowLane.UnsignedLane>.vector(clamping:_:roundingShiftedRightByUnchecked:)`.
+    ///
+    /// - Requires: `bits` is in range of zero up to, but not including, the number of bits in a
+    ///   source lane.
     @unsafe static func _vector(
         clampingToUnsigned lower: SIMD<Self>,
         _ upper: SIMD<Self>,
         roundingShiftedRightByUnchecked bits: Int
     ) -> SIMD<NarrowLane.UnsignedLane>
+    /// See `SIMD<NarrowLane.UnsignedLane>.vector(clampingInAnyOrder:_:shiftedRightByUnchecked:)`.
+    ///
+    /// - Requires: `bits` is in range of zero up to, but not including, the number of bits in a
+    ///   source lane.
     @unsafe static func _vector(
         clampingInAnyOrderToUnsigned lhs: SIMD<Self>,
         _ rhs: SIMD<Self>,
         shiftedRightByUnchecked bits: Int
     ) -> SIMD<NarrowLane.UnsignedLane>
+    /// See `SIMD.vector(clampingInAnyOrder:_:roundingShiftedRightByUnchecked:)`.
+    ///
+    /// - Requires: `bits` is in range of zero up to, but not including, the number of bits in a
+    ///   source lane.
     @unsafe static func _vector(
         clampingInAnyOrderToUnsigned lhs: SIMD<Self>,
         _ rhs: SIMD<Self>,
         roundingShiftedRightByUnchecked bits: Int
     ) -> SIMD<NarrowLane.UnsignedLane>
+    /// See `SIMD<UnsignedLane.NarrowLane>.halfVector(truncatingIfNeeded:)`.
     static func _halfVector(
         truncatingIfNeeded vector: SIMD<UnsignedLane>
     ) -> SIMD<UnsignedLane.NarrowLane>.HalfVector
+    /// See `SIMD<UnsignedLane.NarrowLane>.vector(truncatingIfNeeded:_:)`.
     static func _vector(
         truncatingIfNeeded lower: SIMD<UnsignedLane>,
         _ upper: SIMD<UnsignedLane>
@@ -2090,44 +3200,86 @@ where WideLane: SIMDWideIntegerElement {}
 
 /// The lane types that `gather` and `scatter` work on.
 public protocol SIMDGatherableElement: SIMDNumericElement {
+    /// Returns `source[indices[i]]`. See `SIMD<Self>.gather(from:indices:)`.
+    ///
+    /// - Requires: Each index in use selects a full readable element relative to `source`.
     static func _gather(from source: UnsafePointer<Self>, indices: SIMD<SignedLane>) -> SIMD<Self>
+    /// Returns `span[indices[i]]`. See `SIMD<Self>.gather(from:indices:)`.
+    ///
+    /// - Precondition: Every lane of `indices` is in range of `0..<span.count`.
     @available(SwiftStdlib 5.1, *)
     static func _gather(from span: Span<Self>, indices: SIMD<SignedLane>) -> SIMD<Self>
+    /// Returns `span[indices[i]]`. See `SIMD<Self>.gather(fromUnchecked:indices:)`.
+    ///
+    /// - Requires: Every lane of `indices` is in range of `0..<span.count`.
     @available(SwiftStdlib 5.1, *)
     @unsafe static func _gather(
         fromUnchecked span: Span<Self>,
         indices: SIMD<SignedLane>
     ) -> SIMD<Self>
+    /// See `SIMD<Self>.gather(from:byteOffsets:)`.
+    ///
+    /// - Requires: Each byte offset in use selects a full readable element relative to `source`.
     static func _gather(
         from source: UnsafePointer<Self>,
         byteOffsets: SIMD<SignedLane>
     ) -> SIMD<Self>
+    /// See `SIMD<Self>.gather(from:byteOffsets:)`.
+    ///
+    /// - Precondition: Every lane of `byteOffsets` is in range of
+    ///   `0...(span.count - 1) * MemoryLayout<Self>.stride`.
     @available(SwiftStdlib 5.1, *)
     static func _gather(from span: Span<Self>, byteOffsets: SIMD<SignedLane>) -> SIMD<Self>
+    /// See `SIMD<Self>.gather(fromUnchecked:byteOffsets:)`.
+    ///
+    /// - Requires: Every lane of `byteOffsets` is in range of
+    ///   `0...(span.count - 1) * MemoryLayout<Self>.stride`.
     @available(SwiftStdlib 5.1, *)
     @unsafe static func _gather(
         fromUnchecked span: Span<Self>,
         byteOffsets: SIMD<SignedLane>
     ) -> SIMD<Self>
+    /// Returns `i < count ? source[indices[i]] : 0`. See `SIMD<Self>.gather(from:indices:count:)`.
+    ///
+    /// - Requires: `count` is nonnegative and each index in use selects a full readable element
+    ///   relative to `source`.
     static func _gather(
         from source: UnsafePointer<Self>,
         indices: SIMD<SignedLane>,
         count: Int
     ) -> SIMD<Self>
+    /// Returns `i < count ? span[indices[i]] : 0`. See `SIMD<Self>.gather(from:indices:count:)`.
+    ///
+    /// - Precondition: Each of the first `count` lanes of `indices` is in range of
+    ///   `0..<span.count`.
+    /// - Requires: `count` is nonnegative.
     @available(SwiftStdlib 5.1, *)
     static func _gather(from span: Span<Self>, indices: SIMD<SignedLane>, count: Int) -> SIMD<Self>
+    /// See `SIMD<Self>.gather(fromUnchecked:indices:count:)`.
+    ///
+    /// - Requires: Each of the first `count` lanes of `indices` is in range of `0..<span.count` and
+    ///   `count` is nonnegative.
     @available(SwiftStdlib 5.1, *)
     @unsafe static func _gather(
         fromUnchecked span: Span<Self>,
         indices: SIMD<SignedLane>,
         count: Int
     ) -> SIMD<Self>
+    /// See `SIMD<Self>.gather(from:indices:count:otherwise:)`.
+    ///
+    /// - Requires: `count` is nonnegative and each index in use selects a full readable element
+    ///   relative to `source`.
     static func _gather(
         from source: UnsafePointer<Self>,
         indices: SIMD<SignedLane>,
         count: Int,
         otherwise: SIMD<Self>
     ) -> SIMD<Self>
+    /// See `SIMD<Self>.gather(from:indices:count:otherwise:)`.
+    ///
+    /// - Precondition: Each of the first `count` lanes of `indices` is in range of
+    ///   `0..<span.count`.
+    /// - Requires: `count` is nonnegative.
     @available(SwiftStdlib 5.1, *)
     static func _gather(
         from span: Span<Self>,
@@ -2135,6 +3287,10 @@ public protocol SIMDGatherableElement: SIMDNumericElement {
         count: Int,
         otherwise: SIMD<Self>
     ) -> SIMD<Self>
+    /// See `SIMD<Self>.gather(fromUnchecked:indices:count:otherwise:)`.
+    ///
+    /// - Requires: Each of the first `count` lanes of `indices` is in range of `0..<span.count` and
+    ///   `count` is nonnegative.
     @available(SwiftStdlib 5.1, *)
     @unsafe static func _gather(
         fromUnchecked span: Span<Self>,
@@ -2142,29 +3298,46 @@ public protocol SIMDGatherableElement: SIMDNumericElement {
         count: Int,
         otherwise: SIMD<Self>
     ) -> SIMD<Self>
+    /// Returns `mask[i] ? source[indices[i]] : 0`. See `SIMD<Self>.gather(from:indices:where:)`.
+    ///
+    /// - Requires: Each index in use selects a full readable element relative to `source`.
     static func _gather(
         from source: UnsafePointer<Self>,
         indices: SIMD<SignedLane>,
         where mask: SIMD<Self>.Mask
     ) -> SIMD<Self>
+    /// Returns `mask[i] ? span[indices[i]] : 0`. See `SIMD<Self>.gather(from:indices:where:)`.
+    ///
+    /// - Precondition: Every lane of `indices` where `mask` is true is in range of
+    ///   `0..<span.count`.
     @available(SwiftStdlib 5.1, *)
     static func _gather(
         from span: Span<Self>,
         indices: SIMD<SignedLane>,
         where mask: SIMD<Self>.Mask
     ) -> SIMD<Self>
+    /// See `SIMD<Self>.gather(fromUnchecked:indices:where:)`.
+    ///
+    /// - Requires: Every lane of `indices` where `mask` is true is in range of `0..<span.count`.
     @available(SwiftStdlib 5.1, *)
     @unsafe static func _gather(
         fromUnchecked span: Span<Self>,
         indices: SIMD<SignedLane>,
         where mask: SIMD<Self>.Mask
     ) -> SIMD<Self>
+    /// See `SIMD<Self>.gather(from:indices:where:otherwise:)`.
+    ///
+    /// - Requires: Each index in use selects a full readable element relative to `source`.
     static func _gather(
         from source: UnsafePointer<Self>,
         indices: SIMD<SignedLane>,
         where mask: SIMD<Self>.Mask,
         otherwise: SIMD<Self>
     ) -> SIMD<Self>
+    /// See `SIMD<Self>.gather(from:indices:where:otherwise:)`.
+    ///
+    /// - Precondition: Every lane of `indices` where `mask` is true is in range of
+    ///   `0..<span.count`.
     @available(SwiftStdlib 5.1, *)
     static func _gather(
         from span: Span<Self>,
@@ -2172,6 +3345,9 @@ public protocol SIMDGatherableElement: SIMDNumericElement {
         where mask: SIMD<Self>.Mask,
         otherwise: SIMD<Self>
     ) -> SIMD<Self>
+    /// See `SIMD<Self>.gather(fromUnchecked:indices:where:otherwise:)`.
+    ///
+    /// - Requires: Every lane of `indices` where `mask` is true is in range of `0..<span.count`.
     @available(SwiftStdlib 5.1, *)
     @unsafe static func _gather(
         fromUnchecked span: Span<Self>,
@@ -2179,46 +3355,75 @@ public protocol SIMDGatherableElement: SIMDNumericElement {
         where mask: SIMD<Self>.Mask,
         otherwise: SIMD<Self>
     ) -> SIMD<Self>
+    /// Stores `vector[i]` to `target[indices[i]]`. See `SIMD<Self>.scatter(_:to:indices:)`.
+    ///
+    /// - Requires: Each index in use selects a full writable element relative to `target`.
     static func _scatter(
         _ vector: SIMD<Self>,
         to target: UnsafeMutablePointer<Self>,
         indices: SIMD<SignedLane>
     )
+    /// Stores `vector[i]` to `span[indices[i]]`. See `SIMD<Self>.scatter(_:to:indices:)`.
+    ///
+    /// - Precondition: Every lane of `indices` is in range of `0..<span.count`.
     @available(SwiftStdlib 5.1, *)
     static func _scatter(
         _ vector: SIMD<Self>,
         to span: inout MutableSpan<Self>,
         indices: SIMD<SignedLane>
     )
+    /// Stores `vector[i]` to `span[indices[i]]`. See `SIMD<Self>.scatter(_:toUnchecked:indices:)`.
+    ///
+    /// - Requires: Every lane of `indices` is in range of `0..<span.count`.
     @available(SwiftStdlib 5.1, *)
     @unsafe static func _scatter(
         _ vector: SIMD<Self>,
         toUnchecked span: inout MutableSpan<Self>,
         indices: SIMD<SignedLane>
     )
+    /// See `SIMD<Self>.scatter(_:to:byteOffsets:)`.
+    ///
+    /// - Requires: Each byte offset in use selects a full writable element relative to `target`.
     static func _scatter(
         _ vector: SIMD<Self>,
         to target: UnsafeMutablePointer<Self>,
         byteOffsets: SIMD<SignedLane>
     )
+    /// See `SIMD<Self>.scatter(_:to:byteOffsets:)`.
+    ///
+    /// - Precondition: Every lane of `byteOffsets` is in range of
+    ///   `0...(span.count - 1) * MemoryLayout<Self>.stride`.
     @available(SwiftStdlib 5.1, *)
     static func _scatter(
         _ vector: SIMD<Self>,
         to span: inout MutableSpan<Self>,
         byteOffsets: SIMD<SignedLane>
     )
+    /// See `SIMD<Self>.scatter(_:toUnchecked:byteOffsets:)`.
+    ///
+    /// - Requires: Every lane of `byteOffsets` is in range of
+    ///   `0...(span.count - 1) * MemoryLayout<Self>.stride`.
     @available(SwiftStdlib 5.1, *)
     @unsafe static func _scatter(
         _ vector: SIMD<Self>,
         toUnchecked span: inout MutableSpan<Self>,
         byteOffsets: SIMD<SignedLane>
     )
+    /// See `SIMD<Self>.scatter(_:to:indices:count:)`.
+    ///
+    /// - Requires: `count` is nonnegative and each index in use selects a full writable element
+    ///   relative to `target`.
     static func _scatter(
         _ vector: SIMD<Self>,
         to target: UnsafeMutablePointer<Self>,
         indices: SIMD<SignedLane>,
         count: Int
     )
+    /// See `SIMD<Self>.scatter(_:to:indices:count:)`.
+    ///
+    /// - Precondition: Each of the first `count` lanes of `indices` is in range of
+    ///   `0..<span.count`.
+    /// - Requires: `count` is nonnegative.
     @available(SwiftStdlib 5.1, *)
     static func _scatter(
         _ vector: SIMD<Self>,
@@ -2226,6 +3431,10 @@ public protocol SIMDGatherableElement: SIMDNumericElement {
         indices: SIMD<SignedLane>,
         count: Int
     )
+    /// See `SIMD<Self>.scatter(_:toUnchecked:indices:count:)`.
+    ///
+    /// - Requires: Each of the first `count` lanes of `indices` is in range of `0..<span.count` and
+    ///   `count` is nonnegative.
     @available(SwiftStdlib 5.1, *)
     @unsafe static func _scatter(
         _ vector: SIMD<Self>,
@@ -2233,12 +3442,19 @@ public protocol SIMDGatherableElement: SIMDNumericElement {
         indices: SIMD<SignedLane>,
         count: Int
     )
+    /// See `SIMD<Self>.scatter(_:to:indices:where:)`.
+    ///
+    /// - Requires: Each index in use selects a full writable element relative to `target`.
     static func _scatter(
         _ vector: SIMD<Self>,
         to target: UnsafeMutablePointer<Self>,
         indices: SIMD<SignedLane>,
         where mask: SIMD<Self>.Mask
     )
+    /// See `SIMD<Self>.scatter(_:to:indices:where:)`.
+    ///
+    /// - Precondition: Every lane of `indices` where `mask` is true is in range of
+    ///   `0..<span.count`.
     @available(SwiftStdlib 5.1, *)
     static func _scatter(
         _ vector: SIMD<Self>,
@@ -2246,6 +3462,9 @@ public protocol SIMDGatherableElement: SIMDNumericElement {
         indices: SIMD<SignedLane>,
         where mask: SIMD<Self>.Mask
     )
+    /// See `SIMD<Self>.scatter(_:toUnchecked:indices:where:)`.
+    ///
+    /// - Requires: Every lane of `indices` where `mask` is true is in range of `0..<span.count`.
     @available(SwiftStdlib 5.1, *)
     @unsafe static func _scatter(
         _ vector: SIMD<Self>,
